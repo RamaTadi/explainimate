@@ -51,9 +51,43 @@ Fails on: schema violations, duplicate IDs, ID/folder mismatch, wrong prefix, mi
 
 ## Quality bar for a concept
 
-1. `explanation.md`: 150–400 words, exact, names the version/tool, ends with the one-sentence interview answer.
+1. `explanation.md`: 150–250 words (hard max 300), exact, names the version/tool, ends with the one-sentence interview answer. Written for a new learner: see [Writing the explanation](#writing-the-explanation-for-a-new-learner).
 2. `recall.json`: 2–4 prompts mixing "explain", "predict the output", "fix it", "compare".
 3. Lesson: as long as the idea deserves (typically 4–10 min; 20+ for deep internals), 4–8 chapters, ≥1 checkpoint per chapter, follows `docs/ANIMATION_STYLE.md`.
+
+## Writing the explanation for a new learner
+
+The explanation is the first thing a learner reads, often inside a Today session on a phone, right before the lesson. Its job is to give a **first-timer a correct mental model in about 90 seconds**. Depth lives in the lesson, the recall prompts and the question items, not here. Clear beats complete; exact beats hedged.
+
+**Shape** (in this order, skip a part only if it truly doesn't apply):
+1. **What it is, in one plain sentence.** No jargon a beginner wouldn't know. "A default argument is created once, when the function is defined — not each time you call it."
+2. **Why you should care** (one sentence): the bug, cost or interview moment it explains.
+3. **The smallest example**, with its output shown in comments. One example; two only for a before/after fix.
+4. **Why it happens** — the mechanism in 2–4 short sentences. This is the part the lesson animates; name the moving parts the lesson will show.
+5. **The fix or the rule of thumb**, if there is one.
+6. **The interview sentence** as a blockquote (what to say out loud, ≤ 40 words).
+
+**Plain-language rules**
+- Define every technical term the first time you use it, in a few words. A term you don't define must be the subject of a listed prerequisite.
+- Short sentences (aim ≤ 20 words), short paragraphs (≤ 3 sentences). Active voice. One idea per paragraph.
+- Concrete before abstract: show the example, then name the rule.
+- At most ~3 bold phrases — the ones a learner should remember. No nested parentheses, no wall of inline code.
+- An analogy is welcome if it is short and **accurate**; drop it if it needs caveats.
+- Keep the exact version/tool ("CPython 3.12", "PostgreSQL 16") in one place, not repeated.
+
+**Leave out** (move to the lesson's step `notes`, a recall prompt, or a `*.q.*` question): history, linter rule codes, rare edge cases, alternative implementations, performance numbers, "also note that…" asides. If a fact is only interesting once you already understand the concept, it doesn't belong here.
+
+**Self-check before committing**
+- Read it as someone who knows only the prerequisites. Could they explain it back after one read?
+- Can you delete a sentence without losing the mental model? Then delete it.
+- Is anything vague ("various", "certain cases", "under the hood")? Replace it with the specific thing.
+- Word count 150–250 (`wc -w explanation.md`).
+
+**Before / after** (same facts, new-learner version):
+
+> *Too dense:* "`def` is an executable statement that evaluates default expressions at definition time, binding the resulting objects in `__defaults__`/`__kwdefaults__`; mutation of a mutable default therefore persists across invocations (B006/W0102)."
+>
+> *Better:* "Python creates a default value **once**, when it runs the `def` line — not on every call. Every call that skips the argument gets that same object. So if the default is a list and the function appends to it, the next call sees the old items."
 
 ## Parallel authoring workflow
 

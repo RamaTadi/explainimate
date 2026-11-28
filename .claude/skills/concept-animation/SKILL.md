@@ -14,7 +14,7 @@ Read first: `docs/ANIMATION_STYLE.md`, `docs/CONTENT_GUIDE.md`, an existing flag
 
 ## 2. Files
 - `item.json`: summary (1–2 exact sentences), difficulty, tags, prerequisites, `estimatedAnimationMinutes` (match the real narration time), `lastReviewedBy`.
-- `explanation.md`: 150–400 words, smallest code example, version, the one-sentence interview answer as a blockquote.
+- `explanation.md`: 150–250 words (max 300) written for a **new learner** — plain sentence first, smallest example with output, mechanism in 2–4 short sentences, fix, interview sentence as a blockquote. Define every term; no trivia/lint codes/edge cases (those go in step `notes` or questions). Follow `docs/CONTENT_GUIDE.md` → *Writing the explanation for a new learner*, including its self-check.
 - `recall.json`: 2–4 prompts — explain / predict output / fix / compare — with complete model answers.
 - `animation/index.tsx`: `defineLesson({ id, title, assumes, chapters: [{ slug, title, load: () => import('./chapters/NN-slug') }] })`.
 - `animation/chapters/NN-<slug>.tsx`: `'use client'`, a `Scene` using `useLessonClock()`, and `export default defineChapter({ title, steps, Scene })`.
