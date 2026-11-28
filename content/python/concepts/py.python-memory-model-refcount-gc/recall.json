@@ -1,0 +1,24 @@
+{
+  "prompts": [
+    {
+      "id": "refcount-free",
+      "prompt": "When exactly does CPython free an object, and what happens to objects it contains?",
+      "answer": "Immediately when its reference count reaches zero. Deallocating a container decrefs everything it references, so contents that reach zero are freed in the same cascade."
+    },
+    {
+      "id": "why-gc",
+      "prompt": "Why does CPython need a garbage collector at all if it uses reference counting?",
+      "answer": "Reference cycles: objects that reference each other keep counts ≥ 1 even when unreachable from the program. The cyclic gc detects and frees these unreachable groups."
+    },
+    {
+      "id": "algorithm",
+      "prompt": "Describe how the cycle collector decides which objects are unreachable.",
+      "answer": "Copy refcounts to gc_refs; subtract 1 for every reference coming from another tracked object in the generation; objects still > 0 are referenced from outside and act as roots; traverse from roots marking reachable objects; anything unmarked is unreachable and is finalized and cleared."
+    },
+    {
+      "id": "aliasing-and-is",
+      "prompt": "`a = [1]; b = a; a = a + [2]; b += [3]` — what are `a` and `b`? And why is `x is 1000` a bad test?",
+      "answer": "`a` is `[1, 2]` (a new list from +), `b` is `[1, 3]` (+= extended the original in place). `is` tests identity; only −5…256 are cached, so two equal large ints are usually different objects — compare values with `==`."
+    }
+  ]
+}

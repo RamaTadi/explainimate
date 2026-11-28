@@ -28,7 +28,7 @@ function Scene() {
       )}
       {pipe && (
         <>
-          <CodeBlock x={60} y={140} w={880} size="xs" lineH={34} code={`lines  = open("access.log")                       # lines, lazily\nerrors = (l for l in lines if " 500 " in l)  # filter\nurls   = (l.split()[6] for l in errors)  # map\nfirst  = list(itertools.islice(urls, 10))  # pull 10`} />
+          <CodeBlock x={60} y={140} w={880} size="xs" lineH={34} code={`lines  = open("access.log")                 # lazy lines\nerrors = (l for l in lines if " 500 " in l)  # filter\nurls   = (l.split()[6] for l in errors)      # map\nfirst  = list(itertools.islice(urls, 10))    # pull 10`} />
           <Pipeline
             x={70}
             y={470}
