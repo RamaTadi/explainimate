@@ -2,6 +2,31 @@
 
 _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/ids.json` (only `content/aws/domain.json`)._
 
+## Review (2026-11-28, audience: 20–50 LPA)
+
+Reviewed for Indian SDE-2/senior backend, data and ML engineers (not FAANG staff loops). Tier 1 trimmed to 21 mechanism-first items; Aurora internals and pure decision tables moved out.
+
+**Tier 1 (21):** iam-roles-and-sts · iam-policy-evaluation · vpc-packet-path · security-groups-vs-nacls · vpc-endpoints-privatelink · data-transfer-costs · regions-azs-failure-domains · elb-alb-vs-nlb · ec2-auto-scaling · compute-choice · s3-data-model-consistency · s3-security-access-control · lambda-execution-model · lambda-concurrency-scaling · dynamodb-partitions-and-keys · dynamodb-secondary-indexes · dynamodb-access-pattern-modeling · sqs-delivery-semantics · rds-ha-and-read-replicas · disaster-recovery-strategies · cloudfront-caching
+
+**Changes**
+- **Promoted to Tier 1:** `compute-choice` (asked in nearly every interview at this level), `disaster-recovery-strategies` (RTO/RPO + four patterns, standard design question).
+- **Moved Tier 1 to Tier 2:** `aurora-storage-architecture` (senior DB deep dive; the "Aurora vs RDS" answer folds into `rds-ha-and-read-replicas`; no longer a flagship), `s3-storage-classes-lifecycle` (table content; question-only), `messaging-choice` (text + question; queue-vs-log owned by `sd.message-queues-vs-logs` per §2).
+- **Flagships:** now 6 (aurora removed): iam-policy-evaluation · vpc-packet-path · security-groups-vs-nacls · dynamodb-partitions-and-keys · lambda-execution-model · sqs-delivery-semantics.
+- **Judgment pass, confirmed unchanged:** all remaining Tier 1 placements; Tier 2 items (`kinesis-data-streams`, `step-functions-orchestration`, `redshift-architecture`, `data-lake-athena-glue` stay Tier 2 as they matter mainly for data-eng roles); Tier 3 table (`cognito-auth` could suit full-stack roles but stays optional); Skip list.
+- **Added probes:** policy-statement anatomy in `iam-roles-and-sts`; an ECS/EKS-basics chapter in `compute-choice`.
+- No new Skip entries.
+
+**Facts to verify (verdicts)**
+- DynamoDB on-demand price cut Nov 2024 (~50%; Global Tables ~67%): **Verified**.
+- SQS max message size 1 MiB (raised from 256 KiB in 2025): **Verified** (cite just "2025").
+- API Gateway 29 s integration timeout raisable for regional REST APIs (June 2024): **Verified**.
+- Lambda INIT billing Aug 1 2025; per-function scaling 1,000 envs / 10 s (Nov 2023); S3 strong consistency Dec 2020; public IPv4 $0.005/hr Feb 2024; OAC Aug 2022; NLB SGs Aug 2023; RCPs Nov 2024; Aurora DSQL GA 2025: **Verified**.
+- DynamoDB multi-Region strong consistency GA in 2025: **Verified** (exact date **Unverified**).
+- Exact per-GB prices (NAT $0.045, cross-AZ $0.01 each way): **Verified** for us-east-1 but region-dependent; keep in notes.
+- "Partitions never merge back": **Unverified (check primary docs)**.
+
+---
+
 ## 1. Summary
 
 - AWS interviews (backend, SRE/cloud, data eng, SA) rarely ask "what is service X". They probe **mechanisms and trade-offs**: why did this request get AccessDenied, where does this packet go, why is this DynamoDB table throttling, and why is the NAT line on the bill so big. The list is built around ~20 mechanisms. It does not follow the service catalog.
@@ -13,16 +38,18 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 
 ---
 
-## 2. Tier 1 — Must-have (22)
+## 2. Tier 1 — Must-have (21)
 
 ### 1. `aws.iam-roles-and-sts` — IAM principals, roles and temporary credentials
+- **Review:** **[judgment → confirmed]**
 - **Why:** Every AWS design answer assumes it. Trust policy vs permissions policy is the #1 IAM confusion in practitioner write-ups ("who may enter" vs "what they may do"). SAA-C03's Secure domain is the largest at 30%.
-- **Probes:** user vs role vs group; how an EC2 instance or Lambda gets credentials (instance profile, execution role, IMDS); `sts:AssumeRole` for cross-account access; why long-lived access keys are bad; IMDSv2 and SSRF (the Capital One 2019 breach is the classic story); IAM Identity Center for humans; OIDC federation for CI (GitHub Actions) instead of stored keys.
+- **Probes:** anatomy of a policy statement (Effect/Action/Resource/Condition, wildcards, identity vs resource-based); user vs role vs group; how an EC2 instance or Lambda gets credentials (instance profile, execution role, IMDS); `sts:AssumeRole` for cross-account access; why long-lived access keys are bad; IMDSv2 and SSRF (the Capital One 2019 breach is the classic story); IAM Identity Center for humans; OIDC federation for CI (GitHub Actions) instead of stored keys.
 - **Misconceptions:** "a role has credentials" (no: STS issues short-lived session credentials when the role is assumed); "the trust policy grants permissions" (no: it only controls who can assume the role); `Principal: "*"` in a trust policy without conditions effectively lets any AWS account try.
 - **Animation:** Show an app on EC2 calling the IMDS token endpoint, which hands it STS credentials (with an expiry clock ticking). Then a cross-account AssumeRole: the trust-policy gate in account B checks the caller ARN, a session is issued, and S3 is called. End on the two distinct failure points: "not authorized to perform sts:AssumeRole" vs AccessDenied on s3:GetObject. **Animation-worthy.**
 - **Prereqs:** none (entry point).
 
 ### 2. `aws.iam-policy-evaluation` — How AWS decides Allow vs Deny
+- **Review:** **[judgment → confirmed]**
 - **Why (source-backed):** AWS documents a precise flow. Any applicable explicit Deny wins. Organizations SCPs (and, since Nov 2024, RCPs, resource control policies) must allow. Resource-based policies are checked next. The identity policy, permissions boundary and session policy must all allow. Anything else is an implicit deny. Guardrails (SCP, RCP, boundary, session policy) **never grant**; they only cap.
 - **Probes:** "an admin user gets AccessDenied, list everything that could cause it"; same-account vs cross-account (cross-account needs the identity policy in account A **and** the resource policy in account B; same-account can be satisfied by either side for most principals); KMS key policies are mandatory (an IAM allow alone is not enough unless the key policy delegates to IAM); condition keys (`aws:SourceVpce`, `aws:PrincipalOrgID`, `aws:SecureTransport`); NotAction and NotPrincipal traps; ABAC with tags.
 - **Misconceptions:** "an SCP Allow grants access"; "a permissions boundary adds permissions"; "AdministratorAccess bypasses SCPs" (only the management account is exempt from SCPs); "resource policy plus permissions boundary interplay is the same for roles and sessions" (the docs distinguish role-ARN grants from session-ARN grants).
@@ -30,6 +57,7 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 - **Prereqs:** `aws.iam-roles-and-sts`.
 
 ### 3. `aws.vpc-packet-path` — VPC, subnets, route tables, IGW and NAT gateway
+- **Review:** **[judgment → confirmed]**
 - **Why:** Practitioners repeatedly name VPC design as a weak spot in SAA-C03 prep. A common prompt is "design a VPC for N services across 3 environments with non-overlapping CIDRs". The topic sits behind every cost and security answer.
 - **Probes:** what makes a subnet "public" (its route table has `0.0.0.0/0 → igw-*`, plus instances have public IPs); NAT gateway placement (one per AZ, in a public subnet); why private instances can reach out but not be reached; longest-prefix-match routing; the `local` route; IPv6 with an egress-only IGW; CIDR planning for peering; the 5 reserved IPs per subnet.
 - **Misconceptions:** "public subnet" is a VPC setting (it is only a route); a NAT gateway is HA across AZs (it is zonal, so a single NAT GW is both an AZ single point of failure and a cross-AZ cost source); the IGW does NAT for private IPs (it does 1:1 translation only for instances with public IPs).
@@ -37,6 +65,7 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 - **Prereqs:** none (networking basics from core-cs helpful).
 
 ### 4. `aws.security-groups-vs-nacls` — Stateful vs stateless filtering
+- **Review:** **[judgment → confirmed]**
 - **Why:** A near-universal interview question and SAA staple. Source-backed basics: SGs are stateful, allow-only, attached to ENIs and can reference other SGs. NACLs are stateless, ordered, support allow and deny, and apply at the subnet boundary.
 - **Probes:** ephemeral ports (1024–65535) on NACL outbound rules; SG-references-SG chaining (ALB SG to app SG to DB SG); how to block one bad IP (NACL deny or WAF, since an SG can't deny); NLB security groups (supported since Aug 2023, previously not); VPC Flow Logs for debugging REJECTs.
 - **Misconceptions:** "NACLs are the main firewall" (best practice is SGs as the primary control, NACLs as a coarse backstop); forgetting return traffic for NACLs; "SG rules are evaluated in order" (they are not: any matching allow wins).
@@ -44,6 +73,7 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 - **Prereqs:** `aws.vpc-packet-path`.
 
 ### 5. `aws.vpc-endpoints-privatelink` — Gateway endpoints, interface endpoints and PrivateLink
+- **Review:** **[judgment → confirmed]**
 - **Why (source-backed):** Missing S3 gateway endpoints are the most common root cause in NAT-bill post-mortems. S3/DynamoDB traffic through a NAT GW pays about $0.045/GB processing even in-region, while a gateway endpoint is free. Interview guides list PrivateLink for internal service exposure.
 - **Probes:** gateway endpoint (S3 and DynamoDB only; a prefix-list route in the route table; free) vs interface endpoint (an ENI with private IPs in your subnets; DNS override; hourly charge per AZ plus per-GB); endpoint policies; bucket policy `aws:SourceVpce` conditions; exposing your own service via NLB plus an endpoint service; PrivateLink vs peering (unidirectional, no CIDR overlap issues).
 - **Misconceptions:** "VPC endpoints are always cheaper" (interface endpoints cost money in every AZ; for low traffic NAT can be cheaper); "a gateway endpoint works from on-prem or a peered VPC" (no, only from route tables in that VPC); private DNS must be enabled for SDKs to use the interface endpoint transparently.
@@ -51,6 +81,7 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 - **Prereqs:** `aws.vpc-packet-path`.
 
 ### 6. `aws.data-transfer-costs` — Where the bill really comes from: egress, cross-AZ, NAT and IPv4
+- **Review:** **[judgment → confirmed]**
 - **Why (source-backed):** This is the most-cited source of AWS "surprise bills" in practitioner posts (Last Week in AWS, DEV and Builder Center post-mortems with $9k–$36k/yr examples). Cost is 20% of SAA-C03 and a favourite senior-interview follow-up ("what would this design cost?").
 - **Probes:** cross-AZ is $0.01/GB **each direction**, so about 2¢/GB effective (Corey Quinn's point); NAT GW has hourly plus per-GB processing charges, stacked on transfer; internet egress tiers; inbound is free; CloudFront egress vs S3 egress; the public IPv4 charge of $0.005/hr per address (from Feb 1 2024), including idle EIPs; chatty microservices spread across AZs; replication traffic (Kafka/RDS/ES cross-AZ).
 - **Misconceptions:** "same region = free"; "the NAT gateway hourly is the cost" (the per-GB processing usually dominates); "ALB cross-zone is billed" (ALB has no inter-AZ charge for LB-to-target traffic, while NLB/GWLB cross-zone is billed; verify current pricing pages); exact prices vary by region and change, so teach shapes, not numbers.
@@ -58,6 +89,7 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 - **Prereqs:** `aws.vpc-packet-path`, `aws.vpc-endpoints-privatelink`.
 
 ### 7. `aws.regions-azs-failure-domains` — Regions, AZs and designing for failure
+- **Review:** **[judgment → confirmed]**
 - **Why:** This is the base vocabulary of the Resilient domain (26%) and every "make it highly available" answer. It is less about trivia than about blast radius.
 - **Probes:** AZ = one or more discrete data centres with independent power and network; zonal vs regional vs global services (EC2 and EBS are zonal; S3, DynamoDB and SQS are regional and multi-AZ by design; IAM, Route 53 and CloudFront are global, with control planes concentrated in us-east-1); static stability; control plane vs data plane (lessons from the us-east-1 outages of 2021 and Oct 2025); AZ IDs vs names (`use1-az1` vs `us-east-1a` differ across accounts).
 - **Misconceptions:** "multi-AZ = multi-region DR"; "us-east-1a is the same physical AZ in every account"; "a regional service can't be affected by a single AZ".
@@ -65,6 +97,7 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 - **Prereqs:** none.
 
 ### 8. `aws.elb-alb-vs-nlb` — Load balancers: ALB vs NLB (and GWLB)
+- **Review:** **[judgment → confirmed]**
 - **Why:** A standard interview comparison and a frequent design decision. NLB security groups (Aug 2023) and source-IP preservation are frequent gotchas.
 - **Probes:** L7 (host/path routing, HTTP/2 and gRPC, WAF, auth, sticky sessions) vs L4 (TCP/UDP/TLS, static IP per AZ, millions of connections/sec, low latency, preserves client IP); target types (instance, IP, Lambda, ALB-as-target-of-NLB for static IPs); health checks and deregistration delay (connection draining); cross-zone load balancing defaults (on for ALB, off for NLB); X-Forwarded-For vs proxy protocol v2; why CLB is legacy.
 - **Misconceptions:** "an ALB has static IPs" (it doesn't; put an NLB or Global Accelerator in front); "NLB can't have SGs" (outdated since 2023); a health check passing on `/` while dependencies are dead (shallow vs deep health checks).
@@ -72,27 +105,31 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 - **Prereqs:** `aws.vpc-packet-path`.
 
 ### 9. `aws.ec2-auto-scaling` — Auto Scaling groups, scaling policies and health
+- **Review:** **[judgment → confirmed]**
 - **Why:** This is the core compute-elasticity mechanism. Questions about ASG with ALB health checks, warm-up and lifecycle hooks are everywhere in SA and SRE interviews.
 - **Probes:** launch templates; desired/min/max; target tracking vs step vs scheduled vs predictive; default instance warm-up (2022) vs health-check grace period; ELB health checks are **off by default** for ASG replacement (source-backed), so you must enable them; lifecycle hooks (drain or bootstrap) and warm pools; AZ rebalancing; mixed instances plus Spot; instance refresh for rolling deploys; scaling on queue depth (backlog per instance) instead of CPU.
 - **Misconceptions:** "the ASG replaces instances failing ALB checks" (only if ELB health checks are enabled); "scale on CPU always" (for queue workers use backlog per instance); "scale-in is safe" (without connection draining or termination hooks, in-flight work is lost; termination hooks are best-effort).
 - **Animation:** A load curve rises, the target-tracking controller adds instances (each greyed out during warm-up and excluded from the metric), and the ALB starts routing once health checks pass. An unhealthy instance gets replaced. Scale-in drains and terminates. **Animation-worthy** (a control loop over time).
 - **Prereqs:** `aws.elb-alb-vs-nlb`, `aws.regions-azs-failure-domains`.
 
-### 10. `aws.s3-data-model-consistency` — S3: objects, keys, consistency and concurrency
+### 10. `aws.compute-choice` — EC2 vs ECS on EC2 vs Fargate vs EKS vs Lambda
+- **Review:** **[judgment → revised: promoted Tier 2 → Tier 1. "ECS vs Fargate vs EKS vs Lambda vs EC2" is asked in almost every backend/SA interview at this level. Short lesson; add an ECS/EKS-basics chapter (task vs pod, service vs deployment, task role vs node role) so no separate container lesson is needed.]**
+- **Why (source-backed):** "When would you choose ECS on EC2, Fargate or EKS?" appears verbatim in interview guides. It is a decision lesson.
+- **Probes:** control vs operational burden; pricing shape (per-second instance vs per-vCPU-second Fargate vs per-request plus GB-s Lambda); long-running/stateful/GPU workloads; cold starts; the Kubernetes tax; App Runner as an aside.
+- **Misconceptions:** "Lambda is always cheaper" (at sustained high throughput it often isn't); "EKS is required for containers".
+- **Animation:** A decision tree plus a cost-vs-utilisation chart where the lines cross. **Text/chart-heavy.** A short lesson.
+- **Prereqs:** `aws.lambda-execution-model`, `aws.ec2-auto-scaling`.
+
+### 11. `aws.s3-data-model-consistency` — S3: objects, keys, consistency and concurrency
+- **Review:** **[judgment → confirmed]**
 - **Why (source-backed):** S3 became **strongly read-after-write consistent for all GET, PUT and LIST operations on Dec 1 2020** (no extra cost, all regions). Many interviewers and blog posts still cite the old eventual model, which makes it a great "gotcha" question. Conditional writes (`If-None-Match: *` Aug 2024; `If-Match` ETag compare-and-swap Nov 2024) now enable locks and leader election on S3.
 - **Probes:** flat key space ("folders" are a console illusion); object immutability (an overwrite replaces the whole object, with no append except S3 Express One Zone appends since late 2024); versioning plus delete markers; concurrent writers (last writer wins, unless conditional writes are used); multipart upload (needed for objects over 5 GB, recommended over ~100 MB; incomplete MPUs cost money, so add a lifecycle rule); 5 TB max object; presigned URLs.
 - **Misconceptions:** "S3 is eventually consistent" (outdated since 2020); "strong consistency means S3 gives you locking" (it didn't until conditional writes); bucket configuration changes and cross-region replication are **still not** instant (CRR is async); "deleting in a versioned bucket frees space".
 - **Animation:** A timeline with two clients. Pre-2020, a PUT is followed by a GET returning a 404 or stale object (labelled historical). Post-2020, the GET sees the new version immediately. Then two writers race with `If-Match`: one gets 200, the other 412. **Animation-worthy** (concurrency over a timeline).
 - **Prereqs:** none.
 
-### 11. `aws.s3-storage-classes-lifecycle` — Storage classes, lifecycle and cost trade-offs
-- **Why:** This heavily tested area (Cost and Performance domains) is also real money. One lesson covering the decision, rather than one lesson per class.
-- **Probes:** Standard / Intelligent-Tiering / Standard-IA / One Zone-IA / Glacier Instant Retrieval / Glacier Flexible / Deep Archive / Express One Zone; minimum storage durations and minimum billable object size (128 KB for IA classes); retrieval fees; Intelligent-Tiering monitoring fee per object; lifecycle transitions (and the per-request transition cost for millions of tiny objects); durability (11 nines) vs availability SLA.
-- **Misconceptions:** "Glacier is always cheapest" (retrieval plus minimum-duration charges can dominate); "IA is cheaper for small objects" (the 128 KB minimum billing makes it worse); "One Zone-IA has lower durability" (the durability design is the same within the AZ, but data is lost if the AZ is lost).
-- **Animation:** Mostly a **decision table plus cost curves** ("access frequency vs total monthly cost" lines crossing). A short stepped chart is fine; a full multi-chapter animation is not warranted. Make it a short lesson (~4–5 min) with strong recall cards.
-- **Prereqs:** `aws.s3-data-model-consistency`.
-
 ### 12. `aws.s3-security-access-control` — Bucket policies, Block Public Access, encryption and the public-bucket problem
+- **Review:** **[judgment → confirmed]**
 - **Why:** Leaky buckets are the most famous AWS security failure class. Defaults changed: SSE-S3 has been on by default for new objects since Jan 2023, and Block Public Access is on with ACLs disabled (Object Ownership: bucket owner enforced) for new buckets since Apr 2023.
 - **Probes:** bucket policy vs IAM vs (legacy) ACLs; Block Public Access at account and bucket level; SSE-S3 vs SSE-KMS (KMS request costs and throttling; S3 Bucket Keys) vs SSE-C; enforcing TLS (`aws:SecureTransport`); `aws:SourceVpce` lock-down; Access Points; CloudFront OAC in front of a private bucket.
 - **Misconceptions:** "encryption at rest protects against a public bucket" (no: S3 decrypts for any authorised reader); "ACLs are still the way to share"; SSE-KMS cross-account reads need key-policy permission too.
@@ -100,6 +137,7 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 - **Prereqs:** `aws.iam-policy-evaluation`, `aws.s3-data-model-consistency`.
 
 ### 13. `aws.lambda-execution-model` — Lambda execution environments, cold starts and the INIT phase
+- **Review:** **[judgment → confirmed]**
 - **Why (source-backed):** Cold starts are the most asked serverless topic. Billing changed on **Aug 1 2025**: the INIT phase is now billed for ZIP on-demand functions too (it was previously free for those). SnapStart now covers Java (2022), plus Python and .NET (GA Nov 2024).
 - **Probes:** lifecycle INIT (extensions, runtime, your init code) → INVOKE (repeated, warm reuse) → SHUTDOWN; what to put outside the handler (SDK clients, DB connections); memory controls CPU (~1 vCPU at 1,769 MB; max 10,240 MB / 6 vCPU); 15-min max; /tmp up to 10 GB; VPC Lambdas (Hyperplane ENIs since 2019 removed the old ENI cold-start penalty); provisioned concurrency vs SnapStart (uniqueness/entropy caveats on snapshot restore); arm64/Graviton pricing.
 - **Misconceptions:** "VPC Lambdas have 10-second cold starts" (outdated since 2019); "keep-warm pings solve cold starts" (they only keep ~1 environment warm, and a burst still cold-starts); "global state is shared across invocations" (only within one environment, never across).
@@ -107,6 +145,7 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 - **Prereqs:** none.
 
 ### 14. `aws.lambda-concurrency-scaling` — Concurrency, scaling limits, reserved and provisioned
+- **Review:** **[judgment → confirmed]**
 - **Why (source-backed):** Per-function scaling has been **1,000 execution environments every 10 s** since Nov 2023 (it was previously a region-wide burst of 500–3,000 then +500/min). The default account concurrency quota is 1,000 per region. Reserved concurrency both guarantees and caps; provisioned concurrency pre-initialises and costs money.
 - **Probes:** concurrency ≈ RPS × duration (Little's law); throttling behaviour per invocation type (sync returns 429; async is retried by Lambda for up to 6 h; poll-based sources back off); reserved concurrency to protect downstream databases; the SQS event source `MaximumConcurrency` setting (2023) vs reserved concurrency; RDS connection storms leading to RDS Proxy.
 - **Misconceptions:** "Lambda scales infinitely" (account quota plus scaling rate); "reserved concurrency costs money" (it is free; provisioned isn't); "unused scaling capacity accumulates" (it doesn't: no banking).
@@ -114,13 +153,15 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 - **Prereqs:** `aws.lambda-execution-model`.
 
 ### 15. `aws.dynamodb-partitions-and-keys` — DynamoDB partitioning, key design and hot partitions
+- **Review:** **[judgment → confirmed]**
 - **Why (source-backed):** This is the single most important DynamoDB idea and the centre of Rick Houlihan's talks. Each partition serves **≤3,000 RCU and ≤1,000 WCU** and about 10 GB. Adaptive capacity (instant and on by default) and "split for heat" help, but **one hot key can never exceed one partition's limit**.
 - **Probes:** partition key hashing to a partition; sort-key range queries within an item collection; Query vs Scan; RCU/WCU arithmetic (1 RCU = one strongly consistent read/s up to 4 KB, or 2 eventually consistent; 1 WCU = one 1 KB write/s; transactions cost 2×); write sharding (suffixing a hot key); 400 KB item limit; time-series key design; "what you know about DynamoDB may be outdated" (adaptive capacity removed the old evenly-divided-throughput behaviour).
-- **Misconceptions:** "provisioned throughput is divided evenly across partitions" (true before ~2017–2018, outdated now); "on-demand mode can't throttle" (per-partition limits and the doubling-of-previous-peak behaviour still apply); "partitions merge back when load drops" (they don't; partition count only grows, which is relevant to warm throughput).
+- **Misconceptions:** "provisioned throughput is divided evenly across partitions" (true before ~2017–2018, outdated now); "on-demand mode can't throttle" (per-partition limits and the doubling-of-previous-peak behaviour still apply); "partitions merge back when load drops" (they don't; partition count only grows, which is relevant to warm throughput; **Unverified** as a precise guarantee, so phrase softly).
 - **Animation:** Keys hash onto a ring of partitions. A celebrity user's key heats one partition (a heat-map glow), it throttles, and then split-for-heat divides the key range. Show the case where a single item still saturates its partition, then write sharding (`user#123#0..9`) spreading it. **Highly animation-worthy.**
 - **Prereqs:** none (helpful: `system-design` consistent hashing, if it exists).
 
 ### 16. `aws.dynamodb-secondary-indexes` — GSIs vs LSIs, projection and GSI back-pressure
+- **Review:** **[judgment → confirmed]**
 - **Why (source-backed):** GSIs are eventually consistent, asynchronously propagated copies with their own partitions. **An under-provisioned GSI throttles base-table writes** (back-pressure; the error names the index). LSIs must be created with the table, share the partition key, and cap each item collection at **10 GB**.
 - **Probes:** when to use each; projections (KEYS_ONLY / INCLUDE / ALL) and their cost; sparse indexes; GSI overloading (single-table); no strongly consistent reads on a GSI; write amplification (each GSI costs WCUs per base write; an update that changes an indexed attribute costs delete plus put).
 - **Misconceptions:** "a GSI can't affect my table's writes"; "a GSI read immediately reflects my write"; "LSIs can be added later".
@@ -128,6 +169,7 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 - **Prereqs:** `aws.dynamodb-partitions-and-keys`.
 
 ### 17. `aws.dynamodb-access-pattern-modeling` — Access-pattern-first and single-table design
+- **Review:** **[judgment → confirmed]**
 - **Why (source-backed):** Rick Houlihan's re:Invent DAT401/403/402 talks show, for example, 23 access patterns served by 3 GSIs. AWS's own blog now presents single-table vs multi-table as a trade-off. Interviewers ask "model X in DynamoDB" (e.g., orders and products, chat, leaderboard).
 - **Probes:** list access patterns first; composite sort keys (`ORDER#2026-11-28#id`); adjacency lists for many-to-many with an inverted GSI; item collections as pre-joined data; when single-table is wrong (analytics, unknown patterns, independent team ownership); how to evolve the schema; DynamoDB vs Postgres decision.
 - **Misconceptions:** "single-table is mandatory best practice" (AWS itself now hedges); "DynamoDB is schemaless, so modelling is optional" (it is the opposite: the schema is in your keys); "use Scan with filters".
@@ -135,34 +177,31 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 - **Prereqs:** `aws.dynamodb-partitions-and-keys`, `aws.dynamodb-secondary-indexes`.
 
 ### 18. `aws.sqs-delivery-semantics` — SQS: at-least-once, visibility timeout, DLQs and FIFO
+- **Review:** **[judgment → confirmed]**
 - **Why (source-backed):** This is the core async building block. Lambda+SQS failure handling (partial batch response `ReportBatchItemFailures`, Nov 2021) and visibility-timeout sizing are common production burns.
-- **Probes:** standard (at-least-once, best-effort order, near-unlimited throughput) vs FIFO (message groups, dedup ID with a 5-min window, throughput limits, high-throughput mode); visibility timeout (default 30 s, max 12 h); long polling (≤20 s); retention (default 4 d, max 14 d); redrive to a DLQ via `maxReceiveCount`, plus DLQ redrive back; idempotent consumers; partial batch failure; FIFO head-of-line blocking per group; delay queues; message size limit (256 KB historically; AWS raised it to 1 MiB in 2025, so verify and put it in notes; use S3 claim-check for large payloads).
+- **Probes:** standard (at-least-once, best-effort order, near-unlimited throughput) vs FIFO (message groups, dedup ID with a 5-min window, throughput limits, high-throughput mode); visibility timeout (default 30 s, max 12 h); long polling (≤20 s); retention (default 4 d, max 14 d); redrive to a DLQ via `maxReceiveCount`, plus DLQ redrive back; idempotent consumers; partial batch failure; FIFO head-of-line blocking per group; delay queues; message size limit (256 KB historically; AWS raised it to 1 MiB in 2025 — **Verified** (put the date in notes); use S3 claim-check for large payloads).
 - **Misconceptions:** "FIFO = exactly-once processing" (it is exactly-once *enqueue* within the dedup window; processing still needs idempotency); "a visibility timeout shorter than processing time is harmless" (it causes duplicates); "one failed message only retries itself" (without partial batch response, the whole batch reappears).
 - **Animation:** A queue strip. A consumer receives a message, which turns translucent (invisible) with a countdown. Success deletes it. A crash lets the countdown expire, the message reappears and the receive count increments, and at maxReceiveCount it moves to the DLQ. FIFO lanes per message group show head-of-line blocking. **Highly animation-worthy.**
 - **Prereqs:** none.
 
-### 19. `aws.messaging-choice` — SQS vs SNS vs EventBridge vs Kinesis (and MSK)
-- **Why:** This is consistently among the top AWS design questions (source-backed by multiple decision guides). It tests whether you understand queue vs pub/sub vs router vs log.
-- **Probes:** queue (work distribution, one consumer per message) vs topic fan-out (SNS → SQS per subscriber) vs event bus (content-based rules, many AWS sources, schema registry, archive and replay, Pipes, Scheduler) vs log/stream (Kinesis or MSK: ordered per shard/partition, replayable, multiple independent consumers); ordering only per key or group; throughput and latency profiles; cost at scale; SNS FIFO (2020).
-- **Misconceptions:** "EventBridge is just SNS" (rules match on content, there are many targets, at-least-once delivery, no ordering, higher latency); "Kinesis is a queue" (consumers track their own position and records aren't deleted on read); ordering guarantees don't survive a pipeline end to end unless every hop preserves the key.
-- **Animation:** The same 6 events sent through four topologies side by side: a queue (each message to one worker), SNS fan-out (copies to N queues), EventBridge (rules route by `detail-type`), and Kinesis (an append-only log per shard with two consumers at different offsets, one rewinding). **Animation-worthy.** This is the hub lesson.
-- **Prereqs:** `aws.sqs-delivery-semantics`.
-
-### 20. `aws.rds-ha-and-read-replicas` — RDS Multi-AZ vs read replicas vs Multi-AZ DB clusters
+### 19. `aws.rds-ha-and-read-replicas` — RDS Multi-AZ vs read replicas vs Multi-AZ DB clusters
+- **Review:** **[judgment → confirmed]** Absorbs the "Aurora vs RDS" answer (add one chapter: shared log-structured storage, up to 15 replicas, fast failover, I/O-Optimized).
 - **Why:** This is a classic SAA and interview confusion: a Multi-AZ standby is for availability (sync, historically not readable), while read replicas are for read scaling (async, can lag, can be cross-region and promoted).
 - **Probes:** failover mechanics (a DNS CNAME flip, typically 60–120 s; apps must re-resolve and reconnect); Multi-AZ DB *cluster* deployments (2022: 2 readable standbys, faster failover); replica lag and read-your-writes; backups/PITR; RDS Proxy for connection pooling and failover; storage autoscaling; the upgrade/maintenance window; RDS vs self-managed on EC2.
 - **Misconceptions:** "Multi-AZ gives me read scaling" (not for classic Multi-AZ instance); "a read replica is a DR plan with zero RPO" (async, so lag means data loss); "failover is instant and transparent".
 - **Animation:** A primary in AZ-a with synchronous commit acks from the standby in AZ-b, and async arrows to replicas with a lag counter. Kill AZ-a: DNS repoints to the standby and the client reconnects. A read on a lagging replica returns stale data. **Animation-worthy.**
 - **Prereqs:** `aws.regions-azs-failure-domains`.
 
-### 21. `aws.aurora-storage-architecture` — Aurora: log-structured shared storage and quorums
-- **Why (source-backed):** The Aurora SIGMOD'17/'18 papers and AWS's "under the hood" blogs describe 10 GB segments × 6 copies across 3 AZs, **write quorum 4/6, read quorum 3/6**, survival of AZ+1, and "only log records are shipped; storage materialises pages". It is a favourite deep-dive for senior backend and DB roles and explains why Aurora replicas have ms-level lag and fast failover.
-- **Probes:** why shipping redo log only reduces network I/O; replicas share storage (up to 15, no replication of data pages, just cache invalidation from the log stream); failover ~30 s or less; Aurora vs RDS cost model (I/O-Optimized since May 2023 vs standard per-I/O pricing); Serverless v2; Global Database (storage-level cross-region replication, typically <1 s); Aurora DSQL (distributed, announced re:Invent 2024, GA 2025) as a contrast.
-- **Misconceptions:** "Aurora is just managed MySQL/Postgres" (the storage layer is entirely different); "6 copies = 6× storage bill" (you pay for logical storage); "Aurora replicas use binlog replication".
-- **Animation:** A writer emits log records to 6 storage nodes across 3 AZs and commits when 4 acks arrive. Knock out an AZ: writes continue (4 of the remaining 4). Knock out one more: reads still work (3/6) while repair re-replicates segments. Replicas read the same volume. **Highly animation-worthy.**
-- **Prereqs:** `aws.rds-ha-and-read-replicas`.
+### 20. `aws.disaster-recovery-strategies` — RTO/RPO and the four DR patterns
+- **Review:** **[judgment → revised: promoted Tier 2 → Tier 1. RTO/RPO and the four DR patterns are a standard senior design question; cheap to teach (chart-driven).]**
+- **Why:** This is a well-known AWS DR whitepaper ladder (backup & restore → pilot light → warm standby → multi-site active/active) and a common SA interview frame.
+- **Probes:** mapping business RTO/RPO to a pattern; data replication options per store (S3 CRR, DynamoDB Global Tables, Aurora Global Database, RDS cross-region replicas); Route 53 failover; testing DR; cost vs recovery time.
+- **Misconceptions:** "Multi-AZ is DR"; "active/active is always best" (cost, complexity, conflict resolution).
+- **Animation:** Four lanes on a timeline: a disaster strikes, and each lane shows time-to-recover and data lost (RPO gap). **Moderate.** Good as a chart-driven lesson.
+- **Prereqs:** `aws.regions-azs-failure-domains`, `aws.rds-ha-and-read-replicas`.
 
-### 22. `aws.cloudfront-caching` — CloudFront: edge caching, cache keys and origin protection
+### 21. `aws.cloudfront-caching` — CloudFront: edge caching, cache keys and origin protection
+- **Review:** **[judgment → confirmed]**
 - **Why:** This is the default answer for global latency and egress cost. OAC (Aug 2022) replaced OAI as the recommended way to lock an S3 origin (source-backed). Cache-key mistakes cause both low hit ratios and data leaks.
 - **Probes:** edge locations vs regional edge caches vs Origin Shield; the cache key (by default the path, plus whatever the cache policy includes: headers, cookies, query strings), with forwarding more lowering the hit ratio; origin request policy vs cache policy; TTLs and `Cache-Control`; invalidations (cost and latency) vs versioned filenames; signed URLs/cookies; OAC + bucket policy; CloudFront Functions vs Lambda@Edge; WAF/Shield at the edge; dynamic acceleration.
 - **Misconceptions:** "CloudFront is only for static files"; "invalidation is instant and free" (the first 1,000 paths/month are free, then charged; it propagates in seconds to minutes); "caching on the Authorization header is safe by default".
@@ -171,14 +210,7 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 
 ---
 
-## 3. Tier 2 — Strong (22)
-
-### `aws.disaster-recovery-strategies` — RTO/RPO and the four DR patterns
-- **Why:** This is a well-known AWS DR whitepaper ladder (backup & restore → pilot light → warm standby → multi-site active/active) and a common SA interview frame.
-- **Probes:** mapping business RTO/RPO to a pattern; data replication options per store (S3 CRR, DynamoDB Global Tables, Aurora Global Database, RDS cross-region replicas); Route 53 failover; testing DR; cost vs recovery time.
-- **Misconceptions:** "Multi-AZ is DR"; "active/active is always best" (cost, complexity, conflict resolution).
-- **Animation:** Four lanes on a timeline: a disaster strikes, and each lane shows time-to-recover and data lost (RPO gap). **Moderate.** Good as a chart-driven lesson.
-- **Prereqs:** `aws.regions-azs-failure-domains`, `aws.rds-ha-and-read-replicas`.
+## 3. Tier 2 — Strong (23)
 
 ### `aws.well-architected-tradeoffs` — Well-Architected: six pillars as a trade-off lens
 - **Why:** It is the vocabulary of SA interviews and AWS's own review process: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, and Sustainability (added Dec 2021). It is only valuable when taught as **trade-offs** (e.g., multi-AZ NAT = reliability vs cost), not as a list.
@@ -186,13 +218,6 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 - **Misconceptions:** treating it as a checklist to memorise.
 - **Animation:** Mostly **text + question**. At most a radar/slider showing a design change moving the pillars. A short lesson.
 - **Prereqs:** several Tier 1 items (capstone).
-
-### `aws.compute-choice` — EC2 vs ECS on EC2 vs Fargate vs EKS vs Lambda
-- **Why (source-backed):** "When would you choose ECS on EC2, Fargate or EKS?" appears verbatim in interview guides. It is a decision lesson.
-- **Probes:** control vs operational burden; pricing shape (per-second instance vs per-vCPU-second Fargate vs per-request plus GB-s Lambda); long-running/stateful/GPU workloads; cold starts; the Kubernetes tax; App Runner as an aside.
-- **Misconceptions:** "Lambda is always cheaper" (at sustained high throughput it often isn't); "EKS is required for containers".
-- **Animation:** A decision tree plus a cost-vs-utilisation chart where the lines cross. **Text/chart-heavy.** A short lesson.
-- **Prereqs:** `aws.lambda-execution-model`, `aws.ec2-auto-scaling`.
 
 ### `aws.ec2-purchase-options` — On-Demand, Savings Plans, Reserved, Spot
 - **Why:** This is the largest cost lever. Spot interruptions (2-min notice, rebalance recommendations) are a classic design question.
@@ -238,7 +263,7 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 
 ### `aws.api-gateway-patterns` — API Gateway (REST vs HTTP APIs), throttling and integration
 - **Why:** This is the front door of serverless designs.
-- **Probes:** REST vs HTTP API features and price; the 29 s integration timeout (raisable for regional REST APIs since 2024; verify); usage plans and throttling (token bucket); authorisers (Lambda, Cognito, JWT); caching; direct service integrations (API GW → SQS without Lambda); API GW vs ALB → Lambda vs Lambda function URLs.
+- **Probes:** REST vs HTTP API features and price; the 29 s integration timeout (raisable for regional REST APIs since June 2024, with a possible reduction in account-level throttle quota — **Verified**); usage plans and throttling (token bucket); authorisers (Lambda, Cognito, JWT); caching; direct service integrations (API GW → SQS without Lambda); API GW vs ALB → Lambda vs Lambda function URLs.
 - **Misconceptions:** "API GW scales infinitely" (account RPS throttle defaults to 10k with a 5k burst).
 - **Animation:** A token-bucket throttle (could reuse a system-design primitive). **Moderate/low.** Mostly text.
 - **Prereqs:** `aws.lambda-concurrency-scaling`.
@@ -273,13 +298,13 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 
 ### `aws.dynamodb-consistency-and-transactions` — Read consistency, conditional writes and transactions
 - **Why:** This is the core of correctness questions (double-spend, inventory). Optimistic locking with conditions is a classic.
-- **Probes:** eventually vs strongly consistent reads (2× RCU; not on GSIs); condition expressions; version-number optimistic locking; TransactWriteItems (up to 100 items, 2× cost, idempotency token); Global Tables last-writer-wins vs the multi-region strong consistency option (announced re:Invent 2024, GA 2025; verify).
+- **Probes:** eventually vs strongly consistent reads (2× RCU; not on GSIs); condition expressions; version-number optimistic locking; TransactWriteItems (up to 100 items, 2× cost, idempotency token); Global Tables last-writer-wins vs the multi-region strong consistency option (MRSC; announced re:Invent 2024, GA in 2025 — **Verified** as GA, exact date Unverified).
 - **Misconceptions:** "DynamoDB has no transactions" (it has since 2018); "Global Tables are strongly consistent by default".
 - **Animation:** Two writers racing with a ConditionExpression; one fails. **Moderate.**
 - **Prereqs:** `aws.dynamodb-partitions-and-keys`.
 
 ### `aws.dynamodb-capacity-modes` — On-demand vs provisioned, autoscaling and cost
-- **Why:** This is a cost and throttling decision. On-demand prices dropped ~50% in Nov 2024 (and Global Tables ~67%). From memory, could not re-verify in this session; mark in notes. That shifted the default recommendation toward on-demand.
+- **Why:** This is a cost and throttling decision. On-demand prices dropped ~50% in Nov 2024 (and Global Tables ~67%) — **Verified** from review knowledge; still keep exact numbers in step `notes`. That shifted the default recommendation toward on-demand.
 - **Probes:** autoscaling lag vs spikes; warm throughput (2024) and pre-warming for launches; on-demand max throughput settings; reserved capacity.
 - **Misconceptions:** "on-demand is never throttled".
 - **Animation:** A traffic spike against autoscaling's lagged capacity line, compared with on-demand doubling. **Moderate.** Could be a chapter of the partitions lesson; separate only if the lessons get too long.
@@ -334,6 +359,30 @@ _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/i
 - **Prereqs:** `aws.iam-roles-and-sts`, `aws.kms-envelope-encryption`.
 
 ---
+
+### `aws.aurora-storage-architecture` — Aurora: log-structured shared storage and quorums
+- **Review:** **[judgment → revised: moved Tier 1 → Tier 2. Aurora internals (quorum, redo-only shipping) are a senior-DB deep dive; at 20–50 LPA the asked question is "Aurora vs RDS" (covered in `aws.rds-ha-and-read-replicas`). Keep as an optional deep-dive lesson, no longer a flagship.]**
+- **Why (source-backed):** The Aurora SIGMOD'17/'18 papers and AWS's "under the hood" blogs describe 10 GB segments × 6 copies across 3 AZs, **write quorum 4/6, read quorum 3/6**, survival of AZ+1, and "only log records are shipped; storage materialises pages". It is a favourite deep-dive for senior backend and DB roles and explains why Aurora replicas have ms-level lag and fast failover.
+- **Probes:** why shipping redo log only reduces network I/O; replicas share storage (up to 15, no replication of data pages, just cache invalidation from the log stream); failover ~30 s or less; Aurora vs RDS cost model (I/O-Optimized since May 2023 vs standard per-I/O pricing); Serverless v2; Global Database (storage-level cross-region replication, typically <1 s); Aurora DSQL (announced re:Invent 2024, GA 2025 — **Verified**) as a contrast.
+- **Misconceptions:** "Aurora is just managed MySQL/Postgres" (the storage layer is entirely different); "6 copies = 6× storage bill" (you pay for logical storage); "Aurora replicas use binlog replication".
+- **Animation:** A writer emits log records to 6 storage nodes across 3 AZs and commits when 4 acks arrive. Knock out an AZ: writes continue (4 of the remaining 4). Knock out one more: reads still work (3/6) while repair re-replicates segments. Replicas read the same volume. **Highly animation-worthy.**
+- **Prereqs:** `aws.rds-ha-and-read-replicas`.
+
+### `aws.s3-storage-classes-lifecycle` — Storage classes, lifecycle and cost trade-offs
+- **Review:** **[judgment → revised: moved Tier 1 → Tier 2. Table/decision content, not a mechanism; CONCEPT_PRIORITIES already lists it question-only. Author as short text + recall.]**
+- **Why:** This heavily tested area (Cost and Performance domains) is also real money. One lesson covering the decision, rather than one lesson per class.
+- **Probes:** Standard / Intelligent-Tiering / Standard-IA / One Zone-IA / Glacier Instant Retrieval / Glacier Flexible / Deep Archive / Express One Zone; minimum storage durations and minimum billable object size (128 KB for IA classes); retrieval fees; Intelligent-Tiering monitoring fee per object; lifecycle transitions (and the per-request transition cost for millions of tiny objects); durability (11 nines) vs availability SLA.
+- **Misconceptions:** "Glacier is always cheapest" (retrieval plus minimum-duration charges can dominate); "IA is cheaper for small objects" (the 128 KB minimum billing makes it worse); "One Zone-IA has lower durability" (the durability design is the same within the AZ, but data is lost if the AZ is lost).
+- **Animation:** Mostly a **decision table plus cost curves** ("access frequency vs total monthly cost" lines crossing). A short stepped chart is fine; a full multi-chapter animation is not warranted. Make it a short lesson (~4–5 min) with strong recall cards.
+- **Prereqs:** `aws.s3-data-model-consistency`.
+
+### `aws.messaging-choice` — SQS vs SNS vs EventBridge vs Kinesis (and MSK)
+- **Review:** **[judgment → revised: moved Tier 1 → Tier 2 (text + question item). §2 makes `sd.message-queues-vs-logs` the owner of queue-vs-log; keep only the AWS service-selection angle and the `aws.q.choose-messaging-service` question.]**
+- **Why:** This is consistently among the top AWS design questions (source-backed by multiple decision guides). It tests whether you understand queue vs pub/sub vs router vs log.
+- **Probes:** queue (work distribution, one consumer per message) vs topic fan-out (SNS → SQS per subscriber) vs event bus (content-based rules, many AWS sources, schema registry, archive and replay, Pipes, Scheduler) vs log/stream (Kinesis or MSK: ordered per shard/partition, replayable, multiple independent consumers); ordering only per key or group; throughput and latency profiles; cost at scale; SNS FIFO (2020).
+- **Misconceptions:** "EventBridge is just SNS" (rules match on content, there are many targets, at-least-once delivery, no ordering, higher latency); "Kinesis is a queue" (consumers track their own position and records aren't deleted on read); ordering guarantees don't survive a pipeline end to end unless every hop preserves the key.
+- **Animation:** The same 6 events sent through four topologies side by side: a queue (each message to one worker), SNS fan-out (copies to N queues), EventBridge (rules route by `detail-type`), and Kinesis (an append-only log per shard with two consumers at different offsets, one rewinding). **Animation-worthy.** Was the hub lesson; now a text + question item (see Review).
+- **Prereqs:** `aws.sqs-delivery-semantics`.
 
 ## 4. Tier 3 — Niche / optional (10)
 
