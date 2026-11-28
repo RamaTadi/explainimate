@@ -1,0 +1,34 @@
+import Link from 'next/link';
+import type { ManifestItem } from '@/content/schema';
+import { ItemState } from './ItemState';
+
+export function ItemList({ items, hrefOf, empty }: { items: ManifestItem[]; hrefOf: (i: ManifestItem) => string; empty: string }) {
+  if (!items.length) return <div className="card empty">{empty}</div>;
+  return (
+    <ul className="list">
+      {items.map((it, i) => (
+        <li key={it.id}>
+          <Link href={hrefOf(it)} className="list-item">
+            <span className="list-index">{String(i + 1).padStart(3, '0')}</span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span className="title" style={{ display: 'block' }}>
+                {it.title}
+              </span>
+              <span className="sub" style={{ display: 'block' }}>
+                {it.summary}
+              </span>
+            </span>
+            <span className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>
+              {it.lessonDurationMs ? <span className="tag">{Math.max(1, Math.round(it.lessonDurationMs / 60000))} min</span> : null}
+              <span className="tag" title="Difficulty">
+                {'●'.repeat(it.difficulty)}
+                <span className="faint">{'●'.repeat(5 - it.difficulty)}</span>
+              </span>
+              <ItemState id={it.id} />
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
