@@ -1,0 +1,24 @@
+{
+  "prompts": [
+    {
+      "id": "closure-mechanics",
+      "prompt": "After `make_counter()` returns, how does the inner function still access `count`? What does `nonlocal` do?",
+      "answer": "`count` is stored in a cell object; the inner function's `__closure__` holds a reference to that cell, keeping it alive after the outer frame is gone. `nonlocal count` makes assignments update the enclosing cell instead of creating a new local."
+    },
+    {
+      "id": "late-binding",
+      "prompt": "What does `[f() for f in [lambda: i for i in range(3)]]` return, why, and how do you fix it?",
+      "answer": "`[2, 2, 2]`. All lambdas close over the same variable `i`, looked up when called (late binding), when it is 2. Fix: `lambda i=i: i` (default evaluated at definition), `functools.partial`, or a factory function."
+    },
+    {
+      "id": "desugar",
+      "prompt": "Desugar `@retry(times=3)` over `def fetch(url): ...`. When does each layer run?",
+      "answer": "`fetch = retry(3)(fetch)`. `retry(3)` and `decorate(fetch)` run once when the def executes (import time); `wrapper` runs on every call to `fetch`."
+    },
+    {
+      "id": "wraps-and-order",
+      "prompt": "What breaks without `functools.wraps`, and in what order do `@a @b def f` apply and run?",
+      "answer": "The function's `__name__`, `__doc__`, `__qualname__` and signature become the wrapper's, and there's no `__wrapped__`. Stacking applies bottom-up (`f = a(b(f))`); at call time the outermost wrapper `a` runs first."
+    }
+  ]
+}
