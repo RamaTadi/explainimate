@@ -51,7 +51,7 @@ Fails on: schema violations, duplicate IDs, ID/folder mismatch, wrong prefix, mi
 
 ## Quality bar for a concept
 
-1. `explanation.md`: 150–250 words (hard max 300), exact, names the version/tool, ends with the one-sentence interview answer. Written for a new learner: see [Writing the explanation](#writing-the-explanation-for-a-new-learner).
+1. `explanation.md`: 150–400 words (350–400 is fine for richer concepts; hard max 400), exact, names the version/tool, ends with the one-sentence interview answer. Written for a new learner: see [Writing the explanation](#writing-the-explanation-for-a-new-learner).
 2. `recall.json`: 2–4 prompts mixing "explain", "predict the output", "fix it", "compare".
 3. Lesson: as long as the idea deserves (typically 4–10 min; 20+ for deep internals), 4–8 chapters, ≥1 checkpoint per chapter, follows `docs/ANIMATION_STYLE.md`.
 
@@ -81,7 +81,7 @@ The explanation is the first thing a learner reads, often inside a Today session
 - Read it as someone who knows only the prerequisites. Could they explain it back after one read?
 - Can you delete a sentence without losing the mental model? Then delete it.
 - Is anything vague ("various", "certain cases", "under the hood")? Replace it with the specific thing.
-- Word count 150–250 (`wc -w explanation.md`).
+- Word count 150–400 (`wc -w explanation.md`).
 
 **Before / after** (same facts, new-learner version):
 

@@ -191,7 +191,7 @@ async function main() {
       const explanation = existsSync(join(dir, 'explanation.md')) ? readFileSync(join(dir, 'explanation.md'), 'utf8') : '';
       if (explanation && explanation.trim().length < 80) warn(where, 'explanation.md is very short');
       const words = explanation.replace(/```[\s\S]*?```/g, ' ').split(/\s+/).filter(Boolean).length;
-      if (words > 300) warn(where, `explanation.md is ${words} words of prose (target 150–250, max 300; see CONTENT_GUIDE "Writing the explanation for a new learner")`);
+      if (words > 400) warn(where, `explanation.md is ${words} words of prose (target 150–400, max 400; see CONTENT_GUIDE "Writing the explanation for a new learner")`);
       pending.push({
         dir,
         item: {
