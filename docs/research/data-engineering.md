@@ -2,6 +2,26 @@
 
 Researched 2026-11-28. No `de.*` IDs exist yet in `content/ids.json`, so every ID below is new.
 
+## Review (2026-11-28, audience: 20–50 LPA)
+
+Reviewed for Indian SDE-2/senior data engineers (product, service-company senior, good startups). Tier 1 stays small (23).
+
+- **Added to Tier 1:** `de.spark-partition-sizing` (promoted from Tier 2): repartition vs. coalesce, partition counts and output file counts are among the most-asked PySpark questions in India.
+- **Demoted:** `de.data-layout-clustering` Tier 2 -> Tier 3 (Z-order/liquid clustering is vendor-specific and rarely probed; sort-for-pruning already lives in Parquet/partitioning lessons).
+- **Promoted:** `de.spark-caching` Tier 3 -> Tier 2 as a question-only item (cache vs. persist is a common screening question).
+- **Judgment tags:** every `[J]` tag resolved to confirmed or revised inline. Tier 1 order/membership otherwise confirmed; `warehouse-lake-lakehouse` and `etl-vs-elt` stay Tier 1 for coverage but are authored as question-only/short.
+- **Facts checked** (verdicts):
+  - Spark 4.0 GA May 2025, ANSI mode default on, VARIANT type: **Verified**.
+  - AQE default-on since 3.2; `autoBroadcastJoinThreshold` 10 MB; broadcast cap ~8 GB / 512M rows; `shuffle.partitions`=200; `maxPartitionBytes`=128 MB; `dropDuplicatesWithinWatermark` since 3.5; Spark Connect since 3.4: **Verified**.
+  - Kafka 4.0 KRaft-only (ZooKeeper removed), KIP-848 GA in 4.0, idempotent producer default since 3.0, committed offset = next offset to read, idempotence keeps ordering with up to 5 in-flight: **Verified**.
+  - Airflow 3.0 GA April 2025, `execution_date` removed in favour of `logical_date`, `catchup_by_default=False`, Datasets -> Assets: **Verified**.
+  - Airflow 3 cron schedules no longer create data intervals by default: **Corrected** (see orchestration-dags; the "runs after the interval ends" claim is true for data-interval timetables / Airflow 2.x).
+  - Flink 2.0 (2025): **Verified**. Delta Lake 4.x release timing: **Unverified (check primary docs)**.
+  - Iceberg spec v3 adds deletion vectors, row lineage, variant: **Verified** for the feature set; exact engine support per version **Unverified**.
+  - DZone "repartition 33% faster" benchmark figure and DDIA 2nd-ed. chapter numbers (Ch.11 batch, Ch.12 streaming): **Unverified**.
+  - Unity/Polaris catalog names, Snowflake/BigQuery specifics: **Verified** as of general knowledge; do not state pricing/limits.
+
+
 ## 1. Summary
 
 - Real DE loops are **SQL-first, then Python, then data modeling, then pipeline/system design, then Spark internals.** Prep sites, Glassdoor reports for Meta DE, and Exponent/DataCamp guides all agree on that order. SQL lives in its own domain, so this list starts at modeling and pipelines.
@@ -12,7 +32,7 @@ Researched 2026-11-28. No `de.*` IDs exist yet in `content/ids.json`, so every I
   - reddit.com could not be fetched in this sandbox, so Reddit signal is second-hand (prep sites that cite Reddit threads, plus a MotherDuck digest of top r/dataengineering questions found by search).
   - Non-allowlisted hosts were blocked, and the shared web-search budget ran out after about 20 searches.
   - Ranking = **source-backed** where marked [S], **expert judgment** where marked [J].
-- Target: **22 Tier 1, 20 Tier 2, 10 Tier 3** concepts (52 total). That is far below the domain's softTarget of 500, deliberately.
+- Target: **23 Tier 1, 19 Tier 2, 10 Tier 3** concepts (52 total; after the 2026-11-28 review). That is far below the domain's softTarget of 500, deliberately.
 
 Version baseline used throughout (state it in lessons):
 - Spark 3.5 / 4.0 (4.0 GA May 2025: ANSI mode on by default, VARIANT type)
@@ -24,7 +44,7 @@ Version baseline used throughout (state it in lessons):
 
 ---
 
-## 2. Tier 1 — Must-have (22)
+## 2. Tier 1 — Must-have (23)
 
 ### de.idempotency-and-backfills — Idempotent pipelines & safe backfills
 - **Why:** [S] This is the single most repeated pipeline-design probe across prep sources (datadriven.io, dataford, DEV pipeline-design guides, Airflow guides). Every source says that "backfill is only safe if tasks are idempotent". It is also a Reddit-cited scenario: "backfill 6 months into a table a streaming job is writing".
@@ -185,7 +205,7 @@ Version baseline used throughout (state it in lessons):
 - **Misconceptions:**
   - The lakehouse replaces warehouses everywhere.
   - Data lakes have no schema.
-- **Animation:** WEAK-MODERATE. Architecture diagrams evolving over time. Consider making it a shorter lesson that leans on text. [J]
+- **Animation:** WEAK-MODERATE. Architecture diagrams evolving over time. Consider making it a shorter lesson that leans on text. **[judgment → revised: keep Tier 1 for the content, but author as question-only/short text lesson per CONCEPT_PRIORITIES; mostly definitional]**
 - **Prereqs:** de.open-table-formats (or teach before it as an overview)
 
 ### de.spark-execution-model — Spark execution model: driver, executors, jobs, stages, tasks
@@ -398,6 +418,7 @@ Version baseline used throughout (state it in lessons):
 - **Probes:**
   - Airflow's `logical_date` = the start of the data interval. A run for 2026-01-15 executes after the interval ends, on 01-16.
   - Catchup vs. backfill. Airflow 3.0 default `catchup_by_default=False`; it was True in 2.x.
+  - **Review correction:** in Airflow 3 the default for plain cron schedules changed (`create_cron_data_intervals=False`, i.e. `CronTriggerTimetable`): the run fires at the cron time with no data interval, so the "run for Jan 15 executes on the 16th" behaviour holds for Airflow 2.x and for `@daily`-style `CronDataIntervalTimetable`/data-interval schedules, not for every Airflow 3 cron DAG. State the version in the lesson.
   - Retries plus idempotent tasks.
   - Sensors: poke vs. reschedule mode, deferrable operators.
   - XCom only for small metadata.
@@ -436,19 +457,8 @@ Version baseline used throughout (state it in lessons):
 - **Animation:** MODERATE-YES. A WAP flow: write to a hidden branch → audit gates light green/red → publish (pointer swap) or quarantine. One step shows a silent upstream schema change caught at the gate.
 - **Prereqs:** de.idempotency-and-backfills, de.open-table-formats
 
----
-
-## 3. Tier 2 — Strong (20)
-
-### de.spark-adaptive-query-execution — Adaptive Query Execution (AQE)
-- **Why:** [S] "Interviewers may expect you to mention it" for skew and joins. AQE has been on by default since Spark 3.2.
-- **Probes:** Three features — coalescing post-shuffle partitions (advisory size), SMJ→BHJ switch, skew-join split. It works only at shuffle boundaries, so it can't fix scan-side problems.
-- **Misconceptions:** AQE makes tuning unnecessary.
-- **Animation:** YES. After a shuffle, the runtime stats panel appears; 200 tiny partitions merge into 12, and one fat partition splits into 4.
-- **Prereqs:** de.spark-shuffle, de.data-skew
-
 ### de.spark-partition-sizing — Spark partitions: sizing, repartition vs. coalesce, spill
-- **Why:** [S] repartition vs. coalesce is a perennial question (DZone, Spark docs, Databricks forum).
+- **Why:** [S] repartition vs. coalesce is a perennial question (DZone, Spark docs, Databricks forum). **Promoted to Tier 1 in review**: it is among the most-asked PySpark questions at Indian product and service-company loops (repartition vs. coalesce, "how many partitions?", output file counts).
 - **Probes:**
   - The ~128 MB input split (`maxPartitionBytes`).
   - `shuffle.partitions` = 200 default.
@@ -457,6 +467,17 @@ Version baseline used throughout (state it in lessons):
 - **Misconceptions:** "coalesce is always cheaper". The DZone benchmark showed repartition 33% faster in one case.
 - **Animation:** YES. Partitions as buckets; coalesce merges neighbors (and the upstream stage shrinks to 10 tasks), repartition reshuffles evenly.
 - **Prereqs:** de.spark-shuffle
+
+---
+
+## 3. Tier 2 — Strong (19)
+
+### de.spark-adaptive-query-execution — Adaptive Query Execution (AQE)
+- **Why:** [S] "Interviewers may expect you to mention it" for skew and joins. AQE has been on by default since Spark 3.2.
+- **Probes:** Three features — coalescing post-shuffle partitions (advisory size), SMJ→BHJ switch, skew-join split. It works only at shuffle boundaries, so it can't fix scan-side problems.
+- **Misconceptions:** AQE makes tuning unnecessary.
+- **Animation:** YES. After a shuffle, the runtime stats panel appears; 200 tiny partitions merge into 12, and one fat partition splits into 4.
+- **Prereqs:** de.spark-shuffle, de.data-skew
 
 ### de.spark-memory-and-oom — Spark memory model & diagnosing OOM
 - **Why:** [S] OOM debugging scenarios recur (Databricks forum, Spark interview sets).
@@ -471,8 +492,15 @@ Version baseline used throughout (state it in lessons):
 - **Animation:** MODERATE. An executor box with memory regions, where a fat task overflows.
 - **Prereqs:** de.spark-execution-model, de.data-skew
 
+### de.spark-caching — cache/persist: storage levels & when caching hurts
+- **Why:** **[judgment → revised: promoted from Tier 3 to Tier 2, question-only]** "cache vs. persist" is a frequent screening question at Indian Spark loops; shallow, so no animation.
+- **Probes:** `cache()` = `persist(MEMORY_AND_DISK)` for DataFrames; lazy until an action; caching a DataFrame used once wastes memory; `unpersist`; recompute vs. cache after a wide shuffle.
+- **Misconceptions:** `cache()` executes immediately; caching always speeds things up.
+- **Animation:** NO (question-only).
+- **Prereqs:** de.spark-execution-model
+
 ### de.spark-query-plans — Reading Spark plans: Catalyst, pushdown, `explain()`
-- **Why:** [J+S] "Plans, skew, caching, correctness" (prachub). Senior candidates are expected to read `Exchange`, `BroadcastHashJoin` and `PushedFilters`.
+- **Why:** **[judgment → confirmed: Tier 2]** [J+S] "Plans, skew, caching, correctness" (prachub). Senior candidates are expected to read `Exchange`, `BroadcastHashJoin` and `PushedFilters`.
 - **Probes:**
   - Logical → optimized → physical plan.
   - Predicate and projection pushdown into Parquet.
@@ -486,7 +514,7 @@ Version baseline used throughout (state it in lessons):
 - **Why:** [S] A data formats section exists in large question banks (OBenner repo).
 - **Probes:** Splittability (gzip CSV not splittable), schema embedding, Avro for Kafka/streaming writes, compression codecs (Snappy vs. ZSTD).
 - **Misconceptions:** Avro is "obsolete".
-- **Animation:** WEAK. Better as text plus a comparison table, or fold it into de.columnar-storage-parquet. [J]
+- **Animation:** WEAK. Better as text plus a comparison table, or fold it into de.columnar-storage-parquet. **[judgment → confirmed: Tier 2, question-only]**
 - **Prereqs:** de.columnar-storage-parquet
 
 ### de.schema-evolution — Schema evolution & schema registry compatibility
@@ -510,17 +538,6 @@ Version baseline used throughout (state it in lessons):
 - **Misconceptions:** A MERGE of 1 row is cheap.
 - **Animation:** YES. Update 3 rows: CoW rewrites a 512 MB file, while MoR adds a tiny delete file and the reader masks rows.
 - **Prereqs:** de.open-table-formats
-
-### de.data-layout-clustering — Clustering & layout: bucketing, sort order, Z-order, liquid clustering
-- **Why:** [J] Follows naturally from pruning, and commonly asked in Databricks/Snowflake shops (Snowflake clustering keys, micro-partitions).
-- **Probes:**
-  - Why sorting improves min/max pruning.
-  - Z-order interleaving for multi-column filters.
-  - Delta liquid clustering replacing partitioning + Z-order.
-  - Bucketing for join elimination (Hive/Spark).
-- **Misconceptions:** Z-order on high-cardinality IDs alone works well.
-- **Animation:** YES. A 2D grid of files colored by min/max; a query box overlaps fewer files after Z-ordering.
-- **Prereqs:** de.partitioning-and-pruning
 
 ### de.fact-table-types — Fact table types: transaction, periodic snapshot, accumulating snapshot, factless
 - **Why:** [S] Exponent has a dedicated accumulating-snapshot lesson; datadriven covers fact-table questions.
@@ -555,7 +572,7 @@ Version baseline used throughout (state it in lessons):
 - **Why:** [S] Normalized vs. denormalized facts and OBT are in Zach Wilson's syllabus and Meta reports ("denormalized fact tables").
 - **Probes:** Columnar storage makes wide tables cheap; nested structs/arrays; update anomalies; when to snowflake.
 - **Misconceptions:** 3NF in the warehouse is best practice.
-- **Animation:** WEAK-MODERATE. Better as text plus a question. [J]
+- **Animation:** WEAK-MODERATE. Better as text plus a question. **[judgment → confirmed: Tier 2, question-only]**
 - **Prereqs:** de.dimensional-modeling
 
 ### de.stream-state-and-checkpointing — Stateful streaming: state stores, checkpoints, recovery
@@ -571,7 +588,7 @@ Version baseline used throughout (state it in lessons):
 - **Prereqs:** de.event-time-and-watermarks, de.delivery-semantics
 
 ### de.stream-joins — Stream joins & enrichment (stream-stream, stream-table)
-- **Why:** [J+S] Common in design rounds ("enrich clicks with user profile").
+- **Why:** **[judgment → confirmed: Tier 2]** [J+S] Common in design rounds ("enrich clicks with user profile").
 - **Probes:**
   - Stream-stream joins need watermarks on both sides plus a time bound.
   - Stream-table via a compacted topic / lookup cache.
@@ -592,11 +609,11 @@ Version baseline used throughout (state it in lessons):
 - **Why:** [S] DLQs are listed in Kafka basics; poison-pill handling is a common design follow-up.
 - **Probes:** Poison pills blocking a partition, DLQ with error metadata, replay tooling, alerting on DLQ rate.
 - **Misconceptions:** DLQ = fire-and-forget.
-- **Animation:** MODERATE. A text-leaning lesson with one flow diagram. [J]
+- **Animation:** MODERATE. A text-leaning lesson with one flow diagram. **[judgment → confirmed: Tier 2, short]**
 - **Prereqs:** de.kafka-fundamentals, de.data-quality
 
 ### de.cloud-warehouse-internals — Cloud warehouse internals: separated storage/compute, micro-partitions, pruning
-- **Why:** [J] Snowflake/BigQuery are the most common DE targets. "Why is this query expensive" is a frequent question.
+- **Why:** **[judgment → revised: keep Tier 2, question-only; warehouse tuning is asked a lot at Indian Snowflake/BigQuery shops but has little animatable state beyond the pruning visual]** Snowflake/BigQuery are the most common DE targets. "Why is this query expensive" is a frequent question.
 - **Probes:**
   - Snowflake micro-partitions + metadata pruning.
   - BigQuery slots, bytes-scanned billing, partition/cluster.
@@ -613,14 +630,14 @@ Version baseline used throughout (state it in lessons):
   - Choose batch vs. stream, storage layout, idempotency, monitoring, backfill plan.
   - Cost.
 - **Misconceptions:** Opening with tools.
-- **Animation:** MODERATE. A walkthrough assembling the architecture incrementally (ad-click aggregator). Good capstone. [J]
+- **Animation:** MODERATE. A walkthrough assembling the architecture incrementally (ad-click aggregator). Good capstone. **[judgment → confirmed: Tier 2, capstone; author last]**
 - **Prereqs:** most of Tier 1
 
 ### de.medallion-and-layering — Layered architecture: raw/bronze → silver → gold, and dbt-style DAG modeling
 - **Why:** [S] ELT layering and dbt are ubiquitous in job posts. Interviewers ask "why keep raw?".
 - **Probes:** Immutable raw for replay, staging conventions, ref() DAGs, incremental models, where tests go.
 - **Misconceptions:** Medallion is a Databricks product feature (it's a naming convention).
-- **Animation:** WEAK-MODERATE. Text-leaning; merge with de.etl-vs-elt if bloat is a concern. [J]
+- **Animation:** WEAK-MODERATE. Text-leaning; merge with de.etl-vs-elt if bloat is a concern. **[judgment → confirmed: Tier 2, question-only; merge into etl-vs-elt]**
 - **Prereqs:** de.etl-vs-elt
 
 ### de.deduplication-strategies — Deduplication in batch and streaming
@@ -640,6 +657,7 @@ Version baseline used throughout (state it in lessons):
 
 | ID | Title | Why optional | Animation? |
 |---|---|---|---|
+| de.data-layout-clustering | (demoted from Tier 2) Z-order, liquid clustering, bucketing | Databricks-specific; sort-for-pruning already covered in Tier 1 | Yes (file grid) |
 | de.lambda-vs-kappa | Lambda vs. Kappa architectures | Mostly historical; fold the key point into batch-vs-streaming | Weak |
 | de.mapreduce-model | MapReduce as the ancestor of Spark | DDIA Ch.10 (1st ed.) background; useful only as a mental model | Moderate (map/shuffle/reduce) |
 | de.approximate-aggregations | HyperLogLog, approx_count_distinct, sketches | Asked at big-tech scale (DAU at billions) | Yes (register buckets) |
@@ -647,9 +665,19 @@ Version baseline used throughout (state it in lessons):
 | de.data-vault | Data Vault 2.0 (hubs, links, satellites) | Only relevant in enterprise/regulated shops | Weak |
 | de.gdpr-deletion-in-lakes | Right-to-be-forgotten on immutable storage | Real pain point (rewrite + vacuum + snapshot expiry); rare in interviews | Moderate |
 | de.backpressure | Backpressure & flow control in streaming | Flink/Kafka consumer-lag scenarios | Moderate |
-| de.spark-caching | cache/persist storage levels & when caching hurts | Frequent junior question, shallow | Weak — better as a question |
 | de.data-lineage-and-catalogs | Lineage, catalogs, OpenLineage | Governance-side; rarely probed deeply | Weak |
 | de.sessionization | Sessionization (batch SQL & session windows) | Classic exercise; mostly SQL; a good question seed | Moderate |
+
+### (Tier 3 detail) de.data-layout-clustering — Clustering & layout: bucketing, sort order, Z-order, liquid clustering
+- **Why:** **[judgment → revised: demote to Tier 3. Z-order/liquid clustering is Databricks-specific and rarely probed beyond "sort for pruning", which is already in columnar-storage-parquet and partitioning-and-pruning]** Follows naturally from pruning, and commonly asked in Databricks/Snowflake shops (Snowflake clustering keys, micro-partitions).
+- **Probes:**
+  - Why sorting improves min/max pruning.
+  - Z-order interleaving for multi-column filters.
+  - Delta liquid clustering replacing partitioning + Z-order.
+  - Bucketing for join elimination (Hive/Spark).
+- **Misconceptions:** Z-order on high-cardinality IDs alone works well.
+- **Animation:** YES. A 2D grid of files colored by min/max; a query box overlaps fewer files after Z-ordering.
+- **Prereqs:** de.partitioning-and-pruning
 
 ---
 
@@ -691,7 +719,7 @@ Version baseline used throughout (state it in lessons):
 
 ---
 
-## 7. Suggested authoring order (judgment)
+## 7. Suggested authoring order (judgment → confirmed)
 
 1. Storage: columnar-storage-parquet → partitioning-and-pruning → small-files-problem → open-table-formats
 2. Spark: spark-execution-model → spark-shuffle → spark-join-strategies → data-skew
@@ -700,7 +728,7 @@ Version baseline used throughout (state it in lessons):
 5. Modeling: dimensional-modeling → slowly-changing-dimensions
 6. Rest of Tier 1, then Tier 2
 
-The highest-value animations are skew, shuffle, watermarks, SCD2, the Kafka offset/rebalance flow, table-format commits and backfill replays.
+**[judgment → confirmed; one change: insert spark-partition-sizing after spark-shuffle in step 2]** The highest-value animations are skew, shuffle, watermarks, SCD2, the Kafka offset/rebalance flow, table-format commits and backfill replays.
 
 Accuracy notes to place in step `notes`:
 - AQE default-on since Spark 3.2.

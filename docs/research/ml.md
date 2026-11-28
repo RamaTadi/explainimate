@@ -2,6 +2,21 @@
 
 _Research date: 2026-11-28. Domain folder `content/ml/` exists (domain.json only, zero concepts, no `ml.*` IDs in `content/ids.json`), so every ID below is free._
 
+## Review (2026-11-28, audience: 20–50 LPA)
+
+Reviewed for Indian SDE-2/senior ML, DS and MLE candidates (2–8 yrs), not research/staff loops. Own knowledge only, no web.
+
+- **Tier 1: 23 → 22.** Demoted `ml.mle-and-map` to Tier 2 (derivation-heavy; MLE intuition is inlined as a chapter of `ml.cross-entropy-loss`, whose prerequisite is now `ml.bayes-theorem`). Everything else in Tier 1 is confirmed as essential at this level.
+- **Tier 2: 19 → 20.** Added `ml.cnn-basics` and `ml.rnn-lstm-basics` (genai.md explicitly hands RNN/LSTM to this domain, and CNN/transfer learning is a staple of Indian DS/MLE breadth rounds). Added `ml.mle-and-map` (from Tier 1). Demoted `ml.loss-function-zoo` and `ml.curse-of-dimensionality` to Tier 3 (each is one chapter in a parent lesson).
+- **Tier 3: 11 → 13** (the two demotions above).
+- **Flagships:** unchanged (see CONCEPT_PRIORITIES.md).
+- **Judgment tags** (Bayes, SVM, calibration, loss zoo, Tier 2/3 boundary) are marked `[judgment → confirmed]` or `[judgment → revised: ...]` inline.
+- **Depth guidance:** `ml.xgboost-internals` stays Tier 2 but should lead with tuning order and practical behaviour; the second-order Taylor derivation is a short optional chapter. `ml.hypothesis-testing` + `ml.central-limit-theorem` are heavily asked for DS roles; keep them concrete.
+- **Facts:** the research file has no dated/version facts. Technical claims checked from knowledge: AUC = Mann-Whitney **Verified**; RF variance ρσ²+(1−ρ)σ²/B **Verified**; XGBoost leaf weight −G/(H+λ) **Verified**; BN "internal covariate shift" disputed by Santurkar et al. 2018 **Verified**; AdamW (Loshchilov & Hutter), decoupled weight decay **Verified**; Bergstra & Bengio 2012 random search **Verified**; sigmoid max derivative 0.25 **Verified**; n ≈ 16σ²/δ² per arm (α=0.05, power 0.8) **Verified** (rule of thumb, for a two-sided test of a mean difference δ); log₂27 ≈ 4.75 bits **Verified**; optimal decision-tree learning NP-hard **Verified**; micro-F1 = accuracy for single-label multiclass **Verified**. **Corrected:** default `max_features` ≈ √p is the sklearn RandomForestClassifier default; sklearn's RandomForestRegressor default uses all features (and defaults change by version), so state the convention in notes. Citation counts, upvote counts and "N Qs" tallies attributed to question banks are **Unverified (beyond confident knowledge — check primary docs)**.
+- **Skip additions:** none beyond the existing list; add "ML feature-selection catalogue (filter/wrapper/embedded) as its own lesson" to question-only (fold into L1, feature-importance).
+
+---
+
 ## 1. Summary
 
 - Across every source that lists real interview questions (the Chip Huyen ML Interviews Book, alexeygrigorev/data-science-interviews, amitshekhariitbhu's cheat sheet, alirezadir's MLE guide, Glassdoor/Blind snippets), the same core comes up again and again: **bias-variance/overfitting, regularization (L1 vs L2), validation/CV, classification metrics (precision/recall/F1, ROC vs PR), class imbalance, logistic/linear regression, trees → random forest → gradient boosting, gradient descent, and leakage**. That core is Tier 1.
@@ -13,7 +28,7 @@ _Research date: 2026-11-28. Domain folder `content/ml/` exists (domain.json only
 
 ---
 
-## 2. Tier 1 — Must-have (23)
+## 2. Tier 1 — Must-have (22)
 
 ### ml.bias-variance-tradeoff — Bias–Variance Tradeoff & Over/Underfitting
 - **Why:** This is the single most-cited ML theory question. It is in every list consulted: Chip Huyen 7.3 Q4–7, alexeygrigorev "Linear regression"/"Validation", Indeed, DataCamp, Exponent. *Source-backed.*
@@ -62,7 +77,7 @@ _Research date: 2026-11-28. Domain folder `content/ml/` exists (domain.json only
 - **Probes:** Derive binary CE from the Bernoulli likelihood. Why is MSE+sigmoid a poor pairing? (Non-convex in the weights for LR, and the gradient vanishes when the model is confidently wrong.) Softmax + CE gradient = p − y. Label smoothing (brief). Log loss vs accuracy as a metric.
 - **Misconceptions:** CE and NLL are different losses; for one-hot/binary targets they are the same quantity. "Log loss punishes wrong predictions linearly", when it is unbounded as p→0 for the true class.
 - **Animation:** Plot −log(p) for the true class next to (1−p)². Slide a predicted probability and show both penalties and their gradients. CE's gradient stays large when the prediction is confidently wrong, while MSE-through-sigmoid flattens. Then softmax bars over 3 classes as logits move. **Worthy.**
-- **Prereqs:** ml.mle-and-map.
+- **Prereqs:** ml.bayes-theorem (MLE intro is a chapter of this lesson; full treatment in ml.mle-and-map).
 
 ### ml.l1-l2-regularization — L1 vs L2 Regularization (and Early Stopping)
 - **Why:** alexeygrigorev has a whole "Regularization" section (10 Qs). Chip Huyen 7.1 Q18 asks "why does L1 give sparsity?" Indeed/DataCamp list it as the standard follow-up to overfitting. *Source-backed.*
@@ -108,7 +123,7 @@ _Research date: 2026-11-28. Domain folder `content/ml/` exists (domain.json only
 
 ### ml.random-forest — Bagging & Random Forests
 - **Why:** alexeygrigorev "Random forest" (9 Qs). Chip Huyen 8.1.2 Q8 (bagging vs boosting) and 7.1 Q17 (why ensembling helps). An Amazon phone screen on Blind asked "boosting vs bagging". *Source-backed.*
-- **Probes:** Bootstrap + averaging reduces variance. Why randomize features? (To decorrelate trees: the variance of an average of B trees with pairwise correlation ρ is ρσ² + (1−ρ)σ²/B.) OOB error. Do more trees overfit? (No, but the returns diminish.) Parallelizable. Behavior with correlated features (importance gets split between them). Default max_features ≈ √p for classification.
+- **Probes:** Bootstrap + averaging reduces variance. Why randomize features? (To decorrelate trees: the variance of an average of B trees with pairwise correlation ρ is ρσ² + (1−ρ)σ²/B.) OOB error. Do more trees overfit? (No, but the returns diminish.) Parallelizable. Behavior with correlated features (importance gets split between them). Default max_features ≈ √p for classification (sklearn RandomForestClassifier; the regressor default differs, so note the library convention).
 - **Misconceptions:** Adding trees causes overfitting. RF reduces bias. Impurity importance is reliable; it is biased toward high-cardinality features and is computed on training data (see ml.feature-importance).
 - **Animation:** Draw 3–5 bootstrap samples (dots duplicate or vanish), grow a jagged tree on each, and overlay the boundaries. Averaging smooths into a stable boundary. A ρ slider shows the variance-floor formula. OOB dots light up per tree. **Worthy.**
 - **Prereqs:** ml.decision-trees.
@@ -119,13 +134,6 @@ _Research date: 2026-11-28. Domain folder `content/ml/` exists (domain.json only
 - **Misconceptions:** "Boosting fits residuals" only for MSE; in general it fits the gradient of an arbitrary loss. More trees are always better, when it does overfit without early stopping. Boosting can't be parallelized at all; split-finding within a tree can.
 - **Animation:** 1-D regression. Start from the mean prediction, plot residuals as vertical bars, fit a stump to the residuals, and add η × stump to the ensemble curve. Repeat ~8 rounds while the curve hugs the data and the residual bars shrink. Then train/val loss vs rounds with an early-stopping marker. Then a side-by-side RF (parallel) vs GBDT (sequential) diagram. **Flagship-worthy.**
 - **Prereqs:** ml.decision-trees, ml.gradient-descent.
-
-### ml.mle-and-map — Maximum Likelihood & MAP Estimation
-- **Why:** amitshekhar ("MLE vs MAP", "Bayesian vs frequentist"), Chip Huyen 7.3 Q22 and 26–27, and the logistic-regression derivation screens. It ties losses to probability: MSE ⇔ Gaussian noise, CE ⇔ Bernoulli. *Source-backed.*
-- **Probes:** Derive the MLE of a coin's p. Show that least squares = MLE under Gaussian noise. MAP = MLE + log-prior → regularization. When do MAP and MLE coincide? (Uniform prior; large n.) Why maximize the log-likelihood?
-- **Misconceptions:** MAP gives a distribution; it gives a point (the posterior mode). MLE is unbiased; the MLE of a Gaussian's variance is biased (divides by n).
-- **Animation:** Coin flips accumulate while the likelihood curve over p sharpens and its peak tracks the sample frequency. Add a Beta prior curve; the posterior shifts and the MAP peak moves between the prior and the data, converging to the MLE as n grows. Then a "Gaussian noise ⇒ squared error" reveal. **Worthy.**
-- **Prereqs:** ml.bayes-theorem.
 
 ### ml.feature-scaling — Feature Scaling & Normalization
 - **Why:** Chip Huyen 8.1.2 Q2 and Q11 (LR, kernel methods), alexeygrigorev ("when do we need normalization for linear models?"), and Indeed's list. *Source-backed.*
@@ -170,7 +178,7 @@ _Research date: 2026-11-28. Domain folder `content/ml/` exists (domain.json only
 - **Prereqs:** ml.central-limit-theorem (can teach jointly).
 
 ### ml.bayes-theorem — Bayes' Theorem & Base Rates
-- **Why:** amitshekhar (Bayes' theorem), Chip Huyen 5.2.1 (probability questions are mostly Bayes/conditional), and the classic "rare disease, 99% accurate test" question. Bayes also underpins Naive Bayes and MAP. *Judgment + source-backed.*
+- **Why:** amitshekhar (Bayes' theorem), Chip Huyen 5.2.1 (probability questions are mostly Bayes/conditional), and the classic "rare disease, 99% accurate test" question. Bayes also underpins Naive Bayes and MAP. *Judgment + source-backed.* **[judgment → confirmed]** (base-rate neglect is a staple, and the lesson is short.)
 - **Probes:** The disease-test posterior, which is usually low because of the base rate. Prior, likelihood, posterior and evidence. Link to precision: precision is P(y = 1 | ŷ = 1) and depends on prevalence.
 - **Misconceptions:** Base-rate neglect; confusing P(A|B) with P(B|A).
 - **Animation:** A population of 10,000 icons. Highlight the prevalence, then test positives among sick and healthy. Zoom into the positive group to reveal that most are healthy. Slide the prevalence to see the posterior change. **Worthy (natural-frequency visual).**
@@ -178,7 +186,7 @@ _Research date: 2026-11-28. Domain folder `content/ml/` exists (domain.json only
 
 ---
 
-## 3. Tier 2 — Strong (19)
+## 3. Tier 2 — Strong (20)
 
 ### ml.missing-data-and-outliers — Missing Values & Outliers
 - **Why:** Chip Huyen 7.2 Q10, 12a–b. An Amazon breadth screen on Blind asked "how to deal with missing/dirty data". amitshekhar lists it, and Exponent top Qs include missing data. *Source-backed.*
@@ -202,7 +210,7 @@ _Research date: 2026-11-28. Domain folder `content/ml/` exists (domain.json only
 - **Prereqs:** ml.feature-scaling, ml.bias-variance-tradeoff.
 
 ### ml.svm-and-kernels — Support Vector Machines & the Kernel Trick
-- **Why:** Chip Huyen 8.1.2 Q11 and 14a–d, amitshekhar (SVM, kernel trick), Exponent guide lists SVMs. Asked less than it used to be, but still common in breadth rounds. *Judgment: Tier 2.*
+- **Why:** Chip Huyen 8.1.2 Q11 and 14a–d, amitshekhar (SVM, kernel trick), Exponent guide lists SVMs. Asked less than it used to be, but still common in breadth rounds. **[judgment → confirmed]** Tier 2 (asked less than before; keep margin/kernel intuition, skip the dual derivation).
 - **Probes:** Max-margin, support vectors, hinge loss, soft margin C. Kernel trick: inner products in feature space without computing φ. RBF γ and overfitting. Scaling needed. Why SVMs went out of favor for big data (O(n²)–O(n³) kernel training).
 - **Misconceptions:** Kernels are only for SVMs. Large C = more regularization; it is the opposite. SVM outputs are probabilities; they need Platt scaling.
 - **Animation:** Yes. Margin "street" widening to the support vectors; then 1-D points that are not separable lifted into 2-D via x → (x, x²) and becoming separable. Highly visual.
@@ -243,13 +251,6 @@ _Research date: 2026-11-28. Domain folder `content/ml/` exists (domain.json only
 - **Animation:** Yes, short. A flat valley in loss space when x₁ ≈ x₂, so many (w₁, w₂) are equally good; the ridge penalty turns the valley into a bowl.
 - **Prereqs:** ml.linear-regression, ml.l1-l2-regularization.
 
-### ml.curse-of-dimensionality — Curse of Dimensionality
-- **Why:** alexeygrigorev (asked twice), amitshekhar.
-- **Probes:** Distances concentrate; data becomes sparse; volume sits near the shell. Effect on kNN. Why linear models and trees cope better.
-- **Misconceptions:** More features are always better given enough regularization.
-- **Animation:** Yes, short. A histogram of pairwise distances narrowing as d goes 2 → 100; the fraction of a hypercube needed to capture 10% of the points.
-- **Prereqs:** ml.knn.
-
 ### ml.feature-importance — Feature Importance (Impurity, Permutation, SHAP)
 - **Why:** alexeygrigorev (feature importance in GBDT, continuous vs discrete differences). PracHub's XGBoost guide lists "feature-importance pitfalls". amitshekhar (explainability). *Source-backed.*
 - **Probes:** Bias of impurity (MDI) importance toward high-cardinality/continuous features, and why it is computed on training data. Permutation importance on held-out data and its correlated-feature caveat. SHAP: additive attributions from Shapley values. Importance ≠ causality.
@@ -258,7 +259,7 @@ _Research date: 2026-11-28. Domain folder `content/ml/` exists (domain.json only
 - **Prereqs:** ml.random-forest, ml.gradient-boosting.
 
 ### ml.probability-calibration — Probability Calibration
-- **Why:** PracHub's XGBoost probes include calibration; a dev.to evaluation post and Chip Huyen-adjacent "log loss vs accuracy" questions. It matters for ads, fraud and risk. *Judgment: rising importance.*
+- **Why:** PracHub's XGBoost probes include calibration; a dev.to evaluation post and Chip Huyen-adjacent "log loss vs accuracy" questions. It matters for ads, fraud and risk. **[judgment → confirmed]** Tier 2 (fintech/ads/risk roles at Indian product companies probe it).
 - **Probes:** Reliability diagrams. Platt (sigmoid) vs isotonic. Which models are miscalibrated (SVM, NB, boosted trees, resampled training). Brier score mixes calibration and discrimination. Calibrate on a held-out set.
 - **Misconceptions:** AUC measures calibration (it is invariant to monotone transforms). Higher accuracy → better calibration.
 - **Animation:** Yes. Bin predictions to build a reliability curve below or above the diagonal; isotonic snaps it to the diagonal while the ROC curve stays identical.
@@ -270,6 +271,27 @@ _Research date: 2026-11-28. Domain folder `content/ml/` exists (domain.json only
 - **Misconceptions:** XGBoost is a different algorithm from GBDT; it is a regularized, optimized implementation.
 - **Animation:** Partly. A histogram-binned split search; the gain formula filling in G and H sums. Much can be text.
 - **Prereqs:** ml.gradient-boosting.
+
+### ml.cnn-basics — Convolutional Nets: Convolution, Pooling, Receptive Field & Transfer Learning
+- **Why:** Added in review. Standard in Indian DS/MLE breadth rounds ("why convolution instead of dense layers?", "what does a filter learn?", "how would you fine-tune a pretrained ResNet on 5k images?"). amitshekhar and alirezadir DL sections cover it; genai.md leaves it to this domain. *[judgment → added: coverage gap]*
+- **Probes:** Weight sharing and locality (parameter count vs a dense layer); stride, padding, output-size formula; pooling; receptive field growth with depth; translation equivariance vs invariance; 1×1 convolutions; transfer learning (freeze backbone, fine-tune with lower LR); data augmentation; BN placement (see ml.dropout-and-batchnorm).
+- **Misconceptions:** CNNs are invariant to translation (convolution is equivariant; pooling adds approximate invariance). Pooling is required. More depth always helps (residual connections exist because it doesn't).
+- **Animation:** A 3×3 kernel slides over an image, filling the feature map; stack layers and show the receptive field growing; then a parameter-count comparison (dense vs conv). **Worthy.**
+- **Prereqs:** ml.backpropagation, ml.vanishing-gradients-and-activations.
+
+### ml.rnn-lstm-basics — Sequence Models: RNN, Vanishing Gradients Through Time, LSTM/GRU
+- **Why:** Added in review. genai.md explicitly assigns RNN/LSTM history to this domain; still asked in Indian DS/NLP/time-series screens ("why LSTM over RNN?", "why did transformers replace RNNs?"). Keep it short; the transformer comparison is one closing chapter. *[judgment → added: coverage gap]*
+- **Probes:** Hidden-state recurrence; backprop through time; why gradients vanish/explode over long sequences; LSTM gates (forget/input/output) and the cell state as an additive highway; GRU as a simplification; why RNNs can't parallelise over time; gradient clipping.
+- **Misconceptions:** LSTMs eliminate vanishing gradients entirely (they mitigate). Gates are hard switches (they are soft sigmoids).
+- **Animation:** An unrolled RNN with a gradient signal shrinking step by step; then an LSTM cell where the cell state carries information along a nearly unchanged path while gates open and close. **Worthy, one ~8 min lesson.**
+- **Prereqs:** ml.backpropagation, ml.vanishing-gradients-and-activations.
+
+### ml.mle-and-map — Maximum Likelihood & MAP Estimation
+- **Why:** amitshekhar ("MLE vs MAP", "Bayesian vs frequentist"), Chip Huyen 7.3 Q22 and 26–27, and the logistic-regression derivation screens. It ties losses to probability: MSE ⇔ Gaussian noise, CE ⇔ Bernoulli. *Source-backed.* **[Moved Tier 1 → Tier 2: derivation-heavy; the MLE ⇔ cross-entropy link is taught as a chapter inside ml.cross-entropy-loss.]**
+- **Probes:** Derive the MLE of a coin's p. Show that least squares = MLE under Gaussian noise. MAP = MLE + log-prior → regularization. When do MAP and MLE coincide? (Uniform prior; large n.) Why maximize the log-likelihood?
+- **Misconceptions:** MAP gives a distribution; it gives a point (the posterior mode). MLE is unbiased; the MLE of a Gaussian's variance is biased (divides by n).
+- **Animation:** Coin flips accumulate while the likelihood curve over p sharpens and its peak tracks the sample frequency. Add a Beta prior curve; the posterior shifts and the MAP peak moves between the prior and the data, converging to the MLE as n grows. Then a "Gaussian noise ⇒ squared error" reveal. **Worthy.**
+- **Prereqs:** ml.bayes-theorem.
 
 ### ml.entropy-and-kl-divergence — Entropy, Cross-Entropy & KL Divergence
 - **Why:** amitshekhar (entropy, CE, KL), Chip Huyen 7.3 Q24–25 (max entropy; measuring distance between distributions).
@@ -306,16 +328,10 @@ _Research date: 2026-11-28. Domain folder `content/ml/` exists (domain.json only
 - **Animation:** Moderate. Train and serve histograms sliding apart; a fixed decision boundary becoming wrong under concept shift. ML-system-design depth belongs to `system-design.`; keep this conceptual.
 - **Prereqs:** ml.cross-validation.
 
-### ml.loss-function-zoo — Choosing a Loss: Hinge, Huber, Quantile, Focal
-- **Why:** The Exponent rubric's "Optimization" signal is to identify a loss function; amitshekhar (focal loss, L1 vs L2 loss); Chip Huyen 7.3 Q28 (a custom error-constraint metric). *Judgment: ties optimization to business needs.*
-- **Probes:** Loss vs metric (optimize log loss, report F1). Quantile/pinball loss for prediction intervals; Huber for outliers; focal loss for easy-negative domination; hinge vs logistic.
-- **Misconceptions:** The training loss must equal the evaluation metric.
-- **Animation:** Yes, short. Overlay the loss curves as a function of margin/residual.
-- **Prereqs:** ml.regression-metrics, ml.cross-entropy-loss.
 
 ---
 
-## 4. Tier 3 — Niche / optional (11)
+## 4. Tier 3 — Niche / optional (13)
 
 | ID | Title | Why optional | Animation? |
 |---|---|---|---|
@@ -329,6 +345,8 @@ _Research date: 2026-11-28. Domain folder `content/ml/` exists (domain.json only
 | ml.multiple-testing | Multiple Comparisons (Bonferroni, BH/FDR) | Chip Huyen 5.2.2 Q17; fold into hypothesis testing if trimming | Short |
 | ml.lda-linear-discriminant | Linear Discriminant Analysis | Rare in interviews; PCA contrast only | Optional |
 | ml.time-series-basics | Time-Series Forecasting Basics (lags, stationarity, trees can't extrapolate) | alexeygrigorev "Time series" section; leakage part already in Tier 1 | Partly |
+| ml.loss-function-zoo | Choosing a Loss: Hinge, Huber, Quantile, Focal | Demoted from Tier 2 in review: one chapter in regression-metrics / cross-entropy-loss / class-imbalance | Yes, short: overlay loss curves |
+| ml.curse-of-dimensionality | Curse of Dimensionality | Demoted from Tier 2 in review: a chapter of ml.knn (distance concentration histogram) | Yes, short |
 | ml.convex-optimization | Convexity & Why It Matters | Chip Huyen 5.1.4; mostly supports other lessons | Text + short visual |
 
 ---
