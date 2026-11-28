@@ -1,0 +1,24 @@
+{
+  "id": "think.train-without-loss",
+  "title": "How would you train an ML model without a loss function?",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": ["first-principles", "optimization", "machine-learning"],
+  "type": "first-principles",
+  "prompt": "An interviewer asks: **\"How would you train a machine-learning model without a loss function?\"**",
+  "modelAnswer": "Start by questioning the premise from first principles:\n\n> \"Training *means* adjusting parameters to make the model better. 'Better' has to be defined by something we can measure — that measurement **is** the loss (or objective). Without one there's no notion of better or worse, so there's nothing to train toward. For gradient-based models, the loss is literally what we differentiate: the gradient of the loss tells each weight which direction to move. No loss, no gradient, no direction — the compass is gone.\"\n\nThen show you understand *why* the question is tempting, by covering the cases that look loss-free but aren't:\n\n- **Non-differentiable goals** (accuracy, a business KPI): you still have an objective; you optimize a differentiable *surrogate* (cross-entropy) or use gradient-free search (evolutionary methods, Bayesian optimization) that still compares candidates by a score.\n- **Reinforcement learning**: there's a reward instead of a loss — maximizing reward is the objective (policy gradients turn it into a loss).\n- **Unsupervised / self-supervised learning**: no labels, but there is still a loss — reconstruction error, contrastive loss, likelihood, k-means' within-cluster distance.\n- **k-NN or lookup-based models**: no 'training' loop at all; they memorize data. The choice of *k* is still made by measuring validation error.\n\nConclusion: \"You can drop *labels*, *gradients* or an *explicit* formula, but not the objective itself. Something must define success, or learning is just random change.\"",
+  "interviewerIsTesting": "Whether you reason from what training fundamentally is instead of reaching for buzzwords; whether you can confidently say 'you can't' and justify it, then show depth by distinguishing loss from labels, gradients and differentiability.",
+  "weakAnswers": [
+    { "answer": "\"Use unsupervised learning — it doesn't need a loss.\"", "whyWrong": "Unsupervised learning has no labels, but it absolutely has losses (reconstruction, likelihood, clustering distortion)." },
+    { "answer": "\"Use reinforcement learning instead.\"", "whyWrong": "RL replaces the label with a reward signal, which is still an objective to optimize — a loss in disguise." },
+    { "answer": "\"Just use accuracy.\"", "whyWrong": "Accuracy *is* an objective (so the premise isn't escaped), and it's piecewise constant, so it gives zero gradient almost everywhere — which is why surrogates exist." }
+  ],
+  "followUps": [
+    { "q": "Why can't we just optimize accuracy directly with gradient descent?", "a": "Accuracy changes only when a prediction crosses the decision threshold, so its gradient is zero almost everywhere and undefined at the jumps. Cross-entropy is a smooth surrogate whose gradient carries information everywhere." },
+    { "q": "Is the loss the same as the evaluation metric?", "a": "Not necessarily. The loss is what's optimized (needs to be smooth for gradients); the metric is what the business cares about (accuracy, F1, revenue). Pick a loss whose improvements track the metric, and validate on the metric." },
+    { "q": "Name a gradient-free way to train a model.", "a": "Evolution strategies / genetic algorithms, random search, or Bayesian optimization — all still need a fitness/score to compare candidates." }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-11-28"
+}

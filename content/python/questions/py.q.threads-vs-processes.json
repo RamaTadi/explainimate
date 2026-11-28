@@ -1,0 +1,28 @@
+{
+  "id": "py.q.threads-vs-processes",
+  "title": "Threads, processes or asyncio?",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": ["concurrency", "gil", "performance"],
+  "prompt": "You need to speed up a Python job. When would you use **threads**, **multiprocessing**, or **asyncio**? Walk through your reasoning.",
+  "answer": "First classify the work, because in CPython the **GIL** lets only one thread execute Python bytecode at a time.\n\n- **I/O-bound** (HTTP calls, DB queries, disk): threads work well because blocking I/O releases the GIL, so waits overlap. `ThreadPoolExecutor` for tens–hundreds of tasks using blocking libraries. **asyncio** for thousands of concurrent connections with async-native libraries — one thread, cooperative switching at `await`, low per-task overhead.\n- **CPU-bound pure Python** (parsing, loops, feature engineering in Python): threads give no speedup. Use **processes** (`ProcessPoolExecutor`, `multiprocessing`) — each has its own interpreter and GIL. Mind the costs: process start-up and pickling arguments/results, so send large chunks of work and small messages.\n- **CPU-bound in C extensions** (NumPy, pandas internals, compression, hashing): these often release the GIL, so threads can run in parallel — or vectorize instead of parallelizing.\n\nAlways **measure** first, and remember the GIL doesn't make shared state safe — use locks or queues. Newer options: per-interpreter GIL (3.12) / `concurrent.interpreters` (3.14), and the free-threaded build (3.13 experimental, 3.14 supported, not default).",
+  "strongAnswerCovers": [
+    "Classifies the workload: I/O-bound vs CPU-bound (and C-extension CPU work)",
+    "Explains the GIL's role and that blocking I/O releases it",
+    "Processes for CPU-bound pure Python, with pickling / start-up costs",
+    "asyncio = single-threaded concurrency for I/O, needs async libraries, blocking calls stall the loop",
+    "Mentions measuring, and that the GIL doesn't replace locks"
+  ],
+  "commonWrongAnswers": [
+    { "answer": "Python can't do parallelism because of the GIL.", "whyWrong": "Processes run in parallel, C extensions release the GIL, and I/O waits overlap. The GIL limits only parallel execution of Python bytecode in one interpreter." },
+    { "answer": "asyncio makes CPU-heavy code faster.", "whyWrong": "asyncio runs on one thread; CPU-bound coroutines block the event loop. It helps only with waiting." },
+    { "answer": "Just use more threads for CPU-bound work.", "whyWrong": "Threads serialize on the GIL for pure-Python CPU work; more threads usually add contention, not speed." }
+  ],
+  "followUps": [
+    { "q": "Your ProcessPoolExecutor version is slower than the sequential one. Why might that be?", "a": "Overhead dominates: each task is tiny, or large data is pickled to and from workers. Batch work into bigger chunks, share data via files/shared memory, or reduce what you send." },
+    { "q": "How do you call a blocking library from asyncio code?", "a": "Offload it with `await asyncio.to_thread(fn, ...)` (or `loop.run_in_executor`), so the event loop keeps running." }
+  ],
+  "relatedConcepts": ["py.gil"],
+  "lastReviewedBy": "claude-authoring 2026-11-28"
+}

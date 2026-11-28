@@ -12,7 +12,7 @@
 4. everything reachable from a root is kept;
 5. the rest is garbage: finalizers run (safe since PEP 442), then `tp_clear` breaks the cycles and normal deallocation frees them.
 
-It is **generational**: new objects start in gen 0, which is collected when allocations − deallocations exceed a threshold (CPython 3.12 defaults: `(700, 10, 10)`); survivors are promoted to gens 1 and 2, scanned less often. `gc.disable()` only stops cycle collection — refcounting still frees everything else. (3.14 switched to an incremental collector with different defaults.)
+It is **generational**: new objects start in gen 0, which is collected when allocations − deallocations exceed a threshold (CPython 3.12 defaults: `(700, 10, 10)`); survivors are promoted to gens 1 and 2, scanned less often. `gc.disable()` only stops cycle collection — refcounting still frees everything else. (3.13 raised the gen-0 threshold to 2000; 3.14 switched to an incremental collector — check `gc.get_threshold()` on your version.)
 
 **Identity traps.** CPython caches ints −5…256, so `is` appears to work for small numbers but fails for larger ones; since 3.12, `None`/`True`/`False`/small ints are **immortal** (PEP 683). Use `is` only for singletons; use `==` for values.
 

@@ -1,0 +1,24 @@
+{
+  "id": "think.train-delhi-kanyakumari",
+  "title": "Make a Delhi–Kanyakumari train profitable",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 4,
+  "tags": ["case", "pricing", "operations", "data-science"],
+  "type": "case",
+  "prompt": "A long-distance train runs **Delhi to Kanyakumari** (~3,700 km, ~2.5 days). As the **data scientist**, what decisions would you analyze to make it more profitable?",
+  "modelAnswer": "Structure it as **profit = revenue − cost**, then find the levers data can move.\n\n**1. Understand the demand, segment by segment (before changing anything).** Ticket data by origin–destination pair, class, booking lead time and season. Key insight for long routes: very few passengers ride end-to-end. The train is really dozens of overlapping trips (Delhi–Agra, Bhopal–Nagpur, Chennai–Madurai…). Build a seat-occupancy matrix: for every segment of the route, how full is each coach?\n\n**2. Revenue levers.**\n- **Seat reuse across segments:** a berth sold Delhi→Bhopal can be resold Bhopal→Nagpur. Optimize quotas per segment (the airline 'O&D revenue management' problem) instead of selling end-to-end first.\n- **Dynamic pricing / fare buckets:** price by lead time and expected demand; measure price elasticity per segment and class with past data or controlled tests.\n- **Coach mix:** if AC-3 sells out weeks ahead and sleeper runs half empty in the south, rebalance coaches (subject to rolling-stock constraints).\n- **Ancillary revenue:** catering demand forecasting (cut waste, avoid stock-outs), advertising, premium services.\n\n**3. Cost levers.** Fuel/energy per km, staffing per coach, maintenance schedules (predictive maintenance on failure data), idle time at terminals, food waste.\n\n**4. Schedule decisions.** Departure times that match demand peaks at major intermediate stations; stop selection (each extra stop adds time but may add high-yield segments); frequency (daily vs 3×/week) given load factors.\n\n**5. Prioritize and test.** Rank levers by impact × feasibility. Pilot changes (a fare-bucket change on some departures, a coach swap for one season) and measure against a control, watching both profit and service metrics (occupancy, waitlist, complaints) — it's also public infrastructure, so access and regulation constrain pricing.\n\nSummary: \"The big lever is treating it as many short trips and managing inventory and price per segment, backed by occupancy and elasticity data, validated with experiments.\"",
+  "interviewerIsTesting": "Structured thinking (a clear profit framework), domain insight (segment-level demand on long routes), the ability to translate business levers into concrete data and models, prioritization, and awareness of experimentation and real-world constraints.",
+  "weakAnswers": [
+    { "answer": "\"Raise ticket prices.\"", "whyWrong": "One lever, no data, ignores elasticity, competition with buses/flights and regulatory limits — and doesn't explain how a data scientist would decide." },
+    { "answer": "\"Build an ML model to predict demand.\"", "whyWrong": "A tool, not a decision. Strong answers say which decision the prediction informs (quotas, pricing, coach mix) and how impact is measured." },
+    { "answer": "Jumping into one idea without a framework.", "whyWrong": "Case interviews reward structure: revenue vs cost, segments, prioritization, testing. Unstructured lists of ideas are hard to evaluate." }
+  ],
+  "followUps": [
+    { "q": "What data would you ask for first?", "a": "Ticket-level bookings (OD pair, class, fare, booking date, cancellations), occupancy by segment and coach, waitlists, costs per run, and seasonality/holiday calendars." },
+    { "q": "How would you estimate price elasticity without a randomized experiment?", "a": "Use natural variation: fare changes over time or across similar routes, with controls for season and demand shocks (difference-in-differences, or regression with fixed effects). Validate with a small controlled test when possible." },
+    { "q": "The berths sell out from Delhi but run empty after Madurai. What would you propose?", "a": "Allocate more segment quotas for southern short trips, price the southern legs to fill them, consider detaching or reassigning coaches mid-route if operationally feasible, and evaluate whether the last leg should stop at fewer stations or be served differently." }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-11-28"
+}

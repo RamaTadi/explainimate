@@ -42,7 +42,7 @@ export default defineChapter({
     },
     {
       caption: 'The `gc` module exposes it: thresholds, manual `gc.collect()`, `gc.disable()`, and `gc.freeze()` — used by servers that fork workers to stop the gc from touching (and copying) shared pages.',
-      notes: 'Thresholds shown are CPython 3.12 defaults. CPython 3.14 introduced an incremental collector with a different generation layout and defaults — check gc.get_threshold() on your version.',
+      notes: 'Thresholds shown are CPython 3.12 defaults. CPython 3.13 raised the gen-0 threshold to 2000 (gc.get_threshold() → (2000, 10, 10)), and 3.14 introduced an incremental collector with a different generation layout. Always check gc.get_threshold() on your version.',
     },
   ],
   Scene,

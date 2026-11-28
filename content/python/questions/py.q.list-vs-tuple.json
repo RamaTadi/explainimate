@@ -1,0 +1,28 @@
+{
+  "id": "py.q.list-vs-tuple",
+  "title": "List vs tuple — when and why?",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 1,
+  "tags": ["data-structures", "immutability"],
+  "prompt": "What is the difference between a **list** and a **tuple** in Python, and how do you decide which to use?",
+  "answer": "A **list** is a mutable sequence; a **tuple** is an immutable sequence. That one difference drives everything else:\n\n- **Meaning.** Use a list for a *homogeneous collection* whose size changes (a queue of jobs, rows read from a file). Use a tuple for a *fixed-size record* whose positions mean something (`(lat, lon)`, a row returned from a DB driver) — often better as a `NamedTuple` or dataclass.\n- **Hashability.** A tuple is hashable *if all its elements are hashable*, so it can be a dict key or set member (`{(0, 0): 'origin'}`); a list never can.\n- **Safety.** Passing a tuple guarantees the callee can't append or reassign elements. Note it is *shallowly* immutable: `([1], 2)[0].append(3)` works because the inner list is mutable.\n- **Performance (minor).** Tuples are slightly smaller and faster to create; CPython can fold constant tuples at compile time. Lists over-allocate to make `append` amortized O(1).\n\n```python\nimport sys\nsys.getsizeof([1, 2, 3])  # 88 on 64-bit 3.12\nsys.getsizeof((1, 2, 3))  # 64\n```",
+  "strongAnswerCovers": [
+    "Mutable vs immutable is the core difference",
+    "Tuples can be dict keys / set members only if their elements are hashable",
+    "Immutability is shallow — a tuple can contain mutable objects",
+    "Semantic convention: list = homogeneous, variable-length collection; tuple = fixed-position record",
+    "Performance differences exist but are secondary"
+  ],
+  "commonWrongAnswers": [
+    { "answer": "Tuples are just faster lists.", "whyWrong": "Speed is a small side effect. The real reason to choose is mutability, hashability and meaning." },
+    { "answer": "Tuples are always hashable.", "whyWrong": "`hash(([1], 2))` raises `TypeError: unhashable type: 'list'` — hashability depends on the contents." },
+    { "answer": "A tuple's contents can never change.", "whyWrong": "Its *bindings* can't change, but a mutable element inside it (a list, a dict) can be mutated." }
+  ],
+  "followUps": [
+    { "q": "Why does `t = (1, [2]); t[1] += [3]` both raise a TypeError and change t?", "a": "`+=` first calls `t[1].__iadd__([3])`, which extends the list in place (succeeds), then tries `t[1] = result`, which fails because tuples don't support item assignment. The mutation already happened." },
+    { "q": "When would you prefer a NamedTuple or dataclass over a plain tuple?", "a": "When positions have names: `point.x` reads better than `point[0]`. NamedTuple stays an immutable tuple; a dataclass (optionally frozen) gives methods, defaults and type hints." }
+  ],
+  "relatedConcepts": ["py.python-memory-model-refcount-gc"],
+  "lastReviewedBy": "claude-authoring 2026-11-28"
+}

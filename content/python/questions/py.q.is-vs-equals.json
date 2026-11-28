@@ -1,0 +1,27 @@
+{
+  "id": "py.q.is-vs-equals",
+  "title": "`is` vs `==`",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 2,
+  "tags": ["data-model", "identity"],
+  "prompt": "What is the difference between `is` and `==`? Why does `a is b` sometimes return `True` for two equal integers and sometimes `False`?",
+  "answer": "`==` tests **equality**: it calls `a.__eq__(b)` (falling back to `b.__eq__(a)`), so a class decides what \"equal\" means. `is` tests **identity**: whether both names refer to the very same object (in CPython, the same memory address; `id(a) == id(b)`). `is` cannot be overridden.\n\nThe integer surprise is an implementation detail: CPython **pre-allocates the small ints −5 to 256**, so every `256` is one shared object and `a is b` is `True`. Larger ints created at runtime are separate objects, so `int('1000') is int('1000')` is `False` even though they are equal. (Constants in the same compiled code object may also be shared, which makes results look inconsistent.) Strings behave similarly because of interning.\n\nRule: use `is` only to compare with **singletons** — `None`, `True`, `False`, or a sentinel object you created — and `==` for values. Since 3.8, `x is 1000` emits a `SyntaxWarning`.",
+  "strongAnswerCovers": [
+    "`==` is value equality via `__eq__`; `is` is object identity",
+    "Small-int cache (−5..256) and string interning explain the inconsistent `is` results",
+    "These caches are CPython implementation details — never rely on them",
+    "Use `is` for None/True/False/sentinels, `==` otherwise",
+    "`is` can't be overloaded; `__eq__` can"
+  ],
+  "commonWrongAnswers": [
+    { "answer": "`is` is a faster `==`.", "whyWrong": "It answers a different question (same object?). Using it for values gives wrong answers for large ints, strings and any custom class." },
+    { "answer": "`x == None` and `x is None` are interchangeable.", "whyWrong": "`==` calls `__eq__`, which a class (e.g. a NumPy array) may override to return something non-boolean. `is None` is exact and idiomatic (PEP 8)." }
+  ],
+  "followUps": [
+    { "q": "Can two objects be `==` but have different hashes?", "a": "They shouldn't: the hash contract says `a == b` implies `hash(a) == hash(b)`. Breaking it makes dicts and sets misbehave. Defining `__eq__` without `__hash__` sets `__hash__` to None, making instances unhashable." },
+    { "q": "What does `float('nan') == float('nan')` return, and what about `x is x` for that object?", "a": "`False` — NaN is not equal to itself. But `x is x` is `True`; containers use an identity check first, so `x in [x]` is `True`." }
+  ],
+  "relatedConcepts": ["py.python-memory-model-refcount-gc"],
+  "lastReviewedBy": "claude-authoring 2026-11-28"
+}
