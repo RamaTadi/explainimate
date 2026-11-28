@@ -19,7 +19,7 @@ export function StandaloneReview({ body, section, domain, contentVersion }: { bo
       {saved ? (
         <div className="stack" style={{ textAlign: 'center' }}>
           <p className="eyebrow">Saved</p>
-          <p className="h3">Next review in {saved}.</p>
+          <p className="h3">You’ll see this again in {saved}.</p>
           <button
             className="btn"
             onClick={() => {

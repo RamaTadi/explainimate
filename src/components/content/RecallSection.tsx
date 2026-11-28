@@ -76,7 +76,7 @@ export function RecallSection({ id, section, prompts, contentVersion }: { id: st
       {rated ? (
         <div className="notice notice-success fade-in row">
           <span>
-            Saved. Next review in <strong>{rated}</strong>.
+            Saved. You’ll see this again in <strong>{rated}</strong>.
           </span>
           <span className="spacer" />
           {fromToday ? (

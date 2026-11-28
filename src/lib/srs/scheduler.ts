@@ -122,16 +122,19 @@ export function previewIntervals(prev: CardRecord | null | undefined, itemId: st
   return out;
 }
 
+/** Human interval in plain words: "1 min", "6 min", "3 hours", "7 days", "2 months", "1.5 years". */
 export function formatInterval(ms: number): string {
+  const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
   const m = ms / 60000;
-  if (m < 1) return '<1m';
-  if (m < 60) return `${Math.round(m)}m`;
+  if (m < 1) return 'less than a minute';
+  if (m < 60) return `${Math.round(m)} min`;
   const h = m / 60;
-  if (h < 24) return `${Math.round(h)}h`;
+  if (h < 24) return plural(Math.round(h), 'hour');
   const d = h / 24;
-  if (d < 30) return `${Math.round(d)}d`;
-  if (d < 365) return `${Math.round(d / 30.4)}mo`;
-  return `${(d / 365).toFixed(d < 3650 ? 1 : 0)}y`;
+  if (d < 30) return plural(Math.round(d), 'day');
+  if (d < 365) return plural(Math.round(d / 30.4), 'month');
+  const y = d / 365;
+  return y < 10 ? `${Number(y.toFixed(1))} years`.replace(/^1 years$/, '1 year') : plural(Math.round(y), 'year');
 }
 
 export const isDue = (c: CardRecord, now: Date) => new Date(c.due).getTime() <= now.getTime();

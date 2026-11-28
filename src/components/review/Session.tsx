@@ -171,7 +171,7 @@ export function Session() {
         <div className="review-card stack fade-in" style={{ textAlign: 'center' }}>
           <p className="eyebrow">All caught up</p>
           <p className="h2">{done ? `${done} reviewed. Nothing else is due.` : 'Nothing is due right now.'}</p>
-          {upcoming.length > 0 && <p className="muted">{upcoming.length} card(s) in learning come back within {formatInterval(new Date(upcoming[0]!.card!.due).getTime() - now.getTime())}. Stay on this page and they’ll appear.</p>}
+          {upcoming.length > 0 && <p className="muted">{upcoming.length} card(s) you’re still learning come back in {formatInterval(new Date(upcoming[0]!.card!.due).getTime() - now.getTime())}. Stay on this page and they’ll appear.</p>}
           <div className="row" style={{ justifyContent: 'center' }}>
             <button className="btn" onClick={() => setExtraNew((n) => n + 5)}>
               Learn 5 more new

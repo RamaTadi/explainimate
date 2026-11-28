@@ -32,18 +32,18 @@ export function RatingBar({ card, itemId, section, onRate, disabled }: { card: C
   return (
     <div className="stack" style={{ gap: 8 }}>
       <p className="answer-label" style={{ margin: 0 }}>
-        How well did you recall it?
+        How well did you remember it?
       </p>
       <div className="ratings" role="group" aria-label="Rate your recall">
         {RATINGS.map((r) => (
-          <button key={r.value} className="rating" data-r={r.value} onClick={() => void rate(r.value)} disabled={busy || disabled} aria-label={`${r.label}, next review in ${previews[r.value]}`}>
+          <button key={r.value} className="rating" data-r={r.value} onClick={() => void rate(r.value)} disabled={busy || disabled} aria-label={`${r.label}: see this again in ${previews[r.value]}`}>
             {r.label}
-            <small>{previews[r.value]}</small>
+            <small>in {previews[r.value]}</small>
           </button>
         ))}
       </div>
       <p className="tiny faint" style={{ margin: 0 }}>
-        Again = forgot · Hard = struggled · Good = recalled · Easy = instant. Keys <kbd>1</kbd>–<kbd>4</kbd>.
+        The time under each button is when this card comes back for review. <strong>Again</strong> = forgot · <strong>Hard</strong> = got it with effort · <strong>Good</strong> = remembered · <strong>Easy</strong> = instantly. Keys <kbd>1</kbd>–<kbd>4</kbd>.
       </p>
     </div>
   );

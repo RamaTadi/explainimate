@@ -105,7 +105,7 @@ async function rateThroughToday(page, n) {
     await page.locator('#recall').scrollIntoViewIfNeeded();
     await page.locator('#recall').getByRole('button', { name: 'Reveal answer' }).first().click();
     await page.locator('#recall .rating[data-r="3"]').click();
-    await page.getByText(/Next review in/).waitFor();
+    await page.getByText(/see this again in/).waitFor();
   });
   await step('Today: review 3 items as guest, progress persists', async () => {
     await rateThroughToday(page, 3);
@@ -119,7 +119,7 @@ async function rateThroughToday(page, n) {
     await page.getByRole('button', { name: 'Reveal answer' }).click();
     await page.getByText('Common wrong answers').waitFor();
     await page.locator('.rating[data-r="2"]').click();
-    await page.getByText(/Next review in/).waitFor();
+    await page.getByText(/see this again in/).waitFor();
   });
   await step('think page renders all sections', async () => {
     await page.goto(`${BASE}/think/think.train-without-loss`);
