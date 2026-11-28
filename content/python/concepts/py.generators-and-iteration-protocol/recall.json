@@ -1,0 +1,24 @@
+{
+  "prompts": [
+    {
+      "id": "desugar-for",
+      "prompt": "Rewrite `for x in xs: body` using `iter`, `next` and exception handling.",
+      "answer": "`it = iter(xs)` then `while True: try: x = next(it) except StopIteration: break` followed by `body`. `iter()` is called once; `next()` until it raises `StopIteration`."
+    },
+    {
+      "id": "iterable-vs-iterator",
+      "prompt": "What is the difference between an iterable and an iterator? Why does a second loop over a generator produce nothing?",
+      "answer": "An iterable's `__iter__` returns a new iterator, so it can be looped many times. An iterator has `__next__` and returns itself from `__iter__`; it is a one-shot cursor. A generator is an iterator, so once exhausted, further loops immediately get `StopIteration`."
+    },
+    {
+      "id": "what-happens-on-call",
+      "prompt": "`def g(): print('a'); yield 1` — what happens on `x = g()`, then `next(x)`, then `next(x)`?",
+      "answer": "`g()` prints nothing; it returns a generator object. The first `next(x)` prints 'a' and returns 1, suspending at the yield. The second `next(x)` resumes, falls off the end, and raises `StopIteration`."
+    },
+    {
+      "id": "memory-and-pep479",
+      "prompt": "Why is `sum(x*x for x in big)` preferable to `sum([x*x for x in big])`, and what does PEP 479 change?",
+      "answer": "The generator expression yields one value at a time (O(1) extra memory) instead of materializing a full list (O(n)). PEP 479 (3.7+) turns a StopIteration raised inside a generator body into RuntimeError, so it can't silently end the generator early."
+    }
+  ]
+}
