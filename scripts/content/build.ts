@@ -190,6 +190,8 @@ async function main() {
       }
       const explanation = existsSync(join(dir, 'explanation.md')) ? readFileSync(join(dir, 'explanation.md'), 'utf8') : '';
       if (explanation && explanation.trim().length < 80) warn(where, 'explanation.md is very short');
+      const words = explanation.replace(/```[\s\S]*?```/g, ' ').split(/\s+/).filter(Boolean).length;
+      if (words > 300) warn(where, `explanation.md is ${words} words of prose (target 150–250, max 300; see CONTENT_GUIDE "Writing the explanation for a new learner")`);
       pending.push({
         dir,
         item: {
@@ -325,6 +327,7 @@ async function main() {
     if (res) {
       p.item.chapters = res.chapters;
       p.item.lessonDurationMs = res.total;
+      if (p.body.kind === 'concept') p.body.chapters = res.chapters.map((c) => ({ slug: c.slug, title: c.title, durationMs: c.durationMs }));
       const est = p.item.estimatedAnimationMinutes ?? 0;
       const actual = res.total / 60000;
       if (est && (actual < est * 0.5 || actual > est * 2)) warn(p.item.id, `estimatedAnimationMinutes=${est} but narration runs ${actual.toFixed(1)} min at 1×`);

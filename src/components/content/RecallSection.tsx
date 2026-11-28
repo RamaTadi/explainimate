@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { Recall, Section } from '@/content/schema';
 import { useProgress } from '@/lib/progress/context';
@@ -36,6 +36,7 @@ function Prompt({ p, i, onRevealed }: { p: Recall['prompts'][number]; i: number;
 export function RecallSection({ id, section, prompts, contentVersion }: { id: string; section: Section; prompts: Recall['prompts']; contentVersion: number }) {
   const { cards, review } = useProgress();
   const params = useSearchParams();
+  const router = useRouter();
   const fromToday = params?.get('from') === 'today';
   const [revealedCount, setRevealedCount] = useState(0);
   const [rated, setRated] = useState<string | null>(null);
@@ -50,6 +51,8 @@ export function RecallSection({ id, section, prompts, contentVersion }: { id: st
   const onRate = async (r: RatingValue) => {
     const c = await review(id, section, r, contentVersion);
     setRated(formatInterval(new Date(c.due).getTime() - Date.now()));
+    // Came from a Today session: go straight back to it, no extra tap.
+    if (fromToday) router.push('/today');
   };
   return (
     <section id="recall" className="stack" style={{ scrollMarginTop: 80 }}>
