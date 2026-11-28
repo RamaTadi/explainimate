@@ -236,7 +236,7 @@ async function main() {
         if (`${it.id}.json` !== f) err(where, `file name must be "${it.id}.json"`);
         if (!it.id.startsWith(`${domain.idPrefix}.`)) err(where, `id must start with "${domain.idPrefix}."`);
         pending.push({
-          item: { id: it.id, kind: 'thinking', section: 'thinking', domain: domain.id, title: it.title, status: it.status, replacedBy: it.replacedBy, contentVersion: it.contentVersion, difficulty: it.difficulty, tags: it.tags, prerequisites: it.prerequisites, summary: it.prompt.slice(0, 200), order: 0, thinkingType: it.type, relatedConcepts: it.relatedConcepts },
+          item: { id: it.id, kind: 'thinking', section: 'thinking', domain: domain.id, title: it.title, status: it.status, replacedBy: it.replacedBy, contentVersion: it.contentVersion, difficulty: it.difficulty, tags: it.tags, prerequisites: it.prerequisites, summary: it.prompt.replace(/\*\*/g, '').slice(0, 200), order: 0, thinkingType: it.type, relatedConcepts: it.relatedConcepts },
           body: { kind: 'thinking', id: it.id, title: it.title, type: it.type, promptHtml: renderInline(it.prompt), modelAnswerHtml: renderMd(it.modelAnswer), interviewerIsTesting: it.interviewerIsTesting, weakAnswers: it.weakAnswers, followUps: it.followUps, relatedConcepts: it.relatedConcepts },
         });
       } else {
@@ -249,7 +249,7 @@ async function main() {
         if (`${it.id}.json` !== f) err(where, `file name must be "${it.id}.json"`);
         if (!it.id.startsWith(`${domain.idPrefix}.`)) err(where, `id must start with "${domain.idPrefix}."`);
         pending.push({
-          item: { id: it.id, kind: 'question', section: sectionFor(domain, 'question'), domain: domain.id, title: it.title, status: it.status, replacedBy: it.replacedBy, contentVersion: it.contentVersion, difficulty: it.difficulty, tags: it.tags, prerequisites: it.prerequisites, summary: it.prompt.slice(0, 200), order: 0, relatedConcepts: it.relatedConcepts },
+          item: { id: it.id, kind: 'question', section: sectionFor(domain, 'question'), domain: domain.id, title: it.title, status: it.status, replacedBy: it.replacedBy, contentVersion: it.contentVersion, difficulty: it.difficulty, tags: it.tags, prerequisites: it.prerequisites, summary: it.prompt.replace(/\*\*/g, '').slice(0, 200), order: 0, relatedConcepts: it.relatedConcepts },
           body: { kind: 'question', id: it.id, title: it.title, promptHtml: renderInline(it.prompt), answerHtml: renderMd(it.answer), strongAnswerCovers: it.strongAnswerCovers.map((s) => s), commonWrongAnswers: it.commonWrongAnswers, followUps: it.followUps, relatedConcepts: it.relatedConcepts },
         });
       }

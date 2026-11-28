@@ -6,6 +6,7 @@ import { LessonSection } from './LessonSection';
 import { RecallSection } from './RecallSection';
 import { ItemState } from './ItemState';
 import { RetiredNotice, hrefForItem } from './shared';
+import { renderCaption } from '@/lesson/caption';
 
 /** Shared page for any concept-folder item (Concepts, DSA, Think-with-visuals). */
 export function ConceptPage({ item, crumbs }: { item: ManifestItem; crumbs: { href: string; label: string }[] }) {
@@ -27,7 +28,7 @@ export function ConceptPage({ item, crumbs }: { item: ManifestItem; crumbs: { hr
           {domain?.title} · difficulty {item.difficulty}/5 · {lessonMinutes(item)} min visual lesson
         </p>
         <h1 className="h1">{item.title}</h1>
-        <p className="lede">{item.summary}</p>
+        <p className="lede">{renderCaption(item.summary)}</p>
         <div className="row">
           <ItemState id={item.id} label />
           {item.tags.map((t) => (

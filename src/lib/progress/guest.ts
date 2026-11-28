@@ -2,6 +2,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import { applyReview, type CardRecord, type ReviewLogRecord } from '@/lib/srs/scheduler';
 import { dayKey } from '@/lib/srs/queue';
+import { readThemePref } from '@/design/theme';
 import { DEFAULT_SETTINGS, newerCard, type DayCount, type ImportResult, type LessonPositionRecord, type ProgressExport, type ProgressStore, type ReviewRequest, type UserSettings } from './types';
 
 interface GuestDB extends DBSchema {
@@ -67,7 +68,8 @@ export class GuestStore implements ProgressStore {
 
   async getSettings(): Promise<UserSettings> {
     const row = await (await this.dbp).get('meta', 'settings');
-    return { ...DEFAULT_SETTINGS, ...((row?.value as Partial<UserSettings>) ?? {}) };
+    // For guests the theme lives in localStorage (read before first paint), so it always wins.
+    return { ...DEFAULT_SETTINGS, ...((row?.value as Partial<UserSettings>) ?? {}), theme: readThemePref() };
   }
 
   async saveSettings(patch: Partial<UserSettings>) {

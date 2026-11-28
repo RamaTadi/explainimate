@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ItemState } from '@/components/content/ItemState';
 import { THINKING_LABEL } from '@/components/review/ItemReview';
 import { manifest } from '@/lib/content/server';
+import { renderCaption } from '@/lesson/caption';
 
 export const metadata: Metadata = { title: 'Think like a candidate' };
 
@@ -42,7 +43,7 @@ export default function ThinkIndex() {
                           {it.title}
                         </span>
                         <span className="sub" style={{ display: 'block' }}>
-                          {it.summary}
+                          {renderCaption(it.summary)}
                         </span>
                       </span>
                       <ItemState id={it.id} />

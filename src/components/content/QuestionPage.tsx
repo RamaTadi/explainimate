@@ -5,6 +5,7 @@ import { StandaloneReview } from './StandaloneReview';
 import { RetiredNotice, hrefForItem } from './shared';
 import { ItemState } from './ItemState';
 import { THINKING_LABEL } from '@/components/review/ItemReview';
+import { renderCaption } from '@/lesson/caption';
 
 export function QuestionPage({ item, crumbs }: { item: ManifestItem; crumbs: { href: string; label: string }[] }) {
   const body = item.kind === 'thinking' ? getBody(item.id, 'thinking') : getBody(item.id, 'question');
@@ -46,7 +47,7 @@ export function QuestionPage({ item, crumbs }: { item: ManifestItem; crumbs: { h
                       {c.title}
                     </span>
                     <span className="sub" style={{ display: 'block' }}>
-                      {c.summary}
+                      {renderCaption(c.summary)}
                     </span>
                   </span>
                   <ItemState id={c.id} />

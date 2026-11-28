@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ManifestItem } from '@/content/schema';
 import { ItemState } from './ItemState';
+import { renderCaption } from '@/lesson/caption';
 
 export function ItemList({ items, hrefOf, empty }: { items: ManifestItem[]; hrefOf: (i: ManifestItem) => string; empty: string }) {
   if (!items.length) return <div className="card empty">{empty}</div>;
@@ -15,7 +16,7 @@ export function ItemList({ items, hrefOf, empty }: { items: ManifestItem[]; href
                 {it.title}
               </span>
               <span className="sub" style={{ display: 'block' }}>
-                {it.summary}
+                {renderCaption(it.summary)}
               </span>
             </span>
             <span className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>
