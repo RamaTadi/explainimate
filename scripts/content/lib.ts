@@ -18,7 +18,7 @@ const COLOR_PATTERNS: { re: RegExp; why: string }[] = [
   { re: /#[0-9a-fA-F]{3,8}\b(?![-\w])/g, why: 'hex color literal' },
   { re: /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(/g, why: 'color function literal' },
   {
-    re: /\b(?:fill|stroke|color|background|backgroundColor|stopColor|floodColor)\s*[:=]\s*\{?\s*['"`](?!var\(|none|transparent|currentColor|inherit|url\()[a-zA-Z]+['"`]/g,
+    re: /\b(?:fill|stroke|color|background|backgroundColor|stopColor|floodColor)\s*[:=]\s*\{?\s*['"`](?!var\(|none|transparent|currentColor|inherit|url\(|surface['"`]|soft['"`]|solid['"`])[a-zA-Z]+['"`]/g,
     why: 'named color literal',
   },
 ];

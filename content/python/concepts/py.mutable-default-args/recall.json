@@ -1,0 +1,24 @@
+{
+  "prompts": [
+    {
+      "id": "when-evaluated",
+      "prompt": "When are a function's default argument values evaluated, and where are they stored?",
+      "answer": "Once, when the `def` statement executes (usually at import time). The resulting objects are stored on the function object in `__defaults__` (and `__kwdefaults__` for keyword-only parameters) and reused by every call that omits the argument."
+    },
+    {
+      "id": "predict-output",
+      "prompt": "`def f(x, acc=[]): acc.append(x); return acc` — what do `f(1)`, `f(2)`, `f(3, [])`, `f(4)` return?",
+      "answer": "`[1]`, `[1, 2]`, `[3]` (a list was passed, so the default is untouched), then `[1, 2, 4]`."
+    },
+    {
+      "id": "fix-and-trap",
+      "prompt": "Write the correct fix, and explain why `bucket = bucket or []` is subtly wrong.",
+      "answer": "Default to `None` and do `if bucket is None: bucket = []` inside the body. `bucket or []` treats any falsy value as missing — an empty list passed by the caller is replaced by a new list, so the caller's list is never filled."
+    },
+    {
+      "id": "dataclass",
+      "prompt": "Why does `items: list = []` in a `@dataclass` raise, and what do you write instead?",
+      "answer": "The default would be one list shared by every instance, so dataclasses raise `ValueError` for list/dict/set defaults. Use `items: list = field(default_factory=list)`, which calls `list()` once per instance."
+    }
+  ]
+}
