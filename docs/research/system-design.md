@@ -7,6 +7,41 @@
 > through search instead). Each entry is tagged **[S]** when sources back it (named in the entry)
 > and **[J]** when the ranking is my own expert judgment.
 
+## Review (2026-11-28, audience: 20–50 LPA)
+
+Reviewed for Indian SDE-2/senior engineers (product, service, startup). All `[J]` / `[S/J]` tags were resolved to `[judgment → confirmed]` or `[judgment → revised: ...]` inline.
+
+**Final Tier 1 (25):** interview-delivery-framework · back-of-envelope-estimation · stateless-services-horizontal-scaling · load-balancing · caching-strategies · cache-invalidation · cache-stampede-and-hot-keys · cdn · choosing-a-datastore · replication · sharding · consistent-hashing · cap-and-pacelc · consistency-models · message-queues-vs-logs · idempotency-and-delivery-semantics · transactional-outbox · rate-limiting · realtime-updates · api-design · contention-and-locking · async-job-processing · timeouts-retries-circuit-breakers · feed-fanout · saga-pattern
+
+**Changes**
+- Promoted `sd.saga-pattern` to Tier 1 (asked constantly in microservice/payment designs); demoted `sd.blob-storage-and-uploads` to Tier 2 (narrow pattern, taught through file-storage/video question items).
+- Removed per §2 ownership: `sd.storage-engines-lsm-vs-btree` (-> `cs.b-tree-vs-lsm-tree`), `sd.stream-processing-and-windowing` (-> `de.*`), `sd.change-data-capture` (-> `de.change-data-capture`), `sd.dns-and-anycast` (-> `cs.*`). The sd case studies and lessons link to those owners; the case-study table's references to the removed IDs should be read as links to the owners.
+- Merged (no standalone IDs): leader-election-and-split-brain into raft + contention; backpressure-and-load-shedding into timeouts/retries and async-job.
+- Demoted to Tier 3: `sd.clocks-and-ordering`, `sd.multi-region-architecture`, `sd.top-k-heavy-hitters` (question-only). `sd.notification-delivery` is question-only. `sd.spanner-truetime` and `sd.distributed-file-systems` moved to Skip.
+- Added Tier 2: `sd.auth-sessions-jwt-oauth`, `sd.monolith-vs-microservices` (common at this level, missing before).
+- Tier 1 items that are text/question-first rather than flagship animations: interview-delivery-framework, choosing-a-datastore, api-design, cap-and-pacelc (matches CONCEPT_PRIORITIES "question-only" list). Scope `consistency-models` and `contention-and-locking` (fencing) to practical depth; `sd.raft-consensus` stays Tier 2 flagship at intuition level.
+- Fixed retry-amplification arithmetic (3 attempts/tier = 27x; 3 retries = 4 attempts = 64x).
+- Flagships: unchanged.
+- Tier 2 final (15): raft-consensus · quorums-and-leaderless-replication · two-phase-commit · unique-id-generation · bloom-filters · geospatial-indexing · search-inverted-index · availability-and-slos · api-gateway-and-service-discovery · read-heavy-scaling-playbook · write-heavy-scaling-playbook · distributed-cache-design · blob-storage-and-uploads · auth-sessions-jwt-oauth · monolith-vs-microservices.
+- Out of scope but flagged: low-level/OOD design is heavily asked in India; consider a separate domain.
+
+**Fact verdicts**
+- 1M req/day ≈ 12 QPS (86,400 s/day): Verified.
+- Snowflake 1+41+10+12 bits, ~69 years, 4,096 IDs/ms/machine: Verified.
+- UUIDv7 in RFC 9562 (2024): Verified.
+- Raft 150–300 ms election timeouts; Figure 8 commit rule: Verified.
+- Redis Cluster 16,384 hash slots, not consistent hashing; commands single-threaded: Verified (I/O may use threads since 6.0).
+- Facebook memcache leases (NSDI 2013); Dynamo paper 2007; XFetch (VLDB 2015): Verified.
+- mod-N moves ~N/(N+1) of keys; ring ~1/(N+1): Verified.
+- Availability: 99.9% ≈ 8.76 h/yr; 99.99% ≈ 52.6 min/yr: Verified.
+- 62^7 ≈ 3.5x10^12; estimation example (2.3k write QPS, ~73 TB/yr): Verified.
+- Kleppmann 2016 locking post and antirez reply: Verified.
+- PACELC: Abadi blog 2010 / IEEE Computer 2012 Verified; "formally proved 2018 per Golab": Unverified (check primary source).
+- DDIA 2nd edition chapter titles / the 2026 Kleppmann blog page: Unverified (beyond confident knowledge).
+- Hello Interview rubric/patterns/premium list, Blind threads, "8 of 10 interviews" CAP claim, ~350-question ranking: Unverified (second-hand snippets).
+- Kafka EOS limited to Kafka-to-Kafka read-process-write: Verified.
+
+
 ## 1. Summary
 
 - Interviewers don't score how many components you name. They score how you handle an ambiguous problem, what trade-offs you pick, and how deep you go on 2–3 components (Hello Interview rubric: problem navigation, solution design, technical excellence, communication). The content should teach **mechanisms + failure modes + trade-offs**, not glossaries.
@@ -23,7 +58,7 @@
 
 Format per entry: **ID — Title** · Why · Probes · Misconceptions · Animation · Prereqs.
 
-### Tier 1 — Must-have (25)
+### Tier 1 — Must-have (25; final list in the Review section; item 25 below is now Tier 2, saga #32 is Tier 1)
 
 **1. `sd.interview-delivery-framework` — Running a design interview: requirements → entities → API → high-level → deep dives**
 - Why [S]: "Skipping requirements" is the most cited failure mode (DesignGurus mistakes, Hello Interview "problem navigation" rubric). Senior candidates are judged on proactively picking the deep dives that matter.
@@ -61,7 +96,7 @@ Format per entry: **ID — Title** · Why · Probes · Misconceptions · Animati
 - Prereqs: `sd.back-of-envelope-estimation`.
 
 **6. `sd.cache-invalidation` — Cache invalidation and cache/DB consistency races**
-- Why [J, with general backing from the primer and Hello Interview's "cache invalidation" subpage]: Frequently the first "deep dive" after a candidate adds a cache. Separates seniors from juniors.
+- Why [J, with general backing from the primer and Hello Interview's "cache invalidation" subpage] **[judgment → confirmed]**: Frequently the first "deep dive" after a candidate adds a cache. Separates seniors from juniors.
 - Probes: update-then-delete vs delete-then-update; the classic cache-aside race; TTL as safety net; versioned keys; CDC-driven invalidation; Facebook memcache *leases* (NSDI 2013).
 - Misconceptions: "update the cache on write" (concurrent writers interleave and leave the wrong value); deleting the cache makes it consistent (a racing reader can repopulate stale data).
 - Animation: **strongly yes, a flagship.** Two-actor timeline: reader misses → reads DB (v1) → writer updates DB to v2 and deletes the key → the reader, delayed, SETs v1 → stale until TTL. Then replay with a lease or version check rejecting the stale set.
@@ -180,29 +215,29 @@ Format per entry: **ID — Title** · Why · Probes · Misconceptions · Animati
 - Prereqs: `sd.message-queues-vs-logs`, `sd.idempotency-and-delivery-semantics`.
 
 **23. `sd.timeouts-retries-circuit-breakers` — Timeouts, retries with backoff and jitter, circuit breakers, load shedding**
-- Why [J; widely documented, e.g. AWS Builders' Library and Architecture Blog "Exponential backoff and jitter"]: "What happens when X is slow or down?" is the canonical deep-dive question; cascading failure is how real systems die.
-- Probes: setting timeouts (from p99), retry amplification across layers (3 retries × 3 layers = 27×), jitter, retry budgets, circuit breaker states (closed → open → half-open), bulkheads, graceful degradation, load shedding by priority.
+- Why [J; widely documented, e.g. AWS Builders' Library and Architecture Blog "Exponential backoff and jitter"] **[judgment → confirmed]**: "What happens when X is slow or down?" is the canonical deep-dive question; cascading failure is how real systems die.
+- Probes: setting timeouts (from p99), retry amplification across layers (3 attempts per layer × 3 layers = 27×; with 3 retries, i.e. 4 attempts, per layer it is 4³ = 64×), jitter, retry budgets, circuit breaker states (closed → open → half-open), bulkheads, graceful degradation, load shedding by priority.
 - Misconceptions: more retries = more reliability; timeouts can be infinite or default; circuit breakers fix overload (they shed load on dependencies, not on you).
 - Animation: **yes.** A dependency slows down; synchronized retries form waves; jitter smooths them. A circuit-breaker state machine flips open and probes half-open. Retry amplification across a 3-tier call tree.
 - Prereqs: `sd.load-balancing`.
 
 **24. `sd.feed-fanout` — Fan-out on write vs fan-out on read (and the celebrity hybrid)**
-- Why [S/J]: Twitter/Facebook feed is the top social case study (primer solution #2; Xu Vol 1 news feed; prep sites rank social feeds as the most common category). The pattern recurs in notifications, Instagram and inboxes.
+- Why [S/J] **[judgment → confirmed]**: Twitter/Facebook feed is the top social case study (primer solution #2; Xu Vol 1 news feed; prep sites rank social feeds as the most common category). The pattern recurs in notifications, Instagram and inboxes.
 - Probes: write amplification for users with 100M followers; hybrid (push for normal users, pull and merge for celebrities); feed cache size per user (only the latest N IDs); ranking at read time; inactive-user skipping.
 - Misconceptions: pure push works for everyone; pull is always too slow; feeds store full posts (they store IDs and hydrate).
 - Animation: **yes.** A post fans out into follower inboxes (push), then a celebrity post shows 100M arrows (impossible), then the hybrid merges celebrity posts at read time.
 - Prereqs: `sd.caching-strategies`, `sd.message-queues-vs-logs`.
 
-**25. `sd.blob-storage-and-uploads` — Large blobs: object storage, presigned URLs, multipart/resumable uploads, metadata separation**
+**25. `sd.blob-storage-and-uploads` [now Tier 2: presigned URLs/multipart are a narrow pattern, taught via the file-storage and video case-study questions; **[judgment → revised]**] — Large blobs: object storage, presigned URLs, multipart/resumable uploads, metadata separation**
 - Why [S]: Hello Interview pattern "Handling large blobs"; Key Technologies includes blob storage; Dropbox, YouTube and Instagram breakdowns.
 - Probes: never stream big files through app servers; presigned PUT/GET URLs; multipart and resumable upload with chunk tracking; content hashing for dedupe; metadata DB vs object store; upload-complete events to trigger processing (transcoding); CDN in front for reads.
 - Misconceptions: store blobs in the database; app servers must proxy uploads for auth (presigned URLs carry the auth); S3 is a filesystem (rename is copy+delete; no partial overwrite).
 - Animation: **yes.** Client asks the API for a presigned URL, uploads chunks directly to object storage in parallel, chunk 3 fails and resumes, the completion event fires a transcode job, then CDN serving.
 - Prereqs: `sd.cdn`, `sd.async-job-processing`.
 
-### Tier 2 — Strong (22)
+### Tier 2 — Strong (15 after review; entries marked REMOVED/MERGED/[now Tier 3] are not authored as Tier 2)
 
-**26. `sd.unique-id-generation` — Unique ID generation: auto-increment, UUIDv4/v7, Snowflake**
+**26. `sd.unique-id-generation` [**[judgment → confirmed]**] — Unique ID generation: auto-increment, UUIDv4/v7, Snowflake**
 - Why [S]: Xu Vol 1 chapter; needed by URL shortener, tweets, chat messages.
 - Probes: Snowflake layout (1 sign bit + 41-bit ms timestamp ≈ 69 years + 10-bit machine ID + 12-bit sequence = 4,096 IDs/ms/machine); clock skew or clock going backwards; k-sortable vs random (index locality); UUIDv7 (RFC 9562, 2024) as a time-ordered standard; ticket servers / range allocation.
 - Misconceptions: UUIDv4 primary keys are free (random inserts fragment B-trees); time-ordered IDs give exact global ordering across machines.
@@ -210,48 +245,48 @@ Format per entry: **ID — Title** · Why · Probes · Misconceptions · Animati
 - Prereqs: `sd.sharding`.
 
 **27. `sd.raft-consensus` — Consensus with Raft: leader election, log replication, commit rules**
-- Why [S/J]: Listed in the brief; DDIA "Consistency and Consensus". Asked mainly in infra-track/senior rounds (via "how does etcd/ZooKeeper pick a leader?"). Few product rounds ask for it, but it underpins leader election, locks and config stores (ZooKeeper listed in Hello Interview Key Technologies).
+- Why [S/J] **[judgment → revised: stays Tier 2 and flagship, but teach at intuition level (election, majority commit, stale leader); no log-matching proofs or membership changes; asked mainly in infra-track rounds]**: Listed in the brief; DDIA "Consistency and Consensus". Asked mainly in infra-track/senior rounds (via "how does etcd/ZooKeeper pick a leader?"). Few product rounds ask for it, but it underpins leader election, locks and config stores (ZooKeeper listed in Hello Interview Key Technologies).
 - Probes: terms; randomized election timeouts (the paper's example is 150–300 ms); majority votes; the election restriction (vote only for candidates whose log is at least as up to date); an entry is committed once a current-term entry is stored on a majority; why 2f+1 nodes tolerate f failures; linearizable reads (ReadIndex/leases); why you use etcd/ZooKeeper rather than building this.
 - Misconceptions: majority ack of any entry means committed (a leader can't commit previous-term entries by counting replicas alone; the Raft paper's Figure 8); even cluster sizes help; consensus makes a system fast.
 - Animation: **flagship, very animation-worthy.** Five nodes with timers; one times out, requests votes, wins; heartbeats; client entries replicate with match-index arrows; leader crash; split vote and retry; a partitioned stale leader whose writes never commit.
 - Prereqs: `sd.replication`, `sd.consistency-models`.
 
-**28. `sd.leader-election-and-split-brain` — Leader election, leases and split brain in practice**
-- Why [J]: The practical cousin of Raft: "a single scheduler/cron must run once". Many interview designs need a singleton.
+**28. ~~`sd.leader-election-and-split-brain`~~ — MERGED into 27 / 21 (no standalone ID).** Leader election, leases and split brain in practice
+- Why [J] **[judgment → revised: merge into `sd.raft-consensus` (election/leases chapter) and `sd.contention-and-locking` (fencing); no standalone ID]**: The practical cousin of Raft: "a single scheduler/cron must run once". Many interview designs need a singleton.
 - Probes: lease-based leadership through etcd/ZooKeeper; fencing a deposed leader; STONITH; why heartbeats alone cause split brain.
 - Misconceptions: heartbeat timeout means the old leader is dead.
 - Animation: moderate. Could be a chapter inside `sd.raft-consensus` or `sd.contention-and-locking`. **Consider merging into those.**
 - Prereqs: `sd.raft-consensus`.
 
-**29. `sd.quorums-and-leaderless-replication` — Leaderless (Dynamo-style) replication: N/W/R quorums, read repair, hinted handoff, anti-entropy**
+**29. `sd.quorums-and-leaderless-replication` [**[judgment → confirmed]**] — Leaderless (Dynamo-style) replication: N/W/R quorums, read repair, hinted handoff, anti-entropy**
 - Why [S]: Dynamo lineage; Xu Vol 1 "Design a key-value store"; DDIA leaderless section.
 - Probes: W + R > N overlap; tunable consistency (Cassandra ONE/QUORUM); sloppy quorums and hinted handoff; Merkle-tree anti-entropy; conflict handling (LWW vs vector clocks / siblings).
 - Misconceptions: W + R > N gives linearizability (not with sloppy quorums, concurrent writes, or LWW under clock skew); LWW is harmless (it silently drops writes).
 - Animation: **yes.** N=3 replicas; a write lands on 2; a read of 2 overlaps at least one fresh copy; read repair fixes the stale one; a node down gets a hinted handoff.
 - Prereqs: `sd.replication`, `sd.consistent-hashing`.
 
-**30. `sd.clocks-and-ordering` — Time and ordering: clock skew, Lamport clocks, vector clocks, LWW**
-- Why [J]: Underlies chat ordering, conflict resolution and Snowflake caveats; DDIA "trouble with distributed systems".
+**30. `sd.clocks-and-ordering` [now Tier 3] — Time and ordering: clock skew, Lamport clocks, vector clocks, LWW**
+- Why [J] **[judgment → revised: demote to Tier 3; rarely probed at this level beyond "why not wall-clock time?"; cover in a chapter of `sd.consistency-models` and question items]**: Underlies chat ordering, conflict resolution and Snowflake caveats; DDIA "trouble with distributed systems".
 - Probes: why wall clocks can't order events across machines; Lamport timestamps (consistent with causality, but don't detect concurrency); vector clocks detect concurrency; TrueTime (Spanner) as an aside.
 - Misconceptions: NTP makes clocks safe for ordering; Lamport clocks detect concurrent writes.
 - Animation: **yes.** Space-time diagram of 3 processes with messages; counters updating; two concurrent events highlighted by vector comparison.
 - Prereqs: `sd.consistency-models`.
 
-**31. `sd.two-phase-commit` — Distributed transactions: two-phase commit and why it blocks**
+**31. `sd.two-phase-commit` [**[judgment → confirmed]**] — Distributed transactions: two-phase commit and why it blocks**
 - Why [S]: Brief; DDIA transactions/consensus. Standard contrast with sagas.
 - Probes: prepare/commit; coordinator crash after prepare leaves participants blocked holding locks; XA; why microservices avoid it; Spanner-style commit over Paxos groups.
 - Misconceptions: 2PC is the same as consensus; 2PC is non-blocking.
 - Animation: **yes.** Coordinator and 3 participants vote YES; the coordinator dies; participants sit in "uncertain" holding locks.
 - Prereqs: `sd.raft-consensus` (optional), `sql` transactions.
 
-**32. `sd.saga-pattern` — Sagas: orchestration vs choreography, compensations, lack of isolation**
-- Why [S/J]: Brief; payment, booking and e-commerce designs (Xu Vol 2 hotel reservation, payment system).
+**32. `sd.saga-pattern` [now Tier 1 #26, replacing blob-storage in Tier 1] — Sagas: orchestration vs choreography, compensations, lack of isolation**
+- Why [S/J] **[judgment → revised: promote to Tier 1; saga and compensation are asked constantly in microservices-heavy Indian product and service-company interviews]**: Brief; payment, booking and e-commerce designs (Xu Vol 2 hotel reservation, payment system).
 - Probes: compensating actions (refund, not "rollback"); orchestrator state machine; intermediate states visible to others (semantic locks, pending statuses); idempotent steps; pivot transaction.
 - Misconceptions: sagas give ACID; compensation equals undo.
 - Animation: **yes.** Booking saga: reserve hotel → charge card → book flight fails → compensations run in reverse, with a "pending" state visible meanwhile.
 - Prereqs: `sd.transactional-outbox`, `sd.idempotency-and-delivery-semantics`.
 
-**33. `sd.storage-engines-lsm-vs-btree` — Storage engines: LSM trees vs B-trees (write vs read amplification)**
+**33. ~~`sd.storage-engines-lsm-vs-btree`~~ — REMOVED (§2 ownership): owned by `cs.b-tree-vs-lsm-tree`; sd lessons link to it. Original notes kept for reference.** Storage engines: LSM trees vs B-trees (write vs read amplification)
 - Why [S]: DDIA "Storage and Retrieval"; explains why Cassandra/RocksDB suit write-heavy loads (metrics, chat, logs).
 - Probes: memtable → SSTable flush → compaction; Bloom filters per SSTable; write amplification vs read amplification; when to pick which.
 - Misconceptions: LSMs are always faster; B-trees can't handle writes.
@@ -259,117 +294,134 @@ Format per entry: **ID — Title** · Why · Probes · Misconceptions · Animati
 - Prereqs: `sql` B-tree index concept, `sd.bloom-filters`.
 
 **34. `sd.bloom-filters` — Bloom filters (and probabilistic structures in design)**
-- Why [S/J]: Used in the web crawler (seen URLs), LSM reads, and the "username taken?" check; Xu's web crawler chapter.
+- Why [S/J] **[judgment → confirmed]**: Used in the web crawler (seen URLs), LSM reads, and the "username taken?" check; Xu's web crawler chapter.
 - Probes: false positives but no false negatives; sizing (m bits, k hashes); can't delete (counting Bloom filters); where it saves I/O.
 - Misconceptions: Bloom filters can say "definitely present".
 - Animation: **yes.** Bit array, k hash arrows setting bits; a lookup on a never-inserted item hits all-1 bits (false positive).
 - Prereqs: none. (Possibly owned by `dsa.*`; cross-link if so.)
 
-**35. `sd.geospatial-indexing` — Geospatial indexing: geohash, quadtrees, S2/H3, Redis GEO/PostGIS**
+**35. `sd.geospatial-indexing` [**[judgment → confirmed]**; keep to geohash/quadtree intuition] — Geospatial indexing: geohash, quadtrees, S2/H3, Redis GEO/PostGIS**
 - Why [S]: Xu Vol 2 opens with Proximity Service, Nearby Friends and Google Maps; Hello Interview breakdowns include Yelp, Uber and Strava (from the Premium page listing).
 - Probes: geohash prefix = cell; boundary problem (query the 8 neighbors); quadtree adaptive splitting for dense cities; high-frequency driver location updates (in-memory, not DB writes per ping); radius vs k-nearest.
 - Misconceptions: query only the user's own cell; store every GPS ping in a relational DB with lat/lng B-tree indexes.
 - Animation: **yes.** A map subdividing into geohash cells with prefixes lengthening; a user near a cell edge missing a neighbor; a quadtree splitting where points cluster.
 - Prereqs: `sd.sharding`.
 
-**36. `sd.search-inverted-index` — Search: inverted indexes, Elasticsearch, keeping the index in sync**
-- Why [S/J]: Twitter search (primer solution #2), Yelp/Ticketmaster event search, autocomplete-adjacent.
+**36. `sd.search-inverted-index` [Tier 2] — Search: inverted indexes, Elasticsearch, keeping the index in sync**
+- Why [S/J] **[judgment → confirmed]**: Twitter search (primer solution #2), Yelp/Ticketmaster event search, autocomplete-adjacent.
 - Probes: tokenization → postings lists; near-real-time refresh; sync via CDC rather than dual writes; sharding the index; ranking basics (BM25 as a name drop is fine).
 - Misconceptions: use `LIKE '%term%'` at scale; Elasticsearch as a primary store.
 - Animation: moderate-yes. Documents tokenized into a term → postings table; a query intersecting postings lists.
 - Prereqs: `sd.transactional-outbox` (CDC).
 
-**37. `sd.stream-processing-and-windowing` — Stream processing: windows, event time vs processing time, watermarks, aggregation**
+**37. ~~`sd.stream-processing-and-windowing`~~ — REMOVED (§2 ownership): owned by `de.event-time-and-watermarks` / `de.stream-windowing`; sd links to them. Original notes kept for reference.** Stream processing: windows, event time vs processing time, watermarks, aggregation
 - Why [S]: Xu Vol 2 "Ad click event aggregation" and "Metrics monitoring"; Hello Interview Ad Click Aggregator breakdown; DDIA streaming chapter.
 - Probes: tumbling/hopping/session windows; late events and watermarks; exactly-once state via checkpoints (Flink); pre-aggregation; reconciliation with batch.
 - Misconceptions: processing time is good enough for billing; exactly-once in Flink means external sinks are deduplicated automatically.
 - Animation: **yes.** Event-time timeline with windows; an out-of-order event arriving after the watermark; counts updating.
 - Prereqs: `sd.message-queues-vs-logs`.
 
-**38. `sd.top-k-heavy-hitters` — Top-K / heavy hitters at scale (count-min sketch vs exact aggregation)**
+**38. `sd.top-k-heavy-hitters` [now Tier 3 / question-only: `sd.q.design-top-k`; count-min sketch is niche for this audience, **[judgment → revised]**] — Top-K / heavy hitters at scale (count-min sketch vs exact aggregation)**
 - Why [S]: Hello Interview Top-K breakdown; "trending hashtags/top songs" is a common prompt.
 - Probes: exact counts via sharded counters + periodic heap merge; approximate via count-min sketch (overestimates only); time windows; hot-key counters.
 - Misconceptions: a count-min sketch can return top-K by itself (it needs a heap alongside).
 - Animation: yes. A CMS grid incremented by d hashes; a query taking the min across rows; per-shard heaps merging.
 - Prereqs: `sd.stream-processing-and-windowing`, `sd.bloom-filters`.
 
-**39. `sd.change-data-capture` — Change data capture and derived data (search indexes, caches, analytics)**
-- Why [J; DDIA Part III "derived data"]: The senior answer to keeping caches, search and warehouses in sync.
+**39. ~~`sd.change-data-capture`~~ — REMOVED (§2 ownership): owned by `de.change-data-capture`. Original notes kept for reference.** Change data capture and derived data (search indexes, caches, analytics)
+- Why [J; DDIA Part III "derived data"] **[judgment → revised: do NOT create `sd.change-data-capture`; owned by `de.change-data-capture` per §2. `sd.transactional-outbox` links to it]**: The senior answer to keeping caches, search and warehouses in sync.
 - Probes: log-based CDC (WAL/binlog) vs polling; ordering; backfills/snapshots; schema evolution.
 - Misconceptions: CDC is real-time and lossless by default.
 - Animation: moderate. The DB's WAL entries stream to Kafka, then to cache invalidation and a search-index updater. **Could merge into `sd.transactional-outbox` as a chapter.**
 - Prereqs: `sd.transactional-outbox`.
 
-**40. `sd.availability-and-slos` — Availability math: nines, SLOs/error budgets, redundancy and failure domains**
+**40. `sd.availability-and-slos` [text-first; **[judgment → confirmed]**] — Availability math: nines, SLOs/error budgets, redundancy and failure domains**
 - Why [S]: Primer "Availability in numbers" (serial vs parallel availability).
 - Probes: 99.9% ≈ 8.76 h/yr downtime, 99.99% ≈ 52.6 min/yr; serial components multiply (0.999² ≈ 0.998); redundancy in parallel; zones/regions as failure domains.
 - Misconceptions: adding components increases availability (serially it decreases); "five nines" claimed with a single region.
 - Animation: moderate. Availability blocks in series and in parallel, with numbers recomputing. Mostly **text + questions**.
 - Prereqs: `sd.back-of-envelope-estimation`.
 
-**41. `sd.multi-region-architecture` — Multi-region: active-passive vs active-active, data residency, geo-routing**
-- Why [J]: Senior/staff follow-up ("how do you survive a region loss?").
+**41. `sd.multi-region-architecture` [now Tier 3] — Multi-region: active-passive vs active-active, data residency, geo-routing**
+- Why [J] **[judgment → revised: demote to Tier 3; staff-level follow-up, covered by questions on replication lag and RPO/RTO]**: Senior/staff follow-up ("how do you survive a region loss?").
 - Probes: RPO/RTO; async cross-region replication lag; write conflict handling; DNS/anycast failover; home-region per user.
 - Misconceptions: active-active is simply better; failover is just DNS.
 - Animation: moderate-yes. Two regions; region A fails; traffic shifts; un-replicated writes are lost (RPO > 0).
 - Prereqs: `sd.replication`, `sd.cap-and-pacelc`.
 
-**42. `sd.api-gateway-and-service-discovery` — API gateway, reverse proxy, service discovery**
+**42. `sd.api-gateway-and-service-discovery` [text-first; **[judgment → confirmed]**] — API gateway, reverse proxy, service discovery**
 - Why [S]: Primer "Reverse proxy", "Service discovery".
 - Probes: what belongs at the gateway (auth, rate limits, routing, TLS) vs in services; client-side vs server-side discovery; health-aware registries.
 - Misconceptions: the gateway should hold business logic.
 - Animation: low. **Better as text + questions.**
 - Prereqs: `sd.load-balancing`.
 
-**43. `sd.read-heavy-scaling-playbook` — Scaling reads: indexes → caching → replicas → denormalization/materialized views**
+**43. `sd.read-heavy-scaling-playbook` [text-first; **[judgment → confirmed]**] — Scaling reads: indexes → caching → replicas → denormalization/materialized views**
 - Why [S]: Hello Interview pattern "Scaling reads" (database optimization, horizontal scaling, intelligent caching; read traffic grows faster than writes).
 - Probes: order of interventions and their costs; denormalization trade-offs; precomputed counters (like counts).
 - Misconceptions: jump straight to sharding.
 - Animation: moderate. A load meter dropping as each lever is applied. **Synthesis lesson; could be text-first.**
 - Prereqs: `sd.caching-strategies`, `sd.replication`.
 
-**44. `sd.write-heavy-scaling-playbook` — Scaling writes: sharding, batching, write-behind buffers, counters, LSM stores**
+**44. `sd.write-heavy-scaling-playbook` [text-first; **[judgment → confirmed]**] — Scaling writes: sharding, batching, write-behind buffers, counters, LSM stores**
 - Why [S]: Hello Interview pattern "Scaling writes" (sharding, batching, load management).
 - Probes: batching and its latency cost; sharded counters for likes/views; queue-buffered writes; choosing write-optimized stores.
 - Misconceptions: a queue in front of a DB increases its capacity (it smooths spikes; sustained load still needs capacity).
 - Animation: yes. A single counter row hot-locked vs N sharded counters summed on read.
 - Prereqs: `sd.sharding`, `sd.storage-engines-lsm-vs-btree`.
 
-**45. `sd.backpressure-and-load-shedding` — Backpressure, admission control and load shedding**
-- Why [S/J]: Primer "Back pressure"; flash-sale and Ticketmaster virtual waiting rooms.
+**45. ~~`sd.backpressure-and-load-shedding`~~ — MERGED into 23 / 22 (no standalone ID).** Backpressure, admission control and load shedding
+- Why [S/J] **[judgment → revised: merge as a chapter of `sd.timeouts-retries-circuit-breakers` (load shedding) and `sd.async-job-processing` (bounded queues); no standalone ID]**: Primer "Back pressure"; flash-sale and Ticketmaster virtual waiting rooms.
 - Probes: bounded queues; reject early vs queue forever; waiting rooms with tokens; priority shedding.
 - Misconceptions: queueing is free; autoscaling handles spikes instantly.
 - Animation: yes. Latency explodes with an unbounded queue, then a bounded queue with 503s keeps the p99 flat. **Could be a chapter of `sd.timeouts-retries-circuit-breakers`; merge if trimming.**
 - Prereqs: `sd.async-job-processing`.
 
-**46. `sd.distributed-cache-design` — Distributed cache internals: Redis/Memcached clustering, replication, eviction, persistence**
+**46. `sd.distributed-cache-design` [**[judgment → confirmed]**] — Distributed cache internals: Redis/Memcached clustering, replication, eviction, persistence**
 - Why [S]: Hello Interview "Distributed Cache" breakdown (Premium page listing); Redis appears in almost every design.
 - Probes: Redis Cluster hash slots (16,384) vs client-side consistent hashing; replica failover and lost writes; single-threaded command execution; memory fragmentation; persistence (RDB/AOF).
 - Misconceptions: Redis is durable like a DB by default; Redis Cluster uses consistent hashing (it uses fixed hash slots).
 - Animation: moderate. Hash slots mapped to nodes, migrating a slot range during resharding.
 - Prereqs: `sd.consistent-hashing`, `sd.caching-strategies`.
 
-**47. `sd.notification-delivery` — Notification systems: fan-out, provider integration (APNs/FCM), dedupe, preferences, retries**
+**47. `sd.notification-delivery` [now question-only: `sd.q.design-notification-system`; **[judgment → confirmed]**] — Notification systems: fan-out, provider integration (APNs/FCM), dedupe, preferences, retries**
 - Why [S]: Xu Vol 1 notification system chapter; Hello Interview notification breakdown (Premium list).
 - Probes: per-channel queues, user preferences/opt-outs, rate limiting per user, dedupe, templating, delivery tracking.
 - Misconceptions: send synchronously from the request path.
 - Animation: low-moderate. **Probably better as a case-study question** (`sd.q.design-notification-system`) reusing fan-out, queues and idempotency. Keep only if a gap appears.
 - Prereqs: `sd.async-job-processing`, `sd.feed-fanout`.
 
-### Tier 3 — Niche / optional (10)
+**48. `sd.auth-sessions-jwt-oauth` — Authentication in system design: sessions vs JWT, OAuth2/OIDC flows, API keys (NEW, added in review)**
+- Why [J, added in review]: "How do you authenticate users across stateless servers?" and "JWT vs session cookie" are routine at Indian product and service-company interviews; the existing file only mentions auth in passing.
+- Probes: server-side session store vs signed token; JWT revocation problem and short expiry plus refresh tokens; OAuth2 authorization-code flow (with PKCE) in words; API keys vs tokens; where verification happens (gateway).
+- Misconceptions: JWT is encryption (it is signed, payload readable); JWTs can be revoked instantly; OAuth is authentication (OIDC adds identity).
+- Animation: moderate. Message-sequence chart of the authorization-code flow; cookie vs bearer token request path. Text-first acceptable.
+- Prereqs: `sd.stateless-services-horizontal-scaling`.
+
+**49. `sd.monolith-vs-microservices` — Monolith vs microservices: when to split, data ownership, cost of distribution (NEW, added in review)**
+- Why [J, added in review]: A near-universal discussion question at service and product companies; the skip list bans microservices-by-default, so this lesson teaches the cost side (network failures, distributed transactions, ops overhead) and links to `sd.saga-pattern`, `sd.timeouts-retries-circuit-breakers`.
+- Probes: database-per-service, sync vs async between services, when a modular monolith is right, team-boundary-driven splits.
+- Misconceptions: microservices are always better; services sharing one DB are still decoupled.
+- Animation: low-moderate. Text + comparison table + questions.
+- Prereqs: `sd.api-gateway-and-service-discovery`.
+
+### Tier 3 — Niche / optional (10 original; see additions and Skip moves in the table)
 
 | ID | Title | Why optional | Animation? |
 |---|---|---|---|
+| `sd.clocks-and-ordering` (from Tier 2) | Clock skew, Lamport/vector clocks | **[judgment → revised]** rarely probed at this level | Yes: space-time diagram |
+| `sd.multi-region-architecture` (from Tier 2) | Active-passive/active-active, RPO/RTO | **[judgment → revised]** staff-level follow-up | Moderate |
+| `sd.top-k-heavy-hitters` (from Tier 2) | Top-K, count-min sketch | **[judgment → revised]** question-only | Yes |
 | `sd.crdts-and-ot` | CRDTs vs operational transform (collaborative editing) | Only for the Google Docs prompt; deep and rarely probed beyond "OT vs CRDT trade-off" | Yes: two cursors' concurrent inserts converging |
-| `sd.event-sourcing-cqrs` | Event sourcing and CQRS | Buzzword-prone; useful for ledgers/audit | Moderate: event log → rebuilt projections |
+| `sd.event-sourcing-cqrs` | Event sourcing and CQRS | Buzzword-prone; useful for ledgers/audit. **[judgment → revised: stays Tier 3 but is a common microservices question at service companies; question items first]** | Moderate: event log → rebuilt projections |
 | `sd.gossip-and-failure-detection` | Gossip protocols, phi-accrual failure detection | Dynamo/Cassandra deep dives only | Yes: infection-style spread across nodes |
 | `sd.video-streaming-abr` | Video transcoding pipeline and adaptive bitrate (HLS/DASH) | YouTube/Netflix only; mostly a DAG + CDN | Yes: segments and bitrate ladder switching on bandwidth drop |
 | `sd.web-crawler-politeness` | Crawl frontier, politeness, dedupe | Single case study; better as a question | Low |
 | `sd.merkle-trees` | Merkle trees for anti-entropy/sync | Fold into quorums or Dropbox sync | Yes: diffing hash trees |
-| `sd.distributed-file-systems` | GFS/HDFS-style chunk servers + master | Dated for product rounds; infra-track only | Moderate |
+| ~~`sd.distributed-file-systems`~~ | GFS/HDFS-style chunk servers + master | **[judgment → revised: moved to Skip]** dated for product rounds | — |
 | `sd.observability` | Metrics, logs, traces, alerting on SLOs | Mentioned at wrap-up; rarely a deep dive | Low → text |
-| `sd.dns-and-anycast` | DNS resolution, TTLs, anycast routing | Primer covers DNS; rarely probed beyond "geo-DNS" | Moderate; possibly `core-cs` |
-| `sd.spanner-truetime` | Externally consistent transactions with TrueTime | Fascinating but staff-only | Yes: commit-wait uncertainty intervals |
+| ~~`sd.dns-and-anycast`~~ | DNS resolution, TTLs, anycast routing | **[judgment → revised: do not create; §2 says `cs.cdn-and-anycast` / `cs.dns-resolution` own it]** | — |
+| ~~`sd.spanner-truetime`~~ | Externally consistent transactions with TrueTime | **[judgment → revised: moved to Skip]** staff-only | — |
 
 ---
 
@@ -421,6 +473,8 @@ Google Docs (`sd.crdts-and-ot`), distributed job scheduler, LeetCode-style onlin
 - **Hadoop/MapReduce internals, HDFS.** Dated for product rounds (Tier 3 at most).
 - **OSI 7-layer recitation.** Only the L4 vs L7 distinction matters (inside `sd.load-balancing`).
 - **Paxos proofs / Byzantine fault tolerance / blockchain.** Not asked outside niche roles; Raft intuition suffices.
+- **Spanner/TrueTime, GFS/HDFS-style file systems** (moved from Tier 3 to Skip: staff-only or dated; see the Tier 3 table).
+- **Low-level / object-oriented design** is out of scope for `sd.*` (flag to the coordinator: it is heavily asked at Indian product companies, so a separate `lld.` domain may be worth considering).
 - **"Add a cache/queue/shard" as reflexes.** Every lesson should teach the cost side; don't create "benefits of X" concepts.
 - **REST vs GraphQL holy wars.** One comparison table in `sd.api-design`; no standalone concept.
 - **Multi-cloud / vendor-agnosticism.** No interview signal.
@@ -445,7 +499,7 @@ Google Docs (`sd.crdts-and-ot`), distributed job scheduler, LeetCode-style onlin
 11. `sd.q.quorum-not-linearizable`: "N=3, W=2, R=2. Is this linearizable? Give a counterexample." (sloppy quorum, concurrent writes + LWW, failed partial writes)
 12. `sd.q.raft-commit-rule`: "A Raft leader sees an entry from a previous term on a majority. Can it mark it committed? Why or why not?" (no; must commit a current-term entry; Figure 8)
 13. `sd.q.fanout-celebrity`: "Fan-out on write works until a user with 50M followers posts. What do you do?" (hybrid push/pull, merge at read)
-14. `sd.q.retry-amplification`: "Three service tiers each retry 3 times. A database slows down. What happens to its load?" (up to 27× at the bottom; backoff + jitter, retry budgets, circuit breakers)
+14. `sd.q.retry-amplification`: "Three service tiers each retry 3 times. A database slows down. What happens to its load?" (3 attempts per tier gives 3³ = 27× at the bottom, 4 attempts gives 64×; backoff + jitter, retry budgets, circuit breakers)
 15. `sd.q.estimate-qps-storage`: "100M DAU, 2 posts/day, 1 KB each, read:write 100:1. Estimate write QPS, peak read QPS and yearly storage." (≈2.3k write QPS, ~230k reads avg, ×peak factor; ~73 TB/yr before replication)
 
 ---
