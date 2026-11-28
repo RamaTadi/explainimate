@@ -1,5 +1,13 @@
 # Think Like a Candidate: research and curated priorities
 
+## Review (2026-11-28, audience: 20–50 LPA)
+
+- **Tier 1 is now 21**: demoted `think.fermi-estimate` and `think.first-principles` to Tier 2 (Fermi is mainly PM/consulting/DS; first-principles overlaps trade-offs and follow-ups and is not a drillable protocol). Added three: `think.tell-me-about-yourself` (promoted from Tier 2), `think.manage-nerves-and-reset` and `think.salary-negotiation-and-hr-round` (anxiety reduction and the Indian HR/offer stage).
+- Tier 2 gains `think.machine-coding-round` (process only), plus the two demotions; `think.tell-me-about-yourself` leaves it. `think.questions-for-interviewer` is promoted from Tier 3 to Tier 2 (the entry stays in the Tier 3 list, tagged). Net Tier 2: 17.
+- All [judgment] tags reviewed and marked confirmed/revised. Remaining [sourced] claims were not re-verified (no internet).
+- **Facts**: the file has no formal "facts to verify" list. Checked claims: "Dean latency list dates from 2010; Colin Scott updated it in 2020": **Unverified (beyond confident knowledge — check primary docs)** (the list circulated from about 2009-2010 and Scott's interactive version has been revised since, exact year not confirmed). interviewing.io "100K interviews" and its finding that communication matters least: **Unverified**, treat as a vendor claim, do not quote numbers in lessons. "Feynman technique is not Feynman's own method": **Verified** (widely noted as a later label). Amazon recommends STAR and uses Bar Raisers: **Verified**. Pay-history disclosure rules in India: **Unverified**, avoid stating legal specifics.
+- Note for the lessons: STAR time budgets (20/60/20) are the research's own heuristic, not an official rule.
+
 > Method note: 18 web searches across interviewer write-ups, Blind, HN, interviewing.io, Tech Interview
 > Handbook, Amazon's own pages, and case/PM prep sites. Page fetches (WebFetch) were blocked by the
 > session network allowlist (interviewing.io, techinterviewhandbook.org, substack), and the shared search
@@ -26,7 +34,7 @@
 
 ---
 
-## 2. Tier 1: Must-have skills (20)
+## 2. Tier 1: Must-have skills (21)
 
 ### 1. `think.clarify-before-solving`: Clarify an ambiguous problem before solving
 - **Why [sourced]:** Douglas, who has run 600+ interviews on interviewing.io, lists "jumping into code too soon" as
@@ -70,7 +78,7 @@
   with exercises: rewrite this transcript into useful think-aloud.
 
 ### 4. `think.baseline-then-optimize`: State a brute force, then improve it on purpose
-- **Why [mixed]:** Universal in interviewer advice. It gets a correct solution on the table, gives a reference
+- **Why [mixed → confirmed]:** Universal in interviewer advice. It gets a correct solution on the table, gives a reference
   complexity, and creates room for hints. My judgment: it is the single most effective way out of a blank page.
 - **Good vs. bad:** Bad: spending 15 silent minutes looking for the optimal trick. Good: "Brute force is
   O(n²): check all pairs. The repeated work is the inner scan for a complement. A hash map makes that
@@ -83,7 +91,7 @@
 ### 5. `think.verify-your-own-code`: Test your own code before the interviewer does
 - **Why [mixed]:** Verification and testing is a scored axis in most published rubric summaries
   (Tech Interview Handbook "coding signals"; Google's "code >80% of the way there"). Interviewers rate
-  self-found bugs well above bugs they have to point out [judgment, widely reported].
+  self-found bugs well above bugs they have to point out [judgment, widely reported; judgment → confirmed].
 - **Good vs. bad:** Bad: "I think that works." Good: they trace a small normal case line by line with the
   variable values, then empty input, one element, duplicates, negatives and an off-by-one boundary. They fix
   the bug they find and say why it happened.
@@ -157,18 +165,7 @@
 - **Format:** Exercise (numeric model answers). Add one animated walkthrough showing the number chain feeding a
   decision.
 
-### 12. `think.fermi-estimate`: Fermi estimation: decompose, anchor, sanity-check
-- **Why [sourced]:** Exponent and Rocketblocks: interviewers score the decomposition, reasonable
-  assumptions, clean arithmetic and dropping minor factors. "Interviewers don't expect the exact answer."
-- **Good vs. bad:** Bad: guessing a number, or a decomposition that has nothing to do with how the market buys.
-  Good: they choose population-based or supply-based decomposition, state each factor with a reason, compute
-  cleanly, then cross-check with a second method or a known anchor, and adjust.
-- **Framework:** Clarify the unit and scope, then pick a **driver tree** (top-down or bottom-up), then
-  estimate leaves with anchors, then compute, then **sanity-check** (second method, per-capita reasonableness,
-  order-of-magnitude comparison), then state a range and the most sensitive assumption.
-- **Format:** Exercise is primary. Add a short animated walkthrough of a driver tree.
-
-### 13. `think.star-story-structure`: Behavioral stories that score (STAR, done right)
+### 12. `think.star-story-structure`: Behavioral stories that score (STAR, done right)
 - **Why [sourced]:** The most common STAR failure is vagueness: "I led a project" with no number. People spend
   ~70% on Situation and Task. Interviewers want *your* actions, so "we" instead of "I" hurts. One ex-Bar Raiser
   lists "not enough 'I' impact" as a rejection reason. Answers often miss reflection. Amazon officially
@@ -180,7 +177,7 @@
   your decisions and "we" only for context. Quantify or say why you can't.
 - **Format:** Exercise. Rewrite a weak story, and score a story against a rubric.
 
-### 14. `think.story-bank`: Build a reusable story bank mapped to signals
+### 13. `think.story-bank`: Build a reusable story bank mapped to signals
 - **Why [sourced]:** Rubrics use company values (Meta focus areas; Amazon LPs, 1–2 stories per LP per Amazon).
   Common dimensions are ownership, conflict, ambiguity, failure, influence, growth and collaboration.
 - **Good vs. bad:** Bad: improvising stories live, or one story recycled for every question. Good: 6–8 deep
@@ -189,7 +186,7 @@
   authority, delivering under pressure, mentoring, a hard technical call). Two strong stories per row.
 - **Format:** Exercise. Map this prompt to the signal being tested and the best story type.
 
-### 15. `think.survive-follow-ups`: Hold depth under follow-up probing
+### 14. `think.survive-follow-ups`: Hold depth under follow-up probing
 - **Why [sourced]:** Bar Raisers "ask many more follow-ups" and go 3–4 levels deep. Vague, rehearsed answers
   "fall apart on follow-ups". Interviewers check authenticity this way.
 - **Good vs. bad:** Bad: "Why that approach?" gets "it was the best practice." Good: "We had 2 weeks and
@@ -199,7 +196,7 @@
   What went wrong? What would you change?
 - **Format:** Exercise. Generate and answer 3 levels of follow-ups for a story.
 
-### 16. `think.failure-story`: Tell a real failure and what changed
+### 15. `think.failure-story`: Tell a real failure and what changed
 - **Why [sourced]:** Interviewers want to see ownership, learning and recovery. Fake or humble-brag failures
   ("I worked too hard") are seen through.
 - **Good vs. bad:** Bad: blaming others, or a failure with no stakes. Good: a real miss they own ("I shipped
@@ -207,7 +204,7 @@
   they made afterwards (a checklist, an alert).
 - **Format:** Exercise with model answers. Add a rubric check for blame language.
 
-### 17. `think.disagreement-story`: Disagreement and conflict resolved with data, not authority
+### 16. `think.disagreement-story`: Disagreement and conflict resolved with data, not authority
 - **Why [sourced]:** The typical senior probe is a technical disagreement with another senior engineer.
   The aim is resolution through data and empathy. Amazon's "Have Backbone; Disagree and Commit" appears in
   other companies' rubrics too.
@@ -216,7 +213,7 @@
   committed to when it went against them.
 - **Format:** Exercise.
 
-### 18. `think.explain-simply`: Explain a concept at the listener's level
+### 17. `think.explain-simply`: Explain a concept at the listener's level
 - **Why [sourced]:** Kaplan-Moss's interview guide uses "explain X at two levels" to test tailoring. The red
   flag is hiding behind jargon. A DEV interviewer asks candidates to explain their solution to a PM, and
   suspects people who lean on jargon. Hello Interview's stakeholder question asks whether you can translate
@@ -230,9 +227,9 @@
 - **Format:** Exercise (explain X to a 10-year-old, a PM, then a senior engineer). Strong candidate for a short
   animated walkthrough on layering.
 
-### 19. `think.answer-first`: Lead with the answer, then support it (structured answers)
+### 18. `think.answer-first`: Lead with the answer, then support it (structured answers)
 - **Why [mixed]:** Consulting's "answer first / pyramid" norm. Tech Interview Handbook notes that how clearly
-  you explain stories is evaluated. Rambling answers bury the signal [judgment: very common interviewer
+  you explain stories is evaluated. Rambling answers bury the signal [judgment → confirmed: very common interviewer
   complaint].
 - **Good vs. bad:** Bad: a chronological 4-minute walk-through before reaching the point. Good: "Short answer:
   Postgres. Three reasons: transactions across orders and inventory, a team that knows it, and scale that fits
@@ -240,20 +237,26 @@
 - **Framework:** Answer, then 2–3 numbered reasons, then an offer to go deeper. Signpost ("three things…").
 - **Format:** Exercise. Restructure a rambling answer.
 
-### 20. `think.first-principles`: Reason from first principles instead of reciting
-- **Why [mixed]:** "Interviewers can tell within 30 s whether you're reasoning or reciting" (vendor claim). A
-  memorized design worked backward is a Blind red flag. Senior loops probe "why" until recall runs out
-  [judgment].
-- **Good vs. bad:** Bad: "Caches improve performance." Good: "A cache helps when reads repeat and staleness is
-  tolerable. Hit rate depends on skew. For a uniformly random key space it's nearly useless, and it adds an
-  invalidation problem."
-- **Framework:** What is the underlying constraint (physics, cost, latency, human behavior)? What follows
-  from it necessarily? Where does the usual rule stop holding?
-- **Format:** Exercise. "Derive why X" prompts, with a model answer that names the governing constraint.
+### 19. `think.tell-me-about-yourself`: The 60–90 s opener (promoted from Tier 2)
+- **Why [judgment → revised: promoted to Tier 1; every Indian loop, HR or technical, opens with "introduce yourself", and it sets the frame for all follow-ups]:** Structure: current role and scope, then 1–2 proof points with numbers, then why this role. Not a chronological CV or a recital of college and school marks.
+- **Good vs. bad:** Bad: 4 minutes from 10th-standard onward, ending with "so that's about me". Good: "I'm an SDE-2 at a payments company, owning the settlement service (about 2M txns/day). Last year I cut reconciliation time from 6 h to 40 min. I'm looking for a role with more ownership of data-heavy systems, which is why this team." Interviewers then pick a thread, so plant 2 you can defend (see `think.survive-follow-ups`).
+- **Format:** Exercise. Rewrite a CV-recital into the 3-part opener; tune it to a product company vs. a service-company client round.
+
+### 20. `think.manage-nerves-and-reset`: Stay calm and structured, and reset after a bad answer
+- **Why [judgment]:** Added for the audience goal (walk in without anxiety). Not body-language tricks. This is a procedural concept: nerves are managed by having a protocol, so there is nothing to panic about. It links the other Tier 1 protocols (clarify, stuck, I-don't-know) into one routine.
+- **Good vs. bad:** Bad: blanking on question 2, spiralling, and giving weak answers to questions 3-5 because of it. Good: they pause, take 5 seconds, say "let me structure this", run the clarify checklist, and when one answer goes badly they say "I'd like to revisit that at the end if time permits" and treat the next question as a fresh start. One bad answer in a multi-round loop rarely decides the outcome; panic can.
+- **Framework:** (1) Before: a fixed 10-minute routine (re-read your story bank and 2-3 protocols, not new topics). (2) During: pause 5 s before answering; "let me think for a moment" is acceptable. (3) Blank mind: restate the question aloud, then jump to the stuck protocol. (4) After a bad answer: one-line recovery, then move on; do not apologise repeatedly. (5) Between rounds: reset, do not post-mortem. Normalise: interviewers expect hesitation; only invisible stuck-ness costs points.
+- **Format:** Exercise (pick the best recovery line for a scenario) plus a short animated "routine" walkthrough. Keep it procedural and short; no breathing-exercise or confidence-tip content.
+
+### 21. `think.salary-negotiation-and-hr-round`: HR round, CTC and negotiation basics (India)
+- **Why [judgment]:** Added for the audience. At 20-50 LPA the HR/offer stage is where candidates lose lakhs, or get nervous and lowball themselves. It is real, recurring and procedural. Not a company-specific guide.
+- **Content:** Know the CTC structure: fixed vs. variable, joining/retention bonus, ESOPs/RSUs with vesting schedule, and in-hand vs. CTC (PF, gratuity, insurance, taxes). Compare on fixed + expected variable + equity value, not headline CTC. Handle "current CTC / expected CTC": share a range anchored to market and the role's level, not just a % hike over current pay; some candidates decline to share current CTC [verify current local norms; several states and companies discuss limits on asking about pay history, status unverified]. Notice period: know your actual contract terms, buy-out and negotiable early release, and do not promise a date you cannot meet. Standard HR questions: why are you leaving, why us, where in 5 years (answer with a pull toward the new role, never a complaint about the current employer). Negotiation: be polite and specific, use a competing offer as information, ask for a written offer before resigning, and negotiate several components (base, joining bonus, equity, level/title), not only base. Counter-offers from the current employer: weigh why they only matter now.
+- **Good vs. bad:** Bad: blurting a number under pressure, accepting on the call, or badmouthing the manager. Good: "I'm looking at roles in the 38-42 LPA fixed range for this level; I'd like to understand the full structure first." 
+- **Format:** Exercise (script a reply, compare two offers on a CTC breakdown). Short animated CTC waterfall (headline CTC down to in-hand) is optional.
 
 ---
 
-## 3. Tier 2: High value (14)
+## 3. Tier 2: High value (17)
 
 ### `think.handle-pushback`: Defend or update under challenge
 - **Why [sourced]:** The weakest design candidates "become defensive or dismissive". Interviewers often push
@@ -293,7 +296,7 @@
   (e.g. reports per post). *Format:* exercise.
 
 ### `think.prioritize-explicitly`: Prioritize with stated criteria
-- **Why [judgment]:** It shows up in PM, design ("what do we build first") and behavioral answers. Name
+- **Why [judgment → confirmed]:** It shows up in PM, design ("what do we build first") and behavioral answers. Name
   impact, effort, risk and reversibility, then rank. *Format:* exercise.
 
 ### `think.scope-to-level`: Calibrate story scope to the target level
@@ -308,24 +311,50 @@
 
 ### `think.interview-time-budget`: Manage the clock in a 45-minute round
 - **Why [mixed]:** Prep sites suggest ~20 min per question when there is a follow-up (not an official rule).
-  Running out of time without working code is a common outcome [judgment].
+  Running out of time without working code is a common outcome [judgment → confirmed].
 - **Framework:** Coding: clarify 5, approach 5–8, code 15–20, test 5. Design: requirements 5–8, high level 10,
   deep dives 20, wrap-up 3. Check in at the halfway point. *Format:* short animated walkthrough.
 
 ### `think.complexity-aloud`: Justify complexity, don't just state it
-- **Why [judgment]:** "O(n log n)" without a reason invites a probe. Tie it to the loop or structure, and
+- **Why [judgment → revised: stays Tier 2 but fold into `think.verify-your-own-code` / `dsa.big-o-analysis` question items if authoring time is short]:** "O(n log n)" without a reason invites a probe. Tie it to the loop or structure, and
   mention space and the dominant term. *Format:* exercise.
 
 ### `think.design-deep-dive`: Choosing and running a deep dive
 - **Why [mixed]:** Design rubrics score depth on 1–2 components. Picking the real bottleneck (hot keys, fan-out,
   consistency) beats touring every box. *Format:* exercise. Which component would you dive into, and why?
 
-### `think.tell-me-about-yourself`: The 60–90 s opener
-- **Why [judgment]:** It sets the interviewer's frame. Structure: current role and scope, then 1–2 proof
+### `think.tell-me-about-yourself`: (promoted to Tier 1 as item 19; see above)
+- **Why [judgment → revised: promoted to Tier 1]:** It sets the interviewer's frame. Structure: current role and scope, then 1–2 proof
   points with numbers, then why this role. Not a chronological CV. *Format:* exercise.
 
+### `think.machine-coding-round`: Approach for a time-boxed working-code round
+- **Why [judgment]:** Added for the audience. Many Indian product companies (Flipkart, Swiggy, Razorpay style loops) run a 60-90 min "machine coding"/LLD round that scores working, extensible, cleanly structured code, not just an algorithm. Process concept only; the OOP/LLD content is owned by other domains (do not duplicate).
+- **Framework:** Read requirements and list the must-have vs. extension features; agree scope with the interviewer; model entities first; get a working vertical slice running early; add features in priority order; leave 10 minutes to test and tidy. *Format:* exercise plus time-budget walkthrough (may merge with `think.interview-time-budget`).
+
+### `think.fermi-estimate`: Fermi estimation: decompose, anchor, sanity-check (demoted from Tier 1)
+- **Why [sourced; judgment → revised: demoted to Tier 2, mainly asked in PM, consulting and some DS loops; SDE loops use `think.estimate-to-decide` instead]:** Exponent and Rocketblocks: interviewers score the decomposition, reasonable
+  assumptions, clean arithmetic and dropping minor factors. "Interviewers don't expect the exact answer."
+- **Good vs. bad:** Bad: guessing a number, or a decomposition that has nothing to do with how the market buys.
+  Good: they choose population-based or supply-based decomposition, state each factor with a reason, compute
+  cleanly, then cross-check with a second method or a known anchor, and adjust.
+- **Framework:** Clarify the unit and scope, then pick a **driver tree** (top-down or bottom-up), then
+  estimate leaves with anchors, then compute, then **sanity-check** (second method, per-capita reasonableness,
+  order-of-magnitude comparison), then state a range and the most sensitive assumption.
+- **Format:** Exercise is primary. Add a short animated walkthrough of a driver tree.
+
+### `think.first-principles`: Reason from first principles instead of reciting (demoted from Tier 1)
+- **Why [mixed; judgment → revised: demoted to Tier 2, overlaps `discuss-tradeoffs` and `survive-follow-ups`, and is a mindset rather than a drillable protocol]:** "Interviewers can tell within 30 s whether you're reasoning or reciting" (vendor claim). A
+  memorized design worked backward is a Blind red flag. Senior loops probe "why" until recall runs out
+  [judgment → confirmed].
+- **Good vs. bad:** Bad: "Caches improve performance." Good: "A cache helps when reads repeat and staleness is
+  tolerable. Hit rate depends on skew. For a uniformly random key space it's nearly useless, and it adds an
+  invalidation problem."
+- **Framework:** What is the underlying constraint (physics, cost, latency, human behavior)? What follows
+  from it necessarily? Where does the usual rule stop holding?
+- **Format:** Exercise. "Derive why X" prompts, with a model answer that names the governing constraint.
+
 ### `think.correct-yourself`: Catch and correct your own mistake mid-answer
-- **Why [judgment]:** Self-correction ("wait, that double-counts; fixing") reads as rigor. Hiding a known
+- **Why [judgment → confirmed]:** Self-correction ("wait, that double-counts; fixing") reads as rigor. Hiding a known
   error reads as a red flag. *Format:* exercise.
 
 ---
@@ -333,7 +362,7 @@
 ## 4. Tier 3: Nice to have (8)
 
 - `think.questions-for-interviewer`: Ask questions that show judgment ("how do you decide what not to build?"),
-  not "what's the culture like". Low score weight [judgment]. *Exercise.*
+  not "what's the culture like". Low score weight [judgment → revised: promote to Tier 2; Indian rounds almost always end with "any questions for us?", so it is cheap and asked every time]. *Exercise.*
 - `think.weakness-question`: A real, non-fatal weakness plus its mitigation. Not "perfectionism" [sourced:
   fake weaknesses are seen through]. *Exercise.*
 - `think.analogy-limits`: Say where your analogy breaks so it doesn't mislead. Supports `think.explain-simply`.
