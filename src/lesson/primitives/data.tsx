@@ -312,16 +312,22 @@ export function Memory({
     for (const r of o.refs ?? []) {
       const target = objById.get(r.to);
       if (!target || o.freed) continue;
+      const ow = o.w ?? 200;
       const tw = target.w ?? 200;
-      const fromRight = target.x > o.x;
-      arrows.push({
-        key: `${o.id}->${r.to}`,
-        from: [o.x + (fromRight ? (o.w ?? 200) / 2 : -(o.w ?? 200) / 2), o.y],
-        to: [target.x + (fromRight ? -tw / 2 : tw / 2), target.y],
-        tone: 'muted',
-        bend: r.bend ?? 0,
-        label: r.label,
-      });
+      const dx = target.x - o.x;
+      const dy = target.y - o.y;
+      const h = MEM.objH / 2;
+      let from: [number, number];
+      let to: [number, number];
+      if (Math.abs(dx) < (ow + tw) / 2) {
+        // mostly vertical: bottom → top (or top → bottom)
+        from = [o.x, o.y + Math.sign(dy || 1) * h];
+        to = [target.x, target.y - Math.sign(dy || 1) * h];
+      } else {
+        from = [o.x + Math.sign(dx) * (ow / 2), o.y];
+        to = [target.x - Math.sign(dx) * (tw / 2), target.y];
+      }
+      arrows.push({ key: `${o.id}->${r.to}`, from, to, tone: 'muted', bend: r.bend ?? 0, label: r.label });
     }
   return (
     <Place show={show} delay={delay}>

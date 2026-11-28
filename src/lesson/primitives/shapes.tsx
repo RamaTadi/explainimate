@@ -70,7 +70,7 @@ export function Box({
     <Place {...place}>
       {glow && (
         <motion.rect
-          initial={{ opacity: 0 }}
+          initial={{ opacity: 0, attrX: -w / 2 - 8, attrY: -h / 2 - 8, width: w + 16, height: h + 16 }}
           animate={{ opacity: 1, attrX: -w / 2 - 8, attrY: -h / 2 - 8, width: w + 16, height: h + 16 }}
           transition={t}
           rx={radius + 6}
@@ -183,7 +183,14 @@ function arrowGeometry(from: Point, to: Point, bend: number, trim: readonly [num
   };
 }
 
-const HEAD = 'M -16 -8 L 0 0 L -16 8';
+/** Arrowhead as an absolute path (animates via `d`, no CSS transforms on SVG). */
+function headPath(p: Point, angDeg: number, len = 16, half = 8) {
+  const a = (angDeg * Math.PI) / 180;
+  const cos = Math.cos(a);
+  const sin = Math.sin(a);
+  const pt = (x: number, y: number) => `${p[0] + x * cos - y * sin} ${p[1] + x * sin + y * cos}`;
+  return `M ${pt(-len, -half)} L ${pt(0, 0)} L ${pt(-len, half)}`;
+}
 
 /** Straight or curved arrow between two points, with optional label. */
 export function Arrow({
@@ -215,22 +222,10 @@ export function Arrow({
         style={{ ...stroke, strokeDasharray: dashed ? '9 8' : undefined }}
       />
       {head !== 'none' && (
-        <motion.path
-          d={HEAD}
-          initial={false}
-          animate={{ x: g.p1[0], y: g.p1[1], rotate: g.angEnd }}
-          transition={t}
-          style={{ ...stroke, transformBox: 'view-box', transformOrigin: '0px 0px' }}
-        />
+        <motion.path initial={false} animate={{ d: headPath(g.p1, g.angEnd) }} transition={t} style={stroke} />
       )}
       {head === 'both' && (
-        <motion.path
-          d={HEAD}
-          initial={false}
-          animate={{ x: g.p0[0], y: g.p0[1], rotate: g.angStart }}
-          transition={t}
-          style={{ ...stroke, transformBox: 'view-box', transformOrigin: '0px 0px' }}
-        />
+        <motion.path initial={false} animate={{ d: headPath(g.p0, g.angStart) }} transition={t} style={stroke} />
       )}
       {label && (
         <motion.text

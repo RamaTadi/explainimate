@@ -12,7 +12,7 @@ function Scene() {
   return (
     <>
       <SceneTitle sub="def is an executable statement">`def` runs once</SceneTitle>
-      <CodeBlock x={60} y={140} w={600} code={CODE} highlight={c.pick({ 0: [], 1: [1], 4: [2, 3], 5: [1] })} focus={c.at(1)} title="module level" />
+      <CodeBlock x={60} y={140} w={600} size={c.at(4) ? 'xs' : 'sm'} lineH={c.at(4) ? 34 : 42} code={CODE} highlight={c.pick({ 0: [], 1: [1], 4: [2, 3], 5: [1] })} focus={c.at(1)} title="module level" />
 
       {/* Evaluation order of the def line */}
       <Box x={170} y={400} w={200} h={80} label="1. evaluate" sub="the default: []" show={c.during(1, 3)} tone={c.during(1, 1) ? 'accent' : 'ink'} fill={c.during(1, 1) ? 'soft' : 'surface'} labelSize="sm" />
@@ -23,20 +23,20 @@ function Scene() {
 
       {/* The resulting objects */}
       <Memory
-        top={330}
+        top={400}
         show={c.at(4)}
         frames={[{ id: 'g', name: 'module globals', vars: [{ name: 'append_to', ref: 'fn', tone: 'accent' }] }]}
         objects={[
-          { id: 'fn', x: 520, y: 420, type: 'function', value: 'append_to', w: 220, refs: fnMade ? [{ to: 'defs', label: '__defaults__' }] : [] },
-          { id: 'defs', x: 520, y: 600, type: 'tuple', value: '( • ,)', w: 180, refs: [{ to: 'lst' }] },
-          { id: 'lst', x: 830, y: 600, type: 'list', value: listContents, w: 200, tone: c.at(6) ? 'accent' : undefined },
+          { id: 'fn', x: 560, y: 450, type: 'function', value: 'append_to', w: 220, refs: fnMade ? [{ to: 'defs', label: '__defaults__' }] : [] },
+          { id: 'defs', x: 560, y: 630, type: 'tuple', value: '( • ,)', w: 180, refs: [{ to: 'lst' }] },
+          { id: 'lst', x: 830, y: 630, type: 'list', value: listContents, w: 200, tone: c.at(6) ? 'accent' : undefined },
         ]}
       />
-      <Label x={830} y={680} size="sm" tone="accent" show={c.at(6)}>
+      <Label x={820} y={705} size="xs" tone="accent" show={c.at(6)}>
         lives as long as the function
       </Label>
-      <Label x={500} y={720} size="sm" tone="muted" show={c.at(8)} mono>
-        {'>>> append_to.__defaults__   →   ([1, 2],)'}
+      <Label x={960} y={300} anchor="end" size="xs" tone="accent" show={c.at(8)} mono>
+        {'>>> append_to.__defaults__\n([1, 2],)'}
       </Label>
     </>
   );

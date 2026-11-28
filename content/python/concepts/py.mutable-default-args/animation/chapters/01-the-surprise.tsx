@@ -34,14 +34,14 @@ function Scene() {
       <Callout at={[800, 470]} target={[760, 228]} text="1 is still in there. The 'empty' default kept its contents between calls." show={c.during(3, 4)} width={330} />
 
       {/* One shared object */}
-      <Box x={180} y={590} w={170} h={72} label="call 1" show={shared} labelSize="sm" />
-      <Box x={400} y={590} w={170} h={72} label="call 2" show={shared} delay={0.1} labelSize="sm" />
-      <Box x={620} y={590} w={170} h={72} label="call 3" show={shared} delay={0.2} labelSize="sm" />
-      <Box x={860} y={590} w={210} h={90} label="[1, 2, 3]" sub="the default list" mono tone="accent" fill="soft" glow show={shared} delay={0.35} />
-      <Arrow from={[180, 626]} to={[760, 630]} bend={-0.18} tone="accent" show={shared} delay={0.5} trim={[4, 10]} />
-      <Arrow from={[400, 626]} to={[760, 620]} bend={-0.12} tone="accent" show={shared} delay={0.6} trim={[4, 10]} />
-      <Arrow from={[705, 590]} to={[755, 590]} tone="accent" show={shared} delay={0.7} trim={[0, 4]} />
-      <Label x={520} y={700} size="sm" tone="muted" show={c.at(7)}>
+      <Box x={150} y={600} w={170} h={72} label="call 1" show={shared} labelSize="sm" />
+      <Box x={370} y={600} w={170} h={72} label="call 2" show={shared} delay={0.1} labelSize="sm" />
+      <Box x={590} y={600} w={170} h={72} label="call 3" show={shared} delay={0.2} labelSize="sm" />
+      <Box x={850} y={600} w={220} h={90} label="[1, 2, 3]" sub="the default list" mono tone="accent" fill="soft" glow show={shared} delay={0.35} />
+      <Arrow from={[150, 564]} to={[800, 555]} bend={-0.12} tone="accent" show={shared} delay={0.5} trim={[0, 6]} />
+      <Arrow from={[370, 564]} to={[820, 555]} bend={-0.14} tone="accent" show={shared} delay={0.6} trim={[0, 6]} />
+      <Arrow from={[675, 600]} to={[740, 600]} tone="accent" show={shared} delay={0.7} trim={[0, 4]} />
+      <Label x={500} y={705} size="sm" tone="muted" show={c.at(7)}>
         One list object — created once, reused by every call that omits `bucket`.
       </Label>
       <Arrow from={[460, codeLineY(140, 1, 42, true) + 4]} to={[560, codeLineY(140, 1, 42, true) + 4]} show={c.at(7)} tone="accent" head="none" width="bold" draw />
