@@ -18,7 +18,7 @@ function Scene() {
   const shared = c.at(6);
   return (
     <>
-      <SceneTitle sub="CPython 3.12">The bug that looks impossible</SceneTitle>
+      <SceneTitle sub="a function that seems to remember">The bug that looks impossible</SceneTitle>
       <CodeBlock x={60} y={140} w={560} code={CODE} title="surprise.py" cursor={c.at(1) && !shared ? cursor : undefined} highlight={c.pick({ 0: [1], 1: [5], 2: [6], 5: [7], 6: [1] })} focus={c.at(1)} />
 
       {/* Console */}
@@ -72,7 +72,6 @@ export default defineChapter({
     { caption: 'Here is the real picture: every call that omits `bucket` gets **the very same list object**. Not a copy, not a new empty list — one object, shared.', duration: 7000 },
     {
       caption: 'So the real question is not “why is Python broken?” but **when is that default list created?** The answer is in the `def` line itself — next chapter.',
-      notes: 'Passing a list explicitly (`append_to(9, [])`) never touches the shared default; only calls that omit the argument share it.',
     },
   ],
   Scene,

@@ -75,7 +75,7 @@ function Scene() {
 export default defineChapter({
   title: 'The fix — and the fix’s trap',
   steps: [
-    { caption: 'The idiomatic fix: default to `None`, a sentinel that means “not provided”. `None` is immutable and a singleton — sharing it is harmless.' },
+    { caption: 'The idiomatic fix: default to `None`, a sentinel that means “not provided”. `None` can never change, and there is only one `None` object, so sharing it is harmless.' },
     { caption: 'Inside the body — which runs on **every call** — test `if bucket is None` and build a new list. Now the `[]` expression is evaluated per call, not per `def`.' },
     { caption: 'Append and return as before. Each call that omits `bucket` gets its own fresh list: `[1]`, then `[2]`, then `[3]`.' },
     { caption: 'Side by side: the mutable default shares one object across calls; the sentinel creates one per call. Same signature from the caller’s point of view.' },

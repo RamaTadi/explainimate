@@ -2,23 +2,23 @@
   "prompts": [
     {
       "id": "when-evaluated",
-      "prompt": "When are a function's default argument values evaluated, and where are they stored?",
-      "answer": "Once, when the `def` statement executes (usually at import time). The resulting objects are stored on the function object in `__defaults__` (and `__kwdefaults__` for keyword-only parameters) and reused by every call that omits the argument."
+      "prompt": "When is a function's default value created, and why does that matter for `def f(x, acc=[])`?",
+      "answer": "Once, when the `def` statement runs, and it is stored on the function object. Every call that leaves out `acc` gets that same list, so items appended in one call are still there in the next."
     },
     {
-      "id": "predict-output",
-      "prompt": "`def f(x, acc=[]): acc.append(x); return acc` — what do `f(1)`, `f(2)`, `f(3, [])`, `f(4)` return?",
-      "answer": "`[1]`, `[1, 2]`, `[3]` (a list was passed, so the default is untouched), then `[1, 2, 4]`."
+      "id": "predict",
+      "prompt": "`def f(x, acc=[]): acc.append(x); return acc`. What do `f(1)`, `f(2)`, `f(3, [])`, `f(4)` return?",
+      "answer": "`[1]`, `[1, 2]`, `[3]` (a new list was passed, so the default is untouched), then `[1, 2, 4]`."
     },
     {
-      "id": "fix-and-trap",
+      "id": "fix",
       "prompt": "Write the correct fix, and explain why `bucket = bucket or []` is subtly wrong.",
-      "answer": "Default to `None` and do `if bucket is None: bucket = []` inside the body. `bucket or []` treats any falsy value as missing — an empty list passed by the caller is replaced by a new list, so the caller's list is never filled."
+      "answer": "Default to `None` and write `if bucket is None: bucket = []` inside the body, which runs on every call. `bucket or []` treats any false-looking value as missing, so an empty list passed by the caller is replaced by a new list, and the caller's list never gets filled."
     },
     {
-      "id": "dataclass",
-      "prompt": "Why does `items: list = []` in a `@dataclass` raise, and what do you write instead?",
-      "answer": "The default would be one list shared by every instance, so dataclasses raise `ValueError` for list/dict/set defaults. Use `items: list = field(default_factory=list)`, which calls `list()` once per instance."
+      "id": "timestamp",
+      "prompt": "`def log(msg, when=datetime.now()): print(when, msg)`. Why does every log line show the same time, and how do you fix it?",
+      "answer": "`datetime.now()` is evaluated once, when `def` runs, and that one value is reused by every call. Fix: `when=None`, then `if when is None: when = datetime.now()` inside the body."
     }
   ]
 }

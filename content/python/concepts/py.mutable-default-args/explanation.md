@@ -1,20 +1,21 @@
-In Python, `def` is an executable statement. When it runs — usually once, at import time — it **evaluates every default expression right then** and stores the resulting objects on the function (in `func.__defaults__`, and `func.__kwdefaults__` for keyword-only parameters).
+A default value is created **once**, when Python runs the `def` line. It is not created again each time you call the function.
 
-Each call that omits an argument receives a reference to that **same stored object**. If the object is mutable and the function mutates it, the change persists into every later call:
+So if the default is a list and the function adds to it, the next call sees the old items. This is one of the best-known Python surprises.
 
 ```python
 def append_to(item, bucket=[]):
     bucket.append(item)
     return bucket
 
-append_to(1)   # [1]
-append_to(2)   # [1, 2]   ← the "empty" default remembered 1
-append_to.__defaults__   # ([1, 2],)
+print(append_to(1))   # [1]
+print(append_to(2))   # [1, 2]   the "empty" list remembered 1
 ```
 
-Nothing is broken: frames are per call, but default values are per function.
+**Why it happens.** `def` is a statement that runs, usually once, when the file is loaded. Running it does three things. It evaluates the default `[]`, which makes one list. It builds the function object and stores that list on it. Then it binds the name `append_to`.
 
-**The fix** is a sentinel: default to `None` and build the object inside the body, which runs on every call.
+Every call that leaves out `bucket` gets that same stored list. Calls come and go, but the default list stays with the function, so changes to it pile up.
+
+**The fix:** use `None` to mean "not given", and create the list inside the function. The body runs on every call.
 
 ```python
 def append_to(item, bucket=None):
@@ -24,8 +25,8 @@ def append_to(item, bucket=None):
     return bucket
 ```
 
-Use `is None`, not `bucket = bucket or []` — an empty list is falsy, so `or` would silently replace a list the caller passed in.
+Write `if bucket is None`, not `bucket = bucket or []`. An empty list counts as false, so `or` would throw away an empty list the caller passed in.
 
-The same rule explains frozen timestamps (`when=datetime.now()` is evaluated at import), why `dataclasses` reject list/dict/set field defaults (use `field(default_factory=list)`), and the occasional deliberate cache in a default dict. Linters flag it as flake8-bugbear **B006** / pylint **W0102**.
+The same rule catches other defaults. `when=datetime.now()` captures one moment at `def` time, and every call reuses it. Anything that must be fresh for each call belongs inside the body.
 
-> Interview sentence: *"Default values are evaluated once, when `def` runs, and stored on the function object, so a mutable default is shared across calls. Use `None` as a sentinel and create the object inside."*
+> "Default values are evaluated once, when `def` runs, and stored on the function, so a mutable default is shared by every call. Default to `None` and create the object inside the function."

@@ -45,12 +45,11 @@ function Scene() {
 export default defineChapter({
   title: '`def` runs once',
   steps: [
-    { caption: 'In Python, `def` is not a declaration the compiler files away. It is a **statement that executes**, top to bottom, when the module runs — usually once, at import time.' },
+    { caption: 'In Python, `def` is not just a description of a function. It is a **statement that runs**, like any other line, when Python reaches it, usually once, when the file is loaded.' },
     { caption: 'Executing the `def` line does three things, in order. First, it **evaluates every default expression**. Here that is `[]`, which builds one brand-new empty list — right now, before any call.' },
-    { caption: 'Second, it builds a **function object** from the compiled body and attaches those already-evaluated defaults to it.' },
+    { caption: 'Second, it builds a **function object** from the body and attaches those already-evaluated defaults to it.' },
     {
       caption: 'Third, it binds the name `append_to` to that function object. Done. The body has not run even once.',
-      notes: 'CPython 3.12 bytecode for the def line: BUILD_LIST 0 · BUILD_TUPLE 1 · LOAD_CONST <code> · MAKE_FUNCTION 1 (flag 0x01 = has defaults) · STORE_NAME append_to. In 3.13 the defaults are attached with SET_FUNCTION_ATTRIBUTE 1 after MAKE_FUNCTION — same semantics.',
     },
     { caption: 'Here is what exists in memory after the `def` runs. The name points to the function. The **body** (lines 2–3) is stored as code, waiting to be called.' },
     {
