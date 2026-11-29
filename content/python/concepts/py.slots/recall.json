@@ -1,24 +1,19 @@
 {
   "prompts": [
     {
-      "id": "explain-layout",
-      "prompt": "What does `__slots__ = ('x', 'y')` change about how instances are stored, and how does `s.x` find its value?",
-      "answer": "Instances no longer get a per-instance `__dict__` or `__weakref__`. Instead CPython reserves one pointer-sized field per slot name inside the object, at a fixed offset after the header. For each name, `type()` puts a `member_descriptor` on the class (`S.x`). `s.x` finds that data descriptor through `type(s).__mro__` and its `__get__` reads the field at that offset. An empty (NULL) field raises AttributeError. Because there is no dict, assigning an undeclared name raises AttributeError too."
+      "id": "what",
+      "prompt": "What does `__slots__ = ('x', 'y')` change about a class's objects, and what are the two benefits?",
+      "answer": "Objects no longer get their own attribute dictionary; `x` and `y` are stored in fixed places inside each object. Benefits: each object uses less memory (useful with millions of objects), and assigning an undeclared attribute (often a typo) raises `AttributeError`."
     },
     {
-      "id": "predict-inheritance",
-      "prompt": "Predict the output:\n```python\nclass Base:\n    pass\n\nclass Child(Base):\n    __slots__ = ('x',)\n\nc = Child()\nc.x = 1\nc.y = 2\nprint(c.__dict__)\n```",
-      "answer": "It prints `{'y': 2}`; there is no error. `Base` has no `__slots__`, so its instance layout already includes `__dict__` and `__weakref__`. A subclass can only add fields, never remove them, so `Child` gets the slot `x` and still has a dict. That costs more memory than either design alone. To be dict-free, every class in the MRO except `object` must define `__slots__`."
+      "id": "why-error",
+      "prompt": "Why does `p.z = 3` fail on a slotted object, while `p.x = 10` works?",
+      "answer": "For each declared name, the class holds a small helper (a descriptor) that reads and writes that object's fixed field, so `p.x = 10` works. There is no helper named `z` and no per-object dictionary to put it in, so Python raises `AttributeError`."
     },
     {
-      "id": "measure",
-      "prompt": "A colleague shows `sys.getsizeof(P(1, 2)) == sys.getsizeof(S(1, 2)) == 48` on CPython 3.12 and says `__slots__` saves nothing. What is wrong with the measurement, and how would you measure properly?",
-      "answer": "`sys.getsizeof` is shallow. It counts only the object's own block plus its GC header, not the separate values array or dict that a regular instance points to, and not the attribute objects. `sys.getsizeof(p.__dict__)` is misleading in the other direction: asking for it materializes a dict, and the figure includes the shared key table. To measure properly, allocate the inputs first, then create many instances (say 100,000) under `tracemalloc` and divide the traced bytes by N. On 3.12 that gives about 80 B for the regular instance vs 48 B for the slotted one, and about 144 B once each instance's `__dict__` has been materialized."
-    },
-    {
-      "id": "fix-dataclass",
-      "prompt": "On CPython 3.12 this raises `TypeError: super(type, obj): obj must be an instance or subtype of type`. Why, and how do you fix it?\n```python\n@dataclass(slots=True)\nclass Point(Base):\n    x: int\n    def hello(self):\n        return super().hello()\n```",
-      "answer": "Slots have to exist when a class is created, so `dataclass(slots=True)` builds and returns a new class and rebinds the name `Point` to it. Zero-argument `super()` uses the hidden `__class__` cell that the compiler bound to the original class. `self` is an instance of the new class, not the original, so `super()` raises TypeError. Fixes: call `super(Point, self).hello()` (the global name `Point` is looked up at call time and finds the new class), drop `slots=True` for that class, or upgrade to a CPython release that has the fix (gh-90562)."
+      "id": "inheritance",
+      "prompt": "`class Base: pass` and `class Child(Base): __slots__ = ('x',)`. Can `Child()` objects get new attributes? How do you fix it?",
+      "answer": "Yes: `Base` has no `__slots__`, so it gives every object a dictionary and `Child` can't take it away. Fix: give `Base` `__slots__ = ()` too. Every class in the chain must declare slots, and a child lists only its new names."
     }
   ]
 }

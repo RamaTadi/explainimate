@@ -1,22 +1,23 @@
-A regular instance stores its attributes in a per-instance **`__dict__`**, so you can add any name at any time. Declaring **`__slots__`** tells CPython the exact field names up front: it reserves one pointer-sized word per name **inside the object** and creates a **member descriptor** on the class for each (`S.x` is `<member 'x' of 'S' objects>`). Reading `s.x` is a fixed-offset load; there is no `__dict__` and no `__weakref__` unless you list them.
+Normally every object keeps its attributes in its own small dictionary, `obj.__dict__`. That is why you can add any attribute at any time. `__slots__` lets a class list its attributes up front instead. Python then stores them in **fixed places inside the object**, with no dictionary.
+
+Why care: each object becomes smaller. That matters when a program holds millions of objects. As a bonus, a misspelt attribute name raises an error instead of silently creating a new attribute.
 
 ```python
-class S:
-    __slots__ = ('x', 'y')
+class Point:
+    __slots__ = ('x', 'y')        # the only attributes allowed
     def __init__(self, x, y):
-        self.x, self.y = x, y
+        self.x = x
+        self.y = y
 
-s = S(1, 2)
-s.z = 3   # AttributeError: 'S' object has no attribute 'z'
+p = Point(1, 2)
+p.x = 10      # fine
+p.z = 3       # AttributeError: no slot called 'z', and no dict
 ```
 
-**Measure honestly.** On CPython 3.12 (64-bit) `sys.getsizeof` reports 48 bytes for both a regular two-attribute instance and the slotted one, because it is shallow: it ignores the regular instance's separate values array. `tracemalloc` over 100,000 instances shows about **80 B vs 48 B** per instance, and about 144 B once a real `__dict__` has been materialized. Since 3.11 regular instances are already lazy about building dicts, so the win is smaller than in older versions.
+**How it works.** When the class is created, Python reserves one field per name inside each object. It also puts a small helper on the class for each name, so `Point.x` is that helper. This helper is a **descriptor**, the same mechanism behind `property`. Reading or writing `p.x` goes through it to the fixed field. A name that isn't listed has no field and no dictionary to fall back on, so assigning it fails.
 
-**Caveats**
-- Every class in the MRO must define `__slots__`; a base without it (or a subclass that forgets it) brings `__dict__` back. Subclasses list only *new* names.
-- Two bases with non-empty slots cause `TypeError: multiple bases have instance lay-out conflict`; mixins should use `__slots__ = ()`.
-- No class attribute may share a slot's name (`ValueError`), so defaults go in `__init__`.
-- Add `'__weakref__'` for `weakref.ref`; add `'__dict__'` for dynamic attributes or `functools.cached_property`.
-- `@dataclass(slots=True)` (3.10+) generates the slots, and `weakref_slot=True` (3.11+) adds `__weakref__`. It returns a *new* class, so zero-argument `super()` in its methods fails on 3.12; use `super(Cls, self)`.
+**The one rule.** Every class in an inheritance chain must declare `__slots__`. If any parent class doesn't, objects get a dictionary from that parent anyway, and you lose the benefit. A class with no fields of its own writes `__slots__ = ()`. A child lists only its new names.
 
-> *"`__slots__` swaps the per-instance dict for fixed fields inside the object, accessed through descriptors on the class. It saves memory for many small objects and forbids undeclared attributes, but every class in the hierarchy has to declare it, and you opt back in to `__weakref__` or `__dict__` when you need them."*
+**When to use it:** for classes with a very large number of small objects and a fixed set of fields, like records, points or tree nodes. Skip it for ordinary classes. If you use dataclasses, `@dataclass(slots=True)` writes the slots for you.
+
+> "`__slots__` declares an object's fields up front, so they are stored in fixed places instead of a per-object dict. That saves memory for many objects and rejects undeclared attributes, as long as every class in the hierarchy declares slots."

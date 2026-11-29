@@ -39,7 +39,7 @@ function Scene() {
 
       {!slotted && (
         <>
-          <Box x={760} y={200} w={320} h={84} tag="p" label="P object" sub="header + pointer to its __dict__" labelSize="sm" show={c.at(1)} />
+          <Box x={760} y={200} w={320} h={84} tag="p" label="P object" sub="points to its own dict" labelSize="sm" show={c.at(1)} />
           <Arrow from={[760, 242]} to={[760, 318]} show={c.at(1)} trim={[0, 4]} label="__dict__" labelOffset={70} />
           <Table
             x={620}
@@ -64,8 +64,8 @@ function Scene() {
       {slotted && (
         <>
           <Box x={760} y={250} w={340} h={170} tag="s (S object)" tone={failed ? 'danger' : 'ink'} glow={c.during(6, 6)}>
-            <Label x={0} y={-50} size="sm" tone="muted" mono>
-              ob_refcnt · ob_type
+            <Label x={0} y={-50} size="sm" tone="muted">
+              fields inside the object
             </Label>
             <Box x={-80} y={25} w={130} h={60} label="x → 1" mono labelSize="sm" tone="accent" fill="soft" />
             <Box x={80} y={25} w={130} h={60} label="y → 2" mono labelSize="sm" tone="accent" fill="soft" />
@@ -91,20 +91,19 @@ export default defineChapter({
     { caption: 'Create `p = P(1, 2)`. Conceptually the instance holds a pointer to its own **attribute dictionary**, `p.__dict__`, mapping names to values.' },
     { caption: 'Assign `p.z = 3` — a name the class never mentioned. It just works: the dictionary gets a new key. Python objects are open by default.' },
     { caption: '`vars(p)` returns that dictionary: `{\'x\': 1, \'y\': 2, \'z\': 3}`. Flexible — but every instance carries its own hash table of names.' },
-    { caption: 'Now class `S` declares `__slots__ = (\'x\', \'y\')`. That one line tells CPython: instances of `S` have exactly these two fields, stored **inside the object** — and no `__dict__`.' },
+    { caption: 'Now class `S` declares `__slots__ = (\'x\', \'y\')`. That one line tells Python: instances of `S` have exactly these two fields, stored **inside the object** — and no `__dict__`.' },
     {
       caption: 'Same constructor, same values. Now try to add an attribute the class did not declare…',
       checkpoint: {
         prompt: 'With `__slots__ = (\'x\', \'y\')`, what does `s.z = 3` do?',
         options: ['Adds z to s.__dict__ like before', 'Raises AttributeError', 'Silently ignores the assignment', 'Adds z as a class attribute'],
         answer: 1,
-        explanation: 'There is no instance `__dict__` and no slot named `z`, so there is nowhere to store it: CPython raises AttributeError.',
+        explanation: 'There is no instance `__dict__` and no slot named `z`, so there is nowhere to store it: Python raises AttributeError.',
       },
     },
     {
       caption: '**AttributeError: \'S\' object has no attribute \'z\'.** With slots there is nowhere to put an undeclared name — no dict to grow.',
       duration: 7000,
-      notes: 'Exact message on CPython 3.12.3. 3.13 appends "and no __dict__ for setting new attributes". Verified with python3.12 / python3.13.',
     },
     { caption: 'That is the whole trade: you give up "add any attribute any time" and get a **fixed layout**. The rest of this lesson shows what that layout looks like, what it saves, and where it bites.' },
   ],
