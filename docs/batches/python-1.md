@@ -27,7 +27,7 @@ python | py.interning-and-caching  | Small-int cache and string interning      |
 | py.slots | in-progress | |
 | py.dict-internals | in-progress | |
 | py.list-internals | in-progress | |
-| py.asyncio-event-loop | pending | |
+| py.asyncio-event-loop | in-progress | |
 | py.context-managers | pending | |
 | py.metaclasses | pending | |
 | py.legb-scope | pending | |
