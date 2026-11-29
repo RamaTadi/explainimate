@@ -29,7 +29,7 @@ python | py.interning-and-caching  | Small-int cache and string interning      |
 | py.list-internals | done | 8 ch, ~10 min; ch7 merge diagram illustrative; bpo numbers from memory |
 | py.asyncio-event-loop | done | 8 ch, ~11 min; QA ch4 dense loop diagram, ch5, ch8 bottom edge |
 | py.context-managers | done | 8 ch, ~11 min; QA ch3 expansion, ch6 right edge, ch7 long code line |
-| py.metaclasses | pending | agent hit usage limit mid-draft; partial draft uncommitted in this container's worktree only — re-author if absent |
+| py.metaclasses | done | 8 ch, ~11 min; __classcell__ history + framework clash unverified; QA ch1 arrows, ch5 notes overlap |
 | py.legb-scope | pending | agent hit usage limit mid-draft; partial draft uncommitted in this container's worktree only — re-author if absent |
 | py.interning-and-caching | done | 6 ch, ~9 min; 3.13 mortal interned strings inferred; QA ch3 arrows, ch4 table jump, ch5 bottom |
 

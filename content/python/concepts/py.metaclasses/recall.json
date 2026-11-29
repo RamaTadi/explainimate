@@ -1,0 +1,24 @@
+{
+  "prompts": [
+    {
+      "id": "class-statement-steps",
+      "prompt": "Walk through, in order, what CPython 3.12 does when it executes `class Order(Base, tag='x'): qty = Field()` where `type(Base)` is `Meta`. Name every hook that runs and when the class object first exists.",
+      "answer": "(1) Evaluate the bases `(Base,)` and keywords `{'tag': 'x'}`. (2) Determine the metaclass: candidates are the explicit `metaclass=` (absent, so `type`) and `type(Base)` = `Meta`; the most derived, `Meta`, wins. (3) `ns = Meta.__prepare__('Order', (Base,), tag='x')` — an empty dict unless overridden. (4) Execute the body with `ns` as its locals: `__module__` and `__qualname__` are stored first, then `qty`. `Order` does not exist yet (referring to it in the body is a NameError). (5) Call `Meta('Order', (Base,), ns, tag='x')`: `type.__call__` calls `Meta.__new__`, whose `super().__new__` is `type.__new__`; it copies `ns` into the new class's dict and computes the MRO — the class object now exists — then calls `Field.__set_name__(Order, 'qty')` for each attribute, then `super(Order).__init_subclass__(tag='x')` (i.e. `Base.__init_subclass__`), and returns. Then `type.__call__` calls `Meta.__init__(Order, ...)`. (6) Class decorators are applied, bottom-up, and finally the name `Order` is bound."
+    },
+    {
+      "id": "predict-metaclass",
+      "prompt": "Given `class MA(type): pass`, `class MA2(MA): pass`, `class A(metaclass=MA): pass` and `class D(metaclass=MA2): pass`, what is `type(X)` for each of: `class E(A, D): pass`, `class F(D, metaclass=type): pass`, and `class G(A): pass`? What about `class B(A, metaclass=MX)` where `MX` is an unrelated `type` subclass?",
+      "answer": "`E` → `MA2`: candidates are `MA` and `MA2`, and `MA2` is a subclass of `MA`, so it wins. `F` → `MA2`: an explicit metaclass is only one candidate; `type` is less derived than `MA2`, so `MA2` still wins. `G` → `MA`: metaclasses are inherited through `type(base)`. `B` raises `TypeError: metaclass conflict: the metaclass of a derived class must be a (non-strict) subclass of the metaclasses of all its bases`, because neither `MA` nor `MX` is a subclass of the other. Fix with `class MC(MA, MX): pass` and `metaclass=MC`."
+    },
+    {
+      "id": "new-vs-init",
+      "prompt": "A metaclass adds `ns['y'] = 2` inside `__init__(cls, name, bases, ns)` and the author is surprised that `hasattr(C, 'y')` is False. Explain, and give two fixes. Which of the two metaclass methods must you use to inject `__slots__`?",
+      "answer": "By the time `Meta.__init__` runs, `type.__new__` has already built the class and copied the namespace into the class's own dict, so mutating `ns` afterwards changes a dict nobody reads. Fix 1: do it in `__new__`, before calling `super().__new__(mcls, name, bases, ns)`. Fix 2: in `__init__`, set it on the finished class: `setattr(cls, 'y', 2)` (or `cls.y = 2`). `__slots__` must be in the namespace when `type.__new__` runs (that is when slot descriptors are created and `__dict__` is omitted), so it can only be injected in `__new__`; setting `cls.__slots__` later has no effect on layout."
+    },
+    {
+      "id": "prefer-init-subclass",
+      "prompt": "A team wrote `class PluginMeta(type)` whose `__init__` records every subclass in a registry under a `key`. Now `class CsvPlugin(Plugin, SomeABC)` fails with a metaclass conflict. Explain why, and rewrite the registry without a metaclass. When would a metaclass still be the right tool?",
+      "answer": "`SomeABC` has metaclass `ABCMeta` and `Plugin` has `PluginMeta`; neither is a subclass of the other, so no most-derived metaclass exists and the class statement raises `TypeError: metaclass conflict`. Rewrite with PEP 487's hook, which is an ordinary (implicit) classmethod on the base and needs no metaclass:\n\n```python\nclass Plugin:\n    registry = {}\n    def __init_subclass__(cls, /, key, **kw):\n        super().__init_subclass__(**kw)\n        Plugin.registry[key] = cls\n\nclass CsvPlugin(Plugin, key='csv'): ...\n```\n\nIt is called by `type.__new__` for every subclass (not for `Plugin` itself), receives the class keywords, is inherited, and cannot conflict with other libraries' metaclasses. A one-off transformation of a single class is a class decorator (not inherited). A metaclass is still needed when you must customise the namespace (`__prepare__`, as Enum does), change behaviour of the class object itself (`__call__`, `__iter__`, `__getitem__`, `__instancecheck__` on the class), or alter the namespace/bases before the class is created (e.g. injecting `__slots__`)."
+    }
+  ]
+}
