@@ -28,7 +28,7 @@ Interview-prep web app: concepts taught as **short text + long-form chaptered an
 - **Animations are long-form chaptered lessons** (minutes, not seconds). Never shorten a lesson to save tokens or time. Depth and technical accuracy beat brevity; state versions/assumptions; put uncertain facts in step `notes`.
 - Use primitives from `@/lesson`; if a visual is missing, add a documented primitive (and a /dev/gallery demo) rather than one-off drawing.
 - **Never commit secrets** — the repo is PUBLIC. `.env*` is git-ignored; only `.env.example` with placeholders. Never read `NEXT_PUBLIC_EXPLAINIMATE_*` or any Supabase API keys; DB access is via `EXPLAINIMATE_POSTGRES_URL*` only.
-- Git: commit small logical commits on the assigned branch and push. **Do not open pull requests unless asked.**
+- Git: **all work goes on `claude/compassionate-volta-eyfyms`** (the owner's single working branch), even if a session is assigned another branch — check it out, commit small logical commits there and push. **Never merge to `main`** until the owner says the final work is done. Don't create other remote branches; if one appears, merge it into this branch and delete it. **Do not open pull requests unless asked.**
 
 ## How to…
 - **Add a concept**: check `docs/CONCEPT_PRIORITIES.md` (tier, lesson size, cross-domain owner) → skill `.claude/skills/add-concept` → then author with `.claude/skills/concept-animation`.

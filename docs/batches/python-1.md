@@ -1,7 +1,7 @@
 # Batch: python-1 (2026-11)
 
 Tracker for multi-session batch authoring. **The status column is the source of truth** — a concept is
-`done` only once its folder is committed and pushed on the working branch.
+`done` only once its folder is committed and pushed on `claude/compassionate-volta-eyfyms`.
 
 ## Batch lines (`domain | id | Title | brief`)
 
@@ -41,7 +41,7 @@ session ends, so treat `in-progress` as `pending` when resuming) → `done` (com
 
 Paste: *"Resume the batch in `docs/batches/python-1.md`."* The orchestrator then:
 
-1. `npm ci`; read `CLAUDE.md`, this file, `docs/BATCH_PROMPT.md`.
+1. `git checkout claude/compassionate-volta-eyfyms && git pull` (the only working branch — never `main`); `npm ci`; read `CLAUDE.md`, this file, `docs/BATCH_PROMPT.md`.
 2. If a concept folder for an `in-progress`/`pending` id exists on the branch but its status isn't `done`,
    run `npm run lint:content`; if it fails or is half-written, delete that folder (it was never
    registered in `content/ids.json`, so this is allowed) and re-author it.
