@@ -22,11 +22,11 @@ python | py.interning-and-caching  | Small-int cache and string interning      |
 
 | id | status | notes |
 |---|---|---|
-| py.descriptors | pending | |
-| py.mro-c3 | pending | |
-| py.slots | pending | |
-| py.dict-internals | pending | |
-| py.list-internals | pending | |
+| py.descriptors | in-progress | |
+| py.mro-c3 | in-progress | |
+| py.slots | in-progress | |
+| py.dict-internals | in-progress | |
+| py.list-internals | in-progress | |
 | py.asyncio-event-loop | pending | |
 | py.context-managers | pending | |
 | py.metaclasses | pending | |
