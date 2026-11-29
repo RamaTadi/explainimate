@@ -1,24 +1,19 @@
 {
   "prompts": [
     {
-      "id": "what-and-why",
-      "prompt": "What is the GIL, and what problem does it solve in CPython?",
-      "answer": "A mutex that a thread must hold to execute Python bytecode, so only one thread runs Python code at a time per interpreter. It protects interpreter state — above all reference counts, whose unsynchronized read-modify-write updates could be lost and cause objects to be freed while still referenced."
+      "id": "what-why",
+      "prompt": "What is the GIL, and why does Python have it?",
+      "answer": "A lock that a thread must hold to run Python code, so only one thread runs Python code at a time. It exists mainly to keep reference counts correct: updating a count is read–add–write, and two threads doing it at once could lose an update and free an object that is still in use."
     },
     {
       "id": "io-vs-cpu",
-      "prompt": "Two scripts each start 4 threads: one downloads 4 URLs, one computes 4 big pure-Python sums. Which gets faster than single-threaded, and why?",
-      "answer": "The downloader: blocking network calls release the GIL, so the waits overlap. The pure-Python sums don't speed up (often get slightly slower): only the GIL holder runs bytecode, so the CPU work is serialized. Use processes for that."
+      "prompt": "Three threads each download a page (100 ms each). Then three threads each run a pure-Python CPU loop. In which case do threads speed things up, and why?",
+      "answer": "The downloads: while a thread waits on the network it lets go of the GIL, so all three waits overlap (about 100 ms total instead of 300). The CPU loops: each step needs the GIL, so only one thread computes at a time and there is no speed-up. Use processes for CPU-bound pure Python."
     },
     {
-      "id": "thread-safety",
-      "prompt": "Does the GIL make `counter += 1` safe across threads? Explain.",
-      "answer": "No. It compiles to several bytecodes (load, add, store). A GIL switch between the load and the store lets another thread load the same old value, so one update is lost. Protect it with a `threading.Lock`."
-    },
-    {
-      "id": "switching-and-future",
-      "prompt": "How does CPython decide when to switch the GIL between CPU-bound threads, and what is the free-threaded build?",
-      "answer": "A waiting thread waits up to the switch interval (5 ms by default) and then sets a drop request; the holder releases the GIL at its next eval-breaker check (safe points such as loop back-edges and function entries). The free-threaded build (PEP 703; experimental in 3.13, supported in 3.14, not default) removes the GIL, using biased refcounting, immortal objects and per-object locks."
+      "id": "not-safe",
+      "prompt": "Two threads each run `counter += 1` a million times with no lock. Is the final total guaranteed to be 2,000,000? Why?",
+      "answer": "No. `counter += 1` is several steps (read, add, write), and Python can switch threads between them, so both threads may read the same value and one update is lost. The GIL protects Python's internals, not your data; use `threading.Lock` around the update."
     }
   ]
 }

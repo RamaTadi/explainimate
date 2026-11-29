@@ -6,7 +6,7 @@ function Scene() {
   const cpu = c.at(5);
   return (
     <>
-      <SceneTitle sub="blocking calls release the GIL">I/O overlaps, CPU doesn’t</SceneTitle>
+      <SceneTitle sub="a thread that is waiting lets go of the GIL">Waiting overlaps, computing doesn’t</SceneTitle>
       {!cpu && (
         <>
           <Timeline
@@ -59,22 +59,21 @@ function Scene() {
 }
 
 export default defineChapter({
-  title: 'I/O overlaps, CPU doesn’t',
+  title: 'Waiting overlaps, computing doesn’t',
   steps: [
-    { caption: 'Three threads each fetch a URL that takes about 100 ms to respond. Does the GIL make them wait in line?' },
+    { caption: 'Three threads each download a web page that takes about 100 ms (a tenth of a second) to respond. Does the GIL make them wait in line?' },
     { caption: 'Each thread runs a little Python to build its request — holding the GIL — then calls into the socket layer…' },
     { caption: '…and **releases the GIL before blocking**. While a thread waits on the network, it is not executing Python, so it doesn’t need the token.' },
-    { caption: 'All three waits overlap. Total ≈ 106 ms instead of ≈ 300 ms. For **I/O-bound** work, threads genuinely help, GIL or not.' },
-    { caption: 'C code releases the GIL with the `Py_BEGIN_ALLOW_THREADS` / `Py_END_ALLOW_THREADS` macros around blocking system calls. The standard library does this for sockets, files, `time.sleep` and more.' },
-    { caption: 'Now a **CPU-bound** job: a pure-Python countdown loop. No I/O at all — every step is bytecode that needs the GIL.' },
-    { caption: 'Run it twice in a row: call that the baseline.', notes: 'Times are illustrative of the typical shape on a multi-core machine with CPython 3.12; exact numbers depend on hardware.' },
+    { caption: 'All three waits overlap. Total ≈ 106 ms instead of ≈ 300 ms. For work that mostly **waits** (on the network or disk, called **I/O-bound** work), threads genuinely help, GIL or not.' },
+    { caption: 'Now a **CPU-bound** job, one that keeps the processor busy: a pure-Python countdown loop. No waiting at all — every step is Python code that needs the GIL.' },
+    { caption: 'Run it twice in a row: call that the baseline.' },
     {
       caption: 'Run it in two threads at once. Same total work…',
       checkpoint: {
         prompt: 'Two threads each run the countdown at the same time, on a 4-core machine. Compared with running both sequentially, the threaded version is…',
         options: ['About 2× faster', 'About the same — often slightly slower', 'Twice as slow'],
         answer: 1,
-        explanation: 'Only one thread runs bytecode at a time, so the work is serialized. Handoffs and lock contention usually add a little overhead.',
+        explanation: 'Only one thread runs Python code at a time, so the work is serialized. Handoffs and lock contention usually add a little overhead.',
       },
     },
     { caption: '…no faster. Often a little slower, because of GIL contention and handoffs. Threads interleave the work; they don’t parallelize it.' },

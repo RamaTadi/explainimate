@@ -9,12 +9,12 @@ function Scene() {
   const options = c.at(8);
   return (
     <>
-      <SceneTitle sub="every object carries a reference count">Why CPython needs a lock</SceneTitle>
+      <SceneTitle sub="every object carries a reference count">Why Python needs a lock</SceneTitle>
       {!options && (
         <>
           <Box x={500} y={230} w={340} h={120} tone={race && c.at(6) ? 'danger' : 'ink'} fill={c.at(6) ? 'soft' : 'surface'} tag="PyObject (a list)">
             <Label x={-90} y={-22} size="sm" tone="muted" anchor="start" mono>
-              ob_refcnt
+              reference count
             </Label>
             <Label x={110} y={-22} size="lg" mono tone={c.during(1, 2) || c.at(6) ? 'accent' : 'ink'}>
               {String(rc)}
@@ -69,7 +69,7 @@ function Scene() {
             <>
               <Box x={225} y={160} w={200} h={80} label="GIL" tone="accent" fill="soft" glow={c.at(9)} />
               <Arrow from={[225, 200]} to={[225, 280]} tone="accent" trim={[0, 6]} />
-              <Box x={225} y={320} w={300} h={70} label="all interpreter state" sub="objects, refcounts, allocator" labelSize="sm" />
+              <Box x={225} y={320} w={300} h={70} label="all of Python’s objects" sub="and their reference counts" labelSize="sm" />
               <Label x={225} y={430} size="sm" tone="muted" wrap={380}>
                 Simple and fast for one thread. Cost: only one thread runs Python at a time.
               </Label>
@@ -82,16 +82,16 @@ function Scene() {
 }
 
 export default defineChapter({
-  title: 'Why CPython needs a lock',
+  title: 'Why Python needs a lock',
   steps: [
-    { caption: 'Every CPython object begins with a header. One field, `ob_refcnt`, counts how many references point at the object. Here: one.' },
-    { caption: 'Bind a second name, `b = a`, and CPython runs `Py_INCREF`: the count becomes 2. This happens constantly — on every assignment, call, and container insert.' },
-    { caption: 'Delete a name and `Py_DECREF` lowers it again. When the count hits **0**, the object is freed **immediately**. That is CPython’s primary memory management.' },
-    { caption: 'Now imagine two OS threads touching the same object with no lock. Incrementing is not one step — it is **read, add, write**.', duration: 6000 },
+    { caption: 'Remember from the memory lesson: every object keeps a **reference count**, the number of references pointing at it. Here: one.' },
+    { caption: 'Bind a second name, `b = a`, and the count becomes 2. Counts change constantly: on every assignment, function call and list insert.' },
+    { caption: 'Delete a name and the count goes down again. When the count hits **0**, the object is freed **immediately**. That is Python’s primary memory management.' },
+    { caption: 'Now add **threads**. A thread is a separate line of work inside one program, and the computer can run threads at the same time on different cores. Imagine two threads updating the same count with no lock. Adding 1 is not one step: it is **read, add, write**.', duration: 6000 },
     { caption: 'Thread A reads 1. Before A writes, thread B also reads 1. Both compute 2…' },
     { caption: '…and both write 2. Classic lost update.' },
     {
-      caption: 'Two new references were created, but `ob_refcnt` only went from 1 to 2. **The count is now wrong.**',
+      caption: 'Two new references were created, but the count only went from 1 to 2. **The count is now wrong.**',
       checkpoint: {
         prompt: 'Two threads each add a reference to an object whose refcount is 1, without any locking. Which final counts are possible?',
         options: ['Only 3', '3 or 2 — an update can be lost', 'Only 2'],
@@ -102,8 +102,7 @@ export default defineChapter({
     { caption: 'A count that is too low means the object will be freed while something still points to it: a crash, or silent memory corruption. Refcounts **must** be protected.' },
     { caption: 'Two designs. Lock **every object** — fine-grained, but every incref pays for a lock, deadlocks become possible, and single-threaded code slows down.' },
     {
-      caption: 'Or one lock around the **whole interpreter**. That is the Global Interpreter Lock. It made CPython simple and fast for one thread — at the price we will see next.',
-      notes: 'The GIL also protects other shared interpreter state (the object allocator, type caches, module dicts). Refcounts are the most intuitive reason, not the only one.',
+      caption: 'Or one lock around the **whole interpreter**. That is the **Global Interpreter Lock**, the GIL. It made Python simple and fast for one thread — at the price we will see next.',
     },
   ],
   Scene,

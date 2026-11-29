@@ -9,7 +9,7 @@ function Scene() {
   const cores = c.at(7);
   return (
     <>
-      <SceneTitle sub="a mutex you must hold to run Python bytecode">One token, one running thread</SceneTitle>
+      <SceneTitle sub="a lock you must hold to run Python code">One token, one running thread</SceneTitle>
       <Box x={500} y={200} w={220} h={86} label="GIL" sub={holder < 0 ? 'free' : `held by T${holder + 1}`} tone="accent" fill="soft" glow={holder >= 0} />
       {THREADS.map((i) => {
         const x = 170 + i * 220;
@@ -33,19 +33,19 @@ function Scene() {
 export default defineChapter({
   title: 'One token, one running thread',
   steps: [
-    { caption: 'Picture the GIL as a single token. It is a mutex inside the interpreter; to execute Python bytecode or touch Python objects, a thread **must hold it**.' },
-    { caption: 'Start four threads with `threading.Thread`. These are **real OS threads** — the operating system schedules all four.' },
-    { caption: 'Thread 1 acquires the GIL and starts executing bytecode. The other three are runnable as far as the OS is concerned…' },
+    { caption: 'Picture the GIL as a single token. It is a **lock**: to run Python code, a thread **must hold it**, and only one thread can hold it at a time.' },
+    { caption: 'Start four threads with `threading.Thread`. These are real threads: the operating system is happy to run all four.' },
+    { caption: 'Thread 1 takes the GIL and starts running Python code. The other three are runnable as far as the OS is concerned…' },
     {
       caption: '…but each is blocked waiting for the GIL. They cannot run a single Python instruction until the token comes to them.',
       checkpoint: {
-        prompt: 'Four threads, four CPU cores, all running pure-Python loops. How many execute Python bytecode at the same instant?',
+        prompt: 'Four threads, four CPU cores, all running pure-Python loops. How many run Python code at the same instant?',
         options: ['Four — one per core', 'One — whoever holds the GIL', 'Two — the GIL allows a reader and a writer'],
         answer: 1,
-        explanation: 'The OS can schedule all four, but only the GIL holder may execute bytecode. The rest wait.',
+        explanation: 'The OS can schedule all four, but only the GIL holder may run Python code. The rest wait.',
       },
     },
-    { caption: 'The token moves: T2 now holds it, T1 waits. The handoff policy is the subject of the next chapter.' },
+    { caption: 'Every few milliseconds the token is handed on: T2 now holds it, and T1 waits.' },
     { caption: 'Then T3…' },
     { caption: '…then T4. Over time every thread makes progress — **concurrently**, interleaved — but never **in parallel** on Python code.' },
     { caption: 'Add the hardware. Four cores are available. The OS is happy to run four threads at once.' },

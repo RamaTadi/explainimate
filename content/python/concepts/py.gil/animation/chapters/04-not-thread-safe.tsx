@@ -2,19 +2,18 @@
 import { Box, CodeBlock, Label, SceneTitle, Timeline, defineChapter, useLessonClock } from '@/lesson';
 
 const BYTECODE = `counter += 1
-# compiles to (3.12):
-LOAD_GLOBAL   counter
-LOAD_CONST    1
-BINARY_OP     += 
-STORE_GLOBAL  counter`;
+# is really three steps:
+tmp = counter     # 1. read
+tmp = tmp + 1     # 2. add
+counter = tmp     # 3. write back`;
 
 function Scene() {
   const c = useLessonClock();
   const value = c.pick({ 0: 41, 6: 42 });
   return (
     <>
-      <SceneTitle sub="atomic bytecodes ≠ atomic statements">The GIL is not a thread-safety guarantee</SceneTitle>
-      <CodeBlock x={60} y={140} w={480} size="xs" lineH={34} code={BYTECODE} highlight={c.pick({ 0: [1], 1: [3, 4, 5, 6], 2: [3], 4: [6], 7: [] })} focus={c.at(1)} />
+      <SceneTitle sub="one line of Python is several steps">The GIL is not a thread-safety guarantee</SceneTitle>
+      <CodeBlock x={60} y={140} w={480} size="xs" lineH={34} code={BYTECODE} highlight={c.pick({ 0: [1], 1: [3, 4, 5], 2: [3], 4: [5], 7: [] })} focus={c.at(1)} />
       <Box x={790} y={240} w={250} h={110} label={String(value)} sub="counter" mono labelSize="xl" tone={c.at(6) ? 'danger' : 'ink'} fill={c.at(6) ? 'soft' : 'surface'} />
       <Timeline
         x={60}
@@ -44,8 +43,8 @@ export default defineChapter({
   title: 'The GIL is not a thread-safety guarantee',
   steps: [
     { caption: 'A common belief: “Python has a GIL, so my threads can’t corrupt shared data.” Take `counter += 1` on a global shared by two threads.' },
-    { caption: 'That one line is **four bytecode instructions**: load the value, load 1, add, store back. The GIL guarantees each *instruction* runs whole — not the sequence.' },
-    { caption: 'Thread A loads `counter` (41). Then a GIL switch happens — at a safe point, between instructions.' },
+    { caption: 'That one line is really **several small steps**: read the value, add 1, store it back. The GIL can switch threads between any two of those steps.' },
+    { caption: 'Thread A loads `counter` (41). Then the GIL switches to the other thread, between steps.' },
     { caption: 'Thread B runs, loads `counter` — still 41 — and adds 1.' },
     { caption: 'Eventually A gets the GIL back and stores **its** result, 42.' },
     {
@@ -59,7 +58,6 @@ export default defineChapter({
     },
     {
       caption: 'Two increments, one effect: **42**. Lost update. Run a million of these across threads and the total comes up short — nondeterministically.',
-      notes: 'In CPython 3.10+, switches happen only at eval-breaker checks, so this race is rarer than in older versions, but it is still possible and is not guaranteed against. On the free-threaded build it is far more frequent.',
     },
     { caption: 'Protect compound operations yourself: `with lock:` around the read-modify-write, or use thread-safe structures like `queue.Queue`. The GIL protects the **interpreter**, not **your invariants**.' },
   ],
