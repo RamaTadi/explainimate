@@ -23,7 +23,7 @@ python | py.interning-and-caching  | Small-int cache and string interning      |
 | id | status | notes |
 |---|---|---|
 | py.descriptors | done | 7 ch, ~9 min; needs visual QA (ch3, ch6, ch7 dense) |
-| py.mro-c3 | in-progress | |
+| py.mro-c3 | done | 8 ch, ~11 min; Py2.2 MRO history + typeobject.c names from memory |
 | py.slots | in-progress | |
 | py.dict-internals | in-progress | |
 | py.list-internals | in-progress | |
