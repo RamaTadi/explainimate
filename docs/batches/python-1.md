@@ -26,7 +26,7 @@ python | py.interning-and-caching  | Small-int cache and string interning      |
 | py.mro-c3 | done | 8 ch, ~11 min; Py2.2 MRO history + typeobject.c names from memory |
 | py.slots | in-progress | |
 | py.dict-internals | in-progress | |
-| py.list-internals | in-progress | |
+| py.list-internals | done | 8 ch, ~10 min; ch7 merge diagram illustrative; bpo numbers from memory |
 | py.asyncio-event-loop | in-progress | |
 | py.context-managers | in-progress | |
 | py.metaclasses | pending | |
