@@ -67,7 +67,6 @@ export default defineChapter({
   steps: [
     {
       caption: '`copy.deepcopy(a)` does not just copy the outer list. It **walks the whole object graph** reachable from `a` and builds a matching graph of new objects. A simplified version of the algorithm is at the bottom right.',
-      notes: 'Simplified from CPython’s Lib/copy.py: the real code dispatches per type (_deepcopy_list, _deepcopy_dict, _deepcopy_tuple…), honours __deepcopy__, and falls back to the pickle protocol (__reduce_ex__) for other objects.',
     },
     {
       caption: 'Visit `a`. It is not in the **memo**, a dict of everything copied so far, keyed by `id()`. So deepcopy makes an empty list `a′` and records `memo[id(a)] = a′` **before** visiting the children. That ordering matters for cycles.',

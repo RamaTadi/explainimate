@@ -48,7 +48,6 @@ export default defineChapter({
       duration: 10000,
     },
     { caption: 'Nothing was copied. There is still one list, now with two names in two different frames. Inside `add`, `lst is nums` would be `True`, and the reference count went up by one.',
-      notes: 'Reference counts shown are simplified to the names on screen; the real ob_refcnt also counts the interpreter’s own temporary references during the call.',
     },
     {
       caption: 'Now `lst.append(4)` runs.',

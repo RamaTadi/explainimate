@@ -80,10 +80,9 @@ export default defineChapter({
         explanation: '`add` mutated the caller’s list, so the change is visible. `reset` only rebound its own local name, so the caller is unaffected.',
       },
     },
-    { caption: 'It prints `[1, 2, 3, 4]`. Pure **pass-by-value** would give `add` a copy, so the append would be lost. Pure **pass-by-reference**, as in C++ `&`, would let `reset` replace the caller’s variable, giving `[]`. **Both models are wrong.**', duration: 11000 },
+    { caption: 'It prints `[1, 2, 3, 4]`. Pure **pass-by-value** would give `add` a copy, so the append would be lost. Pure **pass-by-reference** would let `reset` replace the caller’s variable, giving `[]`. **Both models are wrong.**', duration: 11000 },
     {
       caption: 'Python uses a third model, called **call-by-sharing** (also “pass by object reference” or “pass by assignment”). The next chapter shows exactly what happens at the call.',
-      notes: 'The term “call by sharing” comes from Barbara Liskov’s CLU (1974). The Python docs FAQ calls it “arguments are passed by assignment”.',
     },
   ],
   Scene,

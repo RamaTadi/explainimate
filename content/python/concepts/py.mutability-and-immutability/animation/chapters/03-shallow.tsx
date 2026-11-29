@@ -69,7 +69,6 @@ export default defineChapter({
     { caption: 'So `print(t)` shows `(1, [2, 3, 4])`. A tuple’s value includes the values of its items. If an item is mutable, the tuple’s value can change, even though the tuple itself never changes.' },
     {
       caption: '`hash(t)` raises `TypeError: unhashable type: \'list\'`. A tuple’s hash is computed from its items’ hashes, so it is hashable **only if every item is hashable**.',
-      notes: 'CPython’s tuplehash combines the hash of each element (an xxHash-style mix since 3.8). A tuple of only immutable, hashable items can be a dict key or set member.',
     },
     { caption: 'That means this tuple cannot be a dict key or a set member. “Immutable” is not the same as “hashable”: you need immutability **all the way down**.' },
     { caption: 'The same is true of frozen dataclasses and named tuples. They stop you rebinding fields, but a mutable object stored in a field can still change. Immutability in Python is **shallow**.' },

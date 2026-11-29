@@ -3,7 +3,7 @@ import { defineLesson } from '@/lesson';
 export default defineLesson({
   id: 'py.late-binding-closures',
   title: 'Late-binding closures',
-  assumes: 'CPython 3.12+',
+  assumes: 'Python 3',
   chapters: [
     { slug: 'the-trap', title: 'Three functions, one answer', load: () => import('./chapters/01-the-trap') },
     { slug: 'one-cell', title: 'One cell, three functions', load: () => import('./chapters/02-one-cell') },

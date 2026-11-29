@@ -6,7 +6,6 @@ const ROWS: (string | null)[][] = [
   ['record / dict key', 'tuple', 'list'],
   ['set used as a key', 'frozenset', 'set'],
   ['text built in a loop', '"".join(parts)', 'str +='],
-  ['bytes you edit', 'bytearray', 'bytes'],
   ['immutable record class', 'frozen dataclass', 'plain class'],
 ];
 
@@ -43,7 +42,6 @@ export default defineChapter({
     { caption: 'A quick decision table. Choose the mutable type when the data should grow or change in place. Choose the immutable type when it must be a key, be shared safely or stay fixed.' },
     {
       caption: 'The classic “list vs tuple” question has a better answer than “a tuple is a read-only list”. A tuple is a **fixed-size record** where position has meaning, like `(x, y)` or a database row. It is hashable when its items are.',
-      notes: 'Tuples are also slightly smaller and faster to create (CPython caches small tuples, and constant tuples are built once at compile time), but that is a minor point; lead with semantics.',
     },
     {
       caption: 'Which type should be a dict key that represents a 2-D point?',

@@ -90,7 +90,6 @@ export default defineChapter({
   steps: [
     {
       caption: '`x += y` is **augmented assignment**. It does two things: compute a result with `x.__iadd__(y)` if the type defines it, otherwise `x + y`, and then **rebind** `x` to that result.',
-      notes: 'Language reference, “Augmented assignment statements”: x is evaluated once, the in-place method is tried first, and the result is always assigned back to the target.',
     },
     { caption: '`n += 1` on an int. Ints are immutable and have no `__iadd__`, so Python computes `n + 1`, a **new** int 2, and rebinds `n`. `m` still refers to 1.' },
     { caption: '`xs += [2]` on a list. `list.__iadd__` **extends the list in place** and returns the same list, so the rebind points `xs` back at the object it already had. `ys` shares that object.' },

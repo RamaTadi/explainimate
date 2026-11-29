@@ -42,7 +42,6 @@ export default defineChapter({
     {
       caption: 'You want a 3×3 grid of zeros, and `[[0] * 3] * 3` looks like it builds one. Here is what it really creates. `[0] * 3` builds **one** row list, then `* 3` builds an outer list holding **three references to that same row**.',
       duration: 11000,
-      notes: 'Sequence repetition (`s * n`) is defined as n shallow copies of s concatenated: the items are references, so they are repeated, not copied.',
     },
     { caption: '`grid[0][0] = 1` follows slot 0 to the row list and sets its first item.' },
     { caption: 'There is only one row object, and all three slots point at it.' },

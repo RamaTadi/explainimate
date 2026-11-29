@@ -1,47 +1,42 @@
 'use client';
 import { Box, CodeBlock, Label, SceneTitle, defineChapter, useLessonClock } from '@/lesson';
 
-const FAIL = `copy.deepcopy(threading.Lock())
+const FAIL = `import copy, threading
+copy.deepcopy(threading.Lock())
 # TypeError: cannot pickle '_thread.lock' object`;
 
-const CUSTOM = `class Model:
-    def __deepcopy__(self, memo):
-        new = Model.__new__(Model)
-        memo[id(self)] = new              # register first
-        new.cache = self.cache            # share on purpose
-        new.weights = copy.deepcopy(self.weights, memo)
-        return new`;
+const BETTER = `config = {'db': {'host': 'a'}, 'debug': False}
+
+# copy only the part you will change
+new = {**config, 'db': {**config['db'], 'host': 'b'}}`;
 
 function Scene() {
   const c = useLessonClock();
-  const final = c.at(6);
+  const final = c.at(5);
   return (
     <>
-      <SceneTitle sub="deepcopy is not a free “make it safe” button">Limits, customising, and the answer</SceneTitle>
+      <SceneTitle sub="deepcopy is not a free “make it safe” button">Limits, and the answer</SceneTitle>
       {!final && (
         <>
           <Box x={270} y={380} w={360} h={150} show={c.during(0, 0)} label="copy.copy(big)" sub="one new container" mono labelSize="sm" tone="muted" />
-          <Box x={730} y={380} w={360} h={150} show={c.during(0, 0)} label="deepcopy(big)" sub="every reachable mutable object" mono labelSize="sm" tone="danger" delay={0.15} />
+          <Box x={730} y={380} w={360} h={150} show={c.during(0, 0)} label="deepcopy(big)" sub="every object inside, rebuilt" mono labelSize="sm" tone="danger" delay={0.15} />
           <Label x={500} y={540} size="sm" tone="muted" show={c.during(0, 0)} wrap={860}>
-            Deep-copy cost grows with the whole object graph, not with what you change.
+            Deep-copy cost grows with everything inside, not with what you change.
           </Label>
-          <CodeBlock x={60} y={150} w={880} size="xs" lineH={36} code={FAIL} highlightTone="danger" highlight={[2]} show={c.during(1, 2)} />
-          <Label x={500} y={330} size="sm" tone="muted" show={c.during(1, 2)} wrap={860}>
-            Locks, open files, sockets and DB connections can’t be deep-copied, and often must not be.
+          <CodeBlock x={60} y={150} w={880} size="xs" lineH={36} code={FAIL} highlightTone="danger" highlight={[3]} show={c.during(1, 2)} />
+          <Label x={500} y={360} size="sm" tone="muted" show={c.during(1, 2)} wrap={860}>
+            Things tied to the outside world, like locks, open files and network connections, can’t be deep-copied.
           </Label>
-          <CodeBlock x={60} y={150} w={880} size="xs" lineH={36} code={CUSTOM} highlight={c.pick({ 3: [2], 4: [4], 5: [5, 6] })} show={c.at(3)} />
-          <Label x={500} y={480} size="sm" tone="muted" show={c.during(3, 5)} wrap={860}>
-            __copy__(self) customises copy.copy; __deepcopy__(self, memo) customises deepcopy.
-          </Label>
-          <Label x={500} y={560} size="sm" tone="success" show={c.during(5, 5)} wrap={860}>
-            Often better: immutable data, or build exactly the new structure you need.
+          <CodeBlock x={60} y={150} w={880} size="xs" lineH={36} code={BETTER} highlight={c.pick({ 3: [1], 4: [4] })} highlightTone="success" show={c.at(3)} />
+          <Label x={500} y={420} size="sm" tone="success" show={c.at(4)} wrap={860}>
+            New outer dict and new 'db' dict; 'debug' is shared, which is fine because it can’t change.
           </Label>
         </>
       )}
       {final && (
         <Box x={500} y={400} w={880} h={260} tone="success" fill="soft" glow>
           <Label size="md" wrap={820}>
-            “Assignment copies nothing. A shallow copy (a[:], list(a), dict.copy, copy.copy) makes a new container holding the same references. copy.deepcopy recursively copies everything mutable, using a memo to preserve sharing and handle cycles.”
+            “Assignment copies nothing. A shallow copy (a[:], list(a), dict.copy, copy.copy) makes a new container holding the same references. copy.deepcopy recursively copies everything mutable, using a memo to keep shared references shared and handle cycles.”
           </Label>
         </Box>
       )}
@@ -50,25 +45,21 @@ function Scene() {
 }
 
 export default defineChapter({
-  title: 'Limits, customising, and the answer',
+  title: 'Limits, and the answer',
   steps: [
-    { caption: 'Deep copy has real costs. It visits and rebuilds **every reachable mutable object**, so copying a large graph is slow and doubles its memory, even if you only meant to change one field.' },
-    {
-      caption: 'Some objects cannot be deep-copied at all. A lock, an open file or a socket raises `TypeError`, because deepcopy falls back to the pickle protocol, and those objects refuse to be pickled.',
-      notes: 'Verified on CPython 3.13: deepcopy(threading.Lock()) → TypeError: cannot pickle \'_thread.lock\' object; an open text file → cannot pickle \'TextIOWrapper\' instances. Functions and classes are treated as atomic and returned as-is.',
-    },
+    { caption: 'Deep copy has a real cost. It visits and rebuilds **every mutable object inside** the original, so copying something large is slow and doubles its memory, even if you only meant to change one value.' },
+    { caption: 'Some objects can’t be deep-copied at all. A lock, an open file or a network connection belongs to the outside world, and `deepcopy` raises `TypeError` when it reaches one.' },
     {
       caption: 'Your object holds a lock. What will `copy.deepcopy(obj)` do?',
       checkpoint: {
-        prompt: 'An object has `self.lock = threading.Lock()` and no `__deepcopy__`. What does `copy.deepcopy(obj)` do?',
-        options: ['Copies everything, including a new lock', 'Raises `TypeError` while trying to copy the lock', 'Shares the lock automatically'],
+        prompt: 'An object stores `self.lock = threading.Lock()`. What does `copy.deepcopy(obj)` do?',
+        options: ['Copies everything, including a new lock', 'Raises `TypeError` when it reaches the lock', 'Shares the lock automatically'],
         answer: 1,
-        explanation: 'The walk reaches the lock and tries to copy it through pickling, which locks do not support. Define `__deepcopy__` to decide what to share.',
+        explanation: 'The walk reaches the lock and has no way to copy it, so it raises. Deep copy is not a universal tool.',
       },
     },
-    { caption: 'It raises. Even when copying works, it may copy things that should be **shared**: a cache, a connection pool, a large lookup table. A class can take control by defining `__deepcopy__(self, memo)`.' },
-    { caption: 'Inside, register the new object in `memo` **first**, the same rule the built-in walk follows, so cycles back to `self` still work. Then decide field by field.' },
-    { caption: 'Here `cache` is shared on purpose and `weights` is deep-copied, passing `memo` along. Often the simplest fix is design, though: use immutable data, or build exactly the new structure you need instead of cloning everything.' },
+    { caption: 'It raises. So what should you do instead? Often the best move is to copy **only the part you will change**. Here is a nested settings dict.' },
+    { caption: 'We build a new outer dict and a new `db` dict, then change `host` in the new one. `debug` is still shared, which is fine because a bool can’t change. It is cheaper than `deepcopy`, and it shows exactly what is new.' },
     { caption: 'The interview answer: say what each operation creates, and finish with the memo. Mentioning the memo shows you know how deepcopy handles sharing and cycles.', duration: 9000 },
   ],
   Scene,

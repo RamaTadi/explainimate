@@ -17,7 +17,7 @@ There are two different ways to "change a variable":
 - **Mutating** changes the object itself: `a.append(1)`, `a[0] = 5`, `a.x = 2`. Every name and every container slot that refers to it sees the change.
 - **Rebinding** points one name at a different object: `a = a + [2]`. Other names keep their old object.
 
-`x += y` does both. It first tries to change the object in place with `__iadd__`, then rebinds `x` to the result. For a list that is the same object, so aliases see it. For an int, which cannot change, it is a new object. List slots hold references too, so `[row, row]` is two references to one list.
+`x += y` does both. It first asks the object to change itself in place, if its type knows how, then rebinds `x` to the result. For a list that is the same object, so aliases see it. For an int, which cannot change, it is a new object. List slots hold references too, so `[row, row]` is two references to one list.
 
 **Rule of thumb:** for each line, ask whether it moves a name or changes an object.
 

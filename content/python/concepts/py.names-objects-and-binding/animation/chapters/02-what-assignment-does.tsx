@@ -59,14 +59,12 @@ export default defineChapter({
   steps: [
     {
       caption: '`x = 300` runs in two phases. First Python **evaluates the right-hand side**. Here that creates an `int` object with value 300 on the heap. No name refers to it yet.',
-      notes: 'The badge in the top-right of each object is its reference count (ob_refcnt), simplified. Real counts are higher because the compiled code object also holds the constant 300.',
     },
     { caption: 'Second, Python **binds** the name `x` to that object. The module namespace is literally a dict, so binding means storing the key `x` with a reference to the object as its value.' },
     {
-      caption: 'Each object carries three things: an **identity** (`id(obj)`, fixed for its lifetime), a **type** and a **value**. In CPython, `id()` happens to be the memory address.',
-      notes: 'id() being the address is a CPython implementation detail; the language only guarantees a unique integer for the object’s lifetime. Ids can be reused after an object is freed.',
+      caption: 'Each object carries three things: an **identity** (`id(obj)`, fixed for its lifetime), a **type** and a **value**.',
     },
-    { caption: '`y = x` evaluates `x`, which gives the object `x` refers to, then binds `y` to it. No new int is created. The object now has two references.' },
+    { caption: '`y = x` evaluates `x`, which gives the object `x` refers to, then binds `y` to it. No new int is created. The object now has two references; the small badge on each object counts them.' },
     { caption: '`x = \'hi\'` builds a `str` object and **rebinds** `x` to it. The arrow moves. The int 300 is untouched, and `y` still refers to it.' },
     {
       caption: 'So what is `y` now?',
@@ -80,9 +78,8 @@ export default defineChapter({
     { caption: '`y` is still `300`. Notice also that `x` went from an int to a str without complaint. **Names have no type; objects do.** That is what “dynamically typed” means.' },
     { caption: 'You can see the namespace dict yourself with `globals()` at module level, or `locals()` inside a function. It maps each name to the object it currently refers to.' },
     {
-      caption: '`y = None` rebinds the last name. The int now has **zero** references, so CPython frees it immediately. Objects are never destroyed by assignment directly; they are freed when nothing refers to them any more.',
+      caption: '`y = None` rebinds the last name. The int now has **zero** references, so Python frees it immediately. Objects are never destroyed by assignment directly; they are freed when nothing refers to them any more.',
       duration: 9000,
-      notes: 'Freeing at refcount zero is CPython behaviour; see py.python-memory-model-refcount-gc for refcounting and the cycle collector.',
     },
   ],
   Scene,

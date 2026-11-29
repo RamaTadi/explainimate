@@ -82,7 +82,6 @@ export default defineChapter({
   steps: [
     {
       caption: 'Fix 1: a **default argument**. `lambda i=i: i` evaluates the right-hand `i` **when each lambda is created**, and stores the value in that function’s `__defaults__`.',
-      notes: 'This is the same rule that makes mutable defaults dangerous (py.mutable-default-args): defaults are evaluated once, at definition time. Here that is exactly what we want.',
     },
     { caption: 'Now each function has its own default: 0, 1 and 2, and `[f() for f in fns]` is `[0, 1, 2]`. Inside the body, `i` is now a **local parameter**, not a free variable.' },
     { caption: 'The catch: `i` is now part of the signature, so `fns[0](10)` returns 10. Marking it keyword-only with `lambda *, i=i: i` makes accidental overrides less likely.' },

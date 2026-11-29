@@ -72,7 +72,6 @@ export default defineChapter({
         answer: 1,
         explanation: '`b` is an alias of `a` (same object). `c` is an equal but separate object, so only `==` holds.',
         },
-      notes: 'For small ints and some strings, `is` can look like `==` because CPython caches and interns those objects. See py.interning-and-caching.',
     },
     { caption: 'This model explains the next lessons. Arguments are passed by binding the parameter name (call-by-sharing). Some types forbid mutation (mutability). Copying means making new objects on purpose (shallow vs deep copy).' },
     {

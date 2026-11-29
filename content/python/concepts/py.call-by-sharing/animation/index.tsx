@@ -3,7 +3,7 @@ import { defineLesson } from '@/lesson';
 export default defineLesson({
   id: 'py.call-by-sharing',
   title: 'Argument passing: call-by-sharing',
-  assumes: 'CPython 3.12+ (the semantics are the same in every Python 3)',
+  assumes: 'Python 3',
   chapters: [
     { slug: 'value-or-reference', title: 'By value or by reference?', load: () => import('./chapters/01-value-or-reference') },
     { slug: 'what-a-call-does', title: 'What a call actually does', load: () => import('./chapters/02-what-a-call-does') },

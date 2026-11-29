@@ -72,7 +72,6 @@ export default defineChapter({
     { caption: 'Need several results back? Return a tuple and let the caller unpack it, as in `lo, hi = bounds(xs)`. Python has no out-parameters, because a callee can never rebind the caller’s names.' },
     {
       caption: 'One more consequence: a mutable **default** value is a single object bound to the parameter on every call that omits the argument. Mutating it leaks state between calls (see the mutable-default-args lesson).',
-      notes: 'The same call-by-sharing rule explains it: the default object is created once at def time and the parameter is bound to it each time.',
     },
     {
       caption: 'The interview answer. Name the mechanism, then give the consequence for mutation and for rebinding, and finish with “for every type”, which pre-empts the by-value myth.',

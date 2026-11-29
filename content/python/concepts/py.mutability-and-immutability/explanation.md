@@ -4,7 +4,7 @@ This decides whether an alias can surprise you, what can be a dict key, and why 
 
 | Immutable | Mutable |
 |---|---|
-| `int`, `float`, `bool`, `str`, `bytes`, `tuple`, `frozenset`, `None` | `list`, `dict`, `set`, `bytearray`, instances of your own classes |
+| `int`, `float`, `bool`, `str`, `tuple`, `frozenset`, `None` | `list`, `dict`, `set`, objects of your own classes |
 
 ```python
 s = 'ab'; t = s

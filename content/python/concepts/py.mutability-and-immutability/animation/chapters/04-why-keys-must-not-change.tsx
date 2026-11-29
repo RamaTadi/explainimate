@@ -47,7 +47,7 @@ function Scene() {
           {[
             { t: 'Usable as dict keys and set members', s: 'their hash can never go stale' },
             { t: 'Safe to share', s: 'no defensive copies; aliases cannot surprise you' },
-            { t: 'Can be cached and reused', s: 'small ints, interned strings, constants' },
+            { t: 'Can be cached and reused', s: 'Python can hand out the same object again' },
             { t: 'Safe as default arguments', s: 'a shared default that cannot change' },
           ].map((b, i) => (
             <Box key={b.t} x={500} y={200 + i * 120} w={760} h={96} label={b.t} sub={b.s} labelSize="sm" delay={i * 0.12} tone={i === 0 ? 'accent' : 'muted'} />
@@ -62,8 +62,7 @@ export default defineChapter({
   title: 'Why dict keys must not change',
   steps: [
     {
-      caption: 'Why are lists unhashable? Let us break the rule on purpose. This `Key` class is **mutable** yet defines `__hash__`, so Python will accept it as a dict key.',
-      notes: 'Defining __eq__ without __hash__ sets __hash__ to None (unhashable). This class defines both, deliberately violating the rule that a hash must not change while the object is in a hash table.',
+      caption: 'Why are lists unhashable? Let us break the rule on purpose. This `Key` class is **mutable**, but it defines `__hash__` (the method `hash()` calls), so Python will accept it as a dict key.',
     },
     { caption: '`d = {k: \'found\'}`. The dict hashes the key **once**, at insertion, and files the entry in the slot that hash selects. Call it slot 1.' },
     { caption: '`k.v = 2` mutates the key object. The dict is not told about it, so the entry stays in slot 1, filed under the old hash.' },
@@ -80,9 +79,8 @@ export default defineChapter({
     { caption: 'Also `False`. `hash(1)` reaches slot 1, but the dict also checks equality, and the stored key now holds 2. The entry is still inside the dict, yet **no lookup can ever reach it**.' },
     {
       caption: 'This is why mutable built-ins like `list`, `dict` and `set` refuse to be hashed. A key’s hash must stay fixed for as long as it is in a table, and only immutable values guarantee that.',
-      notes: 'For how slots and probing really work, see py.dict-internals. Slot numbers here are illustrative; real CPython uses hash & mask plus perturbed probing.',
     },
-    { caption: 'Immutability buys you more than hashability. Immutable objects are **safe to share** with no copies. They can be **cached and reused**, as CPython does with small ints and interned strings. They are also safe as default arguments.', duration: 10000 },
+    { caption: 'Immutability buys you more than hashability. Immutable objects are **safe to share** with no copies. Python can **cache and reuse** them. They are also safe as default arguments.', duration: 10000 },
   ],
   Scene,
 });

@@ -52,7 +52,6 @@ export default defineChapter({
     {
       caption: 'So there is **one mechanism for every type**: bind the parameter to the same object. Whether the caller can see a change depends on whether the function **mutates** the object (only possible for mutable types) or **rebinds** its name.',
       duration: 11000,
-      notes: 'Verified on CPython 3.13: inside the call `id(n) == id(k)` before `n += 1` and differs after. Using 1000 avoids any confusion with the small-int cache (−5..256), though the identity result is the same either way.',
     },
   ],
   Scene,

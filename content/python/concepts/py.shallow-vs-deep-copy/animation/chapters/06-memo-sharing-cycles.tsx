@@ -71,7 +71,6 @@ export default defineChapter({
     {
       caption: 'This is why the memo entry is written **before** recursing. If it were written after, a cycle would recurse until `RecursionError`. A shallow copy never recurses, so it needs no memo.',
       duration: 9500,
-      notes: 'CPython’s deepcopy also stores the originals in memo[id(memo)] to keep them alive during the copy, so ids cannot be reused mid-walk (verified: a 3-list graph leaves 4 memo entries).',
     },
   ],
   Scene,

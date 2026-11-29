@@ -3,7 +3,7 @@ import { defineLesson } from '@/lesson';
 export default defineLesson({
   id: 'py.mutability-and-immutability',
   title: 'Mutable vs immutable objects',
-  assumes: 'CPython 3.12+',
+  assumes: 'Python 3',
   chapters: [
     { slug: 'two-kinds', title: 'Two kinds of objects', load: () => import('./chapters/01-two-kinds') },
     { slug: 'new-object', title: 'A “change” makes a new object', load: () => import('./chapters/02-new-object') },

@@ -6,7 +6,7 @@ const ROWS = [
   ['list', '[x for x in a]   copy.copy(a)'],
   ['dict', 'd.copy()   dict(d)   {**d}   copy.copy(d)'],
   ['set', 's.copy()   set(s)   copy.copy(s)'],
-  ['object', 'copy.copy(obj)  (copies obj.__dict__)'],
+  ['object', 'copy.copy(obj)  (same attribute values)'],
 ];
 
 function Scene() {
@@ -49,8 +49,7 @@ export default defineChapter({
       duration: 10000,
     },
     {
-      caption: 'For your own objects, `copy.copy(obj)` creates a new instance and copies the attribute dict, again shallowly. The new object has its own attribute slots, but they refer to the same values.',
-      notes: 'Verified on CPython 3.13: for `class P: def __init__(s): s.tags = []`, `copy.copy(p).tags is p.tags` is True. copy.copy uses __copy__ if defined, otherwise the pickle protocol (__reduce_ex__).',
+      caption: 'For your own objects, `copy.copy(obj)` creates a new object whose attributes refer to the same values, again shallowly. The new object has its own attribute slots, but they refer to the same values.',
     },
     {
       caption: 'Quick check.',

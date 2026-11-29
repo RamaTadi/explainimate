@@ -3,12 +3,12 @@
     {
       "id": "explain",
       "prompt": "What does it mean for a Python object to be immutable? Name three immutable and three mutable built-in types, and say what happens when you “modify” an immutable one.",
-      "answer": "Its value cannot change after creation; the type offers no in-place operations. Immutable: int, float, str, bytes, tuple, frozenset (also bool, None). Mutable: list, dict, set, bytearray (and user classes by default). Any operation that seems to modify an immutable object, like `s += 'x'` or `s.upper()`, builds a new object; `+=` then rebinds the name, and other aliases keep the original."
+      "answer": "Its value cannot change after creation; the type offers no in-place operations. Immutable: int, float, str, tuple, frozenset (also bool, None). Mutable: list, dict, set (and your own classes by default). Any operation that seems to modify an immutable object, like `s += 'x'` or `s.upper()`, builds a new object; `+=` then rebinds the name, and other aliases keep the original."
     },
     {
       "id": "predict-tuple",
       "prompt": "Predict: `t = (1, [2]); t[1].append(3); print(t)`, then `{t: 'v'}`.",
-      "answer": "`print(t)` shows `(1, [2, 3])`, because `t[1]` only reads the slot and `.append` mutates the list. `{t: 'v'}` raises `TypeError: unhashable type: 'list'`: a tuple's hash combines its items' hashes, so it is hashable only if every item is. Immutability is shallow."
+      "answer": "`print(t)` shows `(1, [2, 3])`, because `t[1]` only reads the slot and `.append` mutates the list. `{t: 'v'}` raises `TypeError: unhashable type: 'list'`: a tuple's hash is built from its items' hashes, so it is hashable only if every item is. Immutability is shallow."
     },
     {
       "id": "why-hashable",
@@ -18,7 +18,7 @@
     {
       "id": "fix-strings",
       "prompt": "Fix and explain: `out = ''` then `for line in lines: out += line + '\\n'` over a million lines.",
-      "answer": "Each `+=` may copy the whole string built so far, so total work can be O(n²). CPython sometimes grows the string in place when no other reference exists, but that is an implementation detail. Use `out = '\\n'.join(lines) + '\\n'` (or collect parts in a list and join once): one allocation, each piece copied once, O(n)."
+      "answer": "Each `+=` may copy the whole string built so far, so total work can be O(n²). Use `out = '\\n'.join(lines) + '\\n'` (or collect parts in a list and join once): one allocation, each piece copied once, O(n)."
     }
   ]
 }

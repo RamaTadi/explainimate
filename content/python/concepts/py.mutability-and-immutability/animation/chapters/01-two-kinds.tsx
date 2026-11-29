@@ -8,8 +8,8 @@ nums = [3, 1, 2]
 nums.sort()    # returns None
 print(nums)    # [1, 2, 3]`;
 
-const IMM = ['int, float, complex, bool', 'str, bytes', 'tuple', 'frozenset', 'None, range'];
-const MUT = ['list', 'dict', 'set', 'bytearray', 'your own classes (by default)'];
+const IMM = ['int, float, bool', 'str', 'tuple', 'frozenset', 'None'];
+const MUT = ['list', 'dict', 'set', 'your own classes', '(by default)'];
 
 function Scene() {
   const c = useLessonClock();
@@ -60,7 +60,7 @@ function Scene() {
           right={
             <>
               {MUT.map((s, i) => (
-                <Label key={s} x={28} y={100 + i * 56} anchor="start" size="sm" mono delay={i * 0.05} tone={c.at(7) && i === 4 ? 'accent' : 'ink'}>
+                <Label key={s} x={28} y={100 + i * 56} anchor="start" size="sm" mono delay={i * 0.05} tone={c.at(7) && i >= 3 ? 'accent' : 'ink'}>
                   {s}
                 </Label>
               ))}
@@ -91,11 +91,10 @@ export default defineChapter({
         explanation: 'String methods return new strings. Without `s = s.replace(…)` the result is discarded and `s` still refers to `\'hat\'`.',
       },
     },
-    { caption: '`hat`. Here is the split for the built-in types. **Immutable**: numbers, `str`, `bytes`, `tuple`, `frozenset`, `None`. **Mutable**: `list`, `dict`, `set`, `bytearray`.' },
+    { caption: '`hat`. Here is the split for the built-in types. **Immutable**: numbers, `str`, `tuple`, `frozenset` and `None`. **Mutable**: `list`, `dict` and `set`.' },
     { caption: 'Immutable means the object offers no way to change its value. Every operation that seems to change it, like `upper`, `+` or `replace`, returns a new object. Mutable objects have methods that change them in place.' },
     {
       caption: 'Instances of the classes you write are **mutable by default**: `obj.x = 5` changes the object. You have to opt in to immutability, for example with `@dataclass(frozen=True)`.',
-      notes: 'Mutability is a property of the type (what operations it offers), not of the variable. There is no way to make a name “const” in Python.',
     },
   ],
   Scene,

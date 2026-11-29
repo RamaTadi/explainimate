@@ -45,7 +45,6 @@ export default defineChapter({
     {
       caption: 'Let us watch it inside a function. `i` is a local variable of `outer`. Because an inner function refers to it, the compiler stores `i` in a **cell**: a small box that both `outer` and its closures can reach.',
       duration: 10000,
-      notes: 'Compile-time scope analysis marks `i` as a cell variable of outer (co_cellvars) and a free variable of the lambda (co_freevars). See py.legb-scope for how names are classified.',
     },
     { caption: 'Iteration 1: `i = 0` puts 0 in the cell. `lambda: i` creates function #0. Its `__closure__` holds a reference to the **cell**, not to the value 0.' },
     { caption: 'Iteration 2: the loop rebinds `i = 1`, which replaces the cell’s contents. Function #1 is created with a reference to **the same cell**.' },
@@ -62,7 +61,6 @@ export default defineChapter({
     { caption: 'All three read 2. The cell even **outlives** `outer`’s frame, because the functions keep it alive. That is how closures work at all, and it is also why they all see the final value.', duration: 8500 },
     {
       caption: 'You can verify it yourself: `fns[0].__closure__[0] is fns[2].__closure__[0]` is `True`, and `.cell_contents` is 2. A comprehension behaves the same way, since its loop variable lives in a single scope.',
-      notes: 'Verified on CPython 3.13. Comprehension inlining in 3.12 (PEP 709) keeps the comprehension’s own scope semantics, so `[lambda: i for i in range(3)]` still shares one cell.',
     },
   ],
   Scene,

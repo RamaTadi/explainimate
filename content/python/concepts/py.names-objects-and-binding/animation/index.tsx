@@ -3,7 +3,7 @@ import { defineLesson } from '@/lesson';
 export default defineLesson({
   id: 'py.names-objects-and-binding',
   title: 'Names, objects and assignment',
-  assumes: 'CPython 3.12+ (semantics are the same in every Python 3)',
+  assumes: 'Python 3',
   chapters: [
     { slug: 'boxes-or-labels', title: 'Boxes or labels?', load: () => import('./chapters/01-boxes-or-labels') },
     { slug: 'what-assignment-does', title: 'What `=` actually does', load: () => import('./chapters/02-what-assignment-does') },

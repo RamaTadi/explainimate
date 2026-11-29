@@ -27,7 +27,7 @@ function Scene() {
             args=(i,) evaluates i now, the same idea as a default argument.
           </Label>
           <Label x={500} y={620} size="sm" tone="muted" show={c.at(4)} wrap={860}>
-            Same pattern: asyncio callbacks, loop.call_later, signal handlers, GUI events, retry wrappers.
+            Same pattern anywhere a function is created now and run later: callbacks and event handlers.
           </Label>
         </>
       )}
@@ -57,7 +57,7 @@ export default defineChapter({
     },
     { caption: 'It depends on timing, so it may pass every test on your laptop and then fail in production. Late binding plus concurrency is a classic heisenbug.' },
     { caption: 'The fix is to pass the value explicitly: `Thread(target=work, args=(i,))`. The tuple `(i,)` is built **now**, which is the same principle as `i=i` or `partial`.' },
-    { caption: 'Look for this pattern anywhere a function is created now and run later: asyncio callbacks, `call_later`, signal handlers, GUI events and retry wrappers.' },
+    { caption: 'Look for this pattern anywhere a function is created now and run later, such as callbacks and event handlers.' },
     {
       caption: 'The interview answer. Name the mechanism (a variable is captured, then looked up at call time through a cell), the symptom (every closure sees the last value) and the three fixes.',
       duration: 9500,

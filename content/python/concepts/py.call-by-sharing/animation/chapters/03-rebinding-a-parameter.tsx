@@ -55,7 +55,6 @@ export default defineChapter({
     {
       caption: 'Rule: inside a function, **mutating** a parameter’s object is visible to the caller, and **rebinding** the parameter is not. To hand a new object back, `return` it and let the caller rebind: `nums = make_new(nums)`.',
       duration: 10000,
-      notes: '`global` and `nonlocal` can rebind names in other scopes, but they name variables directly; they do not work through parameters. There is no way to rebind a caller’s local variable from a callee.',
     },
   ],
   Scene,
