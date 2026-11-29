@@ -1,0 +1,24 @@
+{
+  "prompts": [
+    {
+      "id": "explain-binding",
+      "prompt": "Explain what `b = a` does in Python, in terms of names and objects. Why is “variables are boxes” the wrong model?",
+      "answer": "Python evaluates `a`, which yields the object `a` refers to, then binds the name `b` to that same object. No copy is made; there is one object with two names (`a is b`). The box model predicts that `b` gets its own copy, so it wrongly predicts that a later mutation through `a` will not show up through `b`."
+    },
+    {
+      "id": "predict-rebind-mutate",
+      "prompt": "Predict the output: `x = [1, 2]; y = x; x = x + [3]; y.append(4); print(x, y)`",
+      "answer": "`[1, 2, 3] [1, 2, 4]`. `x + [3]` builds a new list and `x` is rebound to it, so `y` still refers to the original list. `y.append(4)` then mutates only that original list."
+    },
+    {
+      "id": "tuple-trap",
+      "prompt": "`t = ([1],)` then `t[0] += [2]` inside a `try`. What happens, and what is `t` afterwards? Explain why.",
+      "answer": "It raises `TypeError: 'tuple' object does not support item assignment`, yet `t` becomes `([1, 2],)`. `t[0] += [2]` runs as: fetch `t[0]`, call `list.__iadd__`, which extends the list in place and succeeds, then assign the result back with `t[0] = …`, which fails on a tuple. The mutation has already happened. Use `t[0].extend([2])` to avoid the error."
+    },
+    {
+      "id": "compare-iadd",
+      "prompt": "Compare `n += 1` (n an int) with `xs += [1]` (xs a list) when another name aliases the original object.",
+      "answer": "Both rebind the target name to the result. Ints have no `__iadd__`, so `n + 1` creates a new int, and the alias keeps the old value. `list.__iadd__` extends the list in place and returns the same object, so the alias sees the change. In short, `+=` mutates if the type supports it, then rebinds."
+    }
+  ]
+}
