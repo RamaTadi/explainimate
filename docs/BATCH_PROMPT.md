@@ -1,6 +1,6 @@
 # Batch authoring & fix-request templates
 
-## 1. Batch file (commit under `content/_batches/` or paste into a session)
+## 1. Batch file (commit under `docs/batches/` — not under `content/`, the validator treats every folder there as a domain or paste into a session)
 
 ```
 # Batch: python-oop-1 (2026-12)
