@@ -41,7 +41,7 @@ function Scene() {
       ];
   return (
     <>
-      <SceneTitle sub="object.__setattr__ / object.__delattr__">Writing and deleting</SceneTitle>
+      <SceneTitle sub="obj.name = value has its own, shorter order">Writing and deleting</SceneTitle>
       <Box x={275} y={180} w={500} h={64} label={c.at(7) ? 'del obj.name' : 'obj.name = value'} mono labelSize="sm" tone="ink" />
       <Arrow from={[275, 212]} to={[275, 248]} trim={[0, 2]} tone="faint" />
       {rungs.map((r, i) => (
@@ -85,7 +85,6 @@ export default defineChapter({
   steps: [
     {
       caption: 'Writes use a shorter ladder. `obj.name = value` calls `object.__setattr__`, which again starts with the same MRO search of `type(obj)`.',
-      notes: 'Source: CPython Objects/object.c, _PyObject_GenericSetAttrWithDict. The same function handles deletion (value = NULL).',
     },
     { caption: 'Rung ①: if the found object is a **data descriptor**, call `__set__(obj, value)` and stop. This is how a property setter or a validating field takes over assignment.' },
     { caption: 'Rung ②: otherwise, store the value in **obj.__dict__**. There is no rung for non-data descriptors — a method in the class does not stop the write. `p.hello = lambda: …` lands in the instance dict.' },
@@ -102,7 +101,6 @@ export default defineChapter({
     {
       caption: '**AttributeError.** The `property` type always defines `__set__`; with no setter function, that `__set__` raises. So rung ① fires and refuses — the instance dict is never touched.',
       duration: 8000,
-      notes: 'Message shown is CPython 3.11+ wording (“property \'x\' of \'Q\' object has no setter”); 3.10 and earlier said “can’t set attribute”. Verified on 3.12.3.',
     },
     { caption: 'Even forcing `q.__dict__[\'x\'] = 42` changes nothing visible: `q.x` is still **1**, because on reads the data descriptor outranks the instance dict too.' },
     { caption: 'Deletion mirrors writing: `del obj.name` calls a data descriptor’s `__delete__` if there is one; otherwise it removes the key from `obj.__dict__`, raising AttributeError if it’s missing.' },

@@ -1,24 +1,19 @@
 {
   "prompts": [
     {
-      "id": "lookup-order",
-      "prompt": "State the full lookup order for `obj.name` in CPython, and say what distinguishes a data from a non-data descriptor.",
-      "answer": "First `type(obj).__mro__` is searched for `name`; the first class that has it wins. (1) If that object is a data descriptor (its type defines `__set__` or `__delete__`), return `found.__get__(obj, type(obj))`. (2) Otherwise, if `name` is in `obj.__dict__`, return that. (3) Otherwise, if what was found is a non-data descriptor (only `__get__`), call its `__get__`; if it is a plain class attribute, return it. (4) Otherwise `object.__getattribute__` raises AttributeError, and if the class defines `__getattr__`, Python calls it as a fallback."
+      "id": "what",
+      "prompt": "What is a descriptor, and what is the difference between a data and a non-data descriptor?",
+      "answer": "An object stored on a class whose type defines `__get__` (and possibly `__set__` or `__delete__`), so it controls how that attribute name is read or written. A data descriptor has `__set__` or `__delete__` (e.g. `property`) and wins over the object's own `__dict__`; a non-data descriptor has only `__get__` (e.g. functions) and loses to the object's own `__dict__`."
     },
     {
-      "id": "predict-shadow",
-      "prompt": "A class has a read-only `@property def c` returning 21 and a method `f` returning 'method'. You write `t.__dict__['c'] = 99` and `t.__dict__['f'] = lambda: 'inst'`. What do `t.c` and `t.f()` return, and why?",
-      "answer": "`t.c` is 21 and `t.f()` is 'inst'. property is a data descriptor (the property type always defines `__set__`), so it outranks the instance dict. A function is a non-data descriptor (only `__get__`), so the instance dict entry shadows it."
+      "id": "order",
+      "prompt": "List the order Python checks when you read `obj.name`.",
+      "answer": "1) A data descriptor on the class (like a property). 2) The object's own `__dict__`. 3) Other class attributes, calling `__get__` if it's a non-data descriptor such as a method. 4) `__getattr__`, if defined, when nothing else was found."
     },
     {
-      "id": "methods",
-      "prompt": "Explain how `self` gets passed to a method, using the descriptor protocol. What does `p.f is p.f` give, and what are `P.f`, `staticmethod` and `classmethod` in these terms?",
-      "answer": "A function stored in a class is a non-data descriptor. `p.f` reaches rung 3 and calls `function.__get__(p, P)`, which returns a new bound method with `__self__ = p` and `__func__ = f`; calling it calls `f(p, *args)`. Because a fresh bound method is created on every access, `p.f is p.f` is False (they are `==`). `P.f` calls `__get__(None, P)` and returns the plain function (no unbound methods in Python 3). `staticmethod.__get__` returns the underlying function without binding; `classmethod.__get__` returns a method bound to the class."
-    },
-    {
-      "id": "fix-field",
-      "prompt": "This validator causes `RecursionError` on `o.qty = 3`. Why, and how do `__set_name__` and a storage choice fix it?\n\n```python\nclass Positive:\n    def __init__(self, name): self.name = name\n    def __get__(self, obj, objtype=None): return getattr(obj, self.name)\n    def __set__(self, obj, v):\n        if v <= 0: raise ValueError(self.name)\n        setattr(obj, self.name, v)\n\nclass Order:\n    qty = Positive('qty')\n```",
-      "answer": "`setattr(obj, 'qty', v)` is another assignment to `qty`, which finds the data descriptor again and calls `__set__` forever (the getter recurses the same way). Store under a different key or bypass the protocol: e.g. `def __set_name__(self, owner, name): self.private = '_' + name` and use `getattr/setattr(obj, self.private, ...)`, or write `obj.__dict__[self.name] = v` and read `obj.__dict__[self.name]` (safe, because the data descriptor still wins reads). `__set_name__` (Python 3.6+) is called by `type.__new__` when the class is created, so `qty = Positive()` no longer needs the name repeated. Also return `self` from `__get__` when `obj is None`."
+      "id": "self",
+      "prompt": "Where does `self` come from when you call `p.f(1)`?",
+      "answer": "`f` is a function stored on the class, and functions are non-data descriptors. Reading `p.f` calls `f.__get__(p, P)`, which returns a bound method holding `p`. Calling it runs `P.f(p, 1)`, so `p` arrives as `self`."
     }
   ]
 }

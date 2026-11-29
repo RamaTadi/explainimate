@@ -103,7 +103,6 @@ export default defineChapter({
     { caption: '`def f(self, n)` inside a class body stores an ordinary **function object** in `P.__dict__[\'f\']`. There is no separate “method” type stored anywhere.' },
     {
       caption: 'Functions implement `__get__` but not `__set__`. So every function in a class is a **non-data descriptor**.',
-      notes: 'Check: hasattr(P.f, "__get__") is True and hasattr(P.f, "__set__") is False (CPython 3.12.3).',
     },
     {
       caption: 'Read `p.f`. The MRO search finds the function; rung ① skips it (non-data); `p.__dict__` has no `f`; so rung ③ calls `function.__get__(p, P)`, which returns a **bound method** — a tiny object holding `__self__ = p` and `__func__ = f`.',
@@ -120,15 +119,13 @@ export default defineChapter({
       },
     },
     {
-      caption: '**False.** Each access builds a fresh bound method; two of them compare `==` (same `__self__` and `__func__`) but are different objects. Hot loops sometimes hoist `m = obj.method` for this reason.',
+      caption: '**False.** Each access builds a fresh bound method object. You rarely need to care; it just shows that `__get__` really runs on every access.',
       duration: 8000,
-      notes: 'Verified on CPython 3.12.3. CPython’s compiler/interpreter avoids creating the bound method for the common `obj.method(args)` call pattern (LOAD_ATTR with the method flag in 3.12, formerly LOAD_METHOD), but the semantics are as described.',
     },
     { caption: 'Through the class, `P.f` calls `__get__(None, P)`, and a function then returns **itself**. Python 3 has no “unbound method” type — `P.f` is just the function.' },
     { caption: '`staticmethod` wraps a function in a non-data descriptor whose `__get__` returns the **raw function**, ignoring `obj`. No `self` is ever inserted.' },
     {
       caption: '`classmethod`’s `__get__` binds to the **class** instead: `S().k` and `S.k` both become a method bound to `S`, so `cls` is always the class.',
-      notes: 'Chaining classmethod over other descriptors (e.g. @classmethod @property) was deprecated in 3.11 and removed in 3.13; it still works in 3.12. Not shown here because of that.',
     },
     {
       caption: 'The whole family, side by side. **property** is the only data descriptor here, which is why it controls writes and can’t be shadowed by the instance dict. The others are ordinary non-data descriptors.',

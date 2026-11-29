@@ -21,7 +21,7 @@ function Scene() {
   const fWins = c.at(5);
   return (
     <>
-      <SceneTitle sub="CPython 3.12 · same-looking names, opposite winners">Two lookups that disagree</SceneTitle>
+      <SceneTitle sub="same-looking names, opposite winners">Two lookups that disagree</SceneTitle>
       <CodeBlock x={40} y={140} w={480} size="xs" lineH={30} code={CODE} highlight={hl} focus={hl.length > 0} title="temp.py" />
 
       <Box x={770} y={230} w={360} h={150} tag="Temp.__dict__  (the class)" tone={c.at(6) ? 'accent' : 'ink'} glow={c.at(6)}>
@@ -73,7 +73,7 @@ function Scene() {
 export default defineChapter({
   title: 'Two lookups that disagree',
   steps: [
-    { caption: 'A tiny class: `c` is a **property** returning 21, and `f` is an ordinary method. Both are stored in the *class* namespace, `Temp.__dict__`.' },
+    { caption: 'A tiny class: `c` is a **property** (a method you read like an attribute, without brackets) returning 21, and `f` is an ordinary method. Both are stored in the *class* namespace, `Temp.__dict__`.' },
     { caption: 'Create an instance `t`. It has its own namespace, `t.__dict__` — an ordinary dict, empty for now.' },
     { caption: 'Now cheat: write `c` and `f` straight into the **instance** dict, bypassing normal assignment. Each name now exists in two places.' },
     {
@@ -91,7 +91,6 @@ export default defineChapter({
     {
       caption: 'The rule behind this is the **descriptor protocol**. A class attribute that defines `__get__` *and* `__set__` (like property) outranks the instance; one with only `__get__` (like a function) does not.',
       duration: 9000,
-      notes: 'Verified with CPython 3.12.3 and 3.13: prints 21 then inst. Writing into t.__dict__ directly is used only to make both entries exist; a normal `t.c = 99` would call the property’s __set__ and raise AttributeError (no setter).',
     },
     { caption: 'This lesson builds the exact algorithm behind every `obj.attr`: what descriptors are, the full lookup order, how methods get `self`, and how `__set_name__` lets you write reusable fields.' },
   ],

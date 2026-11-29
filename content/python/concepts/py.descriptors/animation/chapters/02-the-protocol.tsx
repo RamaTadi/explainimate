@@ -64,8 +64,7 @@ function Scene() {
                 EXAMPLES
               </Label>
               <Label x={30} y={310} size="sm" mono anchor="start">property</Label>
-              <Label x={30} y={350} size="sm" mono anchor="start">__slots__ members</Label>
-              <Label x={30} y={390} size="sm" mono anchor="start">your validated fields</Label>
+                            <Label x={30} y={350} size="sm" mono anchor="start">your validated fields</Label>
               <Label x={224} y={470} size="sm" mono tone="accent" show={c.at(6)} wrap={400}>
                 {'__get__ + __delete__ only → still DATA'}
               </Label>
@@ -82,8 +81,7 @@ function Scene() {
               </Label>
               <Label x={30} y={310} size="sm" mono anchor="start">functions (→ methods)</Label>
               <Label x={30} y={350} size="sm" mono anchor="start">classmethod, staticmethod</Label>
-              <Label x={30} y={390} size="sm" mono anchor="start">functools.cached_property</Label>
-            </>
+                          </>
           }
         />
       )}
@@ -118,7 +116,6 @@ export default defineChapter({
     },
     {
       caption: 'Read it through the class, `Owner.attr`, and `obj` is **None**. Most descriptors then return themselves. Assignment and `del` on an instance route to `__set__` and `__delete__`.',
-      notes: 'Convention (followed by property, and recommended in the Descriptor HowTo Guide): `if obj is None: return self`. Functions are the exception that matters — with obj=None they return the plain function.',
     },
     { caption: 'Descriptors come in two kinds. A **data descriptor** defines `__set__` or `__delete__`. A **non-data descriptor** defines only `__get__`. The kind decides who wins against the instance dict.' },
     {
@@ -127,19 +124,17 @@ export default defineChapter({
         prompt: 'A descriptor class defines only `__get__` and `__delete__`. Data or non-data?',
         options: ['Non-data — it has no __set__', 'Data — __set__ OR __delete__ is enough', 'Not a descriptor at all'],
         answer: 1,
-        explanation: 'CPython treats an object as a data descriptor if its type has `__set__` or `__delete__` (both fill the same tp_descr_set slot). So it beats the instance dict.',
+        explanation: 'Python treats an object as a data descriptor if its type has `__set__` or `__delete__`. So it beats the instance dict.',
       },
     },
     {
-      caption: '**Data.** Either `__set__` or `__delete__` is enough — in CPython both live in the same type slot. Such an object outranks the instance dict, just like property.',
+      caption: '**Data.** Either `__set__` or `__delete__` is enough. Such an object outranks the instance dict, just like property.',
       duration: 7500,
-      notes: 'Verified on CPython 3.12.3: a class with __get__ + __delete__ placed on a class wins over a same-named key in the instance __dict__. In C, both __set__ and __delete__ are implemented via the tp_descr_set slot (delete passes value=NULL).',
     },
     { caption: 'One more rule: a descriptor stored on an **instance** is inert. `x.desc = NonData()` just puts an object in `x.__dict__`.' },
     {
       caption: 'Reading `x.desc` returns the `NonData` object itself — `__get__` is never called. The protocol only fires for objects found on `type(x)` and its bases.',
       duration: 7000,
-      notes: 'Like other special methods, __get__/__set__ are looked up on the descriptor’s type, not on the descriptor instance.',
     },
   ],
   Scene,

@@ -1,30 +1,34 @@
-A **descriptor** is any object whose *type* defines `__get__`, `__set__` or `__delete__`, stored as an attribute of a **class**. When you access that attribute through an instance, Python calls the descriptor instead of returning it. (CPython 3.12; the rules are the same in all modern Python 3.)
+When you write `obj.name`, Python checks several places in a fixed order. A **descriptor** is an object stored on a class that takes control of that lookup for one name. It is the mechanism behind `property`, methods, `classmethod` and `staticmethod`.
 
-- **Data descriptor**: defines `__set__` or `__delete__` (e.g. `property`, `__slots__` members).
-- **Non-data descriptor**: defines only `__get__` (functions, `classmethod`, `staticmethod`, `functools.cached_property`).
-
-**Read lookup order** for `obj.name` (`object.__getattribute__`): first search `type(obj).__mro__` for `name` — the first class that has it wins. Then:
-
-1. found a **data descriptor** → return `found.__get__(obj, type(obj))`
-2. `name` in **`obj.__dict__`** → return it
-3. found a **non-data descriptor** → call its `__get__`; a plain class attribute → return it
-4. otherwise `AttributeError` — and if the class defines **`__getattr__`**, it is called as a fallback
-
-**Writes** (`obj.name = v`) only have two rungs: a data descriptor's `__set__`, otherwise `obj.__dict__[name] = v`. So a property can't be shadowed, but a method can.
+This explains where `self` comes from, and why a property can't be overwritten by assigning to the object.
 
 ```python
 class Temp:
     @property
-    def c(self): return 21
-    def f(self): return 'method'
+    def c(self):          # a property: read like an attribute
+        return 21
+    def f(self):
+        return 'method'
 
 t = Temp()
-t.__dict__.update(c=99, f=lambda: 'inst')
-print(t.c, t.f())   # 21 inst
+t.__dict__['c'] = 99      # sneak values into the object itself
+t.__dict__['f'] = lambda: 'inst'
+print(t.c)     # 21      the property wins
+print(t.f())   # 'inst'  the object's own value wins
 ```
 
-**Methods are descriptors.** `function.__get__(obj, cls)` returns a new **bound method** (`__self__ = obj`), which is where `self` comes from; through the class (`obj=None`) it returns the plain function. `staticmethod.__get__` returns the raw function; `classmethod.__get__` binds to the class.
+**The protocol.** A descriptor is an object whose class defines `__get__`, and possibly `__set__`. When it is stored on a class, reading `obj.name` calls its `__get__` instead of returning it. There are two kinds:
 
-**`__set_name__(self, owner, name)`** (PEP 487, Python 3.6+) is called by `type.__new__` for each descriptor in the class body, so a reusable field (e.g. a `Positive` validator) learns its attribute name without repeating it. It is not called for descriptors attached after class creation.
+- A **data descriptor** has `__set__`, like `property`. It wins over the object's own attributes.
+- A **non-data descriptor** has only `__get__`, like a plain function. The object's own attributes win over it.
 
-> Interview sentence: *"A descriptor is a class attribute that implements `__get__`/`__set__`/`__delete__`. Attribute lookup checks data descriptors on the type first, then the instance dict, then non-data descriptors and class attributes, then `__getattr__` — that's how methods bind `self`, and how property, classmethod and staticmethod work."*
+**Lookup order for `obj.name`:**
+
+1. A data descriptor found on the class.
+2. The object's own attributes, `obj.__dict__`.
+3. Other class attributes, with a non-data descriptor's `__get__` called.
+4. `__getattr__`, if the class defines it.
+
+**Methods are descriptors.** A function stored on a class is a non-data descriptor. Reading `p.f` calls the function's `__get__`, which returns a **bound method** with `p` attached. Calling it passes `p` as `self`. `staticmethod` doesn't attach anything. `classmethod` attaches the class instead.
+
+> "A descriptor is a class attribute with __get__ (and maybe __set__) that controls access to that name. Data descriptors like property beat the instance dict; functions are non-data descriptors whose __get__ binds self."

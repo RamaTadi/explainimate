@@ -48,7 +48,7 @@ function Scene() {
   const subtle = c.during(6, 7);
   return (
     <>
-      <SceneTitle sub="object.__getattribute__(obj, name) · CPython 3.12">The full lookup order</SceneTitle>
+      <SceneTitle sub="what obj.name checks, in order">The full lookup order</SceneTitle>
 
       {/* Step 0 of the algorithm: the MRO search */}
       <Box x={275} y={175} w={480} h={64} label="search type(obj).__mro__ → found" mono labelSize="xs" tone={c.during(1, 1) || subtle ? 'accent' : 'ink'} glow={c.during(1, 1)} show={c.at(1)} />
@@ -123,7 +123,6 @@ export default defineChapter({
   steps: [
     {
       caption: 'For an ordinary class, `obj.name` calls `object.__getattribute__(obj, name)`. It checks four places in a fixed order — let’s build that ladder rung by rung.',
-      notes: 'Source: CPython Objects/object.c, _PyObject_GenericGetAttrWithDict; and the Python Descriptor HowTo Guide (“Invocation from an instance”). Instance lookups go through object.__getattribute__; class lookups (Owner.attr) use type.__getattribute__, which also consults the metaclass.',
     },
     {
       caption: 'Before any rung, Python searches **type(obj).__mro__** — the class, then its bases, then `object` — for the name. The **first** class that has it wins. Nothing is called yet; it just remembers what it found.',
@@ -137,7 +136,6 @@ export default defineChapter({
     },
     {
       caption: 'Rung ④: found nothing anywhere? `object.__getattribute__` raises **AttributeError** — and only then, if the class defines `__getattr__`, Python calls it as a fallback.',
-      notes: 'Precisely: the type slot wrapper (slot_tp_getattr_hook) calls __getattribute__ and, if it raises AttributeError, calls __getattr__. So __getattr__ also runs when a property’s getter itself raises AttributeError — a real gotcha.',
     },
     {
       caption: 'Now the subtle case. `A` holds a data descriptor `x`; subclass `B` redefines `x` as a plain string; and the instance dict also has `x`.',
@@ -151,7 +149,6 @@ export default defineChapter({
     {
       caption: '**\'inst\'.** The MRO search stops at the *first* match, `B.x`, a plain string. Rung ① needs a data descriptor and doesn’t fire, so rung ② wins. The descriptor in `A` is shadowed before it is ever examined.',
       duration: 10000,
-      notes: 'Verified on CPython 3.12.3: prints inst. “Data descriptors beat the instance dict” is only true for the descriptor the MRO search actually finds.',
     },
     {
       caption: 'Two hooks, very different power. `__getattribute__` **is** the algorithm — override it and every access goes through your code. `__getattr__` only runs after everything above fails, so it is the safe one for proxies and defaults.',
