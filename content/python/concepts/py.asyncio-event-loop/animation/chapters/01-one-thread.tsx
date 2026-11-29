@@ -19,12 +19,11 @@ const TASKS = `${GREET}
     await t2`;
 
 const ROADMAP = [
-  { label: 'coroutine object', sub: 'a paused call' },
-  { label: 'Task', sub: 'schedules it on the loop' },
-  { label: 'event loop', sub: 'ready queue + selector' },
-  { label: 'await', sub: 'yields to the loop' },
+  { label: 'coroutine', sub: 'a function that can pause' },
+  { label: 'Task', sub: 'runs alongside other tasks' },
+  { label: 'event loop', sub: 'ready list + waiting list' },
   { label: 'blocking call', sub: 'freezes everything' },
-  { label: 'to_thread · TaskGroup', sub: 'escape hatches, structure' },
+  { label: 'fixes', sub: 'to_thread and gather' },
 ];
 
 function Scene() {
@@ -47,7 +46,7 @@ function Scene() {
             label={r.label}
             sub={r.sub}
             labelSize="sm"
-            mono={i < 4}
+            mono={i < 2}
             delay={i * 0.12}
             tone={i === 0 ? 'accent' : 'ink'}
           />
@@ -60,7 +59,7 @@ function Scene() {
   }
   return (
     <>
-      <SceneTitle sub="CPython 3.12 · asyncio">Two waits, one thread</SceneTitle>
+      <SceneTitle sub="asyncio">Two waits, one thread</SceneTitle>
       <CodeBlock
         x={60}
         y={140}
@@ -132,7 +131,6 @@ export default defineChapter({
     },
     {
       caption: '`main` awaits `greet("a")`. It prints `start a`, sleeps one second, prints `end a`. The blocks on the timeline are the tiny moments of real CPU work; the dashed part is waiting.',
-      notes: 'Timeline proportions are illustrative: the printing takes microseconds, not 40 ms. Measured with python3.12: the sequential version takes 2.0 s, the task version 1.0 s.',
     },
     { caption: 'Only then does it await `greet("b")`. Awaiting one coroutine after another runs them **one after another**: total ≈ 2 seconds, even though the thread was idle almost the whole time.' },
     { caption: 'Change one thing: wrap each coroutine in `asyncio.create_task(...)` first, then await the two tasks. Same `greet`, same one second of sleeping each.' },
@@ -148,7 +146,7 @@ export default defineChapter({
     },
     { caption: 'Look at the output order: `start a`, **`start b`**, `end a`, `end b`. While task 1 was sleeping, the thread went off and ran task 2.' },
     { caption: 'No threads were started and no locks were needed. Something switched between the tasks at exactly the `await` lines. That something is the **event loop**.' },
-    { caption: 'To see how, we need six pieces: the coroutine object, the Task, the loop’s ready queue and selector, what `await` really does, why a blocking call ruins it, and the tools that fix and structure it.' },
+    { caption: 'To see how, we need a few pieces: coroutines, tasks, the event loop, why a blocking call ruins it, and the fixes.' },
   ],
   Scene,
 });

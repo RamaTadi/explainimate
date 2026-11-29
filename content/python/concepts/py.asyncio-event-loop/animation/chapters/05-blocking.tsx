@@ -11,18 +11,12 @@ async def bad():
     time.sleep(1)       # blocks the thread
     print("bad done", elapsed())`;
 
-const DEBUG = `asyncio.run(main(), debug=True)   # or PYTHONASYNCIODEBUG=1
-
-WARNING asyncio: Executing <Task finished name='Task-2'
-  coro=<bad() ...>> took 1.001 seconds`;
-
 const BLOCKERS = [
   { label: 'time.sleep(1)', sub: 'sleeps the whole thread' },
-  { label: 'requests.get(url)', sub: 'blocking socket I/O' },
-  { label: 'psycopg2 / sqlite3', sub: 'sync database drivers' },
-  { label: 'open(f).read()', sub: 'big or slow file I/O' },
-  { label: 'json.loads(huge)', sub: 'CPU-heavy pure work' },
-  { label: 'hash / resize / ML', sub: 'long CPU loops' },
+  { label: 'normal HTTP libraries', sub: 'wait on the network without await' },
+  { label: 'normal database drivers', sub: 'wait on the database without await' },
+  { label: 'reading big files', sub: 'waits on the disk' },
+  { label: 'heavy computing', sub: 'never pauses at all' },
 ];
 
 function Scene() {
@@ -35,13 +29,7 @@ function Scene() {
           BLOCKERS.map((b, i) => (
             <Box key={b.label} x={i % 2 === 0 ? 280 : 720} y={220 + Math.floor(i / 2) * 140} w={400} h={100} label={b.label} sub={b.sub} mono labelSize="sm" tone="danger" fill="soft" delay={i * 0.1} />
           ))}
-        {c.during(6, 6) && <CodeBlock x={40} y={170} w={920} size="xs" lineH={38} code={DEBUG} lineNumbers={false} title="debug mode" highlight={[3, 4]} highlightTone="warning" />}
-        {c.during(6, 6) && (
-          <Label x={500} y={480} size="sm" tone="muted" wrap={860}>
-            Debug mode logs any callback or task step slower than loop.slow_callback_duration (default 0.1 s).
-          </Label>
-        )}
-        {c.at(7) && (
+        {c.at(6) && (
           <Table
             x={90}
             y={200}
@@ -50,12 +38,11 @@ function Scene() {
             rowH={56}
             rows={[
               ['time.sleep(s)', 'await asyncio.sleep(s)'],
-              ['requests', 'aiohttp · httpx.AsyncClient'],
-              ['psycopg2', 'asyncpg · psycopg 3 (async)'],
-              ['file I/O', 'await asyncio.to_thread(...)'],
-              ['CPU work', 'executor — next chapter'],
+              ['normal HTTP library', 'an async HTTP library'],
+              ['no async version exists', 'await asyncio.to_thread(...)'],
+              ['heavy computing', 'processes (next chapter)'],
             ]}
-            highlightRows={{ 3: 'accent', 4: 'accent' }}
+            highlightRows={{ 2: 'accent' }}
             label="fix: never block, await"
           />
         )}
@@ -66,7 +53,7 @@ function Scene() {
   const out = c.pick<string[]>({ 0: [], 1: ['tick 0  0.0'], 3: ['tick 0  0.0', 'bad done  1.1', 'tick 1  1.1', 'tick 2  1.6'] });
   return (
     <>
-      <SceneTitle sub="cooperative multitasking has no preemption">One blocking call freezes everything</SceneTitle>
+      <SceneTitle sub="tasks must pause by themselves">One blocking call freezes everything</SceneTitle>
       <CodeBlock x={40} y={140} w={560} size="xs" lineH={32} title="freeze.py — asyncio.gather(tick(), bad())" code={CODE} highlight={c.pick<number[]>({ 0: [], 1: [3, 4, 7], 2: [8], 3: [3], 4: [8] })} focus={c.during(1, 4)} />
       <Label x={650} y={160} anchor="start" size="xs" tone="faint" show={c.at(1)}>
         stdout (measured)
@@ -104,10 +91,10 @@ export default defineChapter({
   title: 'One blocking call freezes everything',
   steps: [
     { caption: 'Two tasks under `gather`. `tick` prints every half second. `bad` waits 0.1 s and then calls `time.sleep(1)` — an ordinary, synchronous sleep.' },
-    { caption: 'At 0.0 `tick 0` prints. Both tasks reach an `await` with a timer, and the loop goes to sleep in `select` until the first one is due at 0.1 s.' },
+    { caption: 'At 0.0 `tick 0` prints. Both tasks reach an `await` with a timer, and the loop sleeps until the first one is due at 0.1 s.' },
     { caption: 'At 0.1 `bad` resumes and calls `time.sleep(1)`. That is not an `await`: the thread is now stuck **inside** bad’s step, and the loop is not running.' },
     {
-      caption: '`tick 1` prints at **1.1 s**, not 0.5. Its timer came due at 0.5, but nobody could pop it off the heap until `bad` gave the thread back.',
+      caption: '`tick 1` prints at **1.1 s**, not 0.5. Its timer came due at 0.5, but the loop couldn’t run anything until `bad` gave the thread back.',
       duration: 9500,
       checkpoint: {
         prompt: 'tick’s second timer is due at 0.5 s, but bad blocks from 0.1 s to 1.1 s. When does tick 1 print?',
@@ -115,18 +102,12 @@ export default defineChapter({
         answer: 1,
         explanation: 'Timers are only checked in stage 3 of a loop pass. While a callback is running, there are no passes, so every due timer waits.',
       },
-      notes: 'Measured with python3.12 on Linux: tick 0 0.0, bad done 1.1, tick 1 1.1, tick 2 1.6. tick 2 is 0.5 s after tick 1 because its timer was set when tick 1 ran.',
     },
-    { caption: 'This is what **cooperative** means. Nothing can preempt a running callback. In a server, one slow handler doesn’t just slow its own request — it stalls every connection on that loop.' },
+    { caption: 'This is what **cooperative** means. Nothing can interrupt a running task; it must pause by itself at an `await`. In a server, one slow handler doesn’t just slow its own request — it stalls every connection on that loop.' },
     {
-      caption: 'The usual culprits: `time.sleep`, `requests`, synchronous database drivers, big file reads, and CPU-heavy work like parsing a huge JSON payload or hashing. None of them ever reaches an `await`.',
-      notes: 'asyncio has no async file API in the standard library: regular files are always “ready” to a selector. Libraries such as aiofiles delegate to threads.',
+      caption: 'The usual culprits: `time.sleep`, ordinary (non-async) HTTP and database libraries, reading big files, and heavy computing. None of them ever reaches an `await`.',
     },
-    {
-      caption: 'Find them with **debug mode**: `asyncio.run(main(), debug=True)` logs every callback that runs longer than `loop.slow_callback_duration`, 100 ms by default.',
-      notes: 'Verified with python3.12: “Executing <Task finished name=\'Task-2\' coro=<bad() …> …> took 0.301 seconds” for a 0.3 s time.sleep. Debug mode also enables never-awaited-coroutine tracebacks and thread-safety checks; it adds overhead, so use it in development.',
-    },
-    { caption: 'The fix is to never block: use the async-native version — `asyncio.sleep`, `aiohttp`/`httpx`, `asyncpg`. When there is no async version, or the work is CPU-bound, move it **off** the loop’s thread.' },
+    { caption: 'The fix is to never block the loop: use the async version of the tool, such as `asyncio.sleep` or an async HTTP library. When there is no async version, move the work **off** the loop’s thread, as the next chapter shows.' },
   ],
   Scene,
 });

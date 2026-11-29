@@ -1,24 +1,24 @@
 {
   "prompts": [
     {
-      "id": "explain-await",
-      "prompt": "Explain what happens, step by step, when a running task executes `data = await reader.read(100)` and no data has arrived yet.",
-      "answer": "The read awaits a pending Future. `Future.__await__` does `yield self`; the yield travels up through every awaiting coroutine (their frames stay suspended) and comes out of `coro.send()` inside the Task's step. The Task adds a done-callback (its wake-up) to that future and returns, so the event loop is free to run other ready callbacks and then block in `selector.select(timeout)`. When the socket becomes readable, the selector reports it, the transport's callback runs and sets the future's result; the future schedules the task's wake-up with `call_soon`. On a later loop pass the task calls `send()` again, `__await__` returns `future.result()`, and execution continues on the line after the `await` with `data` bound."
+      "id": "sequential-vs-tasks",
+      "prompt": "`greet` sleeps 1 s with `await asyncio.sleep(1)`. Why does `await greet('a'); await greet('b')` take 2 s, while creating two tasks first and then awaiting them takes 1 s?",
+      "answer": "`await` on a coroutine runs it and waits for it to finish before moving on, so the two run one after the other. `create_task` schedules both to run right away; while one is paused at its sleep, the event loop runs the other, so the waits overlap and the total is about 1 s."
     },
     {
-      "id": "predict-sequential",
-      "prompt": "`async def job(): await asyncio.sleep(1)`. How long does `main` take in each version, and why?\n(a) `await job(); await job()`\n(b) `t1 = asyncio.create_task(job()); t2 = asyncio.create_task(job()); await t1; await t2`",
-      "answer": "(a) ≈ 2 s: awaiting a coroutine runs it inline inside the current task, so the second job doesn't even start until the first finishes. (b) ≈ 1 s: `create_task` schedules both coroutines as separate tasks immediately; both reach their `sleep(1)` in the same loop pass, their timers expire together, and the two waits overlap."
+      "id": "loop",
+      "prompt": "Describe what the event loop does, in plain words.",
+      "answer": "It keeps ready tasks and waiting tasks. It runs a ready task until that task reaches an `await` on something not done yet, then moves on to the next ready task. When none are ready, it sleeps until a timer is due or network data arrives, moves the woken tasks back to ready, and repeats."
     },
     {
-      "id": "fix-blocking",
-      "prompt": "An aiohttp server becomes unresponsive for about a second whenever one endpoint runs, which calls `requests.get(url)` and then hashes a 200 MB file in pure Python. What is wrong and how do you fix it?",
-      "answer": "Both calls block the event loop thread: neither reaches an `await`, so no other request, timer or socket is serviced until they return (asyncio is cooperative — no preemption). Fix the network call with an async client (`aiohttp.ClientSession`/`httpx.AsyncClient`) or `await asyncio.to_thread(requests.get, url)`. Move the CPU-heavy hashing off the loop: `hashlib` releases the GIL for large inputs, so `to_thread` works for it; pure-Python CPU work needs `loop.run_in_executor(ProcessPoolExecutor(), …)` to get real parallelism. Use `asyncio.run(main(), debug=True)` (slow-callback warnings above 100 ms) to find such calls."
+      "id": "blocking",
+      "prompt": "A coroutine calls `time.sleep(1)` instead of `await asyncio.sleep(1)`. What happens to the other tasks, and how do you fix it?",
+      "answer": "Every other task freezes for that second: `time.sleep` never reaches an `await`, so the one thread is stuck and the loop can't run anything else. Use `await asyncio.sleep(1)`. For blocking code with no async version, use `await asyncio.to_thread(func, ...)`; for heavy CPU work, use processes."
     },
     {
-      "id": "compare-gather-taskgroup",
-      "prompt": "Compare `asyncio.gather(a(), b())` with `async with asyncio.TaskGroup() as tg` when `b()` raises after 0.1 s and `a()` would take 1 s.",
-      "answer": "`gather` (default `return_exceptions=False`) propagates b's exception to the awaiter immediately but does not cancel `a`, which keeps running in the background (and can be orphaned). With `return_exceptions=True` it instead waits for both and returns `[result_a, ValueError(...)]`, in argument order. A TaskGroup (3.11+) cancels `a` as soon as `b` fails, waits until every child has finished, then raises an `ExceptionGroup` (handled with `except*`), so no task outlives the `async with` block — structured concurrency."
+      "id": "never-awaited",
+      "prompt": "You call `greet('a')` inside an async function and nothing prints, plus a warning appears. What went wrong?",
+      "answer": "Calling an `async def` function only creates a coroutine object; it doesn't run it. It must be awaited (`await greet('a')`) or turned into a task. Python warns \"coroutine … was never awaited\" when the object is thrown away unrun."
     }
   ]
 }
