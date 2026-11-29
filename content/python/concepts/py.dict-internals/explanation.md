@@ -1,23 +1,19 @@
-Since CPython 3.6 a `dict` is a **compact hash table** made of two arrays (CPython 3.12, `Objects/dictobject.c`):
+A **dict** stores key–value pairs and finds a value from its key almost instantly, however many keys it holds. It does this with a **hash table**.
 
-- **indices** — a sparse array of `2^k` small integers (1 byte each up to 128 slots). Each slot is `EMPTY` (−1), `DUMMY` (−2) or the position of an entry.
-- **entries** — a dense array of `(hash, key, value)` rows, appended in insertion order. (All-`str`-key dicts drop the hash column; `str` caches its own hash.)
-
-**Lookup.** Compute `hash(key)`, start at slot `hash & mask`. If the slot is taken, probe with `perturb >>= 5; i = (5*i + perturb + 1) & mask` — open addressing, no chaining; `perturb` folds in the hash's high bits. At an occupied slot the key matches if it is the **same object**, or has the **same stored hash and compares `==`**. An `EMPTY` slot ends the search.
-
-**Delete.** The slot becomes `DUMMY` (a tombstone: "keep probing"), and the entry row becomes a hole. Neither is reclaimed until the next resize.
-
-**Resize.** A table of `n` slots accepts `2n/3` entries (8 → 5). The next insert rebuilds to the smallest power of two ≥ `3 × len`, compacting holes and reusing stored hashes. Deleting never shrinks a dict.
-
-**Order.** Iteration walks the entries array, so order is insertion order — a CPython detail in 3.6, a **language guarantee since 3.7**.
-
-**Instances.** Objects of a class share one keys table (PEP 412 *key-sharing*); each instance stores only its values.
-
-**Hashability.** Keys need a `__hash__` that never changes while stored and agrees with `__eq__`: `a == b ⇒ hash(a) == hash(b)`. Defining `__eq__` alone sets `__hash__ = None`.
+Dicts and sets are everywhere in Python. Knowing why they are fast, and why some things can't be keys, is a standard interview topic.
 
 ```python
-d = {1: 'a', 1.0: 'b', True: 'c'}
-print(d)   # {1: 'c'} — equal keys with equal hashes are one key
+ages = {'ann': 31, 'bob': 25}
+ages['bob']          # 25, found without searching
+ages[[1, 2]] = 0     # TypeError: unhashable type: 'list'
 ```
 
-> Interview sentence: *"A dict is an open-addressing hash table split into a sparse indices array and a dense insertion-ordered entries array; it probes with a perturbed `5i+1` sequence, leaves tombstones on delete, and resizes at 2/3 load — so average O(1), ordered since 3.7, and keys must be hashable with `__hash__` consistent with `__eq__`."*
+**How it works.** The dict keeps a table of slots. To store a key, Python calls `hash(key)`, which turns the key into a number. It then uses the remainder after dividing by the table size to pick a slot. To look the key up later, it does the same calculation and lands on the same slot. There is no searching, so lookup takes constant time, O(1), on average.
+
+Sometimes two keys pick the same slot. This is a **collision**. The dict then tries other slots, following a fixed rule. It uses `==` to check whether the key in a slot is really the one it wants. To keep collisions rare, the dict **grows** before the table gets crowded and places every key again. That occasional step is slow, but it's rare.
+
+**Keys must be hashable.** A key is filed under its hash once. If the key changed later, its hash would change, and the dict would look in the wrong slot. So mutable types like `list`, `dict` and `set` can't be keys. Use immutable values: numbers, strings, and tuples of those.
+
+Two more facts. A dict remembers the order you added keys. A **set** is the same idea with keys only, so `x in my_set` is fast while `x in my_list` checks every item.
+
+> "A dict is a hash table: it hashes the key to pick a slot, so lookups and inserts are O(1) on average. Collisions try other slots and use == to confirm the key. Keys must be hashable, which in practice means immutable."

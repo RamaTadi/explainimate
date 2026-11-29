@@ -1,24 +1,24 @@
 {
   "prompts": [
     {
-      "id": "layout-and-order",
-      "prompt": "Describe the memory layout of a CPython 3.12 dict and explain why iteration follows insertion order.",
-      "answer": "Two arrays. A sparse indices array of 2^k slots holds small integers: EMPTY (−1), DUMMY (−2) or an index into a dense entries array. Entries are (hash, key, value) rows appended in insertion order (for all-str-key dicts just (key, value), since str caches its hash). Lookup hashes into indices; iteration simply walks the entries array, skipping deleted holes, so order is insertion order. That was a CPython 3.6 side effect of the compact layout and became a language guarantee in 3.7. The layout also saves memory, because empty slots cost 1 byte instead of a 24-byte row."
+      "id": "why-fast",
+      "prompt": "Why can a dict find a key in about the same time whether it holds 10 keys or 10 million?",
+      "answer": "It doesn't search. It calls `hash(key)` and turns the number into a slot index (remainder after dividing by the table size). The same key always gives the same slot, so the dict goes straight there and confirms the key with `==`. That is O(1) on average."
     },
     {
-      "id": "delete-dummy",
-      "prompt": "Why does deleting a key mark its slot DUMMY instead of EMPTY? What happens to that space?",
-      "answer": "Lookups stop at the first EMPTY slot. If a deleted slot became EMPTY, any key that had probed past it on insertion (a collision) would become unreachable and raise KeyError. DUMMY means 'something was here, keep probing'. Insertion may reuse a DUMMY slot in indices, but the entry row stays a hole and the usable budget is not refunded; both are cleaned up only when an insert finds the budget exhausted and the table is rebuilt (resize), which compacts entries and drops all dummies."
+      "id": "collision",
+      "prompt": "What is a collision in a dict, and how is it handled?",
+      "answer": "Two different keys hash to the same slot. The dict tries other slots following a fixed rule until it finds a free one (when inserting) or the matching key, checked with `==` (when looking up). Because the dict grows before it gets crowded, collisions stay rare and short."
     },
     {
-      "id": "predict-resize",
-      "prompt": "An empty dict gets keys 0, 1, 2, … inserted one at a time. At which len does the table first grow, and to how many slots? Why?",
-      "answer": "It starts with 8 index slots, which allow USABLE_FRACTION(8) = 2·8/3 = 5 entries. Inserting the 6th key finds no budget left, so CPython resizes to the smallest power of two ≥ used × 3 = 15, i.e. 16 slots (10 usable). Following resizes happen at len 11 (→32), 22 (→64), 43 (→128). Keeping at least 1/3 of slots EMPTY keeps probe sequences short; geometric growth makes insertion amortized O(1)."
+      "id": "unhashable",
+      "prompt": "Why does `d[[1, 2]] = 'x'` raise `TypeError`, while `d[(1, 2)] = 'x'` works?",
+      "answer": "A dict files each key under its hash once. A list can change, so its hash could change and the dict would look in the wrong slot and lose the key; lists are therefore unhashable. A tuple of ints can never change, so its hash is stable and it can be a key."
     },
     {
-      "id": "broken-key",
-      "prompt": "Fix it: a class defines `__eq__` and `__hash__` from a mutable field `self.v`. After `d = {k: 1}; k.v = 2`, both `k in d` and `Key(1) in d` are False. Explain, and fix the class.",
-      "answer": "The entry stored hash(1) and sits on the probe path for hash 1. After mutation, k hashes to 2 and probes a different path, so it isn't found; Key(1) follows the right path and matches the stored hash, but Key(1) == k is now False (k.v is 2). The entry is orphaned. The contract requires that a key's hash never changes while it is in a dict and that a == b implies hash(a) == hash(b). Fix: derive __hash__ and __eq__ only from immutable state, e.g. `@dataclass(frozen=True)` or store an immutable tuple and never mutate it."
+      "id": "set-vs-list",
+      "prompt": "You check `if user in seen:` a million times. Should `seen` be a list or a set, and why?",
+      "answer": "A set. `in` on a set hashes the value and looks in one slot: O(1) on average. `in` on a list checks items one by one: O(n), so a million checks against a large list is very slow."
     }
   ]
 }
