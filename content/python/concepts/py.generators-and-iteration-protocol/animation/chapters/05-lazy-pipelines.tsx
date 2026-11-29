@@ -7,7 +7,7 @@ function Scene() {
   const at = c.pick({ 4: 0, 5: 0.33, 6: 0.66, 7: 1 });
   return (
     <>
-      <SceneTitle sub="one item flows through at a time">Lazy pipelines: O(1) memory</SceneTitle>
+      <SceneTitle sub="one item flows through at a time">Lazy pipelines: tiny memory</SceneTitle>
       {!pipe && (
         <>
           <CodeBlock x={60} y={140} w={880} size="xs" lineH={38} code={`total = sum([x * x for x in range(100_000_000)])   # list first\ntotal = sum(x * x for x in range(100_000_000))     # generator`} highlight={c.pick({ 0: [], 1: [1], 2: [2] })} focus={c.at(1)} />
@@ -17,8 +17,8 @@ function Scene() {
             w={500}
             h={300}
             max={4}
-            yLabel="peak extra memory (approx.)"
-            format={(v) => (v >= 1 ? `≈ ${v.toFixed(1)} GB` : '~200 B')}
+            yLabel="extra memory (rough)"
+            format={(v) => (v >= 1 ? 'gigabytes' : 'tiny')}
             bars={[
               { label: 'list comprehension', value: c.at(1) ? 3.6 : 0, tone: 'danger' },
               { label: 'generator expression', value: c.at(2) ? 0.02 : 0, tone: 'success' },
@@ -53,11 +53,11 @@ function Scene() {
 }
 
 export default defineChapter({
-  title: 'Lazy pipelines: O(1) memory',
+  title: 'Lazy pipelines: tiny memory',
   steps: [
     { caption: 'Why bother? Compare two ways to sum 100 million squares. They differ by two square brackets.' },
-    { caption: 'The list comprehension **materializes** every square first: a list of 100 million pointers (~800 MB) plus the int objects they point to — several gigabytes — before `sum` adds anything.', notes: 'Rough CPython 64-bit numbers: 8 bytes per list slot, ~28–32 bytes per int object beyond the small-int cache. The point is the order of magnitude, not the exact figure.' },
-    { caption: 'The generator expression produces **one square at a time**, on demand, as `sum` calls `next()`. Peak extra memory: a generator object — a couple hundred bytes.' },
+    { caption: 'The list comprehension **materializes** every square first: a list of 100 million numbers, gigabytes of memory, before `sum` adds anything.' },
+    { caption: 'The generator expression produces **one square at a time**, on demand, as `sum` calls `next()`. The extra memory stays tiny, however many squares there are.' },
     {
       caption: 'Same result, same time complexity, wildly different memory: **O(n)** versus **O(1)**. Laziness is the whole point of generators.',
       checkpoint: {

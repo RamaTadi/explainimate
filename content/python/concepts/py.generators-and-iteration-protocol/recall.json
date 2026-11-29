@@ -1,24 +1,24 @@
 {
   "prompts": [
     {
-      "id": "desugar-for",
-      "prompt": "Rewrite `for x in xs: body` using `iter`, `next` and exception handling.",
-      "answer": "`it = iter(xs)` then `while True: try: x = next(it) except StopIteration: break` followed by `body`. `iter()` is called once; `next()` until it raises `StopIteration`."
+      "id": "for-loop",
+      "prompt": "Explain what `for x in xs:` actually does, step by step.",
+      "answer": "It calls `iter(xs)` once to get an iterator, then repeatedly calls `next()` on it and binds each result to `x`. When the iterator has no more items it raises `StopIteration`, which the loop catches to end normally."
     },
     {
-      "id": "iterable-vs-iterator",
-      "prompt": "What is the difference between an iterable and an iterator? Why does a second loop over a generator produce nothing?",
-      "answer": "An iterable's `__iter__` returns a new iterator, so it can be looped many times. An iterator has `__next__` and returns itself from `__iter__`; it is a one-shot cursor. A generator is an iterator, so once exhausted, further loops immediately get `StopIteration`."
+      "id": "exhausted",
+      "prompt": "Predict: `it = iter([1, 2, 3]); print(list(it)); print(list(it))`. Why?",
+      "answer": "`[1, 2, 3]` then `[]`. An iterator is a one-time cursor: the first `list()` consumed every item, so the second finds it already at the end. A list (an iterable) gives a fresh iterator each time, but `it` is the same exhausted iterator."
     },
     {
-      "id": "what-happens-on-call",
-      "prompt": "`def g(): print('a'); yield 1` — what happens on `x = g()`, then `next(x)`, then `next(x)`?",
-      "answer": "`g()` prints nothing; it returns a generator object. The first `next(x)` prints 'a' and returns 1, suspending at the yield. The second `next(x)` resumes, falls off the end, and raises `StopIteration`."
+      "id": "generator",
+      "prompt": "What happens when you call a function that contains `yield`, and what happens on each `next()`?",
+      "answer": "Calling it runs none of the body: it returns a generator object (an iterator). Each `next()` runs the body until the next `yield`, returns that value and pauses, keeping local variables and the current position. The next `next()` resumes right after the `yield`. When the body ends, `StopIteration` is raised."
     },
     {
-      "id": "memory-and-pep479",
-      "prompt": "Why is `sum(x*x for x in big)` preferable to `sum([x*x for x in big])`, and what does PEP 479 change?",
-      "answer": "The generator expression yields one value at a time (O(1) extra memory) instead of materializing a full list (O(n)). PEP 479 (3.7+) turns a StopIteration raised inside a generator body into RuntimeError, so it can't silently end the generator early."
+      "id": "memory",
+      "prompt": "Why is `sum(x * x for x in range(10**8))` much lighter on memory than `sum([x * x for x in range(10**8)])`?",
+      "answer": "The square brackets build the whole list of 100 million numbers before `sum` starts. The generator expression produces one square at a time as `sum` asks for it, so only one value exists at a time and memory stays tiny. Both give the same answer in about the same time."
     }
   ]
 }

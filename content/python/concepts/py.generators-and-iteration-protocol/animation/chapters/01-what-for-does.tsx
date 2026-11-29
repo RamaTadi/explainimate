@@ -25,7 +25,7 @@ function Scene() {
       )}
       <Cells x={620} y={250} cell={86} values={[10, 20, 30]} highlight={idx >= 0 && idx < 3 ? { [idx]: 'accent' } : {}} dim={idx >= 0 ? [0, 1, 2].filter((i) => i < idx) : []} label="the list" show={c.at(2)} />
       {c.at(2) && idx < 3 && <Pointer x={cellX(620, Math.max(0, idx), 86)} y={308} label={idx < 0 ? 'next index 0' : `index ${idx}`} />}
-      <Box x={800} y={470} w={300} h={90} label="list_iterator" sub={`position = ${Math.min(Math.max(idx + 1, 0), 3)}`} mono labelSize="sm" tone="accent" show={c.at(2)} />
+      <Box x={800} y={470} w={300} h={90} label="iterator" sub={`position = ${Math.min(Math.max(idx + 1, 0), 3)}`} mono labelSize="sm" tone="accent" show={c.at(2)} />
       <Label x={800} y={570} size="sm" tone="danger" mono show={c.at(6)}>
         raise StopIteration
       </Label>
@@ -44,7 +44,7 @@ export default defineChapter({
   steps: [
     { caption: 'A plain `for` loop over a list. It looks like it indexes `xs[0]`, `xs[1]`… It doesn’t. It speaks the **iteration protocol**.' },
     { caption: 'This is (almost exactly) what Python executes. Two built-in calls do all the work: `iter()` once, then `next()` repeatedly until `StopIteration`.' },
-    { caption: 'First, `iter(the_list)` asks the list for an **iterator** — a separate small object, here a `list_iterator`, that remembers a position. The list itself stores no cursor.' },
+    { caption: 'First, `iter(the_list)` asks the list for an **iterator** — a separate small object, that remembers a position. The list itself stores no cursor.' },
     { caption: '`next(it)` returns the element at the iterator’s position and advances it. `x = 10`, body prints 10.' },
     { caption: '`next(it)` again: 20.' },
     { caption: 'And 30. The iterator’s position is now 3 — past the end.' },
