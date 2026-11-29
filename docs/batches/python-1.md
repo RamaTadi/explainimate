@@ -29,7 +29,7 @@ python | py.interning-and-caching  | Small-int cache and string interning      |
 | py.list-internals | done | 8 ch, ~10 min; ch7 merge diagram illustrative; bpo numbers from memory |
 | py.asyncio-event-loop | in-progress | |
 | py.context-managers | in-progress | |
-| py.metaclasses | pending | |
+| py.metaclasses | in-progress | |
 | py.legb-scope | pending | |
 | py.interning-and-caching | pending | |
 
