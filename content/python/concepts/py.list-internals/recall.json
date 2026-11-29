@@ -1,24 +1,24 @@
 {
   "prompts": [
     {
-      "id": "why-append-amortized",
-      "prompt": "Explain why `list.append` is amortized O(1) in CPython even though the list sometimes has to be reallocated.",
-      "answer": "The list keeps spare capacity (`allocated` ≥ `ob_size`). Most appends just store a pointer into a spare slot. When the array is full, `list_resize` grows it proportionally — to about n + n/8 + 6 slots, rounded down to a multiple of 4 — and may have to copy the n existing pointers. Because each resize leaves room for roughly n/8 more appends, the copying cost is spread over those appends: the total work for n appends is O(n) (about 8 pointer copies per append in the worst case), so each append is O(1) on average. A single append that triggers a resize is still O(n). Growing by a constant (+1) instead would make n appends O(n²)."
+      "id": "explain",
+      "prompt": "Why is `xs[i]` instant but `x in xs` slow on a big list?",
+      "answer": "The list's slots sit side by side, so Python computes where slot i is (start + i) and jumps straight there: O(1), the same time for any size. `x in xs` has no position to jump to, so it checks slots one by one until it finds x or reaches the end: O(n)."
     },
     {
-      "id": "predict-grid",
-      "prompt": "Predict the output and fix it:\n```python\ngrid = [[0] * 3] * 3\ngrid[1][2] = 7\nprint(grid)\n```",
-      "answer": "`[[0, 0, 7], [0, 0, 7], [0, 0, 7]]`. The outer `* 3` copies the pointer to the single inner list three times, so all rows are the same object (`grid[0] is grid[1]` is `True`) and mutating one row shows up in all three. Fix: build a new row per iteration with `grid = [[0] * 3 for _ in range(3)]`. (The inner `[0] * 3` is fine because ints are immutable: assigning `row[2] = 7` rebinds a slot rather than mutating the shared `0`.)"
+      "id": "append",
+      "prompt": "Sometimes `append` has to copy the whole list. Why do we still say append is fast?",
+      "answer": "The list keeps spare slots, so most appends just fill the next one. When it is full, Python allocates a bigger row (growing in proportion to the size) and copies the references once. That copy is O(n), but it leaves lots of spare room, so copies are rare. Averaged over many appends, each costs a small constant amount: amortized O(1)."
     },
     {
-      "id": "queue-choice",
-      "prompt": "A BFS uses `queue = [start]` with `queue.pop(0)` and `queue.append(...)`. What is wrong, and what should it use?",
-      "answer": "`pop(0)` removes the first pointer and then shifts all remaining n−1 pointers one slot left (a `memmove`), so each pop is O(n) and the whole BFS degrades toward O(V²) on large graphs. Use `collections.deque` with `popleft()` and `append()`: a deque is a doubly-linked list of fixed-size blocks, so both ends are O(1). Trade-off: indexing a deque in the middle is O(n), and it does not support slicing."
+      "id": "queue",
+      "prompt": "A program uses a list as a queue: `append` to add, `pop(0)` to remove. What is wrong, and what should it use?",
+      "answer": "`pop(0)` removes the first item and then shifts every remaining item one slot left, so each removal is O(n), which is very slow for big queues. Use `collections.deque` with `append` and `popleft()`, which are fast at both ends."
     },
     {
-      "id": "stable-sort",
-      "prompt": "What does it mean that `list.sort` is stable, and how do you use that to sort employees by department, then by salary within each department?",
-      "answer": "Stable means elements that compare equal keep their original relative order. CPython's Timsort (with the powersort merge policy since 3.11) guarantees this. So sort by the secondary key first and the primary key second: `emps.sort(key=lambda e: e.salary)` then `emps.sort(key=lambda e: e.dept)` — within each department, the salary order from the first sort survives. (Or in one pass: `key=lambda e: (e.dept, e.salary)`.)"
+      "id": "stable",
+      "prompt": "What does it mean that Python's sort is stable? How can you use it to sort staff by department, then by salary?",
+      "answer": "Stable means items with equal keys keep their original order. Sort by salary first, then by department: within each department the salary order survives. Or sort once with a tuple key: `staff.sort(key=lambda e: (e.dept, e.salary))`."
     }
   ]
 }

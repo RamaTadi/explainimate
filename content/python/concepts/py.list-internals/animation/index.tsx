@@ -2,16 +2,15 @@ import { defineLesson } from '@/lesson';
 
 export default defineLesson({
   id: 'py.list-internals',
-  title: 'How list works internally',
-  assumes: 'CPython 3.12, 64-bit build (8-byte pointers); sizes measured with sys.getsizeof',
+  title: 'How a list works',
+  assumes: 'Python 3',
   chapters: [
-    { slug: 'array-of-pointers', title: 'A list is an array of pointers', load: () => import('./chapters/01-array-of-pointers') },
-    { slug: 'indexing', title: 'Indexing is arithmetic', load: () => import('./chapters/02-indexing') },
-    { slug: 'over-allocation', title: 'Room to grow: over-allocation', load: () => import('./chapters/03-over-allocation') },
-    { slug: 'amortized-append', title: 'Why append is amortized O(1)', load: () => import('./chapters/04-amortized-append') },
-    { slug: 'front-of-list', title: 'The front is expensive: insert(0), pop(0) and deque', load: () => import('./chapters/05-front-of-list') },
-    { slug: 'references', title: 'References, not values: the [[0]*3]*3 trap', load: () => import('./chapters/06-references') },
-    { slug: 'sort', title: 'list.sort: stable Timsort, powersort merges', load: () => import('./chapters/07-sort') },
-    { slug: 'one-liner', title: 'The cost sheet and the interview answer', load: () => import('./chapters/08-one-liner') },
+    { slug: 'a-row-of-references', title: 'A list is a row of references', load: () => import('./chapters/01-a-row-of-references') },
+    { slug: 'indexing', title: 'Indexing vs searching', load: () => import('./chapters/02-indexing') },
+    { slug: 'room-to-grow', title: 'Room to grow', load: () => import('./chapters/03-room-to-grow') },
+    { slug: 'why-append-is-fast', title: 'Why append is still fast', load: () => import('./chapters/04-why-append-is-fast') },
+    { slug: 'front-of-list', title: 'The front of a list is slow', load: () => import('./chapters/05-front-of-list') },
+    { slug: 'sort', title: 'Sorting', load: () => import('./chapters/06-sort') },
+    { slug: 'one-liner', title: 'The list, in one answer', load: () => import('./chapters/07-one-liner') },
   ],
 });
