@@ -27,11 +27,11 @@ python | py.interning-and-caching  | Small-int cache and string interning      |
 | py.slots | done | 8 ch, ~10 min; 3.12 pre-header offsets inferred; dark-theme screenshots checked, light+phone not |
 | py.dict-internals | done | 8 ch, ~12 min; shared-keys limit + 3.11+ inline values from memory; QA ch3, ch5, ch8 |
 | py.list-internals | done | 8 ch, ~10 min; ch7 merge diagram illustrative; bpo numbers from memory |
-| py.asyncio-event-loop | in-progress | |
-| py.context-managers | in-progress | |
-| py.metaclasses | in-progress | |
-| py.legb-scope | in-progress | |
-| py.interning-and-caching | in-progress | |
+| py.asyncio-event-loop | pending | agent hit usage limit mid-draft; partial draft uncommitted in this container's worktree only — re-author if absent |
+| py.context-managers | pending | agent hit usage limit mid-draft; partial draft uncommitted in this container's worktree only — re-author if absent |
+| py.metaclasses | pending | agent hit usage limit mid-draft; partial draft uncommitted in this container's worktree only — re-author if absent |
+| py.legb-scope | pending | agent hit usage limit mid-draft; partial draft uncommitted in this container's worktree only — re-author if absent |
+| py.interning-and-caching | pending | agent hit usage limit mid-draft; partial draft uncommitted in this container's worktree only — re-author if absent |
 
 Status values: `pending` → `in-progress` (an agent is working on it; uncommitted work is lost if the
 session ends, so treat `in-progress` as `pending` when resuming) → `done` (committed + pushed) →
