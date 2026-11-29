@@ -22,7 +22,7 @@ python | py.interning-and-caching  | Small-int cache and string interning      |
 
 | id | status | notes |
 |---|---|---|
-| py.descriptors | in-progress | |
+| py.descriptors | done | 7 ch, ~9 min; needs visual QA (ch3, ch6, ch7 dense) |
 | py.mro-c3 | in-progress | |
 | py.slots | in-progress | |
 | py.dict-internals | in-progress | |
@@ -47,7 +47,7 @@ Paste: *"Resume the batch in `docs/batches/python-1.md`."* The orchestrator then
    registered in `content/ids.json`, so this is allowed) and re-author it.
 3. For each non-`done` row, spawn one subagent **with `isolation: "worktree"`** (so parallel agents
    don't break each other's `lint:content`) using the per-concept prompt in `docs/BATCH_PROMPT.md` §2,
-   plus: `ln -s <main repo>/node_modules node_modules` first; only touch the concept folder; do NOT run
+   plus: `ln -s <main repo>/node_modules node_modules` first; if the worktree has no `content/` (it can be created from the empty initial commit), `git reset --hard <working-branch HEAD>` first; only touch the concept folder; do NOT run
    `content:build` (the orchestrator registers IDs); commit in the worktree; report the worktree path.
 4. As each agent finishes: copy its folder into the main tree
    (`git checkout <agent-branch> -- content/python/concepts/<id>` or `cp -r`), run
