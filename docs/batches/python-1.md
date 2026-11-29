@@ -31,7 +31,7 @@ python | py.interning-and-caching  | Small-int cache and string interning      |
 | py.context-managers | done | 8 ch, ~11 min; QA ch3 expansion, ch6 right edge, ch7 long code line |
 | py.metaclasses | pending | agent hit usage limit mid-draft; partial draft uncommitted in this container's worktree only — re-author if absent |
 | py.legb-scope | pending | agent hit usage limit mid-draft; partial draft uncommitted in this container's worktree only — re-author if absent |
-| py.interning-and-caching | pending | agent hit usage limit mid-draft; partial draft uncommitted in this container's worktree only — re-author if absent |
+| py.interning-and-caching | done | 6 ch, ~9 min; 3.13 mortal interned strings inferred; QA ch3 arrows, ch4 table jump, ch5 bottom |
 
 Status values: `pending` → `in-progress` (an agent is working on it; uncommitted work is lost if the
 session ends, so treat `in-progress` as `pending` when resuming) → `done` (committed + pushed) →
