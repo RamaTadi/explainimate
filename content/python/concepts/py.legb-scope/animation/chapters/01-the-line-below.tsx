@@ -25,7 +25,7 @@ function Scene() {
   const err = c.at(4) && c.during(4, 6);
   return (
     <>
-      <SceneTitle sub="CPython 3.12">The line below breaks the line above</SceneTitle>
+      <SceneTitle sub="a puzzle about where variables live">The line below breaks the line above</SceneTitle>
       <CodeBlock x={60} y={150} w={440} code={code} highlight={hl} focus={c.during(4, 6)} highlightTone={c.during(4, 4) ? 'danger' : 'accent'} />
 
       {/* namespaces */}
@@ -78,7 +78,6 @@ export default defineChapter({
     {
       caption: '`UnboundLocalError: cannot access local variable \'x\' where it is not associated with a value`. A line that has **not run yet** broke the line above it.',
       duration: 7000,
-      notes: 'Message text is from 3.11+. Python 3.10 and earlier say "local variable \'x\' referenced before assignment". UnboundLocalError is a subclass of NameError.',
     },
     {
       caption: 'Here is what happened: `f` has a **local slot** named `x`, reserved for the whole function because of that assignment. When `print(x)` runs, the slot is still **empty**.',

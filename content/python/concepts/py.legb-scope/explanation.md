@@ -1,20 +1,28 @@
-When Python meets a name, it looks in four places, in order: **L**ocal (the current function), **E**nclosing (any outer functions, via closure cells), **G**lobal (the module's `__dict__`) and **B**uiltins (`builtins`, where `len` and `print` live). Only modules, functions, classes and comprehensions create scopes; `if`, `for`, `while` and `with` blocks do not.
+A **scope** is a region of code where a variable name can be seen. When Python meets a name, it searches four scopes in order and uses the first match:
 
-The surprise is *when* the scope is chosen. The compiler (CPython 3.12) builds a symbol table for each function **before it runs**: if a name is bound anywhere in the body — `=`, `+=`, `for x in`, `import`, `def`, `del`, `except … as` — it is local for the **whole** function.
+1. **Local**: the current function.
+2. **Enclosing**: any function this one sits inside.
+3. **Global**: the top level of the file, also called the module.
+4. **Built-ins**: names Python provides, like `len` and `print`.
+
+That search order is called **LEGB**. The surprising part is that Python decides which scope a name belongs to **before the function runs**, by reading the whole function.
 
 ```python
 x = 10
 def f():
-    print(x)   # UnboundLocalError: cannot access local variable 'x'
-    x = 20     # ...because this line makes x local everywhere in f
+    print(x)   # UnboundLocalError!
+    x = 20     # this line makes x local to all of f
 ```
 
-You can see the decision in bytecode with `dis`: locals compile to `LOAD_FAST` (an array slot; `LOAD_FAST_CHECK` when it may be unbound), globals and builtins to `LOAD_GLOBAL` (globals dict, then builtins), and closed-over names to `LOAD_DEREF` (a cell).
+**Why it happens.** If a function assigns to a name anywhere, with `=`, `+=` or as a loop variable, that name is local for the **whole** function. So `print(x)` looks for a local `x`, finds it hasn't been given a value yet, and fails. It never falls back to the global `x`. A name that is only read, like `len`, is not local, so Python looks for it outside.
 
-- `global x` makes assignments in the function rebind the module-level `x` (it need not exist yet).
-- `nonlocal x` rebinds `x` in the nearest enclosing **function** scope; it must already exist there, or it is a `SyntaxError`.
-- Mutating (`items.append(1)`) is not binding, so it needs neither.
+To assign to an outer variable, say so explicitly:
 
-Two edge cases interviewers like. A **class body** is a scope, but its names are not visible inside methods — use `self.attr` or `Cls.attr`. A **comprehension** has its own scope, so its loop variable does not leak; 3.12 inlines list/dict/set comprehensions into the enclosing function (PEP 709) without changing that. Loops do not create a scope, which is why lambdas created in a loop all see the loop variable's final value (see closures).
+- `global x` means "use the module's `x`".
+- `nonlocal x` means "use the `x` of the enclosing function".
 
-> Python resolves names Local → Enclosing → Global → Builtins, but the compiler decides statically which scope a name belongs to: any assignment in a function makes the name local throughout it, so reading it earlier raises `UnboundLocalError` unless you declare it `global` or `nonlocal`.
+Changing an object, as in `items.append(1)`, is not assigning to the name `items`, so it needs neither.
+
+Only functions, classes and comprehensions create new scopes. `if`, `for`, `while` and `with` blocks do not, so a loop variable is still there after the loop ends.
+
+> "Python looks up names Local, Enclosing, Global, Built-ins. A name assigned anywhere in a function is local to all of it, so reading it first raises UnboundLocalError unless you declare it global or nonlocal."

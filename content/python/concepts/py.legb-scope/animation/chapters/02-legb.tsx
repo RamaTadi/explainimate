@@ -109,10 +109,9 @@ export default defineChapter({
     { caption: 'A name is looked up in up to four namespaces, innermost first: **L**ocal, **E**nclosing, **G**lobal, **B**uiltins. Picture them nested, like rooms inside rooms.' },
     { caption: '**Local** is the current function call: its parameters and every name it binds. `inner` binds `x = \'local\'`, so the search stops at the first room. Output: `\'local\'`.' },
     {
-      caption: 'Delete that line. `inner` has no `x` of its own, so the search moves out to the **enclosing** function, `outer`. `inner` reaches its `x` through a closure cell. Output: `\'enclosing\'`.',
-      notes: 'Enclosing means every enclosing function scope, innermost first, not just the immediate parent. Cells are covered in py.decorators-and-closures.',
+      caption: 'Delete that line. `inner` has no `x` of its own, so the search moves out to the **enclosing** function, `outer`. `inner` can see the variables of the function it sits inside. Output: `\'enclosing\'`.',
     },
-    { caption: 'Delete `outer`\'s `x` too. Next stop is the **module globals**: the module\'s `__dict__`, which is what `globals()` returns. Output: `\'global\'`.' },
+    { caption: 'Delete `outer`\'s `x` too. Next stop is the **module globals**: the variables defined at the top level of the file. Output: `\'global\'`.' },
     {
       caption: 'Now `inner` calls `len(\'abc\')`, and nobody in this file defined `len`. Local: no. Enclosing: no. Global: no.',
       checkpoint: {
@@ -125,14 +124,12 @@ export default defineChapter({
     {
       caption: 'The outermost room is **Builtins**: the `builtins` module, holding `len`, `print`, `range`, `Exception` and the rest. `len` is an ordinary name found there. Output: `3`.',
       duration: 7000,
-      notes: 'A function finds builtins via its globals: CPython uses globals()["__builtins__"] (a module in __main__, a dict in imported modules — an implementation detail) captured when the function is created.',
     },
     { caption: 'Because the first hit wins, a module-level `len = lambda s: 42` **shadows** the builtin for this module: `inner` now finds `len` in Globals and prints `42`. `del len` would uncover the builtin again.' },
     { caption: 'Search all four and find nothing: `NameError: name \'nope\' is not defined`. Note this is a different error from `UnboundLocalError`, which means "found the scope, but it has no value yet".' },
     {
       caption: 'One thing LEGB has **no** room for: blocks. `for`, `if`, `while`, `with` and `try` do not create a scope, so `i`, `last` and `msg` are plain module globals and still visible afterwards. Output: `2 20 hi`.',
       duration: 8000,
-      notes: 'Scopes are created by modules, function bodies (including lambda), class bodies, and comprehensions / generator expressions. 3.12 also adds annotation scopes for PEP 695 type parameters, not covered here.',
     },
   ],
   Scene,

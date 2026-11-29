@@ -1,24 +1,24 @@
 {
   "prompts": [
     {
-      "id": "unbound-local",
-      "prompt": "`x = 10` at module level; `def f(): print(x); x = 20`. What does `f()` do, and why does a line *after* the print matter?",
-      "answer": "It raises `UnboundLocalError: cannot access local variable 'x' where it is not associated with a value`. The compiler scans the whole function body before it runs; because `x` is assigned somewhere in `f`, `x` is local for the entire function and every read of it compiles to a local load (`LOAD_FAST_CHECK` in 3.12). At the `print`, the local slot is still empty, and Python does not fall back to the global. Fix: `global x` if you mean the module variable, or use a different local name / pass it as a parameter."
+      "id": "unbound",
+      "prompt": "`x = 10` at module level, then `def f(): print(x); x = 20`. What happens when you call `f()`, and why?",
+      "answer": "It raises `UnboundLocalError`. Python decides scopes before the function runs: because `x` is assigned somewhere in `f`, `x` is local for the whole function. `print(x)` then reads a local that has no value yet, and Python does not fall back to the global `x`."
     },
     {
-      "id": "legb-order",
-      "prompt": "Explain LEGB. Which constructs create a scope, and which do not?",
-      "answer": "Name lookup goes Local (current function), Enclosing (outer function scopes, reached through closure cells), Global (the module namespace, `globals()`), Builtins (the `builtins` module). The first hit wins, so a global named `len` shadows the builtin. Modules, function bodies (including lambdas), class bodies and comprehensions/generator expressions create scopes; `if`, `for`, `while`, `with` and `try` blocks do not, so a variable assigned in a loop is visible after it. Class bodies are special: they are not part of the enclosing chain for the functions defined inside them."
+      "id": "legb",
+      "prompt": "Name the four scopes Python searches for a name, in order, and say what happens if none has it.",
+      "answer": "Local (the current function), Enclosing (outer functions), Global (the module's top level), Built-ins (names like `len`). The first match wins. If none has the name, Python raises `NameError`."
     },
     {
       "id": "global-vs-nonlocal",
-      "prompt": "Fix `def make(): total = 0; def add(n): total += n; return total; return add` so `add(5)` then `add(10)` returns 15. Why not `global`? When is neither needed?",
-      "answer": "Add `nonlocal total` as the first line of `add`. `total += n` is an assignment, so without a declaration `total` is local to `add` and the read fails with UnboundLocalError. `nonlocal` makes `total` refer to the cell of the enclosing function (`LOAD_DEREF`/`STORE_DEREF`). `global total` would instead refer to a module-level `total` (and fail with NameError if it does not exist). Neither is needed if you only mutate an object (`items.append(n)`) without rebinding the name. `nonlocal` requires an existing binding in an enclosing function; `global` does not."
+      "prompt": "When do you need `global`, when `nonlocal`, and when neither?",
+      "answer": "`global x` when a function must assign to a module-level `x`. `nonlocal x` when an inner function must assign to a variable of its enclosing function. Neither when you only read the name or change the object it refers to (for example `items.append(1)`), because that isn't assigning the name."
     },
     {
-      "id": "class-body",
-      "prompt": "Predict: `class C:\\n    y = 1\\n    def m(self): return y` then `C().m()`. And what does `[y for _ in range(2)]` inside the class body do?",
-      "answer": "`C().m()` raises `NameError: name 'y' is not defined` (assuming no global `y`): the class body is a scope, but it is skipped when resolving names inside functions defined in it, so `m` looks Local → enclosing functions → Global → Builtins. Use `self.y` or `C.y`. The comprehension also raises NameError for `y`, because it is a separate scope that cannot see class-level names either (in 3.12 it is inlined by PEP 709 but keeps this rule); only the first iterable, e.g. `range(y)`, is evaluated in the class scope."
+      "id": "loops",
+      "prompt": "After `for i in range(3): pass`, does `i` still exist? And after `[i for i in range(3)]` (with no earlier `i`)?",
+      "answer": "After the `for` loop, yes: `i` is 2, because loops don't create a scope. After the comprehension, no: a comprehension has its own scope, so its `i` is private and `print(i)` would raise `NameError`."
     }
   ]
 }
