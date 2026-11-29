@@ -1,34 +1,32 @@
-**Functions are objects.** `def` builds a function object and binds a name to it, so functions can be reassigned, stored in containers, passed as arguments and returned from other functions.
+A **closure** is a function that remembers variables from the function it was created in. A **decorator** is a function that takes a function and returns a new one, usually a wrapper that adds behaviour such as timing, logging or retries.
 
-**Closures.** When a nested function uses a variable from an enclosing function, the compiler stores that variable in a **cell**. The inner function object keeps references to those cells in `__closure__`, so the variable outlives the outer frame:
-
-```python
-def make_counter():
-    count = 0
-    def inc():
-        nonlocal count      # write to the enclosing variable, not a new local
-        count += 1
-        return count
-    return inc
-
-c1 = make_counter(); c1(); c1()   # 1, 2
-c1.__closure__[0].cell_contents   # 2
-```
-
-Closures capture **variables, not values** — free variables are looked up when the function *runs* (late binding). So `[lambda: i for i in range(3)]` all return 2; bind the value at definition time with `lambda i=i: i` or `functools.partial`.
-
-**Decorators.** A decorator is a callable that takes a function and returns a replacement. The syntax is sugar:
+Decorators are everywhere: web routes, caching, test fixtures. Interviewers often ask you to write one.
 
 ```python
+import functools, time
+
+def timed(func):
+    @functools.wraps(func)          # keep func's name and docstring
+    def wrapper(*args, **kwargs):
+        start = time.time()
+        result = func(*args, **kwargs)
+        print(func.__name__, time.time() - start)
+        return result
+    return wrapper
+
 @timed
 def load(path): ...
-# exactly: load = timed(load)
+# exactly the same as:  load = timed(load)
 ```
 
-It runs **once, when the `def` executes** (usually at import), which is why registration decorators like `@app.route` work. The returned wrapper is a closure over the original `func`.
+**Functions are objects.** `def` creates a function object and binds a name to it. So you can pass a function to another function, store it in a list, or return it.
 
-- **`functools.wraps(func)`** on the wrapper copies `__name__`, `__qualname__`, `__doc__`, `__module__` (and `__type_params__` in 3.12), updates `__dict__`, and sets `__wrapped__`. Without it, logs, `help()` and `inspect.signature` see `wrapper`.
-- **Decorators with arguments** have three layers: `@retry(times=3)` means `f = retry(3)(f)` — a factory returning a decorator returning a wrapper.
-- **Stacking** applies bottom-up: `@a @b def f` → `f = a(b(f))`; on each call the outermost (`a`) runs first.
+**Closures.** When an inner function uses a variable of its outer function, Python keeps that variable alive in a small box called a **cell**, even after the outer function returns. The inner function plus its remembered variables is a closure. A `make_counter()` function can return an `inc` function that keeps counting between calls. Use `nonlocal` when the inner function assigns to the variable.
 
-> Interview sentence: *"A decorator is just a function that takes a function and returns a new one; `@d` rebinds the name to `d(f)` at definition time. The wrapper is a closure over the original, and I always use `functools.wraps` so it keeps the original's name, docstring and signature."*
+**Decorators.** `@timed` above `def load` is shorthand for `load = timed(load)`. It runs **once, when the `def` runs**, not on every call. After that, the name `load` refers to `wrapper`, a closure that still holds the original function as `func`. Calling `load()` runs the wrapper, which calls the original.
+
+- Add `@functools.wraps(func)` to every wrapper, so the decorated function keeps its real name and docstring.
+- `@retry(times=3)` has parentheses, so `retry(3)` is called first and must return the decorator: three nested layers.
+- Stacked decorators apply bottom-up: `@a` above `@b` means `f = a(b(f))`.
+
+> "A decorator is a function that takes a function and returns a replacement; `@d` means `f = d(f)`, run once when `def` runs. The wrapper is a closure over the original, and functools.wraps keeps its name and docstring."

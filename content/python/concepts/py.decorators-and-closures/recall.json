@@ -1,24 +1,24 @@
 {
   "prompts": [
     {
-      "id": "closure-mechanics",
-      "prompt": "After `make_counter()` returns, how does the inner function still access `count`? What does `nonlocal` do?",
-      "answer": "`count` is stored in a cell object; the inner function's `__closure__` holds a reference to that cell, keeping it alive after the outer frame is gone. `nonlocal count` makes assignments update the enclosing cell instead of creating a new local."
+      "id": "closure",
+      "prompt": "What is a closure? Explain with `make_counter()` returning an `inc()` that counts 1, 2, 3…",
+      "answer": "A closure is a function plus the variables it remembers from the function it was created in. `count` is a local of `make_counter`, but because `inc` uses it, Python keeps it in a cell that survives after `make_counter` returns. Each call to `inc` reads and updates that cell (with `nonlocal count`), so the count persists between calls. Calling `make_counter()` again gives a new, independent counter."
     },
     {
-      "id": "late-binding",
-      "prompt": "What does `[f() for f in [lambda: i for i in range(3)]]` return, why, and how do you fix it?",
-      "answer": "`[2, 2, 2]`. All lambdas close over the same variable `i`, looked up when called (late binding), when it is 2. Fix: `lambda i=i: i` (default evaluated at definition), `functools.partial`, or a factory function."
+      "id": "sugar",
+      "prompt": "What exactly does `@timed` above `def load(...)` do, and when does it run?",
+      "answer": "It is shorthand for `load = timed(load)`: `timed` receives the function and returns a replacement (the wrapper), and the name `load` is rebound to it. This happens once, when the `def` statement runs (usually when the file is loaded), not on every call."
     },
     {
-      "id": "desugar",
-      "prompt": "Desugar `@retry(times=3)` over `def fetch(url): ...`. When does each layer run?",
-      "answer": "`fetch = retry(3)(fetch)`. `retry(3)` and `decorate(fetch)` run once when the def executes (import time); `wrapper` runs on every call to `fetch`."
+      "id": "write-one",
+      "prompt": "Write a decorator `log_calls` that prints the function's name before every call and keeps the function's name and docstring.",
+      "answer": "```python\nimport functools\n\ndef log_calls(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        print('calling', func.__name__)\n        return func(*args, **kwargs)\n    return wrapper\n```\n`*args, **kwargs` pass any arguments through, `return` passes the result back, and `functools.wraps` copies the name and docstring."
     },
     {
-      "id": "wraps-and-order",
-      "prompt": "What breaks without `functools.wraps`, and in what order do `@a @b def f` apply and run?",
-      "answer": "The function's `__name__`, `__doc__`, `__qualname__` and signature become the wrapper's, and there's no `__wrapped__`. Stacking applies bottom-up (`f = a(b(f))`); at call time the outermost wrapper `a` runs first."
+      "id": "stacking",
+      "prompt": "`@a` above `@b` above `def f`. Which decorator is applied first, and which wrapper runs first when you call `f()`?",
+      "answer": "`b` is applied first, then `a`: `f = a(b(f))`. On a call the outermost wrapper runs first, so `a`'s wrapper runs, then `b`'s, then the original `f`."
     }
   ]
 }

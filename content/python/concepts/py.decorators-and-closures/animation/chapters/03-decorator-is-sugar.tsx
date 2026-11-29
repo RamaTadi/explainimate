@@ -49,7 +49,7 @@ export default defineChapter({
         explanation: '`@timed` calls `timed(load)` right after the function is defined. Only `wrapper` runs on each call.',
       },
     },
-    { caption: 'So **decorators run at import time**. Registration decorators (`@app.route`, `@pytest.fixture`) exploit this: they record the function in a table as the module loads.' },
+    { caption: 'So a decorator runs **once, when the `def` runs**, usually when the file is loaded, not on every call. Web frameworks use this: `@app.route(\'/home\')` records the function in a table of pages as the file loads.' },
     { caption: 'Each `load("data.csv")` call now enters `wrapper` first, which calls the real `load` through `func` and adds the timing around it.' },
   ],
   Scene,

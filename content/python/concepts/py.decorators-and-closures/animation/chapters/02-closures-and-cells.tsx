@@ -40,7 +40,7 @@ export default defineChapter({
   title: 'Closures: variables that outlive their frame',
   steps: [
     { caption: '`make_counter()` runs and creates a local `count = 0`. Normally a local dies with its frame when the function returns.' },
-    { caption: 'But the inner function `inc` uses `count`. The compiler sees this and stores `count` not as a plain local but in a **cell** — a tiny box both functions can reach.', notes: 'The outer code object lists count in co_cellvars; inc’s code object lists it in co_freevars. Both use LOAD_DEREF/STORE_DEREF to go through the cell.' },
+    { caption: 'But the inner function `inc` uses `count`. The compiler sees this and stores `count` not as a plain local but in a **cell** — a tiny box both functions can reach.' },
     { caption: 'Defining `inc` creates a function object whose `__closure__` is a tuple holding **that cell**. Then `make_counter` returns `inc`.' },
     {
       caption: 'The outer frame is gone. But the cell survives — the returned function still references it. That bundle of **function + captured cells** is a closure.',

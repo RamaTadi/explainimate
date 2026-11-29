@@ -39,7 +39,7 @@ export default defineChapter({
         explanation: '`fns[0]` is the same function object `shout` refers to; calling it works as usual.',
       },
     },
-    { caption: 'A function object carries attributes: `__name__`, `__code__` (the compiled body), `__defaults__`, `__doc__`… Remember these — decorators will need to preserve them.' },
+    { caption: 'A function object also carries information about itself, such as its name, `shout.__name__`, and its docstring. Decorators will need to keep these.' },
     { caption: 'And a function can **return** another function. Combine that with nested `def`s and you get closures — the engine of every decorator.' },
   ],
   Scene,
