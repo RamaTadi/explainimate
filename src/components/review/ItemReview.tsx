@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import type { ItemBody, Section } from '@/content/schema';
 import type { CardRecord, RatingValue } from '@/lib/srs/scheduler';
+import { LessonSection } from '@/components/content/LessonSection';
 import { Attempt } from './Attempt';
 import { RatingBar } from './RatingBar';
 
@@ -29,14 +30,43 @@ interface Props {
   promptIndex?: number;
   /** Show explanation inline (for new concepts in Today). */
   isNew?: boolean;
-  lessonMinutes?: number;
 }
 
 /** Unified review card used by Today and by item pages. */
-export function ItemReview({ body, section, domain, card, onRate, promptIndex = 0, isNew, lessonMinutes }: Props) {
+export function ItemReview({ body, section, domain, card, onRate, promptIndex = 0, isNew }: Props) {
   const [revealed, setRevealed] = useState(false);
+  const [lessonOpen, setLessonOpen] = useState(false);
   if (body.kind === 'concept') {
     const p = body.recall[promptIndex % body.recall.length]!;
+    const chapters = body.chapters ?? [];
+    const minutes = Math.max(1, Math.round(chapters.reduce((a, c) => a + c.durationMs, 0) / 60000));
+    // The lesson plays right here so the learner never leaves the session.
+    const lesson =
+      chapters.length > 0 &&
+      (lessonOpen ? (
+        <div className="stack fade-in" id="today-lesson" style={{ scrollMarginTop: 72 }}>
+          <LessonSection id={body.id} chapters={chapters} />
+          <div className="row">
+            <button className="btn btn-sm" onClick={() => setLessonOpen(false)}>
+              Hide lesson
+            </button>
+            <span className="tiny faint">When you’re done, answer the prompt below — it stays right here.</span>
+          </div>
+        </div>
+      ) : (
+        <div className="row">
+          <button className={`btn ${isNew ? '' : 'btn-sm'}`} onClick={() => {
+              setLessonOpen(true);
+              requestAnimationFrame(() => document.getElementById('today-lesson')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+            }}
+          >
+            {isNew ? 'Watch the visual lesson' : 'Rewatch the lesson'} · {minutes} min ▸
+          </button>
+          <Link className="tiny faint" href={`${hrefFor('concept', section, domain, body.id)}?from=today`}>
+            Open full page
+          </Link>
+        </div>
+      ));
     return (
       <div className="stack-lg">
         {isNew && (
@@ -44,9 +74,7 @@ export function ItemReview({ body, section, domain, card, onRate, promptIndex = 
             <p className="eyebrow">New concept · learn it first</p>
             <h2 className="h2">{body.title}</h2>
             <div className="prose" dangerouslySetInnerHTML={{ __html: body.explanationHtml }} />
-            <Link className="btn" href={`${hrefFor('concept', section, domain, body.id)}?from=today`}>
-              Watch the visual lesson{lessonMinutes ? ` · ${lessonMinutes} min` : ''} →
-            </Link>
+            {lesson}
           </div>
         )}
         <div className="stack">
@@ -56,6 +84,7 @@ export function ItemReview({ body, section, domain, card, onRate, promptIndex = 
             </p>
           )}
           <p className="review-prompt">{p.prompt}</p>
+          {!isNew && lesson}
           <Attempt revealed={revealed} onReveal={() => setRevealed(true)}>
             <div className="stack fade-in">
               <div className="answer-block">

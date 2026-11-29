@@ -193,6 +193,8 @@ export type ItemBody =
       summary: string;
       explanationHtml: string;
       recall: Recall['prompts'];
+      /** Lesson chapters (so Today can play the lesson inline). Absent when there is no lesson. */
+      chapters?: { slug: string; title: string; durationMs: number }[];
     }
   | {
       kind: 'question';

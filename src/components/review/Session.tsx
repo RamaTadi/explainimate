@@ -77,6 +77,12 @@ export function Session() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nextId, !!current]);
 
+  // Prefetch the next few cards so the one after a rating appears instantly.
+  const prefetchKey = queue.slice(0, 3).map((q) => q.item.id).join('|');
+  useEffect(() => {
+    for (const id of prefetchKey.split('|')) if (id) fetchBody(id).catch(() => undefined);
+  }, [prefetchKey]);
+
   const budget = settings.sessionMinutes;
   const elapsedMin = (Date.now() - started) / 60000;
   const overBudget = budget > 0 && elapsedMin >= budget && !dismissedBudget;
@@ -90,6 +96,7 @@ export function Session() {
   const onRate = async (r: RatingValue) => {
     if (!current) return;
     const { item } = current.entry;
+    // Resolves immediately (optimistic); the save finishes in the background.
     await review(item.id, item.s, r, item.v);
     setDone((d) => d + 1);
     setLastId(item.id);

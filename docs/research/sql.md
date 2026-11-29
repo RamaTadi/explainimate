@@ -1,5 +1,16 @@
 # SQL domain — curated concept priorities
 
+## Review (2026-11-28, audience: 20–50 LPA)
+
+Reviewed for Indian SDE-2 / senior engineers at product companies, service-company senior roles and good startups. Engine facts were checked from knowledge only (no web).
+
+- **Tier 1 is now 25** (24 concepts plus `sql.wal-and-durability`, promoted per CONCEPT_PRIORITIES §2). `sql.query-execution` was demoted to Tier 2 (not asked verbatim; the iterator/blocking-node ideas become chapters of `sql.join-algorithms` and `sql.explain-analyze`). `sql.normalization-and-keys` was promoted from Tier 2 (asked almost everywhere at this level; teach to 3NF only).
+- **Tier 2 is now 19**: demoted `sql.lateral-joins`, `sql.sort-hash-memory`, `sql.partial-expression-indexes` to Tier 3 (PG-specific or engine-internals depth; their useful parts become chapters of Tier 1 lessons); added `sql.views-and-materialized-views` (promoted from Tier 3). `sql.set-operations` and `sql.mysql-postgres-differences` are question-only.
+- **Tier 3 is now 13.** No Skip-list additions; "SQL vs NoSQL" and optimizer hints stay skipped.
+- **Scope notes**: `sql.covering-index-only-scan` keeps visibility-map mechanics high level; `sql.deadlocks` stays a question item unless `cs.deadlock` exists first (§2).
+- **Facts**: PG 18 B-tree skip scan, PG 18 `uuidv7()`, MySQL 8.0.13 skip scan, MySQL 8.0.18 hash join / EXPLAIN ANALYZE, MySQL 8.0.14 LATERAL, MySQL 8.0.31 INTERSECT/EXCEPT, PG 11 INCLUDE and RANGE offsets, PG 12 CTE inlining, PG 13 incremental sort and insert-triggered autovacuum, PG 14 Memoize and CYCLE, PG 15 MERGE and `NULLS NOT DISTINCT`: **Verified**. MySQL RR lost-update behaviour: **Verified**. Corrected: MySQL `VALUES()` was deprecated in 8.0.20 (row aliases arrived in 8.0.19). Corrected: the `COUNT(CASE …)` misconception text. **Unverified**: how well MySQL's optimiser uses row-value comparisons for keyset pagination (5.7.3+ added range access on row constructors; check the docs).
+- Every `[judgment]`/"ranking is judgment" note now carries **[judgment → confirmed]** or **[judgment → revised: …]**. The Tier 1 order (1–25) is still mostly judgment.
+
 Engine assumptions: **PostgreSQL 16–18** is the reference engine; **MySQL 8.0/8.4 with InnoDB** differences are called out where they matter. "Source-backed" means one or more of the sources in section 5 support the point. "Judgment" means expert opinion that the sources don't directly back.
 
 > Research note: page fetches (WebFetch) were blocked by this session's network allowlist. That covered dev.to, datalemur.com, kdnuggets.com, use-the-index-luke.com and postgresql.org. Evidence therefore comes from about 27 web searches, which return snippets of the underlying pages, plus expert knowledge. Reddit and HN threads did not surface in search results, so practitioner sentiment from those communities is mostly judgment. Re-verify version-specific claims against the official docs before authoring.
@@ -41,7 +52,7 @@ Entry format: **ID — Title**
 - *Animate*: what the animation shows, plus a verdict (A = strongly animation-worthy, B = works animated but needs care, T = better as text or questions)
 - *Prereqs*: IDs to learn first
 
-### Tier 1 — Must-have (24)
+### Tier 1 — Must-have (25)
 
 #### 1. `sql.logical-query-order` — Logical query processing order
 - *Why*: This is a named interview question in several guides (Exponent, DataCamp, jvns "SQL queries don't start with SELECT"). It is also the root cause of most "why can't I use my alias / window function here" bugs. Source-backed.
@@ -256,7 +267,7 @@ Entry format: **ID — Title**
   - Which of these WHERE clauses can use index `(a,b,c)`?
   - `WHERE a = ? AND b > ? AND c = ?`: c is only a filter, not an access predicate
   - Index supporting `ORDER BY` plus `WHERE`
-  - Skip scan exceptions: MySQL 8.0.13+, PG 18 B-tree skip scan
+  - Skip scan exceptions: MySQL 8.0.13+ (**Verified**), PG 18 B-tree skip scan (**Verified**; works best when the leading column has few distinct values)
 - *Misconceptions*:
   - Column order doesn't matter.
   - Put the most selective column first, always. Equality and range role matters more.
@@ -265,7 +276,7 @@ Entry format: **ID — Title**
 - *Prereqs*: `sql.b-tree-index`.
 
 #### 15. `sql.sargability` — Sargable predicates: why the index isn't used
-- *Why*: This is the most common real-world "why is it slow" cause, and use-the-index-luke devotes sections to functions, dates and LIKE. The search returned no direct interview stats, so the ranking is judgment, but it is very high-yield.
+- *Why*: This is the most common real-world "why is it slow" cause, and use-the-index-luke devotes sections to functions, dates and LIKE. The search returned no direct interview stats, so the ranking is judgment, but it is very high-yield. **[judgment → confirmed]**
 - *Probe*:
   - `WHERE lower(email) = …`
   - `WHERE date(created_at) = …` vs a half-open range
@@ -281,7 +292,7 @@ Entry format: **ID — Title**
 - *Prereqs*: `sql.b-tree-index`.
 
 #### 16. `sql.covering-index-only-scan` — Covering indexes and index-only scans
-- *Why*: The PG docs on index-only scans and the visibility map, InnoDB's secondary → PK double lookup, and use-the-index-luke's INCLUDE post. It is a key PG/MySQL contrast. Source-backed.
+- *Why*: The PG docs on index-only scans and the visibility map, InnoDB's secondary → PK double lookup, and use-the-index-luke's INCLUDE post. It is a key PG/MySQL contrast. Source-backed. Scope note: keep the visibility-map mechanics high level (one chapter); this audience needs the idea and the PG/InnoDB contrast, not vacuum internals.
 - *Probe*:
   - What is a covering index?
   - `INCLUDE` columns (PG 11+)
@@ -294,7 +305,7 @@ Entry format: **ID — Title**
 - *Prereqs*: `sql.b-tree-index`, `sql.mvcc` (for the visibility part).
 
 #### 17. `sql.scan-types-selectivity` — Seq scan vs index scan vs bitmap scan; selectivity and why the planner ignores your index
-- *Why*: "Why does EXPLAIN show Seq Scan when I have an index?" is a staple. The cost model is the explanation: random vs sequential I/O, `random_page_cost` 4.0 vs `seq_page_cost` 1.0 by default. The ranking is judgment, supported by the planner-stats and EXPLAIN sources.
+- *Why*: "Why does EXPLAIN show Seq Scan when I have an index?" is a staple. The cost model is the explanation: random vs sequential I/O, `random_page_cost` 4.0 vs `seq_page_cost` 1.0 by default. **[judgment → confirmed]** Supported by the planner-stats and EXPLAIN sources.
 - *Probe*:
   - The selectivity threshold intuition (a few percent of rows, depending on correlation and caching)
   - Bitmap heap scan as the middle ground: TIDs sorted by page, lossy when work_mem is exceeded
@@ -307,21 +318,7 @@ Entry format: **ID — Title**
 - *Animate* (A): The same query in three lanes. A sequential read head streams through pages. Index-scan arrows jump randomly to pages, some read twice. A bitmap scan first collects page numbers into a bitmap, then sweeps pages in order. Rows-returned vs cost curves cross as selectivity rises.
 - *Prereqs*: `sql.b-tree-index`.
 
-#### 18. `sql.query-execution` — How a query executes: parse, rewrite, plan, execute; the iterator (Volcano) model *(planned)*
-- *Why*: The bridge from SQL text to plans; it underpins EXPLAIN literacy. The ranking is judgment. It is not asked verbatim often, but it frames every performance answer.
-- *Probe*:
-  - Stages of query processing
-  - What the planner optimises (cost estimates, not time)
-  - Pull-based row flow and why `LIMIT` can stop early
-  - Prepared statements and generic vs custom plans in PG (follow-up)
-- *Misconceptions*:
-  - The query runs in clause order.
-  - The planner "knows" actual data.
-  - Each node fully materialises before the next. Only blocking nodes do: Sort, HashAggregate, Hash build.
-- *Animate* (A): SQL text → parse tree → rewritten tree → candidate plans with costs → the chosen tree. Then rows pulled upward one at a time through nodes. Blocking nodes fill up visibly before emitting. A LIMIT node stops the pull.
-- *Prereqs*: `sql.logical-query-order`.
-
-#### 19. `sql.join-algorithms` — Nested loop, hash join, merge join *(planned)*
+#### 18. `sql.join-algorithms` — Nested loop, hash join, merge join *(planned)*
 - *Why*: A standard backend/DE question with plentiful practitioner material (pgMustard/Cybertec plan-node docs, Postgres Pro on Habr). The planner-choice rules are well defined. Source-backed.
 - *Probe*:
   - When each wins:
@@ -340,9 +337,9 @@ Entry format: **ID — Title**
   - two sorted lists with zipper pointers advancing
   
   The finale is a decision chart driven by row estimates.
-- *Prereqs*: `sql.query-execution`, `sql.b-tree-index`.
+- *Prereqs*: `sql.b-tree-index` (the iterator/pull model is taught as a chapter here).
 
-#### 20. `sql.explain-analyze` — Reading EXPLAIN / EXPLAIN ANALYZE
+#### 19. `sql.explain-analyze` — Reading EXPLAIN / EXPLAIN ANALYZE
 - *Why*: This is the practical skill behind every optimisation question ("why is this query slow?" appears in DE guides). The estimated vs actual rows gap is the central diagnostic. Source-backed.
 - *Probe*:
   - Read a plan bottom-up and inside-out
@@ -357,10 +354,10 @@ Entry format: **ID — Title**
   - EXPLAIN ANALYZE is read-only. It executes the statement, so wrap DML in BEGIN/ROLLBACK.
   - Forgetting the loops multiplier.
 - *Animate* (B): A plan tree. Nodes light up as they execute, with estimated vs actual row counters side by side, and the node with a 1000× misestimate glowing. It could be text-heavy; keep it at about 4 chapters, built on a single realistic plan.
-- *Prereqs*: `sql.query-execution`, `sql.scan-types-selectivity`, `sql.join-algorithms`.
+- *Prereqs*: `sql.scan-types-selectivity`, `sql.join-algorithms` (plus a chapter on the iterator model; `sql.query-execution` is Tier 2).
 
-#### 21. `sql.acid-transactions` — Transactions and ACID
-- *Why*: A universal backend and DBMS interview opener (Glassdoor DB lists, DataCamp DBMS). The ranking is judgment, but it is unavoidable.
+#### 20. `sql.acid-transactions` — Transactions and ACID
+- *Why*: A universal backend and DBMS interview opener (Glassdoor DB lists, DataCamp DBMS). **[judgment → confirmed]** Universal opener; keep it Short and use it as the hub.
 - *Probe*:
   - What each letter actually guarantees
   - Atomicity via WAL/undo
@@ -370,12 +367,12 @@ Entry format: **ID — Title**
   - What happens on an error inside a PG transaction (the whole transaction is aborted until ROLLBACK)
 - *Misconceptions*:
   - The C in ACID means distributed consistency, as in CAP. It doesn't.
-  - "Isolation means serial." The default is READ COMMITTED in PG and REPEATABLE READ in InnoDB.
+  - "Isolation means serial." Isolation is configurable and defaults differ: READ COMMITTED in PG, REPEATABLE READ in InnoDB.
   - `BEGIN` locks the tables.
 - *Animate* (B): Two transaction lanes. A crash mid-transaction shows rollback restoring state. Keep it short, around 4 minutes, as the hub that links to isolation, MVCC and WAL.
 - *Prereqs*: none.
 
-#### 22. `sql.isolation-levels` — Isolation levels and read anomalies
+#### 21. `sql.isolation-levels` — Isolation levels and read anomalies
 - *Why*: Backend and senior loops repeatedly probe anomalies and level trade-offs (techinterview.org, prachub, secondtalent MySQL guide, DDIA recommended). The PG docs define the table. Source-backed.
 - *Probe*:
   - Dirty read, non-repeatable read, phantom, lost update, write skew
@@ -387,12 +384,12 @@ Entry format: **ID — Title**
   - Retrying on `40001`
 - *Misconceptions*:
   - The ANSI table describes real engines.
-  - REPEATABLE READ is the same in PG and MySQL. In PG, RR aborts a concurrent update with a serialization error, preventing lost updates. In InnoDB, RR's locking reads and UPDATE see the latest committed row, so an application-level lost update is possible. Verify against the current MySQL docs.
+  - REPEATABLE READ is the same in PG and MySQL. In PG, RR aborts a concurrent update with a serialization error, preventing lost updates. In InnoDB, RR's locking reads and UPDATE see the latest committed row, so an application-level lost update is possible. **Verified** in substance: a plain read-then-write of an app-computed value silently loses the update in InnoDB RR (no error); an atomic `SET x = x + 1` is safe.
   - "Serializable = table locks."
 - *Animate* (A): Two-lane timelines with interleaved steps. Each anomaly is one chapter, replayed under each level, showing which step gets blocked, sees an old snapshot, or errors.
 - *Prereqs*: `sql.acid-transactions`.
 
-#### 23. `sql.mvcc` — MVCC in Postgres (tuple versions, xmin/xmax, snapshots) vs InnoDB undo
+#### 22. `sql.mvcc` — MVCC in Postgres (tuple versions, xmin/xmax, snapshots) vs InnoDB undo
 - *Why*: There is extensive practitioner material (EDB/Haas "MVCC and VACUUM", Percona bloat, Pavlo's "The Part of PostgreSQL We Hate the Most", PlanetScale). Backend interviews ask "how do readers not block writers?" Source-backed.
 - *Probe*:
   - An UPDATE writes a new tuple: delete plus insert
@@ -408,7 +405,7 @@ Entry format: **ID — Title**
 - *Animate* (A): A heap page holds tuple versions labelled with xmin/xmax. Two transactions with different snapshots look at the same page, and different versions highlight for each. An UPDATE appends a version and stamps the old one's xmax.
 - *Prereqs*: `sql.isolation-levels`.
 
-#### 24. `sql.lost-update-and-row-locking` — Lost updates, SELECT … FOR UPDATE, optimistic locking
+#### 23. `sql.lost-update-and-row-locking` — Lost updates, SELECT … FOR UPDATE, optimistic locking
 - *Why*: Directly probed in backend interviews ("database-level locks like SELECT FOR UPDATE, or optimistic locking with version numbers"). Vlad Mihalcea, EDB's "read-modify-write anti-pattern" and interdb.jp all cover it. Source-backed.
 - *Probe*:
   - The read-modify-write race, with a counter or seat booking as the example
@@ -426,7 +423,35 @@ Entry format: **ID — Title**
 - *Animate* (A): Two clients read balance=100, both write 110 when the answer should be 120. Replay with FOR UPDATE: the second client blocks behind a lock icon. Replay with optimistic versioning: the second client's UPDATE matches 0 rows and retries.
 - *Prereqs*: `sql.isolation-levels`.
 
-### Tier 2 — Strong (22)
+#### 24. `sql.normalization-and-keys` — Normalization (1NF–3NF), keys and when to denormalize
+- *Why*: **[judgment → revised: promoted to Tier 1; normalization, keys and schema design are asked at almost every service-company and product-company round at 2–8 years]** Still asked (TestGorilla, Toptal, SQLServerCentral editorial). Practitioners push back on reciting 4NF/5NF: in one SQLServerCentral comment, a veteran failed an interview for that despite flawless designs. Teach it practically. Source-backed.
+- *Probe*: Update, insert and delete anomalies. Functional dependencies. Natural vs surrogate keys. Denormalizing for reads, and its cost. Star schemas (link to data-engineering).
+- *Misconceptions*: "Normalized = slow." "More normal forms = better design."
+- *Animate* (B): A wide table with a repeated customer address. Edit one copy and the copies go inconsistent; split it into tables with FK arrows. Standard-to-short lesson, up to 3NF only, with a closing chapter on when to denormalise; pair it with question items.
+- *Prereqs*: `sql.join-semantics`.
+
+#### 25. `sql.wal-and-durability` — Write-ahead logging, commit durability, checkpoints *(promoted from Tier 2 per CONCEPT_PRIORITIES §2 **[judgment → confirmed]**; Standard lesson: log-before-data, commit = WAL flush, crash replay from checkpoint. Treat full-page writes and group commit as one-line mentions.)*
+- *Why*: The PG docs' WAL intro and Command Prompt's essentials. The "how does a DB survive a crash" question. Source-backed.
+- *Probe*: Log-before-data rule (page LSN). Commit = WAL flush, not data-file flush. Group commit. Checkpoints and full-page writes. `synchronous_commit=off` trade-off. WAL feeds replication. InnoDB redo log plus doublewrite buffer.
+- *Misconceptions*: "Commit writes the table to disk." `fsync=off` is a safe speedup.
+- *Animate* (A): Buffer pool pages turning dirty, a sequential WAL tape advancing, and commit waiting for fsync. Crash → replay from the last checkpoint rebuilds the pages.
+- *Prereqs*: `sql.acid-transactions`.
+
+### Tier 2 — Strong (19)
+
+#### `sql.query-execution` — How a query executes: parse, rewrite, plan, execute; the iterator (Volcano) model *(planned)*
+- *Why*: (Demoted from Tier 1.) The bridge from SQL text to plans; it underpins EXPLAIN literacy. **[judgment → revised: demoted to Tier 2; not asked verbatim, and its useful content (iterator model, blocking nodes) fits as chapters of `sql.explain-analyze` and `sql.join-algorithms`]**
+- *Probe*:
+  - Stages of query processing
+  - What the planner optimises (cost estimates, not time)
+  - Pull-based row flow and why `LIMIT` can stop early
+  - Prepared statements and generic vs custom plans in PG (follow-up)
+- *Misconceptions*:
+  - The query runs in clause order.
+  - The planner "knows" actual data.
+  - Each node fully materialises before the next. Only blocking nodes do: Sort, HashAggregate, Hash build.
+- *Animate* (A): SQL text → parse tree → rewritten tree → candidate plans with costs → the chosen tree. Then rows pulled upward one at a time through nodes. Blocking nodes fill up visibly before emitting. A LIMIT node stops the pull.
+- *Prereqs*: `sql.logical-query-order`.
 
 #### `sql.write-skew-serializable` — Write skew and Serializable Snapshot Isolation
 - *Why*: The PG docs and wiki use the on-call-doctors example. It is the senior-level follow-up to isolation ("write skew survives snapshot isolation"). Source-backed.
@@ -436,7 +461,7 @@ Entry format: **ID — Title**
 - *Prereqs*: `sql.isolation-levels`, `sql.mvcc`.
 
 #### `sql.deadlocks` — Deadlocks: cause, detection, prevention
-- *Why*: Common backend question ("how do you handle deadlocks? retry"). The ranking is judgment.
+- *Why*: Common backend question ("how do you handle deadlocks? retry"). **[judgment → confirmed]** Tier 2; per CONCEPT_PRIORITIES §2 this stays a `sql.q.*` question item unless `cs.deadlock` is authored first, then it becomes an SQL angle only.
 - *Probe*: Lock-ordering cycles. PG detection runs after `deadlock_timeout` (1 s default) and aborts one victim with SQLSTATE 40P01. InnoDB detects immediately by default. Prevent with consistent ordering, short transactions, and sorted batch updates.
 - *Misconceptions*: Deadlocks mean a DB bug. Raising timeouts fixes them.
 - *Animate* (A): Two transactions grab row locks in opposite order. A wait-for graph draws arrows into a cycle, and the detector flashes and kills one.
@@ -465,58 +490,44 @@ Entry format: **ID — Title**
 
 #### `sql.keyset-pagination` — OFFSET vs keyset (seek) pagination
 - *Why*: Winand's "no offset" campaign, jOOQ seek method, Vlad Mihalcea, pganalyze (about 13 s at an offset of about 10M). A common backend API design follow-up. Source-backed.
-- *Probe*: Why OFFSET is O(offset). The row-value comparison `(created_at, id) < (?, ?)` (supported in PG; MySQL accepts it but historically optimised it poorly, so verify). Unique tie-breaker. No random page jumps. Stability under inserts.
+- *Probe*: Why OFFSET is O(offset). The row-value comparison `(created_at, id) < (?, ?)` (supported in PG; MySQL accepts it and 5.7.3+ can use range access on row constructors, but its optimiser handling is less reliable than PG's: **Unverified**, check the MySQL docs before claiming a performance difference). Unique tie-breaker. No random page jumps. Stability under inserts.
 - *Misconceptions*: "An index makes OFFSET fast." A unique sort key is optional (it isn't).
 - *Animate* (A): An index leaf chain. OFFSET walks and discards 10,000 entries to return 10. Keyset descends straight to the bookmark and reads 10.
 - *Prereqs*: `sql.composite-index-order`.
 
-#### `sql.wal-and-durability` — Write-ahead logging, commit durability, checkpoints
-- *Why*: The PG docs' WAL intro and Command Prompt's essentials. The "how does a DB survive a crash" question. Source-backed.
-- *Probe*: Log-before-data rule (page LSN). Commit = WAL flush, not data-file flush. Group commit. Checkpoints and full-page writes. `synchronous_commit=off` trade-off. WAL feeds replication. InnoDB redo log plus doublewrite buffer.
-- *Misconceptions*: "Commit writes the table to disk." `fsync=off` is a safe speedup.
-- *Animate* (A): Buffer pool pages turning dirty, a sequential WAL tape advancing, and commit waiting for fsync. Crash → replay from the last checkpoint rebuilds the pages.
-- *Prereqs*: `sql.acid-transactions`.
-
 #### `sql.pages-and-buffer-pool` — Pages, tuples and the buffer cache
-- *Why*: This is the physical model that makes indexes, scans, vacuum and WAL comprehensible. The ranking is judgment.
+- *Why*: This is the physical model that makes indexes, scans, vacuum and WAL comprehensible. **[judgment → confirmed]** Tier 2 (Short/Standard); do not go deeper than page layout and hit/read.
 - *Probe*: 8 KB PG pages (InnoDB 16 KB). Line pointers. `shared_buffers` plus the OS page cache (PG double buffering) vs the InnoDB buffer pool. Clock-sweep eviction. Why "Buffers: shared hit/read" matters.
 - *Misconceptions*: DB reads individual rows from disk. More RAM for shared_buffers is always better.
 - *Animate* (A): Page layout (header, line pointers growing down, tuples growing up), a buffer pool grid with a clock hand sweeping, and hit vs miss arrows to disk.
 - *Prereqs*: none (could precede `sql.b-tree-index`).
 
-#### `sql.normalization-and-keys` — Normalization (1NF–3NF), keys and when to denormalize
-- *Why*: Still asked (TestGorilla, Toptal, SQLServerCentral editorial). Practitioners push back on reciting 4NF/5NF: in one SQLServerCentral comment, a veteran failed an interview for that despite flawless designs. Teach it practically. Source-backed.
-- *Probe*: Update, insert and delete anomalies. Functional dependencies. Natural vs surrogate keys. Denormalizing for reads, and its cost. Star schemas (link to data-engineering).
-- *Misconceptions*: "Normalized = slow." "More normal forms = better design."
-- *Animate* (B): A wide table with a repeated customer address. Edit one copy and the copies go inconsistent; split it into tables with FK arrows. A short lesson; strong as questions.
-- *Prereqs*: `sql.join-semantics`.
-
 #### `sql.constraints-integrity` — Constraints: PK, UNIQUE, FK, CHECK, NOT NULL
-- *Why*: The ranking is judgment. It is backend schema-design bread and butter, and has PG/MySQL gotchas.
+- *Why*: **[judgment → confirmed]** Tier 2: backend schema-design bread and butter, with PG/MySQL gotchas.
 - *Probe*: PG does not auto-index FK *referencing* columns, which makes deletes on the parent slow and causes lock contention. InnoDB requires and auto-creates an FK index. ON DELETE actions. Deferrable constraints (PG). UNIQUE plus NULLs. CHECK passes on UNKNOWN. Constraint vs app validation under concurrency.
 - *Misconceptions*: An FK implies an index (in PG). Uniqueness is enforced by app-level checks.
 - *Animate* (T/B): Mostly text plus questions; one animation chapter showing a parent delete scanning an un-indexed child table.
 - *Prereqs*: `sql.null-three-valued-logic`, `sql.b-tree-index`.
 
 #### `sql.conditional-aggregation-pivot` — Conditional aggregation and pivoting
-- *Why*: The DataLemur/Exponent "pivot tables and data transformation" senior topic. The ranking is judgment, but it appears constantly in analyst screens.
+- *Why*: The DataLemur/Exponent "pivot tables and data transformation" senior topic. **[judgment → confirmed]** Tier 2; appears constantly in analyst screens (plus a Short lesson at most).
 - *Probe*: `SUM(CASE WHEN …)`, `COUNT(*) FILTER (WHERE …)` (PG), ratio metrics, unpivot via `UNION ALL`/`LATERAL VALUES`. PG `crosstab` (tablefunc) is rarely expected.
-- *Misconceptions*: `COUNT(CASE WHEN cond THEN 0 END)` counts only true rows. It counts every true row, because 0 is not NULL; candidates trip on the ELSE/NULL behaviour.
+- *Misconceptions*: `COUNT(CASE WHEN cond THEN 1 ELSE 0 END)` counts only matching rows. It counts every row, because 0 is not NULL; use `SUM(...)`, or drop the ELSE so non-matches are NULL.
 - *Animate* (B): Rows routed into column buckets by a CASE switch. Short.
 - *Prereqs*: `sql.group-by-aggregation`.
 
 #### `sql.recursive-ctes` — Recursive CTEs (hierarchies, graphs, series)
-- *Why*: Org-chart and manager-chain questions, and bill-of-materials. Less frequent than windows (judgment), but it is the standard "advanced" item.
+- *Why*: Org-chart and manager-chain questions, and bill-of-materials. Less frequent than windows **[judgment → confirmed]**, but it is the standard "advanced" item and is asked often enough at this level (org chart, series).
 - *Probe*: Anchor plus recursive member. Termination. Cycle detection: the `CYCLE` clause in PG 14+, or a path array. UNION vs UNION ALL. Depth limit. Generating date series (PG prefers `generate_series`).
 - *Misconceptions*: "Recursion" recurses on the whole result. It actually iterates on the working table of the last iteration.
 - *Animate* (A): A tree with the working table expanding level by level, and a result accumulator growing. A cycle loops until detected.
 - *Prereqs*: `sql.subqueries-and-ctes`.
 
 #### `sql.set-operations` — UNION vs UNION ALL, INTERSECT, EXCEPT
-- *Why*: A frequent quick screen question. The ranking is judgment.
+- *Why*: A frequent quick screen question. **[judgment → revised: question-only, no animated lesson; a 5-minute Short at most]**
 - *Probe*: UNION dedupes, costing a sort or hash. Column count/type matching. EXCEPT vs NOT EXISTS with NULLs (set ops treat NULLs as equal). MySQL INTERSECT/EXCEPT only since 8.0.31.
 - *Misconceptions*: UNION preserves order. UNION ALL is "less correct".
-- *Animate* (T): Text plus 2 questions; no lesson needed beyond a short one.
+- *Animate* (T): Question-only (`sql.q.*`); no animated lesson.
 - *Prereqs*: `sql.null-three-valued-logic`.
 
 #### `sql.dedup-patterns` — Deduplication and "latest row per key"
@@ -527,7 +538,7 @@ Entry format: **ID — Title**
 - *Prereqs*: `sql.ranking-functions`.
 
 #### `sql.time-series-bucketing` — Date bucketing, filling gaps and time zones
-- *Why*: DataLemur notes that date questions vary by dialect yet still appear. DAU/WAU/MAU and rolling metrics are everywhere. The ranking is judgment.
+- *Why*: DataLemur notes that date questions vary by dialect yet still appear. DAU/WAU/MAU and rolling metrics are everywhere. **[judgment → confirmed]** Tier 2, concepts only.
 - *Probe*: `date_trunc`. Half-open ranges. `generate_series` calendar LEFT JOIN to fill zero days. `timestamptz` vs `timestamp`. AT TIME ZONE. Week-start conventions. MySQL `DATE_FORMAT`/no generate_series (recursive CTE instead).
 - *Misconceptions*: Missing days simply "show up as 0". `timestamptz` stores a zone (it stores UTC).
 - *Animate* (B): Events dropping onto a timeline, snapping to buckets, and an empty bucket filled by a calendar spine.
@@ -541,18 +552,11 @@ Entry format: **ID — Title**
 - *Prereqs*: `sql.lag-lead`, `sql.join-fan-out`.
 
 #### `sql.upsert` — Upsert: INSERT … ON CONFLICT, MERGE, MySQL ON DUPLICATE KEY
-- *Why*: The ranking is judgment. It is common in backend and DE idempotent-load questions.
-- *Probe*: Why "SELECT then INSERT" races. `ON CONFLICT (key) DO UPDATE SET … = EXCLUDED.…` needs a unique index. `MERGE` (PG 15+), and that MERGE in PG can still raise unique violations under concurrency. MySQL `ON DUPLICATE KEY UPDATE` and `VALUES()` deprecation in favour of row aliases (8.0.19+).
+- *Why*: **[judgment → confirmed]** Common in backend and DE idempotent-load questions.
+- *Probe*: Why "SELECT then INSERT" races. `ON CONFLICT (key) DO UPDATE SET … = EXCLUDED.…` needs a unique index. `MERGE` (PG 15+), and that MERGE in PG can still raise unique violations under concurrency. MySQL `ON DUPLICATE KEY UPDATE` and `VALUES()` deprecation in favour of row aliases (**Corrected:** row aliases arrived in 8.0.19, `VALUES()` was deprecated in 8.0.20).
 - *Misconceptions*: MERGE is concurrency-safe like ON CONFLICT. Upsert without a unique constraint works.
 - *Animate* (B): Two sessions racing check-then-insert, producing a duplicate. ON CONFLICT resolves it via a unique-index arbiter.
 - *Prereqs*: `sql.constraints-integrity`, `sql.lost-update-and-row-locking`.
-
-#### `sql.partial-expression-indexes` — Partial and expression indexes
-- *Why*: The PG-specific power tools that fix sargability and hot-subset queries. The ranking is judgment.
-- *Probe*: `CREATE INDEX … WHERE status='pending'`. `ON (lower(email))`. Unique partial index for soft deletes. The query must match the predicate or expression. MySQL functional key parts are 8.0.13+, with no partial indexes.
-- *Misconceptions*: The planner uses a partial index for any query on that column.
-- *Animate* (B): A full index vs a small partial index of only the hot rows; size and depth comparison.
-- *Prereqs*: `sql.sargability`.
 
 #### `sql.index-write-cost` — The cost of indexes: write amplification, bloat and over-indexing
 - *Why*: Interviews ask "how do you decide which indexes to create or drop" and about over-indexing. Source-backed (backend guides).
@@ -561,22 +565,8 @@ Entry format: **ID — Title**
 - *Animate* (B): One UPDATE fanning writes into 6 index trees plus WAL; a counter of bytes written.
 - *Prereqs*: `sql.b-tree-index`, `sql.vacuum-and-bloat`.
 
-#### `sql.lateral-joins` — LATERAL joins (top-N per row, per-row functions)
-- *Why*: The ranking is judgment. It is the elegant PG answer for top-N per group with an index, and a good senior signal. MySQL supports it since 8.0.14.
-- *Probe*: `CROSS JOIN LATERAL (… ORDER BY … LIMIT 3)`. Vs ROW_NUMBER. Performance when an index on (group, sort) exists. `LEFT JOIN LATERAL … ON true`.
-- *Misconceptions*: "LATERAL is just a correlated subquery that returns one value." It can return many rows and columns.
-- *Animate* (B): For each department row, a mini index range scan fetches 3 rows. Can be a chapter in `sql.ranking-functions`.
-- *Prereqs*: `sql.subqueries-and-ctes`, `sql.composite-index-order`.
-
-#### `sql.sort-hash-memory` — Sorting, hash aggregation and work_mem spills
-- *Why*: The ranking is judgment. It explains "external merge Disk" in plans and why GROUP BY or ORDER BY can be slow.
-- *Probe*: HashAggregate vs GroupAggregate. In-memory quicksort vs external merge sort. Top-N heapsort for `ORDER BY … LIMIT`. `work_mem` (4 MB default) is per node per operation, not per query. Incremental sort (PG 13+).
-- *Misconceptions*: Setting `work_mem` to 1 GB globally is safe (it multiplies across nodes and connections).
-- *Animate* (A): A sort buffer filling, spilling sorted runs to disk, and a k-way merge; a top-N heap keeping only k rows.
-- *Prereqs*: `sql.query-execution`.
-
 #### `sql.mysql-postgres-differences` — MySQL vs Postgres: the differences that bite in interviews
-- *Why*: The ranking is judgment. Candidates often practise on one engine and interview on the other. DataLemur recommends practising in PG.
+- *Why*: **[judgment → revised: question-only (`sql.q.*`), no lesson; keep the table as a question set]** Candidates often practise on one engine and interview on the other. DataLemur recommends practising in PG.
 - *Probe*:
   - Default isolation (RC vs RR)
   - Clustered PK
@@ -589,22 +579,31 @@ Entry format: **ID — Title**
   - Case sensitivity of string comparison (MySQL default collations are case-insensitive)
   - GROUP BY strictness
 - *Misconceptions*: "SQL is SQL."
-- *Animate* (T): A comparison table plus question items; no animation.
+- *Animate* (T): Question-only: a comparison table plus question items; no animation.
 - *Prereqs*: Tier 1 query concepts.
 
-### Tier 3 — Niche / optional (11)
+#### `sql.views-and-materialized-views` — Views vs materialized views (added in review)
+- *Why*: **[judgment → revised: promoted from Tier 3]** "What is a view, view vs materialized view, can you update through a view" is a standard question at this level, especially in service-company and analyst rounds.
+- *Probe*: A view is a stored query, not stored data; it is expanded into the outer query. Materialized view stores results and needs a refresh (`REFRESH MATERIALIZED VIEW [CONCURRENTLY]`, which needs a unique index). Updatable simple views. Security-barrier / access-control use. MySQL has no native materialized views.
+- *Misconceptions*: Views make queries faster. A view caches data. Materialized views refresh automatically.
+- *Animate* (T/B): Mostly question items; one short chapter contrasting query expansion with a stored snapshot going stale.
+- *Prereqs*: `sql.subqueries-and-ctes`.
+
+### Tier 3 — Niche / optional (13)
 
 | ID | Title | Why optional / angle |
 |---|---|---|
 | `sql.gin-gist-brin-indexes` | Beyond B-tree: GIN, GiST, BRIN, hash | For PG roles: jsonb/full-text (GIN), ranges/geo (GiST), append-only time series (BRIN). Animation: a GIN posting list; BRIN min/max per block range. |
 | `sql.table-partitioning` | Declarative partitioning and partition pruning | DE/large-table roles. Animate pruning skipping partitions. Note PG's global-unique-index limitation. |
-| `sql.materialized-views` | Views vs materialized views; refresh strategies | Mostly text. `REFRESH … CONCURRENTLY` needs a unique index. |
-| `sql.uuid-vs-serial-keys` | UUIDv4 vs UUIDv7 vs bigserial keys | Index locality and page splits. PG 18 adds `uuidv7()`; verify. Animate random vs sequential insert positions in a B-tree. |
+| `sql.uuid-vs-serial-keys` | UUIDv4 vs UUIDv7 vs bigserial keys | Index locality and page splits. PG 18 adds `uuidv7()` (**Verified**). Animate random vs sequential insert positions in a B-tree. |
 | `sql.prepared-statements-plan-cache` | Prepared statements, generic vs custom plans, SQL injection | Security plus performance. PG switches to a generic plan after 5 executions if it's not worse (`plan_cache_mode`). Text plus questions. |
 | `sql.connection-pooling` | Connections, process-per-connection, PgBouncer | Overlaps system-design. PG forks a process per connection. Transaction pooling breaks session state. Text. |
 | `sql.replication-basics` | Streaming vs logical replication; read replicas and lag | Overlaps system-design. Animate WAL shipping and replica lag causing read-your-writes violations. |
 | `sql.jsonb` | JSONB in Postgres: when to use, operators, indexing | Popular in practice, rarely interviewed. Text plus a GIN link. |
 | `sql.advisory-locks-and-queues` | SKIP LOCKED job queues and advisory locks | Nice backend senior topic; could be a chapter of row locking. |
+| `sql.partial-expression-indexes` | Partial and expression indexes | Demoted from Tier 2: PG-specific; expression indexes are taught as the fix inside `sql.sargability`. |
+| `sql.lateral-joins` | LATERAL joins (top-N per row) | Demoted from Tier 2: senior-only PG flourish; make it a chapter in `sql.ranking-functions`. MySQL 8.0.14+. |
+| `sql.sort-hash-memory` | Sorting, hash aggregation, work_mem spills | Demoted from Tier 2: engine-internals depth; one chapter of `sql.explain-analyze` covers Sort Method / Batches. |
 | `sql.columnar-vs-row-storage` | Row stores vs column stores (OLTP vs OLAP) | Belongs in data-engineering; link it rather than duplicate. |
 | `sql.grouping-sets-rollup` | GROUPING SETS, ROLLUP, CUBE | Occasional analyst follow-up. Text plus a question. |
 

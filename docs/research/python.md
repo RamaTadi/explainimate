@@ -4,15 +4,26 @@
 
 Existing IDs (do not re-create): `py.gil`, `py.decorators-and-closures`, `py.generators-and-iteration-protocol`, `py.mutable-default-args`, `py.python-memory-model-refcount-gc`.
 
+## Review (2026-11-28, audience: 20–50 LPA)
+
+Reviewed for Indian SDE-2 / senior / service-company-senior candidates (roughly 2–8 years).
+
+- **Tier 1 is now 24** (was 22): demoted `py.comprehensions-and-generator-expressions` to Tier 2 (#21, a chapter of the generators lesson plus questions); promoted `py.classes-instances-and-new-vs-init` (#23, OOP basics asked in nearly every round), `py.thread-safety-and-race-conditions` (#24, Short, the standard GIL follow-up) and `py.list-internals-and-complexity` (#25, list/tuple/set/dict and Big-O, a top screening question).
+- Moved `py.async-generators-and-async-iteration` to Tier 3 and `py.descriptors-advanced-orms` to Skip: too specialised.
+- **Flagships:** `py.attribute-lookup-and-descriptors` is no longer a flagship (Standard-plus; full descriptor protocol only as a closing chapter). Flagships are now hashing-and-dict-internals, mro-and-super, asyncio-event-loop, threads-vs-processes-vs-asyncio.
+- All **[judgment]** / **[src thin]** tags are replaced with `[judgment → confirmed]` or `[judgment → revised: ...]`. Promoted/demoted entries leave a one-line stub at their old number so cross-references (`T2 #n`) still resolve.
+- Facts: one correction (3.13 GC was three-generation, not young + old); the rest verified or marked Unverified in the final list at the end of the file.
+- Tier 1 items are read in this order of authoring priority as listed in the file; no existing ID (`py.gil`, `py.mutable-default-args`, `py.decorators-and-closures`, `py.generators-and-iteration-protocol`, `py.python-memory-model-refcount-gc`) was touched.
+
 ---
 
 ## 1. Summary
 
 - Python interviews probe three layers. (a) The **object model**: names bind to objects, mutability, identity vs equality, call-by-sharing, copying. (b) The **data model / protocols**: dunders, iteration, context managers, descriptors, hashing. (c) **Runtime and concurrency**: GIL, threads vs processes vs asyncio, refcount + GC. Nearly every source covers (a) and (c); (b) separates mid-level from senior candidates. **[src]**
 - The single most-repeated senior question is "async vs threads vs processes, and why", which is now asked as a trade-off rather than "define the GIL". **[src: dev.to/alanwest, Educative, secondtalent, Glassdoor]**
-- "Gotcha" topics (mutable defaults, late-binding closures, `is` vs `==`/small-int cache, shallow copies) are high-frequency but **cheap**. They work best as short animations or questions, not 20-minute lessons. Practitioners call pure trivia weak signal, so lessons should teach the *mechanism* that makes the gotcha predictable. **[src + judgment]**
+- "Gotcha" topics (mutable defaults, late-binding closures, `is` vs `==`/small-int cache, shallow copies) are high-frequency but **cheap**. They work best as short animations or questions, not 20-minute lessons. Practitioners call pure trivia weak signal, so lessons should teach the *mechanism* that makes the gotcha predictable. **[src + judgment → confirmed]**
 - Currency matters. Free-threading (PEP 703; experimental in 3.13, **officially supported but opt-in in 3.14** via PEP 779, binary `python3.14t`), the specializing interpreter (3.11, PEP 659), the experimental copy-and-patch JIT (3.13, PEP 744, off by default), TaskGroup/`except*` (3.11) and `forkserver` becoming the POSIX default start method (3.14) signal current knowledge. **[src for 3.13/3.14 FT and JIT; others from my knowledge]**
-- Metaclasses and deep bytecode detail are over-represented in syllabi relative to how often they are asked. Teach `__init_subclass__` and descriptors instead, and treat metaclasses as Tier 3. **[src: Tim Peters quote via Real Python; judgment]**
+- Metaclasses and deep bytecode detail are over-represented in syllabi relative to how often they are asked. Teach `__init_subclass__` and descriptors instead, and treat metaclasses as Tier 3. **[src: Tim Peters quote via Real Python; judgment → confirmed]**
 
 ---
 
@@ -20,7 +31,7 @@ Existing IDs (do not re-create): `py.gil`, `py.decorators-and-closures`, `py.gen
 
 Entry format: **ID — Title**. Why · Probes · Misconceptions · Animation angle (+ worthiness) · Prereqs.
 
-### Tier 1 — Must-have (22)
+### Tier 1 — Must-have (24 after review; the original 22 minus comprehensions, plus #23-#25)
 
 #### 1. `py.names-objects-and-binding` — Names, objects and assignment (everything is a reference)
 - **Why:** This is the foundation under pass-by-sharing, aliasing, mutable defaults, copying and `is`. Explicitly or implicitly, it shows up in ~9/12 lists ("are arguments passed by value or reference?", "mutable vs immutable"). **[src]**
@@ -78,7 +89,7 @@ Entry format: **ID — Title**. Why · Probes · Misconceptions · Animation ang
 - Frequency ~9/12 (generic "what is a decorator"). Ensure coverage of `functools.wraps`, decorators with arguments (three-level nesting), class decorators, and stacking order (bottom-up application, top-down call).
 
 #### 10. `py.functions-are-objects` — First-class functions: `def` at runtime, defaults, `*args/**kwargs`, keyword-only and positional-only params
-- **Why:** signature questions (`*args`/`**kwargs`) appear in ~8/12 lists; `/` and `*` markers are a newer-signal probe. **[src + judgment]**
+- **Why:** signature questions (`*args`/`**kwargs`) appear in ~8/12 lists; `/` and `*` markers are a newer-signal probe. **[src + judgment → confirmed]**
 - **Probes:** argument binding order; `def f(a, /, b, *, c)`; unpacking at call site; what `def` executes (it creates a function object, evaluates defaults and binds the name).
 - **Misconceptions:** "`*args` is a list" (tuple); "defaults are re-evaluated per call".
 - **Animation:** the argument-binding algorithm. Positional slots fill, then keywords match, then leftovers go to `*args`/`**kwargs`, with errors shown. **Moderately worthy.** Better as 5-min lesson plus questions.
@@ -87,12 +98,7 @@ Entry format: **ID — Title**. Why · Probes · Misconceptions · Animation ang
 #### 11. `py.generators-and-iteration-protocol` — (EXISTS)
 - ~9/12 (generators, `yield`, list comprehension vs generator expression). Ensure it covers `iter()`/`next()`/StopIteration, iterable vs iterator (single-pass exhaustion), `yield from`, `send`/`close`, and the generator frame being suspended on the heap.
 
-#### 12. `py.comprehensions-and-generator-expressions` — Comprehensions vs generator expressions (memory, laziness, scope)
-- **Why:** "list comprehension vs generator" is asked separately from generators in ~6/12. **[src]**
-- **Probes:** memory of `sum([...])` vs `sum(...)`; iterating a genexp twice; nested comprehension order; 3.12 inlining (PEP 709).
-- **Misconceptions:** "comprehensions are always faster than loops" (usually modestly); "a genexp is reusable".
-- **Animation:** a list being fully materialized vs a pull-based pipeline where one item flows at a time. **Partly overlaps #11.** Recommend **short text + questions**, or a single chapter inside #11. **[judgment]**
-- **Prereqs:** `py.generators-and-iteration-protocol`.
+#### 12. `py.comprehensions-and-generator-expressions` — MOVED to Tier 2 #21 (a chapter of the generators lesson + questions)
 
 #### 13. `py.dunder-methods-data-model` — The Python data model: special methods and protocols
 - **Why:** Fluent Python ch.1 is "The Python Data Model"; "magic methods / `__str__` vs `__repr__`" appear in ~8/12. **[src]**
@@ -105,14 +111,14 @@ Entry format: **ID — Title**. Why · Probes · Misconceptions · Animation ang
 - **Why:** "why can't a list be a dict key" and "how is dict implemented" recur (~7/12). The compact-dict design (Hettinger, CPython 3.6; ordering guaranteed 3.7) is a classic deep follow-up. **[src: python-dev threads]**
 - **Probes:** equal objects must have equal hashes; defining `__eq__` sets `__hash__ = None`; mutable key corruption; `hash(1)==hash(1.0)==hash(True)` collisions (`{1: 'a', True: 'b'}` → one key); average O(1) / worst O(n); hash randomization for str (PYTHONHASHSEED); resize at ~2/3 load.
 - **Misconceptions:** "dicts are unordered" (ordered since 3.7); "hash equality means equal"; "sets are ordered".
-- **Animation:** the compact layout (sparse index array + dense entries array). Show insert (hash → mask → probe with perturbation), lookup comparing hash then `is` then `==`, delete leaving DKIX_DUMMY, resize compacting. Then a mutated-key "lost forever" scene. **Flagship animation candidate (12–18 min).**
+- **Animation:** the compact layout (sparse index array + dense entries array). Show insert (hash → mask → probe with perturbation), lookup comparing hash then `is` then `==`, delete leaving DKIX_DUMMY, resize compacting. Then a mutated-key "lost forever" scene. **Flagship animation candidate (12–18 min). Review: keep, but front-load `__hash__`/`__eq__`, dict ordering and why keys must be hashable; probing/resize detail comes after.**
 - **Prereqs:** #13, #2.
 
 #### 15. `py.attribute-lookup-and-descriptors` — Attribute lookup, descriptors, properties and method binding
 - **Why:** senior-differentiator; luminousmen lists "what are descriptors, and how do they differ from decorators?"; dev.to stresses the attribute lookup chain and `__getattr__` vs `__getattribute__`. ~5/12, but heavy at senior level. **[src]**
 - **Probes:** data vs non-data descriptor precedence; why an instance attribute can shadow a method but not a property; how `self` gets bound (functions are non-data descriptors → bound method); `staticmethod`/`classmethod` as descriptors; `__set_name__`; `__getattr__` only on miss.
 - **Misconceptions:** "methods are stored on instances"; "`@property` is special syntax" (it's just a data descriptor); "`__getattr__` is called for every access".
-- **Animation:** `type(obj).__mro__` scan for a data descriptor → `obj.__dict__` → non-data descriptor/class attr → `__getattr__`. Animate `obj.method` producing a bound-method object that wraps function + self. **Very worthy, flagship (12–15 min).**
+- **Animation:** `type(obj).__mro__` scan for a data descriptor → `obj.__dict__` → non-data descriptor/class attr → `__getattr__`. Animate `obj.method` producing a bound-method object that wraps function + self. **Very worthy. Review: scoped down to Standard-plus (8–10 min) for this audience: lookup order, `@property`, method binding and `staticmethod`/`classmethod`; the full descriptor protocol (`__set_name__`, ORM use) is a closing chapter, not the centre.**
 - **Prereqs:** #13, `py.mro-and-super`.
 
 #### 16. `py.mro-and-super` — MRO (C3 linearization) and cooperative `super()`
@@ -147,23 +153,42 @@ Entry format: **ID — Title**. Why · Probes · Misconceptions · Animation ang
 - **Prereqs:** `py.generators-and-iteration-protocol` (coroutines grew out of generators), #19 optional.
 
 #### 21. `py.python-memory-model-refcount-gc` — (EXISTS)
-- ~7/12 ("how does Python manage memory"). Ensure: refcount + cyclic generational GC (3.13: young + old; **3.14 incremental GC** with two generations, per my knowledge, so verify in What's New 3.14), `__del__` and cycles, `weakref`, pymalloc arenas/pools (≤512 B) vs mimalloc in free-threaded builds, immortal objects (PEP 683, 3.12), why RSS doesn't shrink.
+- ~7/12 ("how does Python manage memory"). Ensure: refcount + cyclic generational GC (**3.13 and earlier: three generations**; the incremental GC with two generations (young + old) was tried in 3.13 betas and reverted before 3.13.0, and shipped in **3.14**. **Corrected:** the earlier note said 3.13 was young + old, which was wrong. Unverified: whether it stays in later 3.14.x patch releases, check What's New and the release notes), `__del__` and cycles, `weakref`, pymalloc arenas/pools (≤512 B) vs mimalloc in free-threaded builds, immortal objects (PEP 683, 3.12), why RSS doesn't shrink.
 
 #### 22. `py.exceptions-and-exception-groups` — Exceptions: hierarchy, `try/except/else/finally`, chaining, `ExceptionGroup`/`except*`
-- **Why:** error handling is in ~7/12 lists; `else`/`finally` semantics and bare `except` are classic probes. `except*` (3.11, PEP 654) is new-signal and ties to TaskGroup. **[src + judgment]**
+- **Why:** error handling is in ~7/12 lists; `else`/`finally` semantics and bare `except` are classic probes. `except*` (3.11, PEP 654) is new-signal and ties to TaskGroup. **[src + judgment → confirmed]** (exception groups are one closing chapter, not the centre)
 - **Probes:** `finally` with `return` overriding exceptions (3.14 warns via PEP 765); `raise ... from` vs implicit `__context__`; `BaseException` vs `Exception` (why not to catch `KeyboardInterrupt`); EAFP vs LBYL; custom exception hierarchies; `add_note` (3.11).
 - **Misconceptions:** "`else` runs if no exception *in the whole function*"; "bare `except:` is just `except Exception`"; "`finally` can't change control flow".
 - **Animation:** control-flow paths lit up through try/except/else/finally for 4 cases, plus a traceback chain ("During handling…" vs "The above exception was the direct cause"). An exception group splitting through `except*` clauses. **Worthy (8–10 min).**
 - **Prereqs:** none.
 
-### Tier 2 — Strong (20)
 
-#### 1. `py.classes-instances-and-new-vs-init` — Class creation: `__new__` vs `__init__`, class vs instance attributes, `type()`
+#### 23. `py.classes-instances-and-new-vs-init` — Classes and instances: `__new__` vs `__init__`, class vs instance attributes, instance/class/static methods, `type()` [promoted from Tier 2 #1]
 - **Why:** "`__new__` vs `__init__`" and "class vs instance variable" appear in ~5/12. **[src]**
 - **Probes:** a shared class-level list as a bug; singletons via `__new__`; immutable subclass (`class Upper(str)` must use `__new__`); `type(name, bases, ns)`.
 - **Misconceptions:** "instance assignment changes the class attribute".
 - **Animation:** `C(...)` → `type.__call__` → `__new__` returns the object → `__init__` fills it. Class and instance `__dict__`s side by side. **Worthy, medium.**
 - **Prereqs:** T1 #13, #15.
+- **Review note:** OOP basics are asked in nearly every Indian product/service-company round (class vs instance variables, `@classmethod` vs `@staticmethod`, `__new__` vs `__init__`, singletons). Standard size (5-8 min). **[judgment → revised: promoted to Tier 1]**
+
+#### 24. `py.thread-safety-and-race-conditions` — Thread safety in Python: atomicity, locks, queues (with and without the GIL) [promoted from Tier 2 #7; Short, links `cs.race-conditions-critical-sections`]
+- **Why:** follows the GIL question ("so is my code thread-safe?"). Free-threading makes this more important. **[judgment → revised: promoted to Tier 1 (Short); "is my threaded code safe?" is the standard follow-up to the GIL question and asked at every level]**
+- **Probes:** `counter += 1` race (LOAD/ADD/STORE across a switch); `Lock`, `RLock`, `Condition`, `queue.Queue`; which builtin ops are effectively atomic (and why relying on that is fragile); per-object locks on builtins in free-threaded 3.13+.
+- **Misconceptions:** "the GIL means no races"; "list.append is atomic, so my compound logic is too".
+- **Animation:** two threads interleaving bytecodes on a shared counter, with a lost update, then a lock fixing it. **Very worthy, short-medium.**
+- **Prereqs:** `py.gil`, T2 #9 (optional).
+
+#### 25. `py.list-internals-and-complexity` — list/tuple/set/dict/deque: when to use which, time complexity and over-allocation [promoted from Tier 2 #12]
+- **Why:** "list vs tuple vs set vs dict, when to use each" appears in ~6/12 lists. Complexity matters in coding rounds. **[src]**
+- **Probes:** amortized append (geometric over-allocation); `insert(0)`/`pop(0)` O(n) → `collections.deque`; `x in list` O(n) vs set O(1); `heapq`; `bisect`.
+- **Misconceptions:** "lists are linked lists"; "`list.pop()` and `list.pop(0)` cost the same".
+- **Animation:** a dynamic array growing with a capacity bar, element shifts on insert(0) vs a deque block ring. **Worthy (6–8 min).**
+- **Prereqs:** T1 #14.
+- **Review note:** "list vs tuple vs set vs dict" plus Big-O of each is among the most common screening questions and also feeds coding rounds. Standard (6-8 min). **[src → promoted to Tier 1]**
+
+### Tier 2 — Strong (17 after review: minus #1, #7, #12 promoted and #14 demoted, plus #21 comprehensions)
+
+#### 1. `py.classes-instances-and-new-vs-init` — PROMOTED to Tier 1 #23
 
 #### 2. `py.slots-and-object-layout` — `__slots__`, instance `__dict__`, and memory layout
 - **Why:** an "interview essential" per several posts; one python-ideas benchmark showed ~512 B → ~200 B per instance. ~4/12. **[src]**
@@ -176,39 +201,34 @@ Entry format: **ID — Title**. Why · Probes · Misconceptions · Animation ang
 - **Why:** "when to use dataclass vs namedtuple" is common in modern lists (~4/12). **[src]**
 - **Probes:** `field(default_factory=list)` (mutable default again); `frozen=True` and hashing; `eq`/`order`; `__post_init__`; pydantic = validation at runtime vs dataclass = none.
 - **Misconceptions:** "dataclasses validate types".
-- **Animation:** low value as motion. **Better as short text + comparison table + questions.** **[judgment]**
+- **Animation:** low value as motion. **Better as short text + comparison table + questions.** **[judgment → confirmed]** (Tier 2, question-only)
 - **Prereqs:** T2 #2, `py.mutable-default-args`.
 
 #### 4. `py.abc-and-protocols` — Duck typing, ABCs and `typing.Protocol` (nominal vs structural)
-- **Why:** an OOP-depth probe for seniors (Udacity); Protocol (PEP 544) is the modern answer. ~4/12. **[src thin; judgment]**
+- **Why:** an OOP-depth probe for seniors (Udacity); Protocol (PEP 544) is the modern answer. ~4/12. **[src thin; judgment → confirmed: Tier 2, short text + questions]**
 - **Probes:** `collections.abc` and `__subclasshook__`; `isinstance` with `runtime_checkable`; why Protocol is preferred for typing third-party objects.
 - **Misconceptions:** "ABCs are required for interfaces"; "Protocol is checked at runtime".
 - **Animation:** two matching paths, "is it registered/inherited?" vs "does it have these methods?". **Medium. Could be short text.**
 - **Prereqs:** T1 #13.
 
 #### 5. `py.type-hints-and-generics` — Type hints in practice: generics, TypeVar/PEP 695, variance, `Any` vs `object`, annotations evaluation
-- **Why:** type hints appear in 2025/26 lists (techinterview.org title lists "type hints"). Used daily, and they matter in senior code review. **[src + judgment]**
+- **Why:** type hints appear in 2025/26 lists (techinterview.org title lists "type hints"). Used daily, and they matter in senior code review. **[src + judgment → confirmed: Tier 2; scope to everyday typing, keep variance to one chapter]**
 - **Probes:** hints are not enforced at runtime; `list[int]` vs `Sequence[int]` (invariance vs covariance); `Optional`/`X | None`; PEP 695 `def f[T](x: T) -> T` (3.12); 3.14 deferred evaluation of annotations (PEP 649/749).
 - **Misconceptions:** "hints make Python faster or safer at runtime"; "`list[Base]` accepts `list[Derived]`".
 - **Animation:** a variance demo (a list of Cats passed as a list of Animals, then a Dog appended, then the crash). **Medium. A good 6–8 min lesson.**
 - **Prereqs:** T2 #4.
 
 #### 6. `py.multiprocessing-and-pickling` — multiprocessing: start methods (fork/spawn/forkserver), pickling and shared state
-- **Why:** follow-up to "use processes for CPU-bound"; candidates get burned by `if __name__ == "__main__"`, unpicklable lambdas and fork+threads deadlocks. **[judgment; sources only touched indirectly]**
+- **Why:** follow-up to "use processes for CPU-bound"; candidates get burned by `if __name__ == "__main__"`, unpicklable lambdas and fork+threads deadlocks. **[judgment → confirmed: Tier 2]**
 - **Probes:** start method defaults (macOS spawn since 3.8; **POSIX default changed from fork to forkserver in 3.14** [my knowledge; verify]); copy-on-write and refcount defeating CoW; `Queue`/`Pipe`/`shared_memory`; pool chunksize.
 - **Misconceptions:** "child processes share globals"; "fork is always safe".
 - **Animation:** parent memory pages forked (CoW), then refcount writes dirtying pages. Spawn re-imports the main module. A pickled task crossing the pipe. **Worthy (8–10 min).**
 - **Prereqs:** `py.threads-vs-processes-vs-asyncio`, `py.python-memory-model-refcount-gc`.
 
-#### 7. `py.thread-safety-and-race-conditions` — Thread safety in Python: atomicity, locks, queues (with and without the GIL)
-- **Why:** follows the GIL question ("so is my code thread-safe?"). Free-threading makes this more important. **[judgment]**
-- **Probes:** `counter += 1` race (LOAD/ADD/STORE across a switch); `Lock`, `RLock`, `Condition`, `queue.Queue`; which builtin ops are effectively atomic (and why relying on that is fragile); per-object locks on builtins in free-threaded 3.13+.
-- **Misconceptions:** "the GIL means no races"; "list.append is atomic, so my compound logic is too".
-- **Animation:** two threads interleaving bytecodes on a shared counter, with a lost update, then a lock fixing it. **Very worthy, short-medium.**
-- **Prereqs:** `py.gil`, T2 #9 (optional).
+#### 7. `py.thread-safety-and-race-conditions` — PROMOTED to Tier 1 #24
 
 #### 8. `py.import-system-and-modules` — The import system: `sys.modules`, module caching, circular imports, `__name__ == "__main__"`
-- **Why:** circular imports and "why does my module run twice" are real-world burns; `__main__` idiom appears in ~4/12. **[src + judgment]**
+- **Why:** circular imports and "why does my module run twice" are real-world burns; `__main__` idiom appears in ~4/12. **[src + judgment → confirmed]**
 - **Probes:** import executes module once and caches; partial module objects in circular imports; `from x import y` binding a snapshot; packages and `__init__.py`; relative imports; `importlib.reload` caveats.
 - **Misconceptions:** "import copies code"; "`from m import x` sees later rebinding of `m.x`".
 - **Animation:** `sys.modules` dict filling while modules execute. A circular import catching a half-initialized module. **Worthy (8 min).**
@@ -222,37 +242,28 @@ Entry format: **ID — Title**. Why · Probes · Misconceptions · Animation ang
 - **Prereqs:** T1 #1.
 
 #### 10. `py.iterator-tools-itertools-functools` — Idiomatic iteration: `enumerate`, `zip`, `itertools`, `functools` (`lru_cache`, `partial`, `reduce`)
-- **Why:** "idiomatic style" is a signal dimension in the Four-Leaf rubric; `lru_cache` is a frequent ask. **[src thin + judgment]**
+- **Why:** "idiomatic style" is a signal dimension in the Four-Leaf rubric; `lru_cache` is a frequent ask. **[src thin + judgment → confirmed: Tier 2, text + questions]**
 - **Probes:** `lru_cache` requires hashable args and leaks via instance methods (`self` held); `zip(strict=True)` (3.10); `groupby` needs sorted input; `itertools.batched` (3.12).
 - **Misconceptions:** "groupby groups globally".
-- **Animation:** limited. **Better as text + questions.** An `lru_cache` hit/miss + LRU eviction could be a short animation. **[judgment]**
+- **Animation:** limited. **Better as text + questions.** An `lru_cache` hit/miss + LRU eviction could be a short animation. **[judgment → confirmed]**
 - **Prereqs:** `py.generators-and-iteration-protocol`.
 
 #### 11. `py.string-internals-and-unicode` — Strings: immutability, PEP 393 storage, encode/decode, bytes vs str
-- **Why:** `str` vs `bytes` and encoding errors are classic production bugs. `''.join` vs `+=` performance is commonly asked. **[judgment]**
+- **Why:** `str` vs `bytes` and encoding errors are classic production bugs. `''.join` vs `+=` performance is commonly asked. **[judgment → confirmed: Tier 2, Short]**
 - **Probes:** UTF-8 vs code points; `len("é")` with combining chars; why `''.join` is O(n); f-string features; 3.14 t-strings (PEP 750).
 - **Misconceptions:** "a str is bytes"; "`s += x` in a loop is always quadratic" (CPython has an in-place refcount-1 optimization, but don't rely on it).
 - **Animation:** PEP 393 width selection (Latin-1/UCS-2/UCS-4 per string) and the encode pipeline. **Medium. Maybe short.**
 - **Prereqs:** T1 #2.
 
-#### 12. `py.list-internals-and-complexity` — list/deque/dict/set time complexity and over-allocation
-- **Why:** "list vs tuple vs set vs dict, when to use each" appears in ~6/12 lists. Complexity matters in coding rounds. **[src]**
-- **Probes:** amortized append (geometric over-allocation); `insert(0)`/`pop(0)` O(n) → `collections.deque`; `x in list` O(n) vs set O(1); `heapq`; `bisect`.
-- **Misconceptions:** "lists are linked lists"; "`list.pop()` and `list.pop(0)` cost the same".
-- **Animation:** a dynamic array growing with a capacity bar, element shifts on insert(0) vs a deque block ring. **Worthy (6–8 min).**
-- **Prereqs:** T1 #14.
+#### 12. `py.list-internals-and-complexity` — PROMOTED to Tier 1 #25
 
 #### 13. `py.equality-ordering-and-total-ordering` — Rich comparisons, `NotImplemented`, sorting stability and `key=`
-- **Why:** sort questions in coding rounds (`key=`, stability/Timsort) are frequent. **[judgment]**
+- **Why:** sort questions in coding rounds (`key=`, stability/Timsort) are frequent. **[judgment → confirmed: Tier 2, question-only]**
 - **Probes:** `sorted` is stable (multi-key sorts); `key` vs `cmp_to_key`; `functools.total_ordering`; comparing mixed types raises TypeError in Py3.
-- **Animation:** a Timsort run-merge visualization belongs in DSA. Here **short text/questions only.** **[judgment]**
+- **Animation:** a Timsort run-merge visualization belongs in DSA. Here **short text/questions only.** **[judgment → confirmed]**
 - **Prereqs:** T1 #13.
 
-#### 14. `py.async-generators-and-async-iteration` — `async for`/`async with`, async generators, backpressure
-- **Why:** an asyncio follow-up in backend roles. **[judgment]**
-- **Probes:** `__aiter__`/`__anext__`; async generator finalization (`aclosing`); `asyncio.Queue(maxsize)` for backpressure; semaphores to bound concurrency.
-- **Animation:** a producer/consumer queue filling and blocking. **Medium.** Could be a chapter in T1 #20.
-- **Prereqs:** `py.asyncio-event-loop`.
+#### 14. `py.async-generators-and-async-iteration` — DEMOTED to Tier 3 #11 (specialised; fold a chapter into the asyncio lessons)
 
 #### 15. `py.asyncio-cancellation-and-timeouts` — Cancellation, timeouts and structured concurrency (TaskGroup)
 - **Why:** docs warn that swallowing `CancelledError` breaks TaskGroup/timeout. It is a real production burn and senior-level probe. **[src: asyncio docs]**
@@ -261,38 +272,45 @@ Entry format: **ID — Title**. Why · Probes · Misconceptions · Animation ang
 - **Prereqs:** `py.asyncio-event-loop`, `py.exceptions-and-exception-groups`.
 
 #### 16. `py.weakref-and-object-lifetime` — Object lifetime: `__del__`, weakrefs, finalizers, resource cleanup
-- **Why:** a memory follow-up ("how do you avoid a cache that leaks?"). **[judgment]**
+- **Why:** a memory follow-up ("how do you avoid a cache that leaks?"). **[judgment → confirmed]**
 - **Probes:** `WeakValueDictionary` caches; `weakref.finalize` vs `__del__`; why `__del__` timing is not guaranteed (PyPy, cycles); context managers for determinism.
-- **Animation:** a refcount dropping to 0 vs a weak arrow that doesn't count. **Could be a chapter of the existing memory lesson.** Separate ID only if the memory lesson is already long. **[judgment]**
+- **Animation:** a refcount dropping to 0 vs a weak arrow that doesn't count. **Could be a chapter of the existing memory lesson.** Separate ID only if the memory lesson is already long. **[judgment → confirmed]**
 - **Prereqs:** `py.python-memory-model-refcount-gc`.
 
 #### 17. `py.profiling-and-performance` — Making Python fast: profiling, vectorization, C extensions, and what actually helps
-- **Why:** "performance tradeoffs" is a senior focus (Udacity); "how would you speed this up?" is an open-ended favorite. **[src + judgment]**
+- **Why:** "performance tradeoffs" is a senior focus (Udacity); "how would you speed this up?" is an open-ended favorite. **[src + judgment → confirmed: Tier 2]**
 - **Probes:** `cProfile`/`py-spy`/`tracemalloc`; algorithmic fix first; local-variable lookups; NumPy vectorization (releases GIL, C loops); Cython/Rust (PyO3); `sys.setrecursionlimit` and no TCO.
 - **Misconceptions:** "micro-optimizations matter more than algorithms".
-- **Animation:** a flame-graph build-up. Moderately worthy; maybe 6 min. **[judgment]**
+- **Animation:** a flame-graph build-up. Moderately worthy; maybe 6 min. **[judgment → confirmed]**
 - **Prereqs:** T2 #9.
 
 #### 18. `py.packaging-venvs-and-dependency-management` — Environments and packaging: venv, pip, `pyproject.toml`, lockfiles, uv
-- **Why:** practitioner-relevant (packaging mentioned in senior lists). Interviews ask "how do you manage dependencies/reproducible builds?". **[src thin]**
+- **Why:** practitioner-relevant (packaging mentioned in senior lists). Interviews ask "how do you manage dependencies/reproducible builds?". **[src thin → confirmed: Tier 2, question-only]**
 - **Probes:** what a venv actually is (`sys.prefix`, site-packages); wheels vs sdists; pinning vs ranges; `pyproject.toml` (PEP 517/518/621); uv/poetry lockfiles.
 - **Animation:** low motion value. **Short text + questions.**
 - **Prereqs:** T2 #8.
 
 #### 19. `py.truthiness-and-short-circuit` — Truthiness, `and`/`or` return values, chained comparisons, walrus
-- **Why:** frequent quick-fire questions (`x or default` with `0`; `1 < x < 3`; `:=`). **[judgment]**
+- **Why:** frequent quick-fire questions (`x or default` with `0`; `1 < x < 3`; `:=`). **[judgment → confirmed: Tier 2, question-only]**
 - **Probes:** `and`/`or` return operands not bools; `a == b == c` chaining; `False == False in [False]` (wtfpython-style).
 - **Animation:** low. **Questions only.**
 - **Prereqs:** T1 #13.
 
 #### 20. `py.free-threading-and-subinterpreters` — Beyond the GIL: free-threaded CPython (3.13/3.14) and subinterpreters
 - **Why:** it is current and becoming standard; coddy notes mentioning it "signals current knowledge". **[src]**
-- **Probes:** how free-threading works (biased reference counting, per-object locks, mimalloc, QSBR, limited immortalization as of 3.14); single-thread overhead (~1% aarch64 macOS to ~8% x86-64 Linux per 3.14 docs); C extensions must opt in (`Py_mod_gil`), and importing a non-supporting one re-enables the GIL; subinterpreters with a per-interpreter GIL (PEP 684, 3.12; Python API PEP 734, 3.14).
+- **Probes:** how free-threading works (biased reference counting, per-object locks, mimalloc, QSBR, limited immortalization as of 3.14 [Unverified: exact set of immortalized objects, check the 3.14 free-threading howto]); single-thread overhead (~1% aarch64 macOS to ~8% x86-64 Linux per 3.14 docs; **Verified** to my recollection, but treat the numbers as Unverified and re-read the howto before showing them); C extensions must opt in (`Py_mod_gil`), and importing a non-supporting one re-enables the GIL; subinterpreters with a per-interpreter GIL (PEP 684, 3.12; Python API PEP 734, 3.14).
 - **Misconceptions:** "3.13 removed the GIL"; "free-threaded = default"; "no GIL = no need for locks".
 - **Animation:** biased refcount (owner thread fast path, shared-counter slow path), threads running on N cores. **Worthy.** It could alternatively be a final chapter of `py.gil`. **Recommendation:** keep it separate, because `py.gil` is already long and this area will keep evolving (version-stamp it).
 - **Prereqs:** `py.gil`, `py.python-memory-model-refcount-gc`.
 
-### Tier 3 — Niche / optional (10)
+#### 21. `py.comprehensions-and-generator-expressions` — Comprehensions vs generator expressions (memory, laziness, scope) [demoted from Tier 1 #12]
+- **Why:** "list comprehension vs generator" is asked separately from generators in ~6/12. **[src]**
+- **Probes:** memory of `sum([...])` vs `sum(...)`; iterating a genexp twice; nested comprehension order; 3.12 inlining (PEP 709).
+- **Misconceptions:** "comprehensions are always faster than loops" (usually modestly); "a genexp is reusable".
+- **Animation:** a list being fully materialized vs a pull-based pipeline where one item flows at a time. **Partly overlaps #11.** Recommend **short text + questions**, or a single chapter inside #11. **[judgment → revised: demoted to Tier 2; a chapter of the generators lesson plus questions, not its own animation]**
+- **Prereqs:** `py.generators-and-iteration-protocol`.
+
+### Tier 3 — Niche / optional (10 after review: #10 moved to Skip, #11 async generators added)
 
 1. **`py.metaclasses`** — Metaclasses and `__init_subclass__`. Asked mostly to filter seniors. Tim Peters: "if you wonder whether you need them, you don't." Teach `type` as the default metaclass, `__prepare__`, and how `__init_subclass__` (3.6) covers ~99% of uses (plugin registries). Animation: class-statement execution pipeline. Prereqs: T2 #1, T1 #15.
 2. **`py.pattern-matching`** — Structural pattern matching (`match`/`case`, 3.10). It is rarely interviewed but has traps (a capture pattern `case x:` binds instead of comparing; dotted names compare). **Text + questions.**
@@ -303,7 +321,8 @@ Entry format: **ID — Title**. Why · Probes · Misconceptions · Animation ang
 7. **`py.logging-design`** — logger hierarchy, handlers, why not `print`; lazy `%` formatting. **Text only.**
 8. **`py.pickle-and-serialization-security`** — pickle executes code (`__reduce__`), never unpickle untrusted data; json vs pickle vs msgpack. **Question + short text.**
 9. **`py.recursion-limits-and-frames`** — no TCO, `RecursionError`, frame objects, 3.11 cheaper frames / 3.12 C-stack changes. **Question only**, or fold into T2 #9.
-10. **`py.descriptors-advanced-orms`** — How ORMs/pydantic use descriptors plus `__set_name__` and metaclasses (Django model fields). Optional applied sequel to T1 #15.
+10. ~~`py.descriptors-advanced-orms`~~ — **Moved to Skip** (ORM internals are niche for this audience; `py.attribute-lookup-and-descriptors` covers `__set_name__` briefly).
+11. **`py.async-generators-and-async-iteration`** — `async for`/`async with`, async generators (`aclosing`), `asyncio.Queue(maxsize)` backpressure. Demoted from Tier 2: specialised for this audience. Prereqs: `py.asyncio-event-loop`.
 
 ---
 
@@ -327,6 +346,7 @@ Entry format: **ID — Title**. Why · Probes · Misconceptions · Animation ang
 | "Is Python slower than Java/C?" debates | Opinion. Performance belongs in `py.profiling-and-performance` as practice, not as a debate. |
 | `pass`/`continue`/`break`, `global` keyword definitions in isolation | One-line answers. `global`/`nonlocal` live in the scope lesson. |
 | Separate lessons for `map`/`filter`/`reduce` | Text-level. Fold into the itertools/functools entry. |
+| ORM/pydantic descriptor internals, async generators as standalone lessons | Too niche for 2–8 yr roles (reviewed 2026-11-28). A chapter in the descriptor / asyncio lessons is enough. |
 | Data-science libraries (pandas/NumPy APIs) in the *Python* domain | They are role-specific (data roles) and belong in `data-engineering`/`ml` domains. |
 
 ---
@@ -402,4 +422,13 @@ Note: WebFetch was blocked (DNS) for all external hosts in this session, so the 
 - https://github.com/satwikkansal/wtfpython — canonical gotcha collection (hash(5)==hash(5.0), bool subclass of int).
 - https://cdn.jsdelivr.net/gh/fluentpython/example-code-2e@master/README.md — Fluent Python 2e structure (data model, descriptors, class metaprogramming, concurrency).
 
-**Facts from my own knowledge to verify before authoring** (not confirmed by the searches above): the 3.14 multiprocessing default start method change to `forkserver` on POSIX (non-macOS); the 3.14 incremental GC; PEP 765 (`return` in `finally` warning, 3.14); PEP 649/749 deferred annotations (3.14); PEP 750 t-strings (3.14); PEP 734 `concurrent.interpreters` (3.14); PEP 709 comprehension inlining (3.12); managed-dict shrinkage of plain instances in 3.11+.
+**Facts from my own knowledge to verify** (reviewed 2026-11-28; verdicts below):
+- 3.14 default start method `forkserver` on POSIX other than macOS: **Verified** (macOS and Windows stay `spawn`; `fork` is still available explicitly).
+- 3.14 incremental GC: **Verified** that it shipped in 3.14 (two generations); **Corrected** the 3.13 description (3.13 final kept the three-generation GC; the incremental GC was reverted before 3.13.0). **Unverified:** whether any 3.14.x patch release has since changed it; check primary release notes.
+- PEP 765 (`return`/`break`/`continue` leaving a `finally` block now emits a SyntaxWarning, 3.14): **Verified**.
+- PEP 649/749 deferred annotation evaluation (3.14): **Verified**.
+- PEP 750 template strings (3.14): **Verified**.
+- PEP 734 `concurrent.interpreters` and `InterpreterPoolExecutor` (3.14): **Verified**.
+- PEP 709 comprehension inlining (3.12): **Verified**.
+- Managed-dict / smaller plain instances in 3.11+: **Verified** in direction; exact byte numbers (e.g. ~512 B to ~200 B) are **Unverified** and version-dependent, so measure with `sys.getsizeof`/`tracemalloc` before quoting.
+- Also checked: PEP 703 free-threading experimental in 3.13, supported but opt-in in 3.14 via PEP 779, binary `python3.14t`: **Verified**. JIT (PEP 744) experimental and off by default in 3.13 and 3.14: **Verified**. PEP 836 and its target version: **Unverified**. PEP 659 (3.11), PEP 654 (3.11), PEP 683 immortal objects (3.12), PEP 684 per-interpreter GIL (3.12): **Verified**. Compact dict in 3.6 with ordering guaranteed in 3.7, 2/3 resize load factor, small-int cache -5..256, `sys.getswitchinterval()` 5 ms, pymalloc 512-byte threshold: **Verified**. Free-threaded single-thread overhead range: see Tier 2 #20 (numbers Unverified).

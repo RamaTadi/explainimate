@@ -8,7 +8,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ClientManifest, Section } from '@/content/schema';
 import { applyTheme } from '@/design/theme';
 import { carryOverMerged } from '@/lib/srs/queue';
-import type { CardRecord, RatingValue } from '@/lib/srs/scheduler';
+import { applyReview, type CardRecord, type RatingValue } from '@/lib/srs/scheduler';
 import { AccountStore } from './account';
 import { GuestStore } from './guest';
 import { DEFAULT_SETTINGS, type ProgressStore, type UserSettings } from './types';
@@ -29,7 +29,15 @@ interface Ctx {
   cards: Map<string, CardRecord>;
   settings: UserSettings;
   error: string | null;
+  /**
+   * Record a review. Resolves immediately with the locally computed card (optimistic);
+   * the store write happens in the background and the authoritative card replaces it.
+   * If the write fails the card is rolled back and `syncError` is set.
+   */
   review: (itemId: string, section: Section, rating: RatingValue, contentVersion: number) => Promise<CardRecord>;
+  /** Last background save failure, shown as a banner; cleared by `clearSyncError`. */
+  syncError: string | null;
+  clearSyncError: () => void;
   saveSettings: (p: Partial<UserSettings>) => Promise<void>;
   reload: () => Promise<void>;
   setUser: (u: AuthUser | null) => Promise<void>;
@@ -54,6 +62,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const [cards, setCards] = useState<Map<string, CardRecord>>(new Map());
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
   const [error, setError] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const cardsRef = useRef(cards);
+  cardsRef.current = cards;
   const storeRef = useRef<ProgressStore | null>(null);
   const [store, setStore] = useState<ProgressStore | null>(null);
 
@@ -110,10 +121,27 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const review = useCallback(async (itemId: string, section: Section, rating: RatingValue, contentVersion: number) => {
     const s = storeRef.current;
     if (!s) throw new Error('not ready');
-    const card = await s.review({ itemId, section, rating, contentVersion });
-    setCards((prev) => new Map(prev).set(itemId, card));
-    return card;
+    const prev = cardsRef.current.get(itemId);
+    // Optimistic: same FSRS maths the store/server runs, so the UI moves on instantly.
+    const { card: optimistic } = applyReview(prev, { itemId, section, rating, contentVersion, now: new Date(), logId: 'local' });
+    setCards((m) => new Map(m).set(itemId, optimistic));
+    s.review({ itemId, section, rating, contentVersion })
+      .then((card) => {
+        setCards((m) => new Map(m).set(itemId, card));
+        setSyncError(null);
+      })
+      .catch((e: Error) => {
+        setCards((m) => {
+          const next = new Map(m);
+          if (prev) next.set(itemId, prev);
+          else next.delete(itemId);
+          return next;
+        });
+        setSyncError(`Couldn’t save your last rating (${e.message}). That card will come back so you can rate it again.`);
+      });
+    return optimistic;
   }, []);
+  const clearSyncError = useCallback(() => setSyncError(null), []);
 
   const saveSettings = useCallback(async (p: Partial<UserSettings>) => {
     const s = storeRef.current;
@@ -129,8 +157,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const setUser = useCallback((u: AuthUser | null) => pick(u, manifest), [pick, manifest]);
 
   const value = useMemo<Ctx>(
-    () => ({ ready, mode: user ? 'account' : 'guest', user, accountsEnabled, store, guest: typeof window === 'undefined' ? null : getGuest(), manifest, cards, settings, error, review, saveSettings, reload, setUser }),
-    [ready, user, accountsEnabled, store, manifest, cards, settings, error, review, saveSettings, reload, setUser],
+    () => ({ ready, mode: user ? 'account' : 'guest', user, accountsEnabled, store, guest: typeof window === 'undefined' ? null : getGuest(), manifest, cards, settings, error, review, syncError, clearSyncError, saveSettings, reload, setUser }),
+    [ready, user, accountsEnabled, store, manifest, cards, settings, error, review, syncError, clearSyncError, saveSettings, reload, setUser],
   );
   return <ProgressCtx.Provider value={value}>{children}</ProgressCtx.Provider>;
 }

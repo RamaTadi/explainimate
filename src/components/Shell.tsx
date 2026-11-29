@@ -26,7 +26,7 @@ export function BrandMark() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname() ?? '/';
-  const { user, ready } = useProgress();
+  const { user, ready, syncError, clearSyncError } = useProgress();
   const active = (href: string) => path === href || path.startsWith(href + '/');
   return (
     <div className="shell">
@@ -61,6 +61,15 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main className="main" id="main">
+        {syncError && (
+          <div className="notice row" role="alert" style={{ marginBottom: 16 }}>
+            <span>{syncError}</span>
+            <span className="spacer" />
+            <button className="btn btn-sm" onClick={clearSyncError}>
+              Dismiss
+            </button>
+          </div>
+        )}
         {children}
       </main>
       <nav className="tabbar" aria-label="Main">

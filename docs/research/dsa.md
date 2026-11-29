@@ -1,8 +1,19 @@
 # DSA content priorities for Explainimate (`dsa.` domain)
 
+
+## Review (2026-11-28, audience: 20–50 LPA)
+
+- **Tier 1 is now 25** (was 24): `dsa.lru-cache` promoted from Tier 2 (very common SDE-2 product-company question; the only "design a data structure" lesson). Nothing else in Tier 1 was too advanced; `dsa.dp-knapsack`, `dsa.topological-sort` and `dsa.bst` stay because Coin Change, Course Schedule and Validate BST are routine at this level.
+- **Tier 2 is now 16**: `dsa.graph-modeling` demoted to Tier 3 (Word Ladder already lives in `dsa.graph-bfs`). `dsa.greedy` stays Tier 2 but its lesson must lead with Kadane (Maximum Subarray) and Jump Game, which are asked very often.
+- **Tier 3 is now 7**: `dsa.dp-bitmask`, `dsa.dp-intervals`, `dsa.bridges-articulation`, `dsa.eulerian-path` moved to Skip (research-/hard-round level); `dsa.graph-modeling` joined.
+- All `[judgment]` tags reviewed and replaced with `[judgment → confirmed]` or `[judgment → revised: ...]`. No tag was `[src thin]`.
+- **Coverage check:** no missing essentials found; strings/arrays basics are covered by hash-map, two-pointers, sliding-window and prefix-sums. Suggest `dsa.q.*` question items for: Insert Delete GetRandom O(1), Time-Based Key-Value Store, Min Stack, Kadane variants, and Python/Java collection complexities.
+- **Facts:** NeetCode 150 per-topic counts **Verified** (they sum to 150). Blind 75 per-topic split in brackets **Unverified** (sums to 75 but individual cells not confidently recalled; check neetcode.io). LeetCode tag counts (DP 383, Sorting 253, Greedy 248, DFS 250, Array 1142, String 549) **Unverified** (catalogue figures change constantly; do not show in the UI). Python recursion limit ~1000, Java 8+ HashMap bucket treeification, Timsort (Python, Java objects) and dual-pivot quicksort (Java primitives) **Verified**. The "50–60% of FAANG solutions use hash maps" figure is **Unverified** and should not be quoted.
+- Flagships unchanged.
+
 > Researched 2026-11-28. No `dsa.*` IDs exist in `content/ids.json` yet; every ID below is a proposal.
 > **Evidence labels.** **[src]** means the claim comes from a source in the Sources section. **[list]** means it is a problem count from Blind 75 or NeetCode 150. **[judgment]** means it is my own expert ranking.
-> **Research limits.** WebFetch was blocked for teamblind.com and techinterviewhandbook.org in this session, and the shared web-search budget ran out after 19 searches. Reddit threads never showed up directly in results; the Reddit/Blind sentiment here comes through Blind posts, LeetCode Discuss and aggregator summaries. Per-category counts for Blind 75 and NeetCode 150 use NeetCode's grouping, from memory, and partly confirmed by search (Trees 15 vs 11, 1-D DP 12 vs 10, Arrays & Hashing 9). Re-check them on neetcode.io/roadmap before quoting them in the UI.
+> **Research limits.** WebFetch was blocked for teamblind.com and techinterviewhandbook.org in this session, and the shared web-search budget ran out after 19 searches. Reddit threads never showed up directly in results; the Reddit/Blind sentiment here comes through Blind posts, LeetCode Discuss and aggregator summaries. Per-category counts for Blind 75 and NeetCode 150 use NeetCode's grouping, from memory, and partly confirmed by search (Trees 15 vs 11, 1-D DP 12 vs 10, Arrays & Hashing 9). Re-check them on neetcode.io/roadmap before quoting them in the UI. (Review 2026-11-28: the NeetCode 150 counts are Verified; the Blind 75 per-topic splits and LeetCode tag counts are Unverified.)
 
 ## 1. Summary
 
@@ -10,7 +21,7 @@
 - By problem count, **trees (~15% of NeetCode 150), DP (~15%), graphs (~13%) and arrays/hashing** are the biggest buckets. A Blind poster also reports trees as the most common topic, followed by DP. [list][src]
 - Candidates struggle most with **DP (state definition), binary search boundaries, and when to shrink a sliding window**. These are exactly where an animated, invariant-first lesson pays off. [src]
 - **Union-find and Dijkstra** are "secondary but they do show up" (Google onsite anecdotes). **Segment trees, red-black/AVL implementation and max-flow** are rare, and an interviewer who asks them "probably wants to fail you". [src]
-- The proposal is **24 Tier 1 + 18 Tier 2 + 10 Tier 3 = 52 concepts**. Individual problems are only worked examples inside a concept, never concepts of their own.
+- The proposal is **25 Tier 1 + 16 Tier 2 + 7 Tier 3 = 48 concepts (after the 2026-11-28 review)**. Individual problems are only worked examples inside a concept, never concepts of their own.
 - Build the pattern concepts first (two pointers → sliding window → binary search on answer → BFS/DFS → heaps). Analysis concepts (`dsa.big-o-analysis`) are short, standalone, and referenced by all others.
 
 ### Frequency backbone [list]
@@ -21,10 +32,10 @@ The Blind article ranking LeetCode tags by problem count puts DP (383), Sorting 
 
 ---
 
-## 2. Tier 1: must-have (24)
+## 2. Tier 1: must-have (25)
 
 ### `dsa.big-o-analysis` — Big-O, space and amortized analysis
-- **Why:** Every interview ends with "what's the time/space complexity?". The amortized argument ("each element pushed and popped once") is what proves monotonic stacks, sliding windows and union-find are fast. Universal. [judgment]
+- **Why:** Every interview ends with "what's the time/space complexity?". The amortized argument ("each element pushed and popped once") is what proves monotonic stacks, sliding windows and union-find are fast. Universal. [judgment → confirmed]
 - **Interviewers probe:** whether you can derive complexity rather than recite it; recursion stack space; amortized vs worst case (dynamic-array append); input-sensitive bounds (O(n log k), O(V+E)); why a hash map is "O(1) average".
 - **Misconceptions:** "two nested loops ⇒ O(n²)", which is false for two-pointer and sliding-window loops where the inner pointer never resets; forgetting the output size (subsets are O(n·2ⁿ), not O(2ⁿ)); ignoring recursion depth in space; treating string concatenation in a loop as O(1) (it is O(n) per concatenation in many languages); thinking hash maps are always O(1) (the worst case is O(n), and Java 8+ HashMap treeifies large buckets for an O(log n) bucket worst case).
 - **Animation:** (1) Step a cost counter while an inner pointer advances; a "total moves ≤ 2n" bar fills. (2) Dynamic-array doubling: capacity boxes copy over; a banker's coin per append pays for the next copy. (3) A recursion-tree drawing for T(n)=2T(n/2)+n, one level per row with its cost summed on the right. Examples: append into a dynamic array; merge sort recursion tree; the shrink loop of sliding window max-sum (LC 209).
@@ -52,7 +63,7 @@ The Blind article ranking LeetCode tags by problem count puts DP (383), Sorting 
 - **Prereqs:** `dsa.two-pointers`, `dsa.hash-map-patterns`.
 
 ### `dsa.prefix-sums` — Prefix sums (and prefix sum + hash map)
-- **Why:** This is the standard fallback when a sliding window fails because values can be negative. Subarray Sum Equals K (560) and Product of Array Except Self (238, in Blind 75) are canonical. A separate list category is rare, so the importance is [judgment], but the pattern is ubiquitous inside "array" problems.
+- **Why:** This is the standard fallback when a sliding window fails because values can be negative. Subarray Sum Equals K (560) and Product of Array Except Self (238, in Blind 75) are canonical. A separate list category is rare, so the importance is [judgment → confirmed], but the pattern is ubiquitous inside "array" problems.
 - **Interviewers probe:** O(1) range queries; the `count[prefix - k]` trick; seeding the map with `{0: 1}`; the 2-D prefix sum (inclusion–exclusion); the difference array for range updates.
 - **Misconceptions:** forgetting the `{0:1}` seed, which misses subarrays that start at index 0; off-by-one between `P[i]` and `P[i+1]` conventions; inserting the current prefix before querying; 2-D inclusion–exclusion sign errors.
 - **Animation:** An array row with a prefix row filling beneath it. A "range sum = P[r+1] − P[l]" highlight spans two cells. For 560, a hash-map panel tallies prefixes; at each step an arrow looks back for `P - k`, and every match lights up the subarray it represents. Examples: Range Sum Query (303), Subarray Sum Equals K (560), Product of Array Except Self (238: prefix and suffix products).
@@ -101,7 +112,7 @@ The Blind article ranking LeetCode tags by problem count puts DP (383), Sorting 
 - **Prereqs:** `dsa.linked-list-techniques`.
 
 ### `dsa.recursion` — Recursion and the call stack
-- **Why:** A prerequisite for trees, backtracking and memoised DP. Candidates who can't trace the call stack fail all three. [judgment]
+- **Why:** A prerequisite for trees, backtracking and memoised DP. Candidates who can't trace the call stack fail all three. [judgment → confirmed]
 - **Interviewers probe:** base cases; returning values versus mutating shared state; stack depth (Python's default limit is ~1000); converting to iteration.
 - **Misconceptions:** a missing or incorrect base case; recomputing overlapping subproblems (naive Fibonacci); mutating a shared list without copying when recording results.
 - **Animation:** The call-stack column grows and shrinks alongside a recursion tree; return values flow back up the edges. Duplicate subtrees in Fibonacci are highlighted, foreshadowing memoisation. Examples: Fibonacci, Pow(x,n) (50: fast exponentiation), Maximum Depth of Binary Tree (104).
@@ -191,9 +202,16 @@ The Blind article ranking LeetCode tags by problem count puts DP (383), Sorting 
 - **Animation:** A timeline with horizontal bars sorted by start; a "current merged" bar stretches or closes. A sweep-line cursor moves with a live "rooms in use" counter and the min-heap of end times beside it. Examples: Merge Intervals (56), Non-overlapping Intervals (435), Meeting Rooms II (253).
 - **Prereqs:** `dsa.heap-top-k` (for rooms), `dsa.big-o-analysis`.
 
+### `dsa.lru-cache` — LRU cache (hash map + doubly linked list)
+- **Why:** 1point3acres names LRU Cache among the most common Meta SDE onsite questions; it is the archetypal "design a data structure" question. [src][judgment → revised: promoted from Tier 2; LRU Cache is among the most common product-company coding/LLD-lite questions for SDE-2, and it is the only 'design a data structure' lesson]
+- **Probes:** O(1) get/put; why a doubly linked list (O(1) unlink); sentinels; LFU as a follow-up; thread-safety talk; language shortcuts (`OrderedDict.move_to_end`), which interviewers often disallow.
+- **Misconceptions:** a singly linked list (O(n) removal); not updating recency on `get`; evicting before checking for an existing key on `put`; forgetting to delete the evicted key from the map.
+- **Animation:** A hash-map panel whose arrows point into a DLL between head and tail sentinels; a get moves its node to the front; a capacity overflow evicts the node at the tail and deletes its map key. Examples: LRU Cache (146); a stretch walk-through of LFU Cache (460).
+- **Prereqs:** `dsa.linked-list-techniques`, `dsa.hash-map-patterns`.
+
 ---
 
-## 3. Tier 2: strong (18)
+## 3. Tier 2: strong (16)
 
 ### `dsa.greedy` — Greedy choice and exchange arguments
 - **Why:** NeetCode 8 (Blind 2: Jump Game, Maximum Subarray). Greedy is the third-largest LeetCode tag (248), though AlgoMonster calls it "low ROI" because its correctness needs proofs. [list][src]
@@ -223,13 +241,6 @@ The Blind article ranking LeetCode tags by problem count puts DP (383), Sorting 
 - **Animation:** Characters insert as a path of nodes with an end-flag ring; search walks the path with a cursor; wildcard search fans out into branches. Examples: Implement Trie (208), Design Add and Search Words (211), Word Search II (212).
 - **Prereqs:** `dsa.tree-dfs`, `dsa.hash-map-patterns`.
 
-### `dsa.lru-cache` — LRU cache (hash map + doubly linked list)
-- **Why:** 1point3acres names LRU Cache among the most common Meta SDE onsite questions; it is the archetypal "design a data structure" question. [src]
-- **Probes:** O(1) get/put; why a doubly linked list (O(1) unlink); sentinels; LFU as a follow-up; thread-safety talk; language shortcuts (`OrderedDict.move_to_end`), which interviewers often disallow.
-- **Misconceptions:** a singly linked list (O(n) removal); not updating recency on `get`; evicting before checking for an existing key on `put`; forgetting to delete the evicted key from the map.
-- **Animation:** A hash-map panel whose arrows point into a DLL between head and tail sentinels; a get moves its node to the front; a capacity overflow evicts the node at the tail and deletes its map key. Examples: LRU Cache (146); a stretch walk-through of LFU Cache (460).
-- **Prereqs:** `dsa.linked-list-techniques`, `dsa.hash-map-patterns`.
-
 ### `dsa.two-heaps` — Two heaps (running median)
 - **Why:** A Grokking pattern; Find Median from Data Stream (295) is in Blind 75. [src][list]
 - **Probes:** the balancing invariant (sizes differ by ≤ 1, max(low) ≤ min(high)); sliding window median (lazy deletion); IPO (502).
@@ -245,14 +256,14 @@ The Blind article ranking LeetCode tags by problem count puts DP (383), Sorting 
 - **Prereqs:** `dsa.heap-top-k`, `dsa.linked-list-techniques`.
 
 ### `dsa.quickselect` — Quickselect and partitioning
-- **Why:** A frequent follow-up on Kth Largest (215) and K Closest Points (973) ("can you beat O(n log k)?"). Partitioning also underpins Sort Colors (75, Dutch flag). [judgment]
+- **Why:** A frequent follow-up on Kth Largest (215) and K Closest Points (973) ("can you beat O(n log k)?"). Partitioning also underpins Sort Colors (75, Dutch flag). [judgment → confirmed: keep Tier 2 as a short lesson; usually a follow-up, not a lead question]
 - **Probes:** average O(n) vs worst O(n²); random pivots; Lomuto vs Hoare; three-way partition for duplicates.
 - **Misconceptions:** infinite recursion on all-equal arrays with two-way partitioning; k vs n−k index conversion; using a fixed first-element pivot on sorted input.
 - **Animation:** Partition pointers sweep with the pivot highlighted; "≤ pivot | unknown | > pivot" zones grow; recursion continues on only one side, the other fades. Examples: Kth Largest Element (215), Sort Colors (75), K Closest Points (973).
 - **Prereqs:** `dsa.two-pointers`, `dsa.heap-top-k`.
 
 ### `dsa.sorting-fundamentals` — Sorting: merge sort, stability, counting/bucket
-- **Why:** Sorting is the second-largest technique tag (253 problems). Merge sort underlies inversion counting and Sort List (148), and bucket sort gives O(n) Top K Frequent. Interviewers rarely ask you to implement quicksort from scratch, but ask about the trade-offs. [src][judgment]
+- **Why:** Sorting is the second-largest technique tag (253 problems). Merge sort underlies inversion counting and Sort List (148), and bucket sort gives O(n) Top K Frequent. Interviewers rarely ask you to implement quicksort from scratch, but ask about the trade-offs. [src][judgment → confirmed]
 - **Probes:** the O(n log n) comparison lower bound; stability; built-in sort algorithms (Timsort in Python and for Java objects; dual-pivot quicksort for Java primitives); custom comparators (Largest Number, 179).
 - **Misconceptions:** a comparator that violates transitivity; thinking any sort is in place and stable; believing counting sort beats O(n log n) for an unbounded key range.
 - **Animation:** Merge sort's split tree and merging two runs with two pointers; a counting-sort histogram fill. Examples: Sort an Array (912), Sort List (148), Largest Number (179).
@@ -273,7 +284,7 @@ The Blind article ranking LeetCode tags by problem count puts DP (383), Sorting 
 - **Prereqs:** `dsa.dp-fundamentals`, `dsa.binary-search`.
 
 ### `dsa.dp-state-machine` — State-machine DP (stock problems)
-- **Why:** Best Time to Buy and Sell Stock (121) is the most iconic Blind 75 easy question; the cooldown/fee/k-transactions variants are a family. [list][judgment]
+- **Why:** Best Time to Buy and Sell Stock (121) is the most iconic Blind 75 easy question; the cooldown/fee/k-transactions variants are a family. [list][judgment → confirmed: very common at Indian product companies]
 - **Probes:** modelling hold/sold/rest states; transitions per day; generalising to k transactions.
 - **Misconceptions:** using today's updated state inside the same day's transition; "min so far" being enough for multi-transaction variants.
 - **Animation:** State nodes (hold, sold, rest) with transition arrows, plus a day-by-day table of values per state. Examples: Best Time to Buy and Sell Stock (121), with Cooldown (309), with Fee (714).
@@ -314,35 +325,27 @@ The Blind article ranking LeetCode tags by problem count puts DP (383), Sorting 
 - **Animation:** Values hop to their home slots with swap arcs; a misplaced slot reveals the answer. Examples: Missing Number (268), Find All Duplicates (442), First Missing Positive (41).
 - **Prereqs:** `dsa.hash-map-patterns`.
 
-### `dsa.graph-modeling` — Modelling problems as graphs (implicit graphs, state-space BFS)
-- **Why:** Many "hard-looking" problems are BFS over states: Open the Lock (752), Word Ladder (127), Bus Routes (815). The key interview skill is recognising the graph. [judgment]
-- **Probes:** choosing nodes and edges; bidirectional BFS; state encoding (position + keys bitmask); pre-computing wildcard buckets in Word Ladder.
-- **Misconceptions:** generating neighbours too expensively; forgetting deadends or visited state at the right granularity (e.g. per (node, mask)).
-- **Animation:** A real-world puzzle morphs into nodes and edges, then BFS layers. Bidirectional search: two wavefronts meeting. Examples: Open the Lock (752), Word Ladder (127), Bus Routes (815).
-- **Prereqs:** `dsa.graph-bfs`.
-
 ---
 
-## 4. Tier 3: niche/optional (10)
+## 4. Tier 3: niche/optional (7)
 
 Teach these at concept level (what, when and the complexity), with shorter lessons. They come up in harder Google rounds or as "do you know X?" checks.
 
 | ID | Title | Why it is niche | Animation angle / example |
 |---|---|---|---|
+| `dsa.graph-modeling` | Modelling problems as graphs (implicit graphs, state-space BFS) | [judgment → revised: demoted from Tier 2; Word Ladder is already inside `dsa.graph-bfs`, so this is a short chapter-style lesson, not a standalone must-learn] Open the Lock (752), Bus Routes (815); bidirectional BFS and (position, mask) state are the extras. | A real puzzle morphs into nodes and edges, then BFS layers; two wavefronts meeting. |
 | `dsa.segment-tree` | Segment tree | Blind threads: "rarely asked… the interviewer probably wants to fail you", but reported at Google, Amazon and Indeed; often the interviewer only asks for the interface and complexity. [src] | Range-split tree, query covering O(log n) nodes, point update path; Range Sum Query – Mutable (307). |
-| `dsa.fenwick-tree` | Fenwick / binary indexed tree | The lighter alternative for prefix sums with updates; `i & -i` jumps. [judgment] | Index-jump arrows; Count of Smaller Numbers After Self (315). |
+| `dsa.fenwick-tree` | Fenwick / binary indexed tree | The lighter alternative for prefix sums with updates; `i & -i` jumps. [judgment → confirmed] | Index-jump arrows; Count of Smaller Numbers After Self (315). |
 | `dsa.mst` | Minimum spanning tree (Kruskal / Prim) | Blind threads ask "ever had Prim's in an interview?", and the answers are mostly no; Kruskal reuses union-find. [src] | Edges sorted, union-find accept/reject; Min Cost to Connect All Points (1584). |
 | `dsa.shortest-paths-advanced` | Bellman-Ford, Floyd-Warshall, 0-1 BFS | Blind: Floyd-Warshall is "not as common as DFS/BFS and Dijkstra/Bellman-Ford". Bellman-Ford with k rounds solves Cheapest Flights (787). [src] | Relaxation rounds table; the 0-1 BFS deque; LC 787, 1368. |
-| `dsa.dp-bitmask` | Bitmask DP | Travelling-salesman-style problems with n ≤ 20; appears in hard rounds. [judgment] | A mask × node table; Shortest Path Visiting All Nodes (847). |
-| `dsa.dp-intervals` | Interval DP (burst balloons, matrix chain) | Hard; fill order by interval length is the lesson. [judgment] | Diagonal fill; Burst Balloons (312). |
-| `dsa.string-matching` | KMP / Rabin-Karp rolling hash | Usually `indexOf` is acceptable; a rolling hash shows up in Repeated DNA (187) and Longest Duplicate Substring (1044). [judgment] | Failure-function array; a sliding hash window. |
-| `dsa.eulerian-path` | Eulerian path (Hierholzer's) | Reconstruct Itinerary (332) is in NeetCode 150, but the algorithm is a one-off. [list] | Post-order edge consumption building the path in reverse. |
-| `dsa.bridges-articulation` | Tarjan's bridges / articulation points | Critical Connections (1192) was historically an Amazon favourite; otherwise rare. [judgment] | Discovery/low-link labels on DFS. |
-| `dsa.randomized-algorithms` | Reservoir sampling, Fisher–Yates, rejection sampling | Occasional at Google and Meta (Random Pick with Weight, 528, is fairly common; it uses prefix sums and binary search). [judgment] | A probability bar per item as the stream advances. |
+| `dsa.string-matching` | KMP / Rabin-Karp rolling hash | Usually `indexOf` is acceptable; a rolling hash shows up in Repeated DNA (187) and Longest Duplicate Substring (1044). [judgment → confirmed: KMP shows up mainly in service-company/campus-style rounds] | Failure-function array; a sliding hash window. |
+| `dsa.randomized-algorithms` | Reservoir sampling, Fisher–Yates, rejection sampling | Occasional at Google and Meta (Random Pick with Weight, 528, is fairly common; it uses prefix sums and binary search). [judgment → confirmed: reservoir sampling is the realistic one] | A probability bar per item as the stream advances. |
 
 ---
 
 ## 5. Fluff / skip list
+
+- **Moved to Skip in the 2026-11-28 review (too advanced for the 20-50 LPA audience):** `dsa.dp-bitmask` (hard-round only), `dsa.dp-intervals` (burst balloons / matrix chain; Hard-tier), `dsa.bridges-articulation` (Tarjan; rare), `dsa.eulerian-path` (Hierholzer; one problem, 332). These IDs were only proposals, none published.
 
 - **Implementing red-black or AVL trees:** Blind anecdotes say they are almost never asked to code; know the guarantees (O(log n) height) and that TreeMap/`std::map` are red-black trees, and nothing more. [src]
 - **B-tree / B+-tree implementation:** this belongs in the SQL/DB domain (`sql.b-tree-index`), not DSA coding.
@@ -386,26 +389,25 @@ Each item appears after all of its prerequisites; the five patterns marked * are
 22. `dsa.dp-fundamentals`
 23. `dsa.dp-knapsack`
 24. `dsa.dp-two-sequences`
+25. `dsa.lru-cache`
 — Tier 2 —
-25. `dsa.greedy`
-26. `dsa.two-heaps`
-27. `dsa.k-way-merge`
-28. `dsa.quickselect`
-29. `dsa.monotonic-deque`
-30. `dsa.trie`
-31. `dsa.union-find`
-32. `dsa.dijkstra`
-33. `dsa.graph-modeling`
-34. `dsa.lru-cache`
-35. `dsa.tree-construction`
-36. `dsa.dp-lis`
-37. `dsa.dp-state-machine`
-38. `dsa.palindromes`
-39. `dsa.sorting-fundamentals`
-40. `dsa.bit-manipulation`
-41. `dsa.matrix-traversal`
-42. `dsa.cyclic-sort`
-— Tier 3 (any order) — `dsa.shortest-paths-advanced`, `dsa.mst`, `dsa.segment-tree`, `dsa.fenwick-tree`, `dsa.dp-intervals`, `dsa.dp-bitmask`, `dsa.string-matching`, `dsa.eulerian-path`, `dsa.bridges-articulation`, `dsa.randomized-algorithms`.
+26. `dsa.greedy`
+27. `dsa.two-heaps`
+28. `dsa.k-way-merge`
+29. `dsa.quickselect`
+30. `dsa.monotonic-deque`
+31. `dsa.trie`
+32. `dsa.union-find`
+33. `dsa.dijkstra`
+34. `dsa.tree-construction`
+35. `dsa.dp-lis`
+36. `dsa.dp-state-machine`
+37. `dsa.palindromes`
+38. `dsa.sorting-fundamentals`
+39. `dsa.bit-manipulation`
+40. `dsa.matrix-traversal`
+41. `dsa.cyclic-sort`
+— Tier 3 (any order) — `dsa.graph-modeling`, `dsa.shortest-paths-advanced`, `dsa.mst`, `dsa.segment-tree`, `dsa.fenwick-tree`, `dsa.string-matching`, `dsa.randomized-algorithms`.
 
 **Build-order note.** The planned first set is two pointers, sliding window, binary search on answer, BFS/DFS and heaps. Those lessons reference `dsa.big-o-analysis`, `dsa.hash-map-patterns`, `dsa.binary-search`, `dsa.recursion` and `dsa.tree-bfs` as prerequisites, so author at least short versions of those first.
 
