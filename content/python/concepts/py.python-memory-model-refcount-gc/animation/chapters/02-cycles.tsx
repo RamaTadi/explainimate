@@ -12,7 +12,7 @@ function Scene() {
   const gone = c.at(3);
   return (
     <>
-      <SceneTitle sub="objects that keep each other alive">The one thing refcounting can’t do</SceneTitle>
+      <SceneTitle sub="objects that keep each other alive">The one thing reference counting can’t do</SceneTitle>
       <CodeBlock x={60} y={560} w={380} size="xs" lineH={34} code={CODE} highlight={c.pick({ 0: [2], 1: [3, 4], 3: [5] })} lineNumbers={false} />
       <Memory
         top={240}
@@ -31,11 +31,11 @@ function Scene() {
 }
 
 export default defineChapter({
-  title: 'The one thing refcounting can’t do',
+  title: 'The one thing reference counting can’t do',
   steps: [
     { caption: 'Two objects, each referenced by a name. Refcount 1 each.' },
     { caption: 'Now link them: `a.other = b` and `b.other = a`. Each object gains a reference **from the other**. Both counts are 2. A **reference cycle**.' },
-    { caption: 'Cycles are everywhere: doubly linked lists, parent ↔ child trees, an object stored in its own `__dict__`, an exception holding a traceback whose frame holds the exception.' },
+    { caption: 'Cycles are common: a tree where each child points back to its parent, or a list that contains itself.' },
     {
       caption: '`del a, b` removes both names. Each count drops by one…',
       checkpoint: {
@@ -46,7 +46,7 @@ export default defineChapter({
       },
     },
     { caption: '…to **1** each. Nothing in the program can reach them anymore, but neither count is zero. Refcounting alone would leak them forever.' },
-    { caption: 'That is why CPython has a second mechanism: the **cyclic garbage collector** (the `gc` module). Its only job is finding groups like this. Next: exactly how.' },
+    { caption: 'That is why Python has a second mechanism: the **cyclic garbage collector** (the `gc` module). Its only job is finding groups like this. Next: exactly how.' },
   ],
   Scene,
 });

@@ -17,7 +17,7 @@ function Scene() {
   const vars = [...(c.at(3) ? [{ name: 'x', value: 'None' }] : [{ name: 'x', ref: 'd' }]), ...(c.during(1, 1) ? [{ name: 'y', ref: 'd' }] : [])];
   return (
     <>
-      <SceneTitle sub="ob_refcnt: how many references point here">Reference counting</SceneTitle>
+      <SceneTitle sub="every object counts the references to it">Reference counting</SceneTitle>
       <CodeBlock x={560} y={560} w={380} size="xs" lineH={34} code={CODE} highlight={c.pick({ 0: [1], 1: [2], 2: [3], 3: [4], 6: [] })} lineNumbers={false} />
       <Memory top={200} frameW={260} frames={[{ id: 'g', name: 'globals', vars }]} objects={objs} />
       <Label x={200} y={500} size="sm" mono tone="muted" show={c.at(6)} wrap={300}>
@@ -30,12 +30,12 @@ function Scene() {
 export default defineChapter({
   title: 'Reference counting',
   steps: [
-    { caption: 'Every object header has `ob_refcnt`: the number of references pointing at it. The dict has one (from `x`). The list has one — from **inside the dict**, not from any name.' },
-    { caption: '`y = x` adds a reference: `Py_INCREF`, count 2. Passing an object to a function, storing it in a container, or putting it on the stack all do the same.' },
-    { caption: '`del y` deletes the **name**, not the object. `Py_DECREF`: back to 1.' },
+    { caption: 'Every object keeps a **reference count**: how many references point at it. The dict has one (from `x`). The list has one — from **inside the dict**, not from any name.' },
+    { caption: '`y = x` adds a reference, so the count is 2. Passing an object to a function or storing it in a list does the same.' },
+    { caption: '`del y` deletes the **name**, not the object. The count goes back to 1.' },
     { caption: '`x = None` drops the last reference. The dict’s count hits **0**.' },
     {
-      caption: 'At zero, CPython frees the object **immediately** — and deallocating the dict decrefs everything it contains. The list drops to 0 too…',
+      caption: 'At zero, Python frees the object **immediately** — and freeing the dict removes its references to everything it contains. The list drops to 0 too…',
       checkpoint: {
         prompt: 'The dict holds the only reference to the list. When the dict’s refcount hits 0, what happens to the list?',
         options: ['It stays until the garbage collector runs', 'It is freed right away, as a cascade of the dict’s deallocation', 'It leaks'],
@@ -43,8 +43,7 @@ export default defineChapter({
         explanation: 'Deallocating a container decrefs its contents. Anything that reaches zero is freed on the spot, recursively.',
       },
     },
-    { caption: '…and is freed as well. A **cascade**, in the same instant. This is why CPython memory is usually released deterministically — no pause, no separate collector.' },
-    { caption: 'Measure it with `sys.getrefcount(obj)` — but it always reports **one extra**, because passing `obj` as the argument creates a temporary reference.', notes: 'Deterministic freeing is a CPython implementation detail. PyPy uses a tracing GC, so code should still close files with `with` rather than relying on refcounts.' },
+    { caption: '…and is freed as well. A **cascade**, in the same instant. So in Python most memory is released right away, with no pause and no separate collector.' },
   ],
   Scene,
 });
