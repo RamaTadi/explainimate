@@ -28,7 +28,7 @@ python | py.interning-and-caching  | Small-int cache and string interning      |
 | py.dict-internals | done | 8 ch, ~12 min; shared-keys limit + 3.11+ inline values from memory; QA ch3, ch5, ch8 |
 | py.list-internals | done | 8 ch, ~10 min; ch7 merge diagram illustrative; bpo numbers from memory |
 | py.asyncio-event-loop | pending | agent hit usage limit mid-draft; partial draft uncommitted in this container's worktree only — re-author if absent |
-| py.context-managers | pending | agent hit usage limit mid-draft; partial draft uncommitted in this container's worktree only — re-author if absent |
+| py.context-managers | done | 8 ch, ~11 min; QA ch3 expansion, ch6 right edge, ch7 long code line |
 | py.metaclasses | pending | agent hit usage limit mid-draft; partial draft uncommitted in this container's worktree only — re-author if absent |
 | py.legb-scope | pending | agent hit usage limit mid-draft; partial draft uncommitted in this container's worktree only — re-author if absent |
 | py.interning-and-caching | pending | agent hit usage limit mid-draft; partial draft uncommitted in this container's worktree only — re-author if absent |

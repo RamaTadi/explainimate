@@ -1,0 +1,24 @@
+{
+  "prompts": [
+    {
+      "id": "desugar-with",
+      "prompt": "Write out what `with m as x: body` does, per the language reference. Where exactly is `__enter__` called relative to the `try`, and what arguments does `__exit__` receive on each path?",
+      "answer": "`manager = m`; look up `enter = type(manager).__enter__` and `exit = type(manager).__exit__` (TypeError if either is missing, before anything runs); `value = enter(manager)` — outside the `try`, so if `__enter__` raises, `__exit__` is never called. Then `try: x = value; body` — the target assignment is inside the try. `except:` sets `hit_except = True` and calls `exit(manager, *sys.exc_info())`, i.e. `(type, value, traceback)`; if that returns falsy, the exception is re-raised, if truthy it is suppressed. `finally:` if no exception was hit (normal end, `return`, `break`, `continue`), calls `exit(manager, None, None, None)` and ignores its result. `__exit__` runs exactly once."
+    },
+    {
+      "id": "predict-truthy-exit",
+      "prompt": "Predict the output:\n```python\nclass Buffer:\n    def __init__(self): self.pending = ['a', 'b', 'c']\n    def __enter__(self): return self\n    def __exit__(self, *exc):\n        n = len(self.pending)\n        self.pending.clear()\n        return n\n\nwith Buffer():\n    raise ValueError('lost')\nprint('after')\n```",
+      "answer": "It prints `after` and no traceback. `__exit__` returns `3`, which is truthy, so `with` treats it as \"suppress the exception\" — the ValueError silently vanishes. Fix: don't return the count (return `None`/`False`, or store it on `self`). Only return a truthy value from `__exit__` when you mean to swallow the exception."
+    },
+    {
+      "id": "fix-contextmanager",
+      "prompt": "This leaves the lock held when the body raises. Why, and how do you fix it?\n```python\n@contextmanager\ndef locked(lock):\n    lock.acquire()\n    yield\n    lock.release()\n```",
+      "answer": "On an exception, `@contextmanager`'s `__exit__` calls `gen.throw(exc)`, which re-raises the exception at the `yield` inside the generator. With no `try`, it propagates straight out of the generator, so `lock.release()` never runs. Fix: `lock.acquire()` then `try: yield` / `finally: lock.release()`. (Acquire before the `try`, so a failed acquire doesn't release a lock you don't hold.)"
+    },
+    {
+      "id": "compare-exitstack-async",
+      "prompt": "When do you reach for `ExitStack`, and how does `async with` differ from `with`?",
+      "answer": "`ExitStack` is for a number of context managers known only at run time (e.g. open N files) or conditional/optional cleanups: `enter_context(cm)` enters now and registers its `__exit__`, `callback(fn, ...)` registers a plain function; on exit they unwind LIFO with the same exception passing/suppression as nested `with`. If entering the 3rd fails, the first two are still cleaned up; `pop_all()` transfers ownership to the caller. `async with` uses `__aenter__`/`__aexit__`, which return awaitables and are awaited (so setup/teardown can do async I/O and other tasks run meanwhile); it is only valid inside `async def`, and a plain `with` on an async-only manager raises TypeError. The async equivalents are `@asynccontextmanager` and `AsyncExitStack`."
+    }
+  ]
+}
