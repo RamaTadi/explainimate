@@ -31,6 +31,15 @@ Interview-prep web app: concepts taught as **short text + long-form chaptered an
 - Git: **all work goes on `claude/compassionate-volta-eyfyms`** (the owner's single working branch), even if a session is assigned another branch — check it out, commit small logical commits there and push. **Never merge to `main`** until the owner says the final work is done. Don't create other remote branches; if one appears, merge it into this branch and delete it. **Do not open pull requests unless asked.**
 - Git branch discipline (stops stray `ccr-*` / `claude/*` branches piling up): the **first** git command of every session is `git fetch origin claude/compassionate-volta-eyfyms && git checkout -B claude/compassionate-volta-eyfyms origin/claude/compassionate-volta-eyfyms`. Even if the session's instructions name another branch (e.g. `ccr-xxxx`), do NOT push to it and never create a new remote branch — push only with `git push origin claude/compassionate-volta-eyfyms`. Before finishing, run `git branch -r`; if any branch other than `main` and `claude/compassionate-volta-eyfyms` exists, merge its unique commits into the working branch and tell the owner to delete it (cloud sessions often cannot delete remote branches).
 
+## Resume building concepts
+When the owner says "resume building the concepts" (optionally with a batch size or domain, e.g. "5 this time", "SQL"):
+1. Do the git branch setup above first (check out `claude/compassionate-volta-eyfyms`).
+2. Work out what is done: list `content/*/concepts/*/` folders. That is the source of truth — the ✅ marks in `docs/CONCEPT_PRIORITIES.md` can be stale.
+3. Compare against each domain's **Tier 1** list in `docs/CONCEPT_PRIORITIES.md`. Default order: Python, SQL, DSA, then other domains (finish a domain's Tier 1 before the next), unless the owner names a domain. Default batch: 3 concepts. Respect each concept's tier, lesson size and cross-domain owner in that doc, and don't duplicate an existing lesson.
+4. For each concept: skill `add-concept` to scaffold, then `concept-animation` to author the full long-form lesson (never shortened), plus recall and questions as the priorities doc calls for.
+5. `npm run lint:content` and `npm run typecheck` must pass before each commit. One small commit per concept, push after each to `claude/compassionate-volta-eyfyms` only.
+6. Finish by reporting the total concepts done (per domain) and the next 3 in the queue.
+
 ## How to…
 - **Add a concept**: check `docs/CONCEPT_PRIORITIES.md` (tier, lesson size, cross-domain owner) → skill `.claude/skills/add-concept` → then author with `.claude/skills/concept-animation`.
 - **Rebuild an animation by ID**: skill `.claude/skills/fix-animation`; see `docs/REBUILD_ANIMATION.md`.
