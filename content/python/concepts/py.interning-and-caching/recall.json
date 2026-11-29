@@ -1,24 +1,19 @@
 {
   "prompts": [
     {
-      "id": "repl-vs-script",
-      "prompt": "Predict: in the CPython 3.12 REPL you type `a = 257`, then `b = 257`, then `a is b`. Then you save the same three lines (with `print`) as a script and run it. What do you see each time, and why do they differ?",
-      "answer": "REPL: `False`. Script: `True`. 257 is outside the small-int cache, so sharing can only come from the compiler. The REPL compiles each input into its own code object, each with its own `co_consts` holding a separate 257. A script is compiled as one unit, and the compiler deduplicates equal constants, so both `LOAD_CONST` instructions load the same object. Typing `a = 257; b = 257` on one REPL line also gives `True`. None of this is guaranteed by the language."
+      "id": "difference",
+      "prompt": "Explain the difference between `==` and `is` using `a = [1, 2]; b = [1, 2]; c = a`.",
+      "answer": "`==` compares values: `a == b` is True because both lists hold 1 and 2. `is` checks identity: `a is b` is False because they are two separate list objects, while `a is c` is True because `c = a` made a second name for the same list."
     },
     {
-      "id": "small-int-cache",
-      "prompt": "Explain CPython's small-int cache: which values, when it applies, and what changed in 3.12.",
-      "answer": "CPython preallocates int objects for −5 through 256 (262 objects) before any user code runs. Whenever an int in that range is produced — a literal, `int('100')`, arithmetic, `len()` — CPython returns the cached object instead of allocating, so all equal small ints are the same object. Ints outside the range are allocated fresh at runtime. In 3.12 (PEP 683) the cached ints, like `None`/`True`/`False`, are immortal: their refcount is pinned at a sentinel value and increments/decrements skip the write, which avoids cache-line contention and copy-on-write page dirtying and prepares for free-threading."
+      "id": "none",
+      "prompt": "Why do we write `if x is None:` rather than `if x == None:`?",
+      "answer": "There is exactly one `None` object, so asking whether x is that object is the precise question. `==` can be redefined by a class (an object could claim to equal None), while `is` cannot."
     },
     {
-      "id": "sys-intern",
-      "prompt": "When does `sys.intern` actually help, and when is it pointless or harmful?",
-      "answer": "It helps when a program holds many long-lived duplicates of a modest set of strings built at runtime (parsed tokens, column or field names, tags) and uses them as dict/set keys or compares them often: one object per distinct value saves memory, and dict lookups hit the identity check (`stored_key is key`) instead of comparing every character. It is pointless for literals and identifiers (already interned) and for unique or short-lived strings (you pay a hash and table lookup for nothing). In CPython 3.12 interned strings are immortal, so interning unbounded or untrusted input leaks memory. It never replaces `==` for correctness."
-    },
-    {
-      "id": "fix-it",
-      "prompt": "Fix it: `def same_user(a_id, b_id): return a_id is b_id`. Tests with ids 1..100 pass. What goes wrong in production, and what is the rule?",
-      "answer": "Ids above 256 created at runtime (from a database, JSON, `int()`) are distinct objects, so equal ids compare `False`. Small ids pass only because of the small-int cache. Fix: `return a_id == b_id`. Rule: `==` for values; `is` only for singletons and sentinels (`None`, `True`, `False`, `NotImplemented`, `Ellipsis`, a `_MISSING = object()`), or deliberate identity checks like `type(x) is int`. Since 3.8 the compiler warns about `is` with a literal."
+      "id": "trap",
+      "prompt": "`a = int('256'); b = int('256')` gives `a is b == True`, but the same with 1000 gives False. Why, and what's the lesson?",
+      "answer": "Python keeps one shared copy of each small integer, so both 256s are the same object; 1000 is created fresh each time. Which values are shared is an internal detail, so never use `is` to compare numbers or strings: use `==`."
     }
   ]
 }
