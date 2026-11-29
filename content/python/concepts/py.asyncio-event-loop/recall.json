@@ -1,0 +1,24 @@
+{
+  "prompts": [
+    {
+      "id": "explain-await",
+      "prompt": "Explain what happens, step by step, when a running task executes `data = await reader.read(100)` and no data has arrived yet.",
+      "answer": "The read awaits a pending Future. `Future.__await__` does `yield self`; the yield travels up through every awaiting coroutine (their frames stay suspended) and comes out of `coro.send()` inside the Task's step. The Task adds a done-callback (its wake-up) to that future and returns, so the event loop is free to run other ready callbacks and then block in `selector.select(timeout)`. When the socket becomes readable, the selector reports it, the transport's callback runs and sets the future's result; the future schedules the task's wake-up with `call_soon`. On a later loop pass the task calls `send()` again, `__await__` returns `future.result()`, and execution continues on the line after the `await` with `data` bound."
+    },
+    {
+      "id": "predict-sequential",
+      "prompt": "`async def job(): await asyncio.sleep(1)`. How long does `main` take in each version, and why?\n(a) `await job(); await job()`\n(b) `t1 = asyncio.create_task(job()); t2 = asyncio.create_task(job()); await t1; await t2`",
+      "answer": "(a) ≈ 2 s: awaiting a coroutine runs it inline inside the current task, so the second job doesn't even start until the first finishes. (b) ≈ 1 s: `create_task` schedules both coroutines as separate tasks immediately; both reach their `sleep(1)` in the same loop pass, their timers expire together, and the two waits overlap."
+    },
+    {
+      "id": "fix-blocking",
+      "prompt": "An aiohttp server becomes unresponsive for about a second whenever one endpoint runs, which calls `requests.get(url)` and then hashes a 200 MB file in pure Python. What is wrong and how do you fix it?",
+      "answer": "Both calls block the event loop thread: neither reaches an `await`, so no other request, timer or socket is serviced until they return (asyncio is cooperative — no preemption). Fix the network call with an async client (`aiohttp.ClientSession`/`httpx.AsyncClient`) or `await asyncio.to_thread(requests.get, url)`. Move the CPU-heavy hashing off the loop: `hashlib` releases the GIL for large inputs, so `to_thread` works for it; pure-Python CPU work needs `loop.run_in_executor(ProcessPoolExecutor(), …)` to get real parallelism. Use `asyncio.run(main(), debug=True)` (slow-callback warnings above 100 ms) to find such calls."
+    },
+    {
+      "id": "compare-gather-taskgroup",
+      "prompt": "Compare `asyncio.gather(a(), b())` with `async with asyncio.TaskGroup() as tg` when `b()` raises after 0.1 s and `a()` would take 1 s.",
+      "answer": "`gather` (default `return_exceptions=False`) propagates b's exception to the awaiter immediately but does not cancel `a`, which keeps running in the background (and can be orphaned). With `return_exceptions=True` it instead waits for both and returns `[result_a, ValueError(...)]`, in argument order. A TaskGroup (3.11+) cancels `a` as soon as `b` fails, waits until every child has finished, then raises an `ExceptionGroup` (handled with `except*`), so no task outlives the `async with` block — structured concurrency."
+    }
+  ]
+}
