@@ -30,8 +30,8 @@ python | py.interning-and-caching  | Small-int cache and string interning      |
 | py.asyncio-event-loop | in-progress | |
 | py.context-managers | in-progress | |
 | py.metaclasses | in-progress | |
-| py.legb-scope | pending | |
-| py.interning-and-caching | pending | |
+| py.legb-scope | in-progress | |
+| py.interning-and-caching | in-progress | |
 
 Status values: `pending` → `in-progress` (an agent is working on it; uncommitted work is lost if the
 session ends, so treat `in-progress` as `pending` when resuming) → `done` (committed + pushed) →
