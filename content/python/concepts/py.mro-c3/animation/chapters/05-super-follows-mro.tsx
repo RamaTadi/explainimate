@@ -14,7 +14,7 @@ function Scene() {
   const rowX = 60;
   return (
     <>
-      <SceneTitle sub="super(B, self): “the class after B in type(self).__mro__”">super() is not “my parent”</SceneTitle>
+      <SceneTitle sub="super() means: the next class after this one in the MRO">super() is not “my parent”</SceneTitle>
       <CodeBlock x={40} y={140} w={520} code={CODE} size="sm" lineH={42} highlight={c.pick({ 0: [4], 1: [4, 5], 2: [5], 3: [] })} focus={c.during(1, 2)} />
       <Label x={60} y={420} anchor="start" size="sm" tone="muted" show={c.during(0, 0)}>
         common belief: super() = “call my parent, A”
@@ -51,12 +51,10 @@ export default defineChapter({
   steps: [
     { caption: 'Here is `B.greet` from the diamond. The common mental model: `super()` means “call my parent”, and `B`’s parent is `A`.' },
     {
-      caption: 'Zero-argument `super()` is shorthand for `super(B, self)`. The compiler gives the method a hidden `__class__` cell holding **the class where the method was defined** (`B`), and passes the first argument (`self`).',
-      notes: 'Because the method body mentions super, CPython 3.12 creates an implicit __class__ closure cell (B.greet.__closure__[0].cell_contents is B — verified). It is not "the class of self".',
+      caption: 'Inside `B`, `super()` knows two things: that it was written in class `B`, and which object `self` is.',
     },
     {
-      caption: '`super(B, self)` returns a proxy. Looking up `greet` on it takes `type(self).__mro__`, finds `B` in it, and searches only the classes **after** `B`.',
-      notes: 'Simplified model of super_getattro in Objects/typeobject.c; for super(B, obj), obj must be an instance of B (or a subclass).',
+      caption: 'It takes the MRO of `self`’s class, finds `B` in it, and searches only the classes **after** `B`.',
     },
     { caption: 'If `self` is a plain `B()`, the MRO is `B, A, O`. The class after `B` is `A`, so here — and only here — “parent” happens to be right.' },
     {
@@ -72,11 +70,9 @@ export default defineChapter({
     { caption: 'So `super()` is decided at **run time** by the instance’s class, not when `B` was written. That is what lets `D` slot `C` in between `B` and `A` without editing either.' },
     {
       caption: 'The search skips classes that do not define the name and keeps moving right. If `C` had no `greet`, `B`’s `super()` would land on `A` even for a `D`.',
-      notes: 'Verified: with C1 lacking hi(), D1().hi() returns "B1>A1".',
     },
     {
-      caption: '`super()` works for any attribute — methods, classmethods, properties — not only `__init__`. The zero-argument form needs the `__class__` cell, so outside a class body it raises `RuntimeError`.',
-      notes: 'Verified messages: "RuntimeError: super(): __class__ cell not found" (plain function) and "RuntimeError: super(): no arguments" (method with no parameters).',
+      caption: '`super()` works for any method, not only `__init__`.',
     },
     { caption: 'The consequence: a chain of `super()` calls only works if **every** class in it cooperates. One method that does not call `super()` silently cuts off everyone after it in the MRO.' },
   ],

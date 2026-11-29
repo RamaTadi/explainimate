@@ -37,7 +37,7 @@ function Scene() {
   const boxTone = (i: number): Tone => (bad && i === 4 ? 'danger' : i === at ? 'accent' : i < at && at >= 0 ? 'success' : 'ink');
   return (
     <>
-      <SceneTitle sub="CPython 3.12 · Hettinger’s “super() considered super!” pattern">Cooperative __init__ with **kwargs</SceneTitle>
+      <SceneTitle sub="each class takes its own arguments and passes the rest on">Cooperative __init__ with **kwargs</SceneTitle>
       {!c.at(7) && (
         <CodeBlock
           x={30}
@@ -99,7 +99,6 @@ export default defineChapter({
     { caption: 'The cooperative pattern: each `__init__` takes the **keyword-only** arguments it owns, accepts `**kwargs` for everything else, and forwards the rest with `super().__init__(**kwargs)`.' },
     {
       caption: 'Call `Badge(name="vip", title="VIP", border=2)`. `Badge` defines no `__init__`, so lookup walks `Badge.__mro__` and finds `Titled.__init__` first.',
-      notes: 'MRO verified: Badge, Titled, Bordered, Shape, object.',
     },
     { caption: '`Titled` peels off `title` and forwards `{name, border}`.' },
     { caption: '`Titled`’s `super()` goes to **Bordered** — its sibling, not its parent `Shape`. `Bordered` peels off `border` and forwards `{name}`.' },
@@ -113,15 +112,12 @@ export default defineChapter({
         answer: 1,
         explanation: 'Each __init__ forwards what it does not own; size reaches object.__init__, which raises “takes exactly one argument (the instance to initialize)”.',
       },
-      notes: 'Exact message verified on CPython 3.13 (same in 3.12). object.__init__ raises on extra arguments when the class overrides __init__ (Badge does, via Titled) or does not override __new__ — see object_init in Objects/typeobject.c.',
     },
     {
       caption: 'Three rules make it work: **take what you own and forward the rest**; **every** class in the chain calls `super()`; and a **root** ends the chain — here `object` itself, which rejects leftovers.',
-      notes: 'From Raymond Hettinger, “Python’s super() considered super!” (2011). A dedicated root class is needed for methods object does not define (e.g. a draw() chain); for __init__, object is the root.',
     },
     {
       caption: 'The usual breakage: a third-party class whose `__init__` takes positional arguments or never calls `super()`. Everything after it in the MRO silently never runs. Wrap it in an **adapter** class that cooperates.',
-      notes: 'Verified: with class L(Root) not calling super().__init__, class LR(L, R) runs L only — R and Root are skipped.',
     },
     {
       caption: 'The interview answer: C3 gives one consistent order — children first, base order kept, or a `TypeError`. `super()` means **next in `type(self).__mro__`**, so cooperative methods take their own keywords and forward the rest.',

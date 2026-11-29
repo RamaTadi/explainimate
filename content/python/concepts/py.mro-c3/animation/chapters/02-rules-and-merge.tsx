@@ -56,12 +56,10 @@ export default defineChapter({
     { caption: 'Second: **local precedence order**. The order you write the bases in, `class D(B, C)`, is respected: `B` is searched before `C` everywhere in `D`’s MRO.' },
     {
       caption: 'Third: **monotonicity**. If `X` comes before `Y` in a base’s MRO, it comes before `Y` in the MRO of every subclass. Subclassing never reshuffles your parents’ lookup order.',
-      notes: 'Formally: L[base] is preserved as a subsequence of L[subclass]. This is the property Python 2.2’s rule lacked.',
     },
     {
-      caption: 'C3 is one recursive formula: the linearization of `C` is `C` itself, followed by a **merge** of each base’s linearization and the list of bases in written order.',
+      caption: 'Python builds the MRO with a method called **C3**. In words: the MRO of a class is the class itself, followed by a careful **merge** of its bases’ MROs and the list of bases in the order you wrote them.',
       duration: 7500,
-      notes: 'This is the formula in Simionato’s “The Python 2.3 Method Resolution Order”. The final [B1, …, Bn] list is what enforces local precedence order.',
     },
     { caption: 'The merge works on **heads** and **tails**. The head is a list’s first element; the tail is everything after it. Step one: look at the head of the first list.' },
     { caption: 'A head is **good** if it appears in **no list’s tail** — nobody still needs to place a subclass of it first. A good head is appended to the result and removed from the front of every list.' },
@@ -69,15 +67,14 @@ export default defineChapter({
     {
       caption: 'When every list is empty, the result is the MRO. If at some point **no** list has a good head, no order can satisfy all three rules: Python refuses to create the class.',
       checkpoint: {
-        prompt: 'Suppose every remaining head appears in some other list’s tail. What does CPython do?',
+        prompt: 'Suppose every remaining head appears in some other list’s tail. What does Python do?',
         options: ['Picks the leftmost head anyway', 'Raises TypeError when the class statement runs', 'Falls back to depth-first order'],
         answer: 1,
         explanation: 'There is no consistent order, so `type.__new__` raises `TypeError: Cannot create a consistent method resolution order (MRO)…` — at class-definition time, not at call time.',
       },
     },
     {
-      caption: 'Base cases make the recursion finish: `L[object] = [object]`, and a class with one base is simply itself plus that base’s MRO. We write `O` for `object` from here on.',
-      notes: 'Single base: L[B] = B + merge(L[A], [A]) = B + L[A], because merge with one list plus its own head just copies it.',
+      caption: 'A class with one base is simple: itself, then that base’s MRO. Every class ends with `object`, which we write as `O`.',
     },
   ],
   Scene,

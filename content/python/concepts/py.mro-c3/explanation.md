@@ -1,37 +1,31 @@
-Every Python class has a **method resolution order** (`Cls.__mro__`): one flat list of classes that attribute lookup walks left to right, stopping at the first class that defines the name. Since Python 2.3 (and in CPython 3.12) it is computed with the **C3 linearization**:
+A class can **inherit** from other classes, its **bases** or parents, and reuse their methods. When a class has several bases, Python needs one clear order in which to search them. That order is the **MRO**, the *method resolution order*. Every class stores it as `Cls.__mro__`.
 
-```
-L[C] = C + merge(L[B1], …, L[Bn], [B1, …, Bn])
-```
-
-**merge**: take the head of the first list; it is *good* if it appears in no list's tail (everything after the first element). Append a good head and remove it from every list, then start over. If the head is not good, try the next list's head. If no head is good, there is no consistent order and the `class` statement raises `TypeError: Cannot create a consistent method resolution order (MRO)…`.
-
-C3 guarantees **children before parents**, **local precedence order** (bases in the order written) and **monotonicity** (a parent's MRO is never reordered in a subclass).
+The MRO decides which method runs, and `super()` follows it. Interviewers like the "diamond" case because the answer surprises most people.
 
 ```python
 class A:
-    def greet(self): print("A")
+    def greet(self): print('A')
 class B(A):
-    def greet(self): print("B"); super().greet()
+    def greet(self): print('B'); super().greet()
 class C(A):
-    def greet(self): print("C"); super().greet()
+    def greet(self): print('C'); super().greet()
 class D(B, C):
-    def greet(self): print("D"); super().greet()
+    def greet(self): print('D'); super().greet()
 
-D().greet()   # D B C A  (one per line)
-D.__mro__     # (D, B, C, A, object)
+D().greet()       # D B C A
+D.__mro__         # (D, B, C, A, object)
 ```
 
-`L[D] = D + merge([B, A, O], [C, A, O], [B, C])`: B is good; A is rejected (it is in the tail of `[C, A, O]`); C is good; then A; then `object`.
+**The rules.** Python builds the MRO with an algorithm called **C3**. It keeps three promises:
 
-**`super()` is not "my parent".** Inside `B`, zero-argument `super()` means `super(B, self)`: look in `type(self).__mro__` *after* `B`. For a `B()` that is `A`; for a `D()` it is `C`. Because the next class is only known at run time, cooperative methods take the keyword arguments they own and forward the rest:
+1. A class always comes **before its parents**.
+2. Bases are searched in the **order you wrote them**: `D(B, C)` checks `B` before `C`.
+3. A parent's own order is never reversed in a child.
 
-```python
-def __init__(self, *, title, **kwargs):
-    self.title = title
-    super().__init__(**kwargs)
-```
+In the diamond, that gives `D, B, C, A`. `A` waits until both of its children, `B` and `C`, are placed. If no order can keep all three promises, the `class` statement fails with `TypeError: Cannot create a consistent method resolution order`.
 
-Every class in the chain must call `super()`, and leftover keywords reaching `object.__init__` raise `TypeError` — so typos fail loudly.
+**`super()` is not "my parent".** It means "the **next** class after this one in the MRO of `self`'s class". Inside `B`, `super()` reaches `A` for a plain `B()` object, but `C` for a `D()` object. That is why each method in the diamond runs exactly once.
 
-> Interview sentence: *"C3 merges the bases' MROs so children come before parents and the written base order is kept — or class creation fails with a TypeError. `super()` means 'the next class in `type(self).__mro__`', not the parent, so cooperative methods take their own kwargs and pass the rest along."*
+**Cooperative `__init__`.** Because a class can't know which class comes next, each `__init__` takes the arguments it needs, passes the rest on with `super().__init__(**kwargs)`, and every class in the chain calls `super()`.
+
+> "The MRO is the order Python searches classes for a method. C3 builds it: children before parents, bases in written order, or a TypeError. super() means the next class in that order, not the parent."

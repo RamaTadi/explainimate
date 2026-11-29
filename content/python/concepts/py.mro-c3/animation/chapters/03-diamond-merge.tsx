@@ -32,7 +32,7 @@ function Scene() {
   const outTones: Record<number, Tone> = [3, 5, 6, 7].includes(c.step) ? { [f.out.length - 1]: 'success' } : {};
   return (
     <>
-      <SceneTitle sub="CPython 3.12 · O stands for object">C3 on the diamond, step by step</SceneTitle>
+      <SceneTitle sub="O stands for object">C3 on the diamond, step by step</SceneTitle>
       <Graph
         directed
         r={30}
@@ -71,7 +71,6 @@ export default defineChapter({
   steps: [
     {
       caption: 'Work bottom-up. `A` has one base, so `L[A] = [A, O]`. `B` and `C` each have one base too: `L[B] = [B, A, O]`, `L[C] = [C, A, O]`.',
-      notes: 'O stands for object throughout; Python prints it as <class \'object\'>.',
     },
     { caption: 'For `D`, write `D` first, then merge three lists: `L[B]`, `L[C]`, and the bases in written order, `[B, C]`.' },
     { caption: 'Head of the first list: **B**. The tails are `[A, O]`, `[A, O]` and `[C]` — no `B` anywhere. So `B` is **good**.' },

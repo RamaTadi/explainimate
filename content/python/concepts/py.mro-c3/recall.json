@@ -1,24 +1,19 @@
 {
   "prompts": [
     {
-      "id": "explain-merge",
-      "prompt": "State the C3 formula and the merge rule, then compute the MRO of D for `class B(A)`, `class C(A)`, `class D(B, C)`.",
-      "answer": "L[C] = C + merge(L[B1], …, L[Bn], [B1, …, Bn]). Merge: take the head of the first list; it is good if it appears in no list's tail; if good, append it and remove it from every list, then restart from the first list; otherwise try the next list's head; if no head is good, raise TypeError. For D: merge([B, A, O], [C, A, O], [B, C]) → B (good), A rejected (in the tail of [C, A, O]), C, then A, then object: D, B, C, A, object."
+      "id": "diamond",
+      "prompt": "`class D(B, C)` where B and C both inherit from A, and every `greet` prints its name then calls `super().greet()`. What does `D().greet()` print, and why isn't A printed twice?",
+      "answer": "D, B, C, A. Python searches classes in D's MRO, `(D, B, C, A, object)`. Each `super()` moves to the next class in that one list, so B's `super()` goes to C (not A), and A is reached once, at the end."
     },
     {
-      "id": "predict-super",
-      "prompt": "With that diamond, `B.greet` prints \"B\" and calls `super().greet()`; C and D do the same and A just prints \"A\". What do `B().greet()` and `D().greet()` print, and why do they differ?",
-      "answer": "`B().greet()` prints B, A. `D().greet()` prints D, B, C, A. Zero-arg `super()` inside B is `super(B, self)`: it searches `type(self).__mro__` after B. For a B instance the MRO is (B, A, object), so next is A; for a D instance it is (D, B, C, A, object), so next is C. super() follows the instance's MRO, not B's parent."
+      "id": "rules",
+      "prompt": "What promises does the MRO (built by C3) keep, and what happens if they can't all be kept?",
+      "answer": "A class comes before its parents; bases are searched in the order written in the class statement; and a parent's own order is never reversed in a subclass. If no order satisfies all of them, the class statement raises `TypeError: Cannot create a consistent method resolution order`."
     },
     {
-      "id": "fix-typeerror",
-      "prompt": "`class Base: ...`, `class Sub(Base): ...`, then `class Mixed(Base, Sub): ...` raises a TypeError. Why, and how do you fix it?",
-      "answer": "Local precedence order demands Base before Sub (as written), while children-before-parents demands Sub before Base. In the merge of [Base, object], [Sub, Base, object], [Base, Sub], Base is in the tail of L[Sub] and Sub is in the tail of [Base, Sub], so no head is good: \"Cannot create a consistent method resolution order (MRO) for bases Base, Sub\". Fix: list the more specific class first, `class Mixed(Sub, Base)`, or just `class Mixed(Sub)`."
-    },
-    {
-      "id": "cooperative-init",
-      "prompt": "Explain the cooperative `**kwargs` pattern for `__init__` in multiple inheritance. What happens if one class in the chain doesn't follow it, and what happens to an unknown keyword?",
-      "answer": "Each `__init__` declares the keyword-only arguments it owns, accepts `**kwargs`, and calls `super().__init__(**kwargs)` with the rest, because it cannot know which class comes next in the instance's MRO (it may be a sibling). Each class then runs exactly once and peels off its own arguments. If one class doesn't call super() (or takes positional args), every class after it in the MRO is silently skipped — wrap it in an adapter class. An unknown keyword travels to `object.__init__`, which raises `TypeError: object.__init__() takes exactly one argument`, so typos fail loudly."
+      "id": "super",
+      "prompt": "What does `super()` inside class B really mean? Why can it reach a class B never mentions?",
+      "answer": "It means the next class after B in the MRO of `self`'s actual class. For a plain B object that is A, but for a D object (MRO D, B, C, A) it is C. The destination depends on the object, not on how B was written."
     }
   ]
 }

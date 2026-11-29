@@ -23,7 +23,7 @@ function Scene() {
   const hot = (a: string, b: string): Tone => (c.during(3, 5) && out.includes(a) && out.includes(b) && out.indexOf(b) === out.indexOf(a) + 1 ? 'accent' : 'muted');
   return (
     <>
-      <SceneTitle sub="CPython 3.12 · one call, four classes">The diamond puzzle</SceneTitle>
+      <SceneTitle sub="one call, four classes">The diamond puzzle</SceneTitle>
       <CodeBlock
         x={40}
         y={140}
@@ -70,9 +70,9 @@ export default defineChapter({
   title: 'The diamond puzzle',
   steps: [
     {
-      caption: 'Four classes form a **diamond**: `B` and `C` both inherit from `A`, and `D` inherits from both, listing `B` first: `class D(B, C)`.',
+      caption: 'A class can **inherit** from other classes, its **bases** (or parents): it gets their methods unless it defines its own. Here four classes form a **diamond**: `B` and `C` both inherit from `A`, and `D` inherits from both, listing `B` first: `class D(B, C)`.',
     },
-    { caption: 'Every `greet` prints its own name and then calls `super().greet()`. Each class only “knows” the bases written in its own class statement.' },
+    { caption: 'Every `greet` prints its own name and then calls `super().greet()`, which means “run the next class’s version of this method”. Each class only “knows” the bases written in its own class statement.' },
     { caption: 'We call `D().greet()`. `D.greet` runs first and prints **D**, then calls `super().greet()`.' },
     { caption: '`D`’s `super()` reaches `B`. That looks like “call my first parent”: **B** is printed, then `B` calls `super().greet()` too.' },
     {
@@ -84,12 +84,10 @@ export default defineChapter({
         answer: 1,
         explanation: '`super()` follows the method resolution order of the instance’s class, `D`: D → B → C → A. After B comes C.',
       },
-      notes: 'Verified with python3 (3.13; identical in 3.12): output is D, B, C, A on separate lines.',
     },
     { caption: 'Then `C` calls `super().greet()` and reaches **A**. Output: D, B, C, A. Each method ran **exactly once** — `A` was not called twice.' },
     {
       caption: 'That order is not an accident. It is stored on the class as `D.__mro__`, the **method resolution order**: `(D, B, C, A, object)`. Every attribute lookup on a `D` walks it left to right.',
-      notes: '`D.mro()` returns the same order as a list; `__mro__` is the cached tuple computed when the class is created.',
     },
     { caption: 'Two questions drive this lesson: **how** Python computes that list (the **C3 linearization**), and **why** `super()` follows it instead of “the parent”.' },
   ],

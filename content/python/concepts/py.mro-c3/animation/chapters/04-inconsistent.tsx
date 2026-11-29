@@ -111,11 +111,9 @@ export default defineChapter({
     {
       caption: 'So the `class Z(P, Q)` statement itself fails, before any instance exists: `TypeError: Cannot create a consistent method resolution order (MRO) for bases X, Y`. The message names the heads that were stuck.',
       duration: 9000,
-      notes: 'Exact message verified on CPython 3.13 and matches 3.12. The check runs in type.__new__ (mro_internal → mro_implementation in Objects/typeobject.c).',
     },
     {
       caption: 'The most common real-world version: listing a base **before its own subclass**. `class Bad(Base, Sub)` asks for Base before Sub (local order) and Sub before Base (children first). Impossible.',
-      notes: 'Verified: TypeError: Cannot create a consistent method resolution order (MRO) for bases Base, Sub.',
     },
     { caption: 'The fix is to state an order that can exist: put the more specific class first, `class Good(Sub, Base)` — or drop the redundant base entirely. An MRO error means your hierarchy contradicts itself.' },
   ],
