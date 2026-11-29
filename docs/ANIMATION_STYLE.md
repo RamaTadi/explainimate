@@ -24,9 +24,14 @@ Think **3Blue1Brown meets a polished product**: long-form, calm, exact, beautifu
 - Slow down at the moment of insight: give the aha step a longer `duration` and a `glow`.
 - Use keyed collections (`Cells keys`, `Tree` ids, `Memory` object ids) so movement is continuous, not a cut.
 
+## Audience: beginner-first, no trivia
+- Write for someone meeting the idea for the first time; assume only the lesson's prerequisites. Define every term and abbreviation on first use, on screen or in the caption.
+- Core essence only. No version numbers, PEPs, history, C-level names, byte counts, benchmark figures or edge-case catalogues — not in captions, labels or notes. Length comes from explaining the one core idea patiently from several angles.
+- Start every lesson from the simplest concrete example; go deeper only one level at a time.
+
 ## Accuracy
-- Real values, real data structures, real algorithm steps, correct complexities, correct behavior for the named version (set `assumes` on the lesson, e.g. "CPython 3.12").
-- Illustrative numbers must be labeled as such. Put sources, version differences and uncertainties in step `notes` — never guess silently.
+- Real values, real data structures, real algorithm steps, correct complexities, correct behavior of current Python. `assumes` is a plain phrase such as "Python 3".
+- Illustrative numbers must be labeled as such. Use step `notes` only for genuine accuracy caveats — never for trivia.
 - Code shown must run and print what the lesson claims.
 
 ## Tokens only (enforced)
@@ -57,7 +62,7 @@ function Scene() {
   const c = useLessonClock();
   return (
     <>
-      <SceneTitle sub="CPython 3.12">def runs once</SceneTitle>
+      <SceneTitle sub="a default is created once">def runs once</SceneTitle>
       <CodeBlock x={60} y={140} w={600} code={'def f(x=[]):\n    x.append(1)'} highlight={c.pick({ 0: [1], 2: [2] })} focus />
       <Box x={800} y={400} w={200} h={80} label="[]" mono show={c.at(1)} tone={c.at(2) ? 'accent' : 'ink'} glow={c.at(2)} />
     </>

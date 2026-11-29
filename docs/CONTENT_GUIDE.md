@@ -73,9 +73,11 @@ The explanation is the first thing a learner reads, often inside a Today session
 - Concrete before abstract: show the example, then name the rule.
 - At most ~3 bold phrases — the ones a learner should remember. No nested parentheses, no wall of inline code.
 - An analogy is welcome if it is short and **accurate**; drop it if it needs caveats.
-- Keep the exact version/tool ("CPython 3.12", "PostgreSQL 16") in one place, not repeated.
+- Don't mention versions. Teach how it works today.
 
-**Leave out** (move to the lesson's step `notes`, a recall prompt, or a `*.q.*` question): history, linter rule codes, rare edge cases, alternative implementations, performance numbers, "also note that…" asides. If a fact is only interesting once you already understand the concept, it doesn't belong here.
+**Leave out entirely — anywhere in the concept** (explanation, captions, on-screen labels, recall, notes): version numbers and "since 3.x" history, PEP numbers, implementation names (C fields, "CPython" as jargon), byte counts and benchmark numbers, linter codes, rare edge cases, "also note that…" asides. The owner's rule is **core essence only, no trivia**. If a fact doesn't change how a beginner reasons about the code, delete it.
+
+**Assume a beginner.** The reader knows only the listed prerequisites. Spell out every abbreviation and define every technical word the first time it appears. Never say "CPython" — say "Python" (only distinguish implementations when the concept itself is about that difference, and then explain it).
 
 **Self-check before committing**
 - Read it as someone who knows only the prerequisites. Could they explain it back after one read?
