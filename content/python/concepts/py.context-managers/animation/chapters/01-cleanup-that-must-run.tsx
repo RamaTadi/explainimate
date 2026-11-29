@@ -30,7 +30,7 @@ function Scene() {
   const lockTone: Tone = c.at(2) && c.step < 3 ? 'danger' : c.step === 4 ? 'success' : 'accent';
   return (
     <>
-      <SceneTitle sub="CPython 3.12 · threading.Lock">The cleanup that must always run</SceneTitle>
+      <SceneTitle sub="files, locks, connections">The cleanup that must always run</SceneTitle>
       <CodeBlock
         x={60}
         y={170}
@@ -78,13 +78,11 @@ export default defineChapter({
         answer: 1,
         explanation: 'Nothing releases a lock automatically. The release line was skipped, and the lock is still referenced, so it stays held.',
       },
-      notes: 'For files the damage is often hidden in CPython: when the last reference to a file object disappears, refcounting closes it (with a ResourceWarning under -X dev). But a live traceback keeps frames — and their locals — alive, and PyPy closes files only at GC time. A lock has no such rescue.',
     },
     { caption: 'The manual fix is `try/finally`: the `finally` block runs on **every** way out of the `try` — normal completion, an exception, a `return`, a `break`.' },
     { caption: '`with lock:` gives the same guarantee in two lines. The lock object itself knows how to acquire and release, so the pairing can’t be forgotten or misplaced.' },
     {
       caption: 'This setup/teardown pairing is everywhere: files, locks, database transactions, test patches, temporary directories. Each is an object that knows its own **exit** action, which runs no matter how the block ends.',
-      notes: 'sqlite3.Connection as a context manager commits on success and rolls back on an exception; it does NOT close the connection (verified on 3.12). Chapter 8 returns to this.',
     },
     { caption: 'Two questions drive the rest of the lesson: what exactly does `with` call — and what happens to an exception on the way out?' },
   ],

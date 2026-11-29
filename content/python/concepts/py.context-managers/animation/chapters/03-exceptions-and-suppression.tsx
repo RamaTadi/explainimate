@@ -47,7 +47,7 @@ function Scene() {
   const part = c.pick({ 0: 'args', 1: 'gate', 2: 'ignore', 5: 'trap', 7: 'replace', 8: 'suppress' });
   return (
     <>
-      <SceneTitle sub="CPython 3.12 · __exit__(exc_type, exc, tb) → truthy means “handled”">Exceptions in, truthy out</SceneTitle>
+      <SceneTitle sub="__exit__ decides: swallow the error, or let it through">Exceptions in, truthy out</SceneTitle>
       {part === 'args' && (
         <>
           <Table
@@ -147,7 +147,6 @@ export default defineChapter({
     { caption: 'Its return value is a decision. **Truthy** means “I handled it”: the exception is suppressed. **Falsy** — including the `None` you get by not returning — means “re-raise it”.' },
     {
       caption: '`Ignore(KeyError)` returns `isinstance(exc, self.types)`. The body raises `KeyError`, so `__exit__` returns `True` — the error is swallowed.',
-      notes: 'isinstance(None, (KeyError,)) is False, so the no-exception call returns False, which is ignored anyway on that path.',
     },
     {
       caption: 'Execution resumes **after the `with` block**. `print("never")` is skipped; only `still running` is printed. Suppression is not “resume at the next line”.',
@@ -158,7 +157,6 @@ export default defineChapter({
         answer: 1,
         explanation: 'The exception already unwound the block. Suppression only decides whether it keeps propagating past the with statement.',
       },
-      notes: 'Verified on CPython 3.12.3: prints only “still running”.',
     },
     { caption: 'With `1 / 0` instead, `isinstance` is `False` for `ZeroDivisionError`, so `__exit__` returns `False` and the exception propagates normally.' },
     {
@@ -173,13 +171,11 @@ export default defineChapter({
     {
       caption: '`3` is truthy, so the `ValueError` **silently vanishes** and `after` is printed. `with` only checks truthiness — `"yes"`, `3` or a non-empty list all suppress. Return `None`/`False` unless you mean “handled”.',
       duration: 9000,
-      notes: 'Verified on 3.12: the exception disappears and "after" prints. The reference only says “if the return value was false, the exception is reraised” — no bool is required.',
     },
     {
-      caption: 'If `__exit__` **raises** a new exception, that one wins. The original becomes its `__context__`, and the traceback shows both. Don’t re-raise the passed-in exception yourself either — just return `False`.',
-      notes: 'Verified: ValueError("close failed") propagates with __context__ = KeyError("orig").',
+      caption: 'If `__exit__` itself raises a new exception, that new one is what propagates. Keep `__exit__` simple and careful.',
     },
-    { caption: 'The standard library already ships the `Ignore` pattern: `contextlib.suppress(*exceptions)`. It catches only what you list — and `Exception` does not include `KeyboardInterrupt`.' },
+    { caption: 'Python already has this pattern built in: `contextlib.suppress(KeyError)` swallows only the exceptions you list.' },
   ],
   Scene,
 });

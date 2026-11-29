@@ -36,7 +36,7 @@ with ignoring(KeyError):
 const MAP = [
   { label: '__enter__()', sub: 'next(gen) → value after yield' },
   { label: '__exit__(None, None, None)', sub: 'next(gen) → expect StopIteration' },
-  { label: '__exit__(type, exc, tb)', sub: 'gen.throw(exc) → raised AT the yield' },
+  { label: '__exit__(type, exc, tb)', sub: 'error re-raised AT the yield' },
 ];
 
 function Scene() {
@@ -55,7 +55,7 @@ function Scene() {
   });
   return (
     <>
-      <SceneTitle sub="contextlib._GeneratorContextManager, CPython 3.12">@contextmanager: a generator split at yield</SceneTitle>
+      <SceneTitle sub="the code before yield is setup, after yield is cleanup">@contextmanager: a generator split at yield</SceneTitle>
       {part === 'tag' && (
         <>
           <CodeBlock
@@ -152,22 +152,20 @@ export default defineChapter({
   steps: [
     {
       caption: 'Writing a class with two methods is ceremony. `@contextmanager` lets one generator do it: the code **before** `yield` is the setup, the code **after** is the teardown. Calling `tag("b")` runs none of it yet — it creates a generator and wraps it.',
-      notes: 'The wrapper is contextlib._GeneratorContextManager (an AbstractContextManager and ContextDecorator); see Lib/contextlib.py in 3.12.',
     },
     { caption: '`__enter__` is simply `next(gen)`. The generator runs until it reaches the `yield`, printing `<b>` on the way.' },
     { caption: 'The yielded value — `"B"` — is what `__enter__` returns, so it becomes `t`. The generator now sits **suspended at the yield**, its frame and locals kept alive, while the `with` body runs.' },
     { caption: 'Normal exit: `__exit__(None, None, None)` calls `next(gen)` again. The generator resumes after `yield`, its `finally` prints `</b>`, and it falls off the end — `StopIteration`, which `__exit__` turns into `return False`.' },
     { caption: 'Now the real case: the body raises `ValueError("boom")`. `__exit__` receives it. How does it get the generator to clean up?' },
     {
-      caption: '`__exit__` calls **`gen.throw(exc)`**: the exception is raised **inside the generator, at the `yield` line**. The `finally` runs and prints `</b>`, the same exception comes back out, and `__exit__` returns `False` so `with` re-raises it.',
+      caption: '`__exit__` re-raises the exception **inside the generator, at the `yield` line**. The `finally` runs and prints `</b>`, the same exception comes back out, and `__exit__` returns `False` so `with` re-raises it.',
       duration: 11000,
       checkpoint: {
         prompt: 'The with body raises `ValueError`. What does `@contextmanager`’s `__exit__` do with it?',
         options: ['Ignores the generator and lets the error propagate', 'Raises it inside the generator, at the yield', 'Calls gen.close(), which skips the finally block'],
         answer: 1,
-        explanation: 'It calls gen.throw(exc). To the generator, the yield expression itself raised — so try/except/finally around the yield all apply.',
+        explanation: 'To the generator, it looks as if the yield line itself raised — so try/except/finally around the yield all apply.',
       },
-      notes: 'In 3.12 the code is `self.gen.throw(value)` (single-argument form; the 3-argument throw signature is deprecated since 3.12). If the same exception propagates back, __exit__ restores its traceback and returns False rather than raising it itself.',
     },
     {
       caption: 'The classic bug: no `try/finally`. The exception is raised at `yield` and leaves the generator immediately, so the teardown line after `yield` **never runs** — a leaked lock, an unclosed file.',
@@ -176,21 +174,11 @@ export default defineChapter({
         prompt: '`yield name.upper()` followed directly by `print(f"</{name}>")` — no try. The with body raises. Does the closing tag print?',
         options: ['Yes — __exit__ always resumes the generator to the end', 'No — the exception is raised at the yield and skips the rest'],
         answer: 1,
-        explanation: 'throw() raises at the yield; with nothing catching it, the generator ends right there with the exception.',
+        explanation: 'The error is raised at the yield; with nothing catching it, the generator ends right there with the exception.',
       },
-      notes: 'Verified on 3.12.3: prints <b>, then the ValueError propagates; </b> is never printed.',
     },
     {
       caption: 'Suppression in generator form: **catch** the exception around `yield` and don’t re-raise. The generator finishes normally, `StopIteration` reaches `__exit__`, and it returns `True`. Raising a *different* exception translates it.',
-      notes: 'Verified: `except KeyError as e: raise LookupError(...) from e` propagates LookupError with __cause__ set to the KeyError.',
-    },
-    {
-      caption: 'The wrapper enforces **exactly one yield**. A generator that never yields, or yields a second time, is a bug, reported as a `RuntimeError`.',
-      notes: 'Exact messages verified on 3.12.3.',
-    },
-    {
-      caption: 'Bonus: the result is also a **decorator**. `@tag("deco")` wraps each call to `work()` in a fresh `with`. But a single `tag("x")` object is one-shot: entering it twice fails.',
-      notes: 'Verified on 3.12: re-entering the same _GeneratorContextManager raises AttributeError (“no attribute ‘args’”) because __enter__ deletes the stored args; the decorator path uses _recreate_cm() to build a fresh one per call. The exact error type is an implementation detail.',
     },
   ],
   Scene,

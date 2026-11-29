@@ -35,7 +35,7 @@ function Scene() {
   const out = c.pick<string[]>({ 0: [], 2: ['<b>'], 4: ['<b>', 'body b'], 5: ['<b>', 'body b', '</b>'] });
   return (
     <>
-      <SceneTitle sub="CPython 3.12 · special methods looked up on the type">The protocol: __enter__ and __exit__</SceneTitle>
+      <SceneTitle sub="two special methods">The protocol: __enter__ and __exit__</SceneTitle>
       {part === 'run' && (
         <>
           <CodeBlock
@@ -120,10 +120,9 @@ export default defineChapter({
     { caption: 'Now the body runs as normal code: it prints `body b`.' },
     {
       caption: 'The block ends without an error, so Python calls `__exit__(None, None, None)` — three `None`s mean “no exception”. Ours prints `</b>`.',
-      notes: 'Verified on CPython 3.12.3: output is <b>, body b, </b>.',
     },
     {
-      caption: '`as` never means “the manager”. A file’s `__enter__` returns the file itself, but `threading.Lock().__enter__()` returns **`True`** and `suppress()` returns `None`.',
+      caption: '`as` gets whatever `__enter__` returns, which is not always the manager. `open()` returns the file itself, which is why `with open(p) as f` gives you the file.',
       duration: 8500,
       checkpoint: {
         prompt: '`with threading.Lock() as v: print(v)` — what is printed?',
@@ -131,11 +130,9 @@ export default defineChapter({
         answer: 1,
         explanation: '`v` is the return value of `Lock.__enter__`, which is `acquire()` — and `acquire()` returns `True`.',
       },
-      notes: 'Verified on 3.12: Lock → True, open() → same file object (g is f), contextlib.suppress → None.',
     },
     {
-      caption: 'Both methods are looked up on the **type**, and both are looked up **before** `__enter__` is called. A class with no `__exit__` fails with `TypeError` — and “entered” is never printed.',
-      notes: 'Since Python 3.11 a missing __enter__/__exit__ raises TypeError (“does not support the context manager protocol”); before 3.11 it was AttributeError. Special-method lookup bypasses the instance dict, so instance attributes named __enter__ are ignored (verified).',
+      caption: 'Both methods are needed. A class with `__enter__` but no `__exit__` can’t be used with `with`: Python raises `TypeError` before the block starts.',
     },
     { caption: 'One more rule: if `__enter__` itself raises, the `with` never started, and **`__exit__` is not called**. An `__enter__` that acquires two things must release the first itself if the second fails.' },
   ],

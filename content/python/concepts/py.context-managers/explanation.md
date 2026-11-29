@@ -1,32 +1,33 @@
-**The protocol (CPython 3.12).** A context manager is any object whose *type* defines `__enter__(self)` and `__exit__(self, exc_type, exc, tb)`. Per the language reference, `with EXPR as TARGET: SUITE` is semantically:
+A **context manager** is an object that sets something up and is guaranteed to clean it up again. The `with` statement uses one. Opening and closing a file, or taking and releasing a lock, are the classic examples.
+
+Without it, an error in the middle can skip the cleanup. That leaves files open or locks held forever.
 
 ```python
-manager = (EXPR)
-enter = type(manager).__enter__
-exit = type(manager).__exit__
-value = enter(manager)          # outside the try: if this raises, exit never runs
-hit_except = False
-try:
-    TARGET = value
-    SUITE
-except:
-    hit_except = True
-    if not exit(manager, *sys.exc_info()):
-        raise
-finally:
-    if not hit_except:
-        exit(manager, None, None, None)
+with open('data.txt') as f:    # set up: open the file
+    text = f.read()            # if this raises...
+# ...the file is still closed here, no matter what
 ```
 
-- `as` binds whatever `__enter__` **returns** (a file returns itself; `threading.Lock` returns `True`).
-- On `return`, `break` or normal completion, `__exit__` gets `(None, None, None)` and its result is ignored.
-- On an exception it gets `(type, value, traceback)`; a **truthy** return suppresses the exception and execution continues *after* the `with` block. A new exception raised in `__exit__` replaces the original (which becomes its `__context__`).
-- `with A(), B():` is nested: `B` exits first, and if it suppresses, `A` sees no exception.
+**How it works.** A context manager is any object with two special methods:
 
-**`@contextlib.contextmanager`** turns a one-`yield` generator into a context manager: `__enter__` is `next(gen)`, a normal exit is another `next(gen)` (which must hit `StopIteration`), and an exception is `gen.throw(exc)` — raised **at the `yield`**. So cleanup after `yield` needs `try/finally`, and catching without re-raising suppresses.
+1. `with x as v:` calls `x.__enter__()` and binds whatever it returns to `v`.
+2. The indented block runs.
+3. `x.__exit__(...)` is **always** called afterwards: after a normal finish, an exception, a `return` or a `break`.
 
-**`ExitStack`** enters a run-time number of managers (`enter_context`, `callback`) and unwinds them LIFO with nested-`with` semantics; `pop_all()` hands ownership to the caller.
+If the block raised, `__exit__` receives the exception. If it returns a true value, the exception is **swallowed**. Otherwise the exception continues as normal. `contextlib.suppress(KeyError)` is a ready-made manager that swallows only `KeyError`.
 
-**`async with`** is the same expansion with `await type(m).__aenter__(m)` and `await ...__aexit__(...)`, usable only inside `async def`; see `asynccontextmanager`, `AsyncExitStack`, `asyncio.timeout()`, `asyncio.TaskGroup`.
+**Writing your own.** The easy way is a generator with `@contextmanager`. The code before `yield` is the setup. The yielded value goes to `as`. The code after `yield` is the cleanup. Put the cleanup in `finally`, because an error in the block is re-raised at the `yield` line.
 
-> Interview sentence: *"`with` looks up `__enter__`/`__exit__` on the type, calls `__enter__`, binds its result, and guarantees `__exit__` runs — with the exception details if the block raised, which it suppresses only by returning something truthy; `@contextmanager` does the same with a generator by throwing the exception in at the `yield`."*
+```python
+from contextlib import contextmanager
+
+@contextmanager
+def tag(name):
+    print(f'<{name}>')
+    try:
+        yield name
+    finally:
+        print(f'</{name}>')    # runs even if the block raises
+```
+
+> "with calls __enter__, runs the block, and always calls __exit__, passing it any exception. That guarantees cleanup like closing files or releasing locks. @contextmanager writes one as a generator with try/finally around the yield."
