@@ -8,8 +8,8 @@ function Scene() {
   return (
     <>
       <SceneTitle sub="a roomy table keeps lookups short">Growing the table</SceneTitle>
-      <Cells x={60} y={250} cell={70} values={small} label="8 slots, 6 used: getting crowded" highlight={c.during(0, 1) ? { 0: 'warning', 1: 'warning', 2: 'warning', 4: 'warning', 5: 'warning', 6: 'warning' } : {}} dim={c.at(3) ? [0, 1, 2, 3, 4, 5, 6, 7] : []} />
-      <Cells x={60} y={500} cell={56} values={big} label="16 slots: every key placed again by its hash" show={c.at(3)} />
+      <Cells x={60} y={300} cell={70} values={small} label="8 slots, 6 used: getting crowded" highlight={c.during(0, 1) ? { 0: 'warning', 1: 'warning', 2: 'warning', 4: 'warning', 5: 'warning', 6: 'warning' } : {}} dim={c.at(3) ? [0, 1, 2, 3, 4, 5, 6, 7] : []} />
+      <Cells x={40} y={530} cell={52} values={big} label="16 slots: every key placed again by its hash" show={c.at(3)} />
       <Label x={500} y={660} size="sm" tone="muted" show={c.at(4)} wrap={860}>
         Slot positions are illustrative. You never manage this: the dict does it for you.
       </Label>
