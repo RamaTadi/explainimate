@@ -18,7 +18,7 @@ function Scene() {
             h={300}
             max={4}
             yLabel="extra memory (rough)"
-            format={(v) => (v >= 1 ? 'gigabytes' : 'tiny')}
+            format={(v) => (v === 0 ? '' : v >= 1 ? 'gigabytes' : 'tiny')}
             bars={[
               { label: 'list comprehension', value: c.at(1) ? 3.6 : 0, tone: 'danger' },
               { label: 'generator expression', value: c.at(2) ? 0.02 : 0, tone: 'success' },
