@@ -27,7 +27,7 @@ function Scene() {
       <Arrow from={[800, 285]} to={rebound ? [800, 375] : [800, 570]} tone="accent" trim={[0, 4]} draw={false} />
       <Arrow from={[800, 465]} to={[800, 570]} show={rebound} label="func" trim={[0, 4]} />
       <Label x={800} y={190} size="xs" tone="faint" show={c.at(5)}>
-        runs at import time, once
+        runs once, when def runs
       </Label>
     </>
   );

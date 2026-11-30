@@ -21,7 +21,7 @@ function Scene() {
         highlightCols={fixed ? { 2: 'success' } : { 1: 'danger' }}
         show={c.at(1)}
       />
-      <Box x={790} y={250} w={300} h={100} label="help(load)" sub={fixed ? 'shows the real docstring' : 'shows “wrapper(*args, **kwargs)”'} mono labelSize="sm" tone={fixed ? 'success' : 'danger'} fill="soft" show={c.at(2)} />
+      <Box x={790} y={250} w={300} h={100} label="help(load)" sub={fixed ? 'shows the real docstring' : 'shows the wrong signature'} mono labelSize="sm" tone={fixed ? 'success' : 'danger'} fill="soft" show={c.at(2)} />
     </>
   );
 }
