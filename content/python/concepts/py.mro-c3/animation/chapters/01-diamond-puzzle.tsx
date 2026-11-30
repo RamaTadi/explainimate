@@ -58,7 +58,7 @@ function Scene() {
         printed:
       </Label>
       <Cells x={580} y={620} cell={64} values={out} keys={out} indices={false} highlight={c.at(4) && !c.at(6) ? { 2: 'accent' } : {}} show={c.during(2, 6)} />
-      <Label x={580} y={700} anchor="start" size="sm" mono tone="accent" show={c.at(6)}>
+      <Label x={650} y={700} anchor="middle" size="sm" mono tone="accent" show={c.at(6)}>
         D.__mro__ = (D, B, C, A, object)
       </Label>
       <Callout at={[770, 600]} width={400} show={c.at(7)} tone="accent" text="Where does that order come from — and why did B’s super() go to C, not to its parent A?" />

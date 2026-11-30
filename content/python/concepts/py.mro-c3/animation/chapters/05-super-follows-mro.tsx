@@ -20,7 +20,7 @@ function Scene() {
         common belief: super() = “call my parent, A”
       </Label>
       <Label x={60} y={420} anchor="start" size="sm" tone="muted" show={c.during(1, 1)}>
-        compiler supplies __class__ (= B) and self
+        super() knows: written in class B, and which object self is
       </Label>
       {ALGO.map((a, i) => (
         <Box key={a} x={785} y={190 + i * 88} w={390} h={68} label={a} mono labelSize="sm" tone={c.step === 2 ? 'accent' : 'ink'} fill={c.step === 2 ? 'soft' : 'surface'} show={c.at(2)} delay={i * 0.15} />
@@ -40,7 +40,7 @@ function Scene() {
 
       <Callout at={[500, 680]} width={880} show={c.during(5, 5)} tone="accent" text="Same source line, different target: the instance’s class decides at run time." />
       <Callout at={[500, 680]} width={880} show={c.during(6, 6)} tone="muted" text="If C had no greet, the search would just continue right: D → B → (C skipped) → A." />
-      <Callout at={[500, 680]} width={880} show={c.during(7, 7)} tone="warning" text="super() works for any attribute. Zero-arg form only inside a class body: else RuntimeError." />
+      <Callout at={[500, 680]} width={880} show={c.during(7, 7)} tone="warning" text="super() works for any method, not only __init__." />
       <Callout at={[500, 680]} width={880} show={c.at(8)} tone="danger" text="A method that forgets super() ends the chain for every class after it in the MRO." />
     </>
   );
