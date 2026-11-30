@@ -13,7 +13,7 @@ function Scene() {
   return (
     <>
       <SceneTitle sub="three steps behind every class">What a class statement does</SceneTitle>
-      <CodeBlock x={60} y={140} w={560} size="xs" lineH={36} code={CODE} highlight={c.pick({ 0: [2, 3, 4], 2: [1], 4: [] })} focus={c.during(0, 2)} />
+      <CodeBlock x={60} y={140} w={560} size="xs" lineH={36} code={CODE} highlight={c.pick({ 0: [2, 3, 4], 2: [1] })} focus={c.during(0, 2)} show={!c.at(3)} />
       <Box x={290} y={430} w={300} h={90} label="1. run the body" sub="collect names in a dict" labelSize="sm" tone={c.during(0, 0) ? 'accent' : 'ink'} />
       <Box x={710} y={430} w={300} h={90} label="2. call the metaclass" sub="type(name, bases, dict)" labelSize="sm" tone={c.during(1, 1) ? 'accent' : 'ink'} show={c.at(1)} />
       <Box x={500} y={570} w={300} h={80} label="3. bind the name" sub="Point = the new class" labelSize="sm" tone={c.during(2, 2) ? 'accent' : 'ink'} show={c.at(2)} />

@@ -3,14 +3,14 @@ import { CodeBlock, Label, SceneTitle, defineChapter, useLessonClock } from '@/l
 
 const CODE = `registry = {}
 
-class Registered(type):              # a metaclass: subclass of type
+class Registered(type):        # a metaclass
     def __new__(mcls, name, bases, ns):
-        cls = super().__new__(mcls, name, bases, ns)   # build it as usual
-        registry[name] = cls                           # then record it
+        cls = super().__new__(mcls, name, bases, ns)
+        registry[name] = cls          # record it
         return cls
 
 class Plugin(metaclass=Registered): pass
-class CsvPlugin(Plugin): pass        # inherits the metaclass
+class CsvPlugin(Plugin): pass  # inherits it
 
 print(registry)   # {'Plugin': ..., 'CsvPlugin': ...}`;
 
