@@ -5,8 +5,8 @@ const SEQ = `async def main():
     await greet('a')
     await greet('b')`;
 const CON = `async def main():
-    ta = asyncio.create_task(greet('a'))
-    tb = asyncio.create_task(greet('b'))
+    ta = create_task(greet('a'))
+    tb = create_task(greet('b'))
     await ta
     await tb`;
 
@@ -50,7 +50,7 @@ export default defineChapter({
   title: 'Tasks',
   steps: [
     { caption: '`await greet(\'a\')` runs `greet` and waits for it to finish before going on. Two awaits in a row run **one after the other**: about 2 seconds.' },
-    { caption: '`asyncio.create_task(greet(\'a\'))` wraps the coroutine in a **Task** and schedules it to start soon. It doesn’t wait: `main` carries straight on and creates the second task.' },
+    { caption: '`asyncio.create_task(greet(\'a\'))` (shortened to `create_task` here) wraps the coroutine in a **Task** and schedules it to start soon. It doesn’t wait: `main` carries straight on and creates the second task.' },
     {
       caption: 'Now both tasks exist. How long does the program take?',
       checkpoint: {

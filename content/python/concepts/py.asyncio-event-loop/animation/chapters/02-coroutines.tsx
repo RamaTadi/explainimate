@@ -5,11 +5,11 @@ const CODE = `import asyncio
 
 async def greet(name):
     print('hi', name)
-    await asyncio.sleep(1)    # wait 1 s without blocking
+    await asyncio.sleep(1)    # pause 1 s
     print('bye', name)
 
 c = greet('a')        # prints nothing!
-asyncio.run(c)        # now it runs: hi a … bye a`;
+asyncio.run(c)        # runs it`;
 
 function Scene() {
   const c = useLessonClock();
