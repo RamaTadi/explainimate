@@ -2,11 +2,15 @@
   "id": "py.q.shallow-vs-deep-copy",
   "title": "Shallow copy vs deep copy",
   "status": "active",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "difficulty": 2,
-  "tags": ["data-model", "references", "copy"],
+  "tags": [
+    "data-model",
+    "references",
+    "copy"
+  ],
   "prompt": "Explain the difference between assignment, a **shallow copy** and a **deep copy** of a nested list. What does this print?\n\n`a = [[1, 2], [3]]; b = a.copy(); b[0].append(9); b.append([4]); print(a)`",
-  "answer": "It prints `[[1, 2, 9], [3]]`.\n\n- **Assignment** (`b = a`) copies nothing — it binds a second name to the same list.\n- **Shallow copy** (`a.copy()`, `list(a)`, `a[:]`, `copy.copy(a)`) creates a **new outer list** whose slots point at the **same inner objects**. So `b.append([4])` changes only `b`'s outer list, but `b[0].append(9)` mutates the inner list that `a[0]` also refers to.\n- **Deep copy** (`copy.deepcopy(a)`) recursively copies the inner objects too, so nothing is shared. It uses a `memo` dict to handle shared references and cycles, and classes can customize it with `__deepcopy__`.\n\nTrade-off: deep copies cost time and memory proportional to the whole structure; often the better fix is to avoid shared mutable state (build new data, or use immutable types like tuples).",
+  "answer": "It prints `[[1, 2, 9], [3]]`.\n\n- **Assignment** (`b = a`) copies nothing — it binds a second name to the same list.\n- **Shallow copy** (`a.copy()`, `list(a)`, `a[:]`, `copy.copy(a)`) creates a **new outer list** whose slots point at the **same inner objects**. So `b.append([4])` changes only `b`'s outer list, but `b[0].append(9)` mutates the inner list that `a[0]` also refers to.\n- **Deep copy** (`copy.deepcopy(a)`) recursively copies the inner objects too, so nothing is shared. It uses a `memo` dict so that shared references stay shared and cycles don't loop forever.\n\nTrade-off: deep copies cost time and memory proportional to the whole structure; often the better fix is to avoid shared mutable state (build new data, or use immutable types like tuples).",
   "strongAnswerCovers": [
     "Correct output `[[1, 2, 9], [3]]` with the reasoning",
     "Assignment creates an alias, not a copy",
@@ -15,13 +19,28 @@
     "Mentions cost / prefers immutable data where possible"
   ],
   "commonWrongAnswers": [
-    { "answer": "`a` is unchanged because we copied it.", "whyWrong": "Only the outer list was copied; the inner lists are shared, so mutating `b[0]` mutates `a[0]`." },
-    { "answer": "`a` becomes `[[1, 2, 9], [3], [4]]`.", "whyWrong": "`b.append` changes `b`'s own outer list, which is a separate object after the shallow copy." }
+    {
+      "answer": "`a` is unchanged because we copied it.",
+      "whyWrong": "Only the outer list was copied; the inner lists are shared, so mutating `b[0]` mutates `a[0]`."
+    },
+    {
+      "answer": "`a` becomes `[[1, 2, 9], [3], [4]]`.",
+      "whyWrong": "`b.append` changes `b`'s own outer list, which is a separate object after the shallow copy."
+    }
   ],
   "followUps": [
-    { "q": "Why is `[[0] * 3] * 3` a bad way to build a 3×3 grid?", "a": "The outer `* 3` repeats the reference to the same inner list three times; setting `grid[0][0] = 1` changes every row. Use `[[0] * 3 for _ in range(3)]`." },
-    { "q": "Does `copy.deepcopy` copy immutable objects like ints and strings?", "a": "No — immutable atomic objects are returned as-is, since sharing them is safe." }
+    {
+      "q": "Why is `[[0] * 3] * 3` a bad way to build a 3×3 grid?",
+      "a": "The outer `* 3` repeats the reference to the same inner list three times; setting `grid[0][0] = 1` changes every row. Use `[[0] * 3 for _ in range(3)]`."
+    },
+    {
+      "q": "Does `copy.deepcopy` copy immutable objects like ints and strings?",
+      "a": "No — immutable atomic objects are returned as-is, since sharing them is safe."
+    }
   ],
-  "relatedConcepts": ["py.shallow-vs-deep-copy", "py.python-memory-model-refcount-gc"],
-  "lastReviewedBy": "claude-authoring 2026-11-28"
+  "relatedConcepts": [
+    "py.shallow-vs-deep-copy",
+    "py.python-memory-model-refcount-gc"
+  ],
+  "lastReviewedBy": "claude-beginner-rewrite 2026-11-30"
 }

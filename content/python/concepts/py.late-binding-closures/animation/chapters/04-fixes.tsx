@@ -96,7 +96,7 @@ export default defineChapter({
     },
     { caption: 'Three calls, three scopes, three cells. This is the clearest fix for anything longer than a one-liner, and it adds no parameters to the signature.' },
     { caption: 'Fix 3: `functools.partial(show, i)`. It returns a callable that stores `i`’s **current value** in its `args`, ready to pass to `show` later.' },
-    { caption: '`partial` objects are also easier to inspect and pickle than lambdas, which helps when callbacks go to a thread pool or a multiprocessing worker.' },
+    { caption: 'You can even look inside: `fns[0].args` is `(0,)`. The value is stored right there, so nothing is looked up later.' },
     {
       caption: 'All three fixes work for the same reason: they evaluate `i` **when the function is created**, instead of looking it up when it runs.',
       duration: 8000,

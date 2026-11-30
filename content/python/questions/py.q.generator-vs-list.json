@@ -2,9 +2,13 @@
   "id": "py.q.generator-vs-list",
   "title": "Generator expression vs list comprehension",
   "status": "active",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "difficulty": 2,
-  "tags": ["generators", "memory", "iteration"],
+  "tags": [
+    "generators",
+    "memory",
+    "iteration"
+  ],
   "prompt": "What is the difference between `[f(x) for x in data]` and `(f(x) for x in data)`? When would each be the wrong choice?",
   "answer": "The list comprehension **eagerly** builds the entire list in memory (O(n)); the generator expression returns a **lazy iterator** that computes one value per `next()` call (O(1) extra memory).\n\nPrefer the **generator** when you consume the values once, in order, and the data is large or unbounded — e.g. `sum(x*x for x in range(10**8))`, streaming a file, or stopping early with `next(...)`/`any(...)`, which avoids computing the rest.\n\nPrefer the **list** when you need to: iterate more than once (a generator is one-shot — a second loop silently yields nothing), index or slice, call `len()`, or when the data is small and a list is simply clearer and a bit faster to iterate.\n\nWrong choices: a generator passed to code that loops twice, or whose source changes before it's consumed (it is evaluated lazily, so it sees later mutations); a list built from a 50 GB file just to sum it.",
   "strongAnswerCovers": [
@@ -15,13 +19,27 @@
     "Lazy evaluation sees later changes to its source"
   ],
   "commonWrongAnswers": [
-    { "answer": "Generators are always faster.", "whyWrong": "They save memory, not necessarily time; per-item overhead can make them slightly slower for small data that fits comfortably in memory." },
-    { "answer": "They're the same, just different brackets.", "whyWrong": "Brackets change evaluation strategy, memory use and whether the result can be reused." }
+    {
+      "answer": "Generators are always faster.",
+      "whyWrong": "They save memory, not necessarily time; per-item overhead can make them slightly slower for small data that fits comfortably in memory."
+    },
+    {
+      "answer": "They're the same, just different brackets.",
+      "whyWrong": "Brackets change evaluation strategy, memory use and whether the result can be reused."
+    }
   ],
   "followUps": [
-    { "q": "What does `sum(x for x in g)` return if `g` was already iterated once?", "a": "0 — the generator is exhausted, so the sum of no elements." },
-    { "q": "In Python 3, do comprehension variables leak into the enclosing scope?", "a": "No. Since Python 3, comprehensions and generator expressions have their own scope (3.12's PEP 709 inlines list/dict/set comprehensions for speed but keeps the isolation)." }
+    {
+      "q": "What does `sum(x for x in g)` return if `g` was already iterated once?",
+      "a": "0 — the generator is exhausted, so the sum of no elements."
+    },
+    {
+      "q": "Do comprehension variables leak into the surrounding scope?",
+      "a": "No. Comprehensions and generator expressions have their own scope, so their loop variable stays private."
+    }
   ],
-  "relatedConcepts": ["py.generators-and-iteration-protocol"],
-  "lastReviewedBy": "claude-authoring 2026-11-28"
+  "relatedConcepts": [
+    "py.generators-and-iteration-protocol"
+  ],
+  "lastReviewedBy": "claude-beginner-rewrite 2026-11-30"
 }
