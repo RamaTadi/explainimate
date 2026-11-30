@@ -15,12 +15,12 @@ function Scene() {
   const rows: string[][] = [];
   if (c.at(2)) rows.push(['items', 'local (parameter)'], ['total', 'local (assigned)'], ['item', 'local (for loop)']);
   if (c.at(4)) rows.push(['flag', 'local (assigned)']);
-  if (c.at(5)) rows.push(['len', 'not local → outside']);
+  if (c.at(5)) rows.push(['len', 'not local: look outside']);
   return (
     <>
       <SceneTitle sub="Python decides where each name lives before the function runs">Decided before it runs</SceneTitle>
       <CodeBlock x={60} y={140} w={470} size="xs" lineH={36} code={CODE} highlight={c.pick({ 0: [], 1: [2, 4], 2: [1, 2, 3], 3: [5, 6], 4: [8], 5: [7], 6: [] })} highlightTone={c.during(4, 4) ? 'danger' : 'accent'} focus={c.during(1, 5)} />
-      <Table x={570} y={160} colW={[120, 270]} rowH={50} columns={['name', 'where it lives']} rows={rows} rowKeys={rows.map((r) => r[0] ?? '')} show={c.at(2)} highlightRows={c.during(4, 4) ? { 3: 'danger' } : {}} />
+      <Table x={560} y={160} colW={[110, 300]} rowH={50} columns={['name', 'where it lives']} rows={rows} rowKeys={rows.map((r) => r[0] ?? '')} show={c.at(2)} highlightRows={c.during(4, 4) ? { 3: 'danger' } : {}} />
       <Label x={500} y={560} size="sm" mono tone="danger" show={c.during(4, 4)} wrap={860}>
         g([1, 2]) → UnboundLocalError: flag
       </Label>

@@ -22,14 +22,23 @@ const NONLOCAL = `def make():
 add = make()
 add(5)     # 5
 add(10)    # 15`;
+const NONLOCAL_BAD = `def make():
+    total = 0
+    def add(n):
+        total += n        # UnboundLocalError
+        return total
+    return add
+
+add = make()
+add(5)`;
 const MUTATE = `items = []
 def remember(v):
     items.append(v)   # no assignment to items: fine`;
 
 function Scene() {
   const c = useLessonClock();
-  const code = c.pick({ 0: GLOBAL_BAD, 1: GLOBAL_OK, 2: NONLOCAL, 5: MUTATE });
-  const hl = c.pick({ 0: [3], 1: [3, 4], 2: [5], 3: [5], 4: [4, 10, 11], 5: [3], 6: [] });
+  const code = c.pick({ 0: GLOBAL_BAD, 1: GLOBAL_OK, 2: NONLOCAL_BAD, 4: NONLOCAL, 5: MUTATE });
+  const hl = c.pick({ 0: [3], 1: [3, 4], 2: [4], 3: [4], 4: [4, 10, 11], 5: [3], 6: [] });
   return (
     <>
       <SceneTitle sub="changing a variable that lives outside the function">global and nonlocal</SceneTitle>
