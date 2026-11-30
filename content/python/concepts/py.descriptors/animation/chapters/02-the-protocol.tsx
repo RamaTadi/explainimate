@@ -56,7 +56,7 @@ function Scene() {
           rightTone="muted"
           left={
             <>
-              <Box x={224} y={110} w={410} h={74} label="__get__ + __set__" sub="… or __delete__ (either is enough)" mono labelSize="sm" tone={c.at(6) ? 'accent' : 'ink'} glow={c.at(6)} />
+              <Box x={224} y={110} w={410} h={74} label="__get__ + __set__" sub="(or __delete__)" mono labelSize="sm" tone={c.at(6) ? 'accent' : 'ink'} glow={c.at(6)} />
               <Label x={224} y={200} size="sm" wrap={390}>
                 Outranks the instance __dict__
               </Label>
