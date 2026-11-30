@@ -21,7 +21,7 @@ function Scene() {
   const typeOn = c.at(2);
   return (
     <>
-      <SceneTitle sub="CPython 3.12 · everything is an object — including classes">Classes are objects</SceneTitle>
+      <SceneTitle sub="everything is an object, including classes">Classes are objects</SceneTitle>
       <CodeBlock x={40} y={150} w={500} size="xs" lineH={34} code={code} highlight={hl} focus={hl.length > 0} title="types.py" />
 
       {/* the instance-of chain, bottom to top */}
@@ -83,13 +83,11 @@ export default defineChapter({
       },
     },
     {
-      caption: 'The chain stops at `type`: `type(type)` is `type` itself. That self-reference is wired up in C; you could not write it in pure Python.',
-      notes: 'In CPython, PyType_Type has ob_type = &PyType_Type, set statically in Objects/typeobject.c.',
+      caption: 'The chain stops at `type`: `type(type)` is `type` itself. There is nothing further up.',
     },
     {
-      caption: '`type` and `object` are tied together twice: `type` is a **subclass** of `object` (`type.__bases__ == (object,)`), and `object` is an **instance** of `type`. Every class, including `type`, ultimately inherits from `object`.',
+      caption: 'Don’t confuse the two words. `object` is the **parent** class every class inherits from. `type` is the class that **builds** classes.',
       duration: 9500,
-      notes: 'Verified on CPython 3.12.3: isinstance(type, object) and isinstance(object, type) are both True.',
     },
     {
       caption: 'Since `type` is a class, **calling** it makes an instance — and its instances are classes. `type(name, bases, namespace)` builds a brand-new class with no `class` statement at all.',
@@ -97,10 +95,9 @@ export default defineChapter({
     },
     {
       caption: '`Point.x` is 1 and `type(Point)` is `type` — exactly what `class Point: x = 1` would have produced. A `class` statement is, in the end, syntax for calling a metaclass.',
-      notes: 'The one-argument form type(obj) returns the type; the three-argument form type(name, bases, dict) creates a class. Same callable, two signatures.',
     },
     {
-      caption: 'This lesson opens up that call: which metaclass gets called, the namespace it receives, what `type.__new__` does inside, how conflicts arise — and why you usually want `__init_subclass__` or a decorator instead.',
+      caption: 'Next: what a `class` statement does step by step, how to write your own metaclass, and the simpler tools you should usually reach for instead.',
       duration: 8000,
     },
   ],
