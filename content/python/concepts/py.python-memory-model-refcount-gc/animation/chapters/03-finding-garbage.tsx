@@ -23,7 +23,7 @@ function Scene() {
       <SceneTitle sub="subtract the references that come from inside the group">How the collector finds garbage</SceneTitle>
       <Box x={110} y={330} w={120} h={64} label="name x" mono labelSize="sm" tone="muted" fill="none" dashed />
       <Label x={110} y={395} size="xs" tone="faint">
-        outside the generation
+        outside the group
       </Label>
       <Arrow from={[170, 330]} to={[255, 330]} trim={[0, 6]} />
       <Arrow from={[330, 375]} to={[330, 515]} trim={[0, 6]} tone={c.during(3, 3) ? 'accent' : 'muted'} draw={false} />
@@ -39,7 +39,7 @@ function Scene() {
         {c.pick({ 5: '3. gc_refs > 0 = roots', 6: '4. traverse from roots', 8: '5. the rest is garbage' })}
       </Label>
       <Label x={500} y={700} size="sm" tone="muted" show={c.at(9)} wrap={880}>
-        break the cycle → counts hit 0 → freed normally frees A and B
+        break the cycle → counts hit 0 → A and B are freed
       </Label>
     </>
   );
