@@ -25,12 +25,12 @@ function Scene() {
         until={c.pick({ 2: 1.2, 3: 2.6, 4: 4.2, 5: 6 })}
         ticks={[]}
         lanes={[
-          { id: 'a', label: 'thread A', segments: [{ start: 0, end: 1, tone: 'info', label: 'LOAD 41' }, { start: 3, end: 4.2, tone: 'info', label: 'STORE 42' }] },
-          { id: 'b', label: 'thread B', segments: [{ start: 1.4, end: 2.6, tone: 'accent', label: 'LOAD 41' }, { start: 4.6, end: 6, tone: 'accent', label: 'STORE 42' }] },
+          { id: 'a', label: 'thread A', segments: [{ start: 0, end: 1, tone: 'info', label: 'read 41' }, { start: 3, end: 4.2, tone: 'info', label: 'write 42' }] },
+          { id: 'b', label: 'thread B', segments: [{ start: 1.4, end: 2.6, tone: 'accent', label: 'read 41' }, { start: 4.6, end: 6, tone: 'accent', label: 'write 42' }] },
         ]}
       />
       <Label x={500} y={640} size="sm" tone="faint" show={c.during(2, 2)}>
-        switch happens here ↑ (between LOAD and STORE)
+        switch happens here ↑ (between read and write)
       </Label>
       <Label x={500} y={660} size="md" mono tone="success" show={c.at(7)}>
         with lock:  counter += 1

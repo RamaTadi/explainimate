@@ -11,7 +11,7 @@ function Scene() {
         <>
           {[0, 1, 2, 3].map((i) => (
             <g key={i}>
-              <Box x={170 + i * 220} y={300} w={180} h={150} tone={c.at(1) ? 'success' : 'ink'} label={`process ${i + 1}`} sub="its own Python + GIL" labelSize="sm" delay={i * 0.1} />
+              <Box x={170 + i * 220} y={300} w={180} h={150} tone={c.at(1) ? 'success' : 'ink'} label={`process ${i + 1}`} sub="own GIL" labelSize="sm" delay={i * 0.1} />
               <NetNode kind="cpu" x={170 + i * 220} y={520} size={80} label={`core ${i}`} active delay={i * 0.1} />
             </g>
           ))}
@@ -48,14 +48,14 @@ function Scene() {
         <Table
           x={70}
           y={170}
-          colW={[260, 300, 300]}
+          colW={[260, 280, 340]}
           rowH={64}
           columns={['workload', 'use', 'why']}
           rows={[
-            ['waiting (network, disk)', 'threads / asyncio', 'waiting lets go of the GIL'],
-            ['CPU, pure Python', 'processes', 'one GIL per process'],
-            ['CPU, NumPy etc.', 'threads are fine', 'C code lets go of the GIL'],
-            ['shared counters', 'a Lock', 'the GIL won’t protect them'],
+            ['waiting (I/O)', 'threads / asyncio', 'waiting frees the GIL'],
+            ['CPU, pure Python', 'processes', 'one GIL each'],
+            ['CPU, NumPy etc.', 'threads', 'C code frees the GIL'],
+            ['shared counters', 'a Lock', 'GIL won’t protect them'],
           ]}
           highlightRows={{ 1: 'accent' }}
         />
