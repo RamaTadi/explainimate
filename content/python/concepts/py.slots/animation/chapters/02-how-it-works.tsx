@@ -13,9 +13,9 @@ function Scene() {
     <>
       <SceneTitle sub="each slot name gets a small helper on the class">How slots work</SceneTitle>
       <CodeBlock x={60} y={140} w={620} size="xs" lineH={38} code={CODE} highlight={c.pick({ 0: [2], 1: [4], 2: [5], 4: [] })} focus={c.during(0, 3)} />
-      <Box x={280} y={480} w={300} h={110} tag="class S" label="x  ·  y" sub="one helper per slot name" mono labelSize="sm" tone={c.during(1, 1) ? 'accent' : 'ink'} show={c.at(1)} />
-      <Box x={720} y={480} w={300} h={110} tag="object s" label="[ x ][ y ]" sub="two fixed fields, no dict" mono labelSize="sm" tone={c.during(2, 2) ? 'accent' : 'ink'} show={c.at(2)} />
-      <Arrow from={[430, 480]} to={[570, 480]} show={c.at(2)} tone="accent" trim={[2, 6]} label="reads / writes" labelSize="xs" />
+      <Box x={230} y={480} w={320} h={110} tag="class S" label="helpers: x, y" sub="one per slot name" labelSize="sm" tone={c.during(1, 1) ? 'accent' : 'ink'} show={c.at(1)} />
+      <Box x={770} y={480} w={320} h={110} tag="object s" label="fields: x, y" sub="fixed places, no dict" labelSize="sm" tone={c.during(2, 2) ? 'accent' : 'ink'} show={c.at(2)} />
+      <Arrow from={[395, 480]} to={[605, 480]} show={c.at(2)} tone="accent" trim={[2, 6]} label="reads / writes" labelSize="xs" />
       <Label x={500} y={640} size="sm" tone="muted" show={c.at(4)} wrap={860}>
         No helper named z, and no dict to fall back on → AttributeError.
       </Label>
