@@ -64,7 +64,7 @@ All prerequisites are full ids (`sd.*` in this file, plus the cross-domain ids l
 | sd.distributed-cache | Local vs distributed cache | I | sd.cache-aside | no | (F) In-process cache vs Redis? (F) Redis vs Memcached? | — |
 | sd.cache-stampede-and-hot-keys | Cache stampede and hot keys | I | sd.cache-invalidation | yes | (F) What is a cache stampede? (M) How do you prevent it? | — |
 | sd.cdn | CDN | B | sd.what-is-caching, cs.dns-resolution | yes | (F) What is a CDN and why use one? (F) What does a CDN cache? (M) Push vs pull CDN? | — |
-| sd.cdn-cache-control | CDN freshness: Cache-Control and purging | I | sd.cdn, cs.http-caching | no | (F) What is cache busting? (M) How do you update a file already cached on a CDN? | — |
+| sd.cdn-cache-control | CDN freshness: Cache-Control and purging | I | sd.cdn, cs.http-semantics-caching | no | (F) What is cache busting? (M) How do you update a file already cached on a CDN? | — |
 
 ### M4 Data stores
 | id | title | level | prereqs | anim | fresher-question seeds | maps to existing |
@@ -141,7 +141,7 @@ All prerequisites are full ids (`sd.*` in this file, plus the cross-domain ids l
 | sd.redundancy-and-failover | Redundancy: active-active vs active-passive | I | sd.single-point-of-failure | no | (F) Active-active vs active-passive? | — |
 | sd.backups-and-dr | Backups, RPO and RTO | I | sd.replication-basics | no | (F) What are RPO and RTO? (F) Replication vs backup? | — |
 | sd.multi-region-architecture | Multi-region architecture | A | sd.redundancy-and-failover, sd.global-load-balancing | no | (S) How would you make a service survive a region outage? | — |
-| sd.contention-and-locking | Double booking: contention and locking | I | cs.race-condition, sql.optimistic-vs-pessimistic-locking | no | (F) Optimistic vs pessimistic locking? (M) How do you avoid double booking? | — |
+| sd.contention-and-locking | Double booking: contention and locking | I | cs.race-conditions-critical-sections, sql.locks-shared-exclusive | no | (F) Optimistic vs pessimistic locking? (M) How do you avoid double booking? | — |
 | sd.deployment-strategies | Rolling, blue-green and canary deployments | I | sd.redundancy-and-failover | yes | (F) Blue-green vs canary deployment? (F) How do you release without downtime? | — |
 
 ### M10 Architecture styles
@@ -187,10 +187,10 @@ All prerequisites are full ids (`sd.*` in this file, plus the cross-domain ids l
 
 ## Cross-domain id requests
 Prerequisite ids this file relies on from other domains (as named in their `*.draft.md`; the other reviewers must keep or tell me the renamed id):
-- cs: `cs.rest-principles`, `cs.http-methods`, `cs.http-caching`, `cs.dns-resolution`, `cs.tcp-vs-udp`, `cs.race-condition`, `cs.cookies-and-sessions`, `cs.hashing-vs-encryption`, `cs.latency-bandwidth-throughput`, `cs.websockets-vs-polling`.
-- sql: `sql.relational-model`, `sql.what-is-a-transaction`, `sql.optimistic-vs-pessimistic-locking`.
+- cs: `cs.rest-principles`, `cs.http-methods`, `cs.http-semantics-caching`, `cs.dns-resolution`, `cs.tcp-vs-udp`, `cs.race-conditions-critical-sections`, `cs.cookies-and-sessions`, `cs.hashing-vs-encryption`, `cs.latency-bandwidth-throughput`, `cs.websockets-vs-polling`.
+- sql: `sql.relational-model`, `sql.what-is-a-transaction`, `sql.locks-shared-exclusive`.
 - de/aws: none required as prerequisites. Question items reference `de.dead-letter-queue`, `de.message-queue-vs-log`, `de.kafka-what-and-why`, `aws.containers-vs-vms`, `aws.oltp-vs-olap` as "see also" only.
-- Draft prerequisite ids that did not match real ids and were replaced: `cs.http-semantics-caching` -> `cs.http-caching` + `cs.http-methods`; `cs.http-1-2-3` -> not needed; `cs.what-happens-when-url` -> not needed; `cs.b-tree-vs-lsm-tree` -> not needed; `cs.race-conditions-critical-sections` -> `cs.race-condition`; `sql.acid-transactions` -> `sql.what-is-a-transaction`; `sql.isolation-levels`, `sql.b-tree-index`, `sql.normalization-and-keys` -> no longer prerequisites (index and normalization topics belong to sql); `de.change-data-capture`, `de.kafka-fundamentals` -> no longer prerequisites; `cs.tls-handshake` -> no longer a prerequisite (HTTPS question lives in `sd.q.why-https`).
+- Draft prerequisite ids that did not match real ids and were replaced: `cs.http-semantics-caching` -> `cs.http-semantics-caching` + `cs.http-methods`; `cs.http-1-2-3` -> not needed; `cs.what-happens-when-url` -> not needed; `cs.b-tree-vs-lsm-tree` -> not needed; `cs.race-conditions-critical-sections` -> `cs.race-conditions-critical-sections`; `sql.acid-transactions` -> `sql.what-is-a-transaction`; `sql.isolation-levels`, `sql.b-tree-index`, `sql.normalization-and-keys` -> no longer prerequisites (index and normalization topics belong to sql); `de.change-data-capture`, `de.kafka-fundamentals` -> no longer prerequisites; `cs.tls-handshake` -> no longer a prerequisite (HTTPS question lives in `sd.q.why-https`).
 - Overlap to resolve by the owner: `sd.deployment-strategies` vs `aws.deployment-strategies` (system-design keeps the vendor-neutral idea; aws should cover CodeDeploy-style specifics), and `sd.api-gateway` vs `aws.api-gateway` (same split).
 
 ## Questions-only items

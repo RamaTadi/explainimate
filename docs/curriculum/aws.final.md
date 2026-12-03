@@ -139,10 +139,10 @@ Columns: id | title | lvl | prereqs | anim | question seeds | maps to existing (
 ### M9 Edge & DNS
 | id | title | lvl | prereqs | anim | question seeds | maps |
 |---|---|---|---|---|---|---|
-| aws.route53 | Route 53 hosted zones and records | B | cs.dns-basics, cs.dns-records-and-caching | no | What is Route 53? (F); A vs CNAME vs Alias? (F) | — |
+| aws.route53 | Route 53 hosted zones and records | B | cs.dns-basics, cs.dns-resolution | no | What is Route 53? (F); A vs CNAME vs Alias? (F) | — |
 | aws.route53-routing | Routing policies (simple, weighted, latency, failover, geo) | I | aws.route53 | yes | Latency vs geolocation routing? (F); How do you do failover with Route 53? (M) | — |
 | aws.cloudfront | CloudFront CDN | B | aws.availability-zone, aws.s3-overview | yes | What is CloudFront and why use a CDN? (F); What is an edge location used for? (F) | — |
-| aws.cloudfront-caching | TTL, invalidation and cache keys | I | aws.cloudfront, cs.http-caching | no | How do you update a cached file? (F) | — |
+| aws.cloudfront-caching | TTL, invalidation and cache keys | I | aws.cloudfront, cs.http-semantics-caching | no | How do you update a cached file? (F) | — |
 | aws.cloudfront-oac | Securing S3 behind CloudFront (OAC), HTTPS, WAF | I | aws.cloudfront, aws.s3-access-control | no | How do you keep a bucket private but serve it via CDN? (F); WAF vs Shield? (M) | — |
 
 ### M10 Scaling & load balancing
@@ -207,7 +207,7 @@ Columns: id | title | lvl | prereqs | anim | question seeds | maps to existing (
 | aws.data-transfer-costs | Data transfer costs (cross-AZ, internet egress, NAT) | A | aws.cost-optimization, aws.nat-gateway, aws.vpc-endpoints | no | Why is my NAT gateway bill high? (M); What does cross-AZ traffic cost? (S) | — |
 
 ## Cut list (from the draft)
-- Dropped as duplicated elsewhere: `aws.cidr`, `aws.dns-basics` (use `cs.subnets-and-cidr`, `cs.dns-basics`, `cs.dns-records-and-caching`), `aws.sql-vs-nosql-aws` (`sql.sql-vs-nosql`), `aws.oltp-vs-olap` (`sql.oltp-vs-olap`), `aws.columnar-parquet` (`de.parquet`), `aws.scaling-vertical-horizontal` (folded into elb-overview; system-design owns theory).
+- Dropped as duplicated elsewhere: `aws.cidr`, `aws.dns-basics` (use `cs.subnets-and-cidr`, `cs.dns-basics`, `cs.dns-resolution`), `aws.sql-vs-nosql-aws` (`sql.sql-vs-nosql`), `aws.oltp-vs-olap` (`sql.oltp-vs-olap`), `aws.columnar-parquet` (`de.parquet`), `aws.scaling-vertical-horizontal` (folded into elb-overview; system-design owns theory).
 - Merged: edge-location into availability-zone and cloudfront; arn into api-access; root-user + mfa + least-privilege into iam-best-practices; route-table + igw; ebs-volume-types + instance-store into ebs; s3-keys-prefixes into s3-overview; s3-static-website into static-site-design; managed-vs-self-db into rds; serverless-meaning into lambda-overview; cloudwatch metrics + alarms; ecr into ecs; eks-vs-ecs into fargate; glue-catalog + glue-etl; ml-lifecycle into sagemaker-overview; sagemaker training + endpoints; cost-levers + cost-tools; design-for-failure into well-architected; instance-profile into iam-role.
 - Demoted to question-only: global-vs-regional, sso-federation/Cognito, s3-event-notifications (covered by serverless-pattern seed), queue-vs-stream-vs-topic (now a seed on event-driven-architecture and a question), ebs-volume-types detail.
 - Still excluded: certification trivia, exact limits/prices, console click-paths, Lightsail/Outposts/Wavelength/Snowball, AppSync/Amplify/SES, deep Kubernetes, Redshift/EMR/Glue tuning, SageMaker algorithm catalogue, Lambda SnapStart/Graviton, placement groups, RDS Proxy, Aurora Serverless/Global, DAX, MSK/MQ, Global Accelerator, X-Ray, CDK, OpenSearch.
@@ -259,7 +259,7 @@ Columns: id | title | lvl | prereqs | anim | question seeds | maps to existing (
 | aws.q.dynamodb-streams | What are DynamoDB Streams used for? |
 
 ## Cross-domain id requests
-- Uses `cs.subnets-and-cidr`, `cs.nat`, `cs.dns-basics`, `cs.dns-records-and-caching`, `cs.http-caching` (all present in core-cs.draft.md; if core-cs renames them, AWS prerequisites must follow).
+- Uses `cs.subnets-and-cidr`, `cs.nat`, `cs.dns-basics`, `cs.dns-resolution`, `cs.http-semantics-caching` (all present in core-cs.draft.md; if core-cs renames them, AWS prerequisites must follow).
 - Uses `sql.oltp-vs-olap`, `sql.sql-vs-nosql` (present in sql.draft.md), `de.data-lake`, `de.parquet`, `de.etl`, `de.batch-vs-streaming` (present in data-engineering.final.md), `ml.model-serving-basics` (present in ml.draft.md; confirm after ML review).
 - core-cs draft notes it may later add `cs.containers-vs-vms`; if so, `aws.containers-vs-vms` should become an AWS-framed concept with that as prerequisite (no change needed now).
 

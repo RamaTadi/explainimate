@@ -107,7 +107,7 @@ Columns: id | title | lvl | prereqs | anim | question seeds | maps to existing (
 | de.change-data-capture | Change data capture (CDC) | I | de.database-ingestion | yes | What is CDC and why use it? (F); CDC vs full reload? (F) | — |
 | de.cdc-methods | CDC methods: timestamp, triggers, log-based | I | de.change-data-capture | no | Log-based vs query-based CDC? (F); What is a database transaction log? (M) | — |
 | de.cdc-event-shape | CDC events, deletes and applying them downstream | I | de.cdc-methods, de.upsert-merge | no | How are deletes represented in CDC? (F); Soft vs hard delete? (F) | — |
-| de.scd-type-2-implementation | Building an SCD Type 2 dimension (validity dates, is_current) | I | sql.slowly-changing-dimensions, sql.surrogate-keys-in-warehouses, de.upsert-merge | yes | Which columns do you add for SCD Type 2? (F); How do you query as-of a date? (M) | — |
+| de.scd-type-2-implementation | Building an SCD Type 2 dimension (validity dates, is_current) | I | sql.slowly-changing-dimensions, sql.natural-vs-surrogate-key, de.upsert-merge | yes | Which columns do you add for SCD Type 2? (F); How do you query as-of a date? (M) | — |
 | de.scd-merge-implementation | Loading SCD2 incrementally with MERGE | A | de.scd-type-2-implementation, de.change-data-capture | yes | How would you load a Type 2 dimension incrementally? (S) | — |
 
 ### M8 Spark
@@ -259,7 +259,7 @@ Columns: id | title | lvl | prereqs | anim | question seeds | maps to existing (
 ## Cross-domain id requests
 - `sql.row-vs-column-storage-pointer` (SQL draft) points to `de.columnar-storage-parquet`; the DE id is `de.row-vs-column-storage` (and `de.parquet`). SQL should update its pointer text. SQL may drop `sql.etl-vs-elt`: DE owns `de.etl` and `de.elt` (ETL vs ELT is covered inside `de.elt`).
 - System-design references `de.kafka-fundamentals` and `de.change-data-capture`: both exist with exactly those ids here.
-- DE depends on these SQL ids (all verified present in sql.draft.md): sql.oltp-vs-olap, sql.group-by, sql.inner-join, sql.select-from, sql.upsert, sql.row-number, sql.views, sql.star-schema, sql.slowly-changing-dimensions, sql.surrogate-keys-in-warehouses.
+- DE depends on these SQL ids (all verified present in sql.draft.md): sql.oltp-vs-olap, sql.group-by, sql.inner-join, sql.select-from, sql.upsert, sql.row-number, sql.views, sql.star-schema, sql.slowly-changing-dimensions, sql.natural-vs-surrogate-key.
 - AWS domain depends on: de.data-lake, de.parquet, de.etl, de.batch-vs-streaming (see aws.final.md).
 
 ## Review notes
