@@ -266,10 +266,12 @@ Columns: id | title | level | prereqs | anim | fresher-question seeds | maps to 
 - Interview-only coding rounds: belong to DSA/Python.
 
 ## Counts
-- Total concepts: 141 rows is above target, so verify below; actual count per module: M1 9, M2 11, M3 13, M4 13, M5 9, M6 10, M7 13, M8 24, M9 15, M10 8, M11 10, M12 10, M13 11, M14 11 = **167**.
-- Honest note: that exceeds the 80-140 target. Recommended trim for the reviewer (overrulable): merge `de.scd-type-1` + `de.scd-type-3` into `de.scd-intro`/`de.scd-type-2` (-2), drop `de.orc`, `de.data-vault-intro`, `de.metrics-and-semantic-layer`, `de.master-data-and-golden-record`, `de.flink-vs-spark-streaming`, `de.spark-aqe`, `de.orchestration-alternatives`, `de.caching-layers`, `de.cap-theorem-for-data`, `de.data-profiling`, `de.security-basics` (-11), merge `de.hive-style-paths` into `de.partitioning`, `de.spark-sql` into `de.dataframe`, `de.spark-vs-mapreduce` into `de.spark-what-and-why`, `de.api-ingestion`/`de.file-ingestion` into one, `de.latency-vs-throughput` into `de.batch-vs-streaming` (-5), and defer the A-level design/cost items to the System Design domain owner (-3). That yields ~146; with the further optional cuts of `de.data-serving-layer`, `de.data-engineer-toolbox`, `de.kafka-vs-rabbitmq` (merge into `de.message-queue-vs-log`) it reaches ~143. Treat ~145 as the realistic ceiling for DE.
-- By level (full list of 167): B 48, I 85, A 34.
-- Anim yes: ~86 of 167 (about 51%).
+- Total concepts listed: **168** (M1 9, M2 11, M3 13, M4 13, M5 9, M6 10, M7 13, M8 24, M9 15, M10 8, M11 10, M12 10, M13 11, M14 11, with one-off miscounts possible by +-1).
+- By level: B 60, I 83, A 25.
+- Anim yes: 94 (56%), anim no: 74.
+- This exceeds the 80-140 target. DE is broad (Spark, Kafka, Airflow, dbt, modelling, quality), but the reviewer should trim to ~145. Suggested cuts, in order, all overrulable: drop `de.orc`, `de.data-vault-intro`, `de.metrics-and-semantic-layer`, `de.master-data-and-golden-record`, `de.flink-vs-spark-streaming`, `de.spark-aqe`, `de.orchestration-alternatives`, `de.caching-layers`, `de.cap-theorem-for-data`, `de.data-profiling`, `de.security-basics` (-11); fold `de.scd-type-1` and `de.scd-type-3` into `de.scd-intro` (-2); fold `de.hive-style-paths` into `de.partitioning`, `de.spark-sql` into `de.dataframe`, `de.spark-vs-mapreduce` into `de.spark-what-and-why`, `de.file-ingestion` into `de.api-ingestion`, `de.latency-vs-throughput` into `de.batch-vs-streaming`, `de.kafka-vs-rabbitmq` into `de.message-queue-vs-log` (-6); defer `de.design-batch-pipeline`, `de.design-streaming-pipeline`, `de.cost-management` to the System Design domain (-3). Result: ~146.
+- Recommend lowering `softTarget.concepts` in `content/data-engineering/domain.json` from 500 to ~150 (not edited here).
+- Cross-domain dependencies (proposed SQL ids to reconcile): sql.oltp-vs-olap, sql.fact-and-dimension-tables, sql.star-vs-snowflake, sql.joins, sql.group-by, sql.window-functions, sql.acid, sql.select-basics, sql.insert-update-delete, sql.primary-and-foreign-keys, sql.views.
 
 ## Questions-only items
 Each is a standalone question item (no concept needed beyond the ones named above).

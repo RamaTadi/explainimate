@@ -240,5 +240,46 @@ Question level tags: F = fresher, M = mid, S = senior.
 - Lambda SnapStart, Graviton, Nitro hypervisor details: implementation trivia.
 - IAM policy variables/conditions deep dive: only touched inside iam-policy and iam-policy-evaluation.
 - Generic networking (TCP/IP, HTTP, TLS theory): assumed from the networking domain; aws.dns-basics and aws.cidr are kept as brief AWS-framed refreshers (cross-domain owner may own full versions).
+- Deferred senior/Advanced candidates (cut to stay near 140; add later as level A if wanted): permission boundaries/SCPs, placement groups, Transit Gateway, RDS Proxy, Aurora Serverless/Global, DynamoDB data modeling and DAX, SQS FIFO internals, delivery semantics/idempotency, MSK/MQ, Global Accelerator, ASG lifecycle hooks, X-Ray, CDK, Redshift distribution keys, OpenSearch, SageMaker Pipelines/Monitor/Feature Store, data-transfer costs, event-driven and multi-region designs. The draft therefore has no level-A concepts; Fresher/Mid depth is deliberately the focus.
+- Folded into questions-only or into parent concepts: instance metadata, S3 multipart/replication/encryption, VPC Flow Logs, bastion, RDS backups/security, DynamoDB streams/consistency, Config, GuardDuty family, Beanstalk, EMR, ACM, WAF/Shield, sticky sessions, ALB routing, cache patterns, HA-vs-FT.
 - Generic SQL/NoSQL theory and caching theory: owned by DB/system-design domains; AWS concepts here only map them to services.
 
+## Counts
+- Total concepts: 140
+- By level: B 79, I 61, A 0
+- anim yes: 84 (60%); anim no: 56
+- Existing content mapped: none (content/aws is empty besides domain.json); suggest lowering softTarget.concepts from 500 to ~140.
+
+## Questions-only items
+| slug | question |
+|---|---|
+| aws.q.s3-vs-ebs-vs-efs | Compare S3, EBS and EFS: access method, scope (AZ vs region), sharing, typical use. |
+| aws.q.sg-vs-nacl | Security group vs NACL: level (instance/subnet), stateful vs stateless, allow-only vs allow+deny. |
+| aws.q.sqs-vs-sns | SQS vs SNS: pull vs push, one consumer vs fan-out, retention. |
+| aws.q.iam-user-vs-role | IAM user vs role: long-term vs temporary credentials, who assumes them. |
+| aws.q.multi-az-vs-read-replica | RDS Multi-AZ vs read replica: availability vs read scaling, sync vs async. |
+| aws.q.alb-vs-nlb | ALB vs NLB: layer 7 vs layer 4, use cases. |
+| aws.q.igw-vs-nat | Internet gateway vs NAT gateway. |
+| aws.q.stop-vs-terminate | EC2 stop vs terminate vs hibernate. |
+| aws.q.ebs-vs-instance-store | EBS vs instance store durability. |
+| aws.q.rds-vs-dynamodb | RDS vs DynamoDB: schema, scaling, query flexibility. |
+| aws.q.cloudwatch-vs-cloudtrail | CloudWatch (metrics/logs) vs CloudTrail (API audit). |
+| aws.q.cloudformation-vs-terraform | CloudFormation vs Terraform. |
+| aws.q.ecs-vs-eks | ECS vs EKS vs Fargate. |
+| aws.q.kinesis-vs-sqs | Kinesis Data Streams vs SQS. |
+| aws.q.secrets-vs-parameter-store | Secrets Manager vs SSM Parameter Store. |
+| aws.q.sse-s3-vs-sse-kms | S3 SSE-S3 vs SSE-KMS vs SSE-C. |
+| aws.q.s3-replication-crr-srr | Cross-region vs same-region replication. |
+| aws.q.ebs-snapshot-vs-ami | EBS snapshot vs AMI. |
+| aws.q.glue-vs-emr | Glue vs EMR. |
+| aws.q.redshift-vs-athena | Redshift vs Athena. |
+| aws.q.eventbridge-vs-sns | EventBridge vs SNS. |
+| aws.q.alias-vs-cname | Route 53 Alias vs CNAME record. |
+| aws.q.public-vs-private-subnet | What makes a subnet public? |
+| aws.q.lambda-timeout-limit | Maximum Lambda runtime and what to do for longer jobs. |
+| aws.q.vpc-peering-transitive | Is VPC peering transitive? What to use instead? |
+| aws.q.s3-durability-nines | What does "11 nines of durability" mean vs availability? |
+| aws.q.ri-vs-savings-plan | Reserved Instances vs Savings Plans. |
+| aws.q.waf-vs-shield | WAF vs Shield. |
+| aws.q.sticky-sessions | What are sticky sessions and why avoid them? |
+| aws.q.imds | What is the instance metadata endpoint and why is IMDSv2 safer? |

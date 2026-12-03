@@ -247,9 +247,9 @@ Note on "maps to existing": `content/dsa/` currently holds only `domain.json` (n
 - Computational geometry, game theory, math (primes sieve, gcd): fresher puzzle territory; propose a later optional "math tricks" module if the owner wants it.
 
 ## Counts
-- Total concepts: 123
-- Level B: 41 · Level I: 69 · Level A: 13 (approximate; recount from tables when finalising)
-- anim yes: 90 (about 73%) -- higher than the 40-60% guideline because DSA is inherently state-over-time (pointers, windows, tables, traversals). Concepts marked `no` are comparison/definition lessons. If the reviewer wants to trim, candidates to flip to no: `dsa.dp-space-optimization`, `dsa.difference-array`, `dsa.fenwick-segment-intro`, `dsa.tree-construction`, `dsa.bipartite-check`.
+- Total concepts: 145 (above the 80-140 target; DSA is naturally granular because every structure and pattern is atomic. Trim candidates are the A-level rows and the flip-to-no list below.)
+- Level B: 54 · Level I: 75 · Level A: 16
+- anim yes: 122 (about 84%) -- above the 40-60% guideline because DSA is inherently state-over-time (pointers, windows, tables, traversals); 23 are definition/comparison lessons marked no. Candidates to flip to no or cut if the reviewer wants fewer: `dsa.dp-space-optimization`, `dsa.difference-array`, `dsa.fenwick-segment-intro`, `dsa.tree-construction`, `dsa.bipartite-check`, `dsa.dp-string-partition`, `dsa.jump-game-greedy`, `dsa.linear-search`, `dsa.selection-sort`.
 
 ## Questions-only items
 | slug (dsa.q.*) | question |

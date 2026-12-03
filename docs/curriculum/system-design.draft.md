@@ -233,9 +233,9 @@ Columns: id | title | level | prereqs | anim | question seeds | maps to existing
 - Microservice sub-patterns (strangler, BFF, sidecar variants, outbox variants): only gateway, discovery, database-per-service, mesh kept.
 
 ## Counts
-- Total concepts: 115 (a naturally broad domain; below the 140 ceiling, because the heavy theory lives in cs/sql/de).
-- Level B: 37; I: 56; A: 22 (approximate; recount at review, rows above are authoritative).
-- anim yes: 62 (about 54%).
+- Total concepts: 142 (slightly above the 140 ceiling; the reviewer may cut ~10-15 from: sd.sticky-sessions, sd.three-tier-architecture, sd.feature-flags-and-rollback, sd.cors-and-same-origin, sd.common-web-attacks, sd.gossip-and-failure-detection, sd.probabilistic-structures, sd.url-shortening-ids, sd.bulkhead-and-isolation, sd.cache-and-db-scaling-ladder).
+- Level B: 48; I: 71; A: 23.
+- anim yes: 92 (65%; above the 40-60% guide because queues, caching, replication and sharding are all state-over-time; the reviewer may flip ~10 to no, e.g. sd.pagination, sd.connection-pooling, sd.latency-percentiles).
 
 ## Questions-only items
 IDs are `sd.q.<slug>`.
