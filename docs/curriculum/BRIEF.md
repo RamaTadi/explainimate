@@ -29,3 +29,9 @@ Write ONE markdown file at the path given in your task. Structure exactly:
 6. `## Questions-only items` — fresher "difference between X and Y"/definition questions that deserve a standalone question item but no concept (id slug + question).
 
 Be concrete and specific. Do not write lesson content. Do not edit any file other than your output file. Keep the file under ~600 lines.
+
+---
+## OWNER OVERRIDES (2026-12-03) — these supersede anything above
+1. **No concept ceiling.** The 80–140 target (and the 120/130 review caps) is void. It only existed because ultra-difficult items were being weighed against a budget; the lists now include basics too. Include every concept that passes the test "would a fresher or 2–8 yr engineer plausibly be asked about it, or must they understand it to understand something asked?". Still no trivia and no padding, but never cut or merge something merely to save count.
+2. **100% of concepts have an animation.** Every concept = short text explanation + one 1–2 min animation. `anim` is always `yes`. Learners learn visually AND textually. If an idea seems static (a definition, a comparison), design the animation anyway (e.g. animate the two things side by side being used, a worked example, a before/after) — note the visual idea in the row. Pure Q&A items with no teachable mechanism stay question-only items, but anything a reviewer demoted/merged ONLY to meet a cap or the 60% animation target must be restored as a concept.
+3. Advanced (A) tiers must be filled out properly again: ML, GenAI and DSA were cut to ~1–2 A concepts for the cap; restore the senior-valued items from the drafts and cut lists.
