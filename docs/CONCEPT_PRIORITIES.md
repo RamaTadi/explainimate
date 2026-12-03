@@ -1,3 +1,5 @@
+> **SUPERSEDED (2026-12-03).** The final per-domain concept lists are in `docs/curriculum/<domain>.final.md` (one idea per concept, every concept animated, no concept cap, basics included). This file is kept only as research background; its tiers, lesson sizes and `softTarget` guidance no longer apply.
+
 # Concept priorities — what to author (and what not to)
 
 Read this before picking concepts to author or batch. It is a **curated** shortlist per domain, built from forum, blog and interview-report research plus expert judgment (Nov 2026). Its job is to keep the library deep where interviews are deep and stop it from filling up with syllabus fluff.

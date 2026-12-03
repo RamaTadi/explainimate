@@ -4,16 +4,6 @@
       "id": "why",
       "prompt": "Why is `with lock:` safer than `lock.acquire(); work(); lock.release()`?",
       "answer": "If `work()` raises, the plain version skips `lock.release()`, so the lock stays held and other threads wait forever. `with` always calls the lock's `__exit__`, which releases it, whether the block finishes normally or raises."
-    },
-    {
-      "id": "protocol",
-      "prompt": "Describe what `with x as v:` does, step by step.",
-      "answer": "It calls `x.__enter__()` and binds the result to `v`. Then it runs the block. Afterwards it always calls `x.__exit__(...)`: with three `None`s if the block finished normally, or with the exception's details if it raised. If `__exit__` returns a true value, the exception is swallowed; otherwise it continues."
-    },
-    {
-      "id": "write-one",
-      "prompt": "Write a context manager with `@contextmanager` that prints 'start' before the block and 'end' after it, even if the block raises.",
-      "answer": "```python\nfrom contextlib import contextmanager\n\n@contextmanager\ndef bracket():\n    print('start')\n    try:\n        yield\n    finally:\n        print('end')\n```\nThe `try/finally` matters: an error in the block is re-raised at the `yield`, and only `finally` guarantees 'end' still prints."
     }
   ]
 }

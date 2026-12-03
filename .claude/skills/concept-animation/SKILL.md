@@ -5,6 +5,8 @@ description: House-style recipe for authoring an Explainimate concept's long-for
 
 # Authoring a concept lesson (house style)
 
+> **Content model update (2026-12, owner decision):** one concept = ONE idea = ~400-word explanation + ONE animation in a **single chapter** (`chapters/01-<slug>.tsx`), no chapters list. Length follows complexity: a simple idea gets a short animation (~30–60 s), a complex one longer. `recall.json` has **exactly one** prompt. At most one predict-then-reveal checkpoint. The full curriculum (ids, prerequisites, animation ideas with [S]/[M]/[L] size tags) is in `docs/curriculum/<domain>.final.md` — take id, title, prereqs, level and the animation idea from the row. Where the older text below says 4–8 chapters / 2–4 recall prompts, this note wins.
+
 Read first: `docs/ANIMATION_STYLE.md`, `docs/CONTENT_GUIDE.md`, an existing flagship (e.g. `content/python/concepts/py.gil/`), and `/dev/gallery` source (`src/app/dev/gallery/Gallery.tsx`) for primitive usage.
 
 ## 1. Research and outline (before any code)

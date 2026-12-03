@@ -43,6 +43,8 @@ export interface LessonPlayerProps {
   onComplete?: () => void;
   /** Label for the end-of-lesson action (e.g. "Test yourself"). */
   completeLabel?: string;
+  /** The next concept in the learning path, offered on the end card. */
+  nextConcept?: { href: string; title: string } | null;
 }
 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
@@ -54,7 +56,7 @@ function fmt(ms: number) {
 
 type CheckpointUI = { step: number; chosen: number | null; done: boolean; wasPlaying: boolean };
 
-export function LessonPlayer({ load, chapters: chapterMeta, initialPosition, onPositionChange, onCheckpoint, onComplete, completeLabel = 'Test yourself' }: LessonPlayerProps) {
+export function LessonPlayer({ load, chapters: chapterMeta, initialPosition, onPositionChange, onCheckpoint, onComplete, completeLabel = 'Test yourself', nextConcept }: LessonPlayerProps) {
   const reducedPref = useReducedMotion();
   const reduced = !!reducedPref;
   const [lesson, setLesson] = useState<LessonDef | null>(null);
@@ -67,6 +69,8 @@ export function LessonPlayer({ load, chapters: chapterMeta, initialPosition, onP
   const [tocOpen, setTocOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [ended, setEnded] = useState(false);
+  /** Index of a chapter that just finished while auto-playing (pause card shown). */
+  const [chapterEnd, setChapterEnd] = useState<number | null>(null);
   const [cp, setCp] = useState<CheckpointUI | null>(null);
   const [answered] = useState(() => new Set<string>());
   const [, bump] = useState(0);
@@ -140,6 +144,7 @@ export function LessonPlayer({ load, chapters: chapterMeta, initialPosition, onP
     (ci: number, si: number, opts: { keepPlaying?: boolean } = {}) => {
       elapsed.current = 0;
       setEnded(false);
+      setChapterEnd(null);
       setCp(null);
       setChapterIdx(ci);
       setStep(si);
@@ -165,7 +170,12 @@ export function LessonPlayer({ load, chapters: chapterMeta, initialPosition, onP
         elapsed.current = 0;
         setStep(next);
       } else if (chapterIdx + 1 < totalChapters) {
-        goTo(chapterIdx + 1, 0, { keepPlaying: fromPlay });
+        if (fromPlay) {
+          // Pause at every chapter boundary so learners notice there is a next chapter.
+          elapsed.current = durations[safeStep] ?? 0;
+          setPlaying(false);
+          setChapterEnd(chapterIdx);
+        } else goTo(chapterIdx + 1, 0);
       } else {
         elapsed.current = durations[safeStep] ?? 0;
         setPlaying(false);
@@ -186,6 +196,7 @@ export function LessonPlayer({ load, chapters: chapterMeta, initialPosition, onP
       elapsed.current = 0;
       setCp(null);
       setEnded(false);
+      setChapterEnd(null);
       setStep(safeStep - 1);
     } else if (chapterIdx > 0) {
       const prev = chapterCache.current.get(chapterIdx - 1);
@@ -274,6 +285,11 @@ export function LessonPlayer({ load, chapters: chapterMeta, initialPosition, onP
 
   const togglePlay = useCallback(() => {
     if (cp) return;
+    if (chapterEnd !== null) {
+      goTo(chapterEnd + 1, 0, { keepPlaying: true });
+      setPlaying(true);
+      return;
+    }
     if (ended) {
       goTo(0, 0, { keepPlaying: true });
       setPlaying(true);
@@ -285,7 +301,7 @@ export function LessonPlayer({ load, chapters: chapterMeta, initialPosition, onP
       return;
     }
     setPlaying((p) => !p);
-  }, [cp, ended, playing, durations, safeStep, advance, goTo]);
+  }, [cp, ended, chapterEnd, playing, durations, safeStep, advance, goTo]);
 
   const restartChapter = useCallback(() => goTo(chapterIdx, 0, { keepPlaying: playing }), [goTo, chapterIdx, playing]);
   const changeSpeed = useCallback((dir: 1 | -1) => {
@@ -344,6 +360,7 @@ export function LessonPlayer({ load, chapters: chapterMeta, initialPosition, onP
       }
       setCp(null);
       setEnded(false);
+      setChapterEnd(null);
       elapsed.current = Math.min(target, (durations[i] ?? 1) - 1);
       if (i === safeStep) syncFrac();
       setStep(i);
@@ -371,22 +388,26 @@ export function LessonPlayer({ load, chapters: chapterMeta, initialPosition, onP
     <div ref={rootRef} className="player" data-focus={focus} aria-label="Lesson player" role="region">
       <div className="player-head">
         <div className="player-chapter-title">
-          <span className="faint">
-            {chapterIdx + 1}/{totalChapters || '·'}
-          </span>
+          {totalChapters > 1 && (
+            <span className="faint">
+              Chapter {chapterIdx + 1} of {totalChapters}
+            </span>
+          )}
           {titles[chapterIdx] ?? 'Loading…'}
         </div>
         <span className="spacer" />
         {lesson?.assumes && <span className="tag" title="What this lesson assumes">{lesson.assumes}</span>}
-        <button className="btn btn-icon btn-ghost" onClick={() => setTocOpen((o) => !o)} aria-label="Chapters (C)" aria-expanded={tocOpen} title="Chapters (C)">
-          <IconList />
-        </button>
+        {totalChapters > 1 && (
+          <button className="btn btn-sm btn-ghost" onClick={() => setTocOpen((o) => !o)} aria-label="All chapters (C)" aria-expanded={tocOpen} title="All chapters (C)">
+            <IconList /> Chapters
+          </button>
+        )}
         <button className="btn btn-icon btn-ghost" onClick={toggleFocus} aria-label={focus ? 'Exit focus mode (F)' : 'Focus mode (F)'} title="Focus mode (F)">
           {focus ? <IconCollapse /> : <IconExpand />}
         </button>
       </div>
 
-      {tocOpen && (
+      {tocOpen && totalChapters > 1 && (
         <div className="toc" role="menu">
           {titles.map((t, i) => {
             const meta = chapterMeta?.[i];
@@ -464,6 +485,25 @@ export function LessonPlayer({ load, chapters: chapterMeta, initialPosition, onP
             </div>
           )}
 
+          {chapterEnd !== null && !ended && (
+            <div className="end-card fade-in" role="dialog" aria-label="Chapter complete">
+              <div className="stack">
+                <p className="eyebrow">
+                  Chapter {chapterEnd + 1} of {totalChapters} done
+                </p>
+                <p className="h3">Next: {titles[chapterEnd + 1] ?? ''}</p>
+                <div className="row" style={{ justifyContent: 'center' }}>
+                  <button className="btn" onClick={() => goTo(chapterEnd, 0)}>
+                    Replay chapter
+                  </button>
+                  <button className="btn btn-accent" onClick={() => goTo(chapterEnd + 1, 0, { keepPlaying: true })} autoFocus>
+                    Next chapter ▸
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {ended && (
             <div className="end-card fade-in">
               <div className="stack">
@@ -474,7 +514,7 @@ export function LessonPlayer({ load, chapters: chapterMeta, initialPosition, onP
                     Watch again
                   </button>
                   <a
-                    className="btn btn-accent"
+                    className={nextConcept ? 'btn' : 'btn btn-accent'}
                     href="#recall"
                     onClick={() => {
                       if (focus) toggleFocus();
@@ -482,6 +522,11 @@ export function LessonPlayer({ load, chapters: chapterMeta, initialPosition, onP
                   >
                     {completeLabel}
                   </a>
+                  {nextConcept && (
+                    <a className="btn btn-accent" href={nextConcept.href}>
+                      Next: {nextConcept.title} ▸
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
@@ -514,7 +559,7 @@ export function LessonPlayer({ load, chapters: chapterMeta, initialPosition, onP
           ref={trackRef}
           style={{ ['--p' as string]: fracVar } as unknown as CSSProperties}
           role="slider"
-          aria-label="Chapter progress"
+          aria-label={totalChapters > 1 ? 'Chapter progress' : 'Lesson progress'}
           aria-valuemin={0}
           aria-valuemax={steps.length}
           aria-valuenow={safeStep + 1}
@@ -549,7 +594,7 @@ export function LessonPlayer({ load, chapters: chapterMeta, initialPosition, onP
           <button className="btn btn-icon" onClick={() => !cp && advance(false)} aria-label="Next step (→)" title="Next step (→)">
             <IconNext />
           </button>
-          <button className="btn btn-icon" onClick={restartChapter} aria-label="Restart chapter (R)" title="Restart chapter (R)">
+          <button className="btn btn-icon" onClick={restartChapter} aria-label={totalChapters > 1 ? 'Restart chapter (R)' : 'Restart (R)'} title={totalChapters > 1 ? 'Restart chapter (R)' : 'Restart (R)'}>
             <IconRestart />
           </button>
           <span className="time">
@@ -565,6 +610,16 @@ export function LessonPlayer({ load, chapters: chapterMeta, initialPosition, onP
             {speed}×
           </button>
         </div>
+        {totalChapters > 1 && (
+          <div className="controls-row" style={{ justifyContent: 'space-between' }}>
+            <button className="btn btn-sm btn-ghost" disabled={chapterIdx === 0} onClick={() => goTo(chapterIdx - 1, 0, { keepPlaying: playing })}>
+              ◂ Previous chapter
+            </button>
+            <button className="btn btn-sm" disabled={chapterIdx + 1 >= totalChapters} onClick={() => goTo(chapterIdx + 1, 0, { keepPlaying: playing })}>
+              Next chapter ▸
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

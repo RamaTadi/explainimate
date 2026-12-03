@@ -4,21 +4,6 @@
       "id": "explain",
       "prompt": "Why does `[f() for f in [lambda: i for i in range(3)]]` return `[2, 2, 2]`? Explain in terms of cells.",
       "answer": "`i` is a variable of the enclosing (comprehension) scope, so the compiler stores it in a cell. Every lambda's `__closure__` refers to that one cell, not to a value. Each iteration rebinds `i`, replacing the cell's contents. The lambdas look `i` up when called, after the loop ended with `i == 2`, so all return 2."
-    },
-    {
-      "id": "fixes",
-      "prompt": "Give three ways to make functions created in a loop return 0, 1, 2, and the trade-off of each.",
-      "answer": "(1) Default argument `lambda i=i: i`: shortest, evaluated at creation, but `i` becomes a parameter callers can override (use `*, i=i` to make it keyword-only). (2) Factory `def make(i): return lambda: i`: each call creates a new scope and cell; clearest, no signature change. (3) `functools.partial(f, i)`: stores the current value in `.args`, so nothing is looked up later."
-    },
-    {
-      "id": "predict-global",
-      "prompt": "At module level: `hs = []; for j in range(3): hs.append(lambda: j)` then `j = 99; print([h() for h in hs])`. Output, and is there a closure?",
-      "answer": "`[99, 99, 99]`. There is no closure (`hs[0].__closure__ is None`): `j` is a global, and each call looks up the global name `j` at that moment. Late binding applies to every non-local name, not just to closures."
-    },
-    {
-      "id": "threads",
-      "prompt": "What's wrong with `for i in range(3): Thread(target=lambda: work(i)).start()`, and how do you fix it?",
-      "answer": "The lambda reads `i` when the thread runs, so each thread may see 0, 1, 2 or a later value depending on scheduling, which makes the bug non-deterministic. Pass the value at creation: `Thread(target=work, args=(i,))` (or a default argument or `partial`)."
     }
   ]
 }

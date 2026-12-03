@@ -11,7 +11,7 @@ content/
   <domain>/concepts/<item-id>/
       item.json                         # metadata (schema below)
       explanation.md                    # concise, exact text shown above the lesson
-      recall.json                       # 2–4 active-recall prompts with model answers
+      recall.json                       # exactly ONE active-recall prompt with a model answer
       animation/index.tsx               # defineLesson({ id, title, assumes, chapters: [...] })
       animation/chapters/01-<slug>.tsx  # defineChapter({ title, steps, Scene }) — one file per chapter
   <domain>/questions/<item-id>.json     # conceptual question (or a thinking item in content/thinking)
@@ -52,7 +52,7 @@ Fails on: schema violations, duplicate IDs, ID/folder mismatch, wrong prefix, mi
 ## Quality bar for a concept
 
 1. `explanation.md`: 150–400 words (350–400 is fine for richer concepts; hard max 400), exact, names the version/tool, ends with the one-sentence interview answer. Written for a new learner: see [Writing the explanation](#writing-the-explanation-for-a-new-learner).
-2. `recall.json`: 2–4 prompts mixing "explain", "predict the output", "fix it", "compare".
+2. `recall.json`: exactly ONE prompt (the question that best checks the core idea) with a model answer.
 3. Lesson: as long as the idea deserves (typically 4–10 min; 20+ for deep internals), 4–8 chapters, ≥1 checkpoint per chapter, follows `docs/ANIMATION_STYLE.md`.
 
 ## Writing the explanation for a new learner

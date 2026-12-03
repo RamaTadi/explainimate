@@ -1,4 +1,5 @@
 'use client';
+import { useEffect, useState } from 'react';
 import { useProgress } from '@/lib/progress/context';
 import { formatInterval, isDue, stateName } from '@/lib/srs/scheduler';
 
@@ -6,8 +7,15 @@ import { formatInterval, isDue, stateName } from '@/lib/srs/scheduler';
 export function ItemState({ id, label = false }: { id: string; label?: boolean }) {
   const { cards, ready } = useProgress();
   const c = cards.get(id);
+  const [watched, setWatched] = useState(false);
+  useEffect(() => {
+    const read = () => setWatched(localStorage.getItem(`xm-watched:${id}`) === '1');
+    read();
+    window.addEventListener('xm-watched', read);
+    return () => window.removeEventListener('xm-watched', read);
+  }, [id]);
   let state = 'new';
-  let text = 'New';
+  let text = watched ? 'Watched' : 'New';
   if (ready && c && c.state !== 0) {
     const now = new Date();
     if (isDue(c, now)) {

@@ -4,21 +4,6 @@
       "id": "explain",
       "prompt": "Is Python pass-by-value or pass-by-reference? Give the precise answer and explain the mechanism.",
       "answer": "Neither. Python is call-by-sharing (pass by assignment / object reference): the call creates a new frame and binds each parameter name to the argument's object, like `param = arg`. Nothing is copied. Mutating the object through the parameter is visible to the caller; rebinding the parameter only changes the local name. This is the same for all types."
-    },
-    {
-      "id": "predict",
-      "prompt": "Predict: `def f(a, b): a.append(1); b = b + [2]; a = [9]` then `x, y = [], []; f(x, y); print(x, y)`.",
-      "answer": "`[1] []`. `a.append(1)` mutates the caller's `x`. `b = b + [2]` builds a new list and rebinds local `b`, so `y` is unchanged. `a = [9]` then rebinds local `a`, which does not undo the earlier mutation of `x`."
-    },
-    {
-      "id": "myth",
-      "prompt": "Someone says “ints are passed by value, lists by reference”. Disprove it with a short experiment and explain why the outputs look that way.",
-      "answer": "`def f(n): print(n is k); n += 1; print(n is k)` with `k = 1000; f(k)` prints `True` then `False`: the int was not copied at call time. `n += 1` creates a new int (ints are immutable) and rebinds the local name. Since an int cannot be mutated, a function can only rebind its own name, so the caller never sees a change; it looks like pass-by-value but the mechanism is the same as for lists."
-    },
-    {
-      "id": "fix",
-      "prompt": "`def clean(rows): rows.remove(None); return rows` surprises callers who reuse their list. Fix it, and state the convention you followed.",
-      "answer": "Either make it non-mutating: `def clean(rows): return [r for r in rows if r is not None]` (leave the argument alone, return a new list), or make it clearly mutating and return `None`, like `list.sort()`. Avoid mutating and returning the same object. A defensive copy (`rows = list(rows)`) at the top also works when the function needs to mutate a working copy."
     }
   ]
 }

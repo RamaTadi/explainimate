@@ -14,7 +14,7 @@ function Prompt({ p, i, onRevealed }: { p: Recall['prompts'][number]; i: number;
   return (
     <div className="card stack">
       <p className="eyebrow" style={{ margin: 0 }}>
-        Prompt {i + 1}
+        Check yourself
       </p>
       <p style={{ margin: 0, fontWeight: 560, fontSize: 'var(--fs-lg)' }}>{p.prompt}</p>
       <Attempt
@@ -60,7 +60,7 @@ export function RecallSection({ id, section, prompts, contentVersion }: { id: st
         <p className="eyebrow">Active recall</p>
         <h2 className="h2">Test yourself</h2>
         <p className="muted small" style={{ margin: '6px 0 0' }}>
-          Answer each prompt before revealing it. Then rate how well you recalled the concept — this schedules your next review.
+          Answer the question before revealing it. Then rate how well you recalled the concept — this schedules your next review.
         </p>
       </div>
       {missed.length > 0 && (

@@ -4,16 +4,6 @@
       "id": "what-why",
       "prompt": "What is the GIL, and why does Python have it?",
       "answer": "A lock that a thread must hold to run Python code, so only one thread runs Python code at a time. It exists mainly to keep reference counts correct: updating a count is read–add–write, and two threads doing it at once could lose an update and free an object that is still in use."
-    },
-    {
-      "id": "io-vs-cpu",
-      "prompt": "Three threads each download a page (100 ms each). Then three threads each run a pure-Python CPU loop. In which case do threads speed things up, and why?",
-      "answer": "The downloads: while a thread waits on the network it lets go of the GIL, so all three waits overlap (about 100 ms total instead of 300). The CPU loops: each step needs the GIL, so only one thread computes at a time and there is no speed-up. Use processes for CPU-bound pure Python."
-    },
-    {
-      "id": "not-safe",
-      "prompt": "Two threads each run `counter += 1` a million times with no lock. Is the final total guaranteed to be 2,000,000? Why?",
-      "answer": "No. `counter += 1` is several steps (read, add, write), and Python can switch threads between them, so both threads may read the same value and one update is lost. The GIL protects Python's internals, not your data; use `threading.Lock` around the update."
     }
   ]
 }

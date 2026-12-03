@@ -15,7 +15,9 @@ export function readMissedCheckpoints(id: string): string[] {
   }
 }
 
-export function LessonSection({ id, chapters }: { id: string; chapters: ChapterSummary[] }) {
+export const WATCHED_KEY = (id: string) => `xm-watched:${id}`;
+
+export function LessonSection({ id, chapters, nextConcept }: { id: string; chapters: ChapterSummary[]; nextConcept?: { href: string; title: string } | null }) {
   const { store, ready } = useProgress();
   const [pos, setPos] = useState<LessonPosition | null | undefined>(undefined);
   useEffect(() => {
@@ -39,8 +41,16 @@ export function LessonSection({ id, chapters }: { id: string; chapters: ChapterS
     },
     [id],
   );
+  const onComplete = useCallback(() => {
+    try {
+      localStorage.setItem(WATCHED_KEY(id), '1');
+      window.dispatchEvent(new CustomEvent('xm-watched', { detail: id }));
+    } catch {
+      /* storage unavailable */
+    }
+  }, [id]);
   const load = lessonLoaders[id];
   if (!load) return <div className="card empty">No visual lesson for this item yet.</div>;
   if (pos === undefined) return <div className="player" style={{ aspectRatio: '4 / 3.6' }} aria-busy />;
-  return <LessonPlayer load={load} chapters={chapters} initialPosition={pos} onPositionChange={onPos} onCheckpoint={onCheckpoint} />;
+  return <LessonPlayer load={load} chapters={chapters} initialPosition={pos} onPositionChange={onPos} onCheckpoint={onCheckpoint} onComplete={onComplete} nextConcept={nextConcept} />;
 }

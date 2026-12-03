@@ -59,8 +59,7 @@ writeFileSync(
   JSON.stringify(
     {
       prompts: [
-        { id: 'core', prompt: 'TODO(author): the central "explain it" prompt', answer: 'TODO(author)' },
-        { id: 'predict', prompt: 'TODO(author): a "what does this print / what happens next" prompt', answer: 'TODO(author)' },
+        { id: 'core', prompt: 'TODO(author): the ONE question that checks the core idea', answer: 'TODO(author)' },
       ],
     },
     null,
@@ -74,9 +73,9 @@ writeFileSync(
 export default defineLesson({
   id: '${id}',
   title: ${JSON.stringify(title)},
-  assumes: 'TODO(author): tool/version, e.g. CPython 3.12',
+  assumes: 'TODO(author): plain phrase, e.g. Python 3',
   chapters: [
-    { slug: 'intro', title: 'TODO(author): chapter title', load: () => import('./chapters/01-intro') },
+    { slug: 'intro', title: 'TODO(author): lesson title (one chapter: one idea)', load: () => import('./chapters/01-intro') },
   ],
 });
 `,

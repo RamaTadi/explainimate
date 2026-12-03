@@ -4,21 +4,6 @@
       "id": "explain",
       "prompt": "Explain the difference between `b = a`, `c = a.copy()` and `d = copy.deepcopy(a)` for `a = [[1, 2], [3]]`, in terms of which objects exist afterwards.",
       "answer": "`b = a` creates no objects: `b` is a second name for the same outer list. `c = a.copy()` creates one new outer list whose slots hold the same references, so `c[0] is a[0]`. `d = copy.deepcopy(a)` creates a new outer list and new inner lists (three new objects). The ints are reused because they are immutable. Mutating `a[0]` shows through `b` and `c` but not `d`."
-    },
-    {
-      "id": "predict-grid",
-      "prompt": "Predict and fix: `g = [[0] * 2] * 2; g[1][0] = 7; print(g)`.",
-      "answer": "Prints `[[7, 0], [7, 0]]`. `* 2` on the outer list repeats a reference to one inner list, so both “rows” are the same object. Fix: `g = [[0] * 2 for _ in range(2)]`, which evaluates `[0] * 2` once per iteration and creates separate rows. The inner `[0] * 2` is fine because ints are immutable."
-    },
-    {
-      "id": "memo",
-      "prompt": "Why does `copy.deepcopy` keep a memo dict, and why must it record the new object before copying the children?",
-      "answer": "The memo maps `id(original)` to its copy. It ensures an object reachable through two paths is copied once, so the copy preserves sharing (`dp[0] is dp[1]`), and it stops infinite recursion on cycles: when the walk reaches an object already being copied, it returns the existing copy. The entry must be written before recursing into children; otherwise a self-reference would be visited again before it was recorded and recurse until RecursionError."
-    },
-    {
-      "id": "when-not-deep",
-      "prompt": "Name two problems with reaching for `copy.deepcopy` by default, and two alternatives.",
-      "answer": "It costs time and memory proportional to the whole reachable graph, and it copies things that should be shared (shared caches) or cannot be copied at all (locks, open files and network connections raise TypeError). Alternatives: use immutable data (like tuples) so sharing is safe, or copy only the part you will change (for example, the one nested dict you are about to edit)."
     }
   ]
 }

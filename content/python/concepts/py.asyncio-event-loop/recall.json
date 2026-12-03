@@ -4,21 +4,6 @@
       "id": "sequential-vs-tasks",
       "prompt": "`greet` sleeps 1 s with `await asyncio.sleep(1)`. Why does `await greet('a'); await greet('b')` take 2 s, while creating two tasks first and then awaiting them takes 1 s?",
       "answer": "`await` on a coroutine runs it and waits for it to finish before moving on, so the two run one after the other. `create_task` schedules both to run right away; while one is paused at its sleep, the event loop runs the other, so the waits overlap and the total is about 1 s."
-    },
-    {
-      "id": "loop",
-      "prompt": "Describe what the event loop does, in plain words.",
-      "answer": "It keeps ready tasks and waiting tasks. It runs a ready task until that task reaches an `await` on something not done yet, then moves on to the next ready task. When none are ready, it sleeps until a timer is due or network data arrives, moves the woken tasks back to ready, and repeats."
-    },
-    {
-      "id": "blocking",
-      "prompt": "A coroutine calls `time.sleep(1)` instead of `await asyncio.sleep(1)`. What happens to the other tasks, and how do you fix it?",
-      "answer": "Every other task freezes for that second: `time.sleep` never reaches an `await`, so the one thread is stuck and the loop can't run anything else. Use `await asyncio.sleep(1)`. For blocking code with no async version, use `await asyncio.to_thread(func, ...)`; for heavy CPU work, use processes."
-    },
-    {
-      "id": "never-awaited",
-      "prompt": "You call `greet('a')` inside an async function and nothing prints, plus a warning appears. What went wrong?",
-      "answer": "Calling an `async def` function only creates a coroutine object; it doesn't run it. It must be awaited (`await greet('a')`) or turned into a task. Python warns \"coroutine … was never awaited\" when the object is thrown away unrun."
     }
   ]
 }

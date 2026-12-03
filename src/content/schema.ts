@@ -72,8 +72,7 @@ export const recallSchema = z
           })
           .strict(),
       )
-      .min(2)
-      .max(4),
+      .length(1),
   })
   .strict();
 export type Recall = z.infer<typeof recallSchema>;

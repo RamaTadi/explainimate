@@ -4,21 +4,6 @@
       "id": "explain",
       "prompt": "Why is `xs[i]` instant but `x in xs` slow on a big list?",
       "answer": "The list's slots sit side by side, so Python computes where slot i is (start + i) and jumps straight there: O(1), the same time for any size. `x in xs` has no position to jump to, so it checks slots one by one until it finds x or reaches the end: O(n)."
-    },
-    {
-      "id": "append",
-      "prompt": "Sometimes `append` has to copy the whole list. Why do we still say append is fast?",
-      "answer": "The list keeps spare slots, so most appends just fill the next one. When it is full, Python allocates a bigger row (growing in proportion to the size) and copies the references once. That copy is O(n), but it leaves lots of spare room, so copies are rare. Averaged over many appends, each costs a small constant amount: amortized O(1)."
-    },
-    {
-      "id": "queue",
-      "prompt": "A program uses a list as a queue: `append` to add, `pop(0)` to remove. What is wrong, and what should it use?",
-      "answer": "`pop(0)` removes the first item and then shifts every remaining item one slot left, so each removal is O(n), which is very slow for big queues. Use `collections.deque` with `append` and `popleft()`, which are fast at both ends."
-    },
-    {
-      "id": "stable",
-      "prompt": "What does it mean that Python's sort is stable? How can you use it to sort staff by department, then by salary?",
-      "answer": "Stable means items with equal keys keep their original order. Sort by salary first, then by department: within each department the salary order survives. Or sort once with a tuple key: `staff.sort(key=lambda e: (e.dept, e.salary))`."
     }
   ]
 }
