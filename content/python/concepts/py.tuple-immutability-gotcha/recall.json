@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "tuple-plus-equals",
+      "prompt": "Given `t = ([1], 2)`, why does `t[0].append(3)` work if tuples are immutable? What happens on `t[0] += [4]`, and what is `t` afterwards?",
+      "answer": "A tuple's immutability means its slots always point at the same objects; it says nothing about whether those objects can change. `t[0].append(3)` follows slot 0 to the list and changes the list, while the tuple's references stay the same, so it is allowed. `t[0] += [4]` runs in two steps: first the list's `+=` extends the list in place, then Python tries to store the result back with `t[0] = ...`, which a tuple forbids, so it raises `TypeError: 'tuple' object does not support item assignment`. Because step one already ran, `t` is `([1, 3, 4], 2)` afterwards: an error and a change. Use `t[0].extend([4])` instead."
+    }
+  ]
+}
