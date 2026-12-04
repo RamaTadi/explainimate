@@ -20,7 +20,7 @@ const RX = 790;
 
 function Scene() {
   const c = useLessonClock();
-  const highlight = c.pick<number[]>({ 0: [13, 14], 1: [4, 5], 2: [6, 9, 10, 11], 3: [9, 10, 11], 4: [7], 5: [7, 8], 6: [4, 5, 6], 7: [4, 5] });
+  const highlight = c.pick<number[]>({ 0: [13, 14], 1: [4, 5], 2: [6, 9, 10, 11], 3: [9, 10, 11], 4: [7], 5: [7, 8], 6: [4, 6], 7: [4, 5] });
   const n = c.pick({ 0: 3, 2: 2, 3: 0 });
   const printed = c.pick<number[]>({ 0: [], 2: [3], 3: [3, 2, 1] });
   const call = c.pick({ 0: '', 1: 'iter(obj) → __iter__', 2: 'next(obj) → __next__' });
@@ -28,7 +28,7 @@ function Scene() {
   return (
     <>
       <SceneTitle sub="__iter__ and __next__ make a class work in a for loop">Writing an iterator</SceneTitle>
-      <CodeBlock x={30} y={140} w={540} code={CODE} lineH={36} highlight={highlight} focus={!c.at(6)} />
+      <CodeBlock x={30} y={140} w={540} code={CODE} lineH={36} highlight={highlight} focus={!c.during(6, 6)} />
 
       {/* the object and its state */}
       <Label x={RX} y={170} size="sm" tone="faint">
@@ -51,7 +51,7 @@ function Scene() {
       <Label x={RX} y={470} size="sm" tone="faint" show={c.during(0, 5)}>
         printed
       </Label>
-      <Cells values={printed} keys={printed} x={RX - 114} y={530} highlight={c.at(3) ? { 0: 'success', 1: 'success', 2: 'success' } : {}} show={c.during(0, 5)} />
+      <Cells values={printed} keys={printed} x={RX - 114} y={530} indices={false} highlight={c.at(3) ? { 0: 'success', 1: 'success', 2: 'success' } : {}} show={c.during(0, 5)} />
 
       {/* StopIteration */}
       <Box x={RX} y={370} w={320} h={70} label="raise StopIteration" mono labelSize="sm" tone="danger" fill="soft" glow show={c.during(5, 5)} />
@@ -60,9 +60,9 @@ function Scene() {
       </Label>
 
       {/* the protocol */}
-      <Box x={RX} y={350} w={340} h={90} mono labelSize="sm" label="__iter__" sub="return the iterator (self)" tone="accent" fill="soft" show={c.during(6, 6)} />
-      <Box x={RX} y={480} w={340} h={90} mono labelSize="sm" label="__next__" sub="next item, or StopIteration" tone="accent" fill="soft" show={c.during(6, 6)} />
-      <Label x={RX} y={600} size="sm" weight={620} tone="ink" wrap={340} show={c.during(6, 6)}>
+      <Box x={RX} y={350} w={370} h={90} mono labelSize="sm" label="__iter__" sub="return the iterator (self)" tone="accent" fill="soft" show={c.during(6, 6)} />
+      <Box x={RX} y={480} w={370} h={90} mono labelSize="sm" label="__next__" sub="next item, or StopIteration" tone="accent" fill="soft" show={c.during(6, 6)} />
+      <Label x={RX} y={600} size="sm" weight={620} tone="ink" wrap={400} show={c.during(6, 6)}>
         both methods = an iterator
       </Label>
 
