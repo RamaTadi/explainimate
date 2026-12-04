@@ -38,13 +38,13 @@ function Scene() {
 
       <Box x={DEST_X.name} y={500} w={200} h={90} mono label={empty ? '"Bo"' : nameOn ? '"Ada"' : ''} tag="name" dashed={!nameOn} tone="accent" fill={nameOn ? 'soft' : 'none'} show={main} />
       <Box x={DEST_X.args} y={500} w={240} h={90} mono label={empty ? '()' : argsOn ? '(1, 2)' : ''} tag="*args → a tuple" dashed={!argsOn} tone="info" fill={argsOn ? 'soft' : 'none'} glow={c.during(4, 4)} show={main} />
-      <Box x={DEST_X.kwargs} y={500} w={300} h={90} tag="**kwargs → a dict" dashed={!kwOn} tone="warning" fill={kwOn && !empty ? 'none' : kwOn ? 'soft' : 'none'} label={empty ? '{}' : ''} mono show={main} />
-      <Table columns={['key', 'value']} rows={[['"city"', '"Oslo"'], ['"age"', '36']]} x={630} y={478} colW={[120, 140]} rowH={34} show={main && kwOn && !empty} />
+      <Box x={DEST_X.kwargs} y={530} w={300} h={150} tag="**kwargs → a dict" dashed={!kwOn} tone="warning" fill={kwOn && empty ? 'soft' : 'none'} label={empty ? '{}' : ''} mono show={main} />
+      <Table columns={['key', 'value']} rows={[['"city"', '"Oslo"'], ['"age"', '36']]} x={630} y={468} colW={[120, 140]} rowH={40} show={main && kwOn && !empty} />
 
-      <Label x={500} y={640} size="sm" weight={620} tone="muted" wrap={900} show={c.during(0, 0)}>
+      <Label x={500} y={665} size="sm" weight={620} tone="muted" wrap={900} show={c.during(0, 0)}>
         name is ordinary; the stars mark collectors for leftovers
       </Label>
-      <Label x={500} y={640} size="sm" weight={620} tone="success" wrap={900} show={empty}>
+      <Label x={500} y={665} size="sm" weight={620} tone="success" wrap={900} show={empty}>
         nothing left over → empty tuple and empty dict, never an error
       </Label>
 
