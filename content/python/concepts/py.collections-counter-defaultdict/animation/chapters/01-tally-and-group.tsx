@@ -49,7 +49,7 @@ function Scene() {
         {"counts.most_common(1)  →  [('the', 3)]"}
       </Label>
       <Label x={500} y={680} size="md" mono weight={650} tone="success" show={c.during(4, 4)}>
-        {'0   (no KeyError, nothing added)'}
+        {'0 (no KeyError, nothing added)'}
       </Label>
 
       <Label x={500} y={170} size="md" mono weight={620} tone="accent" show={grouping}>
@@ -63,20 +63,20 @@ function Scene() {
         rows={groups}
         rowKeys={groups.map((g) => g[0])}
         x={230}
-        y={280}
+        y={310}
         colW={[160, 380]}
         rowH={64}
         highlightRows={c.during(5, 5) ? { 0: 'accent' } : c.during(7, 7) ? { 2: 'danger' } : {}}
         label="groups"
         show={grouping}
       />
-      <Label x={500} y={560} size="sm" weight={620} tone="accent" wrap={860} show={c.during(5, 5)}>
+      <Label x={500} y={600} size="sm" weight={620} tone="accent" wrap={860} show={c.during(5, 5)}>
         {'"a" missing → call list() → store [] → return it → append'}
       </Label>
-      <Label x={500} y={560} size="sm" weight={620} tone="danger" wrap={860} show={c.during(7, 7)}>
+      <Label x={500} y={600} size="sm" weight={620} tone="danger" wrap={860} show={c.during(7, 7)}>
         just reading a missing key created it
       </Label>
-      <Label x={500} y={610} size="sm" mono tone="success" show={c.during(7, 7)}>
+      <Label x={500} y={650} size="sm" mono tone="success" show={c.during(7, 7)}>
         {'test with  "z" in groups  or  groups.get("z")'}
       </Label>
 

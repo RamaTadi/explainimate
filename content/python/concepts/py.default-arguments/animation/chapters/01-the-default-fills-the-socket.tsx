@@ -57,7 +57,7 @@ function Scene() {
       </Label>
 
       <Label x={500} y={300} size="sm" mono tone="muted" show={c.at(8)}>
-        {'round(3.14159) → 3        round(3.14159, 2) → 3.14'}
+        {'round(3.14159) → 3  ·  round(3.14159, 2) → 3.14'}
       </Label>
       <Label x={500} y={400} size="md" weight={620} tone="accent" wrap={880} show={c.at(8)}>
         required inputs first, optional ones with defaults after

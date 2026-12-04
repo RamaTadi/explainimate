@@ -49,7 +49,7 @@ function Scene() {
         {f.note ?? ''}
       </Label>
       <Label x={500} y={330} size="sm" mono tone="muted" show={c.at(8)}>
-        {'book("Ada", 3, True)   vs   book("Ada", 3, breakfast=True)'}
+        {'book("Ada", 3, True) vs book("Ada", 3, breakfast=True)'}
       </Label>
       <Label x={500} y={620} size="sm" tone="muted" wrap={900} show={c.at(8)}>
         positional for one or two obvious inputs; keywords for many, similar or True/False values

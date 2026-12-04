@@ -54,7 +54,7 @@ function Scene() {
         columns={['you want', 'write']}
         rows={[
           ['a new sorted list', 'sorted(x)'],
-          ['sort this list itself', 'x.sort()   → returns None'],
+          ['sort this list itself', 'x.sort() → returns None'],
           ['sort by a computed value', 'key=len, key=str.lower'],
           ['records by a field', 'key=lambda p: p["age"]'],
           ['largest first', 'reverse=True'],

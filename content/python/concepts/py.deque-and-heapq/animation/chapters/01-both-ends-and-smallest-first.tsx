@@ -24,7 +24,7 @@ function Scene() {
 
       {/* list.pop(0) */}
       <Label x={500} y={175} size="md" mono weight={620} tone="accent" show={listPart}>
-        {'queue.pop(0)   on a list'}
+        {'queue.pop(0)  ·  on a list'}
       </Label>
       <Cells values={['a', 'b', 'c', 'd', 'e', 'f']} keys={['a', 'b', 'c', 'd', 'e', 'f']} x={260} y={330} cell={74} gap={8} highlight={{ 0: 'danger', 1: 'warning', 2: 'warning', 3: 'warning', 4: 'warning', 5: 'warning' }} show={listPart} />
       <Label x={500} y={470} size="sm" weight={620} tone="warning" wrap={860} show={listPart}>
@@ -33,7 +33,7 @@ function Scene() {
 
       {/* deque */}
       <Label x={500} y={175} size="md" mono weight={620} tone="accent" show={dequePart}>
-        {c.pick({ 1: 'q.appendleft("z");  q.append("c")', 2: 'q.popleft()  →  "z";   q.pop()  →  "c"' })}
+        {c.pick({ 1: 'q.appendleft("z");  q.append("c")', 2: 'q.popleft() → "z"  ·  q.pop() → "c"' })}
       </Label>
       <Cells values={dq} keys={dq} x={c.at(2) ? 422 : 340} y={330} cell={74} gap={8} indices={false} highlight={c.during(1, 1) ? { 0: 'success', 3: 'success' } : {}} label="deque: a double-ended queue" show={dequePart} />
       <Label x={500} y={470} size="sm" weight={620} tone="success" wrap={860} show={dequePart}>
@@ -42,7 +42,7 @@ function Scene() {
 
       {/* heap */}
       <Label x={500} y={170} size="md" mono weight={620} tone="accent" show={heapPart}>
-        {c.pick({ 3: 'h = [1, 3, 2, 7, 4]   (a min-heap)', 4: 'heapq.heappush(h, 0)', 7: 'heapq.heappop(h)  →  0' })}
+        {c.pick({ 3: 'h = [1, 3, 2, 7, 4]  ·  (a min-heap)', 4: 'heapq.heappush(h, 0)', 7: 'heapq.heappop(h)  →  0' })}
       </Label>
       <Tree root={heap.root} x={500} y={260} levelGap={100} nodeGap={40} highlight={heap.hl} show={heapPart} />
       <Cells values={heap.list} keys={heap.list.map((v) => `c${v}`)} x={266} y={650} cell={70} gap={8} highlight={{ 0: 'accent' }} label="the same heap, stored as a plain list" show={heapPart} />

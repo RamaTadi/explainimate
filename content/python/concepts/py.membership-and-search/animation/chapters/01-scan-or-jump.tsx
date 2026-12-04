@@ -77,7 +77,7 @@ function Scene() {
         show={c.at(8)}
       />
       <Label x={500} y={520} size="sm" tone="muted" wrap={860} show={c.at(8)}>
-        {'"ell" in "hello" → True (substring)     "a" in {"a": 1} → True (keys)'}
+        {'"ell" in "hello" → True (substring)  ·  "a" in {"a": 1} → True (keys)'}
       </Label>
       <Label x={500} y={600} size="sm" weight={620} tone="accent" wrap={860} show={c.at(8)}>
         many lookups on a big collection? build a set once

@@ -52,14 +52,14 @@ function Scene() {
         {'def total(*nums): return sum(nums)'}
       </Label>
       <Label x={500} y={310} size="md" mono tone="muted" show={c.during(7, 7)}>
-        {'total(1, 2, 3) → 6        total() → 0'}
+        {'total(1, 2, 3) → 6  ·  total() → 0'}
       </Label>
       <Label x={500} y={400} size="sm" weight={620} tone="muted" wrap={880} show={c.during(7, 7)}>
         the stars do the work; args and kwargs are just the usual names
       </Label>
 
       <Table
-        columns={['', '']}
+        columns={['rule', 'detail']}
         rows={[
           ['order in a def', 'normal, *args, **kwargs'],
           ['in a def: *, **', 'collect into tuple / dict'],

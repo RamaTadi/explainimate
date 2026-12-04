@@ -30,14 +30,14 @@ function Scene() {
         the function returns ONE object
       </Label>
       <Box x={800} y={290} w={240} h={90} tag="tuple" tone="accent" fill="soft" glow={c.during(1, 1)} show={tuplePart && c.at(0)}>
-        <Cells values={[1, 9]} x={-75} y={0} cell={62} gap={26} indices={false} highlight={c.at(2) ? { 0: 'success', 1: 'success' } : {}} />
+        <Cells values={[1, 9]} x={-75} y={0} cell={62} gap={26} indices={false} highlight={c.at(3) ? { 0: 'success', 1: 'success' } : {}} />
       </Box>
-      <Arrow from={[740, 345]} to={[600, 470]} tone="success" show={c.during(2, 3)} />
-      <Arrow from={[860, 345]} to={[760, 470]} tone="success" show={c.during(2, 3)} />
-      <Box x={580} y={520} w={130} h={70} mono label="lo = 1" tone="success" fill="soft" show={c.during(2, 3)} />
-      <Box x={780} y={520} w={130} h={70} mono label="hi = 9" tone="success" fill="soft" show={c.during(2, 3)} />
+      <Arrow from={[740, 345]} to={[600, 470]} tone="success" show={c.during(3, 3)} />
+      <Arrow from={[860, 345]} to={[760, 470]} tone="success" show={c.during(3, 3)} />
+      <Box x={580} y={520} w={130} h={70} mono label="lo = 1" tone="success" fill="soft" show={c.during(3, 3)} />
+      <Box x={780} y={520} w={130} h={70} mono label="hi = 9" tone="success" fill="soft" show={c.during(3, 3)} />
       <Label x={500} y={640} size="sm" mono tone="muted" show={c.during(1, 1)}>
-        {'r = min_max([4, 1, 9])   →   r is (1, 9)'}
+        {'r = min_max([4, 1, 9]) → r is (1, 9)'}
       </Label>
       <Label x={500} y={640} size="sm" tone="muted" wrap={880} show={c.during(3, 3)}>
         names must match the item count, or ValueError
@@ -57,7 +57,7 @@ function Scene() {
 
       {/* early return */}
       <Label x={500} y={420} size="md" mono tone="accent" show={c.during(6, 6)}>
-        {'sign(-3)  →  "negative"   (line 4 never runs)'}
+        {'sign(-3) → "negative" (line 4 never runs)'}
       </Label>
       <Label x={500} y={420} size="md" weight={620} tone="accent" wrap={880} show={c.at(7)}>
         compute and return; let the caller print

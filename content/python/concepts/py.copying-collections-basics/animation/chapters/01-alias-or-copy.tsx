@@ -61,8 +61,8 @@ function Scene() {
       <Table
         columns={['to copy a…', 'write any of']}
         rows={[
-          ['list', 'a.copy()   list(a)   a[:]'],
-          ['dict', 'd.copy()   dict(d)'],
+          ['list', 'a.copy()  ·  list(a)  ·  a[:]'],
+          ['dict', 'd.copy()  ·  dict(d)'],
         ]}
         x={110}
         y={210}

@@ -24,7 +24,7 @@ function Scene() {
 
       {/* function box */}
       <Box x={720} y={330} w={420} h={240} tone={c.during(1, 4) || c.during(5, 5) ? 'accent' : 'ink'} fill="surface" tag={partG ? 'function greet' : 'function area'} show={partA || partG} />
-      <Label x={720} y={260} size="sm" mono tone="muted" show={partA && !c.at(1)}>
+      <Label x={720} y={400} size="sm" mono tone="muted" show={partA && !c.at(1)}>
         stored, not run yet
       </Label>
       <Box x={630} y={300} w={150} h={64} mono label={args ? `w = ${args[0]}` : 'w'} tone={args ? 'accent' : 'faint'} fill={args ? 'soft' : 'surface'} show={partA} />
@@ -39,7 +39,7 @@ function Scene() {
 
       {/* call and return arrows */}
       <Arrow from={[330, 270]} to={[540, 300]} tone="accent" label="call" bend={-0.2} show={c.during(1, 2) || c.during(5, 5)} />
-      <Arrow from={[600, 430]} to={[330, 300]} tone="success" label={c.at(7) ? 'None' : `returns ${ret}`} bend={-0.2} show={c.during(4, 5) || c.during(7, 7)} />
+      <Arrow from={[508, 400]} to={[350, 312]} tone="success" label={c.at(7) ? 'None' : `returns ${ret}`} bend={-0.2} show={c.during(4, 5) || c.during(7, 7)} />
 
       <Label x={500} y={560} size="md" mono weight={650} tone="success" show={c.during(4, 4)}>
         {'result = 12'}

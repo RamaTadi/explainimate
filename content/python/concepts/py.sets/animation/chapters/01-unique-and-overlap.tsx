@@ -41,12 +41,12 @@ function Scene() {
         the second 3 and the second 1 find a spot already taken: dropped
       </Label>
       <Label x={500} y={600} size="sm" mono weight={620} tone="accent" show={c.during(2, 2)}>
-        {'2 in s  →  True   (jump straight to its spot)'}
+        {'2 in s → True (jump straight to its spot)'}
       </Label>
 
       {/* circles */}
       <Label x={500} y={190} size="md" mono show={circles}>
-        {'a = {1, 2, 3, 4}     b = {3, 4, 5}'}
+        {'a = {1, 2, 3, 4}  ·  b = {3, 4, 5}'}
       </Label>
       <Box x={420} y={425} w={300} h={300} radius={150} tone="info" fill="soft" show={circles} />
       <Box x={580} y={425} w={300} h={300} radius={150} tone="warning" fill="soft" show={circles} />
@@ -77,7 +77,7 @@ function Scene() {
         rows={[
           ['order or duplicates matter', 'list'],
           ['only "is it here?"', 'set'],
-          ['an empty set', 'set()   ({} is a dict)'],
+          ['an empty set', 'set()  ·  ({} is a dict)'],
           ['dedupe, keep order', 'list(dict.fromkeys(xs))'],
         ]}
         x={90}
