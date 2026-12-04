@@ -1,4 +1,9 @@
-# Real interview questions — guidance for the Think / Interview section
+# Real interview questions — the owner's running log and style guide
+
+**This file is the single place for every interview question the owner comes across.** The owner keeps adding to it. It does two jobs:
+
+1. **Defines how interview questions are asked**, so the Think / Interview block (`content/thinking/`) is built in that style.
+2. **Steers all concept authoring in every domain** (explanations, recall, animations): a concept should leave the learner able to answer the questions in this log that touch it. See "How this log guides concept authoring".
 
 Source: questions the owner recalled from real interview rounds (an AI-led interview and a financial-crime / AI-engineering loop). They set the **style** to imitate. Add them as items in `content/thinking/questions/` (ID prefix `think.`), following `docs/CONTENT_GUIDE.md` → "Questions and thinking items".
 
@@ -34,7 +39,31 @@ Cross-link to concepts where they exist (`relatedConcepts`) and don't duplicate 
 - Fraud/finance items: stay at engineering level (data, rules, models, alerts, review workflow). No legal or regulatory specifics unless certain, and never claim a regulation requires something.
 - Tags: `interview-recall`, plus topic tags (`code-review`, `fraud`, `agents`, `evaluation`…). Difficulty 2–3.
 
-## The question bank
+## The four existing items (the original style anchors)
+
+The first four `think.*` items were written from the owner's earlier description of how questions are asked. They are short, open-ended, second-person prompts, answered by reasoning aloud, not by recalling a fact.
+
+| ID | Type | Prompt style | What it models |
+|---|---|---|---|
+| `think.explain-regression-coefficients` | `explain-simply` | "Explain X to a person with no background" | Translate maths into the listener's money and decisions, then volunteer caveats (causation, extrapolation). |
+| `think.shopkeeper-visits-per-year` | `estimation` | "What is the minimum number of times…? Explain your reasoning." | Business-sense estimate from a stated assumption; the reasoning is graded, not the number. |
+| `think.train-delhi-kanyakumari` | `case` | "As the data scientist, what decisions would you analyze to…?" | Open business case: structure the problem, name data and decisions, prioritise. |
+| `think.train-without-loss` | `first-principles` | A one-line "how would you…?" trick-style question | Reason from what a loss function is for, then name alternatives; don't recite. |
+
+Shared shape: `modelAnswer` leads with the answer, then reasoning, then caveats; `interviewerIsTesting` names the skill; `weakAnswers` are the typical recited or jargon answers; `followUps` are the interviewer's next probes.
+
+The recalled questions below are the *second* style: experience and judgment questions about the candidate's own work.
+
+## How this log guides concept authoring
+
+Every agent building concepts, animations or explanation text must treat this log as a direction setter, not only as Think content:
+
+- **Interviews probe judgment, verification and trade-offs, not definitions.** When authoring a concept, include the angle an interviewer would test: how you would check it, what goes wrong, why you would choose it over the alternative, experienced vs. inexperienced reasoning.
+- Before authoring a concept, scan this log for questions touching its domain (fraud and alerting → ML metrics and imbalance; agents and AI-written code → genai; code review and verification → Python and general engineering; upstream and data issues → data-engineering; evaluation → ML and genai). Make sure the lesson and its recall prompts equip the learner to answer them. Put the interview angle in a closing chapter or a recall prompt, never as trivia.
+- This does not relax the beginner-first, no-trivia rules in `CLAUDE.md`. It decides which core ideas get emphasis.
+- Link with `relatedConcepts` between the `think.*` item and the concept that teaches its mechanism.
+
+## The question bank (recalled from real rounds)
 
 Proposed IDs are permanent once published. Prompts are the recalled wording, lightly tidied.
 
