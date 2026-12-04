@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-unboundlocal",
+      "prompt": "With `count = 0` at the top of a file, why does `def bump(): count = count + 1` raise UnboundLocalError when called, while `def show(): print(count)` works? How do you fix bump, and what is the better design?",
+      "answer": "A function may read global names, so show finds the global count and prints 0. But if a function assigns to a name anywhere in its body, Python treats that name as local for the whole function. In bump, count is therefore local, and the right side reads that local count before it has a value, raising UnboundLocalError. Fix it with `global count` at the start of bump, which makes the name refer to the global. Better design: avoid global state; pass the value in and return the result, `def bump(n): return n + 1` and `count = bump(count)`, which is easier to test. Local names exist only during the call, so they are invisible outside (NameError)."
+    }
+  ]
+}
