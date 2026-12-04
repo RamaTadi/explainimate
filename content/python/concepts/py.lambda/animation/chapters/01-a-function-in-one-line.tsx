@@ -22,11 +22,8 @@ function Scene() {
         with lambda
       </Label>
       <Box x={750} y={260} w={380} h={90} mono label="lambda p: p[1]" tone="accent" fill="soft" glow={c.during(1, 1)} show={compare} />
-      <Label x={630} y={350} size="xs" tone="faint" show={c.during(1, 1)}>
-        parameters
-      </Label>
-      <Label x={780} y={350} size="xs" tone="faint" show={c.during(1, 1)}>
-        one expression, returned
+      <Label x={750} y={350} size="sm" mono tone="faint" show={c.during(1, 1)}>
+        {'lambda <params>: <one expression>'}
       </Label>
       <Label x={500} y={460} size="sm" weight={620} tone="muted" wrap={880} show={c.during(0, 0)}>
         both build an ordinary function: given p, give back p[1]

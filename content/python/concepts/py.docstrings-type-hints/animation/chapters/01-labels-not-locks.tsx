@@ -33,7 +33,7 @@ function Scene() {
       <Arrow from={[460, 400]} to={[560, 400]} show={c.during(3, 3) || c.during(5, 5)} />
       <Box x={680} y={400} w={200} h={80} mono label={result} tone={c.during(5, 5) ? 'warning' : 'success'} fill="soft" glow={c.during(5, 5)} show={c.during(3, 3) || c.during(5, 5)} />
       <Label x={500} y={510} size="sm" weight={620} tone="warning" wrap={860} show={c.during(5, 5)}>
-        no error: Python ignores the hints at run time and just runs x * 2
+        no error: hints are not checked; Python just runs x * 2
       </Label>
 
       <Box x={250} y={470} w={360} h={110} label="editor" sub="autocomplete, underlines" tone="info" fill="soft" show={c.during(6, 6)} />

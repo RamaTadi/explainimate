@@ -17,11 +17,11 @@ interface Frame {
 const F: Record<number, Frame> = {
   0: { code: 'count = 0', fn: '', local: null, globalVal: '0' },
   1: { code: 'def show(): print(count)', fn: 'show()', local: null, read: true, globalVal: '0', out: 'prints 0', outTone: 'success' },
-  2: { code: 'def f(): x = 5        then  print(x)', fn: 'f()', local: 'x = 5', localTone: 'accent', globalVal: '0', out: "outside: NameError: name 'x' is not defined", outTone: 'danger' },
+  2: { code: 'def f(): x = 5  ·  then print(x) outside', fn: 'f()', local: 'x = 5', localTone: 'accent', globalVal: '0', out: "outside: NameError: name 'x' is not defined", outTone: 'danger' },
   3: { code: 'def g(): count = 99', fn: 'g()', local: 'count = 99', localTone: 'warning', globalVal: '0', out: 'a NEW local count; the global is still 0', outTone: 'warning' },
   4: { code: 'def bump(): count = count + 1', fn: 'bump()', local: 'count = ?', localTone: 'danger', globalVal: '0', out: 'UnboundLocalError: local count has no value yet', outTone: 'danger' },
   5: { code: 'def bump(): global count;  count += 1', fn: 'bump()', local: null, write: true, globalVal: '1', out: 'global count → 1', outTone: 'success' },
-  6: { code: 'def bump(n): return n + 1    count = bump(count)', fn: 'bump(n)', local: 'n = 1  →  returns 2', localTone: 'success', globalVal: '2', out: 'value in, value out: no global needed', outTone: 'success' },
+  6: { code: 'def bump(n): return n + 1  ·  count = bump(count)', fn: 'bump(n)', local: 'n = 1  →  returns 2', localTone: 'success', globalVal: '2', out: 'value in, value out: no global needed', outTone: 'success' },
 };
 
 function Scene() {
@@ -37,8 +37,8 @@ function Scene() {
       <Box x={200} y={330} w={240} h={80} mono label={`count = ${f.globalVal}`} tone={c.during(5, 6) ? 'success' : c.during(1, 1) ? 'accent' : 'ink'} fill="soft" glow={c.during(5, 5)} />
       <Box x={640} y={460} w={480} h={220} tone={f.fn ? 'accent' : 'faint'} dashed={!f.fn} fill="surface" tag={f.fn ? `local scope of ${f.fn} (this call only)` : 'a function call gets its own local scope'} />
       <Box x={640} y={470} w={300} h={80} mono labelSize="sm" label={f.local ?? ''} tone={f.localTone ?? 'ink'} fill="soft" glow={c.during(4, 4)} show={!!f.local} />
-      <Arrow from={[520, 430]} to={[325, 340]} tone="accent" label="read" show={!!f.read} />
-      <Arrow from={[520, 490]} to={[325, 350]} tone="success" label="global count" show={!!f.write} />
+      <Arrow from={[405, 410]} to={[325, 340]} tone="accent" label="read" show={!!f.read} />
+      <Arrow from={[405, 480]} to={[325, 350]} tone="success" label="global count" show={!!f.write} />
       <Label x={500} y={680} size="sm" weight={620} tone={f.outTone ?? 'muted'} wrap={900} show={!!f.out}>
         {f.out ?? ''}
       </Label>

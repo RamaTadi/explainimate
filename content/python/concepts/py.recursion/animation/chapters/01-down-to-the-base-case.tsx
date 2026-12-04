@@ -17,25 +17,25 @@ interface FrameBox {
 
 const STACKS: Record<number, FrameBox[]> = {
   0: [],
-  1: [{ n: 3, text: 'n=3 → 3 * factorial(2), waiting', tone: 'accent' }],
+  1: [{ n: 3, text: 'n=3 → 3 * factorial(2), waits', tone: 'accent' }],
   2: [
-    { n: 3, text: 'n=3 → 3 * factorial(2), waiting', tone: 'faint' },
-    { n: 2, text: 'n=2 → 2 * factorial(1), waiting', tone: 'accent' },
+    { n: 3, text: 'n=3 → 3 * factorial(2), waits', tone: 'faint' },
+    { n: 2, text: 'n=2 → 2 * factorial(1), waits', tone: 'accent' },
   ],
   3: [
-    { n: 3, text: 'n=3 → 3 * factorial(2), waiting', tone: 'faint' },
-    { n: 2, text: 'n=2 → 2 * factorial(1), waiting', tone: 'faint' },
+    { n: 3, text: 'n=3 → 3 * factorial(2), waits', tone: 'faint' },
+    { n: 2, text: 'n=2 → 2 * factorial(1), waits', tone: 'faint' },
     { n: 1, text: 'n=1 → base case → return 1', tone: 'success' },
   ],
   4: [
-    { n: 3, text: 'n=3 → 3 * factorial(2), waiting', tone: 'faint' },
+    { n: 3, text: 'n=3 → 3 * factorial(2), waits', tone: 'faint' },
     { n: 2, text: 'n=2 → 2 * 1 → return 2', tone: 'success' },
   ],
   5: [{ n: 3, text: 'n=3 → 3 * 2 → return 6', tone: 'success' }],
   6: [],
 };
 
-const BAD: FrameBox[] = [3, 2, 1, 0, -1].map((n) => ({ n, text: `n=${n} → ${n} * bad(${n - 1}), waiting`, tone: n < 1 ? 'danger' : 'warning' }));
+const BAD: FrameBox[] = [3, 2, 1, 0, -1].map((n) => ({ n, text: `n=${n} → ${n} * bad(${n - 1}), waits`, tone: n < 1 ? 'danger' : 'warning' }));
 
 function Scene() {
   const c = useLessonClock();
@@ -45,9 +45,9 @@ function Scene() {
     <>
       <SceneTitle sub="a function that calls itself on a smaller input">Recursion</SceneTitle>
       <CodeBlock
-        x={30}
+        x={20}
         y={140}
-        w={460}
+        w={490}
         lineH={40}
         size="sm"
         code={c.during(7, 7) ? 'def bad(n):\n    return n * bad(n - 1)\n\n# no base case!' : CODE}
@@ -56,11 +56,11 @@ function Scene() {
         focus={!c.at(8)}
         lineNumbers={false}
       />
-      <Label x={745} y={175} size="sm" weight={620} tone="faint" show={stack.length > 0}>
+      <Label x={760} y={175} size="sm" weight={620} tone="faint" show={stack.length > 0}>
         call stack (newest at the bottom)
       </Label>
       {stack.map((f, i) => (
-        <Box key={f.n} x={745} y={235 + i * 86} w={470} h={70} mono labelSize="sm" label={f.text} tone={f.tone} fill={f.tone === 'faint' ? 'surface' : 'soft'} glow={c.during(3, 3) && f.n === 1} />
+        <Box key={f.n} x={760} y={235 + i * 86} w={450} h={70} mono labelSize="sm" label={f.text} tone={f.tone} fill={f.tone === 'faint' ? 'surface' : 'soft'} glow={c.during(3, 3) && f.n === 1} />
       ))}
       <Label x={260} y={470} size="sm" weight={620} tone="muted" wrap={440} show={c.during(0, 0)}>
         base case: answer directly. recursive case: call on a smaller input

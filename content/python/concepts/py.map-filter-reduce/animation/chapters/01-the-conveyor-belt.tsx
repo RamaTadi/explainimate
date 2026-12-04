@@ -8,7 +8,7 @@ const GAP = 20;
 
 function Scene() {
   const c = useLessonClock();
-  const belt = c.during(0, 7);
+  const belt = c.during(0, 6);
   const code = c.pick({
     0: 'nums = [1, 2, 3, 4]',
     1: 'list(map(lambda x: x * 10, nums))',
@@ -25,7 +25,7 @@ function Scene() {
       <Label x={500} y={175} size="md" mono weight={620} tone="accent" show={belt}>
         {code}
       </Label>
-      <Cells values={[1, 2, 3, 4]} x={X} y={290} cell={CELL} gap={GAP} indices={false} highlight={filterHl} dim={c.during(4, 4) ? [0, 2] : []} label="nums" show={belt} />
+      <Cells values={[1, 2, 3, 4]} x={X} y={290} cell={CELL} gap={GAP} indices={false} highlight={filterHl} dim={c.during(4, 4) ? [0, 2] : []} label={c.during(5, 6) ? undefined : 'nums'} show={belt} />
 
       {/* map */}
       <Box x={500} y={410} w={340} h={64} mono labelSize="sm" label="map: x * 10" tone="info" fill="soft" show={c.during(1, 2)} />
@@ -61,15 +61,15 @@ function Scene() {
 
       {/* today */}
       <Table
-        columns={['tool', 'usually clearer today']}
+        columns={['instead of', 'usually clearer today']}
         rows={[
-          ['map(lambda x: x*10, nums)', '[x * 10 for x in nums]'],
-          ['filter(lambda x: x%2 == 0, nums)', '[x for x in nums if x%2 == 0]'],
-          ['reduce(lambda a, x: a + x, nums)', 'sum(nums)'],
+          ['map(lambda ...)', '[x * 10 for x in nums]'],
+          ['filter(lambda ...)', '[x for x in nums if x % 2 == 0]'],
+          ['reduce(lambda ...)', 'sum(nums), max(nums), ...'],
         ]}
-        x={25}
+        x={60}
         y={220}
-        colW={[480, 470]}
+        colW={[340, 540]}
         rowH={70}
         show={c.at(7)}
       />
