@@ -1,33 +1,32 @@
-A **context manager** is an object that sets something up and is guaranteed to clean it up again. The `with` statement uses one. Opening and closing a file, or taking and releasing a lock, are the classic examples.
+Some things must be **cleaned up** after you use them: a file must be closed, a lock must be released. The `with` statement does the cleanup for you, every time, even when something goes wrong.
 
 Without it, an error in the middle can skip the cleanup. That leaves files open or locks held forever.
 
 ```python
 with open('data.txt') as f:    # set up: open the file
-    text = f.read()            # if this raises...
-# ...the file is still closed here, no matter what
+    text = f.read()            # use it
+# here the file is closed, no matter what happened above
 ```
 
-**How it works.** A context manager is any object with two special methods:
+**What `with` does.** Think of it as three steps:
 
-1. `with x as v:` calls `x.__enter__()` and binds whatever it returns to `v`.
-2. The indented block runs.
-3. `x.__exit__(...)` is **always** called afterwards: after a normal finish, an exception, a `return` or a `break`.
+1. **Set up.** Python opens the file and binds it to the name after `as`, here `f`.
+2. **Run the block.** The indented lines use the file.
+3. **Clean up.** When the block ends, Python closes the file. This happens after a normal finish, after an error, and after a `return`.
 
-If the block raised, `__exit__` receives the exception. If it returns a true value, the exception is **swallowed**. Otherwise the exception continues as normal. `contextlib.suppress(KeyError)` is a ready-made manager that swallows only `KeyError`.
+The object that makes this work is called a **context manager**: any object that knows how to set itself up and clean itself up. Files and locks are context managers, and you can write your own (see the next lessons).
 
-**Writing your own.** The easy way is a generator with `@contextmanager`. The code before `yield` is the setup. The yielded value goes to `as`. The code after `yield` is the cleanup. Put the cleanup in `finally`, because an error in the block is re-raised at the `yield` line.
+Compare the two ways to use a lock:
 
 ```python
-from contextlib import contextmanager
+lock.acquire()
+work()            # if this raises, the next line never runs
+lock.release()    # the lock is stuck forever
 
-@contextmanager
-def tag(name):
-    print(f'<{name}>')
-    try:
-        yield name
-    finally:
-        print(f'</{name}>')    # runs even if the block raises
+with lock:        # released even if work() raises
+    work()
 ```
 
-> "with calls __enter__, runs the block, and always calls __exit__, passing it any exception. That guarantees cleanup like closing files or releasing locks. @contextmanager writes one as a generator with try/finally around the yield."
+**Rule of thumb:** whenever something has to be closed, released or restored, use `with`. For files, always write `with open(...) as f:`.
+
+> "with guarantees cleanup: it sets something up, runs the block, then always cleans up, even if the block raises. That is why we write `with open(...)` and `with lock:` instead of closing and releasing by hand."
