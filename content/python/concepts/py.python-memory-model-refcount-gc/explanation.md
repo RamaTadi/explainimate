@@ -1,6 +1,6 @@
-Python frees memory for you. It uses two mechanisms: **reference counting**, which frees almost everything instantly, and a **garbage collector** for one special case, reference cycles.
+Python frees memory for you. Its main tool is **reference counting**: every object keeps a count of how many references point at it, and when the count reaches zero the object is freed immediately.
 
-This explains when memory is released, why `del` doesn't always free an object, and what the `gc` module is for.
+This explains when memory is released, and why `del` does not always free an object.
 
 ```python
 a = [1, 2]
@@ -9,10 +9,18 @@ del a        # 1 reference left (b): not freed
 b = None     # 0 references: freed immediately
 ```
 
-**Reference counting.** Every object keeps a count of how many references point at it, from names, list slots, dict values and so on. Binding a name to it adds one. Deleting the name, or pointing it elsewhere, subtracts one. When the count reaches **zero**, nothing can use the object any more, so Python frees it at once. Freeing a container also drops its references to its items, so they can be freed too. `del x` removes a name, not an object.
+**How it works.** A **reference** is anything that points at an object: a name, a slot in a list, a value in a dict. Every object keeps a counter of its references.
 
-**Cycles.** Two objects that point at each other, like `a.other = b` and `b.other = a`, each keep the other's count at 1 or more. That stays true even after every name pointing at them is gone. Counting alone would never free them.
+- Binding a name to an object **adds one** to its count.
+- Deleting a name, or pointing it at something else, **subtracts one**.
+- When the count reaches **zero**, nothing can reach the object any more, so Python frees it **at once**.
 
-**The garbage collector** finds these groups. For each object, it subtracts the references that come from inside the group being checked. Objects still referenced from outside are kept, along with everything they can reach. Whatever is left is unreachable, so the collector breaks the cycle and frees it. To keep this cheap, objects are grouped by age, and young objects are checked most often, because most objects die young.
+That is why memory is usually returned the moment you stop using something, with no waiting.
 
-> "Python counts references and frees an object the moment its count hits zero. Objects caught in a cycle never reach zero, so a separate collector finds groups nothing outside can reach and frees them."
+**`del` removes a name, not an object.** In the example above, `del a` only removes the name `a`. The list is still alive because `b` refers to it. The object is freed only when its **last** reference goes away.
+
+**Containers.** A list holds references to its items. When a list is freed, it lets go of those references, which can bring the counts of its items to zero too. They are then freed in the same moment.
+
+Reference counting is simple and fast, but it has one blind spot: objects that point at each other can keep each other's counts above zero forever. The next lesson shows how Python handles that.
+
+> "Python counts the references to each object and frees it the moment its count reaches zero. `del` removes a name, not the object; the object goes only when its last reference goes away."
