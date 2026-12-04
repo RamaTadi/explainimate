@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "new-vs-init-order",
+      "prompt": "What is the difference between `__new__` and `__init__`? Describe what happens, in order, when you call `Point(1, 2)`, say which one is really the constructor, and give a case where you must override `__new__`.",
+      "answer": "Calling `Point(1, 2)` runs two methods. First `Point.__new__(cls, 1, 2)`: it receives the class and creates a new, empty object, normally by calling `super().__new__(cls)`, and returns it. Then Python calls `__init__(self, 1, 2)` on that object: it receives the object as `self`, sets attributes such as `self.x` and `self.y`, and must return None. The finished object is what `Point(1, 2)` returns. So `__new__` is the constructor (it creates the object) and `__init__` is the initialiser (it sets up an object that already exists), even though people often call `__init__` the constructor. You rarely override `__new__`. You must when the object cannot be changed after it is created, for example a subclass of `str`, `int` or `tuple`: by the time `__init__` runs the value is fixed, so `class Upper(str)` sets its text in `__new__` with `super().__new__(cls, text.upper())`. The other use is controlling which object is returned, such as reusing one shared instance."
+    }
+  ]
+}
