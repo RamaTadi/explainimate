@@ -33,12 +33,12 @@ function Scene() {
       <Label x={500} y={170} size="sm" mono weight={620} tone="accent">
         {f.code}
       </Label>
-      <Box x={500} y={420} w={900} h={420} tone="info" fill="none" tag="global scope: top level of the file" />
+      <Box x={500} y={445} w={900} h={390} tone="info" fill="none" tag="global scope: top level of the file" />
       <Box x={200} y={330} w={240} h={80} mono label={`count = ${f.globalVal}`} tone={c.during(5, 6) ? 'success' : c.during(1, 1) ? 'accent' : 'ink'} fill="soft" glow={c.during(5, 5)} />
-      <Box x={640} y={440} w={480} h={240} tone={f.fn ? 'accent' : 'faint'} dashed={!f.fn} fill="surface" tag={f.fn ? `local scope of ${f.fn} (this call only)` : 'a function call gets its own local scope'} />
-      <Box x={640} y={440} w={300} h={80} mono labelSize="sm" label={f.local ?? ''} tone={f.localTone ?? 'ink'} fill="soft" glow={c.during(4, 4)} show={!!f.local} />
-      <Arrow from={[520, 400]} to={[325, 340]} tone="accent" label="read" show={!!f.read} />
-      <Arrow from={[520, 470]} to={[325, 350]} tone="success" label="global count" show={!!f.write} />
+      <Box x={640} y={460} w={480} h={220} tone={f.fn ? 'accent' : 'faint'} dashed={!f.fn} fill="surface" tag={f.fn ? `local scope of ${f.fn} (this call only)` : 'a function call gets its own local scope'} />
+      <Box x={640} y={470} w={300} h={80} mono labelSize="sm" label={f.local ?? ''} tone={f.localTone ?? 'ink'} fill="soft" glow={c.during(4, 4)} show={!!f.local} />
+      <Arrow from={[520, 430]} to={[325, 340]} tone="accent" label="read" show={!!f.read} />
+      <Arrow from={[520, 490]} to={[325, 350]} tone="success" label="global count" show={!!f.write} />
       <Label x={500} y={680} size="sm" weight={620} tone={f.outTone ?? 'muted'} wrap={900} show={!!f.out}>
         {f.out ?? ''}
       </Label>
