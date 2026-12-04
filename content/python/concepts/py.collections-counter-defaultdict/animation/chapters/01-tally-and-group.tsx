@@ -104,16 +104,13 @@ export default defineChapter({
     { caption: 'Counting words by hand means `counts[w] = counts.get(w, 0) + 1` in a loop. The `collections` module has ready-made dicts that do this work for you.' },
     { caption: '`Counter(words)` walks the words and tallies each one. After three words, "the" has 2 and "cat" has 1.' },
     { caption: 'After all five: the 3, cat 1, dog 1. A **Counter** is a dict whose values are counts, and `most_common(1)` returns the biggest: `[(\'the\', 3)]`.', duration: 7500 },
-    {
-      caption: 'Now ask for a word that never appeared: `counts["zebra"]`.',
-      checkpoint: {
-        prompt: 'What does counts["zebra"] give?',
-        options: ['KeyError', '0', 'None'],
-        answer: 1,
-        explanation: 'A Counter treats a missing item as a count of 0. Reading it does not add it.',
-      },
-    },
-    { caption: 'It returns **0**: a missing item has a count of zero. No `KeyError`, and nothing is added to the Counter.' },
+    { caption: 'Now ask for a word that never appeared: `counts["zebra"]`.' },
+    { caption: 'It returns **0**: a missing item has a count of zero. No `KeyError`, and nothing is added to the Counter.', checkpoint: {
+          prompt: 'What does counts["zebra"] give?',
+          options: ['KeyError', '0', 'None'],
+          answer: 1,
+          explanation: 'A Counter treats a missing item as a count of 0. Reading it does not add it.',
+        } },
     { caption: '`defaultdict(list)` fills in missing keys. `list` is its **factory**: something Python calls to make a fresh `[]`. On the first "apple", key "a" is missing, so it creates `[]`, stores it, returns it, and `.append` works.', duration: 9500 },
     { caption: '"bean" creates the "b" list the same way; "avocado" finds the "a" list already there. Grouping with no "is the key there yet?" check.' },
     { caption: 'The gotcha: on a defaultdict, even **reading** a missing key creates it. `if groups["z"]:` quietly adds `"z": []`. Use `"z" in groups` or `.get` to test, which never create anything.', duration: 8500 },

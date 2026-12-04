@@ -63,16 +63,13 @@ export default defineChapter({
     { caption: '`t = ([1], 2)` builds a tuple with two slots. Each slot holds a **reference**, an arrow to an object: one to a list, one to the number 2.' },
     { caption: '`t[0].append(3)` follows the first arrow and changes the **list**. The tuple\'s arrows did not move, so this is allowed: `t` is now `([1, 3], 2)`.' },
     { caption: 'So a tuple\'s **immutability** means its arrows never move. It does not freeze the objects they point at. `t[0] = [9]` would move an arrow, and that raises `TypeError`.', duration: 8000 },
-    {
-      caption: 'Now the trick: `t[0] += [4]`.',
-      checkpoint: {
-        prompt: 'What happens?',
-        options: ['It works: t is ([1, 3, 4], 2)', 'TypeError, and nothing changes', 'TypeError, but the list still becomes [1, 3, 4]'],
-        answer: 2,
-        explanation: '+= runs in two steps: the list extends itself in place, then the assignment back into the tuple slot fails.',
-      },
-    },
-    { caption: 'Step one: Python gets the list from `t[0]` and runs `+=` on it. For a list, `+=` **extends it in place**, so the list now holds `[1, 3, 4]`.' },
+    { caption: 'Now the trick: `t[0] += [4]`.' },
+    { caption: 'Step one: Python gets the list from `t[0]` and runs `+=` on it. For a list, `+=` **extends it in place**, so the list now holds `[1, 3, 4]`.', checkpoint: {
+          prompt: 'What happens?',
+          options: ['It works: t is ([1, 3, 4], 2)', 'TypeError, and nothing changes', 'TypeError, but the list still becomes [1, 3, 4]'],
+          answer: 2,
+          explanation: '+= runs in two steps: the list extends itself in place, then the assignment back into the tuple slot fails.',
+        } },
     { caption: 'Step two: Python stores the result back with `t[0] = …`. Storing into a tuple slot is forbidden, so it raises `TypeError`.', duration: 7000 },
     { caption: '`print(t)` shows `([1, 3, 4], 2)`. The error came **after** the list had already changed: you get the error and the change.', duration: 7500 },
     { caption: 'The fix: say what you mean. `t[0].extend([4])` or `t[0].append(4)` changes the list with no assignment and no error. Better still, keep tuples for records of values that cannot change.' },

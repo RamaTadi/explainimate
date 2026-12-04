@@ -84,16 +84,13 @@ export default defineChapter({
     { caption: '`def describe(name, *args, **kwargs):` has one ordinary parameter and two **collectors**. One star collects leftover positional values; two stars collect leftover keyword values.' },
     { caption: 'The call passes five arguments: `describe("Ada", 1, 2, city="Oslo", age=36)`. Only one of them has an ordinary socket.' },
     { caption: 'Ordinary parameters are filled first, as usual: "Ada" goes to `name`.' },
-    {
-      caption: 'Two positional values, 1 and 2, are left over.',
-      checkpoint: {
-        prompt: 'What is args?',
-        options: ['[1, 2] (a list)', '(1, 2) (a tuple)', '1 (only the first)', 'An error: too many arguments'],
-        answer: 1,
-        explanation: 'A starred parameter collects all leftover positional values into a tuple.',
-      },
-    },
-    { caption: 'They pour into `*args` as a **tuple**: `(1, 2)`.' },
+    { caption: 'Two positional values, 1 and 2, are left over.' },
+    { caption: 'They pour into `*args` as a **tuple**: `(1, 2)`.', checkpoint: {
+          prompt: 'What is args?',
+          options: ['[1, 2] (a list)', '(1, 2) (a tuple)', '1 (only the first)', 'An error: too many arguments'],
+          answer: 1,
+          explanation: 'A starred parameter collects all leftover positional values into a tuple.',
+        } },
     { caption: 'The keywords `city` and `age` match no parameter, so they pour into `**kwargs` as a **dict**, with their names as keys.' },
     { caption: 'With nothing left over, `describe("Bo")` gives `args = ()` and `kwargs = {}`. Empty collectors, never an error.' },
     { caption: 'That is how a function accepts any number of values: `total(*nums)` sums whatever it gets. The stars do the work; `args` and `kwargs` are just the usual names.' },

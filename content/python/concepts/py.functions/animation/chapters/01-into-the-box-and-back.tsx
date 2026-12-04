@@ -76,16 +76,13 @@ export default defineChapter({
     { caption: 'The body runs with those values: `w * h` is 12. `return` ends the call and sends that value back.' },
     { caption: 'The value lands where the call was written, so `result = area(3, 4)` stores 12.' },
     { caption: 'Call it again with `area(5, 2)`: fresh parameters, same code, and back comes 10. Write it once, use it anywhere.' },
-    {
-      caption: 'A second function, `greet`, only **prints**. It has no `return` line. The program runs `x = greet("Ada")`.',
-      checkpoint: {
-        prompt: 'What is stored in x?',
-        options: ['"Hi Ada"', 'None', 'An error: no return'],
-        answer: 1,
-        explanation: 'A function that finishes without reaching return gives back None. Printing is not returning.',
-      },
-    },
-    { caption: 'It prints "Hi Ada" on the screen, but `x` is **None**: a function that ends without `return` gives back `None`. Print shows text to a person; return hands a value to the code.', duration: 8500 },
+    { caption: 'A second function, `greet`, only **prints**. It has no `return` line. The program runs `x = greet("Ada")`.' },
+    { caption: 'It prints "Hi Ada" on the screen, but `x` is **None**: a function that ends without `return` gives back `None`. Print shows text to a person; return hands a value to the code.', duration: 8500, checkpoint: {
+          prompt: 'What is stored in x?',
+          options: ['"Hi Ada"', 'None', 'An error: no return'],
+          answer: 1,
+          explanation: 'A function that finishes without reaching return gives back None. Printing is not returning.',
+        } },
     { caption: 'Why functions: reuse, a meaningful name, and easy testing, because `area(3, 4) == 12` can be checked. Give each function one job, take inputs as parameters and return the result.' },
   ],
   Scene,

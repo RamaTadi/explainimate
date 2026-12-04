@@ -47,23 +47,21 @@ function Scene() {
     <>
       <SceneTitle sub="is it there, where, how many?">in, index and count</SceneTitle>
       <Label x={500} y={170} size="md" mono weight={620} tone="accent" show={main}>
-        {f.code}
+        {f.result && !setView ? `${f.code}  →  ${f.result}` : f.code}
       </Label>
       <Cells values={NUMS} x={LX} y={LY} cell={CELL} gap={GAP} highlight={setView ? {} : hl} dim={setView ? [0, 1, 2, 3, 4, 5, 6] : []} label="nums (a list)" show={main} />
       <Pointer x={cellX(LX, f.ptr ?? 0, CELL, GAP)} y={LY + CELL / 2 + 36} label="check" tone={f.result ? f.tone : 'accent'} show={main && !setView && f.ptr !== undefined} />
-      <Label x={860} y={LY + 4} size="lg" mono weight={680} tone={f.tone ?? 'ink'} anchor="start" show={main && !setView && !!f.result}>
-        {f.result ?? ''}
-      </Label>
+      
       <Label x={500} y={470} size="sm" tone={c.during(3, 3) || c.during(7, 7) ? 'danger' : 'muted'} wrap={860} show={main && !setView && !!f.note}>
         {f.note ?? ''}
       </Label>
 
       {/* the set */}
-      <Cells values={BUCKETS} x={BX} y={BY} cell={BCELL} gap={BGAP} indices={false} highlight={c.during(5, 5) ? { 8: 'accent' } : {}} label="s = set(nums): items filed by hash (spots illustrative)" show={setView} />
+      <Cells values={BUCKETS} x={BX} y={BY} cell={BCELL} gap={BGAP} indices={false} highlight={c.during(5, 5) ? { 9: 'accent' } : {}} label="s = set(nums): items filed by hash (spots illustrative)" show={setView} />
       <Label x={500} y={420} size="md" mono tone="muted" show={c.during(5, 5)}>
         {'hash(99) → one spot'}
       </Label>
-      <Pointer x={cellX(BX, 8, BCELL, BGAP)} y={BY + BCELL / 2 + 8} label="1 check: empty → False" tone="success" show={c.during(5, 5)} />
+      <Pointer x={cellX(BX, 9, BCELL, BGAP)} y={BY + BCELL / 2 + 8} label="empty → False" tone="success" show={c.during(5, 5)} />
 
       <Table
         columns={['you ask', 'write', 'if missing']}
@@ -95,16 +93,13 @@ export default defineChapter({
     { caption: '`23 in nums`. A list has no idea where 23 might be, so Python compares 23 with each item from the left: 4? no. 8? no. 15? no.' },
     { caption: 'At position 4 it finds an equal item and answers `True`. That took five comparisons.' },
     { caption: '`99 in nums` is the worst case. To prove an item is **missing**, every item must be checked. A list ten times longer takes about ten times longer.', duration: 7500 },
-    {
-      caption: 'Now put the same numbers in a set. A set files each item at a spot chosen by its **hash**, a number computed from the value.',
-      checkpoint: {
-        prompt: 'How many items does `99 in s` need to look at?',
-        options: ['All 6 items, like the list', 'About one: just the spot for 99\'s hash', 'Half of them'],
-        answer: 1,
-        explanation: 'The set computes hash(99), jumps to that one spot and checks only what is there. Nothing there means False.',
-      },
-    },
-    { caption: 'The set computes `hash(99)`, jumps to that one spot, finds it empty and answers `False`. The time stays about the same however big the set grows. Dict keys work the same way.', duration: 8500 },
+    { caption: 'Now put the same numbers in a set. A set files each item at a spot chosen by its **hash**, a number computed from the value.' },
+    { caption: 'The set computes `hash(99)`, jumps to that one spot (one check), finds it empty and answers `False`. The time stays about the same however big the set grows. Dict keys work the same way.', duration: 8500, checkpoint: {
+          prompt: 'How many items does `99 in s` need to look at?',
+          options: ['All 6 items, like the list', 'About one: just the spot for 99\'s hash', 'Half of them'],
+          answer: 1,
+          explanation: 'The set computes hash(99), jumps to that one spot and checks only what is there. Nothing there means False.',
+        } },
     { caption: '`nums.index(15)` scans the same way and returns the position of the **first** match: 2. The second 15 is never reached. `nums.count(15)` scans everything and returns 2.' },
     { caption: '`nums.index(99)` raises a `ValueError` because there is no position to return. Check with `in` first, or catch the error. `count` simply returns 0.' },
     { caption: '`in` works on strings (substrings) and dicts (keys) too. One check on a short list is fine; for many lookups against a big collection, build a set once.' },

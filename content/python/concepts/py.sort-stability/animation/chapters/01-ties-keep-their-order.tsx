@@ -73,16 +73,13 @@ export default defineChapter({
   title: 'Ties keep their order',
   steps: [
     { caption: 'Five people in their original order. We will sort them by department, and watch what happens to people who tie.' },
-    {
-      caption: '`sorted(people, key=lambda p: p["dept"])`. Ada, Cy and Ed all have the key "IT": a tie.',
-      checkpoint: {
-        prompt: 'In the result, in what order do the IT people appear?',
-        options: ['Ada, Cy, Ed (input order)', 'Cy, Ed, Ada (by age)', 'Any order: it is random'],
-        answer: 0,
-        explanation: 'Python\'s sort is stable: items with equal keys keep the order they had in the input.',
-      },
-    },
-    { caption: 'HR comes before IT, and **within each tie the input order is kept**: Bo before Di, then Ada, Cy, Ed. That is a **stable** sort, and Python\'s sort is always stable.', duration: 8000 },
+    { caption: '`sorted(people, key=lambda p: p["dept"])`. Ada, Cy and Ed all have the key "IT": a tie.' },
+    { caption: 'HR comes before IT, and **within each tie the input order is kept**: Bo before Di, then Ada, Cy, Ed. That is a **stable** sort, and Python\'s sort is always stable.', duration: 8000, checkpoint: {
+          prompt: 'In the result, in what order do the IT people appear?',
+          options: ['Ada, Cy, Ed (input order)', 'Cy, Ed, Ada (by age)', 'Any order: it is random'],
+          answer: 0,
+          explanation: 'Python\'s sort is stable: items with equal keys keep the order they had in the input.',
+        } },
     { caption: 'Stability makes two-key sorts easy. To sort by department, then age: first sort by the **less important** key, age.' },
     { caption: 'Then sort by the **more important** key, department. The groups form, and because ties keep their order, ages stay sorted inside each department.', duration: 8000 },
     { caption: 'Or do it in one pass with a **tuple key** `(dept, age)`. Tuples compare item by item: department first, age only when departments tie. Same result.' },

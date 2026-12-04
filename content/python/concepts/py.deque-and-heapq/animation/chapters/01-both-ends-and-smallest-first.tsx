@@ -83,16 +83,13 @@ export default defineChapter({
     { caption: 'A **deque**, short for "double-ended queue", is built to grow and shrink at both ends. `appendleft` and `append` add at either end without moving anything else.' },
     { caption: '`popleft()` takes from the front and `pop()` from the back, in the same short time at any length. Use a deque for queues: items join at the back and leave from the front.' },
     { caption: 'A different job: always get the **smallest** item next. A **heap** is a list kept so that, drawn as a tree, every parent is smaller than or equal to its children. So the smallest sits at `h[0]`.', duration: 8500 },
-    {
-      caption: '`heapq.heappush(h, 0)` adds a new smallest value.',
-      checkpoint: {
-        prompt: 'Where does 0 end up?',
-        options: ['At the end of the list', 'At the top: h[0]', 'In fully sorted position, with the rest re-sorted'],
-        answer: 1,
-        explanation: 'It is placed at the end, then swaps upward past every larger parent until the parent rule holds again. Only one path moves; the list is never fully re-sorted.',
-      },
-    },
-    { caption: 'First, 0 is placed at the **end** of the list, which in the tree is a new child of 2.' },
+    { caption: '`heapq.heappush(h, 0)` adds a new smallest value.' },
+    { caption: 'First, 0 is placed at the **end** of the list, which in the tree is a new child of 2.', checkpoint: {
+          prompt: 'Where does 0 end up?',
+          options: ['At the end of the list', 'At the top: h[0]', 'In fully sorted position, with the rest re-sorted'],
+          answer: 1,
+          explanation: 'It is placed at the end, then swaps upward past every larger parent until the parent rule holds again. Only one path moves; the list is never fully re-sorted.',
+        } },
     { caption: 'Then it **bubbles up**: 0 is smaller than its parent 2, so they swap; smaller than 1, so they swap again. Now `h[0]` is 0. Only one path of the tree moved.', duration: 8500 },
     { caption: '`heappop(h)` returns the top, 0. The last item moves to the top and sinks past smaller children until the rule holds. Note the list is not fully sorted; only the top is guaranteed.', duration: 8500 },
     { caption: 'Pick by the job: `deque` for both ends, `heapq` for "smallest next" such as a priority queue of `(priority, task)` tuples, and a plain list for reading by position.' },

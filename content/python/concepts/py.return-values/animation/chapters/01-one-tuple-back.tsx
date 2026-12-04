@@ -74,16 +74,13 @@ export default defineChapter({
   steps: [
     { caption: '`return min(nums), max(nums)` looks like it returns two values. But a function always returns exactly **one** object.' },
     { caption: 'The comma builds a **tuple**. So `min_max([4, 1, 9])` hands back one object: `(1, 9)`. Store it in one name and you get the tuple.' },
-    {
-      caption: 'The calling line writes `lo, hi = min_max([4, 1, 9])`.',
-      checkpoint: {
-        prompt: 'What are lo and hi?',
-        options: ['lo = (1, 9), hi is empty', 'lo = 1, hi = 9', 'An error: two names, one value'],
-        answer: 1,
-        explanation: 'The one returned object is a tuple, and the assignment unpacks it: first item to lo, second to hi.',
-      },
-    },
-    { caption: 'The assignment **unpacks** the tuple: first item to `lo`, second to `hi`. The number of names must match the number of items, or Python raises `ValueError`.' },
+    { caption: 'The calling line writes `lo, hi = min_max([4, 1, 9])`.' },
+    { caption: 'The assignment **unpacks** the tuple: first item to `lo`, second to `hi`. The number of names must match the number of items, or Python raises `ValueError`.', checkpoint: {
+          prompt: 'What are lo and hi?',
+          options: ['lo = (1, 9), hi is empty', 'lo = 1, hi = 9', 'An error: two names, one value'],
+          answer: 1,
+          explanation: 'The one returned object is a tuple, and the assignment unpacks it: first item to lo, second to hi.',
+        } },
     { caption: '`print` and `return` are different. `show_double(5)` prints 10 on the screen for a person, but it has no `return`, so it hands back `None`.' },
     { caption: '`show_double(5) + 1` becomes `None + 1`, a `TypeError`. The fix: `return x * 2` and let the caller decide whether to print.', duration: 7500 },
     { caption: '`return` also **ends** the function at once. `sign(-3)` returns "negative" on line 3, and line 4 never runs. That is an **early return**: handle the special case, then leave.' },

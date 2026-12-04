@@ -75,16 +75,13 @@ export default defineChapter({
     { caption: 'Start with `words = ["pear", "fig", "banana", "kiwi"]`. Python offers two ways to sort it.' },
     { caption: '`sorted(words)` builds a **new list** in alphabetical order and returns it. The original `words` is untouched. It works on anything you can loop over.' },
     { caption: '`words.sort()` rearranges the **same list in place**. Watch the original cards move. No second list is made.' },
-    {
-      caption: 'Someone writes `x = words.sort()`, expecting the sorted list in `x`.',
-      checkpoint: {
-        prompt: 'What is x?',
-        options: ["['banana', 'fig', 'kiwi', 'pear']", 'None', 'The original unsorted list'],
-        answer: 1,
-        explanation: '.sort() changes the list in place and returns None, Python\'s usual signal for "I changed the object".',
-      },
-    },
-    { caption: '`x` is `None`. `.sort()` changed the list and returned nothing useful. Write `words.sort()` on its own line, or use `sorted()` when you want a value back.', duration: 7500 },
+    { caption: 'Someone writes `x = words.sort()`, expecting the sorted list in `x`.' },
+    { caption: '`x` is `None`. `.sort()` changed the list and returned nothing useful. Write `words.sort()` on its own line, or use `sorted()` when you want a value back.', duration: 7500, checkpoint: {
+          prompt: 'What is x?',
+          options: ["['banana', 'fig', 'kiwi', 'pear']", 'None', 'The original unsorted list'],
+          answer: 1,
+          explanation: '.sort() changes the list in place and returns None, Python\'s usual signal for "I changed the object".',
+        } },
     { caption: '`key=len` sorts by something else. Python calls `len` once per word to get a **sort value** (the blue badges), then orders the words by those values: fig, pear, kiwi, banana.', duration: 8500 },
     { caption: '`reverse=True` flips it: largest sort value first. Both `sorted()` and `.sort()` accept `key` and `reverse`.' },
     { caption: 'To sort records such as dicts by a field, pass a small function as the key: `lambda p: p["age"]` is a one-line function that returns the age. Keep the original? `sorted()`. Don\'t need it? `.sort()`.', duration: 9000 },

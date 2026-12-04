@@ -43,11 +43,11 @@ function Scene() {
     <>
       <SceneTitle sub="a key must always hash to the same spot">Hashable keys</SceneTitle>
 
-      <Box x={170} y={300} w={240} h={90} mono label={f.input} tag="key" tone={f.inTone ?? 'ink'} fill="soft" show={main} />
-      <Arrow from={[290, 300]} to={[390, 300]} show={main} />
+      <Box x={180} y={300} w={280} h={90} mono label={f.input} tag="key" tone={f.inTone ?? 'ink'} fill="soft" show={main} />
+      <Arrow from={[320, 300]} to={[395, 300]} show={main} />
       <Box x={500} y={300} w={200} h={120} label="hash()" mono tone="accent" glow={c.during(4, 4)} show={main} />
       <Arrow from={[600, 300]} to={[700, 300]} show={main} />
-      <Box x={810} y={300} w={200} h={90} mono label={f.out} tag="number" tone={outTone} fill="soft" show={main} />
+      <Box x={815} y={300} w={220} h={90} mono label={f.out} tag="number" tone={outTone} fill="soft" show={main} />
       <Label x={810} y={385} size="xs" tone="faint" show={main}>
         (numbers illustrative)
       </Label>
@@ -87,16 +87,13 @@ export default defineChapter({
     { caption: 'A dict does not search its keys one by one. To store `spots[(1, 2)] = "A"`, it runs the key through `hash()` to get a number, and that number picks the spot where the entry is filed.' },
     { caption: 'To look the key up later, the dict hashes it **again**. The same value gives the same number, so it goes straight to the same spot and finds the entry.' },
     { caption: 'Now imagine lists were allowed as keys. `[1, 2]` hashes to a number and its entry is filed in that spot.' },
-    {
-      caption: 'Then the program runs `key.append(3)`. The list now holds different values.',
-      checkpoint: {
-        prompt: 'Later we look up the changed key. Where does the dict search?',
-        options: ['The original spot, where the entry is', 'A different spot, because the new value hashes differently', 'Every spot, one by one'],
-        answer: 1,
-        explanation: 'The hash is computed from the current value. A changed value gives a different number, which points at a different spot.',
-      },
-    },
-    { caption: 'The changed list hashes to a **different** number, so the lookup goes to the wrong spot, finds it empty, and the entry is **lost**, though it still sits in the old spot.', duration: 8000 },
+    { caption: 'Then the program runs `key.append(3)`. The list now holds different values.' },
+    { caption: 'The changed list hashes to a **different** number, so the lookup goes to the wrong spot, finds it empty, and the entry is **lost**, though it still sits in the old spot.', duration: 8000, checkpoint: {
+          prompt: 'Later we look up the changed key. Where does the dict search?',
+          options: ['The original spot, where the entry is', 'A different spot, because the new value hashes differently', 'Every spot, one by one'],
+          answer: 1,
+          explanation: 'The hash is computed from the current value. A changed value gives a different number, which points at a different spot.',
+        } },
     { caption: 'Python prevents this by refusing to hash its built-in containers that can change, such as lists: `spots[[1, 2]] = "B"` raises `TypeError: unhashable type: \'list\'`.' },
     { caption: 'A tuple is only hashable if everything inside it is. `([1], 2)` holds a list, so it is rejected too.' },
     { caption: 'The fix: convert to an unchangeable value before using it as a key, such as `tuple(my_list)` or `frozenset(my_set)`.' },

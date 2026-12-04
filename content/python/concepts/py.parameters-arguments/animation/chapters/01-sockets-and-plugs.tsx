@@ -66,16 +66,13 @@ export default defineChapter({
     { caption: 'Position is all Python looks at. `book(3, "Ada", "twin")` puts 3 in `name` and "Ada" in `nights`. No error, just wrong data: the quiet bug.', duration: 7500 },
     { caption: '**Keyword** arguments name their socket: `room="twin", name="Ada", nights=3`. They match by name, so the order no longer matters and the call explains itself.' },
     { caption: 'You can mix them: `book("Ada", room="twin", nights=3)`. The positional ones fill from the left, then keywords fill the rest by name.' },
-    {
-      caption: 'Now try keywords first: `book(name="Ada", 3, "twin")`.',
-      checkpoint: {
-        prompt: 'What happens?',
-        options: ['It works like the others', 'SyntaxError', 'name becomes 3'],
-        answer: 1,
-        explanation: 'In a call, every positional argument must come before any keyword argument; otherwise Python cannot tell which socket 3 belongs to.',
-      },
-    },
-    { caption: 'A `SyntaxError`: "positional argument follows keyword argument". Rule: **positionals first, keywords after**.' },
+    { caption: 'Now try keywords first: `book(name="Ada", 3, "twin")`.' },
+    { caption: 'A `SyntaxError`: "positional argument follows keyword argument". Rule: **positionals first, keywords after**.', checkpoint: {
+          prompt: 'What happens?',
+          options: ['It works like the others', 'SyntaxError', 'name becomes 3'],
+          answer: 1,
+          explanation: 'In a call, every positional argument must come before any keyword argument; otherwise Python cannot tell which socket 3 belongs to.',
+        } },
     { caption: 'Every socket without a default must get exactly one value. `book("Ada", 3)` leaves `room` empty, so Python raises `TypeError` at the call. Duplicate or misspelled keywords are caught the same way.', duration: 8000 },
     { caption: 'When to use keywords: several parameters, values that could be confused, or flags. `book("Ada", 3, True)` leaves the reader guessing; `breakfast=True` does not.' },
   ],

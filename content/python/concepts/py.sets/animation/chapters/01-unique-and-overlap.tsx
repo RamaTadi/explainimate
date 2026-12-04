@@ -40,7 +40,7 @@ function Scene() {
       <Label x={500} y={600} size="sm" weight={620} tone="danger" show={c.during(1, 1)}>
         the second 3 and the second 1 find a spot already taken: dropped
       </Label>
-      <Label x={500} y={600} size="md" mono weight={620} tone="accent" show={c.during(2, 2)}>
+      <Label x={500} y={600} size="sm" mono weight={620} tone="accent" show={c.during(2, 2)}>
         {'2 in s  →  True   (jump straight to its spot)'}
       </Label>
 
@@ -80,9 +80,9 @@ function Scene() {
           ['an empty set', 'set()   ({} is a dict)'],
           ['dedupe, keep order', 'list(dict.fromkeys(xs))'],
         ]}
-        x={110}
+        x={90}
         y={200}
-        colW={[380, 400]}
+        colW={[480, 340]}
         rowH={68}
         show={c.at(9)}
       />
@@ -97,16 +97,13 @@ export default defineChapter({
     { caption: '`set(nums)` files each item by its **hash**, a number Python computes from the value, just like dict keys. The second 3 and the second 1 find their spot already taken, so they are dropped.', duration: 8000 },
     { caption: 'Because every item has a known spot, `2 in s` jumps straight there. A list would scan item by item. That is why sets are the tool for "is this here?" checks.' },
     { caption: 'Two sets can be compared like overlapping circles. `a = {1, 2, 3, 4}` and `b = {3, 4, 5}`: 3 and 4 sit in the overlap.' },
-    {
-      caption: 'The `&` operator keeps the items found in **both** sets.',
-      checkpoint: {
-        prompt: 'What is a & b?',
-        options: ['{1, 2, 3, 4, 5}', '{3, 4}', '{1, 2}', '{5}'],
-        answer: 1,
-        explanation: 'Only 3 and 4 are in both a and b, so the intersection is {3, 4}.',
-      },
-    },
-    { caption: '`a & b` is `{3, 4}`: the **intersection**, the overlap of the circles. Useful for "which users are in both groups?"' },
+    { caption: 'The `&` operator keeps the items found in **both** sets.' },
+    { caption: '`a & b` is `{3, 4}`: the **intersection**, the overlap of the circles. Useful for "which users are in both groups?"', checkpoint: {
+          prompt: 'What is a & b?',
+          options: ['{1, 2, 3, 4, 5}', '{3, 4}', '{1, 2}', '{5}'],
+          answer: 1,
+          explanation: 'Only 3 and 4 are in both a and b, so the intersection is {3, 4}.',
+        } },
     { caption: '`a | b` is the **union**: everything in either circle, each item once.' },
     { caption: '`a - b` is the **difference**: in `a` but not in `b`. Order matters here: `b - a` would be `{5}`.' },
     { caption: '`a ^ b` keeps items in exactly one circle and drops the overlap: `{1, 2, 5}`.' },

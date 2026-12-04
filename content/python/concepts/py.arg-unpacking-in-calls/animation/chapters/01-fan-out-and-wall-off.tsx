@@ -79,16 +79,13 @@ export default defineChapter({
     { caption: 'Two stars spread a **dict** into keyword arguments. `opts = {"nights": 3, "room": "twin"}` holds the options.' },
     { caption: '`book("Ada", **opts)` becomes `book("Ada", nights=3, room="twin")`. Each key must match a parameter name, or Python reports an unexpected keyword.' },
     { caption: 'Stars have one more job, in a **definition**. In `def connect(host, *, timeout=10, retries=3):` the lone `*` has no name. It is a wall.' },
-    {
-      caption: 'Everything right of the wall is **keyword-only**: it can be passed by name only. Someone calls `connect("db", 5)`.',
-      checkpoint: {
-        prompt: 'What happens?',
-        options: ['timeout becomes 5', 'retries becomes 5', 'TypeError: too many positional arguments'],
-        answer: 2,
-        explanation: 'Only host accepts a positional value. timeout and retries sit behind the bare *, so they must be named.',
-      },
-    },
-    { caption: 'A `TypeError`: connect takes only 1 positional argument. The 5 has no socket it may fill by position.' },
+    { caption: 'Everything right of the wall is **keyword-only**: it can be passed by name only. Someone calls `connect("db", 5)`.' },
+    { caption: 'A `TypeError`: connect takes only 1 positional argument. The 5 has no socket it may fill by position.', checkpoint: {
+          prompt: 'What happens?',
+          options: ['timeout becomes 5', 'retries becomes 5', 'TypeError: too many positional arguments'],
+          answer: 2,
+          explanation: 'Only host accepts a positional value. timeout and retries sit behind the bare *, so they must be named.',
+        } },
     { caption: '`connect("db", timeout=5, retries=2)` works and reads clearly. No swapped numbers, and the call keeps working if the author reorders or adds options. Put a bare `*` before options and flags.', duration: 9000 },
   ],
   Scene,

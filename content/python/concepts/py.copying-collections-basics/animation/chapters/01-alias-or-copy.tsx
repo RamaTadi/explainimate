@@ -90,16 +90,13 @@ export default defineChapter({
     { caption: 'Left: `b = a`. No new list appears. `b` is an **alias**, a second name stuck on the **same** list.' },
     { caption: 'Right: `c = a.copy()`. This builds a **second list object** with the same items, and `c` points at it.' },
     { caption: '`is` asks "same object?". On the left, `a is b` is `True`. On the right, `a is c` is `False`, yet `a == c` is `True`: same items, different boxes.', duration: 8000 },
-    {
-      caption: 'Now append 4 through the second name on each side: `b.append(4)` and `c.append(4)`.',
-      checkpoint: {
-        prompt: 'After the appends, which side\'s `a` shows [1, 2, 3, 4]?',
-        options: ['Left only (the alias)', 'Right only (the copy)', 'Both', 'Neither'],
-        answer: 0,
-        explanation: 'On the left there is only one list, so appending through b changes what a sees. On the right, c has its own list, so a is untouched.',
-      },
-    },
-    { caption: 'Left: one list, so the change shows through `a` too. Right: only the new list grew; `a` still shows `[1, 2, 3]`. That is the whole difference.', duration: 7500 },
+    { caption: 'Now append 4 through the second name on each side: `b.append(4)` and `c.append(4)`.' },
+    { caption: 'Left: one list, so the change shows through `a` too. Right: only the new list grew; `a` still shows `[1, 2, 3]`. That is the whole difference.', duration: 7500, checkpoint: {
+          prompt: 'After the appends, which side\'s `a` shows [1, 2, 3, 4]?',
+          options: ['Left only (the alias)', 'Right only (the copy)', 'Both', 'Neither'],
+          answer: 0,
+          explanation: 'On the left there is only one list, so appending through b changes what a sees. On the right, c has its own list, so a is untouched.',
+        } },
     { caption: 'Ways to copy: for a list, `a.copy()`, `list(a)` or `a[:]`; for a dict, `d.copy()` or `dict(d)`. Each one builds a **new** outer container holding the same items.' },
     { caption: 'One limit: the copy is new on the outside only. If the list holds other lists, both copies still share those inner lists. That is a **shallow copy**; deep copies have their own lesson.' },
     { caption: 'The rule: assignment never copies. When you need to change a list or dict that someone else passed you, copy it first so their data stays as they left it.' },
