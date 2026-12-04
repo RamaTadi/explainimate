@@ -6,8 +6,8 @@ const ORIG = ['pear', 'fig', 'banana', 'kiwi'];
 const ALPHA = ['banana', 'fig', 'kiwi', 'pear'];
 const BYLEN = ['fig', 'pear', 'kiwi', 'banana'];
 const BYLEN_REV = ['banana', 'pear', 'kiwi', 'fig'];
-const X = 184;
-const CELL = 150;
+const X = 224;
+const CELL = 130;
 const GAP = 8;
 
 function Scene() {
@@ -23,21 +23,21 @@ function Scene() {
       <Label x={500} y={170} size="md" mono weight={620} tone="accent" show={main}>
         {c.pick({ 0: 'words = ["pear", "fig", "banana", "kiwi"]', 1: 'new = sorted(words)', 2: 'words.sort()', 3: 'x = words.sort()', 5: 'sorted(words, key=len)', 6: 'sorted(words, key=len, reverse=True)' })}
       </Label>
-      <Cells values={top} keys={top} x={X} y={300} cell={CELL} gap={GAP} highlight={topHl} label={c.during(2, 4) ? 'words (sorted in place)' : 'words'} show={main} />
+      <Cells values={top} keys={top} x={X} y={300} cell={CELL} gap={GAP} indices={false} highlight={topHl} label={c.during(2, 4) ? 'words (sorted in place)' : 'words'} show={main} />
       {badges &&
         top.map((w, i) => (
-          <Label key={w} x={cellX(X, i, CELL, GAP)} y={232} size="sm" mono weight={650} tone="info">
+          <Label key={w} x={cellX(X, i, CELL, GAP)} y={400} size="sm" mono weight={650} tone="info">
             {`len ${w.length}`}
           </Label>
         ))}
-      <Cells values={bottom ?? []} keys={bottom ?? []} x={X} y={500} cell={CELL} gap={GAP} highlight={{ 0: 'success', 1: 'success', 2: 'success', 3: 'success' }} label={badges ? 'result: a new list, ordered by the key' : 'new (a second list)'} show={main && !!bottom} />
+      <Cells values={bottom ?? []} keys={bottom ?? []} x={X} y={530} cell={CELL} gap={GAP} indices={false} highlight={{ 0: 'success', 1: 'success', 2: 'success', 3: 'success' }} label={badges ? 'result: a new list, ordered by the key' : 'new (a second list)'} show={main && !!bottom} />
       {badges &&
         (bottom ?? []).map((w, i) => (
-          <Label key={`b-${w}`} x={cellX(X, i, CELL, GAP)} y={432} size="sm" mono weight={650} tone="info">
+          <Label key={`b-${w}`} x={cellX(X, i, CELL, GAP)} y={630} size="sm" mono weight={650} tone="info">
             {String(w.length)}
           </Label>
         ))}
-      <Label x={500} y={620} size="sm" tone="muted" show={c.during(1, 1)}>
+      <Label x={500} y={650} size="sm" tone="muted" show={c.during(1, 1)}>
         words is untouched
       </Label>
       <Label x={500} y={480} size="lg" mono weight={680} tone="danger" show={c.during(4, 4)}>
@@ -46,7 +46,7 @@ function Scene() {
       <Label x={500} y={560} size="sm" tone="danger" wrap={840} show={c.during(4, 4)}>
         .sort() changes the list and returns None
       </Label>
-      <Label x={500} y={630} size="sm" tone="muted" wrap={840} show={c.during(5, 5)}>
+      <Label x={500} y={700} size="sm" tone="muted" wrap={840} show={c.during(5, 5)}>
         key computes a sort value per item; you still get the words back
       </Label>
 
