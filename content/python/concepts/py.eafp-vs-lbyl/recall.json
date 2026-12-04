@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "eafp-meaning",
+      "prompt": "What do EAFP and LBYL mean? Show both styles for reading `config[\"port\"]` with a default, and explain why a check-first version can still fail when opening a file.",
+      "answer": "LBYL, look before you leap, checks first and then acts: `if \"port\" in config: port = config[\"port\"] else: port = 8080`. EAFP, easier to ask forgiveness than permission, just acts inside try and handles the failure: `try: port = config[\"port\"] except KeyError: port = 8080`. Both give the same result here, but EAFP looks the key up once instead of twice and keeps the normal path simple, which is why Python code usually prefers it. With files the check can go stale: `if os.path.exists(path): open(path)` can still raise FileNotFoundError, because another program can delete the file in the moment between the check and the open. With EAFP, `try: open(path) except FileNotFoundError: ...`, the attempt itself is the check, so there is no gap. LBYL is still fine when the check is cheap and clear and nothing can change in between, or when the action is hard to undo and you want to stop before starting."
+    }
+  ]
+}
