@@ -17,25 +17,25 @@ interface FrameBox {
 
 const STACKS: Record<number, FrameBox[]> = {
   0: [],
-  1: [{ n: 3, text: 'n = 3: 3 * factorial(2) … waiting', tone: 'accent' }],
+  1: [{ n: 3, text: 'n=3 → 3 * factorial(2), waiting', tone: 'accent' }],
   2: [
-    { n: 3, text: 'n = 3: 3 * factorial(2) … waiting', tone: 'faint' },
-    { n: 2, text: 'n = 2: 2 * factorial(1) … waiting', tone: 'accent' },
+    { n: 3, text: 'n=3 → 3 * factorial(2), waiting', tone: 'faint' },
+    { n: 2, text: 'n=2 → 2 * factorial(1), waiting', tone: 'accent' },
   ],
   3: [
-    { n: 3, text: 'n = 3: 3 * factorial(2) … waiting', tone: 'faint' },
-    { n: 2, text: 'n = 2: 2 * factorial(1) … waiting', tone: 'faint' },
-    { n: 1, text: 'n = 1: base case → return 1', tone: 'success' },
+    { n: 3, text: 'n=3 → 3 * factorial(2), waiting', tone: 'faint' },
+    { n: 2, text: 'n=2 → 2 * factorial(1), waiting', tone: 'faint' },
+    { n: 1, text: 'n=1 → base case → return 1', tone: 'success' },
   ],
   4: [
-    { n: 3, text: 'n = 3: 3 * factorial(2) … waiting', tone: 'faint' },
-    { n: 2, text: 'n = 2: 2 * 1 → return 2', tone: 'success' },
+    { n: 3, text: 'n=3 → 3 * factorial(2), waiting', tone: 'faint' },
+    { n: 2, text: 'n=2 → 2 * 1 → return 2', tone: 'success' },
   ],
-  5: [{ n: 3, text: 'n = 3: 3 * 2 → return 6', tone: 'success' }],
+  5: [{ n: 3, text: 'n=3 → 3 * 2 → return 6', tone: 'success' }],
   6: [],
 };
 
-const BAD: FrameBox[] = [3, 2, 1, 0, -1].map((n) => ({ n, text: `n = ${n}: ${n} * bad(${n - 1}) … waiting`, tone: n < 1 ? 'danger' : 'warning' }));
+const BAD: FrameBox[] = [3, 2, 1, 0, -1].map((n) => ({ n, text: `n=${n} → ${n} * bad(${n - 1}), waiting`, tone: n < 1 ? 'danger' : 'warning' }));
 
 function Scene() {
   const c = useLessonClock();
