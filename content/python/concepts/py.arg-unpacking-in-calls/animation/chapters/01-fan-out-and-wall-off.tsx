@@ -11,7 +11,7 @@ function Scene() {
   const dictPart = c.during(3, 4);
   const spread = listPart || dictPart;
   const wall = c.during(5, 8);
-  const filled = c.at(1) && spread;
+  const filled = (listPart && c.at(1)) || c.during(4, 4);
   const sockTone = (i: number): Tone => (dictPart ? (i === 0 ? 'accent' : 'warning') : 'accent');
   const vals = ['"Ada"', '3', '"twin"'];
   return (
@@ -31,7 +31,7 @@ function Scene() {
         <Arrow key={`l-${p}`} from={[SX[i]!, 370]} to={[SX[i]!, 415]} tone="accent" show={c.during(1, 1)} />
       ))}
       {PARAMS.slice(1).map((p, i) => (
-        <Arrow key={`d-${p}`} from={[620, 316 + i * 44]} to={[SX[i + 1]!, 415]} tone="warning" show={c.during(4, 4)} />
+        <Arrow key={`d-${p}`} from={[i === 0 ? 600 : 780, 386]} to={[SX[i + 1]!, 415]} tone="warning" show={c.during(4, 4)} />
       ))}
       <Label x={500} y={610} size="sm" weight={620} tone="muted" wrap={900} show={c.during(1, 1)}>
         same as typing book("Ada", 3, "twin"): one argument per item
