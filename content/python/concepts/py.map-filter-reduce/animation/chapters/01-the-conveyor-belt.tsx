@@ -63,13 +63,13 @@ function Scene() {
       <Table
         columns={['tool', 'usually clearer today']}
         rows={[
-          ['map(lambda x: x * 10, nums)', '[x * 10 for x in nums]'],
-          ['filter(lambda x: x % 2 == 0, nums)', '[x for x in nums if x % 2 == 0]'],
+          ['map(lambda x: x*10, nums)', '[x * 10 for x in nums]'],
+          ['filter(lambda x: x%2 == 0, nums)', '[x for x in nums if x%2 == 0]'],
           ['reduce(lambda a, x: a + x, nums)', 'sum(nums)'],
         ]}
-        x={40}
+        x={25}
         y={220}
-        colW={[470, 450]}
+        colW={[480, 470]}
         rowH={70}
         show={c.at(7)}
       />
