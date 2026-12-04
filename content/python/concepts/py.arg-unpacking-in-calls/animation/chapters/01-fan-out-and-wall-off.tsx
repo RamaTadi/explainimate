@@ -22,16 +22,16 @@ function Scene() {
       <Label x={500} y={175} size="md" mono weight={620} tone="accent" show={spread}>
         {dictPart ? 'book("Ada", **opts)' : c.at(1) ? 'book(*args)' : 'args = ["Ada", 3, "twin"]'}
       </Label>
-      <Cells values={vals} x={290} y={280} cell={130} gap={10} indices={false} label="args (one list)" show={listPart && !c.at(1)} />
-      <Table columns={['key', 'value']} rows={[['"nights"', '3'], ['"room"', '"twin"']]} x={540} y={225} colW={[160, 160]} rowH={44} label="opts (one dict)" show={dictPart} />
+      <Cells values={vals} x={165} y={300} cell={130} gap={140} indices={false} label="args (one list)" show={listPart} />
+      <Table columns={['key', 'value']} rows={[['"nights"', '3'], ['"room"', '"twin"']]} x={540} y={250} colW={[160, 160]} rowH={44} label="opts (one dict)" show={dictPart} />
       {PARAMS.map((p, i) => (
         <Box key={p} x={SX[i]!} y={470} w={220} h={100} mono label={filled ? (dictPart && i > 0 ? `${p}=${vals[i]}` : vals[i]!) : ''} labelSize={dictPart && i > 0 ? 'sm' : 'md'} tag={p} dashed={!filled} tone={filled ? sockTone(i) : 'faint'} fill={filled ? 'soft' : 'none'} show={spread} />
       ))}
       {PARAMS.map((p, i) => (
-        <Arrow key={`l-${p}`} from={[SX[i]!, 250]} to={[SX[i]!, 410]} tone="accent" show={c.during(1, 1)} />
+        <Arrow key={`l-${p}`} from={[SX[i]!, 370]} to={[SX[i]!, 415]} tone="accent" show={c.during(1, 1)} />
       ))}
       {PARAMS.slice(1).map((p, i) => (
-        <Arrow key={`d-${p}`} from={[700, 300 + i * 44]} to={[SX[i + 1]!, 410]} tone="warning" show={c.during(4, 4)} />
+        <Arrow key={`d-${p}`} from={[620, 316 + i * 44]} to={[SX[i + 1]!, 415]} tone="warning" show={c.during(4, 4)} />
       ))}
       <Label x={500} y={610} size="sm" weight={620} tone="muted" wrap={900} show={c.during(1, 1)}>
         same as typing book("Ada", 3, "twin"): one argument per item
