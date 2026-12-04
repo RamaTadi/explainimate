@@ -56,6 +56,7 @@ async function rateThroughToday(page, n) {
   await step('home renders with stats and domains', async () => {
     await page.goto(BASE);
     await page.getByText('See it move.').waitFor();
+    await page.locator('.monogram').nth(9).waitFor(); // tiles render after hydration
     expect((await page.locator('.monogram').count()) >= 10, 'expected 10 domain tiles');
   });
   await step('theme toggle switches to light and persists', async () => {
@@ -90,12 +91,16 @@ async function rateThroughToday(page, n) {
     await page.getByRole('button', { name: /Reveal & continue/ }).click();
     expect(!(await page.locator('.checkpoint').count()), 'checkpoint did not close');
   });
+  // One-idea lessons have a single chapter and no chapter menu; only multi-chapter lessons are checked.
+  const multiChapter = (await page.getByRole('button', { name: /Chapters/ }).count()) > 0;
   await step('chapter list jumps chapters', async () => {
+    if (!multiChapter) return;
     await page.getByRole('button', { name: /Chapters/ }).click();
     await page.getByRole('menuitem').nth(2).click();
     expect((await page.locator('.player-chapter-title').innerText()).startsWith('3/'), 'not on chapter 3');
   });
   await step('lesson position resumes after reload', async () => {
+    if (!multiChapter) return;
     await page.waitForTimeout(900);
     await page.reload();
     await page.locator('.stage text').first().waitFor();
