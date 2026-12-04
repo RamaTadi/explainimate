@@ -10,7 +10,7 @@ spots[[1, 2]] = "B"     # TypeError: unhashable type: 'list'
 
 **Why it happens.** A dict does not search its keys one by one. When you store a key, Python runs it through `hash()` to get a number, and that number picks the spot where the entry is filed. When you look the key up later, Python hashes it again and goes straight to the same spot. This only works if the key gives the **same number every time**.
 
-Now imagine a list key were allowed. You store `[1, 2]`; its hash picks spot 5. Then you run `key.append(3)`. The list now holds different values, so its hash would be a different number, say spot 2. The lookup goes to spot 2, finds nothing, and the entry is **lost**, even though it is still sitting in spot 5. Python prevents this by refusing to hash anything that can change.
+Now imagine a list key were allowed. You store `[1, 2]`; its hash picks spot 5. Then you run `key.append(3)`. The list now holds different values, so its hash would be a different number, say spot 2. The lookup goes to spot 2, finds nothing, and the entry is **lost**, even though it is still sitting in spot 5. Python prevents this by refusing to hash its built-in containers that can change: lists, dicts and sets.
 
 **What is hashable.**
 - Hashable: numbers, strings, `True`/`False`, `None`, tuples whose items are all hashable, and `frozenset` (a set that cannot change).

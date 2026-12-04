@@ -97,7 +97,7 @@ export default defineChapter({
       },
     },
     { caption: 'The changed list hashes to a **different** number, so the lookup goes to the wrong spot, finds it empty, and the entry is **lost**, though it still sits in the old spot.', duration: 8000 },
-    { caption: 'Python prevents this by refusing to hash anything that can change: `spots[[1, 2]] = "B"` raises `TypeError: unhashable type: \'list\'`.' },
+    { caption: 'Python prevents this by refusing to hash its built-in containers that can change, such as lists: `spots[[1, 2]] = "B"` raises `TypeError: unhashable type: \'list\'`.' },
     { caption: 'A tuple is only hashable if everything inside it is. `([1], 2)` holds a list, so it is rejected too.' },
     { caption: 'The fix: convert to an unchangeable value before using it as a key, such as `tuple(my_list)` or `frozenset(my_set)`.' },
     { caption: '**Hashable** means the value has a hash that never changes while it exists. Immutable values like numbers, strings and tuples of hashable items qualify; lists, dicts and sets do not. Set items follow the same rule.', duration: 8500 },
