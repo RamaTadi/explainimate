@@ -1,32 +1,33 @@
-A default value is created **once**, when Python runs the `def` line. It is not created again each time you call the function.
+A **default argument** is the value a parameter gets when the caller does not pass one. Python creates that default **once**, when the `def` line runs. It does not create a fresh one on each call.
 
-So if the default is a list and the function adds to it, the next call sees the old items. This is one of the best-known Python surprises.
-
-```python
-def append_to(item, bucket=[]):
-    bucket.append(item)
-    return bucket
-
-print(append_to(1))   # [1]
-print(append_to(2))   # [1, 2]   the "empty" list remembered 1
-```
-
-**Why it happens.** `def` is a statement that runs, usually once, when the file is loaded. Running it does three things. It evaluates the default `[]`, which makes one list. It builds the function object and stores that list on it. Then it binds the name `append_to`.
-
-Every call that leaves out `bucket` gets that same stored list. Calls come and go, but the default list stays with the function, so changes to it pile up.
-
-**The fix:** use `None` to mean "not given", and create the list inside the function. The body runs on every call.
+For an immutable default such as a number, you never notice. For a **mutable** default, such as an empty list, it causes a classic bug.
 
 ```python
-def append_to(item, bucket=None):
-    if bucket is None:
-        bucket = []
-    bucket.append(item)
-    return bucket
+def add_item(x=[]):
+    x.append(1)
+    return x
+
+print(add_item())   # [1]
+print(add_item())   # [1, 1]   <- not [1]!
 ```
 
-Write `if bucket is None`, not `bucket = bucket or []`. An empty list counts as false, so `or` would throw away an empty list the caller passed in.
+**Why it happens.** When Python runs `def add_item(x=[])`, it evaluates `[]` right then, builds one list object and stores it on the function. Every call that does not pass `x` receives that same stored list. The first call appends to it, and the second call finds it already holding `1`, so the list keeps growing across calls.
 
-The same rule catches other defaults. `when=datetime.now()` captures one moment at `def` time, and every call reuses it. Anything that must be fresh for each call belongs inside the body.
+This follows from the idea that names point to objects: the parameter `x` is just a name, and on each call it is attached to the one stored list.
 
-> "Default values are evaluated once, when `def` runs, and stored on the function, so a mutable default is shared by every call. Default to `None` and create the object inside the function."
+**The fix** is to use `None` as the default, a placeholder meaning "nothing was passed". `None` is immutable, so sharing it is harmless. Then build the fresh list inside the function body, which runs on every call:
+
+```python
+def add_item(x=None):
+    if x is None:
+        x = []
+    x.append(1)
+    return x
+
+print(add_item())   # [1]
+print(add_item())   # [1]
+```
+
+**Rule of thumb:** never use a list, dict or set as a default value. Use `None` and create the object inside the function.
+
+> "Default argument values are evaluated once, when the function is defined. A mutable default like `[]` is shared across calls, so use `None` as a sentinel and create the list inside the function."

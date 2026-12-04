@@ -1,34 +1,24 @@
-An object is **immutable** if its value can never change after it is created. It is **mutable** if it can change in place.
+Some Python objects can be changed after they are created, and some cannot. A **mutable** object can be changed in place. An **immutable** object can never be changed.
 
-This decides whether an alias can surprise you, what can be a dict key, and why some loops are slow.
-
-| Immutable | Mutable |
-|---|---|
-| `int`, `float`, `bool`, `str`, `tuple`, `frozenset`, `None` | `list`, `dict`, `set`, objects of your own classes |
+This matters because it decides what a line like `x += 1` or `items.append(1)` really does.
 
 ```python
-s = 'ab'; t = s
-s += 'c'           # builds a new string
-print(s, t)        # abc ab
+nums = [1, 2]
+nums.append(3)     # the same list, now [1, 2, 3]
 
-x = [1]; y = x
-x += [2]           # changes the list in place
-print(x, y)        # [1, 2] [1, 2]
+s = "hi"
+s += "!"           # a different string object
+s[0] = "H"         # TypeError: a string cannot be changed
 ```
 
-**Why it happens.** A string offers no way to change itself. So `+=`, `upper()` and `replace()` all return a new object, and only the name on the left is rebound. A list's methods change the list itself, so every name that refers to it sees the change.
+**Mutable types** include `list`, `dict` and `set`. They have methods that change the object itself: `append`, `pop`, item assignment. The object keeps its **identity**, the unique tag that `id()` returns, and every name attached to it sees the change.
 
-Immutability is **shallow**. A tuple freezes its references, not the objects they point to:
+**Immutable types** include `int`, `float`, `str`, `bool` and `tuple`. Their value is fixed when they are created. A line such as `s += "!"` cannot edit the string. Python builds a **new** string `"hi!"` and then moves the name `s` onto it. The old string is left untouched, and any other name attached to it still sees `"hi"`.
 
-```python
-t = (1, [2, 3])
-t[1].append(4)     # allowed: the list is mutable
-print(t)           # (1, [2, 3, 4])
-hash(t)            # TypeError: unhashable type: 'list'
-```
+You can check this with `id()`: after `nums.append(3)` the identity is unchanged, and after `s += "!"` it is different.
 
-A dict files each key under its hash once, when the key is inserted. If a key could change, its hash would change and the entry could never be found again. That is why only hashable values can be keys, and why a tuple is hashable only when all its items are.
+**Rule of thumb:** if a type has methods that change it in place, it is mutable. If every "change" gives you back a new value, it is immutable.
 
-**Rule of thumb:** use immutable types for keys, constants and data you share. Use mutable ones for data you build up. To build a string, collect the pieces in a list and call `''.join(parts)` once.
+One thing to remember: a tuple is immutable, but it holds references to other objects. If a tuple holds a list, the tuple itself never changes, yet you can still append to that list.
 
-> "Immutable objects can't change after creation, so every change makes a new object. That makes them safe to share and hashable. Immutability is shallow, though: a tuple holding a list can still change."
+> "Mutable objects such as lists, dicts and sets change in place and keep their identity. Immutable objects such as ints, strings and tuples never change: an update builds a new object and rebinds the name."
