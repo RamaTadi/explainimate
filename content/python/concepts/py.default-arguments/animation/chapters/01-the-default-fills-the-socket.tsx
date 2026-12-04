@@ -37,7 +37,7 @@ function Scene() {
 
       <Box x={320} y={380} w={260} h={110} mono label={f.name ?? ''} tag="name" dashed={!f.name} tone={f.name ? 'accent' : 'faint'} fill={f.name ? 'soft' : 'none'} show={sockets} />
       <Box x={680} y={380} w={260} h={110} mono label={f.greeting ?? ''} tag="greeting" dashed={!f.greeting} tone={f.gTone} fill={f.greeting ? 'soft' : 'none'} glow={c.during(2, 2)} show={sockets} />
-      <Box x={680} y={560} w={220} h={70} mono label='"Hello"' tag="default (stored on the function)" tone="success" fill={c.during(2, 2) ? 'soft' : 'surface'} show={sockets} />
+      <Box x={680} y={560} w={220} h={70} mono label='"Hello"' tag="default" tone="success" fill={c.during(2, 2) ? 'soft' : 'surface'} show={sockets} />
       <Arrow from={[680, 525]} to={[680, 440]} tone="success" show={c.during(2, 2)} />
       <Label x={320} y={560} size="md" mono weight={650} tone="success" show={sockets && !!f.result}>
         {f.result ?? ''}
