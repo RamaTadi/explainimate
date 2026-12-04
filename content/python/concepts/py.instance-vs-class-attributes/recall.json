@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "class-vs-instance-attr",
+      "prompt": "`class Dog:` has `species = \"canine\"` in its body and sets `self.name` in `__init__`. You make `rex` and `fido`, then run `Dog.species = \"wolf\"` and later `rex.species = \"robot\"`. What do `rex.species`, `fido.species` and `Dog.species` give at the end, and why? What goes wrong with a class attribute like `tricks = []`?",
+      "answer": "`species` is a class attribute: stored once on the class and shared by all instances. `name` is an instance attribute: each object has its own. Reading `obj.attr` looks in the object first, then in its class. After `Dog.species = \"wolf\"`, both dogs have no own `species`, so both find the class value \"wolf\". `rex.species = \"robot\"` does not change the class; assigning through an instance creates an instance attribute on rex that hides the class one. So at the end `rex.species` is \"robot\", `fido.species` is \"wolf\" and `Dog.species` is \"wolf\". With `tricks = []` on the class, `rex.tricks.append(\"sit\")` does not assign, it changes the one shared list, so every dog appears to know \"sit\". Per-object data, especially mutable values like lists, belongs in `__init__` as `self.tricks = []`; use class attributes for constants shared by all instances."
+    }
+  ]
+}
