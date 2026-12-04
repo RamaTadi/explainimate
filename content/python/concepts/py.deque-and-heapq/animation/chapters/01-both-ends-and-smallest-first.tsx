@@ -45,17 +45,17 @@ function Scene() {
         {c.pick({ 3: 'h = [1, 3, 2, 7, 4]   (a min-heap)', 4: 'heapq.heappush(h, 0)', 7: 'heapq.heappop(h)  →  0' })}
       </Label>
       <Tree root={heap.root} x={500} y={260} levelGap={100} nodeGap={40} highlight={heap.hl} show={heapPart} />
-      <Cells values={heap.list} keys={heap.list.map((v) => `c${v}`)} x={266} y={620} cell={70} gap={8} highlight={{ 0: 'accent' }} label="the same heap, stored as a plain list" show={heapPart} />
-      <Label x={500} y={540} size="sm" weight={620} tone="muted" wrap={860} show={c.during(3, 3)}>
+      <Cells values={heap.list} keys={heap.list.map((v) => `c${v}`)} x={266} y={650} cell={70} gap={8} highlight={{ 0: 'accent' }} label="the same heap, stored as a plain list" show={heapPart} />
+      <Label x={500} y={532} size="sm" weight={620} tone="muted" wrap={860} show={c.during(3, 3)}>
         every parent ≤ its children, so the smallest is always on top
       </Label>
-      <Label x={500} y={540} size="sm" weight={620} tone="accent" wrap={860} show={c.during(5, 5)}>
+      <Label x={500} y={532} size="sm" weight={620} tone="accent" wrap={860} show={c.during(5, 5)}>
         pushed to the end, under its parent 2
       </Label>
-      <Label x={500} y={540} size="sm" weight={620} tone="success" wrap={860} show={c.during(6, 6)}>
+      <Label x={500} y={532} size="sm" weight={620} tone="success" wrap={860} show={c.during(6, 6)}>
         swap up past larger parents: 0 reaches the top in two swaps
       </Label>
-      <Label x={500} y={540} size="sm" weight={620} tone="muted" wrap={860} show={c.during(7, 7)}>
+      <Label x={500} y={532} size="sm" weight={620} tone="muted" wrap={860} show={c.during(7, 7)}>
         last item moves to the top and sinks: smallest is on top again
       </Label>
 
