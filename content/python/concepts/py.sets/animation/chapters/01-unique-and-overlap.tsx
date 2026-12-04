@@ -32,7 +32,7 @@ function Scene() {
 
       {/* dedupe */}
       <Cells values={[3, 1, 3, 2, 1]} x={140} y={260} cell={84} gap={10} highlight={dupHl} dim={c.at(2) ? [2, 4] : []} label="nums (a list)" show={dedupe} />
-      <Label x={630} y={262} size="md" mono tone="muted" show={dedupe && c.at(1)}>
+      <Label x={790} y={262} size="md" mono tone="muted" show={dedupe && c.at(1)}>
         set(nums)
       </Label>
       <Box x={500} y={460} w={440} h={140} radius={70} tone="info" fill="soft" tag="s (a set)" show={dedupe && c.at(1)} />
