@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "underscore-vs-mangling",
+      "prompt": "Does Python have private variables? Inside `class Account`, what happens to `self._balance` and to `self.__pin`, and what do `a._balance`, `a.__pin` and `a._Account__pin` give from outside?",
+      "answer": "No, Python has no truly private attributes; encapsulation works by convention. A single underscore (`_balance`) changes nothing: `a._balance` works, but the underscore tells other programmers it is internal and may change. Two leading underscores (`__pin`) trigger name mangling: inside the class body Python renames it to `_Account__pin`, both where it is set and inside the class's own methods, so they keep working. From outside, `a.__pin` raises `AttributeError` because no attribute has that name, while `a._Account__pin` still works, so mangling is not security; its purpose is to stop subclasses from accidentally overwriting the parent's attribute. In practice: use `_name` for internals and expose methods (like `deposit`, which validates input) so outside code can't put the object in a bad state. Dunder names like `__init__` are not mangled."
+    }
+  ]
+}
