@@ -115,8 +115,8 @@
 ### M7 The object model
 | id | title | lvl | prereqs | anim | fresher-question seeds | maps to existing | animation idea |
 |---|---|---|---|---|---|---|---|
-| py.is-vs-equals | is vs == and id() | B | — | yes | `is` vs `==`? (F); Why is `a is b` sometimes True for small ints? (M) | q:py.q.is-vs-equals | Two lists with equal contents get different id tags: == compares contents, is compares identity [S] |
-| py.identity-id | id() and object identity | I | py.names-objects-and-binding | yes | What does `id()` return? (F); When are two ids equal? (M) | — | id() shown as an address tag on each object; reassigning moves the label but the tag stays with the object [S] |
+| py.is-vs-equals | is vs == and id() | B | py.names-objects-and-binding | yes | `is` vs `==`? (F); Why is `a is b` sometimes True for small ints? (M) | q:py.q.is-vs-equals | Two lists with equal contents get different id tags: == compares contents, is compares identity [S] |
+| py.identity-id | id() and object identity | I | py.names-objects-and-binding, py.is-vs-equals | yes | What does `id()` return? (F); When are two ids equal? (M) | — | id() shown as an address tag on each object; reassigning moves the label but the tag stays with the object [S] |
 | py.call-by-sharing | How arguments are passed (call by sharing) | I | py.mutability-and-immutability, py.parameters-arguments | yes | Is Python call by value or by reference? (F); Does modifying a list inside a function affect the caller? (F) | py.call-by-sharing (keep as-is) | Caller list and parameter point at the same object: append inside the function shows outside; rebinding the parameter does not [M] |
 | py.shallow-vs-deep-copy | Shallow vs deep copy | I | py.aliasing | yes | `copy` vs `deepcopy`? (F); When does shallow copy fail? (M) | py.shallow-vs-deep-copy (keep as-is); q:py.q.shallow-vs-deep-copy | Nested list copied: outer new but inner lists still shared (shallow), then deepcopy duplicates every level [M] |
 | py.interning-and-caching | Small-int and string interning | A | py.is-vs-equals | yes | Why is `256 is 256` True but `257 is 257` can be False? (M) | py.interning-and-caching (keep as-is) | Small ints share pre-made objects while large ones are fresh; `is` result flips between -5..256 and beyond [S] |
@@ -311,3 +311,8 @@ Rules applied: no concept ceiling; anim = yes for every concept, with an `animat
 - Prerequisites remain a DAG over ids that exist earlier in the list; no cross-domain prerequisites. The Review notes above describe the earlier capped revision and are superseded where they conflict (animation target, cuts, counts).
 - Final counts: see Counts (B/I/A computed from the table); anim yes = total.
 - Final: 151 concepts (B 59 / I 70 / A 22); anim yes 151.
+
+## Change log
+Every change to this list after it was finalised: new concepts, changed prerequisites, retired rows. Newest last. Sessions read this before building.
+- 2026-12-05: `py.is-vs-equals` prereqs `—` → `py.names-objects-and-binding`; `py.identity-id` prereqs + `py.is-vs-equals` (both lessons rely on them).
+- 2026-12-05: `py.context-managers` prereqs + `py.file-handling` (matches the row; folder updated).
