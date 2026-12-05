@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "three-layers",
+      "prompt": "Write a decorator `repeat(times)` so that `@repeat(3)` runs the decorated function three times. Explain what `@repeat(3)` expands to, which layer runs when, and why you add `functools.wraps`.",
+      "answer": "Three nested functions: `def repeat(times):` → `def decorator(func):` → `@functools.wraps(func)` `def wrapper(*args, **kwargs):` which loops `for _ in range(times): result = func(*args, **kwargs)` and returns `result`; `decorator` returns `wrapper`, `repeat` returns `decorator`. `@repeat(3)` above `def hello` means `hello = repeat(3)(hello)`: first `repeat(3)` runs and returns the decorator (a decorator factory), then that decorator is applied to `hello` and returns the wrapper, which the name `hello` now points at. Both happen once, when `def` runs; on each call only the wrapper runs. The wrapper is a closure that remembers `times` and `func` from the outer layers. Writing `@repeat` without brackets is a bug: `repeat` gets the function as `times`. Without `functools.wraps`, `hello.__name__` would be `'wrapper'` and the docstring would be lost, so logs, error messages and `help()` show the wrong function; `wraps(func)` copies the original's name and docstring onto the wrapper."
+    }
+  ]
+}
