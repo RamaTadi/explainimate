@@ -317,3 +317,16 @@ Rules applied: no concept ceiling; anim = yes for every concept with an `animati
 - Retitled (ids unchanged) where a merged topic was split back out: inner-join, union-vs-union-all, relationships-one-many-many, casting-and-implicit-conversion, window-frames, index-cost-tradeoff, composite-index-order, locks-shared-exclusive, stored-procedures-vs-functions, grain-of-a-fact-table, slowly-changing-dimensions, what-is-a-transaction.
 - Prerequisites remain a DAG over ids earlier in the list. Earlier Review notes are superseded where they conflict (animation target, merges, counts).
 - Final: 150 concepts (B 49 / I 76 / A 25); anim yes 150.
+
+## Lesson style (set by the first SQL lessons, 2026-12-05)
+Keep later SQL lessons consistent with the first 27:
+- Example data: the small shop is the default: `customers(id, name, city)` (1 Asha Pune, 2 Ben London, 3 Chen Pune, 4 Dana Austin) and `orders(id, customer_id, amount NUMERIC(10,2), ordered_on DATE)` (101/1/30.00/2026-01-05, 102/3/12.50/2026-01-07, 103/1/8.00/2026-02-11, 104/2/45.00/2026-02-14). `employees(id, name, dept, salary, manager_id)` is used where departments/managers make the point (grouping, self-joins). Add extra rows only for the lesson's own point.
+- Engine: PostgreSQL behaviour; `assumes` is "standard SQL (PostgreSQL)". Verify against PostgreSQL, not SQLite, where they differ (type checks, aliases in WHERE, NULL sort order, ROLLUP/CUBE). Copy error text exactly from PostgreSQL.
+- Code: keywords UPPERCASE, lowercase plural snake_case tables, one clause per line, statements end with `;`.
+- Layout: query `CodeBlock` (`lang="sql"`) top-left; stored table `Table` labelled "<name> (stored table)" top-right; result `Table` labelled "result (temporary)". Rows/cols act in accent; passing rows success; rejected rows and errors danger (errors as a mono danger `Label` near the bottom).
+- Query order: reuse the row of four mono boxes FROM → WHERE → SELECT → ORDER BY (SELECT in accent) from `sql.aliases` for order-of-evaluation points.
+- A predict checkpoint sits on the step that reveals the answer (the player shows the question before entering that step).
+
+## Change log
+Every change to this list after it was finalised: new concepts, changed prerequisites, retired rows. Newest last. Sessions read this before building.
+- 2026-12-05: Added the "Lesson style" section above after the first 27 SQL concepts were built.
