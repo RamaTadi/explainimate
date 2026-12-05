@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "concurrency-vs-parallelism",
+      "prompt": "Explain concurrency vs parallelism and I/O-bound vs CPU-bound work. Three downloads take 1 second each, mostly waiting; three image resizes take 1 second each, all computing. Which approach speeds up each, and how would you check which kind of slow you have?",
+      "answer": "Concurrency means making progress on several tasks over the same period by switching between them; one worker is enough. Parallelism means running several tasks at the same instant, which needs several workers such as CPU cores. I/O-bound work spends most of its time waiting for input/output (network, disk, database) while the processor is idle; CPU-bound work spends its time computing and keeps the processor busy. The downloads are I/O-bound: with concurrency one worker starts all three and their waits overlap, so they finish in about 1 second instead of 3. The resizes are CPU-bound: switching between them only interleaves the same 3 seconds of computing, so you need parallelism, three cores working at once, to finish in about 1 second. In Python, threads or asyncio give concurrency for I/O-bound work, and multiple processes give parallelism for CPU-bound pure-Python work (the GIL lets only one thread run Python code at a time). To check, watch processor use while the slow part runs: near 100% of a core means CPU-bound; mostly idle while slow means I/O-bound."
+    }
+  ]
+}
