@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "start-and-join",
+      "prompt": "Write code that runs `download(name)` for three names in three threads and prints \"all done\" only after all finish. Explain what `start()` and `join()` do, why three 1-second downloads take about 1 second, and when threads would not help.",
+      "answer": "Create each thread with `t = threading.Thread(target=download, args=(name,))` (pass the function itself, not `download(name)`, and give `args` as a tuple, so one argument needs a trailing comma), call `t.start()` and keep `t` in a list; afterwards loop over the list calling `t.join()`, then `print(\"all done\")`. `start()` begins running the target in a new thread and returns immediately, so the main thread carries on and starts the next one. `join()` makes the calling thread wait until that thread has finished; without it, \"all done\" could print while downloads are still running. The downloads are I/O-bound: each thread spends its second waiting, and a waiting thread releases the GIL, so the three waits overlap and everything finishes in about 1 second instead of 3. The finishing order can vary between runs. Threads do not help CPU-bound pure-Python work, because the GIL lets only one thread run Python code at a time, so they take turns; use processes there. Threads also share memory, so shared data needs a lock."
+    }
+  ]
+}
