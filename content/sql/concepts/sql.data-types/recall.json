@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "choose-types",
+      "prompt": "Choose a data type for each column of an orders table: the order id, the amount paid, the order date, and a two-letter country code. Explain why money should not use `DOUBLE PRECISION`, how `CHAR(n)` differs from `VARCHAR(n)`, and what the database does with a value like `'abc'` in a numeric column.",
+      "answer": "id: `INTEGER` (a whole number). amount: `NUMERIC(10, 2)` (exact decimal, 2 digits after the point). order date: `DATE` (`TIMESTAMP` if the time matters). country code: `CHAR(2)` (always exactly 2 characters). Money should not use `DOUBLE PRECISION` because floating-point types store most decimals approximately in binary: 0.1 + 0.2 gives 0.30000000000000004, and over many payments the errors become wrong totals, whereas `NUMERIC` is exact (0.1 + 0.2 = 0.3). `CHAR(n)` always stores exactly n characters, padding short values with spaces, so it suits fixed-length codes; `VARCHAR(n)` stores up to n characters as given and rejects longer values (`TEXT` has no limit). A value like `'abc'` in a numeric column is rejected with an error and the row is not stored, which keeps bad data out."
+    }
+  ]
+}
