@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "alias-in-where",
+      "prompt": "What do the two aliases in `SELECT o.id, amount * 2 AS doubled FROM orders AS o` do? Why does adding `WHERE doubled > 30` fail while `ORDER BY doubled` works, and how do you fix the `WHERE`?",
+      "answer": "`amount * 2 AS doubled` is a column alias: it names the calculated column `doubled` in the result (otherwise it gets a meaningless header). `orders AS o` is a table alias: a short name for the table, used as `o.id`; it also says which table a column comes from, which matters when two tables share a column name such as `id`. Both exist only inside the query; nothing in the database is renamed. The database runs `FROM`, then `WHERE`, then `SELECT` (where aliases are created), then `ORDER BY`. So `WHERE` runs before `doubled` exists and fails with 'column \"doubled\" does not exist', while `ORDER BY` runs after `SELECT` and can use it. Fix: repeat the expression, `WHERE amount * 2 > 30`."
+    }
+  ]
+}
