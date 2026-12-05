@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "null-avg-and-not-in",
+      "prompt": "`employees.bonus` holds 100, NULL, 300, 200, NULL. What does `AVG(bonus)` return, and why? Separately, why does `SELECT name FROM employees WHERE dept NOT IN ('IT', NULL);` return no rows at all, and how do you fix it?",
+      "answer": "AVG(bonus) returns 200, not 120. Aggregate functions skip NULLs, so AVG adds the three known values (600) and divides by 3, the number of non-NULL values. If a missing bonus should count as zero, say so explicitly with `AVG(COALESCE(bonus, 0))`, which gives 600 / 5 = 120. The NOT IN query returns nothing because `dept NOT IN ('IT', NULL)` means `dept <> 'IT' AND dept <> NULL`. Any comparison with NULL is UNKNOWN, and TRUE AND UNKNOWN is UNKNOWN, so the condition is never TRUE for any row, and WHERE keeps only rows where it is TRUE. In real code the NULL usually hides in a subquery's result. Fix it by removing NULLs from the list (for example `WHERE x IS NOT NULL` inside the subquery) or by using NOT EXISTS, which does not have this problem. Contrast: GROUP BY, DISTINCT and ORDER BY treat all NULLs as one bucket, so NULL depts form one group."
+    }
+  ]
+}

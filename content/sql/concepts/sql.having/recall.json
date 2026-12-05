@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "having-vs-where",
+      "prompt": "You need the departments that have at least 2 employees. Why does `... WHERE COUNT(*) >= 2 GROUP BY dept` fail, and what is the correct query? What happens to a department with 1 employee?",
+      "answer": "WHERE runs before GROUP BY and looks at one row at a time. At that point no groups exist, so there is no count to test, and PostgreSQL rejects it with \"aggregate functions are not allowed in WHERE\". The correct query is `SELECT dept, COUNT(*) FROM employees GROUP BY dept HAVING COUNT(*) >= 2;`. GROUP BY first forms one group per department and computes each group's count; HAVING then checks the condition once per group and drops whole groups that fail. A department with 1 employee forms a group with count 1, fails the test, and disappears from the result entirely. Rule: conditions on individual rows go in WHERE, conditions on aggregates go in HAVING. HAVING even works without GROUP BY: then the whole table is one group, so the query returns that one row or none."
+    }
+  ]
+}

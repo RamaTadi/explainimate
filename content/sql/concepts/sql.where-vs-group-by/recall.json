@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "where-group-having-order",
+      "prompt": "Sales has 3 employees with salaries 3000, 4000 and 2000. Walk through `SELECT dept, COUNT(*) FROM employees WHERE salary >= 3000 GROUP BY dept HAVING COUNT(*) >= 2;` step by step. What count does Sales get, and why can the salary test not go in HAVING or the count test in WHERE?",
+      "answer": "The clauses run in a fixed order. WHERE runs first and tests each row on its own: the 2000 salary fails, so that row is removed before any grouping. GROUP BY then forms groups from the remaining rows only, so Sales has 2 rows and COUNT(*) is 2, not 3. HAVING runs last and tests each group's aggregate: Sales with 2 passes, while a department with only 1 remaining row is dropped as a whole group. The count test cannot go in WHERE because when WHERE runs no groups exist yet, so there is no count; PostgreSQL rejects aggregates in WHERE. The salary test belongs in WHERE because it is about individual rows; in HAVING, salary is not a grouping column, so it would be rejected (and it would anyway be too late to stop that row being counted). Rule: row conditions in WHERE, aggregate conditions in HAVING; GROUP BY sits between them and decides what a group is."
+    }
+  ]
+}
