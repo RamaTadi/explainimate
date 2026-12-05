@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "one-instance",
+      "prompt": "Write the idea of a singleton class `Config` in Python: how does `__new__` make `Config() is Config()` True, what trap does `__init__` create, and why is a module often a simpler singleton?",
+      "answer": "Give the class a class attribute `_instance = None`. In `__new__(cls)`, if `cls._instance is None`, create the object with `super().__new__(cls)` and store it in `cls._instance`; then always `return cls._instance`. The first call creates the object, every later call returns that stored object, so `Config() is Config()` is True and a change made through one name is visible through every other. Trap: Python still runs `__init__` on every `Config()` call, on the same object, so setup like `self.items = []` would reset the shared state each time; do one-time setup inside the `if` in `__new__`. A module is a natural singleton because Python runs its code only on the first import and every later import returns the same module object, so creating one object in a module and importing it is usually simpler. Singletons are shared global state, so use them only for things there is truly one of (settings, a connection pool) and pass the object in where possible, which keeps tests independent."
+    }
+  ]
+}
