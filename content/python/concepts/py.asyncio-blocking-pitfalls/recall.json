@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "blocking-in-coroutine",
+      "prompt": "A coroutine calls `time.sleep(2)` while another task should print every half second. What happens, why, and how do you fix it for waiting code and for CPU-heavy code?",
+      "answer": "The other task freezes for the full 2 seconds. All asyncio tasks run on one thread, and the event loop can only switch tasks when the running one reaches an `await`. `time.sleep` is a normal **blocking** call: it holds the thread without ever awaiting, so the loop cannot run anything else. The same happens with non-async libraries (for example a normal HTTP client), large file reads or a long loop of computing. Fixes: use the async version, `await asyncio.sleep(2)` or an async HTTP library; if there is no async version, run the blocking function in a helper thread with `await asyncio.to_thread(func, *args)`, so the coroutine awaits and the loop stays free; for heavy computing, send it to a process pool with `loop.run_in_executor(ProcessPoolExecutor(), func, *args)`, because a thread would still be limited by the GIL."
+    }
+  ]
+}
