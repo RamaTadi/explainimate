@@ -76,8 +76,10 @@ export default defineChapter({
   steps: [
     { caption: 'A small shop keeps its customers in a **spreadsheet**: one file with an id, a name and a city per customer. Two staff members, A and B, both need to update it.' },
     { caption: 'Each opens the file and gets their **own copy**. A changes Ben\'s city to Leeds. At the same time, B adds a new customer, Eli.' },
+    { caption: 'A saves first. The file now says Ben lives in Leeds. Then B saves the copy B opened earlier.' },
     {
-      caption: 'A saves first. The file now says Ben lives in Leeds. Then B saves the copy B opened earlier.',
+      caption: 'B\'s copy still says London, and saving writes the **whole file**. A\'s change silently disappears. Nobody gets an error; the data is just wrong.',
+      duration: 8000,
       checkpoint: {
         prompt: 'B saves a copy that was opened before A\'s change. What happens to "Leeds"?',
         options: ['Both changes are merged', 'Leeds is lost: B\'s copy replaces the whole file', 'The spreadsheet refuses to save', 'Leeds is kept and Eli is lost'],
@@ -85,7 +87,6 @@ export default defineChapter({
         explanation: 'Saving writes the whole file. B\'s copy still says London, so A\'s change silently disappears: the last save wins.',
       },
     },
-    { caption: 'B\'s copy still says London, and saving writes the **whole file**. A\'s change silently disappears. Nobody gets an error; the data is just wrong.', duration: 8000 },
     { caption: 'A **database** works differently. Nobody touches the stored data directly. Every request goes to the **DBMS**, the database management system, which applies each change to the one shared table, row by row. Both changes survive.', duration: 9000 },
     { caption: 'The DBMS also **enforces rules**. The id column is declared to hold whole numbers, so a request to add a customer with id `abc` is rejected before it can damage the data.' },
     { caption: 'And it **answers questions**. "Who lives in Pune?" is a request too. The DBMS finds the matching rows and sends back the answer, even when the table holds millions of rows.' },

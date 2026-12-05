@@ -121,8 +121,10 @@ export default defineChapter({
     { caption: 'A report script is too slow. It is made of a few functions. You could guess which one is to blame, but guesses about speed are often wrong. Measure first.' },
     { caption: 'A **profiler** runs your program and records how long each function takes and how often it is called. Python includes one called **cProfile**; `-s cumulative` sorts its report by total time.' },
     { caption: 'It prints one row per function. `cumtime` is a function\'s own time **plus** the time of everything it calls. That is why `main` looks expensive: it calls everything.' },
+    { caption: '`tottime` is the time spent **inside** the function itself, not in the functions it calls. That column points at where the work really happens.' },
     {
-      caption: '`tottime` is the time spent **inside** the function itself, not in the functions it calls. That column points at where the work really happens.',
+      caption: '`is_known` is the **hotspot**: it is called 20,000 times and uses almost all of the run on its own. Fixing anything else would barely change the total.',
+      duration: 8000,
       checkpoint: {
         prompt: 'Which function should you fix first?',
         options: ['main', 'find_matches', 'is_known', 'load_users'],
@@ -130,7 +132,6 @@ export default defineChapter({
         explanation: 'is_known has almost all of the tottime: 1.20 s of its own, across 20,000 calls. main and find_matches only look large because they call it.',
       },
     },
-    { caption: '`is_known` is the **hotspot**: it is called 20,000 times and uses almost all of the run on its own. Fixing anything else would barely change the total.', duration: 8000 },
     { caption: 'Inside it, `name in known` searches a **list**, which checks items one by one. A **set**, a collection built for fast lookups, finds an item directly. That is the fix.' },
     { caption: 'Before trusting the fix, compare the two versions with **timeit**. It runs a small snippet many times and reports the total, so one slow moment does not decide the result.', duration: 8000 },
     { caption: 'Why not time one run with `time.time()`? A single reading includes whatever else the computer was doing. Repeating the code smooths that noise out.' },

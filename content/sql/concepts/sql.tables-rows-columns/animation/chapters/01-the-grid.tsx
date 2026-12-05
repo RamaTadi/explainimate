@@ -89,8 +89,9 @@ export default defineChapter({
     { caption: 'Then the data arrives as **rows**. Each row is one customer, with exactly one value for every column.' },
     { caption: 'One row is one **record**. This record *is* Ben: id 2, name Ben, city London. Adding a customer adds a row; the columns stay the same.' },
     { caption: 'Where a row meets a column is a **cell**, holding one value: Ben\'s city, London. That single value is also called a **field** of the record.' },
+    { caption: 'So this table has 4 rows, one per customer, and 3 columns, one per attribute. The same idea works for anything a shop records.' },
     {
-      caption: 'So this table has 4 rows, one per customer, and 3 columns, one per attribute. The same idea works for anything a shop records.',
+      caption: 'In `orders`, each row is one **order**: its id, the customer who placed it, the amount and the date. Same grid, different kind of thing.',
       checkpoint: {
         prompt: 'The shop also has an orders table with columns id, customer_id, amount and ordered_on. What does one row of it represent?',
         options: ['One customer', 'One order', 'One column of data', 'All orders of one day'],
@@ -98,7 +99,6 @@ export default defineChapter({
         explanation: 'A table holds one kind of thing, so each row of orders is one order: its id, who placed it, how much and when.',
       },
     },
-    { caption: 'In `orders`, each row is one **order**: its id, the customer who placed it, the amount and the date. Same grid, different kind of thing.' },
     { caption: 'The column list is the table\'s **structure**, or **schema**, and it rarely changes. The rows are the **data**, and they change all the time. Rows also have no built-in order.', duration: 8000 },
   ],
   Scene,
