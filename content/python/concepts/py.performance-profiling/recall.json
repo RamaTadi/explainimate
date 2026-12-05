@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "find-the-slow-part",
+      "prompt": "A Python script is too slow. Walk through how you would find and fix the slow part, explain the difference between `tottime` and `cumtime` in cProfile output, and say why `timeit` is better than timing one run with `time.time()`.",
+      "answer": "Measure before changing anything. Run the script under the profiler, `python -m cProfile -s cumulative script.py`, which lists every function with how often it was called and how long it took. `cumtime` is the function's own time plus everything it calls, so `main` always looks expensive; `tottime` is the time spent inside the function itself, so a large `tottime` marks the real hotspot (for example a function called 20,000 times that searches a list). Fix only that hotspot (e.g. use a set for lookups), then compare the old and new versions with `timeit`, which runs the snippet many times and reports the total, so noise from other programs or a slow first run averages out; a single `time.time()` reading can be distorted by whatever else the machine was doing. Finally re-profile and check the program still produces the same output."
+    }
+  ]
+}
