@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lookup-order",
+      "prompt": "In what order does Python search for `d.attr`, where `d` is an instance of `Dog(Base)`? What is the difference between `__getattr__` and `__getattribute__`?",
+      "answer": "Python looks in the instance's own `__dict__` first, then in the class `Dog`, then in the parent classes in MRO (method resolution order) order, here `Base` and finally `object`, and uses the first match it finds. So an instance attribute shadows a class attribute with the same name, and a child class shadows its parent. One exception: a property defined on the class wins even over a value in the instance's `__dict__`. If the search finds nothing, Python calls `__getattr__(self, name)` if the class defines it, and uses its return value; otherwise it raises `AttributeError`. `__getattribute__` is the method that performs the whole search and runs on **every** attribute access; `__getattr__` is only the fallback that runs when the normal search fails. You almost always override `__getattr__`, not `__getattribute__`."
+    }
+  ]
+}

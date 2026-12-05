@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "optional-and-mypy",
+      "prompt": "`def find_age(name: str, ages: dict[str, int]) -> Optional[int]` is called and the caller writes `age + 1`. What do `dict[str, int]` and `Optional[int]` mean, what does mypy report, and what does Python do at run time?",
+      "answer": "`dict[str, int]` is a generic type: a dict whose keys are strings and whose values are ints. `Optional[int]` means \"an int or `None`\"; it is the same as `int | None`, a **Union** of the two types. mypy, a type checker that reads the code before it runs, reports an error on `age + 1` because `age` might be `None`, and `None + 1` is not allowed. The fix is to check first: inside `if age is not None:` mypy knows `age` is an int, so `age + 1` is accepted. Python itself ignores all hints while running: it does not check them, so if the name is missing it simply crashes with a `TypeError` at `age + 1`, and a call that breaks a hint but happens to work (such as passing a float where `int | str` is expected) runs without any complaint. Hints are checked by tools, not enforced by Python."
+    }
+  ]
+}

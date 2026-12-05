@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lost-update-and-lock",
+      "prompt": "Two threads each run `count += 1` on a shared `count` that starts at 5. Explain how the result can end up 6 instead of 7, and how a `threading.Lock` fixes it.",
+      "answer": "`count += 1` is not one step: the thread reads `count`, adds 1, then writes the result back. Python can switch threads between the read and the write. If thread A reads 5, then thread B also reads 5, both write 6, so one update is lost. That is a **race condition**: the result depends on the timing of the threads. The fix is to put the read and the write inside `with lock:` using one shared `threading.Lock()`. Only one thread can hold the lock; the other waits at `with lock:` until it is released. So B reads only after A has written 6, and B writes 7. Keep the locked block short, because waiting threads do nothing."
+    }
+  ]
+}
