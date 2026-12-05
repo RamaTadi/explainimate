@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "threads-vs-processes",
+      "prompt": "Why does `multiprocessing` speed up CPU-heavy Python code when threads do not, and what do you give up by using processes instead of threads?",
+      "answer": "Threads live inside one process and share one GIL, so only one of them runs Python code at a time; CPU-heavy Python work gets no speed-up. `multiprocessing` starts separate **processes**. Each has its own memory, its own Python interpreter and its own GIL, so the operating system runs them at the same time on different cores. The costs: processes share no variables (a change to a global in a child is not seen by the parent), so inputs and results must be copied between them; starting a process is slower and uses more memory than a thread; and the starting code must sit under `if __name__ == \"__main__\":`. Use processes for CPU-heavy work, threads or asyncio for work that mostly waits."
+    }
+  ]
+}
