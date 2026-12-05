@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "pool-and-future",
+      "prompt": "What happens when you call `pool.submit(fetch, 1)` on a `ThreadPoolExecutor(max_workers=3)`, and what is the future it returns? When would you use `ProcessPoolExecutor` instead?",
+      "answer": "The executor keeps a **pool** of 3 worker threads that are created once and reused. `submit` puts the task `fetch(1)` into the pool's line of waiting tasks and returns immediately with a **future**: a placeholder object for a result that does not exist yet. A free worker takes the task from the front of the line, runs it and stores the return value in the future. `future.done()` says whether it has finished; `future.result()` waits until the result is there and returns it, or re-raises the exception if the task failed. If more tasks are submitted than there are workers, the extra ones wait in line. `ProcessPoolExecutor` has the same interface but its workers are processes, each with its own GIL, so use it for CPU-heavy Python; use `ThreadPoolExecutor` for work that mostly waits on network or disk. Using the executor in a `with` block waits for all tasks and shuts the pool down at the end."
+    }
+  ]
+}
