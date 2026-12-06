@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "denormalize-trade-off",
+      "prompt": "A dashboard shows every order with its customer's city and runs constantly. What does denormalizing mean here, what do you gain and what do you pay? When is it the right choice?",
+      "answer": "Denormalizing means deliberately copying data into a second place: here, storing customer_name and city on every order row (orders_wide) instead of only in customers. Gain: the dashboard reads one table with no join, so reads are simpler and usually faster. Cost: the same fact is stored many times. When Asha moves, every one of her order rows must be updated (2 rows here instead of 1); miss one and the copies disagree, which is the update anomaly normalization prevents. Writes get slower and the copies use extra space. It is right when data is read far more often than it changes and the normalized read is measurably too slow: reporting and analytics tables, stored totals such as an order count, or values that never change once written. Keep the normalized tables as the source of truth and refresh the copy from them by a scheduled job or on every write."
+    }
+  ]
+}
