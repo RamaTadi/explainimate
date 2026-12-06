@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "returning-and-count",
+      "prompt": "Your app inserts an order whose id the database generates. How do you get that id back, and why not run `SELECT MAX(id)` afterwards? What does `UPDATE orders SET amount = 0 WHERE id = 999;` do when no order 999 exists, and what should your code check?",
+      "answer": "Add `RETURNING id` to the INSERT: the same statement sends back the generated id (105) as a small result. SELECT MAX(id) is a separate query, so if another session inserts in between you get their id. RETURNING also works on UPDATE (new values of the changed rows) and DELETE (the removed rows); it is PostgreSQL syntax, other databases have their own form. Every INSERT, UPDATE and DELETE reports how many rows it affected (INSERT 0 1, UPDATE 2, DELETE 1), and programs read it as a row count. The UPDATE with id 999 matches nothing and succeeds with UPDATE 0: no error, nothing changed. So code should check the count: 0 usually means not found, an unexpectedly large count means the WHERE was too wide."
+    }
+  ]
+}
