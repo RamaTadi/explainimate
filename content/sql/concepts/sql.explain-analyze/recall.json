@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "find-the-slow-node",
+      "prompt": "A query joining `orders` (a million rows) to `customers` for one customer is slow. What is the difference between `EXPLAIN` and `EXPLAIN ANALYZE`, how do you read the plan to find the problem, and what in the output would tell you an index is missing? Name one risk of running `EXPLAIN ANALYZE`.",
+      "answer": "`EXPLAIN` shows the plan the planner chose (which tables are scanned, how, and how they are joined) with estimated rows, without running the query. `EXPLAIN ANALYZE` runs the query and adds the actual rows and actual time for every step. The plan is a tree: each `->` step feeds its rows to the step above, so read from the most indented steps outward. A step's time includes its children, so look for the step where the time jumps; that is the slow node. Compare estimated and actual rows on each step: a large gap means the planner was misinformed and may have chosen a bad plan. A missing index shows up as a `Seq Scan` (full table scan) on a big table whose 'Rows Removed by Filter' is huge compared with the rows it keeps, e.g. a million rows read to keep 6, taking nearly all the time. Adding an index on the filtered column turns it into an Index Scan; then measure again. Risk: `EXPLAIN ANALYZE` really executes the statement, so on UPDATE or DELETE it changes data; wrap it in `BEGIN; ... ROLLBACK;`."
+    }
+  ]
+}
