@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "quartiles-and-percentiles",
+      "prompt": "Salaries sorted low to high: Eve 2000, Ana 3000, Cy 4000, Ben 5000, Fay 5000, Di 6000. What does NTILE(4) OVER (ORDER BY salary) give each row, and what are Cy's PERCENT_RANK and CUME_DIST? What surprising thing happens to Ben and Fay?",
+      "answer": "NTILE(4) deals the 6 sorted rows into 4 buckets by count: 6 / 4 = 1 each with 2 left over, and leftovers go to the first buckets, so sizes 2, 2, 1, 1: Eve and Ana 1, Cy and Ben 2, Fay 3, Di 4. Ben and Fay earn the same but land in different quartiles, because NTILE splits by row count and ignores ties. PERCENT_RANK = (rank - 1) / (rows - 1): Cy has rank 3, so 2 / 5 = 0.4 (lowest row 0, highest 1). CUME_DIST = share of rows with a value at or below the row's: 3 of 6 rows earn 4000 or less, so 0.5 (never 0, the top row is 1). To keep ties together, bucket on PERCENT_RANK or CUME_DIST instead of NTILE."
+    }
+  ]
+}
