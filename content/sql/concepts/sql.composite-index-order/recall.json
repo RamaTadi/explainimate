@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "leftmost-prefix",
+      "prompt": "There is an index on `orders (customer_id, ordered_on)`. For each query, can the index jump straight to the matching rows? (a) `WHERE customer_id = 1` (b) `WHERE customer_id = 1 AND ordered_on >= '2026-02-01'` (c) `WHERE ordered_on = '2026-02-14'` (d) `WHERE customer_id = 1 ORDER BY ordered_on`. Explain using how the index is sorted, and say how you would choose the column order.",
+      "answer": "A composite (multi-column) B-tree index is sorted by the first column, and by the second column only among entries with the same first value, like a phone book sorted by last name and then first name. (a) Yes: all customer 1 entries are together, so it jumps to that section. (b) Yes, both columns: inside customer 1's section the entries are sorted by date, so it jumps to (1, 2026-02-01) and reads forward. (c) No: entries for 2026-02-14 are scattered, one small run inside every customer's section, so there is no single place to jump to; at best the database reads the whole index, and usually it scans the table instead. This is the **leftmost prefix** rule: the index can seek on its first column, or first and second, and so on, but not on a later column alone. (d) Yes, and the sort is free: customer 1's entries are already in date order, so no separate sort step is needed. Choosing the order: put the columns your queries test with equality first and a range or sort column last, and lead with the column that queries filter on by itself. If you also need to search by `ordered_on` alone, that needs its own index (or the other column order). Confirm with EXPLAIN that the index is used."
+    }
+  ]
+}
