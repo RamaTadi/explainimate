@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-a-cte",
+      "prompt": "What is a CTE? Rewrite \"customers whose total spend is above the average customer's total\" with one, explain why it is easier to read than nested subqueries, and say how long the CTE exists.",
+      "answer": "A CTE (common table expression) is a named subquery written at the top of a statement with `WITH name AS (query)`. The main query can then use the name like a table. `WITH customer_totals AS (SELECT customer_id, SUM(amount) AS total FROM orders GROUP BY customer_id) SELECT customer_id, total FROM customer_totals WHERE total > (SELECT AVG(total) FROM customer_totals);` Without it, the same per-customer totals subquery must be written twice, nested inside the query. With it, the logic is defined once, given a meaningful name, and read top to bottom; the main query refers to it twice. The CTE exists only while that one statement runs: nothing is stored, and a later statement such as `SELECT * FROM customer_totals;` fails with relation \"customer_totals\" does not exist. (With the shop data: totals 38.00, 12.50, 45.00, average about 31.83, so customers 1 and 2 are returned.)"
+    }
+  ]
+}
