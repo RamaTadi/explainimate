@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "number-and-ties",
+      "prompt": "employees: Ana Sales 3000, Ben IT 5000, Cy Sales 4000, Di IT 6000, Eve HR 2000, Fay Sales 5000. What does `ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC)` give each row? And with `ROW_NUMBER() OVER (ORDER BY salary DESC)` over the whole company, what happens to Ben and Fay?",
+      "answer": "PARTITION BY dept splits the rows by department, ORDER BY salary DESC inside OVER sorts each partition, and the rows are numbered 1, 2, 3 down each partition, restarting at 1: Sales gives Fay 1, Cy 2, Ana 3; IT gives Di 1, Ben 2; HR gives Eve 1. Over the whole company, Di is 1, then Ben and Fay tie at 5000. ROW_NUMBER never repeats a number, so one of them gets 2 and the other 3, and which one is arbitrary and can change between runs. Add a tiebreaker such as ORDER BY salary DESC, id to make it deterministic, or use RANK/DENSE_RANK if ties should share a number. To keep only rn = 1, compute ROW_NUMBER in a subquery and filter in the outer query, because window functions are not allowed in WHERE."
+    }
+  ]
+}
