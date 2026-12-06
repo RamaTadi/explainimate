@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "offset-vs-keyset",
+      "prompt": "An app lists orders 20 per page with `ORDER BY id LIMIT 20 OFFSET 199980` for page 10,000, and it is slow. Why, and how would you rewrite it? What do you give up?",
+      "answer": "OFFSET does not jump: the database still finds and reads all 199,980 skipped rows in order and throws them away, so the work grows with the page number. OFFSET pages also drift: if a row is inserted or deleted between two page loads, later rows shift, so a row can appear twice or never be shown. Keyset (also called seek) pagination fixes both: remember the last key shown on the current page and ask for the rows after it, `SELECT ... FROM orders WHERE id > :last_id ORDER BY id LIMIT 20;` (`:last_id` is the value the app sends). An index on `id` (the primary key has one) lets the database jump straight to the first id after `:last_id` and read only 20 rows, so page 10,000 costs the same as page 1, and deleted or inserted rows cannot shift the next page. The sort key must be unique, so when sorting by a non-unique column add a tiebreak: `WHERE (ordered_on, id) > (:last_date, :last_id) ORDER BY ordered_on, id`, with an index on `(ordered_on, id)`. The trade-off: you can only go to the next (or previous) page, not jump straight to page 57, and the app must keep the last key. OFFSET is fine for small lists or shallow pages."
+    }
+  ]
+}
