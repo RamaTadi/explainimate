@@ -43,7 +43,7 @@
 ### M2 Reading data
 | id | title | lvl | prereqs | anim | fresher-question seeds | maps to existing | animation idea |
 |---|---|---|---|---|---|---|---|
-| sql.select-from | SELECT, FROM and column aliases | B | sql.tables-rows-columns | yes | What does SELECT * do and why avoid it? (F) | — | Columns are picked out of a table and slide into a result grid; SELECT * shows everything while named columns trim it [S] |
+| sql.select-from | SELECT and FROM | B | sql.tables-rows-columns | yes | What does SELECT * do and why avoid it? (F) | — | Columns are picked out of a table and slide into a result grid; SELECT * shows everything while named columns trim it [S] |
 | sql.aliases | Column and table aliases (AS) | B | sql.select-from | yes | Can you use a column alias in WHERE? (F); Why alias tables in a join? (F) | — | AS renames a column header and a table short name in the result and in a join expression [S] |
 | sql.where-filtering | WHERE: filtering rows, with AND/OR/NOT | B | sql.select-from | yes | What does WHERE do? (F) | — | Rows scan past a filter gate; only matching rows continue into the result [S] |
 | sql.comparison-and-logical-operators | Comparison operators, AND/OR/NOT and precedence | B | sql.where-filtering | yes | What is the AND vs OR precedence trap? (F); `<>` vs `!=`? (F) | — | `a OR b AND c` evaluated with precedence brackets appearing, showing a wrong result without parentheses and the fix [S] |
@@ -330,3 +330,4 @@ Keep later SQL lessons consistent with the first 27:
 ## Change log
 Every change to this list after it was finalised: new concepts, changed prerequisites, retired rows. Newest last. Sessions read this before building.
 - 2026-12-05: Added the "Lesson style" section above after the first 27 SQL concepts were built.
+- 2026-12-06: `sql.select-from` retitled "SELECT, FROM and column aliases" → "SELECT and FROM" (aliases are their own concept, `sql.aliases`; id unchanged).
