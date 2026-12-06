@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "earn-more-than-manager",
+      "prompt": "`employees(id, name, salary, manager_id)` stores each employee's manager as the manager's `id` in the same table. Write a query that lists the employees who earn more than their manager, and explain how a self join makes this possible. What happens to the top boss whose `manager_id` is NULL?",
+      "answer": "`SELECT e.name AS employee, m.name AS manager FROM employees AS e JOIN employees AS m ON e.manager_id = m.id WHERE e.salary > m.salary;` A self join is an ordinary join where both sides are the same table. The aliases give it two roles: `e` is read as 'the employee' and `m` as 'the manager'. The ON condition `e.manager_id = m.id` pairs each employee row with the row of their manager, so one result row holds both people's columns side by side, and WHERE can compare `e.salary` with `m.salary`. Without aliases the database could not tell which copy a column comes from. The top boss has manager_id NULL, which matches no id, so this inner join leaves her out; that is fine here, but to list everyone with their manager you would use `LEFT JOIN`, which keeps her with a NULL manager."
+    }
+  ]
+}
