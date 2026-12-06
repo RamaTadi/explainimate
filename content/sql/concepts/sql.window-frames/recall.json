@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "moving-average",
+      "prompt": "daily_sales(day, total) has one row per day. Write a 7-day moving average. What does the frame contain on the first days, what is the default frame when you only write ORDER BY, and what goes wrong if some days are missing?",
+      "answer": "SELECT day, total, AVG(total) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS avg_7d FROM daily_sales; The frame is the set of rows the function uses for the current row: the 6 rows before it plus itself, and it slides down one row each time. On the first days there are fewer than 6 rows before, so the frame is smaller (day 1 averages only itself); keep only full windows by also computing COUNT(*) over the same frame and filtering = 7. With ORDER BY and no frame clause, the default frame runs from the first row of the partition to the current row (including rows tied with it), which is why SUM gives a running total; without ORDER BY the frame is the whole partition. ROWS counts rows, not days, so if a day has no row the window stretches over more than 7 days: fill the missing days first or use RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW."
+    }
+  ]
+}
