@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "longest-login-streak",
+      "prompt": "`logins(user_id, login_day)` has one row per user per day they logged in. For one user, the days are Jan 1, 2, 3, 5, 6 and 9. Write a query that finds each streak of consecutive days and its length, explain why subtracting ROW_NUMBER works, and say what you must change for many users and for users who log in several times a day.",
+      "answer": "`WITH numbered AS (SELECT login_day, login_day - ROW_NUMBER() OVER (ORDER BY login_day)::int AS grp FROM logins) SELECT MIN(login_day) AS start_day, MAX(login_day) AS end_day, COUNT(*) AS days FROM numbered GROUP BY grp ORDER BY days DESC;` ROW_NUMBER numbers the login days 1, 2, 3, ... in date order. Inside a streak the date goes up by one day and the row number goes up by one, so date minus row number stays the same (Jan 1-1, Jan 2-2 and Jan 3-3 all give Dec 31). When a day is missed, the date jumps by more than the row number, so the difference changes (Jan 5-4 = Jan 1, then Jan 9-6 = Jan 3). That constant difference is a label for each island; GROUP BY it gives start, end and length: Jan 1-3 (3 days), Jan 5-6 (2), Jan 9 (1), so the longest streak is 3. The ::int cast is needed because ROW_NUMBER returns a bigint and PostgreSQL subtracts integers from dates. For many users, add PARTITION BY user_id inside OVER and group by user_id, grp. If a user can have several rows per day, first reduce to distinct days, otherwise the row number rises without the date and breaks the streak. LAG can show where the gaps are (day minus the previous day greater than 1), but the row-number trick gives each island its own key in one step."
+    }
+  ]
+}
