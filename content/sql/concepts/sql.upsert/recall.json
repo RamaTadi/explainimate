@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "upsert-on-conflict",
+      "prompt": "`customers(id PRIMARY KEY, name, city)` already has the row (2, 'Ben', 'London'). Write one statement that stores (2, 'Ben', 'Paris') by updating Ben's city if id 2 exists and inserting the row if it does not. Explain what `EXCLUDED` means, what the database needs for this to work, and why this is better than first running a SELECT and then choosing INSERT or UPDATE.",
+      "answer": "`INSERT INTO customers (id, name, city) VALUES (2, 'Ben', 'Paris') ON CONFLICT (id) DO UPDATE SET city = EXCLUDED.city;` The insert is tried first. If no row has id 2, the row is simply inserted. If id 2 exists, the primary key would reject it with a duplicate-key error; ON CONFLICT (id) catches that conflict and runs the UPDATE on the existing row instead. EXCLUDED is the row you tried to insert, so EXCLUDED.city is 'Paris', while plain `city` (or `customers.city`) is the stored value 'London'. ON CONFLICT DO NOTHING would skip the row instead of updating it. The conflict column must be covered by a UNIQUE constraint or primary key, because that is how the database detects the existing row; without one PostgreSQL errors with 'there is no unique or exclusion constraint matching the ON CONFLICT specification'. A separate SELECT then INSERT is two steps: two sessions can both see 'no row' and both insert, so one fails with a duplicate-key error (a race). The upsert is a single statement, so the check and the write happen together. The standard SQL form is MERGE, which PostgreSQL also supports: MERGE INTO customers USING (...) ON ... WHEN MATCHED THEN UPDATE ... WHEN NOT MATCHED THEN INSERT ...."
+    }
+  ]
+}
