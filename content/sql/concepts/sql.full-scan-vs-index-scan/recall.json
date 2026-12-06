@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "when-full-scan-wins",
+      "prompt": "`orders` has a million rows and an index on `ordered_on` (years of history). Explain what a full table scan and an index scan each do for `WHERE ordered_on = '2026-01-07'` (one day). Then explain why the database might still choose a full scan for `WHERE ordered_on >= '2020-01-01'` (nearly every row), and how you would judge whether a full scan in a slow query is actually a problem.",
+      "answer": "A table is stored in pages (fixed-size blocks of rows). A full table scan (PostgreSQL: Seq Scan) reads every page in order and checks each row against the WHERE; its cost depends on the table size, not on how many rows match. An index scan walks the B-tree from root to leaf to the entries for that date and follows each entry's pointer to the table page holding that row, so it touches a few index pages plus roughly one table page per matching row. For `ordered_on >= '2020-01-01'` nearly every row matches, so the index would make one jump per row to pages in no useful order, often revisiting the same page; reading every page once in order is cheaper, so the planner (the part of the database that picks how to run the query) chooses the full scan. It decides from the estimated selectivity: the fraction of rows the condition matches. Few rows: index; many rows (or a tiny table): full scan. To judge a full scan, compare how many rows it returns with the table size: a full scan that keeps 2% of a large table points to a missing or unusable index, while one that returns most of the table is the right plan."
+    }
+  ]
+}
