@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "bought-every-product",
+      "prompt": "Tables: `products(name)` and `purchases(customer_id, product)`, where a customer can buy the same product many times. Write a query that returns the customers who bought every product, explain how it works, and explain why `COUNT(*)` instead of `COUNT(DISTINCT product)` gives a wrong answer.",
+      "answer": "`SELECT customer_id FROM purchases GROUP BY customer_id HAVING COUNT(DISTINCT product) = (SELECT COUNT(*) FROM products);` GROUP BY customer_id puts each customer's purchases in one group. COUNT(DISTINCT product) counts how many different products the customer bought. The subquery counts all products that exist. A customer who bought every product has as many different products as there are products in total, so HAVING keeps exactly those customers. COUNT(*) counts purchase rows, not different products: a customer who bought Pen twice and Mug once has 3 rows, which equals 3 products, so they would be wrongly reported as having bought everything even though they never bought Cap. DISTINCT removes the repeats so only the set of products counts. (Another way to say 'bought all' is a double NOT EXISTS: keep a customer for whom there is no product that they did not buy.) This pattern is called relational division: dividing the purchases by the set of products leaves the customers that are paired with every product."
+    }
+  ]
+}
