@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "restart-per-partition",
+      "prompt": "employees: Ana Sales 3000, Ben IT 5000, Cy Sales 4000, Di IT 6000, Eve HR 2000, Fay Sales 5000. What does `SUM(salary) OVER (PARTITION BY dept)` return for each row, and how does that differ from `SUM(salary) OVER ()` and from `SELECT dept, SUM(salary) FROM employees GROUP BY dept`?",
+      "answer": "PARTITION BY dept splits the rows into partitions, one per department: Sales (Ana, Cy, Fay), IT (Ben, Di), HR (Eve). The SUM restarts in each partition and every row gets its own partition's answer: Ana, Cy and Fay get 12000, Ben and Di get 11000, Eve gets 2000. All 6 rows are kept. SUM(salary) OVER () has a single window of all rows, so every row gets the company total 25000. GROUP BY dept also groups by department but collapses each group into one row, returning 3 rows (Sales 12000, IT 11000, HR 2000) and losing the individual names. So PARTITION BY is grouping without collapsing, which allows row-versus-group comparisons such as salary - AVG(salary) OVER (PARTITION BY dept). It does not sort the output; use ORDER BY for that."
+    }
+  ]
+}

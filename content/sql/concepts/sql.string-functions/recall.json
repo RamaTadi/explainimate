@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "clean-cut-join",
+      "prompt": "A name is stored as '  asha rao  '. Write expressions that (a) remove the outer spaces and upper-case it, (b) take the surname 'RAO' out of 'ASHA RAO', and (c) build 'Asha from Pune' from name and city. What happens to (c) if city is NULL, and how do you avoid it?",
+      "answer": "(a) UPPER(TRIM('  asha rao  ')) gives 'ASHA RAO': TRIM runs first (innermost) and removes spaces from both ends only, then UPPER changes the case. (b) SUBSTRING('ASHA RAO' FROM 6 FOR 3) gives 'RAO'; positions start at 1 and position 5 is the space. (c) name || ' from ' || city, or CONCAT(name, ' from ', city). Each function runs once per row and returns a new value; the stored table is not changed. If city is NULL, || gives NULL for the whole label, because joining text to an unknown value is unknown. CONCAT treats NULL as empty text, giving 'Asha from ', so use CONCAT (or COALESCE(city, '...')) when the column can be NULL."
+    }
+  ]
+}
