@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "parse-plan-execute",
+      "prompt": "What happens between sending `SELECT name FROM customers WHERE city = 'Pune' ORDER BY name;` and getting rows back? Name the three stages, what each produces, and which stage reports a misspelled keyword or column.",
+      "answer": "1. **Parse**: the database reads the text, checks the grammar and builds a tree of the query's parts (SELECT name, FROM customers, WHERE city = 'Pune', ORDER BY name). It also checks that the table and columns exist. A misspelled keyword (`ORDR BY`) fails here with a syntax error, and a misspelled column (`nme`) fails here with \"column does not exist\"; nothing is read from the table. 2. **Plan**: the planner (also called the optimizer) lists the possible ways to get the same rows, such as reading the whole table or using an index, and different join orders, estimates the cost of each from table statistics (row counts and how values are spread), and picks the cheapest. The result is a plan tree, here a Sort on top of a full table scan with the filter `city = 'Pune'`. 3. **Execute**: the executor runs the plan: the scan reads rows, the filter keeps the Pune ones, the sort orders them and the rows are streamed back to the client. The SQL text says what result you want; the plan says how it is computed, and `EXPLAIN` shows it. So for a slow query you read the plan, because the same SQL can run fast or slow depending on the plan chosen."
+    }
+  ]
+}
