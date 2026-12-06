@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "median-cont-disc",
+      "prompt": "Salaries: 2000, 3000, 4000, 5000, 5000, 6000. Compute the median by hand, write the PostgreSQL query for it, and explain why PERCENTILE_CONT(0.5) and PERCENTILE_DISC(0.5) give different answers. Why might you prefer the median to the average?",
+      "answer": "Sorted, six values have no single middle, so the median is the average of the two middle values, (4000 + 5000) / 2 = 4500. Query: SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary) FROM employees; (add GROUP BY dept for a median per department). PERCENTILE_CONT interpolates: it finds position p × (n - 1) = 2.5 in the 0-based sorted list and blends the neighbours 4000 and 5000, giving 4500. PERCENTILE_DISC returns a value that exists in the data, the first whose cumulative share reaches 0.5: 4000 covers 3 of 6 rows, so 4000. The median resists outliers: the average here is 4166.67, and if one salary became 60000 the average would jump to about 13167 while the median stays 4500. These are ordered-set aggregates in PostgreSQL, so they cannot be used with OVER; compute per group and join back to show them beside each row."
+    }
+  ]
+}
