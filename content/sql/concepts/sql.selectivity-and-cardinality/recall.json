@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "low-cardinality-index",
+      "prompt": "`orders` has a million rows and an index on `status`, which is 'paid' for 99% of rows and 'refunded' for 1%. Define cardinality and selectivity, then predict whether `WHERE status = 'paid'` and `WHERE status = 'refunded'` use the index, and why.",
+      "answer": "**Cardinality** is the number of distinct values in a column: `id` has a million, `status` has 2, so status is low-cardinality. **Selectivity** is the share of rows a condition matches; a condition that matches few rows is called highly selective. An index helps only when few rows match, because each match found through the index costs a separate jump to wherever that row lives in the table, while a full scan reads the whole table once, straight through, which is much cheaper per row. `WHERE status = 'paid'` matches 99% of rows, so jumping to nearly every row through the index would cost more than reading the table: the planner chooses a full table scan and ignores the index. `WHERE status = 'refunded'` matches only 1% of rows, so the same index is worth using and the planner picks an index scan. The planner knows this because the database keeps statistics per column: the number of distinct values and the most common values with their frequencies. So the rule \"don't index low-cardinality columns\" is about selectivity: it is true for evenly spread values (50/50) and for common values, but an index (often a partial index on just the rare value) can help queries for a rare value. Check with EXPLAIN rather than guessing."
+    }
+  ]
+}
