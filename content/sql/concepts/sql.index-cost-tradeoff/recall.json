@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-not-index-everything",
+      "prompt": "A teammate proposes adding an index on every column of the `orders` table \"so every query is fast\". What does each extra index cost, and how would you decide which indexes to keep?",
+      "answer": "An index is a separate sorted structure that the database must keep in step with the table. Costs: (1) **Slower writes**: every INSERT writes the row to the table and an entry into every index (a table with a primary key and three more indexes does five writes per insert); every DELETE removes an entry from every index; an UPDATE that changes an indexed column must remove the old entry and add the new one. (2) **Space**: each index takes disk space and competes for memory, pushing useful data out of the cache. (3) **No benefit when unused**: an index only speeds up queries that filter, join or sort by its columns (and only when they match few rows), so an index nobody's queries use is pure cost. How to decide: start from the real queries; index the columns they filter, join and sort by, especially on large, read-heavy tables; keep write-heavy tables lean; then verify: check the query plan (EXPLAIN) to see the index is actually chosen, and use the database's per-index usage counts to find and drop indexes that are never used."
+    }
+  ]
+}
