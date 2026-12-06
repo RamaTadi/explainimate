@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "plan-changed-overnight",
+      "prompt": "A report query on `orders WHERE ordered_on >= '2026-03-01'` ran in milliseconds yesterday and takes seconds today. Nobody changed the query, but a bulk import loaded 300,000 March orders overnight. Explain what statistics are, how stale statistics make the plan go wrong here, how you would confirm it, and how you would fix it.",
+      "answer": "The planner chooses a plan by estimating how many rows each step returns. It does not read the table to find out; it uses statistics, a small summary per table and column (row count, common values, how values spread across their range), collected by the `ANALYZE` command and automatically in the background after enough rows change, which can lag. Before the import, the statistics said the latest order date was Feb 28, so the planner estimated about 1 row for March and chose an index scan, ideal for a few rows. After the import the statistics were not yet refreshed, so it still estimated 1 row and kept the index scan, which now jumps to 300,000 rows one by one: slow. Confirm with `EXPLAIN ANALYZE`: the scan shows estimated rows=1 against actual rows=300000; estimated and actual far apart is the signature of stale statistics. Fix: `ANALYZE orders;` so the statistics include March; the planner then estimates 300,000 rows and switches to a full table scan, which is cheaper for a big share of the table. Re-check the plan afterwards, and prevent it by running ANALYZE right after bulk loads rather than forcing an index."
+    }
+  ]
+}

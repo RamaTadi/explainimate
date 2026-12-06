@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "which-join-when",
+      "prompt": "Explain how a nested loop join, a hash join and a merge join each execute `customers JOIN orders ON o.customer_id = c.id`. For each, say when the planner would prefer it. Then explain how a wrong row estimate can lead to a slow nested loop, and how you would spot it.",
+      "answer": "Nested loop: for each row of the outer input, look for matching rows in the inner input. Without an index that compares every pair (outer × inner); with an index on the inner join column each outer row is one quick lookup. Preferred when the outer side is small and the inner side has an index. Hash join: build phase reads the smaller input once into an in-memory hash table keyed by the join column (customers.id); probe phase reads the other input once and looks up each order's customer_id. Each input is read once, so it suits big, unsorted inputs; it only works for equality conditions and needs memory for the hash table. Merge join: both inputs are sorted by the join key (or arrive sorted from an index) and are walked together, advancing the side with the smaller key and outputting a row when keys match; best when inputs are already sorted, since two big sorts can make it lose to a hash join. The planner picks from its row estimates (based on statistics). If it estimates the outer side at 1 row but 300,000 arrive, it chooses a nested loop that then does 300,000 lookups. Spot it in `EXPLAIN ANALYZE` as a Nested Loop whose outer step shows estimated rows far below actual rows; refresh statistics and re-check."
+    }
+  ]
+}
