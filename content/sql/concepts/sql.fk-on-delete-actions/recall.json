@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "on-delete-rules",
+      "prompt": "Asha (customers.id = 1) has orders 101 and 103, and `orders.customer_id` references `customers (id)`. What happens on `DELETE FROM customers WHERE id = 1;` under ON DELETE CASCADE, SET NULL and RESTRICT, and with no rule at all? When would you choose each?",
+      "answer": "CASCADE: Asha is deleted and so are orders 101 and 103 (PostgreSQL still reports DELETE 1, counting only the customers row). SET NULL: Asha is deleted, the orders stay but their customer_id becomes NULL; the column must allow NULL. RESTRICT: the delete is rejected with a foreign key error and nothing changes. With no rule, the default NO ACTION behaves like RESTRICT in everyday use and also rejects the delete. Choose by asking whether the child makes sense without its parent: CASCADE when the child is part of the parent (order lines of an order), SET NULL when the child should survive on its own (orders kept for accounting), RESTRICT or the default when deleting a parent with children is probably a mistake. CASCADE needs care because it can chain through several tables and remove many rows silently."
+    }
+  ]
+}
