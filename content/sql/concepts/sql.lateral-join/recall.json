@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lateral-top-n",
+      "prompt": "Write a query that returns each customer's 2 biggest orders using LATERAL, and explain how it runs. Why does it fail without the word LATERAL, and what happens to a customer with no orders under `JOIN LATERAL` vs `LEFT JOIN LATERAL`?",
+      "answer": "`SELECT c.name, t.id, t.amount FROM customers AS c JOIN LATERAL (SELECT o.id, o.amount FROM orders AS o WHERE o.customer_id = c.id ORDER BY o.amount DESC LIMIT 2) AS t ON TRUE;` Normally a subquery in FROM is computed on its own and cannot see other tables in the same FROM, so `c.id` fails (PostgreSQL: invalid reference to FROM-clause entry for table \"c\", hint: mark this subquery with LATERAL). LATERAL lets the subquery use columns of tables listed before it. It then works like a correlated subquery in FROM: for each customer row, the subquery runs with that customer's id, sorts their orders by amount, keeps the top 2, and each returned row is joined next to the customer. `ON TRUE` is used because the matching already happens inside the subquery. A customer with no orders gets an empty subquery result: with JOIN LATERAL (an inner join) they disappear; with LEFT JOIN LATERAL they are kept once with NULL in t.id and t.amount. Unlike a subquery in SELECT, which must return one value, a LATERAL subquery can return several rows and columns."
+    }
+  ]
+}
