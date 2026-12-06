@@ -109,7 +109,7 @@
 | sql.update | UPDATE (and the missing WHERE disaster) | B | sql.where-filtering | yes | What happens if UPDATE has no WHERE? (F) | — | A SET change applies to each row matching WHERE; with WHERE missing every row changes [S] |
 | sql.delete | DELETE | B | sql.where-filtering | yes | DELETE vs WHERE-less DELETE? (F) | — | Matching rows are removed one by one; the same statement without WHERE empties the table [S] |
 | sql.create-alter-table | CREATE, ALTER and DROP TABLE | B | sql.data-types | yes | How do you add a column to a table? (F) | — | A table is defined with columns, then ALTER adds a column and DROP removes the table [S] |
-| sql.temp-tables | Temporary tables | I | sql.create-alter-table | yes | What is a temporary table and when is it better than a CTE? (F/M) | — | A scratch table exists for the session while a CTE exists for a single statement; both vanish at their end [S] |
+| sql.temp-tables | Temporary tables | I | sql.create-alter-table, sql.cte | yes | What is a temporary table and when is it better than a CTE? (F/M) | — | A scratch table exists for the session while a CTE exists for a single statement; both vanish at their end [S] |
 | sql.delete-vs-truncate-vs-drop | DELETE vs TRUNCATE vs DROP | B | sql.delete, sql.create-alter-table | yes | DELETE vs TRUNCATE vs DROP? (F); Can TRUNCATE be rolled back? (M) | — | Three actions on one table: DELETE removes rows logged one by one, TRUNCATE empties fast, DROP removes the table itself [M] |
 | sql.returning-and-affected-rows | RETURNING and checking affected rows | I | sql.update, sql.insert | yes | How do you get the generated ID back after INSERT? (F/M); How do you know how many rows an UPDATE changed? (F) | — | An INSERT returns the generated id through RETURNING and an UPDATE reports how many rows it touched [S] |
 
@@ -331,3 +331,5 @@ Keep later SQL lessons consistent with the first 27:
 Every change to this list after it was finalised: new concepts, changed prerequisites, retired rows. Newest last. Sessions read this before building.
 - 2026-12-05: Added the "Lesson style" section above after the first 27 SQL concepts were built.
 - 2026-12-06: `sql.select-from` retitled "SELECT, FROM and column aliases" → "SELECT and FROM" (aliases are their own concept, `sql.aliases`; id unchanged).
+- 2026-12-06: `sql.temp-tables` prereqs + `sql.cte` (the lesson's core comparison is temp table vs CTE).
+- 2026-12-06: `assumes` unified to "standard SQL (PostgreSQL)" across SQL lessons (except the database-agnostic intro lessons and `sql.data-types`, which is PostgreSQL-specific).
