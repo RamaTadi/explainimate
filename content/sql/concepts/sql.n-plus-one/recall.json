@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "spot-and-fix-n-plus-one",
+      "prompt": "A page lists every customer with their orders. The code loads customers with one query, then loops and runs `SELECT amount FROM orders WHERE customer_id = ?` for each customer. Each query takes about 1 ms, yet the page is slow in production with 1,000 customers. Explain the problem, why no single query looks slow, how you would detect it, and how you would fix it.",
+      "answer": "This is the N+1 query problem: 1 query for the list of N customers plus 1 query per customer, so N+1 = 1,001 queries. Every query is a round trip (request to the database, run, answer back) with a fixed cost, so even at about 1 ms each the page spends around a second waiting on round trips. No single query is slow, so a slow-query log will not flag it; it often hides in an ORM (a library mapping rows to objects) where accessing `customer.orders` silently runs a query. Detect it by counting queries per request (the count grows with the data), by seeing the same query repeated with different ids in the query log, or by a page that is fast with test data and slow with production volumes. Fix it by asking once: a single join, e.g. `SELECT c.id, c.name, o.amount FROM customers AS c LEFT JOIN orders AS o ON o.customer_id = c.id;` (LEFT JOIN keeps customers with no orders), or two queries where the second fetches all orders at once with `WHERE customer_id IN (...)` (eager loading in most ORMs). Then verify the query count stays constant as N grows."
+    }
+  ]
+}
