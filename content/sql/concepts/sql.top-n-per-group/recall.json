@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "top-n-per-department",
+      "prompt": "`employees(id, name, dept, salary)`: write a query that returns the two highest-paid employees in each department. Explain why `ORDER BY salary DESC LIMIT 2` is wrong, why you cannot put the ROW_NUMBER in WHERE, and what you would change if two people in a department tie on salary.",
+      "answer": "`SELECT name, dept, salary FROM (SELECT name, dept, salary, ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) AS rn FROM employees) AS ranked WHERE rn <= 2;` PARTITION BY dept restarts the numbering in every department and ORDER BY salary DESC gives the highest salary number 1, so rn 1 and 2 are the top two of each department; the outer WHERE rn <= 2 keeps them. `ORDER BY salary DESC LIMIT 2` sorts the whole table and keeps two rows in total, so it returns the top two of the company (possibly both from one department), not two per department. You cannot write `WHERE ROW_NUMBER() OVER (...) <= 2` because WHERE runs before window functions are computed (PostgreSQL: 'window functions are not allowed in WHERE'), so the number is computed in a subquery (or CTE) and filtered outside. With ties, ROW_NUMBER still gives different numbers, so one of the tied people is dropped arbitrarily; add a tiebreaker (ORDER BY salary DESC, id) to make the choice stable, or use DENSE_RANK (rn <= 2 then keeps everyone in the top two salary values) or RANK if tied rows should all be kept."
+    }
+  ]
+}
