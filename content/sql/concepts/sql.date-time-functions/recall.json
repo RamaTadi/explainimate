@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "last-7-days-and-per-month",
+      "prompt": "Write a WHERE clause that keeps orders from the last 7 days, and explain what each part does. Then explain why you would group a per-month report by DATE_TRUNC('month', ordered_on) rather than EXTRACT(MONTH FROM ordered_on).",
+      "answer": "WHERE ordered_on >= CURRENT_DATE - INTERVAL '7 days'. CURRENT_DATE is today's date; INTERVAL '7 days' is a length of time; subtracting it moves the date back a week (today 2026-02-15 gives 2026-02-08), and >= keeps every order on or after that day, so orders 103 (2026-02-11) and 104 (2026-02-14) pass. Using CURRENT_DATE means the query stays correct whenever it runs. EXTRACT(MONTH FROM d) returns only the month number, so January 2025 and January 2026 both become 1 and would be mixed into one group. DATE_TRUNC('month', d) rounds the date down to the first day of its month while keeping the year (2026-02-11 becomes 2026-02-01), so each calendar month gets its own group."
+    }
+  ]
+}
