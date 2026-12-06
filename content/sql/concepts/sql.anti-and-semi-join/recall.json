@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "customers-with-no-orders",
+      "prompt": "Find the customers who have never ordered. Give two ways to write it, explain step by step why the LEFT JOIN version works, and say what this pattern is called (and what its opposite is called).",
+      "answer": "This is an anti-join: keep each row of the left table that has no match in the other table. (1) `SELECT c.name FROM customers AS c WHERE NOT EXISTS (SELECT 1 FROM orders AS o WHERE o.customer_id = c.id);` keeps a customer when no matching order exists. (2) `SELECT c.name FROM customers AS c LEFT JOIN orders AS o ON o.customer_id = c.id WHERE o.id IS NULL;` The LEFT JOIN keeps every customer; a customer with no orders gets one row whose order columns are all NULL (Dana, NULL). The WHERE then keeps only those rows. Test a column that is never NULL in a real order, such as its id, so a NULL can only mean \"no partner\". Both return Dana. The opposite is a semi-join: keep each left row that has at least one match, once each, written with EXISTS or IN (Asha, Ben, Chen, with Asha listed once even though she has two orders)."
+    }
+  ]
+}
