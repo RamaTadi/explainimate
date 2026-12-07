@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "growth-and-retention",
+      "prompt": "`monthly_sales(month, revenue)` has one row per month. Write the expressions for month-over-month and year-over-year growth in percent, and name two traps that make the numbers silently wrong. Then explain what a cohort retention table shows and how its rows and columns are built.",
+      "answer": "Month over month: `LAG(revenue) OVER (ORDER BY month)` reads the previous row's revenue, and growth is `ROUND(100.0 * (revenue - prev) / prev, 1)`. Year over year: compare with the same month last year, e.g. `LAG(revenue) OVER (PARTITION BY EXTRACT(MONTH FROM month) ORDER BY month)` (each calendar month is its own partition, so the previous row is last year's same month), or `LAG(revenue, 12) OVER (ORDER BY month)` when every month is present. Traps: (1) LAG reads the previous ROW, not the previous month, so a missing month makes it compare with the wrong period; fill gaps with a date spine first or check that months are consecutive. (2) Integer division: with integer columns (revenue - prev) / prev truncates (1/4 = 0), so multiply by 100.0 first; also guard prev = 0 with NULLIF(prev, 0). The first period has no previous value, so growth is NULL there, which is correct. Cohort retention: a cohort is the group of customers whose first order fell in the same month. Each row is a cohort (with its size); each column is months since that first month (0, 1, 2, ...); each cell is the share of the cohort that ordered again in that month, e.g. Jan cohort 3 customers: month 0 100%, month 1 33%. It is built by finding each customer's first month (MIN of the order month, in a CTE), computing months since it for every order, and counting distinct customers per cohort and month divided by the cohort size. Reading down a column compares newer cohorts with older ones at the same age."
+    }
+  ]
+}
