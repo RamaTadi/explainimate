@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "clustered-vs-nonclustered",
+      "prompt": "`customers(id PRIMARY KEY, name, city)` in MySQL (InnoDB) has an extra index on `city`. Explain the difference between the clustered and the non-clustered index, why there can be only one clustered index, and trace `WHERE id = 3` and `WHERE city = 'Pune'`. How is PostgreSQL different?",
+      "answer": "A **clustered index** stores the table's rows themselves in the leaf level of its B-tree, sorted by the index key; in InnoDB (and by default in SQL Server) that is the primary key. Because the rows can be physically sorted only one way, a table has at most one clustered index. A **non-clustered index** (also called a secondary index) is a separate B-tree whose entries hold the indexed value plus a pointer to the row; a table can have many. `WHERE id = 3`: walk down the clustered index to the leaf, and the full row is right there, one lookup. Ranges on the key (`id BETWEEN 2 AND 3`) are also fast because neighbouring keys are stored together. `WHERE city = 'Pune'`: walk down the city index to the Pune entries, which hold the ids 1 and 3 (in InnoDB the pointer is the primary key value), then look each id up in the clustered index to fetch name and other columns: two lookups per row. That second lookup is avoided only if the index itself contains every column the query needs (a covering index). Trade-offs: a narrow, ever-increasing clustered key keeps inserts at the end; a random key (such as a random UUID) inserts into the middle of the tree and splits pages. PostgreSQL has no maintained clustered index: rows live in a heap, in no particular order, and every index, the primary key included, is a separate B-tree pointing to the row's location."
+    }
+  ]
+}
