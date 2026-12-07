@@ -68,7 +68,7 @@ function Scene() {
       <Counter x={820} y={310} value={3} size="lg" tone="success" label="KEYSET, PAGE 10,000" show={c.during(5, 5)} />
 
       {/* the sorted rows */}
-      <Label x={X0 - 30} y={CY - 70} anchor="start" size="sm" tone="muted" show={!final && s !== 6}>
+      <Label x={X0 - 30} y={CY - 70} anchor="start" size="sm" tone="muted" show={!final && s !== 6 && s !== 3 && s !== 4}>
         orders, sorted by id (one box = one row, labelled by id)
       </Label>
       {ids.map((id, i) => (
@@ -106,7 +106,7 @@ function Scene() {
 
       {/* keyset */}
       <Pointer x={cx(2)} y={CY + 42} dir="up" tone="success" label="last id seen: 103" show={c.during(4, 4)} length={60} />
-      <Arrow from={[cx(2), CY - 40]} to={[cx(3), CY - 40]} bend={-50} tone="success" label="index seeks here" show={c.during(4, 4)} trim={[4, 4]} />
+      <Arrow from={[cx(2), CY - 40]} to={[cx(3), CY - 40]} bend={-0.6} tone="success" label="index seeks here" show={c.during(4, 4)} trim={[4, 4]} />
 
       {/* tiebreak note */}
       <Label x={60} y={420} anchor="start" size="sm" tone="muted" wrap={880} show={c.during(6, 6)}>
