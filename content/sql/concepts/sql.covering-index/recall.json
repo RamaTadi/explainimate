@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "covering-index",
+      "prompt": "With an index on `orders (customer_id, ordered_on)`, why is `SELECT ordered_on FROM orders WHERE customer_id = 1` cheaper than `SELECT ordered_on, amount FROM orders WHERE customer_id = 1`? How would you make the second query cheap too, how do you confirm it worked, and what does it cost?",
+      "answer": "A normal index lookup has two parts: find the matching entries in the index, then follow each entry's pointer to the table row to read the other columns. The first query needs only `customer_id` and `ordered_on`, which are both stored in the index entries, so the database answers from the index alone and never visits the table: an **index-only scan**. The index **covers** that query. The second query also needs `amount`, which is not in the index, so for every matching entry the database must also fetch the table row, one extra lookup per row, which is most of the work when many rows match. To make it covering, add `amount` to the index: `CREATE INDEX ON orders (customer_id, ordered_on) INCLUDE (amount);` (INCLUDE stores the column in the index entries without making it part of the sort key; adding it as a third key column also works). Confirm with EXPLAIN: the plan should say `Index Only Scan` instead of a scan that also reads the table. Cost: every extra column makes the index bigger and every insert and update heavier, so cover only a few frequent, narrow queries, never `SELECT *`. In PostgreSQL an index-only scan also relies on the table's pages being marked all-visible (kept up to date by VACUUM); otherwise it still checks some table rows."
+    }
+  ]
+}
