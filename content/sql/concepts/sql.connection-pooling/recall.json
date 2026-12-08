@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-a-pool",
+      "prompt": "Your web app opens a new database connection for every request, and under load the database slows down and starts refusing connections. Explain what a connection pool does and why it helps, what happens when every pooled connection is in use, and two mistakes that make a pool run dry.",
+      "answer": "A connection is a logged-in session between the app and the database. Opening one is expensive: a network handshake, authentication, and the database setting up a worker with its own memory for that session. The database also allows only a limited number of connections at once. Opening one per request pays that cost every time and, under load, piles up more connections than the database can serve. A connection pool opens a small, fixed number of connections once and keeps them open. A request borrows a free connection, runs its queries (a whole transaction stays on that one connection), and returns it; the next request reuses it with no new connect. When all pooled connections are borrowed, new requests wait in a queue until one is returned, or fail after a timeout, which protects the database from overload. Mistakes: leaking a connection, meaning code that borrows but never returns it (for example an error path that skips the release), so the pool shrinks until every request waits; and holding a connection while doing slow work that does not need the database, such as calling an outside service in the middle of a transaction, which keeps it busy for nothing. Fix them by always returning the connection in a finally block or a with block, keeping transactions short, and sizing the pool to what the database can handle, not to the number of users."
+    }
+  ]
+}
