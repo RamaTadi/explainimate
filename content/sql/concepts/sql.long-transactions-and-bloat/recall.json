@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-long-transactions-hurt",
+      "prompt": "Why is a transaction that stays open for an hour harmful in PostgreSQL even if it only reads? Explain dead rows, what VACUUM does, why it cannot clean up, what happens to the table, and what you would do about it.",
+      "answer": "Under MVCC an UPDATE writes a new row version and a DELETE leaves the old row in place, so older transactions can still read the previous version. Versions that no transaction can need any more are dead rows. VACUUM (run automatically by autovacuum) marks their space as free so new rows can reuse it. But VACUUM may only remove a dead version if no open transaction could still need it, and it uses the start of the oldest still-open transaction as the cut-off: anything that died after that point is kept (VACUUM VERBOSE reports them as dead but not yet removable). So while an hour-long report or an idle-in-transaction session stays open, every update elsewhere leaves dead versions that cannot be cleaned; the table and its indexes grow (bloat) and scans slow down. When the transaction ends, VACUUM can clean them, but the file usually does not shrink. A long transaction also holds its locks, blocking other writers. Fixes: keep transactions short and do slow work outside them, set a timeout for sessions idle in a transaction, monitor the oldest open transactions, and run long reports on a replica."
+    }
+  ]
+}
