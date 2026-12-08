@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "optimistic-vs-pessimistic",
+      "prompt": "Explain pessimistic and optimistic locking using two sessions that both want to change Asha's balance (500). Show the SQL for each, say exactly how the second session discovers a conflict in each case and what it must do, and say when you would choose each one. What is the most common bug in optimistic locking?",
+      "answer": "Pessimistic: assume a conflict and lock first. `BEGIN; SELECT balance FROM accounts WHERE id = 1 FOR UPDATE; UPDATE accounts SET balance = 400 WHERE id = 1; COMMIT;`. The second session's SELECT ... FOR UPDATE waits until the first commits, then reads the current value (400) and proceeds correctly; the cost is that the lock is held until COMMIT, so others queue. Optimistic: take no lock; add a version column, read balance and version (500, version 1), then `UPDATE accounts SET balance = 400, version = version + 1 WHERE id = 1 AND version = 1;`. If another session changed the row in between, the version is now 2, the WHERE matches nothing and the database reports UPDATE 0; the second session must re-read (400, version 2), recompute and retry, or tell the user the data changed. Choose pessimistic when conflicts are frequent and transactions short (hot rows, stock during a sale, money movement); choose optimistic when conflicts are rare or the time between read and write is long (a user editing a form for minutes cannot hold a lock), accepting retry cost under contention. The common bug: not checking the affected row count, so an UPDATE 0 is treated as success and the update is silently lost; test it with two concurrent sessions."
+    }
+  ]
+}
