@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "fact-vs-dimension",
+      "prompt": "In a sales warehouse, what goes in the fact table and what goes in a dimension table? Place `amount`, `quantity`, `city` and `category`, say how the two kinds of table are linked, and describe how a query like revenue per category uses each.",
+      "answer": "A fact table records the business events, one row per event (here one row per item sold). It holds numeric measures you add up, such as quantity and amount, plus foreign keys (date_key, customer_key, product_key) that say which date, customer and product the event belongs to. It is long and narrow and grows with every sale. Dimension tables hold the descriptive context those keys point to: dim_customer has name and city, dim_product has name and category, dim_date has the month. They are short and wide and change rarely. So amount and quantity are fact measures; city and category are dimension attributes. The fact table's key columns are foreign keys to each dimension's primary key. A query joins the fact table to the dimensions it needs, filters or groups by dimension columns, and aggregates fact measures: SELECT p.category, SUM(f.amount) FROM fact_sales f JOIN dim_product p ON p.product_key = f.product_key GROUP BY p.category. Rule of thumb: if you add it up, it is a fact measure; if you filter or group by it, it is a dimension attribute."
+    }
+  ]
+}
