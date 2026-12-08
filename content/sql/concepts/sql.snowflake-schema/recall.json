@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "star-vs-snowflake",
+      "prompt": "Star vs snowflake schema: how does a snowflake change the product dimension of a star, what does that do to the query for revenue by department, and which would you choose for a typical warehouse and why?",
+      "answer": "In a star schema dim_product is one wide, denormalized table holding name, category and department, so 'Drinks' and 'Grocery' repeat for every drink. A snowflake normalizes that dimension: dim_product keeps name and a category_key, dim_category holds each category once with a department_key, and dim_department holds each department once. The diagram's points branch into chains, like a snowflake. Revenue by department then needs three joins (fact to product, product to category, category to department) instead of one join in the star. Snowflake gains: no repeated text, smaller dimensions, a renamed category or department changes one row, and a hierarchy can be shared by several dimensions. Its costs: more joins and longer queries, harder for analysts and reporting tools, and usually slower. For a typical warehouse I would choose the star, because dimensions are small compared with the fact table, so the duplication is cheap, while simple one-hop queries matter for every report; I would snowflake only a very large dimension or a hierarchy shared across many dimensions."
+    }
+  ]
+}
