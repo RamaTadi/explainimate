@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "wal-crash-recovery",
+      "prompt": "T1 sets Asha's balance from 500 to 400 and commits; `COMMIT` returns. T2 sets Ben's balance from 200 to 250 but has not committed. The power is cut before any data page was written to the data files. Explain what the write-ahead log is, why COMMIT could return without writing the data page, and what both balances are after the restart and why.",
+      "answer": "The write-ahead log (WAL) is an append-only file of records describing every change. A change is made to the page in memory and described by a log record; COMMIT appends a commit record and returns only after the log has been flushed to disk. Writing the scattered data pages at every commit would be slow, while appending to the log is one sequential write, so the changed pages stay in memory and are written to the data files later, in bulk, at a checkpoint. The rule is 'write-ahead': the log record reaches disk before the data page it describes. After the crash, memory is lost and the data files still say Asha 500, Ben 200. On restart the database replays the log from the last checkpoint: T1 has a commit record, so its change is restored and Asha is 400 (durability). T2 has no commit record, so it never committed and its change is treated as never having happened: Ben is 200 (atomicity). Practical consequence: the commit cost is mostly the log flush, so batching many statements into one transaction is much faster than committing each one separately."
+    }
+  ]
+}
