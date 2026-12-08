@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "pick-the-fact-type",
+      "prompt": "A shop wants three reports: units sold per product per day, stock on hand per product at the end of each day, and how many days orders take from ordering to shipping. Name the fact table type you would use for each, describe one row of each, and explain how the three differ in when rows are added or changed and how their measures can be summed.",
+      "answer": "Units sold: a transaction fact table, one row per sale event (date, product, customer, quantity, amount). A row is inserted when the event happens and never changed, and there are no rows for days with no sales. Its measures are additive: you can sum quantity across days, products and customers. Stock on hand: a periodic snapshot fact table, one row per product per day holding units_on_hand at the end of that day. A row is added every period for every product, even if nothing was sold, so the table grows at a steady rate. Its level measure cannot be summed across time: adding three days of 48, 48 and 47 units gives 143, which means nothing; take the last day's value or an average over time, though you can still sum across products on one day. Days to ship: an accumulating snapshot fact table, one row per order with a column for each milestone date (ordered, shipped, delivered) and lag measures such as days_to_ship. The row is inserted when the order is placed with the later dates empty, then updated in place as each milestone happens, which makes it the one fact type that is routinely updated. It answers pipeline questions like average days to ship or how many orders are stuck unshipped. The choice follows from the grain: an event, a thing at a point in time, or a whole process with a known start and end."
+    }
+  ]
+}
