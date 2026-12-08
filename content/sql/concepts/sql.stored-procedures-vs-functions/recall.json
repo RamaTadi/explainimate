@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "procedure-vs-function",
+      "prompt": "What is the difference between a stored procedure and a function? Show how each is run, say what happens if you put the procedure inside a SELECT, and give one reason for and one against keeping such logic in the database.",
+      "answer": "Both are named pieces of SQL saved in the database and run by name. A function takes inputs and returns a value, so it is used inside a query wherever a value fits, e.g. `SELECT id, with_tax(amount) FROM orders;`, running once per row. A procedure performs a job, such as copying an order into an archive table and deleting it, and is run as its own statement with `CALL archive_order(103);`. It returns no value, so `SELECT archive_order(102);` fails with ERROR: archive_order(integer) is a procedure (hint: use CALL). A procedure can also commit part-way through, which a function cannot. For: every application shares one copy of the rule, and multi-step jobs run next to the data without a network round trip per step. Against: database code is harder to version, test and debug, and business logic gets split between the app and the database."
+    }
+  ]
+}
