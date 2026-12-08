@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "view-vs-materialized",
+      "prompt": "What does a view store, and what does a materialized view store? A new row is inserted into the underlying table: which of the two shows it on the next read, and why? When would you pick each?",
+      "answer": "A view (`CREATE VIEW name AS SELECT ...`) stores only the query, no rows. Each read reruns the query against the base tables, so it always shows current data, including the new row, at the cost of doing the full work every time. Views are used to name a complicated query and to expose only some columns or rows to certain users. A materialized view (`CREATE MATERIALIZED VIEW`) runs the query once and stores the result rows on disk. Reads are fast because nothing is recomputed, but the stored rows are a snapshot: the new row does not appear until `REFRESH MATERIALIZED VIEW` reruns the query. So use a view when results must be current and the query is cheap enough, and a materialized view for heavy queries (reports, dashboards) where slightly old data is acceptable and it can be refreshed on a schedule."
+    }
+  ]
+}
