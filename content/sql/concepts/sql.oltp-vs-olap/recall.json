@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "oltp-vs-olap",
+      "prompt": "Compare OLTP and OLAP: what does a typical query of each look like (rows and columns touched, reads or writes), how is each schema designed, and why do companies run the month-end report somewhere other than the checkout database?",
+      "answer": "OLTP (online transaction processing) runs the business: checkouts, sign-ups, stock updates. Each query is tiny, such as inserting or reading one order: it touches a few rows but every column of them, and thousands run at once from many users, so each must finish in milliseconds and stay correct under concurrent writes. Its schema is normalized (each fact stored once) so a write changes one place. OLAP (online analytical processing) studies the business: a few big, read-only queries such as total sales per month, which scan a few columns across millions of rows of history and aggregate them. Its store is shaped for reading: denormalized or wide tables with fewer joins, history kept, data loaded in batches, often column-by-column storage. If the big report ran on the checkout database it would compete for the same disk and processor and slow checkouts, so data is copied on a schedule into a separate analytical database, a data warehouse."
+    }
+  ]
+}
