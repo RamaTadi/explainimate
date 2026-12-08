@@ -208,7 +208,7 @@
 | sql.commit-rollback-savepoint | COMMIT, ROLLBACK, SAVEPOINT and autocommit | B | sql.what-is-a-transaction | yes | COMMIT vs ROLLBACK vs SAVEPOINT? (F); What is autocommit? (F) | — | A timeline: BEGIN, change, SAVEPOINT, more change, ROLLBACK TO the savepoint, COMMIT [S] |
 | sql.acid-atomicity-consistency | Atomicity and consistency | I | sql.what-is-a-transaction | yes | What is ACID? (F/M) | sql.acid-transactions (planned; split) | A crash midway undoes the half-done transfer (atomic) and a rule violation is refused (consistent) [M] |
 | sql.acid-isolation-durability | Isolation and durability | I | sql.acid-atomicity-consistency | yes | Explain each ACID property with an example. (F/M) | sql.acid-transactions (split) | Two concurrent transactions each see their own view; a committed change survives a restart [M] |
-| sql.wal-and-durability | Write-ahead log: how commits survive a crash | A | sql.acid-isolation-durability | yes | How does a database guarantee durability after a crash? (M) | sql.wal-and-durability (planned; cs link) | A change is first appended to a log on disk, then data pages update later; after a crash the log is replayed [M] |
+| sql.wal-and-durability | Write-ahead log: how commits survive a crash | A | sql.acid-isolation-durability, sql.pages-and-buffer-pool | yes | How does a database guarantee durability after a crash? (M) | sql.wal-and-durability (planned; cs link) | A change is first appended to a log on disk, then data pages update later; after a crash the log is replayed [M] |
 
 ### M16 Concurrency
 | id | title | lvl | prereqs | anim | fresher-question seeds | maps to existing | animation idea |
@@ -333,3 +333,4 @@ Every change to this list after it was finalised: new concepts, changed prerequi
 - 2026-12-06: `sql.select-from` retitled "SELECT, FROM and column aliases" → "SELECT and FROM" (aliases are their own concept, `sql.aliases`; id unchanged).
 - 2026-12-06: `sql.temp-tables` prereqs + `sql.cte` (the lesson's core comparison is temp table vs CTE).
 - 2026-12-06: `assumes` unified to "standard SQL (PostgreSQL)" across SQL lessons (except the database-agnostic intro lessons and `sql.data-types`, which is PostgreSQL-specific).
+- 2026-12-08: `sql.wal-and-durability` prereqs + `sql.pages-and-buffer-pool` (the lesson relies on changes being made to pages in memory and written to the data files later).
