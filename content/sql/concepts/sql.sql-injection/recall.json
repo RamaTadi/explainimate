@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "injection-and-fix",
+      "prompt": "An app runs \"SELECT * FROM customers WHERE name = '\" + name + \"'\". Show what input returns every customer and explain why it works. Then show the fix and why it is safe, plus one more defence.",
+      "answer": "Input `x' OR '1'='1` turns the text into `SELECT * FROM customers WHERE name = 'x' OR '1'='1';`. The user's quote closes the string literal early, so `OR '1'='1'` becomes SQL rather than data, and because '1'='1' is always true every row matches. The database receives one string and cannot tell which part came from the user. The fix is a parameterized query: `cur.execute(\"SELECT * FROM customers WHERE name = %s\", (name,))` (PostgreSQL's own placeholder is `$1`). The SQL and the value are sent separately, so the value is only ever treated as data: the query looks for a customer literally named x' OR '1'='1 and returns 0 rows. More defences: never build SQL with concatenation or f-strings, check table or column names (which cannot be parameters) against an allow-list, and run the app with a database user that has only the rights it needs."
+    }
+  ]
+}
