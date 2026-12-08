@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "conformed-and-degenerate",
+      "prompt": "A warehouse has fact_sales (one row per item sold) and fact_returns (one row per returned item). Explain what a conformed dimension is and why both facts should share dim_date, what a degenerate dimension is using order_number as the example, and what a junk dimension is for.",
+      "answer": "A conformed dimension is a single dimension table, with the same keys, the same attribute values and the same meaning, that several fact tables use. If fact_sales and fact_returns both join to the same dim_date, then 'month' means exactly the same thing for both, so you can total each fact by month separately and put the results side by side: January sales 42.50 next to January returns 12.50. This comparing across fact tables through shared dimensions is called drilling across. If each fact had its own date table, for example one using calendar months and one using a company's financial months, the rows would not match and the comparison would be wrong or impossible. Conformed dimensions are what let separate star schemas work as one warehouse, so they are built once and reused. A degenerate dimension is a dimension key that lives in the fact table and has no dimension table: order_number on fact_sales. An order has no extra descriptive attributes left once date, customer and product are their own dimensions, so a dim_order table would hold only the number. Keeping it in the fact still lets you group item rows back into orders, for example COUNT(DISTINCT order_number) to count orders (5 item rows but 4 orders) or to compute average order value. A junk dimension collects small, low-variety flags such as payment type and is-gift into one small table with one row per combination, so the fact table gets one key instead of many flag columns or many tiny dimensions."
+    }
+  ]
+}
