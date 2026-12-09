@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "iid-time-split",
+      "prompt": "You are predicting daily sales. A colleague shuffles all the days and makes a random 80/20 train/test split, and the test score looks excellent. What assumption is being broken, why is the score misleading, and how would you split instead?",
+      "answer": "A random split assumes the rows are **i.i.d.**: independent of each other and drawn from the same population. Daily sales are neither: each day is close to its neighbours, and the level drifts over time. After shuffling, many test days have training days on both sides, so they are easy to interpolate, and the training set contains days from the future. That is **leakage**: the model gets information it will never have in real use, where it must predict tomorrow from the past only. So the score is too optimistic. Instead split by **time**: choose a cut-off date, train on everything before it and test on everything after it, which copies production. For tuning, cut twice in time order (train, then validation, then test). The honest score will usually be worse. The same idea applies to grouped rows: keep all rows of one customer or patient on the same side of the split."
+    }
+  ]
+}
