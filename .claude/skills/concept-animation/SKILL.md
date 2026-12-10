@@ -47,7 +47,8 @@ Then view it: `npm run build && npx next start`, open the concept page; step thr
 - [ ] 4–8 chapters, hook → mechanism → consequence → fix → one-liner
 - [ ] ≥1 predict-then-reveal checkpoint per chapter, right before an aha
 - [ ] Every visual labeled; one accent at a time; no clutter; nothing overlaps or overflows
-- [ ] Relationships drawn as arrows between nodes (no tall actor boxes/lanes, no label crossing a border); motion travels along the arrows and the effect lands on arrival, not at step start
+- [ ] Role → tone table declared; each role keeps one tone; non-focus dimmed; no label crossing a lane/box border
+- [ ] Motion on paths between actors (`Travel`, `Meter`, `Swimlane`, `glow`); the effect lands on arrival, not at step start
 - [ ] Only primitives + tokens; no literal colors; new visuals added as documented primitives
 - [ ] Code shown actually runs and prints what the lesson says
 - [ ] `estimatedAnimationMinutes` matches real narration length

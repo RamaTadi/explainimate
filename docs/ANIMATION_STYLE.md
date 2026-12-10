@@ -11,7 +11,8 @@ Think **3Blue1Brown meets a polished product**: long-form, calm, exact, beautifu
 ## Visual language
 - Near-black canvas (light theme: warm off-white), primary strokes and text in `ink`, secondary in `muted`, labels in `faint`.
 - **One accent** (`accent`) = "what is changing / look here". If everything is accented, nothing is.
-- **Show relationships with arrows between nodes** (owner rule 2026-12-10, applies to concepts authored from now on). Don't wrap each actor in a tall box or lane, and never let a label cross a border.
+- **Role colours (owner decision 2026-12-10, applies to concepts authored from now on; the pilot is `sql.sharding-intro` and `sql.replication-basics`).** Declare a role → tone table at the top of each chapter (e.g. app = ink, primary = orange, replica = blue, shard = green, data in flight = yellow, problems = red) and keep every role on its own tone for the whole lesson. Colour says *who*; brightness says *where to look*, so dim everything the current step doesn't explain. Tones only, never literal colours.
+- **Lanes and side-by-side comparison are welcome** (`Swimlane`): show parallel actors or alternatives at once instead of splitting them over steps. The 8-element cap may be exceeded when the comparison is the point, but keep body text >= `sm` and never let a label cross a lane or box border.
 - Semantic tones sparingly: `success` (correct / fix), `danger` (bug / freed / wrong), `warning`, `info` (a second actor, e.g. thread B).
 - Generous whitespace, one idea per scene, ≤ ~8 visible elements. Remove what the current step doesn't need (`show={…}`), dim what is context (`<Dim>` / `focus`).
 - Always **label** what the learner sees (`SceneTitle`, `Label`, `tag`, `Callout`).
@@ -20,7 +21,8 @@ Think **3Blue1Brown meets a polished product**: long-form, calm, exact, beautifu
 ## Motion principles
 - Transitions come from tokens (`useT`): ease-out for entrances/moves, in-out for camera moves; everything scales with player speed and collapses to instant under reduced motion.
 - Cause, then effect: show the trigger (highlighted code line, packet leaving) before the result.
-- **Put motion on the arrows** (owner rule 2026-12-10, from now on): packets and changes travel along the arrows between nodes, and the effect (a value flips, a result appears) happens where the item arrives, after it arrives, never at the start of the step.
+- **Put motion on the paths between actors** (owner decision 2026-12-10, from now on): items travel (`Travel`) along arrows or routes between nodes and lanes; use `Meter` for relative speed or progress, and `glow` for the key moment. The effect (a value flips, a result appears, a lane lights up) happens where the item arrives, after it arrives, never at the start of the step. Prefer continuous motion over a static state per step.
+- Known limits of the pilot primitives: `Camera` zoom lands off-target in lane-filled scenes (use it only with empty space); reduced-motion has not been tested on `Travel`/`Meter`.
 - Stagger to guide attention (`delay`), never to decorate.
 - Reveal complexity in layers: overview → `Camera` zoom into internals → back out.
 - Slow down at the moment of insight: give the aha step a longer `duration` and a `glow`.
