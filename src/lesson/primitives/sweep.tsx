@@ -6,9 +6,12 @@
  * so everything that depends on it (the fitted line, the residual squares, the
  * ball on the loss curve, the loss readout) moves together and stays exact.
  *
- * Inside a Sweep every lesson primitive renders instantly (no per-element
- * tween), so positions follow the swept value frame by frame. Put static
- * context (axes, titles) outside the Sweep so it keeps its normal entrance.
+ * While a Sweep is running every lesson primitive inside it renders instantly
+ * (no per-element tween), so positions follow the swept value frame by frame.
+ * When it is still (a single value, or finished) its children animate as
+ * usual, so dimming or moving them on a later step still tweens. Keep one
+ * Sweep mounted across steps (no `key` per step) and change `values`: the
+ * children stay mounted and the new sweep starts from `values[0]`.
  */
 import { animate, motionValue } from 'motion/react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -47,13 +50,16 @@ export function Sweep({ values, duration = 2, delay = 0, ease = 'inOut', times, 
   const last = values[values.length - 1] ?? 0;
   const sig = values.join(',') + '|' + (times ?? []).join(',');
   const [v, setV] = useState<number>(reduced ? last : (values[0] ?? 0));
+  const [running, setRunning] = useState(false);
 
   useEffect(() => {
     if (reduced || values.length < 2) {
       setV(last);
+      setRunning(false);
       return;
     }
     setV(values[0]!);
+    setRunning(true);
     const mv = motionValue(values[0]!);
     const unsub = mv.on('change', (x) => setV(x));
     const seg = ease === 'linear' ? 'linear' : [...easeTok[ease]];
@@ -62,6 +68,7 @@ export function Sweep({ values, duration = 2, delay = 0, ease = 'inOut', times, 
       delay: delay / speed,
       ease: values.slice(1).map(() => seg) as never,
       times: times ? [...times] : undefined,
+      onComplete: () => setRunning(false),
     });
     return () => {
       ctrl.stop();
@@ -71,10 +78,14 @@ export function Sweep({ values, duration = 2, delay = 0, ease = 'inOut', times, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig, duration, delay, ease, speed, reduced]);
 
-  // Children render instantly: their positions come from `v`, not from tweens.
-  const still = useMemo(() => ({ step: clock.step, progress: clock.progress, speed, reduced: true }), [clock.step, clock.progress, speed]);
+  // While sweeping, children render instantly: their positions come from `v`, not from tweens.
+  // Same tree either way, so children never remount when a sweep starts or ends.
+  const inner = useMemo(
+    () => ({ step: clock.step, progress: clock.progress, speed, reduced: running || reduced }),
+    [clock.step, clock.progress, speed, running, reduced],
+  );
   if (!show) return null;
-  return <ClockProvider value={still}>{children(v)}</ClockProvider>;
+  return <ClockProvider value={inner}>{children(v)}</ClockProvider>;
 }
 
 /**
