@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ClockProvider } from '@/lesson/clock';
 import { baseTransition } from '@/design/motion';
 import {
-  Arrow, BarChart, Box, Brace, Callout, Camera, Cells, CodeBlock, Counter, Flow, Graph, Highlight, Label, LineChart, LinkedList, Matrix, Memory, Meter, NetNode, Packet, Pipeline, Pointer, Queue, SceneTitle, Split, Stage, Swimlane, Table, Timeline, Travel, Tree, cellX, ink,
+  Arrow, BarChart, Box, Brace, Callout, Camera, Cells, CodeBlock, Counter, Flow, Graph, Highlight, Label, LineChart, LinkedList, Matrix, Memory, Meter, NetNode, Packet, Pipeline, Pointer, Queue, SceneTitle, Split, Stage, Swimlane, Sweep, Table, Timeline, Travel, Tree, along, cellX, ink,
 } from '@/lesson';
 
 interface Demo {
@@ -202,6 +202,54 @@ const DEMOS: Demo[] = [
         <LineChart x={100} y={420} w={800} h={220} xDomain={[0, 10]} yDomain={[0, 1]} xLabel="days" yLabel="retention" series={[{ id: 'f', points: Array.from({ length: 11 }, (_, i) => [i, Math.pow(1 + i / (9 * (s + 1)), -1)] as const), tone: 'accent', label: `S=${s + 1}` }]} />
       </>
     ),
+  },
+  {
+    name: 'Sweep · along (continuous plot motion)',
+    note: 'One number animated through keyframes; the scene is redrawn from it every frame. Left: a ball hops down a loss curve step by step (ease per hop), its trail and loss readout landing on arrival. Right: a fitted line sweeps its slope while the residual squares grow and shrink with it.',
+    steps: 3,
+    render: (s) => {
+      const f = (x: number) => (x - 3) * (x - 3);
+      const P = (x: number): [number, number] => [60 + x * 70, 640 - f(x) * 45];
+      const xs = [0.2, 1.32, 2.0, 2.4, 2.64];
+      const pts = xs.map(P);
+      const DX = [1, 2, 3, 4, 5];
+      const DY = [2, 4, 5, 4, 6];
+      const Q = (x: number, y: number): [number, number] => [520 + x * 75, 640 - y * 70];
+      return (
+        <>
+          <LineChart series={[{ id: 'bowl', points: Array.from({ length: 31 }, (_, i) => [i * 0.2, f(i * 0.2)] as const), tone: 'muted' }]} x={60} y={190} w={420} h={450} xDomain={[0, 6]} yDomain={[0, 10]} xLabel="weight" yLabel="loss" draw={false} />
+          <Sweep key={`b${s}`} values={s === 0 ? [0] : [0, 1, 2, 3, 4]} duration={3} delay={0.3}>
+            {(v) => (
+              <>
+                {pts.slice(0, Math.floor(v) + 1).map((p, i) => (
+                  <Box key={i} x={p[0]} y={p[1]} w={12} h={12} radius={6} tone="accent" fill="soft" />
+                ))}
+                <Box x={along(pts, v)[0]} y={along(pts, v)[1]} w={26} h={26} radius={13} tone="accent" fill="solid" />
+                <Label x={480} y={150} anchor="end" size="sm" mono tone="accent">{`loss ${f(xs[Math.floor(v)]!).toFixed(2)}`}</Label>
+              </>
+            )}
+          </Sweep>
+          {DX.map((x, i) => <Box key={x} x={Q(x, DY[i]!)[0]} y={Q(x, DY[i]!)[1]} w={14} h={14} radius={7} tone="ink" fill="solid" />)}
+          <Sweep key={`l${s}`} values={s === 1 ? [0, 0.8] : s === 2 ? [0.8, 0] : [0]} duration={2.4} delay={0.3}>
+            {(m) => {
+              const b = 4.2 - 3 * m;
+              return (
+                <>
+                  {DX.map((x, i) => {
+                    const r = DY[i]! - (m * x + b);
+                    const side = Math.abs(r) * 70;
+                    const [px, py] = Q(x, DY[i]!);
+                    return <Box key={x} x={px + side / 2} y={py + (r > 0 ? side / 2 : -side / 2)} w={side} h={side} radius={2} tone="danger" fill="soft" strokeWidth="hair" />;
+                  })}
+                  <Arrow from={Q(0, b)} to={Q(6, 6 * m + b)} tone="accent" head="none" width="bold" draw={false} />
+                  <Label x={520} y={150} anchor="start" size="sm" mono tone="accent">{`slope ${m.toFixed(2)}`}</Label>
+                </>
+              );
+            }}
+          </Sweep>
+        </>
+      );
+    },
   },
   {
     name: 'Timeline',
