@@ -32,6 +32,8 @@ export interface BoxProps extends Omit<PlaceProps, 'children'> {
   labelSize?: TextSize;
   /** Accent halo — use for "the thing that just changed". */
   glow?: boolean;
+  /** Halo tone (default accent). Use the actor's own tone in role-coloured scenes. */
+  glowTone?: Tone;
   /** Small caption above the box (e.g. a variable name or address). */
   tag?: string;
   strokeWidth?: keyof typeof STROKE;
@@ -59,6 +61,7 @@ export function Box({
   mono,
   labelSize = 'md',
   glow,
+  glowTone = 'accent',
   tag,
   strokeWidth = 'base',
   children,
@@ -74,7 +77,7 @@ export function Box({
           animate={{ opacity: 1, attrX: -w / 2 - 8, attrY: -h / 2 - 8, width: w + 16, height: h + 16 }}
           transition={t}
           rx={radius + 6}
-          style={{ fill: wash('accent'), stroke: 'none' }}
+          style={{ fill: wash(glowTone), stroke: 'none' }}
         />
       )}
       <motion.rect

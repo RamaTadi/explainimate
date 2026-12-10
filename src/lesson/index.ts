@@ -12,3 +12,4 @@ export * from './primitives/graphs';
 export * from './primitives/systems';
 export * from './primitives/code';
 export * from './primitives/charts';
+export * from './primitives/flow';

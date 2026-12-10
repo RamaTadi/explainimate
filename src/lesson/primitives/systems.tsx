@@ -98,12 +98,17 @@ function Glyph({ kind, s, tone }: { kind: NetKind; s: number; tone: Tone }) {
   }
 }
 
-/** A system-diagram node: client, server, db, cache, load balancer, queue, cloud… */
-export function NetNode({ kind, x, y, label, sub, tone = 'ink', size = 110, show = true, delay = 0, active }: { kind: NetKind; x: number; y: number; label?: string; sub?: string; tone?: Tone; size?: number; show?: boolean; delay?: number; active?: boolean }) {
+/**
+ * A system-diagram node. `active` paints it accent ("look here"); `glow` keeps the
+ * node's own `tone` and adds a halo plus a one-time ping, for role-coloured scenes
+ * where every actor keeps its tone and brightness marks the key moment.
+ */
+export function NetNode({ kind, x, y, label, sub, tone = 'ink', size = 110, show = true, delay = 0, active, glow }: { kind: NetKind; x: number; y: number; label?: string; sub?: string; tone?: Tone; size?: number; show?: boolean; delay?: number; active?: boolean; glow?: boolean }) {
   const tn: Tone = active ? 'accent' : tone;
   return (
     <Place x={x} y={y} show={show} delay={delay} from="scale">
-      <rect x={-size / 2} y={-size / 2} width={size} height={size} rx={22} style={{ fill: active ? wash('accent') : SURFACE, stroke: ink(tn), strokeWidth: active ? STROKE.bold : STROKE.base }} />
+      {glow && <NodeGlow size={size} tone={tn} />}
+      <rect x={-size / 2} y={-size / 2} width={size} height={size} rx={22} style={{ fill: active ? wash('accent') : glow ? `color-mix(in oklab, ${ink(tn)} 14%, ${SURFACE})` : SURFACE, stroke: ink(tn), strokeWidth: active ? STROKE.bold : STROKE.base }} />
       <Glyph kind={kind} s={size * 0.72} tone={tn} />
       {label && (
         <text y={size / 2 + 26} textAnchor="middle" style={{ fill: ink(), fontSize: fontSize('sm'), fontWeight: 560 }}>
@@ -116,6 +121,29 @@ export function NetNode({ kind, x, y, label, sub, tone = 'ink', size = 110, show
         </text>
       )}
     </Place>
+  );
+}
+
+function NodeGlow({ size, tone }: { size: number; tone: Tone }) {
+  const { reduced, speed } = useLessonClock();
+  const r = size / 2 + 12;
+  return (
+    <>
+      <motion.rect initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : 0.4 / speed }} x={-r} y={-r} width={2 * r} height={2 * r} rx={30} style={{ fill: wash(tone) }} />
+      {!reduced && (
+        <motion.rect
+          initial={{ opacity: 0.9, scale: 1 }}
+          animate={{ opacity: 0, scale: 1.35 }}
+          transition={{ duration: 1.1 / speed, ease: 'easeOut' }}
+          x={-r}
+          y={-r}
+          width={2 * r}
+          height={2 * r}
+          rx={30}
+          style={{ fill: 'none', stroke: ink(tone), strokeWidth: STROKE.base }}
+        />
+      )}
+    </>
   );
 }
 

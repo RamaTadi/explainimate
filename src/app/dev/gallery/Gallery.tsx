@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ClockProvider } from '@/lesson/clock';
 import { baseTransition } from '@/design/motion';
 import {
-  Arrow, BarChart, Box, Brace, Callout, Camera, Cells, CodeBlock, Counter, Flow, Graph, Highlight, Label, LineChart, LinkedList, Matrix, Memory, NetNode, Packet, Pipeline, Pointer, Queue, SceneTitle, Split, Stage, Table, Timeline, Tree, cellX, ink,
+  Arrow, BarChart, Box, Brace, Callout, Camera, Cells, CodeBlock, Counter, Flow, Graph, Highlight, Label, LineChart, LinkedList, Matrix, Memory, Meter, NetNode, Packet, Pipeline, Pointer, Queue, SceneTitle, Split, Stage, Swimlane, Table, Timeline, Travel, Tree, cellX, ink,
 } from '@/lesson';
 
 interface Demo {
@@ -150,6 +150,26 @@ const DEMOS: Demo[] = [
         <NetNode kind="function" x={490} y={600} size={80} label="lambda" />
         <NetNode kind="cpu" x={680} y={600} size={80} label="cpu" />
         <NetNode kind="thread" x={870} y={600} size={80} label="thread" />
+      </>
+    ),
+  },
+  {
+    name: 'Swimlane · Travel · Meter · NetNode glow',
+    note: 'Role-coloured lanes side by side (each actor keeps one tone), items travelling along routed paths (one at a time vs a batch, or stopping part-way), meters filling at different speeds, and a glow ping on arrival.',
+    steps: 3,
+    render: (s) => (
+      <>
+        <Swimlane x={40} y={150} w={280} h={500} title="client" sub="sends requests" tone="ink" />
+        <Swimlane x={360} y={150} w={280} h={500} title="primary" sub="takes writes" tone="accent" active={s === 1} />
+        <Swimlane x={680} y={150} w={280} h={500} title="replica" sub="copies changes" tone="info" active={s === 2} />
+        <NetNode kind="client" x={180} y={330} size={90} />
+        <NetNode kind="db" x={500} y={330} size={90} tone="accent" glow={s === 1} />
+        <NetNode kind="db" x={820} y={330} size={90} tone="info" glow={s === 2} />
+        {s >= 1 && [0, 1, 2].map((i) => <Travel key={`w${s}${i}`} path={[[230, 330], [450, 330]]} delay={i * 0.35} label="write" absorb />)}
+        {s >= 2 && <Travel key="batch" path={[[500, 400], [500, 460], [820, 460], [820, 400]]} label="3 changes" tone="warning" glow />}
+        {s === 2 && <Travel key="slow" path={[[500, 520], [820, 520]]} until={0.45} duration={2.4} label="on the way" tone="warning" />}
+        <Meter x={380} y={590} w={240} value={s >= 1 ? 1 : 0} duration={0.6} tone="accent" label="commit" valueLabel={s >= 1 ? 'fast' : ''} />
+        <Meter x={700} y={590} w={240} value={s >= 2 ? 0.45 : 0} duration={2.4} tone="info" label="applied" valueLabel={s >= 2 ? 'lagging' : ''} />
       </>
     ),
   },
