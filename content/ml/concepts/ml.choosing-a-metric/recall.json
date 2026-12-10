@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cancer-vs-spam-metric",
+      "prompt": "An interviewer asks: \"For a cancer screening test and for a spam filter, which metric would you optimize, and why?\" Answer by reasoning from the cost of each kind of mistake, and say how you would check that your chosen metric matches the business goal.",
+      "answer": "Start from what each mistake costs. In cancer screening a miss (false negative: a sick patient told they are fine) can be fatal, while a false alarm (false positive) costs a follow-up test and some worry. Misses cost far more, so lean toward recall: catch as many real cases as possible, and accept lower precision. In a spam filter a missed spam is a small annoyance, but a false positive hides a real email, maybe a job offer, so false alarms cost more: lean toward precision. A worked example with illustrative costs: two models each see 10 positives; model A catches 9 with 40 false alarms, model B catches 6 with 4 false alarms. With a miss costing 100 and a false alarm 1, A costs 1×100 + 40×1 = 140 and B costs 4×100 + 4 = 404, so A wins. With a miss costing 1 and a false alarm 50, A costs 1 + 2,000 = 2,001 and B costs 4 + 200 = 204, so B wins. Same models, opposite choice. In practice you often fix one side as a constraint (recall at least 95%, or precision at the number of alerts reviewers can handle) and maximize the other, or minimize expected cost directly. For regression the same reasoning chooses MAE when every unit of error costs the same and RMSE when big misses are disproportionately bad. Finally, the offline metric is only a stand-in for the business goal (lives saved, user trust, money), so check that improving it actually moves the business number, for example with an A/B test, before trusting it."
+    }
+  ]
+}
