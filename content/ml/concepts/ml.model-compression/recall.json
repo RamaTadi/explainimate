@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "shrink-for-phone",
+      "prompt": "You must shrink a trained neural network to run on a phone. Explain pruning, quantization and distillation, and how you would choose between them.",
+      "answer": "Pruning removes weights that barely affect the output: set the smallest-magnitude weights (say half) to zero, then fine-tune briefly so the rest compensate. Zeros compress and can be skipped; removing whole neurons or filters gives a genuinely smaller layer that runs faster on ordinary hardware. Quantization stores each number in fewer bits: map 32-bit floating-point weights (and often activations) to 8-bit integers with a scale factor, e.g. 0.337 with scale 0.01 becomes 34, read back as 0.34. That is 4× smaller and integer arithmetic is faster on many chips, usually with a small accuracy drop; if the drop is too big, train with the rounding simulated (quantization-aware training). Distillation trains a much smaller student network, possibly with a different, simpler architecture, to match a big teacher's output probabilities (soft targets such as cat 0.70, dog 0.25, car 0.05) rather than only hard labels; the soft probabilities carry extra information about how classes relate. Pruning and quantization shrink the existing model, and quantization is often the quickest win; distillation creates a new smaller model and needs a training run but can give the biggest reduction. They combine: distil, then prune and quantize the student. Always re-measure accuracy, model size and latency on the target device."
+    }
+  ]
+}
