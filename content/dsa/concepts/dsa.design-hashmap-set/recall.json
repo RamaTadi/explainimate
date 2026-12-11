@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "implement-hashmap",
+      "prompt": "Implement a hash map from scratch without using a built-in dict. Describe the data layout and what put, get and remove do, including duplicate keys, collisions and growing the table. What are the costs?",
+      "answer": "Store a list of buckets, for example 4 to start, where each bucket is a Python list of `[key, value]` pairs (separate chaining). A helper picks the bucket: `self.buckets[hash(key) % len(self.buckets)]`. `put(key, value)`: get the bucket, scan its pairs; if a pair has the same key, overwrite its value and return (so a key is never stored twice); otherwise append `[key, value]` and add 1 to a counter. Collisions need no special code: two keys that pick the same bucket simply share its list, and `==` on the key tells them apart. `get(key)`: scan only that bucket and return the value of the pair whose key matches, or `None` (or raise `KeyError`) if none does. `remove(key)`: find the matching pair in the bucket, delete it and subtract 1 from the counter. To keep buckets short, track the load factor, entries divided by buckets; when it passes a threshold such as 0.75, build a table twice as large and re-insert every pair, because each key's bucket depends on the table size. Costs: put, get and remove are O(1) on average because a bucket holds about a constant number of pairs, O(n) in the worst case if keys pile into one bucket; a resize is O(n) but happens rarely enough that put stays O(1) amortized. Space is O(n). A hash set is the same structure storing keys only."
+    }
+  ]
+}
