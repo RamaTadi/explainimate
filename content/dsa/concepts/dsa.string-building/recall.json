@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-plus-equals-quadratic",
+      "prompt": "Why can building a string with s += c inside a loop take O(n^2) time, and what should you do instead in Python and in Java?",
+      "answer": "Strings are immutable, so s += c cannot extend the existing string. It creates a new string one character longer and copies every character of the old one into it. Building a string of n characters therefore copies 1, then 2, then 3, ... up to n characters: 1 + 2 + ... + n = n(n + 1) / 2 copies, which is O(n^2). For n = 1000 that is about half a million character copies to produce a 1000-character string. The fix is to stop copying the partial result: collect the pieces in a list with parts.append(c), which is O(1) amortized because a list is a dynamic array, and at the end call ''.join(parts). join works out the total length, allocates the final string once and copies each character exactly once, so the whole build is O(n). In Java, use a StringBuilder: append adds to an internal growable buffer (amortized O(1)) and toString() builds the final String once. Python can sometimes extend a string in place as an internal optimization, but that is not guaranteed, so join is the reliable choice."
+    }
+  ]
+}
