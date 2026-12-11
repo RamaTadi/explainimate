@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "vanishing-gradient-why-fix",
+      "prompt": "What is the vanishing gradient problem, why does it happen, how does it differ from exploding gradients, and how do you fix it?",
+      "answer": "During backpropagation the gradient travels from the loss back to the first layers, and at each layer it is multiplied by that layer's local slope (roughly weight × activation slope). Many multiplications compound: if the factors are below 1 the gradient shrinks exponentially (vanishing); if above 1 it grows exponentially (exploding). Example: the sigmoid's slope is at most 0.25, so ten sigmoid layers with weights near 1 cut the gradient to about 0.25^10 ≈ 1e-6; the early layers barely update, stop learning, and the loss stalls. With factors of 1.5, ten layers multiply it by about 58: updates become huge, the loss oscillates and can turn into NaN. Fixes keep each factor near 1: ReLU activations (slope 1 for positive inputs), Xavier or He initialization, normalization layers such as batch norm, residual (skip) connections that give the gradient a direct path, and gradient clipping to cap exploding gradients. To diagnose, log gradient norms per layer: a steep fall towards the input means vanishing; sudden NaN loss usually means exploding."
+    }
+  ]
+}
