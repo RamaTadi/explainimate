@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "loss-not-decreasing",
+      "prompt": "Your neural network's loss is not decreasing (or turns into NaN). Walk through how you would debug it, in order.",
+      "answer": "Work in a fixed order, cheapest and most informative first. 1) Overfit one tiny batch, say 10 examples, for a few hundred steps: a working network should drive the loss close to zero. If it can't, the bug is in the code, such as a wrong loss for the output layer, labels misaligned with inputs, a disconnected layer or weights that never update. 2) Inspect the data: print inputs next to labels, confirm labels are correct and aligned, inputs are scaled sensibly with no missing or infinite values, and the starting loss is sensible (about ln 10 ≈ 2.3 for 10 balanced classes with even guessing). 3) Read the loss curve. Flat: learning rate too small, or zero gradients (units outputting 0 for everything, frozen weights), so raise the learning rate and check gradient values. Bouncing or rising: learning rate too high, so lower it, often 10×. NaN: exploding values, so lower the learning rate, add gradient clipping, and look for log of zero, division by zero or bad inputs. 4) Only once the network can overfit a batch and training loss falls, move on to validation performance, regularization and architecture. Each step rules out a whole class of bugs cheaply."
+    }
+  ]
+}
