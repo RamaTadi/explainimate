@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-schedule-and-warmup",
+      "prompt": "Why change the learning rate during training? Explain decay (step and cosine) and why warmup is used at the start.",
+      "answer": "Mini-batch gradients are noisy. A large learning rate makes fast progress early, but near the minimum those large noisy steps keep overshooting, so the loss stalls and bounces at a level set by the step size; a small rate settles lower but crawls at the start. A schedule gets both: large steps early, small steps late. Step decay keeps the rate and cuts it, for example 10× at epochs 50 and 75, and the loss drops sharply after each cut. Cosine decay slides the rate smoothly from its peak to near zero along half a cosine, with no cut points to choose. Warmup raises the rate linearly from near zero to the peak over the first few hundred or thousand steps: at the start the weights are random, gradients are large and erratic, and adaptive optimizers like Adam have running averages built from only a few steps, so a full-size step can throw the model into a bad region or cause a loss spike or NaN. Warmup matters most with large batches and transformers. A common recipe is linear warmup then cosine decay; the peak rate remains the key hyperparameter."
+    }
+  ]
+}
