@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cost-sensitive-learning",
+      "prompt": "A missed fraud costs $500 and reviewing an alert costs $10. How do you build these costs into the model's decisions, and what is focal loss for?",
+      "answer": "Write a **cost matrix**: flagging costs $10 whether or not it is fraud; letting a fraud pass costs $500; letting a normal transaction pass costs $0. If the model's probabilities are **calibrated** (of cases scored p, about a fraction p are fraud), the expected cost of passing a case is p × 500 and of flagging it is 10, so flag when p × 500 > 10, i.e. **threshold = 10 / 500 = 0.02**, not the default 0.5. Verify on validation data by computing total cost at each threshold and picking the minimum (here it cuts expected cost from about $94k to $22k on an illustrative set). If probabilities are not calibrated, calibrate them first or rely on the empirical cost curve. Costs can also enter **training**: class weights proportional to cost (a fraud row weighs 500 / 10 = 50 normal rows), or a cost-weighted loss, which pushes the model to learn the rare pattern. **Focal loss** multiplies each example's log loss by (1 − p)^γ, p being the probability of the correct class (γ often 2): confident, correct examples (p = 0.9 keeps 1% of its loss) contribute almost nothing, hard or misclassified ones keep most of it, so training is not swamped by the huge number of easy majority examples. It is widely used in object detection and other extremely imbalanced problems."
+    }
+  ]
+}
