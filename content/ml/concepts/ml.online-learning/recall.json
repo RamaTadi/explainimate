@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "online-learning",
+      "prompt": "How often should a deployed model be retrained? Compare periodic retraining with online learning, and say when you would choose each.",
+      "answer": "There is no fixed number; it depends on **how fast the world changes** (drift) and **how fast true labels arrive**. **Periodic retraining**: fit a fresh model on a recent window of labelled data either on a **schedule** (nightly, weekly) or when **triggered** by a drift monitor or performance alert; evaluate it on held-out recent data, compare it with the current model, and deploy only if better. Accuracy follows a sawtooth: it decays between retrains and recovers after each one. It is easy to test, reproduce and roll back. **Online learning**: the live model takes a small gradient step (as in stochastic gradient descent) for each new labelled example on a continuous stream, so it tracks change within minutes. Costs: bad data (logging bugs, adversaries injecting fake examples) changes the live model immediately; updates cannot each be fully evaluated, so you need live monitoring, input validation, small learning rates, snapshots and automatic rollback; it needs fast labels; and the model is hard to reproduce. **Choose**: slow change or late labels (for example loan default, known months later) → periodic, scheduled or drift-triggered retraining. Fast change with immediate labels (ad clicks, news recommendations, some fraud patterns) → online learning with guards. Many systems combine a periodic full retrain with light online updates."
+    }
+  ]
+}
