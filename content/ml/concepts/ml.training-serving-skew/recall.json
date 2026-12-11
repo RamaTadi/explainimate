@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "training-serving-skew",
+      "prompt": "A model scored well in offline evaluation but performs badly once deployed, with no errors in the logs. How could training-serving skew cause this, and how would you detect and prevent it?",
+      "answer": "**Training-serving skew** means the features the live model receives are computed differently from the features it was trained on, for the same real-world case. It usually happens because features are computed by **two code paths**: a batch training pipeline over historical data and separate serving code in the live app. Example: training computes age in years (34) while serving computes it in months (413); the model, trained on ages 18 to 80, receives 413, raises no error, and predicts nonsense. Quieter versions: missing values filled with the training average offline but with 0 online; a feature complete in historical data but stale at serving time because its source table refreshes nightly. Offline evaluation used the training pipeline, so it looks fine. **Detect**: log the exact feature values the live model received; for a sample of requests, recompute them with the training pipeline and compare value by value; compare each feature's live distribution with its training distribution and alert on large gaps; watch for a gap between offline and online metrics. **Prevent**: define each feature once and use the same code for training and serving, for example via a **feature store** that computes features with one definition and serves identical values to both; train on logged serving features; add tests that run both paths on the same rows."
+    }
+  ]
+}
