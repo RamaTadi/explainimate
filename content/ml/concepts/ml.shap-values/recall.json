@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "shap-values",
+      "prompt": "How would you explain why a model made one particular prediction? Explain SHAP values, including what a Shapley value is and what the values add up to.",
+      "answer": "Use **SHAP** (SHapley Additive exPlanations). Start from the **base value**, the model's average prediction over a background (training) dataset. Each feature of this one input gets a signed **SHAP value**: how much it pushed the prediction up or down from that average. They are **additive**: base value + sum of SHAP values = this prediction exactly, which is why they are drawn as a waterfall (e.g. average 229.5k, size +67.5, central location +38, age −20, prediction 315k). Each value is a **Shapley value** from cooperative game theory: treat the features as players sharing the payout (prediction − average). A feature's contribution depends on which features are already present, because of interactions (size adds +63 when added first but +72 after location). So the Shapley value averages the feature's marginal contribution over **every order** in which the features could be added (here +67.5). A feature that is 'absent' is filled in from the background data. Properties: contributions sum exactly, a feature the model never uses gets 0, and interactions are split fairly. Averaging |SHAP| over many rows gives a global importance. Caveats: it explains the **model**, not causation in the world; correlated features can share or swap credit; exact computation is exponential in the number of features, so tools approximate (with a fast exact method for tree models)."
+    }
+  ]
+}
