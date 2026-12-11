@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "when-kmeans-fails",
+      "prompt": "When does k-means give bad clusters, and why? Why do people run it several times with different random starts, and what else would you do about it?",
+      "answer": "k-means assigns every point to its nearest centroid, so the border between any two clusters is a straight line halfway between their centroids. That builds in assumptions: clusters are round blobs of roughly similar size and spread. It fails on non-round shapes such as two interlocking crescents (it cuts straight across them), and on clusters of very different sizes or densities (the halfway border falls inside the big, spread-out cluster, so the small cluster steals its edge points). Outliers also pull centroids, and unscaled features distort distances. Separately, k-means only ever improves its current solution: each assign and update step lowers the total squared distance, so it converges to a local best that depends on the starting centroids. A bad start, such as several centroids in one blob, can leave one blob split and two others merged with a much higher score. So you run it from many random starts and keep the run with the lowest total squared distance, and use k-means++ initialisation, which spreads the starting centroids apart. Scale features first, and for non-round shapes, uneven densities or noise use a density-based method such as DBSCAN or another algorithm."
+    }
+  ]
+}
