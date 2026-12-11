@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-attention",
+      "prompt": "How does an RNN encoder-decoder (seq2seq) model work, what is its main limitation, and how does attention fix it?",
+      "answer": "A **seq2seq** model maps an input sequence to an output sequence of possibly different length and order (for example translation). The **encoder** RNN (often an LSTM or GRU) reads the input token by token, updating its hidden state; its **final hidden state** is used as a single fixed-size **context vector**. The **decoder** RNN is initialized from that vector and generates the output one token at a time, feeding each generated token back in. The limitation is the **bottleneck**: the whole input, however long, must be compressed into one fixed-size vector, so information is lost on long sequences (especially early tokens) and quality degrades with length. **Attention** keeps all encoder hidden states. At each decoder step it computes a relevance **score** between the current decoder state and every encoder state, normalizes the scores with **softmax** into weights that sum to 1, and uses the **weighted sum** of encoder states as a step-specific context. Each output can therefore draw directly on the relevant input positions (learning alignments such as 'noir' ↔ 'black' without supervision), long inputs keep their detail, and gradients have short paths to every input. Transformers build on this by removing the RNN and using attention throughout."
+    }
+  ]
+}
