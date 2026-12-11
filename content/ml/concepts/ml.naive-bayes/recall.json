@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-naive",
+      "prompt": "Explain how a naive Bayes spam filter scores an email, why the method is called naive, and one practical problem you must handle when you implement it.",
+      "answer": "Naive Bayes applies Bayes' rule: P(spam | words) is proportional to P(spam) × P(words | spam), and the same for not-spam. The prior P(spam) is the fraction of training emails that are spam. P(words | spam) for a whole email is impossible to count directly, so the model makes the naive assumption that the words are independent of each other once you know the class. Then the likelihood is just a product of per-word likelihoods, each learned by counting how often the word appears in spam versus normal training emails. To score an email you start each class at its prior and multiply in one factor per word: a word like 'free' that is far more common in spam pushes the spam product up, a word like 'tomorrow' pulls it back. The class with the larger product wins; dividing each product by their sum gives the probability, because the evidence P(words) is the same for both classes and cancels. It is called naive because words are clearly not independent ('free' and 'money' appear together), yet the ranking of the classes is often still right, and the model is very fast and needs little data. Practical problems: a word never seen in a class gives a likelihood of 0 and wipes out the whole product, so add-one (Laplace) smoothing adds a small count to every word; and multiplying many small numbers underflows, so implementations add log-probabilities instead of multiplying."
+    }
+  ]
+}
