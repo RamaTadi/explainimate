@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "adaboost-reweighting",
+      "prompt": "Walk through one round of AdaBoost: what is a decision stump, how are the sample weights updated, how much say does each stump get, and how is the final prediction made?",
+      "answer": "AdaBoost (adaptive boosting) builds a strong classifier from weak ones trained in sequence. The weak model is usually a decision stump: a tree with a single split, one question like 'is x < 3.5?', which on its own is only a bit better than guessing. Every training point carries a weight; at the start all weights are equal (1/N). Each round: (1) train the stump that minimises the weighted error, the total weight of the points it misclassifies; (2) give the stump a say α = ½ ln((1 − error) / error), so a stump with error 0.2 gets α ≈ 0.69 and a stump at 0.5 (coin flip) gets 0; (3) multiply the weight of every misclassified point by e^α and every correct point by e^−α, then renormalise so the weights sum to 1. Misclassified points therefore grow (with error 0.2, two wrong points go from 0.1 to 0.25 each) and the next stump is pushed to get them right. After T rounds the prediction is the sign of the α-weighted sum of the stumps' votes (+1 or −1). In the lesson's example, three stumps each misclassify at least two of ten points, yet their weighted vote classifies all ten correctly. Because it keeps chasing hard points, AdaBoost is sensitive to noisy labels and outliers, and the number of rounds should be chosen on validation data."
+    }
+  ]
+}
