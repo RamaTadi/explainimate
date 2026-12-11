@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-rnns-forget",
+      "prompt": "Why do plain RNNs struggle with long sequences? Explain in terms of backpropagation through time, and say how the problem is handled.",
+      "answer": "An RNN is trained with backpropagation through time (BPTT): unroll it over the sequence, so it looks like a deep network with one layer per time step and shared weights, compute the loss, and send the gradient back step by step. Each step back multiplies the gradient by that step's local factor, roughly the recurrent weight W_h times the slope of tanh, which is at most 1. Over many steps these factors compound. If they are below 1, the gradient vanishes exponentially: with 0.5 per step, 9 steps leave about 0.002 of it. So the part of the gradient that would teach the network how an early word (\"cats\") should affect a much later prediction (\"were\") is almost zero; the weights learn only from nearby words, and in practice the RNN forgets information from more than a few steps back: it cannot learn long-range dependencies. If the factors are above 1, the gradient explodes (1.5 per step gives about 38 after 9 steps): huge updates, unstable loss, even NaN. Handling it: gradient clipping caps the gradient's size and fixes exploding; truncated BPTT only backpropagates through the last k steps, which saves compute but also limits how far back the network can learn; and LSTM or GRU cells add gates and a mostly additive memory path along which the gradient can flow across many steps without shrinking, which addresses vanishing. Careful initialisation of W_h also helps."
+    }
+  ]
+}
