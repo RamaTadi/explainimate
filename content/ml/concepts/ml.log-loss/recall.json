@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-log-loss",
+      "prompt": "What is log loss, what does it cost for a confident correct and a confident wrong prediction, and why train a classifier on log loss rather than accuracy or mean squared error?",
+      "answer": "Log loss, also called cross-entropy, scores predicted probabilities. For each example, take the probability the model gave to the true class and compute −log of it; the dataset's log loss is the average. For binary labels this is −[y·log p + (1 − y)·log(1 − p)], where p is the predicted probability of class 1. If the email is spam and the model says 0.95, the cost is −log 0.95 ≈ 0.05; at 0.5 it is 0.69; at 0.05, confident and wrong, it is about 3.0, and it grows without limit as the probability for the true class approaches 0. So it rewards honest, well-calibrated probabilities and punishes confident mistakes hardest. Accuracy is a poor training target because it only changes when a prediction crosses the threshold: a model saying 0.55 and one saying 0.95 on a spam email are both simply correct, so small weight changes usually leave accuracy unchanged and give gradient descent no slope to follow; log loss separates them (0.60 vs 0.05) and changes smoothly. Mean squared error on probabilities caps the penalty at 1 (a confident wrong 0.01 costs 0.98 versus 4.61), and combined with the sigmoid it gives weak gradients when the model is badly wrong and a non-convex loss; log loss with logistic regression is convex, so gradient descent reliably reaches the best weights. Log loss also comes from maximum likelihood: minimizing it maximizes the probability the model assigns to the observed labels."
+    }
+  ]
+}
