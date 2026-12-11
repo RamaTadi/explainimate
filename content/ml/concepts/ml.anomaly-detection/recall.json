@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "detect-fraud-few-labels",
+      "prompt": "You must flag fraudulent transactions but have very few labelled fraud cases. How would anomaly detection help? Explain the z-score and isolation forest approaches and how you would set and check the alert threshold.",
+      "answer": "With few labels a supervised classifier has too few positives to learn from, so model normal behaviour instead and flag what does not fit; fraud is rare and different, so it often shows up as an anomaly. Z-score: for one feature, z = (value - mean) / standard deviation, the number of standard deviations from the mean; for roughly bell-shaped data almost everything lies within 3, so |z| > 3 is a common flag (mean 50, std 15: a payment of 128 has z = 5.2). It is simple and explainable but works one feature at a time, assumes a bell shape, and the mean and standard deviation are themselves pulled by extreme values. Isolation forest: build many random trees, each repeatedly picking a random feature and random cut value and splitting the data until points are isolated; an anomaly, being few and far from the crowd, is isolated after very few cuts, while normal points need many. The average number of cuts over the forest gives an anomaly score: fewer cuts, more anomalous. It handles many features and combinations of features at once. Threshold: score all transactions, rank them, and set the cut-off by the review team's capacity (alerts per day); use the few labelled cases to measure precision of the top alerts and recall of known fraud, feed reviewer verdicts back as new labels, and expect false positives because unusual but legitimate behaviour is also anomalous."
+    }
+  ]
+}
