@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-an-rnn-works",
+      "prompt": "How does a recurrent neural network process a sentence, what is the hidden state, and why does it handle sequences better than an MLP?",
+      "answer": "An RNN reads the sequence one item at a time, in order. It keeps a hidden state h, a vector of numbers that acts as its memory: a running summary of everything read so far, starting at zeros. At each time step t the same cell takes the current input x_t (for a word, its vector of numbers) and the previous hidden state h_{t−1}, and computes the new state h_t = tanh(W_x·x_t + W_h·h_{t−1} + b), where tanh squashes each value into −1 to 1. The new state is passed on to the next step. Drawn out over time ('unrolled'), it looks like a chain of copies, but they are all the same cell with the same weights W_x, W_h and b. The output depends on the task: for sentiment you feed the last hidden state into a dense layer (many-to-one); for tagging each word you produce an output at every step (many-to-many). It handles sequences better than an MLP because it works for any length (just run more steps), keeps order (each state depends on what came before), and shares the same weights at every position, so a pattern like 'not good' is recognised wherever it appears. It is trained with backpropagation through the unrolled steps. Weaknesses: the steps must run one after another, which is slow, and over long sequences the gradient fades, so it struggles to remember early words."
+    }
+  ]
+}
