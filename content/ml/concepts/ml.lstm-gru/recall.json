@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lstm-gates",
+      "prompt": "How does an LSTM avoid the vanishing gradient problem of a plain RNN, and how does a GRU differ from an LSTM?",
+      "answer": "A plain RNN rewrites its whole hidden state every step through a weight matrix and a squashing function, so the gradient flowing back through time is multiplied by many small factors and vanishes; early inputs stop influencing learning. An **LSTM** adds a **cell state** c, a memory track that runs through time and is edited by three **gates**, each a small sigmoid layer outputting values between 0 and 1 from the previous output h and the current input x: the **forget gate** f scales the old memory, the **input gate** i scales proposed **new content** g, and the **output gate** o decides how much of the memory to reveal: c_t = f ⊙ c_{t−1} + i ⊙ g, h_t = o ⊙ tanh(c_t). Because the cell state is updated **additively** and its per-step factor on the backward path is the forget gate (no repeated squashing through the weight matrix), the network can keep f near 1 and let information and gradients flow across many steps; it learns when to keep and when to erase. A **GRU** (gated recurrent unit) merges the cell and hidden state and uses two gates: an **update gate** that blends the old state with new content, and a **reset gate** that controls how much of the past is used to compute that content. It has fewer parameters and is faster; accuracy is usually comparable, so the choice is empirical."
+    }
+  ]
+}
