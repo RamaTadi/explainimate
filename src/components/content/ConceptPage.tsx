@@ -5,6 +5,7 @@ import { getBody, getDomain, getItem, lessonMinutes, manifest } from '@/lib/cont
 import { LessonSection } from './LessonSection';
 import { RecallSection } from './RecallSection';
 import { ItemState } from './ItemState';
+import { ConceptNav } from './ConceptNav';
 import { RetiredNotice, hrefForItem } from './shared';
 import { renderCaption } from '@/lesson/caption';
 
@@ -16,6 +17,7 @@ export function ConceptPage({ item, crumbs }: { item: ManifestItem; crumbs: { hr
   const nextItem = manifest.items.find((q) => q.status === 'active' && q.domain === item.domain && q.prerequisites.includes(item.id) && q.chapters?.length);
   const nextConcept = nextItem ? { href: hrefForItem(nextItem), title: nextItem.title } : null;
   const multi = (item.chapters?.length ?? 0) > 1;
+  const listCrumb = crumbs[crumbs.length - 1];
   const related = manifest.items.filter((q) => q.status === 'active' && q.relatedConcepts?.includes(item.id));
   return (
     <article className="stack-lg">
@@ -54,6 +56,8 @@ export function ConceptPage({ item, crumbs }: { item: ManifestItem; crumbs: { hr
         )}
       </header>
 
+      {listCrumb && <ConceptNav item={item} listHref={listCrumb.href} listLabel={listCrumb.label} />}
+
       <section className="prose" dangerouslySetInnerHTML={{ __html: body.explanationHtml }} />
 
       <section className="stack">
@@ -74,6 +78,8 @@ export function ConceptPage({ item, crumbs }: { item: ManifestItem; crumbs: { hr
           <RecallSection id={item.id} section={item.section} prompts={body.recall} contentVersion={item.contentVersion} />
         </Suspense>
       </div>
+
+      {listCrumb && <ConceptNav item={item} listHref={listCrumb.href} listLabel={listCrumb.label} />}
 
       {related.length > 0 && (
         <section className="stack" style={{ maxWidth: 820 }}>
