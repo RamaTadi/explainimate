@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lime-pdp",
+      "prompt": "Explain how LIME explains a single prediction and how a partial dependence plot (PDP) is built. Where can a PDP mislead, and how does LIME compare with SHAP?",
+      "answer": "**LIME** (Local Interpretable Model-agnostic Explanations) treats the model as a black box. To explain one input it (1) creates many slightly changed copies of that input, (2) asks the model for each copy's prediction, (3) weights the copies by how close they are to the original, and (4) fits a simple model, usually a weighted linear regression, to those points. The simple model's coefficients are the explanation: near this input, which features push the prediction up or down and how strongly. It is **local**: a different input can get a different, even opposite, slope. Weaknesses: results depend on how samples are drawn and how closeness is defined, and they can change between runs. A **PDP** shows one feature's average effect across the whole dataset: for each value v of the feature, set that feature to v in **every** row, predict, and average; plot the averages against v. It misleads when (a) effects **cancel**: if the feature raises predictions for some rows and lowers them for others, the average curve can be flat even though the model uses the feature heavily (plot per-row ICE (individual conditional expectation) curves to see this), and (b) features are **correlated**: setting the feature alone creates unrealistic rows (a 300 m² house with one room) where the model is extrapolating. **LIME vs SHAP**: both explain single predictions, but SHAP values come from Shapley values, add up exactly to prediction minus average and are consistent, while LIME is a faster, approximate local fit with no such guarantee."
+    }
+  ]
+}
