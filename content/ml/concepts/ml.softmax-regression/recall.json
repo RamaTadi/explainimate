@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "softmax-vs-sigmoid",
+      "prompt": "How does softmax turn scores into probabilities, how is it trained, how does it relate to the sigmoid, and which output and loss would you use for regression, binary and multi-class problems?",
+      "answer": "A multi-class linear model computes one raw score (logit) per class, each a weighted sum of the features plus a bias. Softmax exponentiates every score and divides by the sum: p_k = e^score_k / Σ_j e^score_j. Exponentiating makes every value positive and widens gaps; dividing by the total makes the outputs lie between 0 and 1 and sum to exactly 1. Example: scores 2.0, 1.0, 0.1 for cat, dog, bird give e-values 7.39, 2.72, 1.11 (total 11.21) and probabilities 0.66, 0.24, 0.10. Because all classes share one total, they compete: raising only the cat score to 3.0 pushes dog down from 0.24 to 0.11. It is trained with cross-entropy, the multi-class form of log loss: −log of the probability given to the true class, here −log 0.66 ≈ 0.42 if the photo is a cat, averaged over examples. With two classes, softmax on scores [z, 0] equals the sigmoid of z (z = 1.5 gives 0.82 either way), so the sigmoid is the two-class special case. Matching heads to tasks: regression → one unbounded output with mean squared error (or MAE); binary classification → one sigmoid output with binary log loss (binary cross-entropy); multi-class with exactly one correct class → softmax over the classes with categorical cross-entropy. (If several labels can be true at once, use independent sigmoids instead.)"
+    }
+  ]
+}
