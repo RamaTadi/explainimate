@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "error-analysis",
+      "prompt": "Your model underperforms. Walk through what you do first, and how you decide which fix to try. What changes if it was good offline but bad in production?",
+      "answer": "Start with diagnosis, not tricks. (1) Compare **training and validation error** (or learning curves): both high and close = **high bias**, so add better features or a more flexible model, and more data will not help; low training error with a big gap = **high variance**, so add data, regularize or simplify. Also check the baseline and the metric (confusion matrix: misses vs false alarms). (2) **Error analysis**: sample about 100 misclassified validation examples, read each, tag its cause (for example new customers with no history, a particular segment, label errors, bad input data), and count. (3) The **biggest bucket** is the best next step, and its share is a **ceiling** on the gain: if 40% of errors come from new customers and error is 12%, fixing all of them can lower error to at most about 7.2%, while fixing 10% label noise gains at most 1.2 points. Fix, re-measure, repeat. If the model was **good offline but bad in production**, run the same analysis on production errors and compare them with offline errors: new buckets point to **training-serving differences** (features computed differently live), **data drift** (inputs or behaviour changed), or **leakage** that inflated offline scores; also check that the offline test set matches production data and time order."
+    }
+  ]
+}
