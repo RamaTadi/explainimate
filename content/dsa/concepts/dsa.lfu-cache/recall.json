@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lfu-o1",
+      "prompt": "How is an LFU cache different from an LRU cache, and how do you make get and put O(1)?",
+      "answer": "LRU evicts the key used longest ago; LFU evicts the key used the fewest times, and among keys tied on that count it evicts the least recently used one. To get O(1): keep a map from key to its value and use count (frequency); keep a map from each frequency to a bucket, a list of the keys with that count ordered by recency (a doubly linked list or an ordered dict); and keep min_freq, the smallest frequency that currently has keys. On get or on updating an existing key, remove the key from its bucket f, append it to bucket f + 1 as the newest entry, and if bucket f is now empty and f was min_freq, set min_freq to f + 1. On put of a new key when full, remove the oldest key from the min_freq bucket and delete it from the maps, then insert the new key with frequency 1 and set min_freq to 1 (a new key always has the lowest count). Each step is a hash lookup or a constant number of list operations, so both operations are O(1). Example with capacity 3: put a, b, c; get a twice; get b; put d evicts c (the only key used once). A heap ordered by frequency would also work but costs O(log n) per operation."
+    }
+  ]
+}
