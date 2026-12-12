@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "rotting-oranges-multi-source",
+      "prompt": "In a grid, 2 is a rotten orange, 1 is fresh and 0 is empty; each minute rot spreads to fresh oranges up, down, left and right. How do you find the minutes until no fresh orange remains (or -1)? Explain the multi-source idea, why it gives the right times, and its cost.",
+      "answer": "Use multi-source BFS. Scan the grid once: push every rotten orange into the queue with time 0 and count the fresh oranges. Then run the normal BFS loop: pop (r, c, t); for each of the four bounds-checked neighbours that is fresh, rot it immediately (set it to 2, which marks it visited so it is queued only once), decrement the fresh count and push it with time t + 1. Because all sources start together, the waves from every rotten orange grow in lockstep, one ring per minute. It is ordinary BFS from an imaginary extra vertex joined to every source by one edge, so the queue still holds cells in order of distance and each fresh orange is reached first by its nearest rotten orange; where two waves meet, the cell gets the smaller time automatically. The answer is the time of the last cell popped (the largest time); if the fresh count is still above 0 at the end, some orange is walled off by empty cells and the answer is -1. Every cell enters the queue at most once, so time and space are O(rows x cols) regardless of the number of sources, instead of one full BFS per rotten orange. The same trick gives the distance from every cell to its nearest 0 or nearest exit."
+    }
+  ]
+}
