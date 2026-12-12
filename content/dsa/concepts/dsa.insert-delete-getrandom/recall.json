@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "randomized-set",
+      "prompt": "Design a set with insert, remove and get_random, all in O(1). Why does a hash map alone not give O(1) get_random, and how do you remove without shifting?",
+      "answer": "A hash map (or set) gives O(1) insert, remove and membership, but its keys are not at numbered positions, so picking one uniformly at random means listing the keys first, which is O(n). An array packed with no gaps does give O(1) random choice: pick a random index from 0 to n - 1. So combine them: an array items holding the values, and a hash map pos from each value to its index in items. insert(x): if x is in pos, return False; otherwise set pos[x] = len(items) and append x (amortized O(1)). get_random: return items[random index]. remove(x): look up i = pos[x]; take the last value, last = items[-1]; write it into the hole with items[i] = last and update pos[last] = i; then pop the end of the array and delete pos[x]. Popping the end moves nothing, so there is no O(n) shifting; the order of the array changes, but a set has no order to keep. Removing the last element itself also works: it is copied onto its own slot and then popped. All three operations are O(1) (append is amortized O(1)); space is O(n)."
+    }
+  ]
+}
