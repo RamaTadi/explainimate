@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "build-from-pre-and-in",
+      "prompt": "Given the preorder [3, 9, 20, 15, 7] and inorder [9, 3, 15, 20, 7] traversals of a binary tree with unique values, how do you rebuild the tree? Walk through the first split, give the time complexity, and say how you would serialise the tree to a string and back.",
+      "answer": "Preorder visits a node before its children, so its first value, 3, is the root. Inorder visits left subtree, node, right subtree, so finding 3 in inorder splits the other values: [9] is the left subtree and [15, 20, 7] the right. The left part has 1 value, so in preorder the next 1 value ([9]) is the left subtree's preorder and the rest ([20, 15, 7]) the right's. Recurse on each pair: the left gives a leaf 9; on the right, 20 is the root, 15 (before 20 in inorder) is its left child and 7 its right. Searching inorder with index() at every call is O(n) per node, O(n²) worst case; building a hash map from value to inorder position first, and passing index bounds instead of slicing, makes it O(n) time and O(n) space. It needs unique values, and one traversal alone is not enough because different trees can share it. To serialise, write the preorder with a marker such as # for every empty child: 3,9,#,#,20,15,#,#,7,#,#. To deserialise, read tokens in the same order recursively: a number creates a node, then build its left and right; # returns None. The markers show where each branch ends, so this single list is enough."
+    }
+  ]
+}
