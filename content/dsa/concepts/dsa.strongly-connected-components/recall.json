@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-scc-kosaraju",
+      "prompt": "What is a strongly connected component, and how does Kosaraju's algorithm find all of them? Why does it work and what does it cost?",
+      "answer": "In a directed graph, a strongly connected component (SCC) is a maximal set of nodes in which every node can reach every other node by following edge directions; every node belongs to exactly one SCC (possibly just itself). For example with A->B, B->C, C->A, C->D, D->E, E->D, E->F the SCCs are {A,B,C}, {D,E} and {F}: A reaches D, but D cannot get back to A. A single DFS cannot separate them, because from A it reaches everything. Kosaraju uses two passes. Pass 1: run DFS over the whole graph and push each node onto a list when it finishes (after all its outgoing edges are explored). Then reverse every edge; reversing keeps each SCC intact because its cycles still exist in the other direction. Pass 2: take nodes in reverse finishing order (latest finished first) and, for each unassigned node, run DFS on the reversed graph; every node that search reaches is one SCC. It works because the node that finishes last lies in a 'source' component that no other component points into; in the reversed graph that component has no edges leading out to unassigned components, so the search is trapped inside it, and the argument repeats for the next one. The cost is two DFS passes plus building the reversed graph: O(V + E) time and O(V + E) space. Tarjan's algorithm finds the same components in a single DFS using discovery and low-link numbers and a stack; Kosaraju is simpler to explain."
+    }
+  ]
+}
