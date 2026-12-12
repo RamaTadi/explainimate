@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-visited-set",
+      "prompt": "Why does a graph traversal need a visited set when a tree traversal does not? When exactly should you mark a vertex as visited in BFS, and what goes wrong if you mark it at the wrong time?",
+      "answer": "In a tree every node has one parent, so following children always moves away from the root and must end. A graph can contain a cycle (for example A-B, B-C, C-A), so a traversal that follows every edge comes back to vertices it has already handled; BFS that queues every neighbour on a triangle grows its queue by one on every pop and never terminates. A visited set (a hash set with O(1) average membership checks) records each vertex the first time it is reached, and any neighbour already in the set is skipped, so each vertex is processed once and the traversal costs O(V + E) time and O(V) extra space. In BFS, mark a vertex when you push it onto the queue, not when you pop it: if you mark on pop, a vertex that is waiting in the queue is not yet marked, so other vertices can queue it again (on the triangle, B queues C a second time). The result can still be correct with a skip-on-pop check, but duplicates waste work and can flood the queue on large graphs. Depth-first search needs the same visited set for the same reason."
+    }
+  ]
+}
