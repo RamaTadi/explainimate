@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-nearly-constant",
+      "prompt": "Why is union-find with path compression and union by rank described as nearly O(1) per operation? Explain what each optimization does.",
+      "answer": "Union-find stores each group as a tree of parent pointers; find(x) walks up to the root and union(a, b) links one root under the other. Without care the trees can become chains, for example union(1,2), union(2,3), union(3,4) giving 1 -> 2 -> 3 -> 4, so a single find can cost O(n). Path compression: while find returns from the root, it sets every node it passed to point directly at the root, so later finds from any of those nodes take one hop and the tree flattens over time. Union by rank: each root keeps a rank, an upper bound on its tree's height; union attaches the root with the smaller rank under the root with the larger rank, so the taller tree does not grow, and the rank increases by one only when two equal ranks are merged. That means a tree of height h has at least 2^h nodes, so the height is at most log2 n even without compression. Using both, a sequence of m operations on n items costs O(m * alpha(n)) in total, i.e. O(alpha(n)) amortized per operation, where alpha is the inverse Ackermann function: it grows so slowly that it is at most 4 for any practical n, so the cost is effectively constant. Amortized means averaged over the sequence; one single find can still walk a longer path. With only one of the two optimizations the bound is about O(log n)."
+    }
+  ]
+}
