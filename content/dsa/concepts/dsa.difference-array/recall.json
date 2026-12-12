@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "range-increments",
+      "prompt": "You must apply many updates \"add v to every element from index l to r\" and only read the array at the end. How does a difference array do this faster than looping, and how does it relate to prefix sums?",
+      "answer": "Keep a difference array d of length n + 1, all zeros. For each update (l, r, v) do d[l] += v and d[r + 1] -= v: two writes, O(1), however long the range is. At the end, take a running total (prefix sum) of d: the +v at l raises every running total from l onward by v, and the -v at r + 1 cancels it again just after the range, so exactly a[l..r] gets v. Example: n = 6 with updates (1, 3, +2), (2, 5, +3), (0, 1, +1) gives d = [1, 2, 2, 0, -2, 0, -3], and its running totals are [1, 3, 5, 5, 3, 3]. Looping over each range costs up to O(n) per update, O(n * q) in total; the difference array costs O(q) for the updates plus one O(n) pass, O(n + q). It is the inverse of a prefix sum: a prefix sum makes range reads O(1) on a fixed array, while a difference array makes range writes O(1) when you only need the values after all writes. The extra slot at index n absorbs the -v when r is the last index."
+    }
+  ]
+}
