@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "n-queens-pruning",
+      "prompt": "Explain how backtracking solves N-Queens. How do you check whether a square is safe, and how does pruning make the search faster than trying every board?",
+      "answer": "Two queens in one row always attack, so place exactly one queen per row and decide only its column; keep cols[r] = column of the queen in row r. place(row) loops over every column: if the square is attacked, skip it; otherwise choose it (cols.append(col)), recurse into row + 1, and if that fails un-choose it (cols.pop()) and try the next column. If no column in a row is safe, return False so the caller moves its own queen. When row == n, every row has a queen and the board is a solution. The safety check compares the new square (row, col) with every earlier queen (r, c): same column if c == col; same diagonal if abs(c - col) == row - r, because on a diagonal the column distance equals the row distance. Pruning: the check runs before a queen is placed, so no board is ever extended past a clash and the whole subtree under an attacked square is never explored. For n = 4 there are 4^4 = 256 one-queen-per-row boards, but the search finds [1, 3, 0, 2] after placing only 8 queens. The worst case is still exponential (roughly n! once columns are unique), but pruning removes most of the tree. Sets of used columns and diagonals (r - c and r + c) make each check O(1)."
+    }
+  ]
+}
