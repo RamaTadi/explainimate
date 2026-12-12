@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "koko",
+      "prompt": "Koko has banana piles [3, 6, 7, 11] and 8 hours. Each hour she eats up to k bananas from one pile. Find the minimum k that lets her finish, and explain why binary search applies even though there is no sorted array.",
+      "answer": "Binary search needs a yes/no question whose answers are ordered, not necessarily a sorted array. Define feasible(k): can she finish within 8 hours at speed k? Each pile p takes ceil(p / k) hours, so feasible(k) means the sum of ceil(p / k) over all piles is at most 8, an O(n) check. It is monotone: eating faster never takes longer, so if k works every larger k works too. Over the possible answers the results look like false, false, ..., true, true, and the answer is the first true, the same boundary search as finding a lower bound. The range is 1 to max(piles) = 11, because at speed 11 every pile takes one hour, 4 hours in total. Search with lo = 1, hi = 11, while lo < hi: mid = (lo + hi) // 2; if feasible(mid), the answer is mid or smaller, so hi = mid (keep mid, it might be the answer); otherwise lo = mid + 1. Trace: mid 6 takes 1 + 1 + 2 + 2 = 6 hours, works, hi = 6; mid 3 takes 1 + 2 + 3 + 4 = 10 hours, too slow, lo = 4; mid 5 takes 8 hours, works, hi = 5; mid 4 takes 1 + 2 + 2 + 3 = 8 hours, works, hi = 4; now lo = hi = 4. Answer: 4. Cost: O(log max) feasibility checks of O(n) each, O(n log max) overall, instead of O(n * max) for trying every speed. The same pattern solves minimum ship capacity to deliver in D days, splitting an array to minimise the largest sum, and the integer square root (largest x with x * x <= n). The two things to get right are a correct monotone check and bounds that are sure to contain the answer."
+    }
+  ]
+}
