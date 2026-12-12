@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "rectangle-sum-four-lookups",
+      "prompt": "How do you answer \"sum of the sub-rectangle from (r1, c1) to (r2, c2)\" in O(1) after preprocessing a grid? Give the formula and explain why one term is added back.",
+      "answer": "Build a prefix grid P with one extra row and column of zeros, where P[r][c] is the sum of every cell in rows 0..r-1 and columns 0..c-1. Fill it in one pass with P[r+1][c+1] = grid[r][c] + P[r][c+1] + P[r+1][c] - P[r][c]: the cell, plus the block above, plus the block to the left, minus their overlap, which was counted twice. That costs O(rows * cols). Then sum(r1..r2, c1..c2) = P[r2+1][c2+1] - P[r1][c2+1] - P[r2+1][c1] + P[r1][c1]. Start with the big rectangle from the top-left corner to the bottom-right of the query, take away the strip above the query and the strip to its left. Those two strips overlap in the top-left corner block, so that block has been subtracted twice; adding P[r1][c1] back once fixes it (inclusion-exclusion). Example: for the 4x4 grid in the lesson, rows 1..2, columns 1..2 give 21 - 4 - 9 + 3 = 11 = 6 + 3 + 2 + 0. Each query is four lookups, O(1), instead of looping over every cell of the rectangle."
+    }
+  ]
+}
