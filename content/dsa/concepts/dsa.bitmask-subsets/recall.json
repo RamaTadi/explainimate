@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "subsets-with-bits",
+      "prompt": "How can you generate all subsets of n items using bits instead of recursion? Explain why it covers every subset exactly once, how you decode a mask, and the cost.",
+      "answer": "Assign item i to bit i. A subset is a choice of in or out for each item, which is exactly an n-bit pattern: bit i = 1 means item i is in. Read as an integer, that pattern is a bitmask between 0 and 2^n - 1. Every n-bit pattern is a different integer in that range and every integer in the range is one pattern, so looping mask from 0 to (1 << n) - 1 visits every subset exactly once, which also shows there are 2^n subsets. To decode a mask, loop i from 0 to n - 1 and include items[i] when mask & (1 << i) is non-zero, because 1 << i has only bit i set. Example with items a, b, c: mask 5 is binary 101, so bits 0 and 2 are set and the subset is [a, c]; mask 0 is the empty set and mask 7 (111) is all three. Each of the 2^n masks takes n steps to decode, so the total is O(n * 2^n) time, the same as backtracking, but with no recursion and no shared path to undo, and the order differs (by mask value, not depth-first). Because 2^n doubles with every item, it is only practical for small n, roughly up to 20 items (about a million masks). The same idea of storing a set as an integer is reused when a subset must be a key, for example in dynamic programming over subsets."
+    }
+  ]
+}
