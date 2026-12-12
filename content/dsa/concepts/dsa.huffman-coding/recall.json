@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "huffman-build",
+      "prompt": "How does Huffman coding build its codes? Walk through the algorithm, explain why the resulting codes can be decoded without separators, and give its time complexity.",
+      "answer": "Count how often each letter appears. Put one entry per letter in a min-heap keyed by count. Repeatedly pop the two entries with the smallest counts, make them the left and right children of a new node whose count is their sum, and push that node back. After k - 1 merges for k letters, one tree remains. Each letter's code is its path from the root: 0 for a left edge, 1 for a right edge. Example with counts A 10, B 9, C 6, D 3, E 2: E + D = 5, 5 + C = 11, B + A = 19, 11 + 19 = 30, giving E = 000, D = 001, C = 01, B = 10, A = 11, which is 65 bits instead of 90 with a fixed 3 bits per letter. Rare letters end up deep (long codes) and common letters shallow (short codes). The codes are prefix-free because letters are only at leaves, so no code is the beginning of another; a decoder walks the tree bit by bit and outputs a letter each time it reaches a leaf. Merging the two rarest first is a safe greedy choice: in some optimal tree they are the two deepest siblings, and the argument repeats on the smaller problem, so the result uses the fewest total bits of any prefix-free code. Cost: k - 1 merges, each O(log k) on the heap, so O(k log k) after counting."
+    }
+  ]
+}
