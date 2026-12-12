@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "kmp-failure-table",
+      "prompt": "How does KMP find a pattern in a text faster than the naive O(n·m) method? Explain what the failure table stores, give it for the pattern ABABC, and say what happens on a mismatch after matching ABAB.",
+      "answer": "The naive method tries every start position and, on a mismatch, moves one place right and restarts the comparison, re-reading text it has already seen, which can cost O(n·m). KMP never moves the text pointer backwards. It precomputes a failure table (LPS: longest proper prefix that is also a suffix): for each prefix of the pattern, the length of the longest proper prefix (shorter than the whole) that also ends that prefix. For ABABC it is [0, 0, 1, 2, 0]: A has 0, AB 0, ABA 1 (A), ABAB 2 (AB), ABABC 0. During the search, i walks the text and j counts matched pattern characters. On a mismatch with j > 0, set j = lps[j - 1] and compare again at the same i; on a match, j += 1; when j reaches m, a match ends at i. In text ABABABC, after matching ABAB the next text char A meets C; j = 4 becomes lps[3] = 2, meaning the text's last two characters AB already match the pattern's first two, so pattern position 2 (A) is compared with the same A, and the match is found at index 2. Time is O(n + m): i only moves forward, j can only fall back as much as it advanced, and the table is built the same way in O(m)."
+    }
+  ]
+}
