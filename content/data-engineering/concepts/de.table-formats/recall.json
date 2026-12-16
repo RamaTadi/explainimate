@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "folder-vs-table-format",
+      "prompt": "What is the difference between a plain folder of Parquet files and a Delta or Iceberg table? Walk through what a reader sees when a write job crashes halfway in each case, and explain how time travel works.",
+      "answer": "With a plain folder, the table is simply 'every file in the folder'. A job that adds three files and crashes after writing two leaves those two in the folder, so readers immediately see a half-finished change: neither the old data nor the new, for example 400 rows instead of 200 or 500. Readers can also see files while a job is still writing. An open table format (Delta Lake, Apache Iceberg, Apache Hudi) keeps the same Parquet data files but adds a log (metadata stored next to them) that records exactly which files make up each version of the table. A writer first writes its new data files, which nobody reads yet, and then commits by adding one new log entry in a single step. Readers look at the newest log entry and read only the files it lists. If the job crashes before the log entry, its files are orphans that no version lists, so readers still see the previous version, and a cleanup job deletes the orphans later. The change is all-or-nothing, the atomic part of ACID. Because old log entries are kept, a reader can also ask for an earlier version, for example SELECT ... FROM orders VERSION AS OF 0, and get the table exactly as it was: time travel, useful for audits, debugging and undoing a bad load. The same log is what makes updates and deletes safe: rewrite the affected files, then commit a log entry that swaps them in."
+    }
+  ]
+}
