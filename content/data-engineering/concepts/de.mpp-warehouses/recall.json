@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "mpp-group-by",
+      "prompt": "What is an MPP warehouse? Walk through how it runs SELECT region, SUM(amount) FROM sales GROUP BY region, and explain why one overloaded machine can make the whole query slow.",
+      "answer": "MPP means massively parallel processing. The warehouse spreads every table's rows across many worker machines, each with its own processors and its own slice of the data. A leader (coordinator) node receives the query, builds a plan and sends it to every worker. Each worker scans only its own slice, at the same time as the others, and computes a partial result: the sum per region for its rows. The workers send these small partial sums to the leader, which adds them up per region (for example N: 30 + 5 + 35 = 70) and returns the final answer. Because the work runs in parallel, adding workers lets a bigger table be scanned in about the same time. But the query finishes only when the slowest worker finishes, so if rows are spread unevenly (skew), one worker with most of the rows does most of the work while the others wait. Choosing how rows are distributed so slices are even, and so rows that are joined together sit on the same worker, is a key part of designing tables in an MPP warehouse."
+    }
+  ]
+}
