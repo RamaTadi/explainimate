@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "avro-vs-parquet",
+      "prompt": "What is Avro, where does it keep its schema, and when would you choose Avro over Parquet (and the other way round)?",
+      "answer": "Avro is a row-oriented binary serialization format. An Avro file starts with a header that stores the schema (written as JSON: field names, types and order); after it, records follow one after another as compact binary values with no field names. Because it is row-oriented, a writer can encode and append each record as soon as it arrives, and a reader gets whole records back, which suits streaming events, message queues such as Kafka, and landing raw data. Its schema-driven design also handles schema changes well. In a message queue each message carries just one record plus a small schema ID, and the full schema lives in a shared schema registry. Parquet is columnar: the writer must buffer a whole row group in memory before it can write the column chunks, and the footer is written only when the file is closed, so it is a poor fit for writing one event at a time. But for analytics Parquet wins: SUM(amount) reads only the amount column, while Avro must read and decode every whole record. A common pattern is to land events as Avro, then convert them to Parquet for analysis."
+    }
+  ]
+}
