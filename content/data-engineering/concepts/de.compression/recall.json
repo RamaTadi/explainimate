@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-compress-and-which-codec",
+      "prompt": "Why do data pipelines compress their files, what is the trade-off between snappy, gzip and zstd, and why do columnar files like Parquet compress so well?",
+      "answer": "Compression rewrites data in fewer bytes by replacing repeated patterns with short codes, and decompression restores it exactly (lossless). It saves storage cost and, more importantly, reduces the bytes that must be read from disk or sent over the network; since reading is usually the slow part, a query on compressed data is often faster even though the CPU must decompress it. The trade-off is size versus CPU time: snappy is very fast but leaves files larger, gzip makes smaller files but is slow to compress and decompress, and zstd (Zstandard) gets close to gzip's size at near-snappy speed and has levels to trade further. Snappy or zstd suit hot data read many times; stronger settings suit archives read rarely. Columnar files compress well because each column chunk holds one type of value, often repeating (PT, PT, PT), and Parquet compresses each chunk separately, so readers can still fetch just the chunks they need. By contrast, one big gzip-compressed CSV file must be decompressed from the start by a single worker, so it cannot be split across many workers."
+    }
+  ]
+}
