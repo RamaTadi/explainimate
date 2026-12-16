@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "csv-vs-json",
+      "prompt": "Compare CSV and JSON for storing records. What happens to each when the source adds a new column in the middle, and why are both a poor choice for large analytical datasets?",
+      "answer": "CSV (comma-separated values) writes each record as one line of values split by commas, with an optional header line. A value's meaning comes only from its position, there are no types (everything is text the reader must guess), and a comma inside a value needs quoting. JSON (JavaScript Object Notation) writes every value next to its key, keeps basic types (number, string, true/false, null) and allows nesting (lists and objects inside objects). If a column is inserted in the middle, a CSV reader that takes the third value now silently gets the wrong field, while a JSON reader that looks up \"amount\" by name still works and simply ignores the new key. JSON pays for that safety by repeating every key in every record, so files are larger. For big data both are weak: they are text, so they are large and slow to parse, carry no enforced schema, and to total one column you must read every byte of every line. That is why pipelines use them for small exchanges, exports and APIs, and convert to binary, typed, columnar formats such as Parquet for analytics."
+    }
+  ]
+}
