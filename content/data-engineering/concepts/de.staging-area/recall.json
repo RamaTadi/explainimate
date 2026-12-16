@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-staging",
+      "prompt": "What is a staging area (landing zone) in a pipeline, and what goes wrong if you load a partner's daily file straight into the production table instead?",
+      "answer": "A staging area is an intermediate storage place, such as a folder in object storage or a set of staging tables, where extracted data lands before it touches the target. The pipeline first copies the file there unchanged, then runs checks on it: are the expected columns present, are there any rows, are amounts numbers, is it a file we have not already loaded. Only if the checks pass is the data loaded into the production table; the staged file is then archived. If a check fails, the file is moved to a quarantine area and someone is alerted, while the production table stays untouched. Loading straight into production skips all of that: a file with a missing column or garbage values can be half-loaded, leaving the table wrong for every report until someone cleans it up by hand. Staging also decouples extraction from loading: the data has been fetched once and kept, so a failed or buggy load can be re-run from staging without asking the source again, and you keep a record of exactly what arrived."
+    }
+  ]
+}
