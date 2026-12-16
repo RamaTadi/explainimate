@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-not-report-on-prod",
+      "prompt": "What is the difference between an operational database and a data warehouse? An analyst wants to run a report that totals three years of orders directly on the production database: what goes wrong, and what do you do instead?",
+      "answer": "An operational database runs the application. Its work is many tiny reads and writes on current rows (place an order, look up one customer), each finished in milliseconds; it stores each row together and uses indexes to jump to one row. A data warehouse is a separate analytical database, loaded on a schedule with copies of data from many sources and keeping history. Its work is a few big queries that scan and total millions of rows; it typically stores each column together, so a SUM reads only the column it needs, and spreads a big scan across many machines. If the three-year report runs on the production database, it has to read every order row, and that scan competes with the checkouts for the same CPU, memory and disk, so checkouts slow down or time out for real customers. Instead, a pipeline copies the orders into the warehouse and the report runs there: the app is untouched and the query is faster. The trade-off is freshness: the warehouse is behind the app by the time between loads."
+    }
+  ]
+}
