@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "acid-on-files",
+      "prompt": "Object storage cannot update many files at once. How does a table format such as Delta Lake or Iceberg still give atomic writes, consistent reads and time travel? What happens to readers if a writer crashes halfway?",
+      "answer": "The table is a set of immutable data files plus a log of commits. Each commit records a snapshot: the complete list of data files that make up the table at that version. A writer first writes its new data files, which nobody reads yet because no snapshot lists them. Then it publishes the next snapshot in one atomic step (one new log entry or one pointer swap), and that step either happens fully or not at all. If the writer crashes before that step, readers still see the previous snapshot; the half-written files are orphans that a cleanup job later deletes. A reader picks one snapshot when its query starts and reads only that file list, so a commit landing mid-query cannot change what it sees (snapshot isolation). Old files are not deleted at commit time, so you can query the table as of an earlier version (time travel), for example to debug or undo a bad load. That works only until a cleanup job (vacuum or snapshot expiry) removes the old files after a retention period, so time travel is not free or forever."
+    }
+  ]
+}
