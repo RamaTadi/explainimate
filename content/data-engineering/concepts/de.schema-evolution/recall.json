@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "add-a-column-safely",
+      "prompt": "A source starts sending a new field, coupon, in its Avro records. Explain what happens to old readers and to new readers that read old data, what backward and forward compatibility mean, and which schema changes are safe or breaking.",
+      "answer": "Schema evolution means changing a schema over time while existing data and both old and new readers keep working. Avro resolves schemas by field name: the reader decodes each record with the writer's schema (stored in the file header or looked up in a schema registry), then maps it onto its own reader schema. Fields only the writer has are ignored; fields only the reader has are filled with their default, and if there is no default, reading fails. So if coupon is added with a default such as null: an old reader reading new records just ignores coupon (forward compatible: old readers can read new data), and a new reader reading old records fills coupon with null (backward compatible: new readers can read old data). Compatible both ways is called full compatibility. Breaking changes: adding a field without a default (new readers cannot read old records), renaming a field (it looks like one field removed and another added, so old data has no value for the new name), and changing a type incompatibly, such as string to int. The safe habit is to add optional fields with defaults, never rename or reuse fields, and check every new schema for compatibility before deploying it."
+    }
+  ]
+}
