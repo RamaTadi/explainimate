@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "parquet-layout",
+      "prompt": "What is Parquet, how is a Parquet file laid out inside, and why does that layout make it better than CSV for analytics?",
+      "answer": "Parquet is an open, column-oriented file format used across data lakes, Spark, pandas and warehouses. A file is split horizontally into row groups (large batches of rows). Inside each row group, each column's values are stored together as a column chunk, encoded and compressed on its own. At the end of the file a footer holds the schema (column names and types), the position of every column chunk, and statistics such as each chunk's minimum and maximum value. A reader opens the footer first, then seeks straight to the chunks a query needs: SUM(amount) reads only the amount chunks and skips every other column. Compared with CSV, Parquet keeps types (no guessing), is much smaller because similar values sit together and compress well, and lets queries read only the columns they use; row groups also let several workers read one file in parallel and let statistics skip whole groups. The costs: it is binary, so not human-readable, and a file is written once and never edited in place, so changing data means writing new files."
+    }
+  ]
+}
