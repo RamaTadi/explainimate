@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "choose-a-format",
+      "prompt": "Compare CSV, JSON, Avro and Parquet, and say which you would choose for (a) a stream of events landing from a message queue and (b) a table analysts query by a few columns over billions of rows.",
+      "answer": "CSV is plain text, row-oriented, with no types and no enforced schema: easy to read and open in a spreadsheet, but large, slow to parse and fragile when columns move. JSON is text too, with key names in every record, basic types and nesting: good for APIs and semi-structured records, but the largest and slowest to scan. Avro is binary and row-oriented, with the schema in the file header and clear rules for schema evolution; records can be appended one at a time, and it is compact once compressed, but it must decode whole records to read one column. Parquet is binary and columnar, with the schema and min/max statistics in the footer; it is compact and reads only the columns and row groups a query needs, but it must buffer whole row groups to write and is not edited in place. (a) Streaming events: Avro, because each record is appended as it arrives and the schema can evolve safely. (b) Analytics: Parquet, because column pruning, compression and statistics make scans of a few columns fast and cheap. Many pipelines do both: land Avro, then convert to Parquet. CSV and JSON stay at the edges: exports, partner files and APIs."
+    }
+  ]
+}
