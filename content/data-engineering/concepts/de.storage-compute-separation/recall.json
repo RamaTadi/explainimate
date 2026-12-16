@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-separate",
+      "prompt": "What does \"separating storage and compute\" mean in a modern data warehouse, and what does it let you do that a classic system with local disks cannot? Name the main cost of the design too.",
+      "answer": "In a coupled system each machine holds both processors and a slice of the data on its own disk, so storage and compute grow together: to get more query power you add whole machines and must copy and rebalance data onto them, and to store more data you must add machines even if you need no more processing. With separation, all data lives once in a shared storage layer, usually cheap object storage, and the query machines (compute clusters) are separate. You can start a bigger cluster for a heavy job in seconds without moving any data, run several clusters at once on the same data (for example one for loading and one for dashboards, so they do not slow each other down), and stop compute entirely when idle so you pay only for storage. Each side scales and is billed on its own. The cost is that data must travel over the network from storage to compute, which is slower than a local disk, so engines keep a local cache of recently used files on the compute nodes."
+    }
+  ]
+}
