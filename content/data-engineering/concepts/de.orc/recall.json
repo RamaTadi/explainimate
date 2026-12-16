@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "orc-vs-parquet",
+      "prompt": "What is ORC, how does its file layout compare with Parquet's, and why do most new data platforms still default to Parquet?",
+      "answer": "ORC (Optimized Row Columnar) is a columnar file format that came out of the Hadoop and Hive ecosystem; despite \"Row\" in its name it stores data column by column. A file is split into stripes, large groups of rows that play the same role as Parquet's row groups. Inside each stripe every column's data is stored together and compressed, alongside lightweight indexes with min/max statistics; a file footer holds the schema, where each stripe sits, and statistics for the whole file. So ORC gets the same benefits as Parquet: column pruning, strong compression, and skipping stripes whose statistics cannot match a filter. Performance between the two is broadly similar and depends on the data and the engine. The deciding factor is usually ecosystem support: Parquet is the default format in Spark, the native format of pandas and pyarrow workflows, the data file format of Delta Lake, and readable by almost every query engine and warehouse, while ORC is strongest in Hive-centred stacks. So default to Parquet, and choose ORC mainly when the existing platform is built around it."
+    }
+  ]
+}
