@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "watermark-misses",
+      "prompt": "How do you load only new or changed rows from a source table each run? And what breaks if the updated_at column is unreliable?",
+      "answer": "Keep a high-water mark: the largest updated_at value loaded so far, stored in a small state table. Each run selects rows WHERE updated_at > mark, merges them into the target by primary key (update the ids that exist, insert the new ones) and, only after that succeeds, saves the largest updated_at it loaded as the new mark. Saving the mark after the load means a crash just repeats the same rows, which the merge makes harmless. It breaks when updated_at does not tell the truth. A transaction that starts at 09:22 but commits at 09:31 becomes visible after the 09:30 run already moved the mark to 09:25, so its 09:22 timestamp is below the mark and the row is skipped forever. The same happens when an application changes a row without touching updated_at, or when different servers' clocks disagree, and deletes never show up at all. The fix is a lookback window: read WHERE updated_at > mark minus, say, 15 minutes, so each run re-reads a recent overlap, and rely on the merge by key so re-read rows are not duplicated. For deletes or truly unreliable timestamps, use change data capture or a periodic full reload."
+    }
+  ]
+}
