@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cdc-vs-full-reload",
+      "prompt": "What is change data capture, and why would you use it instead of reloading the whole table every hour? What does it need to start, and why does order matter?",
+      "answer": "Change data capture (CDC) records every insert, update and delete in a source database as an event, in commit order, and applies those events to a target copy such as a warehouse or lake table. A full reload copies every row each time, for example a million rows to pick up three changes, which is slow, puts heavy load on the production database and leaves the copy only as fresh as the last reload. CDC moves only the changes, so it is cheaper for the source and network, can keep the copy seconds to minutes behind, and sees deletes and every intermediate change, not just the latest state. It starts from one full snapshot of the table taken at a known point in the change log, then applies every change after that point. Order matters because applying the same changes in a different order gives a different result: if id 2 is updated to Paris and then Rome, the target must end with Rome. The cost is more moving parts to run and monitor."
+    }
+  ]
+}
