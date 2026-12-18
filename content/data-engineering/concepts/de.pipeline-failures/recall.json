@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "pipeline-failure-modes",
+      "prompt": "Name the main ways a batch pipeline run can fail, give the remedy for each, and explain why silent failures are the most dangerous.",
+      "answer": "Late data: the input is incomplete when the job runs (for example the upstream file holds half the day), so the job succeeds but loads too few rows. Remedy: check completeness before starting (a done marker file, an expected row count or a sensor) and rerun the affected window when late rows arrive. Bad data: rows that break the rules, such as text in a numeric column or a missing id, which either crash the job or load garbage. Remedy: validate rows, send failures to a quarantine table, alert, and stop the load if the bad share passes a threshold. Partial writes: the job crashes midway and leaves half its output visible, and a blind rerun can duplicate what was already written. Remedy: write all-or-nothing (write to a hidden location, then switch over in one step) and make the job idempotent so reruns give the same result. Transient infrastructure errors (network blips, timeouts, lost machines) usually succeed on retry, so retry with backoff and a limit. Silent failures are the worst because the job reports success while the numbers are wrong, and people make decisions on them; so fail loudly: alert on failures and also check outputs (row counts, totals, freshness)."
+    }
+  ]
+}
