@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "full-vs-incremental",
+      "prompt": "What is the difference between a full load and an incremental load? When would you still choose a full load?",
+      "answer": "A full load empties the target table and copies every row from the source on each run. An incremental load copies only the rows that are new or changed since the last successful run, usually found with a column such as updated_at, and merges them into the target: rows whose id already exists are updated, new ids are inserted. For a 1,000,000-row table where about 100 rows change each night, a full load moves 1,000,000 rows every night and keeps growing as the table grows, while an incremental load moves about 100. The price of incremental is complexity: it needs a trustworthy change marker, it must remember where it stopped, it needs merge logic, and a row deleted in the source leaves nothing to copy, so the target keeps it unless deletes are handled separately. Choose a full load when the table is small (a 200-row country list), when the source has no reliable change marker, for the very first load, to rebuild a target after a bug, or when deletes must be reflected and you have no other way to see them. Many teams run incremental nightly and a periodic full reload to correct drift."
+    }
+  ]
+}
