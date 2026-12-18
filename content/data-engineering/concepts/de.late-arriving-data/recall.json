@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "handle-late-records",
+      "prompt": "A sale that happened on Monday only reaches your daily batch pipeline on Wednesday. Why would a simple daily job get Monday's total wrong, and how do you handle late-arriving records?",
+      "answer": "Each record has an event time (when it happened, Monday) and an arrival time (when the pipeline received it, Wednesday). Reports group by event time. A job that only builds the total for its own run date picks up the late row but never rebuilds Monday, so Monday's total stays wrong with no error. The standard fix is a lookback window: every run rebuilds the last N event days (for example the last 3) from all rows those days now have, overwriting those days' results instead of appending, so rebuilding is idempotent and Monday is corrected on Wednesday's run. A variant rebuilds exactly the event days touched by newly arrived rows. Size the window from how late data actually arrives, trading coverage against compute cost, and plan for rows later than the window: a periodic wider rerun, or set them aside, count them and alert."
+    }
+  ]
+}
