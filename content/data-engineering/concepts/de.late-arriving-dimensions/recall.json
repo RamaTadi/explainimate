@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "late-dimension-row",
+      "prompt": "A sale arrives for customer 205, but customer 205 is not in the customer dimension yet. How do you load the fact, and what happens when the customer row finally arrives?",
+      "answer": "Do not drop the fact (revenue goes missing) and do not store a NULL key (inner joins to the dimension silently drop it). Option 1, the Unknown member: the dimension has one special row, typically key -1 named Unknown. Load the fact now with customer_key = -1 and keep its natural key (customer_id 205) on the fact or in a side table. Totals are correct immediately, under an Unknown bucket. When customer 205 arrives and gets surrogate key 12, a fix-up job updates facts where customer_key = -1 by joining on customer_id, choosing the dimension version whose valid_from/valid_to window contains the fact's date (a Type 2 dimension can have several versions). Option 2, the inferred member: at fact-load time insert a placeholder dimension row for 205 with Unknown attributes; it gets a real key that the fact uses immediately, and when the real data arrives the placeholder is filled in place (it was never a real version, so no history is kept) and the facts need no update. Unknown member is simpler but needs re-keying; inferred member avoids fact updates but the dimension load must complete placeholders. Monitor how many facts are waiting."
+    }
+  ]
+}
