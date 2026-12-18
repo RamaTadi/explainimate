@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "small-files",
+      "prompt": "What is the small files problem, why does it slow queries down, where do the small files come from, and how do you fix and prevent it?",
+      "answer": "It is when a table is stored as thousands of tiny files instead of a few large ones. Every file carries a fixed cost that does not depend on its size: the engine lists it, sends a request to object storage to open it, reads its footer (Parquet metadata) and schedules work for it. For a large file that overhead is small next to the data; for a tiny file it can exceed the read itself. So 1 GB stored as 1,000 files of 1 MB pays the overhead 1,000 times, while the same 1 GB as 8 files of 128 MB pays it 8 times, and the table metadata also grows with every file. Small files come from frequent writes (a file per micro-batch or per run), over-partitioning (each folder holds a sliver), and many parallel tasks each writing its own file into every partition. The fix is compaction: a job reads a partition's small files, rewrites them as a few large files (commonly about 128 MB to 1 GB each), then the small files are removed, usually on a schedule. Prevention: batch data for longer, reduce the number of output files before writing (for example repartition), and avoid partitioning on high-cardinality columns."
+    }
+  ]
+}
