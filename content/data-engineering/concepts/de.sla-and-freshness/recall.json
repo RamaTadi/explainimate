@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "data-sla-freshness",
+      "prompt": "What is a data SLA, how do you measure freshness, and why is alerting only on failed jobs not enough?",
+      "answer": "Freshness is how old the newest data in a table is. Measure it by recording when each load finishes (a loaded_at column) and regularly computing now() minus MAX(loaded_at); using MAX(event_time) instead measures how far behind the real world the data is, including delays before the pipeline. An SLA (service level agreement) is the promise to the data's users, for example \"the sales table is at most 2 hours old\" or \"ready by 7:00\". An SLO (service level objective) is the team's stricter internal target, for example 1.5 hours, and the alert fires when it is crossed, so the team can act before the SLA is broken. Failure alerts are not enough because a pipeline can be late without failing: a run waiting on a late upstream file raises no error, yet the data goes stale and the SLA is breached. Only a freshness check catches that."
+    }
+  ]
+}
