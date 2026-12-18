@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "client-vs-cluster-mode",
+      "prompt": "What is the difference between Spark's client mode, cluster mode and local mode? Which would you use for a scheduled nightly job, and why can the wrong choice make it fail?",
+      "answer": "The deploy mode decides where the driver, the process that runs your program and coordinates executors, runs. In client mode the driver runs on the machine that submitted the job (a laptop, notebook server or edge node) while executors run in the cluster; output prints directly to that machine, which suits notebooks, exploration and debugging. But if that machine sleeps, shuts down or loses its network connection, the driver dies, the executors have nobody to report to, and the whole application fails; the driver is also further from the executors. In cluster mode spark-submit ships the program to the cluster and the cluster manager starts the driver on a cluster machine, so the submitting machine can disconnect and logs are kept in the cluster; this is the normal choice for scheduled production jobs such as a nightly job. Local mode (--master local[N] or local[*]) runs the driver and the work as threads in a single process on one machine, with no cluster, for development, tests and small samples. A nightly job run in client mode from a laptop or a short-lived session fails as soon as that session ends, which is why production uses cluster mode."
+    }
+  ]
+}
