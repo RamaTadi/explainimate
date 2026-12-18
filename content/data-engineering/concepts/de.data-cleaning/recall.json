@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "nulls-dupes-outliers",
+      "prompt": "How do you handle missing values, duplicates and outliers when cleaning data in a pipeline? Walk through what you do for each and how you make sure you did not lose rows by accident.",
+      "answer": "First measure: count rows, nulls per column, duplicate rows, values that do not fit the type and the min and max of numbers, so you know what you are fixing. Duplicates: remove exact repeats, or keep one row per business key, so totals are not double counted. Types: cast text to the real type (strip '$' and turn '25' into the number 25); a value that cannot be cast becomes a reject, not a silent zero. Missing values: decide per column. An optional column such as city can be filled with a clear default like 'unknown'; a required column such as customer_id cannot be guessed, so that row is rejected. Outliers: a value far outside the normal range, such as 99,999 when orders are usually 10 to 60, is flagged and checked with the source, because it might be a typo or a real big order; never delete or average it silently. Rejected rows go to a quarantine table with a reason, so someone can fix and reload them. Finally reconcile counts: rows in = clean rows + quarantined rows + duplicates removed, for example 6 = 3 + 2 + 1."
+    }
+  ]
+}
