@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "propagate-deletes",
+      "prompt": "A customer is deleted in the source database. How do you propagate that delete to the warehouse, and when would you choose a soft delete over a hard delete?",
+      "answer": "First the pipeline has to see the delete: an incremental extract that asks for rows changed since the last run never returns a deleted row, so use a CDC delete event or compare the full set of source keys with the target keys and treat missing keys as deleted. Then choose how to apply it. A hard delete removes the target row (DELETE ... WHERE id = 2): the target mirrors the source and queries stay simple, but history is lost and old facts point at a key nobody can name. A soft delete keeps the row and sets a flag such as is_deleted = TRUE (often with deleted_at): history and past facts stay readable and you can count customers as of an earlier date, but every query must filter the flag, usually through a view such as active_customers, and the table keeps growing. Choose soft for analytical tables that report on history; choose hard for copies that must mirror the source and whenever a person's data must be truly erased under privacy rules."
+    }
+  ]
+}
