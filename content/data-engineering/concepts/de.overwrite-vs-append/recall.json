@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "write-modes-rerun",
+      "prompt": "Compare append, overwrite and merge as write modes: what each does when a daily job is rerun, the main danger of overwrite, and when you would choose each.",
+      "answer": "Append adds the new rows to what is already there. It is cheap but not idempotent: rerunning the same day writes that day's rows a second time, so totals double. Overwrite replaces data instead of adding. Scoped to the partition the run owns (for example INSERT OVERWRITE ... PARTITION (dt = '2025-01-02'), or Spark with dynamic partition overwrite) it is rerun-safe: the day is rebuilt and other days are untouched. The danger is overwriting the whole table with one day's data, which deletes every other day; in Spark a plain mode('overwrite') on a partitioned table does exactly that by default. Merge (upsert) matches incoming rows to the table on a key such as order_id, updating matches and inserting new keys, so nothing is duplicated; it is rerun-safe and handles rows that change after they were first written, but costs more because every key must be looked up. Choose append for rows that are new every run when reruns cannot happen, partition overwrite for jobs that rebuild a whole day or hour, and merge for keyed records that can change later, such as order status or CDC feeds."
+    }
+  ]
+}
