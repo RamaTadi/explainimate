@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "compaction-safe",
+      "prompt": "Walk through how compaction works in a lake table format, why queries running at the same time are not affected, and how you pick the target file size.",
+      "answer": "Compaction rewrites many small files into fewer files of a target size without changing any rows. Plan: read the latest snapshot (the list of files that make up the table), pick the small files and group them into bins that add up to about the target size (for example 128 MB). Rewrite: read each bin and write one new file; no snapshot lists the new files, so readers don't see them. Commit: add one new snapshot that removes the small files and adds the new ones, atomically. Queries that started earlier keep reading the old snapshot to the end; new queries read the few large files, and the result rows are identical. The old small files stay on disk for time travel until snapshot expiry or vacuum deletes them after the retention period. At commit time the format checks the replaced files are still current: pure appends don't conflict, but if another job updated or deleted rows in those files, the compaction commit is rejected and retried. Target size is a trade-off: too small brings back per-file overhead (listing, opening, footers); too large reduces parallelism, widens min/max ranges so fewer files can be skipped, and makes rewrites expensive. Common targets are roughly 128 MB to 1 GB, often the format default."
+    }
+  ]
+}
