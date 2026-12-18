@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "pull-without-slowing",
+      "prompt": "How do you pull data from a production database into your pipeline without slowing down the application? What else can go wrong when you copy several related tables?",
+      "answer": "Do not run big extract queries on the primary database, the one serving the app: a full scan with joins competes with users for CPU, disk and memory, and the app's response time jumps. Instead read from a read replica, a read-only copy that replication keeps a few seconds behind the primary, so the extract load lands on the replica; or use a snapshot or export, a point-in-time copy of the tables written to files, and load those files with no load on the live database at all. Whatever the source, keep reads small: only the columns you need, only rows changed since the last run (a high-water mark), in chunks by key range, and ideally off-peak. The second problem is consistency. If orders is copied at 09:30 and customers at 09:00, an order from a customer created at 09:10 has no matching customer, so an INNER JOIN in the warehouse silently drops it. Read all related tables from one snapshot, or inside one transaction set to see a single snapshot, so they reflect the same moment. For continuous low-impact ingestion of changes, change data capture reads the database's change log."
+    }
+  ]
+}
