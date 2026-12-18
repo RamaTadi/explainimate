@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "staging-swap",
+      "prompt": "How do you rebuild a table so readers never see empty or half-written data, and what goes wrong if you try it with a folder rename on object storage?",
+      "answer": "Overwriting in place is unsafe: the job deletes the old data and writes the new data over minutes, so readers see an empty or partial table, and a crash leaves old data gone and new data incomplete. Instead use write-audit-swap: (1) write the complete new output to a staging table or temporary location that readers never query, while they keep using the old version; (2) validate it, for example row counts, nulls and totals, and stop if it fails, so nobody ever sees bad data; (3) switch readers to the new data with one atomic step, such as two renames inside one transaction in a database with transactional DDL like Postgres, recreating a view that readers query, a warehouse table-swap command, or a table format commit; (4) keep the old version briefly for rollback, then drop it. Readers therefore see either the old or the new version, never a mix. On object storage, folders are just shared name prefixes, so a folder rename copies and deletes files one by one and is not atomic; a reader can see a mix. There you swap a pointer instead: a catalog entry pointing at the current folder, a view, or a table format's commit."
+    }
+  ]
+}
