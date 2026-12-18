@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "write-merge",
+      "prompt": "Today's changed customer rows are in staging_customers(id, name, city). Write the MERGE that loads them into customers, explain what happens to matched and unmatched rows, and name one thing that must be true of the staging batch.",
+      "answer": "MERGE INTO customers AS t USING staging_customers AS s ON t.id = s.id WHEN MATCHED THEN UPDATE SET city = s.city WHEN NOT MATCHED THEN INSERT (id, name, city) VALUES (s.id, s.name, s.city); For each staging row the database looks for a target row with the same key. If one exists (matched) it is updated, for example Ben's city changes from London to Paris. If none exists (not matched) the row is inserted as new. Target rows with no staging row are left unchanged. Rerunning the same MERGE with the same batch changes nothing, so the load is idempotent and safe to retry, unlike a plain append, which would duplicate rows. The staging batch must contain at most one row per key: if two staging rows match the same target row, the MERGE fails because it cannot decide which should win, so deduplicate the batch first, keeping the latest row per key."
+    }
+  ]
+}
