@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "resume-after-failure",
+      "prompt": "Your five-step nightly pipeline crashes during step 3. How do you make it resume from step 3 instead of step 1, and what two rules keep the resume correct?",
+      "answer": "Keep a checkpoint: a small durable record (a table, a file in storage, or the orchestrator's task state) of which steps have finished. Each step reads its input from storage and writes its output to storage. On restart the job reads the checkpoint, skips the steps listed as done (steps 1 and 2) and starts at step 3. Two rules keep it correct. First, save the checkpoint only after the step's output is completely written; otherwise a crash in between could mark a step done whose data is missing. Second, every step must be idempotent: the failed step may have left half-written output, so when it reruns it must overwrite that output rather than add to it, giving the same result as a single clean run."
+    }
+  ]
+}
