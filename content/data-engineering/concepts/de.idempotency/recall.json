@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "idempotent-job",
+      "prompt": "What does it mean for a pipeline job to be idempotent, what happens to a non-idempotent job when it runs twice, and how do you make a daily job idempotent?",
+      "answer": "A job is idempotent when running it once or many times for the same input leaves the same output. Jobs are rerun constantly (retries after timeouts, restarts after crashes, backfills, manual reruns), so this matters. A non-idempotent job such as a blind INSERT of the day's totals adds a second copy each time it runs: the day's 500 becomes two rows and the dashboard shows 1,000. To make a daily job idempotent: (1) fix the input window with a parameter, the date the run is for, instead of computing 'yesterday' from the clock, so a rerun tomorrow still processes the same day; (2) replace the slice the run owns instead of appending: delete and insert that date inside one transaction, overwrite that date's partition, or merge (upsert) on a unique key so a repeat updates rather than adds; (3) keep the logic deterministic, with no random ids or current timestamps in keys, so the same input gives the same output. Then a rerun or backfill is simply running it again."
+    }
+  ]
+}
