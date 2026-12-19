@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lag-and-rebalance",
+      "prompt": "What is consumer lag, how is it measured, and what triggers a consumer group rebalance? Explain why lag spikes during a rebalance and how you would stop a group that keeps rebalancing.",
+      "answer": "Consumer lag is how far a consumer group is behind the newest data. Per partition it is the log end offset (the offset the next written message will get) minus the group's committed offset (the next message the group will read); the group's lag is the sum. Small steady lag is healthy; lag that keeps growing means consumers process slower than producers write, so results go stale, and if it outlasts retention, messages are deleted unread. A rebalance reassigns the group's partitions when membership changes: a consumer joins (scaling out), leaves, or is judged dead because it stopped heartbeating or took too long between polls, or when the topic gains partitions. Partitions being moved are paused while the group agrees on the new assignment, so their lag rises; the new owner resumes from the committed offset, so anything processed after the last commit is processed again. After the rebalance, more consumers share the work (up to one per partition) and lag falls. A group that keeps rebalancing usually has consumers that exceed the poll time limit on large or slow batches, get kicked out and rejoin. Fixes: process smaller batches per poll, set the time limit to fit real processing time, commit regularly, and use cooperative rebalancing so only the partitions that must move are paused."
+    }
+  ]
+}
