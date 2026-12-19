@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "retention-vs-compaction",
+      "prompt": "How long does Kafka keep messages, and how is log compaction different from normal retention? Say what each one deletes and when you would use compaction.",
+      "answer": "Kafka keeps messages after consumers read them; reading never deletes anything. With normal retention (the delete policy), each partition's log is stored as segments, files of consecutive offsets. When every message in an older segment is past the retention time, or the partition passes its size limit, Kafka deletes that whole segment, whether or not anyone read it. A consumer that was offline longer than that finds its old offsets gone and must restart from the oldest remaining message; remaining messages keep their offsets. Log compaction is a different cleanup policy: a background cleaner drops every message whose key appears again later in the log, so at least the latest message per key survives, with order and offsets unchanged (only gaps). A message with a key and an empty value, a tombstone, marks the key as deleted and is itself removed after a while. Use retention for event streams like clicks or orders where old events stop mattering; use compaction for changelog topics holding current state per key (user profiles, a CDC copy of a table), so a new consumer reading from the start rebuilds the full current state."
+    }
+  ]
+}
