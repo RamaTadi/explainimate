@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "stop-conditions-and-penalties",
+      "prompt": "An LLM generates one token at a time. What are the three ways generation stops, and how do frequency and presence penalties change which token is picked?",
+      "answer": "Each turn of the loop the model scores every candidate token, one is picked and appended, and then three checks run. (1) The model produced its special end token: it finished naturally (finish reason \"stop\"). (2) The text now contains a stop sequence you passed, for example \"\\nUser:\" so the model cannot write a fake next user turn: generation ends and the stop text is trimmed off (also \"stop\"). (3) The reply reached max_tokens: it is cut wherever it is, maybe mid-sentence (finish reason \"length\"). Penalties act before the pick, on the scores. The frequency penalty subtracts penalty × count, where count is how many times that token already appears, so a word used three times is pushed down three times as hard. The presence penalty subtracts a fixed amount once a token has appeared at all, whatever the count, which nudges the model toward new words or topics. Example with illustrative numbers: \"very\" has the top score 2.0 after appearing 3 times; a frequency penalty of 0.5 lowers it to 0.5 and its chance drops from 0.41 to 0.14, while a presence penalty of 0.5 lowers it only to 1.5. Small positive values cut repetition; large ones push the model away from words it genuinely needs, such as names or \"the\"."
+    }
+  ]
+}
