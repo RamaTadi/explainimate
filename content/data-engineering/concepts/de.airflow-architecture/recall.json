@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "explain-airflow-architecture",
+      "prompt": "Explain Airflow's architecture: what are the scheduler, executor, workers, metadata database and web UI, and how does one task get from a line in a DAG file to \"success\"?",
+      "answer": "DAG files are Python files in a DAGs folder that define tasks and their dependencies. The scheduler parses them regularly, stores each DAG's structure and schedule in the metadata database, and when a schedule is due creates a DAG run (one run of the whole DAG for one date). It then checks which task instances are ready, meaning all their upstream tasks have succeeded, and marks them scheduled. The executor is the scheduler's plug-in for how tasks are run: in local processes, through a queue to a pool of Celery workers, or as Kubernetes pods. It takes ready tasks (state queued) and sends them to a worker. The worker runs the task's code and reports its state, running and then success or failed, which is written to the metadata database (usually Postgres or MySQL). That database is the source of truth for DAG runs, task states, retries, XComs and connections. On its next loop the scheduler sees the success, finds the downstream tasks that are now ready and queues them. The web UI only reads the database to show the green and red boxes, logs and history. Because everything coordinates through the database, a dead worker is noticed when its task stops reporting, and the task can be marked failed and retried."
+    }
+  ]
+}
