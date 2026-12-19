@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lora-why-cheap",
+      "prompt": "What is LoRA, why is it so much cheaper than full fine-tuning, and what does the rank r mean?",
+      "answer": "LoRA (low-rank adaptation) freezes each large weight matrix W in the model and learns its change as the product of two thin matrices: ΔW = B·A, where B is d × r and A is r × d and the rank r is small (for example 8). The layer computes W·x + B·A·x; only A and B receive gradients and optimizer state. For a 4096 × 4096 matrix (about 16.8 million numbers), r = 8 gives 2 × 4096 × 8 = 65,536 trainable numbers, about 0.4%, so training memory is roughly the frozen model plus a little, and each task's saved update is only megabytes. It works because the change a task needs is usually simple enough to be described by a few directions. Rank r is the number of independent directions the update can use: with r = 1 every row of B·A is a multiple of A; higher r gives more capacity but more parameters. B is initialised to zero, so B·A starts at zero and training begins from the exact pretrained model. After training, W + B·A can be merged into one matrix, so inference is no slower; or A and B can be kept separate and swapped per task on one shared base model."
+    }
+  ]
+}
