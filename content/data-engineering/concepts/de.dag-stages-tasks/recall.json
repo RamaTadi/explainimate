@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "dag-stages-tasks",
+      "prompt": "How does Spark turn your code into jobs, stages and tasks? What is the DAG, where do stage boundaries fall, and how many tasks does a stage have?",
+      "answer": "Transformations only build a plan. When an action such as write or count runs, Spark starts a job for it: one action, one job. The job's steps form a DAG, a directed acyclic graph, meaning steps joined by arrows that only point forward and never loop back. Spark cuts the DAG into stages at every shuffle, the point where rows must be regrouped across machines by a key, as in groupBy, join or orderBy. Steps that need no regrouping, such as read, filter and select, are chained together inside one stage and run back to back on the same rows. Each stage runs as one task per partition: a stage reading 4 partitions runs 4 tasks, and the stage after a shuffle runs one task per shuffle partition, a number set by a configuration setting. Tasks run in parallel, one per executor core, and a stage only starts after every task of the stage it depends on has finished, because it needs all of their regrouped output. So more partitions means more parallel tasks, and every shuffle adds a stage and a wait. You can see jobs, stages and task counts in the Spark UI."
+    }
+  ]
+}
