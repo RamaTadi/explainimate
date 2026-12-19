@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "contrastive-and-hard-negatives",
+      "prompt": "When would you fine-tune an embedding model, how does contrastive training work, and what are hard negatives?",
+      "answer": "**When:** after measuring that a general embedding model retrieves the wrong passages on a test set of your own queries, typically in a domain with jargon, product codes or unusual meanings, and when you have hundreds to thousands of real (query, right passage) pairs (from search logs, FAQs, tickets). **How:** each training batch holds pairs. The model scores every query against every passage; the matching passage is the **positive**, the other passages in the batch are **negatives** (in-batch negatives, free). The **contrastive loss** applies softmax over each query's scores and penalises a low probability on the positive (negative log of it). Gradient descent pulls positives closer and pushes negatives apart in the embedding space. **Hard negatives** are wrong passages that look similar to the query (for example the top wrong results of the current search). Easy negatives already score low and contribute almost no loss; hard negatives take much of the probability, so they produce most of the learning signal and teach fine distinctions. Afterwards, evaluate on held-out queries and re-embed every stored document, since vectors from the old and new model are not comparable."
+    }
+  ]
+}
