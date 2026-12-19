@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "two-clocks",
+      "prompt": "What is the difference between event time and processing time? A phone sends a click that happened at 10:00:30 but reaches your job at 10:03:10: which minute does it count in under each, and which would you use for a clicks-per-minute report and why?",
+      "answer": "Event time is when the event happened, stamped on it by the source (the phone, sensor or server); processing time is when the stream job sees it, by the job's own clock. They differ because events travel: network delays and offline devices make events arrive late and out of order. Grouped by processing time, the click counts in minute 10:03, the minute it arrived; grouped by event time it counts in 10:00, when it happened. For a clicks-per-minute report I would use event time: it says what really happened in each minute and is repeatable, giving the same counts however late events arrive or however often the stream is replayed, while processing-time results depend on when the job ran and change on replay. The cost of event time is waiting: the job never knows for sure a minute is complete, so it must choose how long to wait for late events (watermarks) and what to do with events later than that. Processing time suits operational metrics about the job itself, such as events handled per minute."
+    }
+  ]
+}
