@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "trigger-on-file-arrival",
+      "prompt": "A partner drops a daily file into storage, usually around 01:30 but sometimes hours late. Your pipeline runs on a schedule at 02:00. What goes wrong, and how would you trigger the pipeline instead? What is the risk of your fix?",
+      "answer": "A time-based trigger starts the run at a fixed clock time whether or not the input is there. When the file is late, the 02:00 run finds nothing: it either fails, or worse, loads an empty or partial day and reports success, so the dashboard is silently wrong. Two fixes. First, a sensor: keep the 02:00 schedule but make the first task a sensor that checks for the file every few minutes and lets the load start as soon as it appears; give it a timeout so it fails and alerts if the file never comes. Second, an event-based trigger: the storage service sends a notification when the file lands (or an upstream DAG marks a dataset as updated), and that event starts the run immediately, with no clock and no polling. Event triggers react fastest and never run on missing data, but they have a blind spot: if the file never arrives, no event fires, no run starts and nothing fails, so nobody is told. Add a freshness or deadline check, for example an alert if no successful run has happened by 06:00. Time-based triggers remain the right choice when inputs are reliably ready at a known time or when a report must go out at a fixed hour."
+    }
+  ]
+}
