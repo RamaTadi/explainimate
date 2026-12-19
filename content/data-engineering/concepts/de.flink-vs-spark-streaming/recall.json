@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "flink-vs-spark",
+      "prompt": "An interviewer asks: \"What is the difference between Spark Structured Streaming and Flink, and when would you choose each?\" Explain how each processes an incoming event and what that means for latency.",
+      "answer": "Spark Structured Streaming, in its normal mode, is micro-batch: on every trigger (say every second, or as soon as the previous batch finishes) it takes all the events that arrived since the last batch, runs them through the query as a small batch job, and writes the results. An event therefore waits for the next trigger plus the batch's run time, so latency is typically from a fraction of a second to a few seconds. Flink is a true streaming engine: its operators run continuously and each event is processed the moment it arrives and passed straight to the next operator, so results come out in milliseconds. Both keep state, use event time and watermarks, and recover from failures with checkpoints. Choose Spark when second-level latency is fine, the team already uses Spark, and you want the same DataFrame code for batch and streaming with high throughput. Choose Flink when you need millisecond latency (fraud checks, alerting) or detailed control over event time, timers and large state, accepting a separate system to run. The deciding question is how quickly someone must act on the result."
+    }
+  ]
+}
