@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "udf-cost",
+      "prompt": "What is a UDF in PySpark, and why is a Python UDF usually much slower than an equivalent built-in function?",
+      "answer": "A UDF (user-defined function) wraps your own Python function so Spark can apply it to a column, row by row. A built-in function such as F.upper is an expression the engine understands: it runs inside the executor's JVM (the Java virtual machine that runs Spark's engine) directly on Spark's compact binary rows, can be fused with neighbouring steps by generated code, and is visible to the Catalyst optimizer. A Python UDF runs in a separate Python worker process: Spark must convert each row out of its internal format, send it to Python, call the function once per row, send the result back and convert it again. That boundary crossing and per-row call cost dominate. The UDF is also a black box to Catalyst, which cannot push filters through it, simplify it or reason about its result. So: use built-in functions or SQL expressions first; if custom Python is unavoidable, prefer a pandas (vectorized) UDF, which moves data in large columnar batches and works on whole columns at once; use a plain row-by-row Python UDF last."
+    }
+  ]
+}
