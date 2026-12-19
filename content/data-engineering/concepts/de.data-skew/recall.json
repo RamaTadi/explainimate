@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "skew-and-salting",
+      "prompt": "A Spark join stage has 199 tasks that finish in seconds and one that runs for an hour. What is happening, why don't more executors help, and how would you fix it, including how salting works?",
+      "answer": "This is data skew: one join key (a hot key, such as one huge customer or a NULL/default value) has far more rows than the others. The shuffle sends every row with the same key to the same partition, because the same key always hashes to the same partition number, so one task gets most of the data while the others finish and sit idle; the stage ends only when that straggler ends, and it may spill to disk or run out of memory. More executors or more shuffle partitions do not help, because the hot key's rows still all go to one partition. You confirm it in the Spark UI (one task's duration and input far above the median) or by counting rows per key. Fixes: if the other side is small, broadcast it, so there is no shuffle at all; let adaptive query execution split the skewed partition; filter or handle the hot value separately (for example NULL keys); or salt the key. Salting adds a random number from 0 to N-1 to each row of the big side, so the hot key becomes N different keys (key, salt) that hash to different partitions; the other side is replicated N times, once per salt value, so every (key, salt) still finds its match; then join on key and salt. The cost is that the replicated side grows N times. For skewed aggregations, aggregate by (key, salt) first, then aggregate the partial results by key."
+    }
+  ]
+}
