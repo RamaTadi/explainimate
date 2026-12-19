@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "chat-exceeds-window",
+      "prompt": "A chat has grown longer than the model's context window. What are your options for deciding what to send, and what does each one cost you?",
+      "answer": "The model is stateless, so the app re-sends history on every call and must choose what fits. (1) Truncate, also called a sliding window: always keep the system message, then add the newest turns until the token budget is used, and drop the oldest. It is simple, cheap and predictable, but anything said early, such as 'I'm vegetarian', silently disappears and the model may contradict it. (2) Summarise: replace older turns with a short summary written by the model (often updated as the chat grows), plus the recent turns verbatim. It keeps the gist of the whole chat in few tokens, but costs an extra model call, and details can be dropped or distorted in the summary. (3) Retrieve: store every old turn in a searchable store and, for each new message, fetch only the few old messages most related to it (for example by comparing embeddings, number lists that capture meaning) and add them to the prompt. Exact details stay available without sending everything, but it is more complex and the search can miss the message that mattered. Production apps often combine them: system message + running summary + retrieved old turns + the latest few turns, all inside a token budget. Keeping important facts the user states (name, constraints) in a pinned note is a common extra safeguard."
+    }
+  ]
+}
