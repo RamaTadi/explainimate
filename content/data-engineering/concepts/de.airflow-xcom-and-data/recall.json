@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "xcom-big-data",
+      "prompt": "What is XCom in Airflow, how does a value get from one task to the next, and why shouldn't a task return a 5-million-row DataFrame through it? What do you do instead?",
+      "answer": "XCom (cross-communication) is Airflow's way of passing a small value between tasks. Tasks may run on different workers, often different machines, so they cannot share Python variables, memory or local files. When a task returns a value (or pushes one explicitly), Airflow serialises it and stores it as a row in the metadata database, keyed by DAG run, task and key; a downstream task pulls it (xcom_pull, or simply as a function argument with the @task decorator). Because the value lives in the metadata database, which the scheduler and web UI rely on for every task state, a 5-million-row DataFrame turned into one huge row bloats that database, slows every query the scheduler and UI make, and may hit the database's size limit or fail to serialise at all. Instead, the upstream task writes the data to shared storage such as object storage (for example a Parquet file under a path that includes the run date) and returns only the path; the downstream task pulls the path from XCom and reads the data from storage itself. XCom should carry identifiers, paths, counts and flags, not datasets."
+    }
+  ]
+}
