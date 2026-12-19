@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "shuffle",
+      "prompt": "What is a shuffle in Spark, how does it work step by step, why is it expensive, and which operations trigger one? How do you reduce its cost?",
+      "answer": "A shuffle redistributes rows across executors so that all rows with the same key end up in the same partition; it is needed by wide transformations such as groupBy with an aggregation, join (unless one side is broadcast), distinct, orderBy, repartition and window functions with PARTITION BY. Step by step: in the map side, at the end of the earlier stage, every task computes a destination for each row from its key, typically hash(key) modulo the number of shuffle partitions, and writes its rows into one bucket per destination in shuffle files on its executor's local disk. Then, in the next stage, each reduce task fetches its bucket from every map task's files over the network, merges them and continues, for example summing per key. It is expensive because rows are serialized into bytes, written to disk, sent across the network, read back and deserialized, memory can overflow and spill, and the next stage cannot start until every map task has finished. To reduce it: filter rows and select only the needed columns before the wide step, rely on partial aggregation (for sums and counts Spark first combines rows inside each partition and ships one partial result per key), broadcast a small table in a join instead of shuffling the big one, and avoid unnecessary repartition or orderBy."
+    }
+  ]
+}
