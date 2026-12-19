@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "reconcile-source-target",
+      "prompt": "After a nightly load, how would you verify the warehouse table matches the source, and why is comparing row counts alone not enough?",
+      "answer": "Run the same aggregates on the source and the target for the same closed window (for example one order_date): the row count, a checksum such as SUM(amount) or a combined hash of every row, and COUNT(DISTINCT key). Compare them and store the result; alert if any differ. Row counts alone are not enough because errors can cancel out: if one row is missing and another is loaded twice, both sides still show the same count, but the sum and the distinct key count change. When a number disagrees, compare the keys themselves (set difference for missing keys, group by key with count > 1 for duplicates) to find the exact rows. Reconciling per day or partition keeps the search small, and comparing a closed window avoids false alarms from rows still arriving."
+    }
+  ]
+}
