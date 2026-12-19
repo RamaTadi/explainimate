@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "design-daily-sales-pipeline",
+      "prompt": "Design a pipeline that gives the finance team yesterday's sales by store on a dashboard every morning. Walk through it end to end, including how it stays correct when a run fails or old data changes.",
+      "answer": "First clarify requirements: the source (an orders table in the app database), the consumer (a finance dashboard), the freshness deadline (for example ready by 06:00), the volume, and how far back data can change. Ingest incrementally: each run extracts only rows whose updated_at is greater than the last saved watermark, so the source is not fully scanned every night. Land the extract unchanged in bronze, append-only and partitioned by load date, so any day can be replayed. Build silver from bronze: cast types, drop or quarantine bad rows, and deduplicate to the latest version of each order_id with an upsert (merge). Build gold from silver: daily sales per store per day, which the dashboard reads. Orchestrate it as one daily DAG (extract, bronze, silver, checks, gold) with retries, scheduled early enough to meet the deadline. Make every task idempotent: a run for a date overwrites that date's partitions instead of appending, so a retry or rerun gives the same result instead of double counting. Put data quality checks before gold (row count close to normal, order_id unique, no null amounts, data fresh); if one fails, stop, keep yesterday's good gold, and alert the owner. Because orders can change after their day, such as refunds, each run rebuilds the last few days of gold (a lookback window), and when logic changes, backfill past dates by rerunning the DAG for them, which is safe because the tasks are idempotent. Finally mention monitoring of run time and freshness against the deadline."
+    }
+  ]
+}
