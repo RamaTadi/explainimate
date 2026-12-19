@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-denormalise",
+      "prompt": "Why would you denormalise into one big wide table for analytics instead of querying a star schema? What do you give up, and how would you combine the two?",
+      "answer": "A one big table (OBT) pre-joins the fact table with its dimension attributes, so each sale row already carries the customer's region, the product's category and so on. Queries then run with no joins: they are simpler for analysts and BI tools to write, and often faster, because the warehouse does not have to match keys across tables at query time. The extra width is cheap in a columnar warehouse: a query reads only the columns it names, and repeated values such as the same region on thousands of rows compress very well. What you give up: dimension attributes are copied onto every fact row, so a change to one value (a customer's region is corrected) means rewriting every row for that customer instead of one dimension row; each wide table tends to serve one set of questions, so you end up with several of them; and the copies can drift out of step if they are not rebuilt together. The usual design keeps the star schema in the marts layer as the source of truth and builds wide tables from it for heavily used dashboards, rebuilding them whenever the star changes."
+    }
+  ]
+}
