@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "three-windows",
+      "prompt": "Explain tumbling, sliding and session windows. For clicks at seconds 2, 7, 9, 21, 24, 41, 44, 47 and 55, how many windows does the click at 24 fall into with 20-second tumbling windows, and with 20-second windows that slide every 10 seconds? What is a session window used for?",
+      "answer": "A window cuts an endless stream into finite groups of events, usually by event time, so each group can be aggregated and emitted. Tumbling windows have a fixed size and do not overlap: with 20-second windows, [0,20), [20,40), [40,60), every event is in exactly one, so the click at 24 is only in [20,40) (counts 3, 2, 4). Sliding (also called hopping) windows have a fixed size but start more often than their size, so they overlap: 20-second windows starting every 10 seconds give [0,20), [10,30), [20,40), [30,50), [40,60) with counts 3, 2, 2, 3, 4, and the click at 24 is in two windows, [10,30) and [20,40). Tumbling suits per-period reports (per minute, per hour); sliding suits smooth, frequently updated figures like 'last 5 minutes, updated every minute'. Session windows have no fixed size: a session stays open while events keep arriving and closes after a gap of inactivity; with a 10-second gap the clicks form sessions {2,7,9}, {21,24}, {41,44,47,55}. They are usually kept per user to measure visits. Every open window holds state until it closes, and because events arrive late the job must decide how long to keep it open (watermarks)."
+    }
+  ]
+}
