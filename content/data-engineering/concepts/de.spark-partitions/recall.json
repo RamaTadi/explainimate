@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-a-partition",
+      "prompt": "What is a partition in Spark, how does the partition count affect a job, and what goes wrong with too few or too many partitions?",
+      "answer": "A partition is one chunk of a DataFrame's rows that lives on one executor. In each stage Spark runs one task per partition, and each core runs one task at a time, so the number of partitions caps how many cores can work at once. Too few partitions (fewer than the cores) leave cores idle, and each task is big, so it is slow and may run out of memory and spill to disk. Too many tiny partitions waste time, because every task has a fixed cost to schedule, start and track, and that overhead can exceed the real work; written output also becomes many tiny files. Partition counts come from the input (files are split into chunks of roughly a hundred megabytes) and, after a shuffle, from a setting that defaults to 200. A common rule of thumb is a few partitions per core, each around 100 to 200 MB. You check the count with df.rdd.getNumPartitions() and change it with repartition or coalesce."
+    }
+  ]
+}
