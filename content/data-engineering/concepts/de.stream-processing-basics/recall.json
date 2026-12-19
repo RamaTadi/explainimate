@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "stateless-vs-stateful",
+      "prompt": "What is stream processing, and what is the difference between a stateless and a stateful operation? Give an example of each and explain what goes wrong with each one when the job crashes and restarts.",
+      "answer": "Stream processing is a program that runs continuously over an unbounded stream of events (small records of things that happened, each with a time), updating its results as each event arrives rather than waiting for a batch. A stateless operation handles each event on its own and remembers nothing between events: filtering only purchases, renaming fields, converting a currency, parsing. A stateful operation depends on earlier events and keeps memory between them, called state: a running count or sum per key, deduplication (which ids have been seen), joins between streams, windowed aggregates. After a crash and restart, a stateless step simply continues and gives correct results, because it never needed history. A stateful step that restarts with empty memory produces wrong results, for example counts that start again from zero. That is why stream engines checkpoint: they regularly save the state to durable storage together with the input position reached, and restore both on restart. State also has to be kept bounded, for example by windows or expiring old keys, or it grows forever."
+    }
+  ]
+}
