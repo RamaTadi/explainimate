@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ppo-kl-penalty",
+      "prompt": "In RLHF, what does the PPO step do, why is a KL penalty against the reference model added, and what is reward hacking?",
+      "answer": "In the PPO step, the policy (the LLM being trained) writes answers to prompts, a frozen reward model scores them, and a policy-gradient update makes well-scored answers more likely and poorly scored ones less likely. PPO (proximal policy optimisation) makes this stable in two ways: a value model predicts the total an answer to that prompt usually gets, and the advantage (actual total minus that prediction) drives the update; and clipping limits how much any token's probability can change per update (about 0.8× to 1.2×), so the policy moves in small steps. Reward hacking is when the policy exploits flaws in the reward model, which is only a proxy trained on limited human choices: it drifts toward answers the reward model overrates, such as very long, flattering or repetitive ones, so the score rises while real quality falls. The KL penalty prevents this: a frozen copy of the starting model (the reference) is kept, KL divergence measures how far the policy's token probabilities have moved from it, and the signal becomes total = reward − β × KL. With β = 0.1 (illustrative), a normal answer with reward 2.0 and KL 3 gets 1.7, while a hacked answer with reward 3.5 and KL 25 gets only 1.0, so the honest answer wins. The cost is four large models in memory (policy, value, reference, reward), one reason simpler methods like DPO became popular."
+    }
+  ]
+}
