@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "dlq",
+      "prompt": "What is a poison message, and how does a dead-letter queue help? What must you do so the DLQ is actually useful?",
+      "answer": "A poison message is one that fails every time it is processed, usually because its data is malformed (for example text in a number field), so retries can never succeed. If the consumer keeps retrying it, it never reaches the messages behind it and the whole stream stalls: head-of-line blocking. A dead-letter queue (DLQ) is a side queue for messages that could not be processed. The consumer retries a limited number of times, with growing waits so transient errors such as a busy database can recover, and then moves the message to the DLQ together with its error and moves on, so the main flow keeps going and nothing is silently dropped. To make it useful: alert when messages land in the DLQ, store the error, source and time with each message, fix the bug or the data, then replay (redrive) the messages back into the main queue, ideally with an idempotent consumer. Note the trade-off that skipping a message can break per-key ordering, so a later event for the same key may be processed before the parked one."
+    }
+  ]
+}
