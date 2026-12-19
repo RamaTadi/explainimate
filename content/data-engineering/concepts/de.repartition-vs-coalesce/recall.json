@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "repartition-vs-coalesce",
+      "prompt": "What is the difference between repartition and coalesce in Spark, and when would you use each?",
+      "answer": "Both change a DataFrame's number of partitions. coalesce(n) only reduces the count: it merges partitions that already live on the same executor, so no rows cross the network and there is no shuffle. It is cheap, but the merged partitions can be uneven, and asking for more partitions than you have leaves the count unchanged. Because there is no shuffle, it can also lower the parallelism of the work before it (coalesce(1) can make the whole preceding stage run as one task). repartition(n) does a full shuffle: every row may move, so it is expensive, but it can increase or decrease the count and produces evenly sized partitions; repartition(n, col) also groups rows by a column. Use coalesce to cut the number of output files before a write when shrinking modestly; use repartition to increase parallelism, to fix badly unbalanced partitions, or to group rows by a key."
+    }
+  ]
+}
