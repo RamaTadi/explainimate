@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-attention-quadratic",
+      "prompt": "Why is self-attention said to be quadratic in sequence length, what happens to its cost when you double the input, and why does this matter more for long inputs than the feed-forward layers do?",
+      "answer": "In self-attention every token's query is compared (dot product) with every token's key, so n tokens produce an n × n grid of scores: one per pair. Doubling n quadruples the number of scores (4 tokens → 16, 8 tokens → 64; 1,000 → 1 million, 2,000 → 4 million), and this repeats for every head in every layer. A straightforward implementation also stores the whole n × n grid to apply the row-wise softmax and mix the values, so memory for attention grows with n² too and can run out first. The feed-forward layers process each token independently, so their cost grows linearly with n (double tokens → double work). For short inputs the feed-forward cost dominates, but as inputs grow the quadratic attention term overtakes it, which is why long prompts are slower and more expensive and why models have maximum context lengths. Mitigations such as FlashAttention (avoids storing the full grid, same exact result, still n² compute) or local/sliding-window attention reduce the pain, but all-pairs comparison is the root cause."
+    }
+  ]
+}
