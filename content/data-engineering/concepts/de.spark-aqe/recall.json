@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-aqe-changes",
+      "prompt": "What is adaptive query execution in Spark, what information does it use that the normal optimizer lacks, and what three things can it change at runtime?",
+      "answer": "Adaptive query execution (AQE) re-optimizes a query while it runs. The normal Catalyst optimizer plans everything before execution from estimates, such as file sizes, and it cannot know how many rows a filter or join will really produce. With AQE, Spark runs the query stage by stage; whenever a shuffle stage finishes it has exact statistics, the real size of every shuffle partition, and it re-plans the remaining stages. It can (1) switch a sort-merge join to a broadcast join when one side turns out to be small, skipping the sort and reading the other side's shuffle output locally; (2) coalesce shuffle partitions, merging many tiny partitions (for example from the default of 200) into fewer reasonably sized ones, so you need less manual tuning of the partition count; and (3) handle skewed joins by splitting an oversized partition into several pieces, each joined with a copy of the matching partition from the other side, so no single task straggles. It is on by default today. Its limits: it can only re-plan at shuffle boundaries, so it cannot help a single-stage job or the first scan, and its skew handling targets joins. In explain() the plan appears as AdaptiveSparkPlan with isFinalPlan=false until the query has run."
+    }
+  ]
+}
