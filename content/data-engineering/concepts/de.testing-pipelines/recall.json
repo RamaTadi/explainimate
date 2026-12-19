@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-to-test-a-pipeline",
+      "prompt": "How do you test a data pipeline? Name the layers, what each one catches, and why unit tests alone are not enough.",
+      "answer": "I test in three layers, shaped like a pyramid. At the bottom are many fast unit tests: each transform is written as a small function and tested on tiny hand-made inputs, including edge cases such as nulls, empty input and duplicates, on every code change. They catch logic bugs in my code. In the middle are data tests (assertions on the real output), run on every pipeline run: key columns are not null, ids are unique, values are in the accepted set, and row counts are close to yesterday's; if one fails, the run stops before the data is published and someone is alerted. They catch problems in the data itself, which unit tests cannot, because unit tests use fixed hand-made inputs: if upstream starts sending duplicates while my code is unchanged, every unit test still passes, but the uniqueness data test fails. At the top are a few slow end-to-end runs in a staging environment, a separate copy of production with production-like data, before each release; they catch problems between steps, such as wrong table names, permissions, schema mismatches between tasks or a query that is too slow on real volumes. Unit tests alone are not enough because a pipeline fails as often from changed data as from changed code."
+    }
+  ]
+}
