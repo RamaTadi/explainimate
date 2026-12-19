@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-finetuning-makes-worse",
+      "prompt": "Why can fine-tuning make an LLM worse, and how would you detect and prevent it before shipping?",
+      "answer": "Three common pitfalls. First, overfitting: fine-tuning sets are small and the model is huge, so it can memorise the examples. Training loss (error on the training examples) keeps falling, while validation loss (error on held-out examples never trained on) falls and then rises after a few epochs; from that point the model is memorising word for word rather than learning the task. Fix it by stopping at the lowest validation loss, using fewer epochs or a smaller learning rate, and adding more varied data. Second, catastrophic forgetting: the same weights hold everything the model knows, and training only on the new task shifts them to suit that task, so general abilities such as writing or reasoning can drop sharply. Third, copying flaws and inventing facts: the model imitates its data, so sloppy answers, repeated phrases or a fixed length become habits, and because fine-tuning teaches the style of an answer more easily than new facts, the model can start stating confident wrong details. Detect all of these by scoring both the prompted base model and the fine-tuned model on two held-out sets: a task set for the new job and a general-skills set for what the model could already do. Ship only if the task score rises without the general score collapsing; sometimes the prompted base model is already good enough."
+    }
+  ]
+}
