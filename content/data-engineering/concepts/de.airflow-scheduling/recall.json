@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "logical-date-and-catchup",
+      "prompt": "A daily Airflow DAG has start_date 15 December and is switched on at 09:00 on 19 December. What is the logical date of a run, when does the run for 18 December actually start, and which runs get created with catchup=True versus catchup=False?",
+      "answer": "The logical date (formerly called the execution date) names the period of data a run is responsible for, not the moment it ran. With classic interval-based scheduling, a daily run covers one day, from 00:00 to 24:00, and its logical date is the start of that day; it can only start once the day is over, because only then is all of that day's data in. So the run for 18 December starts at about 00:00 on 19 December. Tasks should use the logical date, for example the {{ ds }} template, rather than \"today\", so rerunning the 18 December run next month still processes 18 December and overwrites that day's partition. When the DAG is switched on at 09:00 on 19 December with start_date 15 December, the completed but never-run days are 15, 16, 17 and 18 December. With catchup=True the scheduler immediately creates runs for all four, oldest first: a built-in backfill. With catchup=False it creates only the most recent one, 18 December, and then continues normally; older history can still be filled with an explicit backfill command. Set catchup explicitly, because the default differs between setups. Besides clock schedules, a DAG can be scheduled on a dataset, so it runs whenever an upstream task updates that data."
+    }
+  ]
+}
