@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "producer-partition",
+      "prompt": "How does a Kafka producer choose the partition for an event, why does the key matter, and what can go wrong?",
+      "answer": "Each event has a value and an optional key. With a key, the producer hashes the key and takes the remainder by the number of partitions: partition = hash(key) mod partition count. The same key always gives the same number, so every event with that key lands in the same partition, and because Kafka keeps order within a partition, that key's events are read in the order they were written. So you key by the entity whose order matters, such as customer, order or account id. Without a key, the producer spreads events across partitions (in turn, usually a batch at a time), which balances load but gives no ordering between related events. Two pitfalls: a hot key, one key much busier than the others, overloads one partition and its consumer while others idle (fix with a better-spread key or a suffix, giving up its ordering); and changing the partition count changes the mapping, so a key's new events go to a different partition than its old ones and ordering across the change breaks, so size the partition count up front."
+    }
+  ]
+}
