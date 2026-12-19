@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "airflow-task-failure",
+      "prompt": "In an Airflow DAG extract >> transform >> load >> cleanup, the extract task calls a flaky API and has retries=2. Walk through what happens when the API is down for an hour. What happens to the downstream tasks, and how do you make sure the temporary files still get cleaned up and the team hears about it?",
+      "answer": "With retries=2 the extract task gets up to three tries. After the first failure it goes to the state up_for_retry and waits retry_delay (say 5 minutes, optionally growing with retry_exponential_backoff) before trying again. If all three tries fail, it is marked failed. Every task then starts according to its trigger rule, which looks at the states of its upstream (directly preceding) tasks. The default rule is all_success: run only if every upstream task succeeded. So transform is marked upstream_failed and never runs, and load is marked upstream_failed too. The cleanup task would also be skipped under the default rule, leaving temporary files behind, so give it trigger_rule=\"all_done\": it runs once every upstream task has finished, whatever the state. Other useful rules: one_failed for an alerting task that should run only when something upstream failed, and none_failed to run as long as nothing failed, which treats skipped branches as fine. To tell the team, attach an on_failure_callback to the task (a function Airflow calls when the task fails, for example to post a chat message) or an alerting task with one_failed. Two cautions: retries only help with transient errors like a timeout or a busy service, not a bug or bad data, and a retry reruns the whole task, so the task must be idempotent."
+    }
+  ]
+}
