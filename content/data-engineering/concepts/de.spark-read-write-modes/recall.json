@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "save-modes",
+      "prompt": "What are Spark's save modes, what does each do when the output path already has data, and what does partitionBy add?",
+      "answer": "When df.write targets a path that already holds data, the save mode decides what happens. append adds the new files next to the existing ones, so rerunning the same job duplicates data. overwrite deletes the existing data and writes the new data in its place. ignore silently does nothing if data already exists, so the new data is not written. error (also called errorifexists) is the default: the write fails with an error saying the path already exists. partitionBy(\"order_date\") writes one sub-folder per value of the column, such as order_date=2026-12-01/, so later reads that filter on that column can skip whole folders. One trap: overwrite combined with partitionBy replaces the whole table by default; with dynamic partition overwrite turned on, it replaces only the partitions present in the new data. On the reading side, CSV columns are text unless you pass inferSchema, which costs an extra pass and can guess wrong (a zip code like 01234 becomes the number 1234), or better, give an explicit schema."
+    }
+  ]
+}
