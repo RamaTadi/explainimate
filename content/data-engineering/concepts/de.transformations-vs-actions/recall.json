@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "transformations-vs-actions",
+      "prompt": "What is the difference between a transformation and an action in Spark? Give examples of each, and say what happens when you call two actions on the same DataFrame.",
+      "answer": "A transformation describes a new DataFrame built from an existing one: filter, select, withColumn, groupBy with an aggregation, join, orderBy, distinct, union. It returns immediately and only adds a step to the plan; no rows are read or moved. An action asks for an actual result, either a value returned to the driver (count, show, collect, take, first) or data written to storage (write). When an action is called, the driver turns the whole plan into tasks, sends them to the executors, and they read the source and run every step. Each action starts its own run, so calling count() and then show() on the same DataFrame reads and processes the source twice. If a DataFrame is reused by several actions, caching it after the first run avoids the repeat. A quick test: if the method gives you back a DataFrame, it is a transformation; if it gives you a number, rows in Python or files on disk, it is an action."
+    }
+  ]
+}
