@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "reward-model-training",
+      "prompt": "What is a reward model in RLHF, what data is it trained on, and what loss does it use? What is one way it can go wrong?",
+      "answer": "A reward model reads a prompt and an answer and outputs a single number, a score for how good the answer is. In RLHF it stands in for human raters, because the policy needs scores for millions of answers. It is usually an LLM (often a copy of the instruction-tuned model) whose next-token output is replaced by one scalar output. Training data is preference pairs: a prompt, the answer a human chose and the answer they rejected; a ranking of several answers is split into all its pairs (4 answers give 6 pairs). The loss uses only the difference of the two scores: the sigmoid of (score chosen − score rejected) is the predicted probability that the chosen answer wins, and the loss is −log of that probability. For example (illustrative) chosen 0.3, rejected 0.8 gives sigmoid(−0.5) = 0.38 and loss 0.97; after training, 2.1 vs −0.4 gives 0.92 and loss 0.08. Gradient descent raises the chosen score and lowers the rejected one. Scores are only meaningful relative to each other. It can go wrong because it is a proxy: it learns any shortcut in the raters' choices, such as preferring longer answers, and a policy optimised against it can exploit that (reward hacking). Check it on held-out pairs for agreement with humans and probe for shortcuts like length."
+    }
+  ]
+}
