@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "design-clickstream-pipeline",
+      "prompt": "Design a clickstream pipeline that powers a live dashboard of page views per minute. Walk through the components, then name the failure points and how your design handles each.",
+      "answer": "First clarify requirements: the event rate at peak, how fresh the dashboard must be (for example within a minute), whether counts must be exact, and how long raw events must be kept for replay. Then follow one event. The app (the producer) sends each click with a unique event_id, the user, the page and the event time (when the click happened). Events go to a Kafka topic, split into partitions keyed by user_id so one user's events stay in order and many consumers can read in parallel. A stream job, running as a consumer group, reads the partitions, parses and validates each event, and sends events that fail to a dead-letter topic instead of crashing. It counts views per page in one-minute windows by event time, with a watermark that waits a chosen delay for late events; events later than that go to a late-data output or are dropped by design. It writes each window's count to the serving table with an upsert keyed by (page, window_start), and its state and Kafka offsets are saved in checkpoints. In parallel the raw events are archived to the data lake, because Kafka keeps them only for a limited time, so any day can be replayed or analysed in batch. Failure points: producer retries create duplicates, handled by the event_id and the idempotent upsert; malformed events, handled by the dead-letter topic and an alert; late events, handled by the watermark; a job crash, handled by restarting from the last checkpoint, where any rewritten windows overwrite the same keys instead of doubling; and growing consumer lag (the job falling behind), handled by monitoring lag and adding partitions and consumers."
+    }
+  ]
+}
