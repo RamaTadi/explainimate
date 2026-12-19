@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-spark-joins",
+      "prompt": "How does Spark join two large DataFrames on a key, and why does the join usually need a shuffle?",
+      "answer": "Each DataFrame is split into partitions spread over the executors, and a task works only on the rows of its own partition. Rows with the same key can sit on different machines (an order for customer 7 on one executor, customer 7's row on another), so no task could match them. Spark therefore shuffles both sides: every row is sent to partition hash(key) % N, using the same function and the same N for both tables, so all rows with a given key, from both tables, land in the same partition. Then each task joins its partition pair locally; for two large tables the default is a sort-merge join, which sorts both sides by the key and walks them together, matching equal keys. The shuffle moves both whole tables across the network and writes shuffle files, which is why joins are often the most expensive part of a job. You avoid it by broadcasting a small table to every executor, or by storing both tables pre-bucketed on the join key."
+    }
+  ]
+}
