@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "make-dag-idempotent",
+      "prompt": "A daily Airflow task runs INSERT INTO sales SELECT * FROM raw_orders WHERE order_date = CURRENT_DATE - 1. Upstream fixes bad data for 18 December and you rerun the 18 December DAG run on 21 December. What happens, and how do you redesign the task so reruns and backfills are safe?",
+      "answer": "Two things go wrong. First, the task reads the clock: on 21 December CURRENT_DATE - 1 is 20 December, so the rerun processes the wrong day and 18 December is never fixed. Second, it appends: INSERT adds 20 December's rows a second time, so that day's totals double. The redesign follows two rules. Parameterise by the logical date: every task uses the date of the data interval the run is for, via the {{ ds }} template, so the 18 December run reads WHERE order_date = '2026-12-18' whenever it runs. Replace, don't append: the run owns exactly one slice of the target, here one day, and rewrites it, either with DELETE FROM sales WHERE order_date = '{{ ds }}' followed by the INSERT in one transaction (so readers never see the day half-written), or by overwriting the day's partition, or with a MERGE on a unique key. Now running the 18 December run once, twice or ten times leaves exactly that day's correct rows. Also keep the task deterministic: read only inputs for its interval, never 'the latest' row of some table, and avoid now() inside the logic. The payoff: a retry after a timeout cannot duplicate data, and a 30-day backfill becomes 30 independent runs that can go in any order or in parallel."
+    }
+  ]
+}
