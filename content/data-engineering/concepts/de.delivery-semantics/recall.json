@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "three-semantics",
+      "prompt": "Explain at-most-once, at-least-once and exactly-once delivery. For a Kafka consumer, what ordering of 'process' and 'commit offset' gives each of the first two, and what does at-least-once mean for duplicates?",
+      "answer": "Delivery semantics say what a failure can do to a message. The root problem is that a sender whose confirmation is lost (a lost ack, or a crash) cannot tell whether the work happened. At-most-once never retries: a message is never duplicated but can be lost. At-least-once retries until confirmed: nothing is lost, but the same message can be delivered or processed more than once, so duplicates must be expected and handled. On a Kafka consumer, committing the offset before processing gives at-most-once: if it crashes after the commit and before processing, the restart resumes after that message and it is skipped. Processing first and committing after gives at-least-once: if it crashes after processing and before the commit, the restart re-reads the message and processes it again. Exactly-once means each message affects the result once; since retries always risk a second copy, it is built as at-least-once plus deduplication, for example an idempotent producer whose numbered messages let the broker drop resent copies, transactions that save output and offset together, or a sink that deduplicates by a unique id. At-least-once with duplicate-tolerant consumers is the common default; exactly-once is used where duplicates cost money, such as payments."
+    }
+  ]
+}
