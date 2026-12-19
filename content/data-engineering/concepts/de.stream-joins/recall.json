@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "join-two-streams",
+      "prompt": "You need to join a stream of ad impressions with a stream of ad clicks on ad_id, counting a click only if it happens within 10 minutes of the impression. How does a streaming engine do this join, what stops it from running out of memory, and how is joining a stream to a customers table different?",
+      "answer": "Neither stream is ever complete, and either side's event can arrive first, so the engine keeps both sides in state: every impression is buffered keyed by ad_id, and so is every click. When a new event arrives it is matched against the buffered events from the other side with the same key and within the time condition; each match is emitted at once, and the event is buffered in case a matching partner arrives later. So a click that arrives before its impression waits in state and is joined when the impression shows up. To stop state growing forever you need a time bound in the join condition (click within 10 minutes of the impression) plus watermarks on both streams. Once the watermark passes impression time + 10 minutes, no click that could still be accepted can match it, so the impression is removed; old clicks are removed the same way. Without the bound and watermarks the buffers grow without limit. For an outer join the bound is also what lets the engine finally emit an unmatched impression with an empty click. A stream-table join (enrichment) is different: the table, such as customers, is a lookup holding the current row per key. Each order event looks up its customer once and is emitted immediately; the stream side is not buffered, and the result uses whatever the table holds at the moment the event is processed."
+    }
+  ]
+}
