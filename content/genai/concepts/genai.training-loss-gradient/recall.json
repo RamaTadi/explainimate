@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cross-entropy-vocab",
+      "prompt": "What loss is used to train an LLM to predict the next token, how is it computed over the vocabulary, and how does its gradient change the model's scores?",
+      "answer": "Cross-entropy loss. For each position the model outputs one raw score, a logit, for every token in the vocabulary. Softmax turns the logits into probabilities that sum to 1. The target is a one-hot vector: 1 for the token that really came next, 0 for every other token. Cross-entropy is −Σ target × log(probability), and because only one target entry is 1, it equals −log p(true token). Example (illustrative): logits floor 2.0, mat 1.5, sofa 0.5, moon −1.0 give probabilities 0.53, 0.32, 0.12, 0.03; with \"mat\" as the true token the loss is −log 0.32 ≈ 1.13. A confident wrong answer is punished hard: p = 0.01 gives a loss of 4.61. The gradient of the loss with respect to each logit is probability − target: +0.53 for floor, −0.68 for mat, +0.12 for sofa, +0.03 for moon. Gradient descent moves against the gradient, so the true token's score rises and each wrong token's score falls in proportion to the probability it took, most for the confident wrong guess. Backpropagation carries these logit gradients back to every weight, and in practice the loss is averaged over all positions in a batch."
+    }
+  ]
+}
