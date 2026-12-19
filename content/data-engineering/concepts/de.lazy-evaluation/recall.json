@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lazy-evaluation",
+      "prompt": "What is lazy evaluation in Spark and why does Spark use it? Give a concrete example of work it saves, and one downside.",
+      "answer": "Lazy evaluation means transformations are not executed when you call them. Spark only records them in a plan and runs nothing until an action such as count, show, collect or write asks for a result. Because the optimizer then sees the whole chain at once, it can rewrite it before running: it drops columns and steps the result never uses, and moves filters as early as possible, into the read itself, so less data is loaded and processed. Example: read orders, add a tax column, filter country = 'IN', then select only city and amount and write. Spark never computes tax, because nothing downstream uses it, and it reads only the city, amount and country columns with the country filter applied during the read, so Parquet can skip chunks with no matching rows. An eager system that ran each line immediately would have to load every column and compute tax for every row first. Downsides: a problem in the data, such as a value that cannot be parsed, shows up only when the action runs, so the error appears on count() or write rather than on the line that caused it; and each action reruns the plan unless you cache."
+    }
+  ]
+}
