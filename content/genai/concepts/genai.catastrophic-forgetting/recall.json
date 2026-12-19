@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "catastrophic-forgetting-avoid",
+      "prompt": "What is catastrophic forgetting, why does it happen when you fine-tune an LLM, and how do you avoid it?",
+      "answer": "Catastrophic forgetting is when training a model on a new task sharply damages skills it already had: for example, after fine-tuning only on legal contracts, the model drafts contracts well but translates and does maths clearly worse. It happens because skills are not stored separately; every skill is spread across the same shared weights. Fine-tuning computes the loss only on the new data, so each update moves the weights in whatever direction helps the new task, and nothing in that loss asks for old skills to keep working, so weights they relied on get pushed elsewhere. More epochs and a larger learning rate make it worse. To avoid it: mix some old, general examples into the training set (replay), so the loss also rewards the old skills; use LoRA or another parameter-efficient method, which freezes the base weights and trains only a small add-on, so the model changes less and forgets less (though not zero); train gently with a small learning rate and few epochs; and keep a general-skills test set that you run before and after fine-tuning, because forgetting you do not measure is forgetting you ship."
+    }
+  ]
+}
