@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "rdd",
+      "prompt": "What is an RDD, and how does it compare with a DataFrame and a Dataset? When would you still use an RDD?",
+      "answer": "An RDD, resilient distributed dataset, is Spark's original low-level abstraction: a collection of arbitrary objects (tuples, strings, dictionaries) split into partitions across executors. It is immutable: map, filter or reduceByKey never change it, they return a new RDD that remembers its parent and the function applied, and like DataFrame transformations they are lazy until an action such as collect or count. That remembered chain, the lineage, is what makes it resilient: a lost partition can be rebuilt. The key difference from a DataFrame is visibility. An RDD transformation takes your own function, for example lambda r: r[1] > 100, which Spark cannot look inside, so it cannot reorder steps, read only the needed columns or push the filter into the read. A DataFrame has a schema of named, typed columns and expressions such as df.amount > 100 that Spark understands, so its optimizer rewrites the plan and stores rows compactly, which is usually much faster. A Dataset is the typed version of a DataFrame in Scala and Java. Use DataFrames by default; reach for RDDs only for low-level control, such as custom partitioning or processing records that do not fit a table, or when maintaining old code."
+    }
+  ]
+}
