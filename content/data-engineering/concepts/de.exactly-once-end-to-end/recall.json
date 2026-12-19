@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "effectively-once",
+      "prompt": "Your streaming job reads payments from Kafka and writes them to a database. How do you make sure each payment is counted exactly once, even when the job crashes and Kafka redelivers messages? Explain why duplicates happen and what makes your fix work.",
+      "answer": "Duplicates are unavoidable end to end: the consumer commits its offset after processing (at-least-once), so if it writes some payments and crashes before committing, the restart resumes from the last committed offset and those payments are delivered again. Trying to prevent redelivery is the wrong goal; instead make the sink idempotent, so writing the same event twice leaves the same result as once. Every event carries a stable unique id created by the source, such as payment_id; the sink table has it as a primary key or unique key, and the write is insert-if-absent (INSERT ... ON CONFLICT (payment_id) DO NOTHING) or an upsert/MERGE when later events update the row. A replayed payment finds its id already present and changes nothing, so totals stay correct however many times the stream is replayed. The id must come from the event itself, not be generated during processing (a random id or the current time would differ on replay and let the duplicate in). The alternative is to store the consumer's offset in the same sink transaction as the results, so both are saved or neither, and on restart read the offset from the sink; that needs a transactional sink. Together this is called effectively-once: at-least-once delivery plus an idempotent or transactional sink."
+    }
+  ]
+}
