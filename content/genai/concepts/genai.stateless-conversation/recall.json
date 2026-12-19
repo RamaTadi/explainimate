@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-chatbots-remember",
+      "prompt": "An LLM does not remember anything between API calls. So how does a chatbot remember what you said three messages ago, and what does that cost?",
+      "answer": "Each call to the model is stateless: the model reads the input it is given, writes a reply, and keeps nothing afterwards; its weights do not change and there is no hidden session memory. The memory lives in the application. The app stores the conversation as a list of messages (system, user, assistant) and on every new turn it appends the user's message and sends the WHOLE list again; the reply is then appended to the list for next time. So 'remembering' is really re-reading: if the app sent only the latest question, such as 'What is my name?', the model could not know the answer. Consequences: every call re-sends all earlier turns, so input tokens, cost and latency grow with every turn (call n sends roughly n turns' worth of text, so the total across a chat grows much faster than the chat itself), and the history eventually reaches the context window, at which point the app must trim, summarise or retrieve older turns."
+    }
+  ]
+}
