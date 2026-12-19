@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "spark-memory-and-spill",
+      "prompt": "A Spark job is slow and some tasks show large spill; later a run fails with out-of-memory errors on executors. Explain how executor memory is used, what spill is, why OOM still happens, and what you would change.",
+      "answer": "An executor is one process with a fixed memory size, and every task running on its cores shares it. Most of it is one pool split flexibly between execution memory, the working space for shuffles, joins, sorts and aggregations, and storage memory for cached data; separate overhead memory outside that pool covers things such as Python worker processes. Execution memory is divided among the tasks running at the same time, so more cores per executor means less memory per task. When a task's working data, typically a large shuffle partition, does not fit, Spark spills: it writes what it holds to local disk in sorted chunks, frees the memory, carries on, and merges the chunks at the end. Spill costs extra disk writes and reads, so the job is slower but survives; the Spark UI shows spill per stage and task. OOM happens when something cannot be split and spilled: one value that must be held whole, such as a collect_list that builds a giant list for one hot key, a table being broadcast to every executor that is too large, memory used outside the pool, such as Python workers or a container exceeding its overhead, and on the driver, collect() of a large result. Fixes: make partitions smaller with more shuffle partitions, find and fix skewed keys, give each task more memory with more executor memory or fewer cores per executor, raise overhead for PySpark-heavy jobs, filter and select before the shuffle, avoid collect and oversized broadcasts. Check the UI first: spill and task-time skew show which fix applies."
+    }
+  ]
+}
