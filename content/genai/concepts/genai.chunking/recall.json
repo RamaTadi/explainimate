@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-chunk-and-size",
+      "prompt": "What is chunking in RAG, why is it needed, and how do you pick a chunk size?",
+      "answer": "**Chunking** splits each document into small passages (chunks) that are embedded, stored and retrieved one by one.\n\n**Why it is needed:**\n- **One vector per text.** An embedding squeezes a text into one vector. A whole 40-page handbook as one vector is a blur of every topic and matches nothing well.\n- **Prompt space.** The context window is limited and tokens cost money, so you send only the few relevant passages.\n- **Citations.** A small chunk points to exactly where the answer came from.\n\n**The size trade-off:**\n- **Too small** (\"It is 18 days.\"): the chunk loses its context. Its vector does not say *what* is 18 days, so it matches the question weakly, and even when retrieved the model cannot use it.\n- **Too large** (vacation + pensions + laptops in one chunk): the vector averages several topics, so its similarity to a specific question drops, and the prompt fills with irrelevant text that can distract the model.\n- **About right:** one self-contained idea, often a paragraph or a few hundred tokens.\n\n**How to pick:** there is no universal best size. Start near a paragraph, respect natural boundaries (headings, paragraphs, sentences), then **measure**: build a small set of real questions with known answer passages and check how often the right chunk is in the top-k for different sizes. Overlap between neighbouring chunks helps when a cut lands mid-sentence."
+    }
+  ]
+}
