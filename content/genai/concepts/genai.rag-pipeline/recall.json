@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "walk-through-rag",
+      "prompt": "Walk me through a RAG pipeline end to end, from raw documents to the final answer.",
+      "answer": "A RAG pipeline has **two phases**.\n\n**1. Indexing (offline, ahead of time, re-run when documents change):**\n- **Load**: read PDFs, web pages and other files and turn them into clean text, keeping metadata such as source and page.\n- **Chunk**: split the text into passages of a few hundred tokens, so each one is about one topic and fits in a prompt.\n- **Embed**: run every chunk through an embedding model to get a vector that captures its meaning.\n- **Store**: save each vector with its chunk text, an id and metadata in a vector database (an index built to find nearest vectors fast).\n\n**2. Querying (online, for every question):**\n- **Embed the question** with the **same** embedding model, so it lands in the same space as the chunks.\n- **Retrieve** the top-k nearest chunks (for example k = 3) by cosine similarity.\n- **Assemble the prompt**: instructions (answer only from the context, say when it is missing), the numbered chunks, then the question.\n- **Generate**: the LLM writes the answer and cites the chunk numbers it used.\n\n**Why the split matters:** the expensive work (loading, embedding every chunk) happens once; each question costs only one small embedding, one search and one LLM call. Each stage is also a tuning point and a place to debug: bad loading or chunking, a weak embedding model, the wrong k, or a prompt the model ignores each give a different failure."
+    }
+  ]
+}
