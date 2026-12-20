@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "overlap-and-strategies",
+      "prompt": "Why do people overlap chunks, and how do fixed-size, structure-aware and semantic chunking compare?",
+      "answer": "**Overlap:** with fixed-size chunks a cut often lands mid-sentence (\"Unused days | carry over\"), so neither chunk holds the full fact and neither matches well. Overlap starts each chunk a few words (often 10 to 20 percent of the chunk size, a rule of thumb) before the previous one ends, so a sentence cut at one boundary appears whole in the next chunk. **Cost:** duplicated text, more vectors to store and embed, and near-duplicate chunks that can crowd the top-k results.\n\n**Strategies:**\n- **Fixed-size** (every N words or tokens): simplest and fastest, predictable size, but blind to meaning, so it slices sentences and tables. Usually paired with overlap.\n- **Structure-aware / recursive**: split on the biggest natural boundary first (headings, then paragraphs, then sentences) and pack pieces up to the size limit. Respects the author's structure; the common default.\n- **Semantic**: embed each sentence and start a new chunk where the similarity between neighbouring sentences drops, meaning the topic changed. Topic-aware, but costs an embedding per sentence at indexing time, gives uneven chunk sizes, and is not always better.\n\n**How to choose:** start with structure-aware splitting plus a small overlap, then compare strategies on a test set of real questions with known answer passages. Pick what retrieves the right chunk more often, not what sounds smartest."
+    }
+  ]
+}
