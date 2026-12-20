@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "grammar-masking",
+      "prompt": "How can an LLM be guaranteed to produce valid JSON (or any fixed format)? Explain what happens at the token level, and say what the technique does not guarantee.",
+      "answer": "Prompting alone only makes valid JSON likely. Constrained decoding makes it certain by changing how each token is picked. The format is written as a grammar or JSON schema, which is turned into a state machine that knows where the output currently is in the format (for example: just after the key \"ok\" and the colon, a boolean must come next). At every generation step the model computes its logits as usual. Then every token that would break the format, i.e. whose text cannot continue a valid document from the current state, has its logit set to minus infinity. Softmax turns minus infinity into probability 0, so only allowed tokens keep probability (rescaled to sum to 1), and the sampler can only pick one of them. After the token is chosen the state machine advances, and the next mask is computed; when only one token is allowed (like the closing brace) it is effectively forced. Because no invalid token can ever be chosen, the finished output always parses and matches the schema. It does not guarantee correct content: the model can still choose the wrong allowed value (false instead of true, a wrong number). Forcing tokens the model did not favour can also lower answer quality, so keep schemas simple and let the model reason in a free-text field if needed. It needs access to the logits at each step, so it runs inside the serving engine or a provider's structured-output feature, and it adds a little work per step."
+    }
+  ]
+}
