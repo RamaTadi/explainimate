@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ingest-pdfs-and-web",
+      "prompt": "How do you ingest PDFs and web pages for a RAG system, and what typically breaks with tables?",
+      "answer": "**Goal:** turn every source into clean text, in reading order, with metadata, before chunking. Retrieval can only find what loading kept intact.\n\n**PDFs:** a PDF stores text as positioned pieces on a page, not as paragraphs, so naive extraction:\n- repeats the **header and footer** on every page (\"ACME Handbook\", \"Page 3 of 40\"), which pollutes chunks and can split a sentence with a page number;\n- can **interleave two columns** line by line;\n- **flattens tables** into a run of words and numbers.\nFixes: drop lines that repeat on most pages and page numbers, use an extractor that follows the layout's reading order, keep headings as structure, and run OCR (optical character recognition, turning an image of text into text) on scanned pages.\n\n**Tables:** flattened, \"Plan Days Basic 18 Pro 25\" loses which number belongs to which column, so \"How many days on Pro?\" is ambiguous and a chunk boundary can separate a value from its header. Fix: write **each row as labelled text** (\"Plan: Pro, Days: 25\") or as a small markdown table, and keep the table's title with it.\n\n**Web pages:** strip navigation menus, cookie banners, ads and footer links; keep the main article and its headings.\n\n**Always keep metadata:** source, page or URL, section heading and date, so answers can cite and retrieval can filter. Then check a sample of the cleaned text by eye before indexing everything."
+    }
+  ]
+}
