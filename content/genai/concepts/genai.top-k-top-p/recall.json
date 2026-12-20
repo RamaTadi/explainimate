@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "top-k-vs-top-p",
+      "prompt": "What are top-k and top-p sampling, how do they differ, and how do they relate to temperature?",
+      "answer": "Both are filters applied to the model's next-token probabilities before a token is sampled, so that the long tail of unlikely (often nonsensical) tokens can never be drawn. Top-k sorts the tokens by probability and keeps a fixed number, the k most likely; everything else gets probability 0, and the kept probabilities are rescaled to sum to 1 before sampling. Top-p, also called nucleus sampling, keeps the smallest set of most likely tokens whose probabilities add up to at least p (for example 0.9), then rescales and samples. The difference is that top-k always keeps the same count, while top-p adapts to the model's confidence: when one token has 0.9 on its own, top-p 0.9 keeps just that token, but when the probabilities are spread out it keeps many. Top-k can therefore keep junk when the model is sure and cut good options when it is unsure. Temperature is different: it reshapes the whole distribution (sharper or flatter) by dividing the logits before softmax, while top-k and top-p truncate it. They are applied together (temperature first, then the cut, then sampling); in practice you usually tune temperature or top-p, one at a time."
+    }
+  ]
+}
