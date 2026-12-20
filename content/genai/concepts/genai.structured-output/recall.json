@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "reliable-json",
+      "prompt": "Your app must turn an LLM's reply into data it can use. How do you get reliable JSON out of an LLM, and what can still go wrong once the format is guaranteed?",
+      "answer": "Code cannot use free text like 'Sure! Asha paid 500 rupees.'; it needs data with known keys and types. There are three levels. (1) Ask for JSON in the prompt, ideally with an example: it works most of the time, but sometimes the reply adds a sentence, wraps the JSON in a code fence, misses a key or uses the wrong type, so parsing fails at random. (2) JSON mode: the service guarantees the text is valid JSON that parses, but not that it has the keys and types you need. (3) Structured outputs: you send a JSON schema (a description of the required keys and their types) with the request, and the service makes the reply match it, typically by allowing only tokens that keep the output valid. Even then the content can be wrong: a perfectly shaped reply can contain the wrong amount or a made-up name. So the app still parses the reply, validates it against the schema and against business rules (amount positive, date not in the future), and on failure retries with the error message or sends the item for human review. Keep schemas small and simple, and log failures to see how often each happens."
+    }
+  ]
+}
