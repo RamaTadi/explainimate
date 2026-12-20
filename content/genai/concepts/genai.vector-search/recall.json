@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-semantic-search-works",
+      "prompt": "How does semantic (vector) search work, and what goes wrong if you just take the top-k results?",
+      "answer": "**How it works:**\n1. Ahead of time, every chunk is embedded and stored as a vector (usually normalized to length 1).\n2. At query time, the question is embedded with the **same** model.\n3. Each stored vector gets a **similarity score** with the query, usually cosine similarity (with length-1 vectors this is just the dot product).\n4. Sort by score and return the **top-k**, the k highest, with their text and scores.\nBecause embeddings capture meaning, \"vacation days for new staff?\" finds \"New staff get 18 vacation days\" and also paraphrases that share no words.\n\n**What goes wrong with blind top-k:**\n- **Top-k always returns k results**, even when nothing relevant exists. Ask an HR bot \"best pizza in town?\" and it still returns three chunks, just with low scores, and the model may answer from them. Fix: a **minimum score** threshold (tuned on your data, since score scales differ between models), or let the model say the context does not contain the answer.\n- **Choosing k:** too small misses a second fact the answer needs; too large pads the prompt with noise, costs tokens and can distract the model. Pick k by measuring on real questions; a reranker can take a larger k and keep the best few.\n- **Scale:** scoring every vector is exact but slow at millions of vectors, so production systems use an approximate nearest neighbour index."
+    }
+  ]
+}
