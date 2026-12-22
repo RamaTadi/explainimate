@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-eda",
+      "prompt": "What is event-driven architecture? Compare it with an orders service that directly calls payments, inventory and email, and say when you would still use a direct call.",
+      "answer": "In event-driven architecture a service publishes an event, a record of something that happened such as OrderPlaced, to an event broker (a pub/sub system), and every interested service subscribes and reacts on its own. With direct calls the orders service must know every downstream service, waits on each one, fails if one of them (say email) is down, and must be edited and redeployed whenever a new reaction (say analytics) is added. With events, orders just publishes OrderPlaced and does not know who listens: adding analytics means subscribing, a down email service only delays the receipt because the event waits in the broker, and each service scales independently. Services can chain, e.g. payments reacts and publishes PaymentSucceeded for shipping. Costs: the flow is spread across services so you need tracing to follow it, results arrive later (eventual consistency), and consumers must handle duplicate deliveries. Use events for side effects that can happen a moment later; use a direct call when the caller needs the answer to continue, such as checking a password or a price before responding."
+    }
+  ]
+}
