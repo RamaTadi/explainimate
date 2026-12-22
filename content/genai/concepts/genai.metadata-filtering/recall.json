@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "filter-before-or-after",
+      "prompt": "How do you restrict RAG retrieval to the right user, date or source, and why does it matter whether the filter runs before or after the similarity search?",
+      "answer": "**How:** store **metadata** next to every chunk vector: fields such as country, year, source, document type, owner or allowed groups. At query time pass a condition (for example `country == \"IN\" and year == 2025`) and the vector database searches only the chunks that match.\n\n**Why it is needed:** similarity measures meaning, not facts about the document. \"Travel allowance: $75 per day\" (US, 2025) and \"Travel allowance: INR 3,000 per day\" (India, 2022) are equally similar to \"What is the travel allowance?\", so plain top-k happily returns another country's or last year's policy, and the model answers from it.\n\n**Before vs after:**\n- **Filter during/before the search (pre-filtering):** the top-k is taken only among matching chunks, so you get k results that all satisfy the condition.\n- **Filter after (post-filtering):** take the top-k by similarity, then drop rows that don't match. With top-3 = [US 2025, IN 2025, IN 2022] and the filter IN + 2025, only 1 result survives; with a strict filter it can be 0, even though matching chunks exist further down the ranking.\n\nMost vector databases support filtering inside the search; use it. The same mechanism enforces per-user permissions, where filtering must happen before anything reaches the prompt."
+    }
+  ]
+}
