@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "sync-vs-async-trade-off",
+      "prompt": "An interviewer asks: \"What is the difference between synchronous and asynchronous replication, and what is the trade-off?\" Walk through what happens when the leader crashes right after confirming a write, and when a follower is slow.",
+      "answer": "The difference is when the leader tells the client a write is saved. With synchronous replication the leader stores the write, sends it to a follower, waits until the follower confirms it has stored it, and only then answers OK. With asynchronous replication the leader stores the write, answers OK at once, and copies it to followers in the background. If the leader crashes right after answering OK and a follower is promoted: in synchronous mode the follower already has the write, so no confirmed write is lost; in asynchronous mode the copy may not have arrived, so a write the client was told is saved disappears. If a follower is slow or down: a synchronous leader cannot confirm writes, so every write slows down or stalls; an asynchronous leader keeps going and the follower falls behind (replication lag). So synchronous buys durability (a confirmed write survives losing a machine) with slower writes and a dependency on the follower; asynchronous buys low write latency and availability but risks losing the newest writes. A common middle ground is one synchronous follower and the rest asynchronous: every confirmed write is on two machines, and if that follower fails another one is made synchronous."
+    }
+  ]
+}
