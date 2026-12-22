@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "active-active-vs-passive",
+      "prompt": "Compare active-active and active-passive redundancy. What happens in each when one node fails, and when would you choose each?",
+      "answer": "Both keep more than one copy of a component so a single failure does not take the service down; they differ in what the spare does in normal times. In active-active, every copy serves live traffic, for example two servers each taking half the requests behind a load balancer. When one fails, health checks remove it and the survivors take its share almost immediately, but only if they have spare capacity: two servers that each run at 80% cannot absorb each other, so each should stay at or below about half load. Nothing sits idle, and failover is nearly instant, but if the copies accept writes to shared data they must keep that data consistent, which is hard. In active-passive, one primary serves everything while a standby receives copies of its state and watches its heartbeat, a regular 'I am alive' message. When heartbeats stop for long enough, the standby is promoted and traffic is switched to it; requests fail during that gap, usually seconds to a minute, and you pay for a machine that does nothing most of the time, but there is only ever one writer, which keeps data simple. Choose active-active for stateless app servers and anything where every copy can serve independently; choose active-passive for components that need a single writer, such as a primary database. Either way, test failover regularly, because a standby that has never taken over may not work."
+    }
+  ]
+}
