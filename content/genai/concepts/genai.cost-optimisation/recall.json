@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cut-llm-cost",
+      "prompt": "Name the main ways to cut the cost of an LLM app, in a sensible order, and say how you would make sure quality does not drop.",
+      "answer": "Cost is roughly requests × tokens per request × price per token, so attack each factor. First measure: log tokens and cost per request and per feature to find what dominates (often one long system prompt or one feature). Then: prompt caching, where the provider reuses its processing of an identical prompt start and bills it at a discount, so put fixed text first and changing text last; response caching, which skips the model entirely for repeated questions; routing easy requests to a smaller, cheaper model and keeping the large model for hard ones; fewer tokens, by retrieving fewer but better chunks, removing repeated instructions, capping output length and asking for concise formats (output tokens usually cost more than input); and batch processing at a discount for work that can wait. In an illustrative app these steps take $1,650 a day down to about $179. Every lever can hurt quality: a small model misses hard cases, trimmed context drops a needed fact, a cached answer goes stale. So run the eval set before and after each change, roll changes out gradually, and keep monitoring both cost and quality metrics in production."
+    }
+  ]
+}
