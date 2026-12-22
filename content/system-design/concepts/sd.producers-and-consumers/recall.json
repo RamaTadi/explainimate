@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "scale-consumers",
+      "prompt": "A queue's backlog keeps growing because the consumer is too slow. How do you scale it, how does the queue stop two consumers doing the same message, and what do you give up?",
+      "answer": "Run several copies of the consumer on the same queue: competing consumers. Each asks the queue for the next message and every message goes to exactly one of them, so with three consumers handling 10 messages a second each, throughput rises from 10 to 30 a second without changing the producer. The queue keeps them apart by hiding a message once a consumer takes it; when that consumer finishes and acknowledges the message, the queue deletes it. If the consumer crashes before acknowledging, the hiding period expires and the message becomes visible again for another consumer, so nothing is lost, but work the first consumer already did may happen twice, which is why consumers should be idempotent (safe to run twice). What you give up: strict ordering, because consecutive messages go to different consumers and can finish in any order (if order matters per customer you must route those messages to one consumer), and local state, because any consumer may get any message, so consumers should be stateless and keep data in a shared store. Adding consumers only helps while they are the bottleneck; if they all depend on one saturated database, the bottleneck just moves there."
+    }
+  ]
+}
