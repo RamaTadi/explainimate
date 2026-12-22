@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ids-across-servers",
+      "prompt": "Your orders table is now written by several shards. Why can't each shard keep using auto-increment IDs, and how does a Snowflake-style ID solve it compared with a UUID?",
+      "answer": "Auto-increment is a counter local to one database, so each shard independently hands out 1, 2, 3 and the same order ID exists several times; any merge, cache key, or reference by ID breaks. Two fixes need no coordination between servers. A UUID (universally unique identifier) is a 128-bit random value: collisions are practically impossible, but it is long, and because it is random it is not ordered by time, so you cannot sort by it and new rows land at random places in an index. A Snowflake-style ID is a 64-bit integer built from three parts: the time in milliseconds since a chosen start date in the high bits, a machine number unique to each generator in the middle, and a sequence number that counts up within one millisecond in the low bits. Two machines in the same millisecond differ by machine number; two IDs from one machine in the same millisecond differ by sequence; IDs from later milliseconds are larger, so IDs are roughly sorted by creation time and fit in a normal integer column. The cost: machine numbers must be assigned uniquely, and it relies on each machine's clock not jumping backwards, which could repeat an ID."
+    }
+  ]
+}
