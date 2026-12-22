@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "producers-outpace-consumers",
+      "prompt": "Producers add 100 messages a second but consumers handle only 60. What happens, why doesn't a bigger queue fix it, and what can you do instead?",
+      "answer": "Queue depth, the number of waiting messages, grows by 40 every second: 2,400 after a minute, and a new message then waits about 2,400 / 60 = 40 seconds. Latency keeps rising and eventually the queue runs out of memory or disk and fails, often losing the waiting work. A bigger queue does not change the rates; depth still grows by 40 a second, so it only delays the failure and makes waits longer first. Instead, bound the queue and decide what happens when it is full. Backpressure: a full queue pushes back on producers, by blocking the put or by an API answering 429 Too Many Requests, so they slow to the consumer's pace; nothing is dropped but callers wait and the pressure moves back toward the source. Load shedding: reject the excess quickly, for example with 503, shedding the least important work first (analytics before payments), because a fast failure is better than a slow timeout. Add consumers: if the consumers are the bottleneck, more of them raise the outflow and drain the backlog, but this does not help if they all depend on one saturated database. Real systems combine these and monitor queue depth and the age of the oldest message as the early warning."
+    }
+  ]
+}
