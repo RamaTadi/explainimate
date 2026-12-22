@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "exact-vs-semantic-cache",
+      "prompt": "How can you cache LLM answers? Compare exact-match and semantic caching, and say what can go wrong.",
+      "answer": "A response cache stores answers the LLM already gave so a repeated question is served instantly without a model call, saving cost and latency. Exact-match caching builds a key from the normalised question text plus the model and settings and looks it up; it is safe but brittle, because a rephrasing such as 'How do refunds work?' is a different key and misses. Semantic caching also stores each question's embedding; a new question is embedded, compared by cosine similarity with stored questions, and if the best score is above a threshold (say 0.90) that answer is reused, otherwise the LLM is called and the new pair stored. The main danger is the threshold: similar wording is not the same question, so 'What is your shipping policy?' might score 0.86 against the refund question; at a threshold of 0.80 it would be served the refund answer, confidently wrong. Tune the threshold on real question pairs and measure how often hits are wrong. Other rules: never share personal answers between users (put the user in the key or skip caching), expire entries and clear the cache when the prompt, model or source documents change, and cache only questions whose answer does not depend on the moment or the person. Response caching skips the model call; prompt caching is different, it still calls the model but reuses work on a repeated prompt prefix."
+    }
+  ]
+}
