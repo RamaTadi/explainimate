@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-hybrid-and-rrf",
+      "prompt": "Why combine keyword and vector search, and how do you merge their results? Why merge by rank rather than by adding the scores?",
+      "answer": "**Why combine:** their failures are opposite. Keyword search (BM25) catches exact codes, ids and names but misses synonyms and paraphrases. Vector search catches meaning (\"automobile\" for \"car\") but can blur exact rare tokens such as \"E-4012\". Running both on the same query covers both kinds of question.\n\n**How to merge: reciprocal rank fusion (RRF).** For every document, add up 1/(k + rank) over each list it appears in, with k = 60 as the usual constant; a document missing from a list gets nothing from it. Sort by the total. Example: a document ranked 1st by keyword and 3rd by vector scores 1/61 + 1/63 ≈ 0.0323 and beats one ranked 1st in only one list (1/61 ≈ 0.0164). Documents both searches agree on rise to the top.\n\n**Why ranks, not scores:** the scores live on different scales. BM25 scores are unbounded (say 14.2) while cosine similarity is at most 1 (say 0.83), so a plain sum lets keyword search decide everything. Ranks are on the same scale in every list, so RRF needs no score normalisation or tuning. (A weighted sum of normalised scores is an alternative, but its weights must be tuned on your data.)\n\nHybrid search usually feeds a reranker, and its benefit should be measured with retrieval metrics such as recall@k on real questions."
+    }
+  ]
+}
