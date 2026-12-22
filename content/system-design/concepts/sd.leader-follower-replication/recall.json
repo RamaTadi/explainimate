@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "leader-follower",
+      "prompt": "How does leader-follower replication work, and what is a read replica? What happens if a write is sent to a follower?",
+      "answer": "One node is the leader and the others are followers. All writes go to the leader, which applies each change and appends it to its change log, a numbered list of every change in order. The leader streams new log entries to the followers, and each follower applies them to its own copy in exactly the leader's order; a single fixed order is what keeps every copy identical, because applying the same changes in a different order could give a different result. Followers are read-only: a write sent to a follower is rejected (or must be redirected to the leader), since if followers accepted writes the copies could disagree with no single order of changes. Followers can serve reads, and a follower used that way is called a read replica; because most apps read far more than they write, adding followers adds read capacity. The catch is replication lag: streaming takes a moment, so a follower can be slightly behind, and a read from it right after a write may return old data. If the leader fails, a follower can be promoted to become the new leader."
+    }
+  ]
+}
