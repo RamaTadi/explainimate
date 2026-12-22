@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "guarantee-order",
+      "prompt": "Your order events (created, paid, shipped) go through a topic with several partitions, and consumers sometimes see 'paid' before 'created'. Why does this happen, and how do you guarantee the order that matters?",
+      "answer": "A queue only keeps order inside one partition. When events for the same order are spread over several partitions (for example round-robin), each partition is read by its own consumer in parallel, so whichever consumer is free first wins and 'paid' can be handled before 'created'. The fix is a partition key: the producer sets the key to the entity that needs order, such as the order id or customer id, and the queue hashes the key to pick the partition, so every event for that key lands in the same partition and is read by one consumer in order. Different keys still run in parallel, and their relative order does not matter because they are independent. Trade-offs: one partition gives total order but no parallelism; a key gives order per key; a very busy key becomes a hot partition; and the consumer must process one key's messages one at a time (no parallel processing or push-to-back retries within a key) or it reorders them again."
+    }
+  ]
+}
