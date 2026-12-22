@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "offset-vs-cursor",
+      "prompt": "Why do APIs paginate lists? Compare offset pagination with cursor pagination, and explain what goes wrong with offsets on a busy, newest-first feed.",
+      "answer": "A list such as a feed or a search result can hold millions of items; returning them all in one response would be slow, use a lot of memory and network, and most of it would never be looked at, so the API returns one page at a time with a limit. Offset pagination asks for 'skip N, take limit' (GET /posts?limit=3&offset=3, which becomes LIMIT 3 OFFSET 3 in SQL). It is simple and lets a client jump straight to page 50, but positions are not stable: if a new post is added at the top of a newest-first feed between two requests, every item shifts down one place, so the next page starts one item too early and repeats a post (a deletion makes it skip one instead). Large offsets are also slow, because the database still has to walk past all the skipped rows. Cursor pagination returns, with each page, a cursor, a bookmark naming the last item seen (often its id or timestamp, usually wrapped in an opaque token); the next request asks for items after it (GET /posts?limit=3&after=8, which becomes WHERE id < 8 ORDER BY id DESC LIMIT 3). Inserts above the bookmark do not affect it, so there are no duplicates or gaps, and with an index the database jumps straight to the bookmark however deep it is. The cost is that you can only move to the next (or previous) page, not jump to page 50, and the sort key must be unique and stable. Use cursors for feeds and infinite scroll, offsets for small or rarely changing lists with numbered pages."
+    }
+  ]
+}
