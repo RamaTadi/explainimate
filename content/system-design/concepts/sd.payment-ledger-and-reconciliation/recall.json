@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "safe-payments",
+      "prompt": "How would you record payments so money is never lost or charged twice? Explain a double-entry ledger, how retries are handled, and what reconciliation does.",
+      "answer": "Do not update balances in place. Keep an append-only ledger of entries where every transfer writes at least two entries, a debit from one account and a credit to another, that sum to zero, inserted in one database transaction so either all exist or none. Balances are sums of entries, the total of all entries must always be zero (a cheap invariant check that catches bugs), and history is never edited: refunds and corrections are new reversing transactions, so the ledger is a full audit trail. Retries are made safe with idempotency keys: the client sends a unique key per payment, the server stores it under a unique constraint in the same transaction as the entries, and a retry with the same key is rejected and gets the original result, so the customer is charged once. Events for other services (receipts, order updates) go through a transactional outbox row written in the same transaction and published afterwards, so they are neither lost nor sent for a payment that did not commit. Because money also moves at an external bank or processor and the two sides can disagree after timeouts or missed callbacks, a nightly reconciliation job matches ledger records against the bank's statement by reference id, and flags anything missing on either side or with a different amount for investigation, fixed with new correcting entries."
+    }
+  ]
+}
