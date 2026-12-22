@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "tool-call-round-trip",
+      "prompt": "Walk through how an LLM 'calls a tool', for example to answer 'Is it hot in Pune right now?'. Who runs the function, and what can go wrong?",
+      "answer": "The app sends the model the user's question plus a list of tools, each with a name, a plain description and a JSON schema of its arguments (for example get_weather(city: string)). The model cannot reach the internet, but it can reply with a structured tool request instead of prose: {\"name\": \"get_weather\", \"arguments\": {\"city\": \"Pune\"}}. The app's own code parses that JSON, validates it against the schema, and runs the real Python function; the model never executes anything. The app then appends the result (say 31°C, no rain) to the conversation as a tool message and calls the model again. The model reads the result and writes the final answer for the user. Things that go wrong: the model picks the wrong tool, invents or misnames an argument, or fills in a wrong value. So the app validates every request before running it, returns errors as the tool result so the model can correct itself, limits retries, exposes only the tools the task needs with least privilege, and writes clear tool names and descriptions, because the model chooses tools by reading them."
+    }
+  ]
+}
