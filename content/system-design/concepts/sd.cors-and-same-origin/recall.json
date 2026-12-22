@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-cors-blocks",
+      "prompt": "Your page at https://app.example calls fetch('https://api.example/balance') and the console says it was blocked by CORS. What is going on, did the request reach the server, and how do you fix it properly?",
+      "answer": "An origin is the scheme, host and port of a URL; app.example and api.example are different hosts, so they are different origins. Browsers apply the same-origin policy: a page's script may send requests to other origins, but it may not read the responses unless the other server says so. That protects users: otherwise any site you visit could use your logged-in cookies to read your bank or email pages. CORS (cross-origin resource sharing) is the opt-in: the browser sends an Origin header, and if the response carries Access-Control-Allow-Origin: https://app.example (the exact allowed origin), the browser hands the response to the script; if not, it blocks the script from reading it, which is the error you see. For a simple GET the request did reach the server and may have run; only the reading was blocked. For non-simple requests (methods like PUT or DELETE, a JSON content type, custom headers) the browser first sends an OPTIONS preflight asking permission, and only sends the real request if the server allows it. The fix is on the API server: return Access-Control-Allow-Origin for the specific trusted origins (and the allowed methods and headers for preflights), not a blanket * for anything that uses credentials. CORS is enforced by browsers only; tools such as curl or other servers ignore it, so it never replaces authentication and authorization on the API."
+    }
+  ]
+}
