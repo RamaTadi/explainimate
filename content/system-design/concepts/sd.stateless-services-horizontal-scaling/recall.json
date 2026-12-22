@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-stateless",
+      "prompt": "Why should web servers be stateless when you scale horizontally? Where does session state go instead, and what are sticky sessions and their drawbacks?",
+      "answer": "State is data a server remembers between requests, such as who is logged in or what is in a cart. If each server keeps it in its own memory, then behind a load balancer a user's next request may land on a different server that knows nothing about them, so they appear logged out or lose their cart; a server crash or restart deletes everything it held; and you cannot freely add or remove servers. A stateless server keeps nothing between requests: each request carries an identifier, usually a session id in a cookie or a signed token, and the server looks the state up in a shared store that every server can reach, typically a fast in-memory key-value store or the database. Then any server can answer any request, the load balancer can spread traffic evenly, servers can crash, be replaced or be added during a spike without users noticing, and autoscaling becomes possible. The shared store must itself be replicated so it is not a single point of failure. Sticky sessions are the workaround of keeping state on the server and making the load balancer send each user back to the same server, often using a cookie. They work without code changes, but load becomes uneven because heavy users stay pinned, adding servers does not help existing users, and when that server dies its users still lose their sessions. Prefer stateless servers; use sticky sessions only as a stop-gap."
+    }
+  ]
+}
