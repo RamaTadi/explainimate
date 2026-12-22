@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "realtime-options",
+      "prompt": "A chat app must show new messages as soon as they arrive. Compare short polling, long polling, server-sent events (SSE) and WebSockets, and say which you would choose and why.",
+      "answer": "In plain HTTP the client always speaks first, so the server cannot send news on its own. Short polling: the client asks every few seconds ('anything new?'); it is simple and works everywhere, but most responses are empty, which wastes requests, and a message waits up to one polling interval. Long polling: the client asks and the server holds the request open until it has something (or a timeout), answers, and the client immediately asks again; delivery is almost instant with far fewer empty replies, but every message costs a new request and the server holds one open request per client. SSE (server-sent events): the client makes one HTTP request and the server keeps the response open, writing events into it as they happen; it is plain HTTP, the browser reconnects automatically, but it is one-way, server to client. WebSocket: the connection starts as an HTTP request with an Upgrade header, the server agrees (101 Switching Protocols), and the same TCP connection then stays open as a two-way channel where either side sends messages at any time with little overhead. For chat, where users both send and receive frequently, I would choose WebSockets; for a one-way feed like live scores or notifications SSE is simpler; polling is fine when updates are rare and a few seconds of delay is acceptable. The cost of persistent connections is that servers and proxies must keep many connections open and handle reconnects."
+    }
+  ]
+}
