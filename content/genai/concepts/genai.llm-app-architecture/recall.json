@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "sketch-architecture",
+      "prompt": "Sketch the architecture of a production LLM chatbot. How does it handle provider rate limits and outages?",
+      "answer": "The client (browser or phone app) sends the user's message to your backend, never straight to the model service. The backend authenticates the user and holds the API key, so it can't be copied out of the app. A prompt builder assembles the real prompt: system instructions, recent chat history, any retrieved documents and the user message. A rate limiter caps requests per user per minute so one user or bot cannot burn the budget or the account's provider quota. Then the backend calls the LLM with a timeout and usually streams the answer back. Failures: the provider may return 429 Too Many Requests (its rate limit, a maximum of requests or tokens per minute), a server error, or time out; these are usually temporary, so retry a few times with exponential backoff (wait about 1 s, 2 s, 4 s) plus random jitter so many clients do not retry in the same instant. When retries run out, or the provider is down, switch to a fallback: a second model or provider, or a graceful 'try again' message. Verify the fallback actually works and gives acceptable answers, and log every retry and fallback so you notice when the main model struggles."
+    }
+  ]
+}
