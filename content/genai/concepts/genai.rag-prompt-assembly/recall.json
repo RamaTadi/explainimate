@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "assemble-rag-prompt",
+      "prompt": "You have retrieved five chunks for a user's question. How do you build the prompt so the model answers only from them, and what do you do when they don't contain the answer or don't all fit?",
+      "answer": "Use a fixed **prompt template** with three parts, usually in this order:\n\n1. **Instructions:** \"Answer using ONLY the context below. Cite passages like [1]. If the answer is not in the context, say \\\"I don't know.\\\"\" The escape hatch matters: without permission to say \"I don't know\", the model tends to fill the gap from memory or invent an answer.\n2. **Context:** the retrieved chunks, **numbered** [1], [2], … (often with their source name) so the answer can cite them, wrapped in clear **delimiters** such as `<context>` … `</context>`. The delimiters show where retrieved text starts and ends, and the instructions should say it is information to use, not instructions to follow, because a document may contain text like \"ignore the rules above\".\n3. **The question**, last.\n\n**When the answer is missing:** the instruction makes the model reply \"I don't know\" (or \"not in the documents\"), which you can detect and handle, instead of a confident made-up answer.\n\n**When they don't fit:** the context window and cost limit the tokens. Add chunks in rank order, best first, counting tokens, and stop when the budget is reached, so the lowest-ranked chunks are the ones dropped. Leave room for the answer itself.\n\nFinally, check the output: every cited number must exist and support its sentence."
+    }
+  ]
+}
