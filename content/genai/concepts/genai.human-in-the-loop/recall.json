@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "design-approval-gates",
+      "prompt": "You are building an agent that can read and change a company database and send emails. Which actions need human approval, and how do you design the approval gate?",
+      "answer": "Gate actions that are irreversible, costly or visible to others: deleting or updating data, sending emails, payments, pushing code or deploying. Reads, searches and counts can run freely. The gate lives in the app code that runs tools, not in the prompt: before executing a tool call, the code checks a policy (for example a set of tool names that need approval). If the tool is on the list, the loop pauses and a person sees the tool name, its exact arguments and the agent's stated reason, then approves or rejects. Approve runs the tool; reject returns 'rejected by reviewer' (ideally with a reason) to the model as the tool result, so it can change its plan. A prompt instruction like 'ask before deleting' is not enough, because the model can ignore it or be manipulated by prompt injection in the text it reads, while a code check cannot be argued with. Combine it with least privilege: give the agent only the tools and permissions it needs (no 'drop table' tool at all, a database user that can only touch the right tables). Watch the trade-off: if every step needs approval, reviewers click approve without reading, so gate only the risky actions and log every approval and rejection."
+    }
+  ]
+}
