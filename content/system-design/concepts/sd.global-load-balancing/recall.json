@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "nearest-data-centre",
+      "prompt": "How do you send users to the nearest data centre, and what happens when one region fails? What limits how fast that failover takes effect?",
+      "answer": "Run the service in several regions, each with its own load balancer and servers, and use geographic DNS: when a user looks up the site's name, the DNS service estimates where the lookup comes from (usually from the user's DNS resolver address) and returns the IP address of the nearest region. The regional load balancer then spreads requests across servers. The DNS service health-checks every region; when one fails it stops returning that region's address, so new lookups get the next nearest healthy region. The limit is caching: browsers and resolvers keep a DNS answer for its TTL, so users who looked up the name just before the failure keep going to the dead region until the TTL expires. Short TTLs (tens of seconds) make failover faster at the cost of more lookups. Anycast, where every region announces the same IP and network routing picks the nearest, avoids the DNS cache delay but needs control of routing."
+    }
+  ]
+}
