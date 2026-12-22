@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "bloom-filter-answers",
+      "prompt": "How does a Bloom filter work, what kind of mistake can it make, and how would you use one in front of a database?",
+      "answer": "A Bloom filter is an array of bits, all 0 at first, plus a few hash functions, each of which turns a key into a position in the array (the same key always gives the same positions). To add a key, compute its positions and set those bits to 1. To check a key, compute the same positions: if any of them is 0, the key was definitely never added, because adding it would have set that bit. If all are 1, the answer is only maybe: those bits may have been set by other keys, which is a false positive. It never gives a false negative. The false-positive rate falls as you give it more bits per key and pick a sensible number of hash functions; about 10 bits per key gives roughly a 1% rate, far less memory than storing the keys. A plain Bloom filter cannot delete keys, since a bit can be shared by several keys, so it is rebuilt periodically. In front of a database or cache, load every existing key into the filter; a request whose key gets \"definitely not\" is rejected without touching the cache or the database, which stops floods of lookups for keys that do not exist (cache penetration), while \"maybe\" requests continue to the normal lookup."
+    }
+  ]
+}
