@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "r-plus-w-gt-n",
+      "prompt": "In a leaderless database with N = 3, what does R + W > N guarantee, and why? What happens with W = 1 and R = 1, and how do stale replicas catch up?",
+      "answer": "In leaderless replication each key is stored on N replicas; a write is sent to all of them and counts as successful once W replicas confirm, and a read asks R replicas and keeps the value with the highest version number. If R + W > N, the set of replicas that took the write and the set a read asks must share at least one replica, because together they have more members than there are replicas. That shared replica holds the latest successful write, so the read sees it. Example with N = 3, W = 2, R = 2: a write of x = 7 reaches A and B while C is down; a later read asks B and C, gets version 2 from B and version 1 from C, and keeps 7. With W = 1 and R = 1, 1 + 1 is not more than 3, so a write could land only on A and a read could ask only C, returning old data. Stale replicas catch up through read repair (a read that sees an old version writes the newer one back to that replica) and hinted handoff (when a home replica is down, another node keeps the write with a hint and hands it over when the replica returns). Tuning: raising W makes writes safer but slower and less available, lowering R makes reads faster but possibly stale; N = 3, W = 2, R = 2 is a common balance that tolerates one failed replica. It is not an absolute guarantee in every edge case, for example while a write is still in progress."
+    }
+  ]
+}
