@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "multi-tenancy",
+      "prompt": "Many customers share your system. How do you stop one tenant from hurting the others, and what isolation models can you choose between?",
+      "answer": "In a multi-tenant system many tenants (customer organisations) share the same servers, code and often database, which is cheap to run but creates two risks. Data leakage: in a shared database every row carries a tenant_id and every query must filter on it, so I would enforce that centrally, taking the tenant from the authenticated user, adding the filter in a shared data layer or with database row-level security, and testing that cross-tenant reads fail. Noisy neighbours: one tenant's heavy use, such as a big export or traffic spike, consumes shared CPU, connections or database time and slows everyone. I would contain it with per-tenant rate limits and quotas (excess requests get 429 or are queued, so other tenants are unaffected), fair queuing of background work across tenants, per-tenant metrics to spot the culprit, and moving consistently huge tenants to dedicated resources. Isolation is a dial: pool shares everything with rows tagged by tenant_id (cheapest, least isolated); bridge shares app servers but gives each tenant its own schema or database; silo gives each tenant a dedicated stack (most isolated, most expensive). Many products mix them, with small tenants pooled and large or regulated ones siloed."
+    }
+  ]
+}
