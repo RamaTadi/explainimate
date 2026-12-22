@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "top-k-trending",
+      "prompt": "How would you find the top 10 trending hashtags in a stream of billions of events? Explain how a count-min sketch and a heap work together, and what error the sketch can make.",
+      "answer": "Exact counting needs a counter for every distinct hashtag, so memory grows with the number of distinct items; it can be done by sharding counters across workers fed by a queue and merging each worker's local top-k periodically. To use fixed memory instead, count with a count-min sketch: a grid of counters with several rows, each row with its own hash function mapping an item to a column. Each event adds 1 to one counter per row. Different items can collide on a counter, and collisions only add, so every counter for an item is at least its true count; the estimate is the minimum of the item's counters. The sketch therefore may overcount but never undercounts, and its size never grows. The sketch cannot list the top items, so alongside it keep a min-heap of size k (10): after each event read the item's estimate; update it if already in the heap, insert it if the heap is not full, otherwise compare it with the heap's smallest entry and replace that entry if the new estimate is bigger. The heap then holds the current top 10. Approximate counts are acceptable for trending; use the exact sharded approach when counts must be exact."
+    }
+  ]
+}
