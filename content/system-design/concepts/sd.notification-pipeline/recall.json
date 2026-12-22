@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "design-notifications",
+      "prompt": "Design a notification system that sends push, email and SMS. How do you avoid duplicates, respect user preferences, keep urgent messages fast and survive provider failures?",
+      "answer": "Producers publish events (order shipped, login code requested) to a pub/sub topic and move on, so sending never slows the main request. A notification service subscribes and processes each event in stages. Deduplication: delivery is at least once, so it builds a key from the event id and user id, stores it with an expiry in a fast store, and drops any event whose key already exists. Preferences: it looks up the user's allowed channels, quiet hours and opt-outs, applies a per-user rate limit, and creates messages only for allowed channels. Priority: each channel has separate high and low priority queues, and workers drain high first, so a marketing blast cannot delay a login code. Sending: channel workers render templates and call the external providers; failures and timeouts are retried with exponential backoff (1 s, 2 s, 4 s) so a struggling provider is not hammered, and after a maximum number of attempts the message moves to a dead-letter queue for inspection. Queues between stages let each stage scale and fail independently: if email is down, email messages wait while push keeps flowing. Monitor sent, failed and dead-lettered counts per channel and event-to-delivery delay."
+    }
+  ]
+}
