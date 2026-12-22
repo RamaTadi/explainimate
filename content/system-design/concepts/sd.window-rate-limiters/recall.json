@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "fixed-vs-sliding-window",
+      "prompt": "Compare a fixed window and a sliding window rate limiter. What is the burst problem at window edges, and how does each sliding variant fix it and at what cost?",
+      "answer": "A fixed window limiter keeps one counter per client per clock interval, for example per minute: the key is the client plus the current minute, each request adds one, and the request is rejected once the counter passes the limit. It is cheap (one number per client) but the counter resets at every boundary. With a limit of 5 per minute, a client can send 5 requests at 12:00:58 (all allowed, first minute) and 5 more at 12:01:01 (all allowed, the counter just reset), so 10 requests pass in 3 seconds: twice the limit around the edge. A sliding window instead looks at the last 60 seconds measured back from the moment of each request, so there is no boundary to exploit. The sliding window log stores a timestamp per request, drops those older than 60 seconds, and allows the request only if fewer than the limit remain; at 12:01:01 the window still holds the 5 from 12:00:58, so the second burst is rejected. It is exact, but memory grows with the limit because every request is stored. The sliding window counter keeps just two counters, the previous and the current minute, and estimates the rolling count as the previous count weighted by how much of the previous minute is still inside the window, plus the current count. It is cheap and usually close, but approximate because it assumes the previous minute's requests were evenly spread."
+    }
+  ]
+}
