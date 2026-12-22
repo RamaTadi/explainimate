@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "avoid-double-booking",
+      "prompt": "Two users try to book the last seat at the same moment. How can a naive implementation double-book it, and how do pessimistic and optimistic locking each prevent that? When would you pick each?",
+      "answer": "The naive code reads the seat, checks in the application that it is free, then writes the booking. Two requests can interleave: both read 'free' before either writes, both write, and both users are told they booked it (the second write silently overwrites the first). That is a race condition on a contended row. Pessimistic locking assumes a conflict is likely and prevents it: inside a transaction, read the row with SELECT ... FOR UPDATE, which takes an exclusive lock on it. The second user's SELECT FOR UPDATE waits until the first transaction commits and releases the lock, then reads the row, sees it is taken, and reports 'sold out'. Cost: others wait while the lock is held, so keep the transaction short, and locks can deadlock. Optimistic locking assumes conflicts are rare and detects them instead: add a version column, read the row and its version without locking, then UPDATE ... SET booked_by = :user, version = version + 1 WHERE id = '12A' AND version = 3. The first update matches and changes 1 row; the second finds version is now 4, changes 0 rows, and the application tells the user or retries. No waiting, but under heavy contention many attempts fail and retry. A related simple fix is a conditional update WHERE booked_by IS NULL, checking the number of rows changed. Pick pessimistic when contention is high and transactions are short (popular seats, inventory counters); pick optimistic when conflicts are rare and you want no waiting (editing a profile or document)."
+    }
+  ]
+}
