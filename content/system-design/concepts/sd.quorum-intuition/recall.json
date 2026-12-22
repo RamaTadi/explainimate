@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "majority-overlap",
+      "prompt": "Why do distributed systems use majority quorums and odd cluster sizes, and what does R + W > N guarantee?",
+      "answer": "A quorum is the number of nodes that must agree before an action counts. With a majority quorum (more than half the nodes), any two majorities must share at least one node: in a 5-node cluster two groups of 3 need 6 places but only 5 exist. That shared node carries the earlier decision forward, so two conflicting decisions (two different values, or two leaders) can never both gather a majority. Odd sizes are used because adding a node to make the count even raises the majority without adding fault tolerance: 3 nodes need 2 and survive 1 failure, 4 nodes need 3 and still survive only 1, and an even cluster can split into two equal halves with no majority on either side; 5 nodes survive 2 failures. For replicated data with N copies, writing to W copies and reading from R copies with R + W > N guarantees that every read group overlaps every write group, so a read always reaches at least one copy of the latest successful write and can pick the newest version (for example N = 3, W = 2, R = 2). With R + W <= N, such as W = 1 and R = 1, a read can miss the latest write and return stale data. Raising W or R trades speed and availability for that guarantee."
+    }
+  ]
+}
