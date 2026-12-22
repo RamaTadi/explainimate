@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "test-multi-step-agent",
+      "prompt": "How would you evaluate a customer-support agent that takes several tool-calling steps to resolve a request? Explain outcome vs trajectory evaluation and why one run per task is not enough.",
+      "answer": "Run the agent on a fixed set of realistic tasks inside a sandbox (a safe copy of the systems with a fake database) so its actions cannot cause real harm. Outcome evaluation: after each run, check the environment's final state with code, for example that the database shows the right order refunded with the right amount, rather than trusting the agent's final message, because agents can claim success they did not achieve. Trajectory evaluation: check the list of steps and tool calls: was the right tool called with the right arguments, did it skip required checks or touch things it should not (safety), and how many steps, how much cost and time did it take compared with a good run (efficiency). The two catch different failures: an agent that refunds the wrong order first and then the right one passes a check on the right order, and only the trajectory reveals the wrong refund. Because the model's output varies, the same task can pass once and fail the next time, so run each task several times and report a success rate per task and overall, plus tool-call error rate, safety violations, steps and cost. Read the failed trajectories to group failure patterns, fix tools, prompts or limits, and rerun the same task set as a regression test."
+    }
+  ]
+}
