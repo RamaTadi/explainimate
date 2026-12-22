@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-a-queue",
+      "prompt": "What is a message queue, why would you put one between a web app and an email service, and what does it cost you?",
+      "answer": "A message queue is a buffer between a producer, which adds messages, and a consumer, which takes them off and processes them at its own pace. Messages are stored in order; a consumer takes the one at the front, does the work and then acknowledges it (an ack), and only then is the message deleted, so a consumer that crashes before acking gets the message handed out again. Between a web app and an email service it means the web app just adds a message such as \"send a welcome email to Ana\" and replies to the user immediately instead of waiting for the email to be sent. If the email worker is slow or down, signups still succeed and their messages wait in the queue until it recovers; a burst of signups becomes a backlog drained at a steady rate instead of overwhelming the worker; and the two sides can be deployed and scaled independently. The costs are that the work happens later (asynchronously), so the user cannot see its result right away; there is one more system to operate; the backlog must be monitored; and messages can occasionally be delivered more than once, so consumers should tolerate duplicates. Typical uses are emails and notifications, image processing, report generation and order handling."
+    }
+  ]
+}
