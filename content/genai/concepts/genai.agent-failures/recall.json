@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "guard-a-looping-agent",
+      "prompt": "Your agent sometimes loops or runs up a large bill, and once it nearly deleted real data. What are the common ways agents fail, and what guards would you put in place?",
+      "answer": "Common failures: (1) loops, where the agent repeats the same tool call with the same failing result because nothing in its context changes; (2) runaway cost and time, because every turn is another model call that resends the whole growing message history, so long runs get more expensive per step; (3) wrong or destructive actions, where it picks a harmful tool or wrong arguments (deleting records, sending an email, paying) from a misread goal or a misleading tool result; (4) compounding errors and false success, where an early wrong assumption makes every later step wrong and the model still reports 'done'. Guards, enforced in the app code that runs the loop, not just in the prompt: a maximum number of steps, a token or money budget and a wall-clock timeout, each ending the run with a clear 'stopped' result; repeat detection (the same tool with the same arguments several times) that stops the run or tells the model to change approach; human approval for irreversible or costly actions, showing the exact action and arguments and passing a rejection back as a result; verification of 'done' with real checks such as tests, schema checks or a lookup, not the model's word; and limiting the blast radius: least privilege (only the tools the task needs, read-only by default, scoped short-lived credentials), a sandbox for code, spending caps, and reversible actions where possible (drafts, soft deletes). Log every step so failures can be replayed and turned into regression tests."
+    }
+  ]
+}
