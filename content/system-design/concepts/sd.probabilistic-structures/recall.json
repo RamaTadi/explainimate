@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "unique-visitors-and-frequencies",
+      "prompt": "How can you count unique visitors, and how often each page is viewed, over billions of events with very little memory? What error do you accept?",
+      "answer": "Exact answers need memory that grows with the data: a set with every visitor id, a counter for every page. Sketches use small fixed memory and accept a small, bounded error. For unique visitors use HyperLogLog: hash each visitor id so its bits look random, and track the longest run of leading zeros seen. A hash starting with k zeros turns up about once in 2^k distinct values, so a longest run of k suggests about 2^k distinct visitors. Repeat visits hash identically, so duplicates change nothing. One such register is very noisy, so HyperLogLog splits hashes into thousands of buckets by their first bits, keeps a maximum per bucket and combines them with an average, giving about 1% error in a few kilobytes no matter how many visitors there are; two sketches merge by taking the maximum per bucket, so per-server or per-day sketches can be combined. For frequencies use a count-min sketch: a small grid with a few rows of counters, each row with its own hash function. Each event adds 1 to one counter per row; to estimate an item's count, look at its counter in every row and take the minimum. Collisions only add other items' counts, so the estimate can be too high but never too low, and more columns mean fewer collisions. Use them for analytics, trending and rate signals, not for billing, where exact counts matter."
+    }
+  ]
+}
