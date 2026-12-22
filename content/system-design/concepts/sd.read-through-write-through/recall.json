@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "read-through-vs-cache-aside",
+      "prompt": "How does read-through differ from cache-aside, what does write-through add, and what does write-through cost?",
+      "answer": "In cache-aside the app checks the cache, reads the database itself on a miss and puts the result in the cache. In read-through the app asks only the cache: on a miss the cache layer reads the database, stores the value and returns it, so loading logic lives in one place and app code is simpler; the first read of a key is still slow. Write-through sends every write to the cache, which writes the same value to the database and confirms only after the database accepted it, so cache and database always agree and the next read is a fresh hit. The costs: each write waits for two writes, so writes are slower; the cache fills with written values that may never be read (a TTL clears them); and if the database write fails the cache must not keep the new value. The two are often combined: read-through fills on reads, write-through keeps entries fresh on writes."
+    }
+  ]
+}
