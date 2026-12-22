@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-timeouts",
+      "prompt": "Why must every network call have a timeout? Walk through what happens without one when a dependency hangs, how you would pick the value, and what a timeout tells you about the call's outcome.",
+      "answer": "A timeout caps how long a caller waits for an answer. Without one, if a dependency hangs (accepts the connection but never replies), each request that calls it holds a worker thread, memory and a connection forever. With a small thread pool, a few such requests use up every thread, and then even unrelated requests (the home page) cannot be served: one hung dependency takes down the whole service. With a timeout the call errors after, say, 2 seconds; you catch it, return a clear quick failure, and the thread is freed, so the problem stays contained. Pick the value above the normal latency of healthy calls (look at real response times, including the slow ones) so you do not cut off good calls, and below the deadline of whoever is waiting on you, so inner timeouts are shorter than outer ones (payment call 2 s inside a gateway's 4 s inside the user's 5 s). A timeout means you stopped waiting, not that the operation failed: the remote side may have completed it (the card may be charged). So retry only if the operation is idempotent (for example with an idempotency key) or check its status first. Many HTTP libraries, including Python requests, have no default timeout, so set one on every call."
+    }
+  ]
+}
