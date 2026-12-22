@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "seat-hold",
+      "prompt": "In a ticket-booking system, how do you hold a seat while the user pays, make sure two users can't both get it, and release it if the user abandons checkout?",
+      "answer": "Give each seat a status, a holder and a hold expiry time. Taking a hold is one atomic conditional update: set status held, held_by the user and hold_until to now plus 10 minutes, WHERE the seat is available OR it is held but its hold_until has passed. The database checks and changes the row together, so if two users click at once exactly one update matches one row; the other matches zero rows and is told the seat is taken. When payment succeeds, a second conditional update sets status booked only WHERE held_by is this user, status is held and hold_until is still in the future. If the user abandons, nothing has to run: once hold_until passes, the next hold attempt's condition treats the seat as free, so the expiry itself releases it (a periodic sweep can reset expired rows for display, but correctness does not depend on it). If a payment arrives after the hold expired and someone else now holds the seat, the confirm matches zero rows, so the system must not book it and refunds the payment, or better, re-checks the hold just before charging. The same idea works in a key-value store with SET seat:12A user NX EX 600."
+    }
+  ]
+}
