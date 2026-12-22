@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-many-servers",
+      "prompt": "How do you decide how many servers a service needs, and what role does load testing play?",
+      "answer": "Start from the expected peak load, for example from a back-of-envelope estimate: say 4,000 requests per second at the busiest hour. Then measure what one server can really do with a load test: a tool sends traffic to one server in a production-like setup at a steadily rising rate while you record p99 latency and errors. Latency stays almost flat at low load, then bends sharply upward near the server's limit because requests start waiting in a queue: when they arrive almost as fast as the server finishes them, the line grows quickly. Read off the highest rate that still meets the latency target, for example 750 requests per second for p99 under 200 ms. Do not plan to run right at that knee: keep headroom (say plan for 500 requests per second per server) so sudden spikes, slow dependencies and the minutes before autoscaling adds servers do not push you over. Then divide: 4,000 / 500 = 8 servers, plus at least one spare (N+1) so losing a server or deploying does not overload the rest, giving 9. Set autoscaling to add servers well before the knee, and repeat the load test after significant code or traffic changes, since capacity changes with them."
+    }
+  ]
+}
