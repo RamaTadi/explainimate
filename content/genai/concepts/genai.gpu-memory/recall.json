@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "gpu-memory-7b",
+      "prompt": "Roughly how much GPU memory does a 7-billion-parameter model need to serve chats, and what besides the weights uses memory?",
+      "answer": "Start with the weights: parameters × bytes per parameter. At 16-bit (2 bytes) a 7B model needs 7 billion × 2 = about 14 GB; at 8-bit about 7 GB, at 4-bit about 3.5 GB. All of it must sit in GPU memory because every generated token reads every weight. Second, the KV cache: for every token in every active conversation, each layer keeps that token's keys and values so they are not recomputed. It grows with tokens per chat × chats running at once; for a typical 7B shape (32 layers, width 4,096, 16-bit) that is about 0.5 MB per token, so a 4,096-token chat holds about 2 GB. Third, activations: the temporary numbers of the step being computed, small during inference. So on an illustrative 24 GB GPU, 14 GB of weights leaves room for only about four long chats at once; the KV cache, not the weights, usually limits how many users one GPU can serve. Training needs far more, roughly 16 bytes per parameter (weights, gradients, optimizer state), about 112 GB for 7B, which is why fine-tuning uses tricks like LoRA."
+    }
+  ]
+}
