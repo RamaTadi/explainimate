@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "add-shard-online",
+      "prompt": "One shard is nearly full. How do you add a new shard and move part of its data there without taking the database offline, and what is the one ordering mistake that loses writes?",
+      "answer": "First choose a split that moves as little data as possible: with consistent hashing or key ranges, only the keys the new shard takes over move (with hash(key) % N, going from 4 to 5 shards would move about 80% of keys). Then move them online in four phases. (1) Copy: create the empty new shard and copy the existing rows of the moving range in the background, a batch at a time. The shard map, the table that says which shard owns which keys, still points at the old shard, so it keeps serving every read and write. (2) Catch up: writes that land on the old shard during the copy are replayed onto the new one from the old shard's change log, the ordered list of every change, until the copy is only moments behind. (3) Flip: pause writes for that range for a moment, apply the last few changes, then update the shard map so requests for the range go to the new shard. (4) Clean up: verify the copy (row counts or checksums) and only then delete the moved rows from the old shard. The mistake is flipping the routing before the copy has caught up: writes that reached the old shard but were not yet replayed are silently lost. Deleting the old rows before verifying is the second trap, because it removes the only way back."
+    }
+  ]
+}
