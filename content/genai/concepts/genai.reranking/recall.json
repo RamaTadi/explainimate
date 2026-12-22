@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-reranker-does",
+      "prompt": "What is a reranker in a RAG pipeline, why is it more accurate than the first retrieval stage, and why don't we use it on the whole index? What can't it fix?",
+      "answer": "**What it is:** a second stage after retrieval. Fast vector search fetches many candidates (say the top 50); a reranker scores each candidate against the question and the pipeline keeps only the best few (say 5) for the prompt.\n\n**Why it is more accurate:** first-stage vector search uses a **bi-encoder**: the question and each chunk are embedded **separately**, and each whole text is squeezed into one vector that is compared afterwards. The words of the question never meet the words of the chunk. A reranker is usually a **cross-encoder**: one model reads the question and the chunk **together** in a single pass, so it can check whether this chunk actually answers this question (for example \"carry over\" vs \"sick days\"), and outputs one relevance score.\n\n**Why not on the whole index:** chunk vectors can be computed once, ahead of time, so the bi-encoder needs one model pass per query plus a fast index lookup. A cross-encoder needs one model pass **per (question, chunk) pair** at query time, and nothing can be precomputed. That is fine for 50 candidates and impossible for millions. Hence the funnel: retrieve many cheaply, rerank few accurately.\n\n**What it can't fix:** it only reorders what it is given. If the right chunk was ranked 80th and you rerank the top 50, it never sees it. Bad recall must be fixed in the first stage (hybrid search, better chunking, query rewriting, a larger candidate k). Also measure the added latency."
+    }
+  ]
+}
