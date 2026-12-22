@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "object-storage",
+      "prompt": "Where would you store user-uploaded images and videos, and why not directly in the database?",
+      "answer": "I'd store the files in object storage and keep only a reference in the database. Object storage is a separate service built for files: each file is an object made of a key (a path-like name such as photos/u42/cat.jpg), its bytes and metadata such as type and size, kept inside a named container called a bucket. On upload, the app puts the bytes into the bucket under a key and saves just that key (or a URL) in the user's database row. On view, the app reads the small row and gives the browser a URL, and the browser downloads the bytes directly from storage, so they never pass through the app server or the database. Putting the files in the database as blobs (binary large objects) instead would make the database enormous, slow down backups, and make every photo view stream the file through the database and app server, using resources that real queries need. Object storage gives cheap, practically unlimited capacity and keeps several copies for durability. The trade-offs: objects are written whole (an edit means uploading a new object and updating the key), you can't query inside files, and you find files through your database."
+    }
+  ]
+}
