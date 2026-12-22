@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "build-autocomplete",
+      "prompt": "How would you build search autocomplete that suggests the top 3 completions as the user types?",
+      "answer": "Use a trie, a prefix tree: each edge is one letter, the path from the root spells a prefix, and nodes where a past query ends store how often it was searched. To answer a prefix like \"ca\", walk down one node per typed letter; that takes as many steps as the prefix has letters, no matter how many queries are stored. The suggestions are the most popular queries in the subtree under that node, for example cat (80), car (50) and cart (30). Scanning the subtree on every keystroke is too slow for short prefixes with huge subtrees, so each node stores its precomputed top-k list, and a lookup becomes walk the prefix and return that list. At scale the trie is built offline from query logs by a periodic job (say hourly), weighting recent searches, and loaded into memory on many serving machines, split by prefix if it is too big for one. Popular prefixes are cached, including in the browser or CDN, and the client waits for a short pause in typing (debouncing) before sending a request. Filtering offensive or unsafe suggestions happens when building the lists. The trade-off is freshness: suggestions lag behind until the next rebuild, which is acceptable for autocomplete."
+    }
+  ]
+}
