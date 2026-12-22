@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "backoff-and-storms",
+      "prompt": "What is exponential backoff, why add jitter, and what is a retry storm? Give the rules you follow to make retries safe.",
+      "answer": "Retrying helps with transient failures (a network blip, a briefly busy server, a timeout). But if a service goes down and many clients fail at once and retry at a fixed short interval, the retries alone can exceed what the service can handle when it comes back, so it keeps failing and the outage feeds itself: a retry storm. Exponential backoff doubles the wait after each failure (1 s, 2 s, 4 s, 8 s), so far fewer retries hit a struggling service. Backoff alone keeps clients that failed together synchronized, so their retries still arrive in spikes; jitter multiplies each wait by a random factor so retries spread out over time. Rules: retry only transient errors (timeouts, 503, 429), not errors like 400 that will fail the same way; retry only idempotent operations, or make them idempotent with an idempotency key, because a timeout does not mean the call failed; cap the number of attempts and the maximum wait, then fail clearly; and retry at only one layer, because retries multiply across layers (3 layers × 3 tries = 27 calls)."
+    }
+  ]
+}
