@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-a-partition",
+      "prompt": "What is a network partition, why is it more dangerous than a node simply crashing, and how do systems stop the two sides from corrupting the data?",
+      "answer": "A network partition is when the network between groups of nodes fails, for example a switch or a link between data centres goes down, so nodes can talk within their own group but not across the split. Unlike a crash, every node is still running and may still be reachable by clients, and each side only sees that the other has gone silent; it cannot tell a partition from a crash. The danger is that both sides carry on: if both accept writes for the same data, the copies diverge (one side has x = 5, the other x = 9), and if both sides elect their own leader you get split brain, two leaders making conflicting decisions. When the network heals, the conflicting writes must be merged or one side's lost. The usual guard is a majority rule (a quorum): a side may accept writes only if it can reach more than half of the nodes. With 5 nodes split 3 and 2, only the 3-node side has a majority, so it keeps working and the 2-node side refuses writes (or answers reads only, possibly stale) until it reconnects and catches up. Two sides can never both have a majority, so there is never more than one writer. The cost is that the minority side becomes unavailable for writes, which is the consistency-versus-availability choice described by the CAP theorem."
+    }
+  ]
+}
