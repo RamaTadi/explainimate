@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "abr-streaming",
+      "prompt": "How does a video platform stream smoothly to viewers on very different networks? Explain adaptive bitrate streaming and the role of segments, the manifest and the buffer.",
+      "answer": "After upload, the video is transcoded into a bitrate ladder: several versions from high quality and high bitrate (bits per second needed) to low. Every version is cut into short segments of a few seconds, aligned at the same moments, stored in object storage and served through a CDN close to viewers. A manifest file lists the versions and the address of every segment. The player reads the manifest and downloads segments one at a time; after each download it knows the speed it achieved, and for the next segment it picks the highest version whose bitrate fits under that speed with a safety margin. Because versions are aligned, switching at a segment boundary is seamless. The player keeps several seconds of video buffered ahead of playback, so when bandwidth drops the screen keeps playing from the buffer while the player steps down to a smaller version, letting the buffer refill instead of freezing; when bandwidth recovers it steps back up. The servers only serve static files, all decisions happen in each player, and static segments cache well on a CDN, which is why the design scales."
+    }
+  ]
+}
