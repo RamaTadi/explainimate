@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "rpo-rto-replication",
+      "prompt": "What are RPO and RTO, what sets each one, and why is a replica not a backup?",
+      "answer": "RPO, the recovery point objective, is the maximum amount of recent data you can afford to lose after a disaster, measured as time: an RPO of 1 hour means losing at most the last hour of writes. RTO, the recovery time objective, is the maximum time the service may be down before it is working again. Example: backups every 6 hours at 00:00, 06:00 and 12:00; at 14:00 a bad command deletes a table; restoring the 12:00 backup finishes at 17:00. Two hours of data are lost (the actual recovery point) and the service was down three hours (the actual recovery time). How often you take backups, or whether you also keep a log of every change to replay, sets the RPO: backups every hour, or a backup plus a change log replayed to just before the mistake (point-in-time recovery), shrink the data lost. How fast you can restore and switch traffic sets the RTO: smaller restores, automation, or a ready standby shrink the downtime. Lower RPO and RTO cost more, so they are chosen per system from what the business can tolerate. A replica is not a backup because replication copies every change, good or bad, within seconds: the bad delete reaches the replica too. Replication protects against a machine failing; backups protect against bad data, deletes, corruption and attacks, by letting you go back in time. Backups must also be stored somewhere separate and restore-tested regularly, because an untested backup may not restore."
+    }
+  ]
+}
