@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "leader-dies-split-brain",
+      "prompt": "In a leader-follower database the leader suddenly dies. Walk through what failover does, what can go wrong, and how you prevent split brain.",
+      "answer": "Failover has three parts. Detect: the leader sends heartbeats to the followers; if none arrives within a timeout, the leader is declared dead. The timeout is a trade-off: too short and a brief pause causes a needless failover, too long and writes are unavailable for longer. Choose: promote the follower with the most changes, so the least data is lost, and give it a higher term number (a counter that increases with each new leader). Redirect: the other followers copy from the new leader and clients send writes to it. What can go wrong: with asynchronous replication the old leader may have confirmed writes it never copied, and those are lost. Worse is split brain: the old leader comes back (or was only cut off by the network), still believes it is the leader, and a client that was not redirected keeps writing to it, so two leaders accept conflicting writes and the data forks. Prevention: fencing, where every write and message carries the sender's term and servers reject anything from an older term, so the old leader's writes fail and it steps down when it sees the higher term; and requiring a majority vote to become leader, so only one group can ever elect a leader because two groups cannot both be a majority. This is also why clusters use an odd number of nodes, such as three or five."
+    }
+  ]
+}
