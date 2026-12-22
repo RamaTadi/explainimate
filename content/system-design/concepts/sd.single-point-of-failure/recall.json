@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "find-and-remove-spof",
+      "prompt": "What is a single point of failure? In a design with a load balancer, three app servers and one database, where are the single points of failure and how would you remove them?",
+      "answer": "A single point of failure (SPOF) is any one component whose failure takes the whole system down, because everything depends on it and nothing can take its place. To find them, walk the path of a request and ask of every box and link: if this one dies, does the system stop? With three app servers behind a load balancer, losing one server is fine: the balancer sends traffic to the other two, so the app tier is redundant. The single database is a SPOF: every request needs it, so if it fails nothing works. The single load balancer is also a SPOF, since every request passes through it. Remove a SPOF with redundancy: run a second copy that can take over. For the database, keep a standby copy that receives every change (a replica) and promote it if the primary dies; for the load balancer, run a pair so that a standby takes over the shared address. Redundancy needs failure detection and a tested switch-over, or the copy is useless. Also look for hidden SPOFs: one data centre, one network link, one DNS provider, or one shared configuration. Removing every SPOF costs money and complexity, so remove the ones whose failure would hurt most."
+    }
+  ]
+}
