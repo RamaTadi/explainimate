@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "hash-vs-encrypt-salt",
+      "prompt": "What is the difference between hashing and encryption? Which would you use to store user passwords, and why do you add a salt?",
+      "answer": "Hashing runs data through a function that always produces a fixed-length output (for SHA-256, 64 hex characters) whatever the input size; the same input always gives the same hash, a tiny change gives a completely different one, and it is one-way: there is no key and no way to compute the input from the hash. It is used to check data: integrity checks, fingerprints, and passwords. Encryption scrambles data with a key so that the holder of the right key can decrypt it and get the original back; it is reversible by design and is used for data you must read again, such as messages, files or HTTPS traffic. Passwords should be hashed, not encrypted: the server never needs the password back, only to check it, by hashing the typed password and comparing it with the stored hash; encrypted passwords would all be exposed if the key leaked. A salt is a random value generated per user and stored next to the hash; the server hashes salt plus password. Without it, two users with the same password have the same hash and an attacker can look hashes up in precomputed tables of common passwords; with a unique salt, equal passwords give different hashes and every guess must be computed per user. In practice you use a deliberately slow password-hashing function such as bcrypt or Argon2, which handles the salt and makes each guess expensive."
+    }
+  ]
+}
