@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "prompt-steers-image",
+      "prompt": "How does a text prompt steer a diffusion model's image, and what is the guidance scale?",
+      "answer": "A text encoder turns the prompt into a set of vectors. The denoiser receives those vectors at every denoising step and attends to them, so its prediction of the noise to remove depends on the prompt; because it was trained on millions of images paired with captions, the noise it removes pushes the image toward what the caption describes. The prompt therefore steers every step, not just the start. Prompt-following on its own is weak, so models use classifier-free guidance: during training the caption is sometimes dropped, so the same network also learns to predict noise with an empty prompt. At generation each step makes two predictions, one with the prompt (conditional) and one without (unconditional). The difference between them is the direction the prompt adds. The step uses unconditional + scale x (conditional - unconditional). The guidance scale is that multiplier: at 1 there is no extra push; moderate values follow the prompt clearly; very high values follow it rigidly, reduce variety between images and produce over-saturated, harsh artifacts. A negative prompt replaces the empty prompt with things to avoid, such as 'blurry, text', so the step is pushed away from them. Practical prompting follows from this: describe the subject, style, composition and lighting in concrete visual words, because those are what the captions in training data contained."
+    }
+  ]
+}
