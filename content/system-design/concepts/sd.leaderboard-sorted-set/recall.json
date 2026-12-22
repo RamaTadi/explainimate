@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "leaderboard-design",
+      "prompt": "How would you build a game leaderboard for millions of players that shows the top 10 and each player's rank? Why is a sorted set a good fit compared with querying a table?",
+      "answer": "Querying a table on every request works for the top 10 if score is indexed, but a player's rank means counting every player with a higher score, and that work grows with the number of players, so it gets expensive under heavy traffic. Instead keep the scores in a sorted set in an in-memory key-value store such as Redis: unique members, each with a score, kept in score order at all times with an index structure, so each operation takes about log n steps (around 20 for a million players). A score update (ZINCRBY or ZADD) moves the member to its new place without re-sorting anything; the top N (ZREVRANGE 0 N-1) reads the first N members because they are already ordered; a player's rank (ZREVRANK) is found in log n steps without counting everyone. Because the sorted set lives in memory, keep the scores in a database as the source of truth and treat the sorted set as a fast copy that can be rebuilt if lost."
+    }
+  ]
+}
