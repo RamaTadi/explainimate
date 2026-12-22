@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "local-vs-shared-cache",
+      "prompt": "You run three app servers. Compare caching in each server's memory with a shared cache such as Redis: what goes wrong with the local cache, and what does the shared one cost?",
+      "answer": "A local (in-process) cache lives in each server's own memory. It is the fastest possible lookup, with no network hop, but each of the three servers keeps its own copy: memory is spent three times, each server misses and loads the same key separately, and when one server changes the data it can only clear its own copy, so the other servers keep serving the old value and users see different answers depending on which server the load balancer picks. Local caches are also emptied by every restart or deploy. A distributed cache is a separate service that all servers share over the network: there is one copy of each key, a single delete after a write makes every server read fresh data, it survives app restarts, and it grows by spreading keys across several cache nodes. The costs are a network hop on every lookup (still far faster than the database) and one more system to run and keep available. A common combination is a shared cache for most data plus a tiny local cache with a very short TTL for a few extremely hot, rarely changing keys. Redis versus Memcached: both are in-memory key-value caches; Memcached stores simple values, Redis also offers data structures such as lists, sets and sorted sets, plus replication and optional saving to disk."
+    }
+  ]
+}
