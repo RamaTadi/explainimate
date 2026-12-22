@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "raft-commit",
+      "prompt": "What problem does consensus solve, and how does Raft decide that a log entry is committed and make sure it survives a leader crash?",
+      "answer": "Consensus lets a group of servers agree on one ordered sequence of decisions even when some crash; in practice they agree on a log of commands, and applying the same log in the same order gives every server the same state. Raft first elects a leader: a candidate starts a new term and needs votes from a majority, and each server votes once per term. Only the leader accepts commands. It appends each command to its own log and sends it to the followers; once a majority (3 of 5) has stored the entry it is committed, so the leader applies it and replies to the client without waiting for slow or crashed followers. Committed entries survive a leader crash because any new leader also needs a majority of votes and servers refuse to vote for a candidate whose log is behind their own. The voting majority overlaps the majority that stored the entry, so a candidate missing a committed entry cannot win, and the new leader then brings lagging followers up to date. The cost is that every write waits for a majority, and if a majority is down (3 of 5) no leader can be elected and nothing new commits: Raft stays consistent by becoming unavailable."
+    }
+  ]
+}
