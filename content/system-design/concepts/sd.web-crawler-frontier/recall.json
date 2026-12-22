@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "crawler-dedup-politeness",
+      "prompt": "Design the core loop of a web crawler. How does it avoid fetching the same page twice, and how does it stay polite to each website while keeping many workers busy?",
+      "answer": "The crawler keeps a URL frontier, a queue of URLs still to fetch. Each worker takes a URL, fetches the page, extracts its links, normalizes them (lower-case host, drop fragments) and adds only the new ones. To avoid refetching and endless loops (a/1 links to a/2, which links back to a/1), it checks every link against a seen-set of URLs already queued and drops any that are present; at billions of URLs the seen-set is usually a Bloom filter, which uses little memory and can only err by occasionally calling a new URL seen, skipping one page, which is acceptable. For politeness it splits the frontier into one queue per host, each with a next-allowed time. A worker only takes a URL from a host whose time has come and then sets that host's next-allowed time to now plus a delay, so each site sees a steady, gentle rate, while other workers fetch from other hosts and the crawler stays busy. It also reads and obeys each site's robots.txt. At scale the frontier is a durable queue partitioned by host, so each host's queue and timer live on one machine."
+    }
+  ]
+}
