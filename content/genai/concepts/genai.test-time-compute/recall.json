@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "best-of-n-vs-longer-thinking",
+      "prompt": "What is test-time compute, and when would you use best-of-n with a verifier instead of a longer chain of thought?",
+      "answer": "Test-time compute is extra computation spent while the model answers rather than while it is trained, used to buy accuracy without a bigger model. There are two main ways to spend it. A longer chain of thought lets one answer think for more tokens; it needs no verifier and can catch and fix its own mistakes, but tokens are generated one after another, so latency grows with length. Best-of-n samples n separate answers at a temperature above 0 and lets a verifier choose: unit tests for code, a calculator check, or a trained scoring model (for is_prime, the candidate passing 5 of 5 tests wins). Self-consistency is the special case where the verifier is a majority vote, which needs exactly comparable answers. Best-of-n runs in parallel, so latency stays low, but you pay for all n samples and it is only as good as the verifier: a foolable scorer just finds more convincing wrong answers as n grows. In both cases accuracy rises with diminishing returns while cost grows roughly linearly. Use best-of-n when you have a trustworthy, cheap verifier and need low latency; use longer thinking when no good verifier exists. Spend adaptively, giving more compute only to hard or high-stakes questions, and measure the accuracy-per-cost curve on an evaluation set."
+    }
+  ]
+}
