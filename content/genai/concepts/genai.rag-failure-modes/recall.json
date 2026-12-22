@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "debug-wrong-rag-answer",
+      "prompt": "Your RAG bot gives a wrong answer. How do you tell whether retrieval or generation is at fault? Walk through the checks in order.",
+      "answer": "Work through the pipeline with four yes/no checks, starting from the data, and **log the retrieved chunks** for every question so you can do this at all.\n\n1. **Is the answer in the source documents?** If not, it is a **content gap**: no pipeline can find it. Add the document, and make sure the bot says \"I don't know\" instead of inventing.\n2. **Is it intact in a single chunk?** If the fact was garbled during loading (a flattened table, a dropped page) or split across two chunks (\"Leave for new staff:\" | \"18 days per year\"), retrieval cannot match it. Fix **loading/chunking**: better parsing, chunk boundaries, overlap.\n3. **Is that chunk in the retrieved top-k?** If it exists but ranked, say, 9th with k = 3, it is a **retrieval miss**. Fix with a larger k, hybrid search, query rewriting or a reranker, and measure with recall@k.\n4. **Does the answer match the retrieved chunk?** If the right chunk was in the prompt and the answer still says 15 instead of 18, it is a **generation** failure: the model answered from memory, picked the wrong passage, or lost the fact among too many chunks. Fix the prompt (answer only from context, cite, allow \"I don't know\"), send fewer and better chunks, or use a stronger model.\n\nSo: retrieved chunks lack the fact → retrieval side (steps 1–3); they contain it → generation side (step 4). Debugging the prompt before checking retrieval is the classic wasted effort."
+    }
+  ]
+}
