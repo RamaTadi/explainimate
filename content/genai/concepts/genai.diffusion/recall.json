@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-diffusion-works",
+      "prompt": "How does an image diffusion model work? Cover training and generation, and name its main cost.",
+      "answer": "A diffusion model generates an image by starting from pure random noise and removing noise a little at a time over many steps until a clean image is left. Training uses a fixed forward process that needs no learning: take a real image, pick a noise level, and mix the image with random noise in that proportion, from barely noisy to pure static. The network (the denoiser) sees the noisy image plus the noise level and is trained to predict the noise that was added; the error between its prediction and the real noise is the loss, and gradient descent adjusts its weights. Over millions of images and all noise levels it learns what real images look like at every stage of corruption. Generation runs the process in reverse: draw fresh random noise, ask the network for the noise in it, subtract part of that, and repeat for tens of steps, each step producing a slightly cleaner image. Different starting noise gives a different image, which is where variety comes from, and a text prompt can steer every step. Breaking the job into many small, easy clean-ups is why quality is high and training is stable. The main cost is speed: every image needs one network pass per step, often tens of passes, which is why practical systems run the process on a small compressed version of the image and use fewer, smarter steps."
+    }
+  ]
+}
