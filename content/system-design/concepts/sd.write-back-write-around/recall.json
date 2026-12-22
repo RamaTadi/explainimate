@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "write-back-risk",
+      "prompt": "Explain write-back and write-around caching. What does each gain, and what is the risk of write-back?",
+      "answer": "Write-back (also called write-behind): the app writes to the cache only and gets its confirmation at once; the cache marks the entry dirty (changed but not yet in the database) and writes it to the database later, often batching many writes, so several updates to the same key can become one database write. It gives the fastest writes and takes load off the database. The risk: until the flush, the newest value exists only in the cache, so if the cache crashes those confirmed writes are lost, and the database is temporarily behind. Write-around: writes go straight to the database and skip the cache (any old cached copy is deleted so it is not stale). It avoids filling the cache with data that is written but rarely read soon, such as logs or bulk imports, but the first read after a write is a miss that must go to the database. Use write-back only for data you can afford to lose or rebuild, such as counters; use write-around for write-heavy, read-rarely data."
+    }
+  ]
+}
