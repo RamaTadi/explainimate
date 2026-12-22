@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "voice-assistant-latency",
+      "prompt": "How does a voice assistant use an LLM, and what is the main latency challenge? How would you reduce it?",
+      "answer": "A typical voice assistant is a loop of three models. First, a detector notices when the user has stopped speaking. Speech-to-text (also called automatic speech recognition) turns the audio into text: the sound wave is converted into a spectrogram, a picture of how loud each pitch is over time, and a transformer model writes the matching text tokens. The LLM then reads that text and writes a reply. Text-to-speech turns the reply into audio: a model predicts the sound features of the words in a chosen voice and a final step turns them into a waveform. The challenge is that the delays add up. If each stage waits for the previous one to finish completely (end-of-speech wait, full transcription, the whole LLM reply, the whole audio), the user can sit through several seconds of silence, which feels broken in a conversation. Fixes: stream every stage, so speech-to-text transcribes while the user is still talking, the LLM streams tokens, and text-to-speech starts speaking the first sentence while the rest is still being generated; tune end-of-speech detection so it reacts quickly without cutting people off; use smaller, faster models where quality allows; let the user interrupt, stopping playback at once; or use a speech-to-speech model that takes audio in and produces audio out directly, which removes the hand-offs and can keep tone of voice."
+    }
+  ]
+}
