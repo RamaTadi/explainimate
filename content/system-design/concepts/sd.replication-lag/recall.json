@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "own-update-not-visible",
+      "prompt": "A user updates their profile, reloads the page and sees the old value. A few seconds later the new value appears. Explain why this happens and give two ways to fix it.",
+      "answer": "Writes go to the leader, but reads are served by followers (read replicas). With asynchronous replication the leader confirms the write before the followers have received it, so for a short time a follower is behind: that delay is replication lag. The reload went to a follower that had not yet applied the change, so it returned the old value; when the change arrived, the follower caught up and showed the new one. Nothing was lost, the copy was just behind. The guarantee needed is read-your-writes: a user always sees their own writes (other users can see them a moment later). Fix 1: after a user writes, route that user's reads to the leader for a short period, for example a minute, while everyone else keeps reading followers; or always read data the user can edit (their own profile) from the leader. Fix 2: record the position (change number or timestamp) of the user's last write in their session, and let a follower answer only if it has applied at least that position; otherwise send the read to the leader or wait. Making replication synchronous would also remove the gap for that follower, but it slows every write, so routing reads is the usual answer."
+    }
+  ]
+}
