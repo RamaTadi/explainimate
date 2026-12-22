@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "dedup-consumer",
+      "prompt": "Your queue delivers at least once. How do you build a consumer that never applies the same message twice, and why must the deduplication record be written in the same transaction as the work?",
+      "answer": "Make the consumer idempotent by deduplicating on a message id. The producer gives each message a stable unique id (or you use a business key such as the order id) that stays the same on retries. The consumer keeps a processed-ids table in the same database as the data it changes. For each message, inside one database transaction it checks whether the id is already recorded; if not, it applies the change (add 10 points) and inserts the id; if it is, it skips the work. After the transaction commits it acknowledges the message, including when it was a duplicate, otherwise the queue would keep redelivering it. The record must be in the same transaction as the work because otherwise a crash between them breaks the guarantee: if the work commits and the consumer dies before recording the id, the redelivered message finds no record and the work happens twice. In one transaction, a crash undoes both, so the retry applies both exactly once. The id column should be unique so two copies processed concurrently cannot both succeed, and old ids can be deleted once they are older than any possible redelivery. Where the operation is naturally idempotent, such as setting a status, the table may not be needed. This is how at-least-once delivery becomes exactly-once effects."
+    }
+  ]
+}
