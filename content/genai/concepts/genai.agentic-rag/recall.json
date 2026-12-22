@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "rag-vs-agentic-rag",
+      "prompt": "What is the difference between RAG and agentic RAG, and when is iterative retrieval worth the extra latency?",
+      "answer": "Plain RAG is a fixed pipeline: embed the user's question as-is, retrieve the top-k chunks once, put them in the prompt and generate. It always retrieves, exactly once, with one query. Agentic RAG puts retrieval inside the agent loop as a tool: the model decides whether retrieval is needed at all, writes its own search queries (splitting or rephrasing the question), reads what comes back, judges whether it has enough, and if not searches again with a new query, possibly in a different source (documents, a SQL database, the web), before answering with citations. It helps with multi-part or multi-hop questions, where the second search depends on what the first found (\"who manages the Berlin office, and how many leave days do they get?\" needs the manager first, then the policy for managers), with vague questions that need rephrasing, and when several sources must be combined. The cost: every think-search-read round is another model call plus a search, so latency and price grow several-fold, behaviour is less predictable, it can loop, and it is harder to evaluate. It is worth it when questions are complex and a wrong or incomplete answer is costly; for simple single-fact lookups plain RAG is faster, cheaper and easier to test. In practice: route simple questions to plain RAG, cap the number of searches, log each query, and evaluate both the final answer and whether the retrieved evidence supports it."
+    }
+  ]
+}
