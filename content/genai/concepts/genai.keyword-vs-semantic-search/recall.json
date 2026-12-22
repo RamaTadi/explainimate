@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "keyword-vs-semantic-when",
+      "prompt": "What is the difference between keyword (BM25) search and semantic search, and give one query where each one fails?",
+      "answer": "**Keyword search** (usually **BM25**, short for Best Matching 25) scores a document by the exact words it shares with the query. Rare words count more than common ones, repeating a word helps with diminishing returns, and long documents are scaled down so they don't win just by being long. It needs no model and is fast and explainable.\n\n**Semantic search** embeds the query and the documents and ranks by vector similarity, so it matches **meaning**, not spelling.\n\n**Where each fails:**\n- Keyword fails on **synonyms and paraphrases**: the query \"car\" scores 0 against \"Automobile repair costs\" because no word matches. Semantic search finds it.\n- Semantic fails on **exact rare tokens**: product codes, error ids, names, part numbers. For \"E-4012\" the embeddings of \"Error E-4012\" and \"Error E-4021\" are almost the same (both are \"an error code\"), so the wrong one can rank first. Keyword search matches the exact token.\n\nBecause their failures are opposite, production RAG systems often run both and merge the results (hybrid search)."
+    }
+  ]
+}
