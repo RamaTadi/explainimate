@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "static-vs-continuous-batching",
+      "prompt": "Why does batching raise LLM serving throughput, what goes wrong with static batching, and how does continuous batching fix it? What trade-off remains?",
+      "answer": "Each decode pass is dominated by reading all the model's weights from GPU memory, so producing one token for each of many requests in the same pass costs little more than producing one token for one request; batching therefore multiplies total tokens per second. Static batching groups requests, starts them together and keeps the batch until the longest request finishes. Requests that finish early leave their slots idle (for answers of 3, 8, 2 and 5 steps, only 18 of 32 slot-steps are useful), and requests arriving meanwhile wait for the whole batch to end, which raises their time to first token. Continuous (in-flight) batching lets the scheduler act after every decode step: finished requests leave and waiting requests take the free slots immediately (their prefill is fitted in alongside the running decode). Slots stay busy and new requests start within a step or two; in the example, 8 requests finish in 9 steps instead of 14. The remaining trade-off: larger batches give more throughput but make each step slower, so each user's tokens arrive more slowly, and every request needs memory for its KV cache, which caps batch size. Servers cap the batch to keep per-user speed acceptable."
+    }
+  ]
+}
