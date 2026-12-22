@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "choose-a-topology",
+      "prompt": "Compare single-leader, multi-leader and leaderless replication. Two users change the same record at the same moment: what happens in each, and when would you choose each topology?",
+      "answer": "The topologies differ in who may accept a write. Single leader: one leader takes every write and followers copy it. Both writes reach the same server, which puts them in one order (say red then blue), and every copy ends with the last one. There are no conflicts, but every write goes to one server, distant users wait for the round trip, and if the leader dies writes stop until a failover. Multi-leader: each region has a leader that accepts local writes and syncs asynchronously with the others. One user's write lands in Europe and the other's in the US; when the leaders exchange changes they find different values: a write conflict. Leaderless: any replica accepts writes; a write goes to several replicas and succeeds once a quorum (for example 2 of 3) confirms. The two writes reach overlapping groups, so some replica holds both, and a read sees two versions. Multi-leader and leaderless therefore need a conflict rule: last write wins (keep the newest timestamp; simple but silently loses an edit and depends on clocks), merging (automatically for data types designed for it, such as CRDTs, or in application code), or asking the user. Choice: default to a single leader; use multi-leader when users write from several regions and need low latency, a region must survive alone, or for offline devices that sync later; use leaderless when writes must keep working with some replicas down and you can tolerate resolving conflicts."
+    }
+  ]
+}
