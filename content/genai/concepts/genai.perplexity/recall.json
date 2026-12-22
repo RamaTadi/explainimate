@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-perplexity",
+      "prompt": "What is perplexity, how is it computed, and why is a low perplexity not enough to say an LLM is good?",
+      "answer": "Perplexity measures how well a language model predicts real text it was not trained on (held-out text). Run the text through the model; at each position, read off the probability the model gave to the token that actually came next. Take the negative log of each probability (the model's 'surprise': a likely token gives a small number, an unlikely one a big number), average these over all tokens, and exponentiate: perplexity = exp(mean of -log p). This is the same as 1 divided by the geometric mean of the probabilities. Lower is better. Intuition: a perplexity of N means the model is, on average, as unsure as if it picked uniformly among N tokens; giving every correct token probability 0.25 gives exactly 4. It is the exponential of the pretraining loss, so it falls as training improves the model, which makes it useful for tracking pretraining and comparing base models. It is not enough on its own because (1) it rewards predicting typical text, not being correct, helpful or safe: a fluent false sentence can score well; (2) it says nothing about following instructions, so chat-tuned models can have worse perplexity yet be far more useful; and (3) it is only comparable on the same text with the same tokenizer, since different tokenizers split text into different numbers of tokens. For an application you still need task-level evaluation."
+    }
+  ]
+}
