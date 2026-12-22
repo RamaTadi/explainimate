@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "service-mesh",
+      "prompt": "What problem does a service mesh solve, how do sidecars and the control plane work together, and what does it cost?",
+      "answer": "Every service-to-service call needs timeouts, retries, encryption and metrics. Without a mesh each service implements them in its own code, often in several languages, giving inconsistent copies. A sidecar is a small proxy deployed next to each service instance that all its incoming and outgoing traffic passes through; the service makes a plain call and the sidecar applies timeouts and retries, encrypts the call with mutual TLS (both sides prove identity with certificates), and records requests, errors and latency. The sidecars together form the data plane, which carries requests. The control plane is a central service that configures every sidecar: an operator sets a rule such as \"1-second timeout, 2 retries for payments\" once and it is pushed to all sidecars, and the control plane also issues and rotates certificates. So retries, mTLS, metrics and traffic splitting work uniformly with no code changes or redeploys. The costs are extra hops (two more proxies per call, adding latency), an extra process beside every instance using CPU and memory, and operational complexity: the mesh must be run and upgraded, and failures can come from the sidecar as well as the service. It pays off with many services in several languages and strict security needs; with a few services a shared library is often simpler."
+    }
+  ]
+}
