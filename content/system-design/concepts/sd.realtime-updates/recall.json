@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "push-to-millions",
+      "prompt": "For a chat app, why use WebSockets instead of polling, and how do you deliver a message when sender and recipient are connected to different servers?",
+      "answer": "With polling the client asks the server \"anything new?\" every few seconds. It is simple but wasteful and slow: a million users polling every 2 seconds is 500,000 requests per second, almost all answered \"no\", and a new message waits up to one interval. A WebSocket is one long-lived, two-way connection: the client opens it once and the server pushes a message the moment it exists, with no empty requests. One server cannot hold millions of open connections, so you run a fleet of connection servers behind a load balancer and each user stays connected to one of them. Then the sender and the recipient are often on different servers: Alice's server does not hold Bob's connection. The fix is a publish/subscribe (pub/sub) backbone: each connection server subscribes to the channels of the users (or chat rooms) it currently holds, and a server that receives a message publishes it to the recipient's channel. The broker delivers it to every subscribed server, which pushes it down the open connection. A group message published once reaches every server with a member. Messages are also stored in a database so users who are offline get them when they reconnect."
+    }
+  ]
+}
