@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "pick-a-ttl",
+      "prompt": "What is a TTL on a cache entry, what does it guarantee about stale data, and how do you pick one?",
+      "answer": "A TTL (time to live) is an expiry timer set when an entry is stored. When it runs out the cache deletes the entry, so the next read misses and fetches the current value from the database. If the database changes while the entry is cached, the cache keeps serving the old (stale) value until the TTL runs out, so a change becomes visible at most one TTL later. Picking it is a trade-off: a short TTL keeps data fresher but entries expire often, so more reads miss and database load rises; a long TTL gives a high hit ratio and a light database but changes can stay invisible for that long. Choose by how stale the data may be: seconds for stock levels, an hour for product text, a day for a country list. For data that must be exact, delete the cached copy when it changes (or don't cache it) and keep the TTL only as a safety net in case a delete is missed."
+    }
+  ]
+}
