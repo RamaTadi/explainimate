@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "logs-metrics-traces",
+      "prompt": "What are logs, metrics and traces, what is each good and bad at, and how would you use them together to debug a checkout request that has become slow across several services?",
+      "answer": "Logs are timestamped records of individual events written by each service (\"payments: bank timeout, retrying\"). They carry the richest detail and explain why something happened, but they are large, costly to keep and scattered across services, so on their own it is hard to see a trend or to stitch one request together. Metrics are numbers aggregated over time, such as request rate, error rate and latency percentiles (p95: 95% of requests are faster than this). They are cheap to store and query, so they drive dashboards and alerts, but they only say that something is wrong, not which request or why. Traces follow one request across services: each piece of work is a span with a start time and duration, and all spans of a request share a trace id, shown as a waterfall. They show where the time went. To debug a slow checkout: a latency metric or alert shows p95 checkout latency jumped at 10:02; you open traces of slow checkouts from that window and the waterfall shows the payments span takes most of the time; then you read the payments service's logs for those requests (filtered by trace id) and find bank timeouts and retries, the cause. Metrics tell you something is wrong, traces tell you where, logs tell you why."
+    }
+  ]
+}
