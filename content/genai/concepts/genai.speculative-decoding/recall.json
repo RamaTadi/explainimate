@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "speculative-decoding-how-why",
+      "prompt": "How does speculative decoding speed up LLM generation, and why is its output the same as the big model's own output?",
+      "answer": "Decode normally needs one big-model forward pass per token, and each pass is dominated by reading all the weights from memory, so the GPU has spare compute. Speculative decoding uses a small, fast draft model with the same vocabulary to guess the next few tokens (say 4), one after another, cheaply. The big model then runs a single forward pass over the text plus all the guesses; because those tokens are known, they are processed in parallel like prefill, costing about the same as a normal one-token pass. At each position the big model computes the token it would have chosen. The guesses are accepted from the left while they match; at the first mismatch the guess is discarded and the big model's own token is used instead. So one big-model pass yields between 1 token (first guess wrong) and k+1 tokens (all k guesses right plus the next one). The output is unchanged because every kept token is exactly the one the big model would have produced itself; the draft only decides how many tokens are checked per pass. With sampling, an accept-or-reject rule based on the two models' probabilities keeps the big model's output distribution exactly the same. The speed-up depends on the acceptance rate (high for predictable text like code) and on spare compute; it mainly reduces latency at small batch sizes, while under heavy batching the extra verification work competes with other requests."
+    }
+  ]
+}
