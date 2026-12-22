@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "push-vs-pull-feed",
+      "prompt": "You are designing a social app's home feed. Compare fan-out on write with fan-out on read, and explain how you would handle an account with 30 million followers.",
+      "answer": "Fan-out on write (push) keeps a precomputed feed per user, a short list of post ids in a cache. When someone posts, the post id goes onto a queue and workers append it to every follower's feed. Reads become one cheap lookup, but each post costs one write per follower. Fan-out on read (pull) stores each post once and builds the feed when the user opens the app by fetching the recent posts of every followed account and merging them by time: writes are cheap, reads cost one fetch per followed account. Because feeds are read far more often than written, push is the usual default. It breaks for celebrities: one post from an account with 30 million followers means 30 million feed writes, a backed-up queue and late delivery. So use a hybrid: push posts from ordinary accounts, do not push celebrity posts, and at read time merge the user's precomputed feed with the latest posts of the few celebrities they follow. Reads pay only a handful of extra fetches and no single post triggers millions of writes."
+    }
+  ]
+}
