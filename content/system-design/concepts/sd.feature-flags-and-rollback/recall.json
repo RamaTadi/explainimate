@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "feature-flags",
+      "prompt": "What is a feature flag, and how would you use flags and rollbacks to release a risky change safely?",
+      "answer": "A feature flag is a switch the code reads at run time to decide whether a user gets the new or the old code path; it lives in a config store or flag service, so it can change without a deploy. That separates deploying (putting code on servers) from releasing (letting users run it). I would deploy the new code with the flag at 0%, then turn it on for a small percentage of users, say 5%, chosen by hashing the user id into a fixed bucket so each user consistently gets the same version, and watch error rate, latency and business metrics for that group. If healthy, increase to 25% and then 100%. If errors rise, I flip the flag off: it takes effect in seconds everywhere with no build or deploy. A rollback, redeploying the previous version, is the other safety net: slower, but it undoes any code change, including ones not behind a flag. Neither undoes data already written, so data changes must be backward compatible. Flags cost extra testing of both paths and clutter, so once the rollout is at 100% and stable I remove the flag and the old code."
+    }
+  ]
+}
