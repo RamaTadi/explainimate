@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "sync-only-changes",
+      "prompt": "How does a file-sync app upload only the part of a large file that changed, and why is content-defined chunking better than fixed-size chunks?",
+      "answer": "The client splits each file into chunks and computes a hash (a fingerprint of the bytes) for each; the file is described by a manifest, the ordered list of chunk hashes. To sync a new version, the client sends the manifest, the server replies with the hashes it does not have, and only those chunks are uploaded. The server stores chunks in object storage keyed by hash, so an identical chunk is stored once no matter how many files or users contain it (deduplication); uploading a file someone already uploaded sends nothing. With fixed-size chunks, an in-place edit changes one chunk, but inserting or deleting bytes shifts every later byte, so every later chunk boundary moves and almost every chunk gets a new hash, forcing a near-full upload. Content-defined chunking places boundaries where the content matches a pattern (a rolling hash over the last few bytes hitting a chosen value), so boundaries move with the content and an insertion changes only the chunk or two around it; everything else keeps its hash and is not re-sent."
+    }
+  ]
+}
