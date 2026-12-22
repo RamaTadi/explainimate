@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "tool-safety-limit",
+      "prompt": "How do you limit the damage if an agent with tools is hit by a prompt injection? What would a sandbox for agent tools look like?",
+      "answer": "Start from the assumption that prompt injection will sometimes succeed, because no filter catches everything, and design so a hijacked agent can do little harm: shrink the blast radius. Least privilege: give the agent only the tools this task needs; scope each one narrowly (read-only where possible, only the current user's records, acting with that user's permissions rather than an admin account, short-lived credentials); prefer specific tools such as 'look up order status' over general ones such as 'run any SQL' or a shell. Require human approval for irreversible or outward-facing actions such as sending email, paying, deleting or pushing code, or have the agent produce drafts a person sends. Run any code the agent writes in a sandbox: an isolated, throwaway container with no secrets, no network or an allowlist of hosts, access only to its working files, and limits on CPU, memory and time. Add limits on steps and spend, and log every tool call so it can be reviewed. Crucially, enforce these rules in the tool layer, in ordinary code the model cannot change; a line in the prompt saying 'never delete data' is guidance, not a control. Example: a support agent with an admin database login and a send-anything email tool can be told by a ticket to delete every record; with read-only access to one customer's tickets and draft-only replies, the same injection achieves at most a bad draft that a human rejects."
+    }
+  ]
+}
