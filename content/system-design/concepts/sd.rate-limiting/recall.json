@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-and-where",
+      "prompt": "What is rate limiting, why would you add it to an API, and where in the system would you put it?",
+      "answer": "Rate limiting caps how many requests a client may make per time window, for example 10 requests per second per API key. Requests within the limit are served; extra ones are rejected immediately with HTTP 429 Too Many Requests, usually with a Retry-After header, which is cheap because no real work is done. Each client is counted separately, so one heavy or buggy client is refused while others are unaffected. Reasons: protect capacity from overload (loop bugs, spikes), stop abuse (password guessing, scraping), keep usage fair between customers, and enforce plans and control cost. Place it at the edge, in the reverse proxy or API gateway every request passes through, so excess traffic is dropped before it costs anything; with several proxy instances the counters must be shared (for example in a fast shared store), otherwise each instance allows the full limit. Services may add limits on expensive operations. Choose the key: user or API key for fairness and plans, IP address for anonymous traffic, and per-endpoint limits with stricter rules for sensitive endpoints like login. Clients receiving 429 should wait for Retry-After and back off rather than retry immediately."
+    }
+  ]
+}
