@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "saga-compensation",
+      "prompt": "What is a saga and a compensating action? Walk through what happens when the third step of an order saga fails, and name what you give up compared with two-phase commit.",
+      "answer": "A saga splits a business action that spans several services into a sequence of local transactions, each committed immediately in its own service's database. If a step fails, the saga cannot roll back the earlier steps because they are already committed, so it runs a compensating action for each completed step in reverse order. A compensating action is a new transaction that semantically cancels an earlier one: a refund for a charge, a cancellation for a created order. Example: T1 Orders creates order #7 as pending, T2 Payments charges $100, T3 Inventory fails because the item is out of stock; the saga then runs C2 refund $100 and C1 mark the order cancelled. Compared with two-phase commit you avoid locking all services until everyone agrees, and a crashed saga resumes from its saved progress instead of blocking. You give up isolation: other users can see in-between states such as a charged card for an order that will be cancelled, so the design uses pending statuses or orders steps so the likeliest failure comes first. You also give up a true undo (the charge and refund both happen), and compensations must eventually succeed, so they are retried and must be idempotent. The steps are driven either by an orchestrator that tells each service what to do, or by choreography where each service reacts to the previous service's event."
+    }
+  ]
+}
