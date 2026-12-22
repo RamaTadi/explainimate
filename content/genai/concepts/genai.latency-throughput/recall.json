@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "latency-vs-throughput-llm",
+      "prompt": "Define time-to-first-token, time per output token and throughput for an LLM service. Why does serving more requests at once raise throughput but slow each user, and which would you optimise for a chat app vs an overnight batch job?",
+      "answer": "Time to first token (TTFT) is the time from sending a request until the first output token arrives; it is queueing time plus prefill, so it grows with prompt length and load. Time per output token is the gap between tokens during decode, the streaming speed one user sees. Total latency is roughly TTFT + number of output tokens × time per output token (e.g. 0.4 s + 200 × 25 ms = 5.4 s, illustrative). Throughput is the server's total output, tokens per second across all users (or requests per second); it sets cost per token. Decode is memory-bound: every pass reads all the weights whether it produces one token or one per request, so processing many requests in the same pass multiplies total tokens per second while each pass gets only somewhat slower, for example 1 user at 40 tokens/s vs 16 users at about 33 tokens/s each, about 533 tokens/s in total. Pushing the batch further slows each step and lengthens queues, raising TTFT. A chat or coding assistant should protect TTFT and per-token speed (it must stream faster than people read); an overnight batch job such as summarising a million documents should maximise throughput to lower cost."
+    }
+  ]
+}
