@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "oauth-code-flow",
+      "prompt": "Walk through the OAuth 2.0 authorization code flow for an app that wants to read your photos at another service. Why does the app get a code first instead of the token directly, and how does OpenID Connect differ from OAuth?",
+      "answer": "OAuth 2.0 lets a user give an app limited access to their account at another service without giving the app their password. (1) The app redirects the user's browser to the provider (the authorization server) with its client id, the scope it wants (e.g. read photos), the address to return to and a random state value. (2) The user logs in at the provider, so the password goes only to the provider, and approves the requested scope. (3) The provider redirects the browser back to the app with a short-lived, single-use authorization code (and the state, which the app checks to block forged callbacks). (4) The app's server sends the code plus its own client secret to the provider over a direct back channel and receives an access token (often with a refresh token). (5) The app calls the photo API with the access token, which only allows what the scope granted, and the user can revoke it at the provider. The code step exists because the browser leg is exposed: redirect URLs end up in history, logs and referrers. A code is useless on its own, it expires quickly, works once and needs the app's secret (or, for apps that cannot keep a secret, a proof value called PKCE), so the token itself never travels through the browser. OAuth is about authorization: it gives the app access to an API. OpenID Connect is a layer on top that also returns an ID token, a signed JWT that says who the user is; that authentication result is what \"Sign in with...\" uses."
+    }
+  ]
+}
