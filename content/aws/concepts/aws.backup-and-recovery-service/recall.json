@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "backup-many-services",
+      "prompt": "Your company runs EBS volumes, RDS databases, DynamoDB tables and S3 buckets across many teams. How do you make sure all of them are backed up consistently, and protected even if an attacker gets administrator access?",
+      "answer": "Use AWS Backup, a managed service that backs up many AWS services through one policy instead of a different script or setting per service. Write a backup plan whose rules say when to back up (for example every day at 02:00, chosen to meet the RPO, the recovery point objective, i.e. how much data you can afford to lose) and how long to keep each backup (retention, e.g. 35 days, after which old backups are deleted automatically). Assign resources to the plan by tag, e.g. every resource tagged backup=daily, so new resources are included automatically; enforce the tag when resources are created, because an untagged resource is silently skipped. Each run stores a recovery point, the data as it was at that moment, in a backup vault. To protect against losing a whole region or account, add a copy rule that copies recovery points to a vault in another region and/or another AWS account. To protect against attackers or mistakes, enable a vault lock so nobody, even an administrator, can delete recovery points before their retention ends. Finally, restore regularly to check the backups actually work and that recovery fits the RTO (recovery time objective); restores usually create a new resource, such as a new database, from the chosen recovery point."
+    }
+  ]
+}
