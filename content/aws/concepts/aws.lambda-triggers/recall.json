@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "invocation-types",
+      "prompt": "Name the three ways a Lambda function can be invoked, give an example source for each, and say who retries when the function fails.",
+      "answer": "Synchronous: the caller waits for the function's result, for example API Gateway or a direct SDK invoke. An error goes back to the caller and Lambda does not retry, so the caller decides. Asynchronous: the caller, for example S3, SNS or EventBridge, gets 202 Accepted immediately; Lambda holds the event in its own queue, runs it, and on failure retries it itself (twice by default), then sends it to a dead-letter queue or failure destination if one is configured, otherwise it is dropped. Poll-based (event source mapping): for SQS, Kinesis or DynamoDB Streams, Lambda's poller reads batches and invokes the function synchronously; messages are removed only after success, and a failed batch is retried. The source decides the type, and because async and poll-based events can be delivered more than once, handlers should be idempotent."
+    }
+  ]
+}
