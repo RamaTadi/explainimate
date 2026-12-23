@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-training-job-runs",
+      "prompt": "Walk through what happens, step by step, when you start a SageMaker training job, and name two ways to make training faster or cheaper along with their costs.",
+      "answer": "You describe the job: a container image (your training code packaged with its libraries, stored in ECR, the container registry; or one of AWS's ready-made framework images), an IAM role that lets the job read and write S3, the machine type and count, the S3 path of the training data and an S3 output path. When you call fit (or the CreateTrainingJob API), SageMaker launches fresh machines of that type, pulls the container image onto them, copies the training data from S3 onto the machines' disks (or streams it), and runs your code. Logs and metrics such as the loss go to CloudWatch while it runs. When your code finishes, SageMaker packages the files the code saved as the model into one archive, model.tar.gz, uploads it to the output path in S3, and terminates the machines; you are billed only for the time the job ran. The model file in S3 is what later gets registered and deployed. To go faster, use bigger GPU machines or several machines with distributed training, at a higher cost per hour and some code changes. To go cheaper, use managed Spot training, which runs on spare capacity at a large discount but can be interrupted, so the code must save checkpoints to S3 and resume from them. Choosing an instance that fits the model also avoids paying for idle GPUs."
+    }
+  ]
+}
