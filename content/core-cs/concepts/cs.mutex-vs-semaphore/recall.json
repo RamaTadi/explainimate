@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "mutex-vs-semaphore",
+      "prompt": "What is the difference between a mutex and a semaphore? Can a binary semaphore replace a mutex, and what do you lose if it does?",
+      "answer": "A mutex is a lock for mutual exclusion: one thread at a time in a critical section. It has an owner: the thread that locked it is the one that must unlock it, and many mutex types check this and refuse an unlock from another thread. A semaphore is a counter of permits with no owner: wait decrements it (blocking at zero) and signal increments it, and any thread may signal, not just one that waited. That makes a semaphore the tool for two jobs a mutex cannot do: limiting access to N identical resources (a counting semaphore starting at N, such as a connection pool) and signalling between threads (a semaphore starting at 0: a consumer waits until a producer signals that data is ready, so the waiter and the signaller are different threads by design). A binary semaphore (values 0 and 1) can guard a critical section like a mutex, but you lose the ownership guarantees: a bug in another thread can signal it and let two threads in at once, the error is not caught, and features tied to an owner, such as re-locking by the same thread or priority inheritance against priority inversion, are not available. Rule of thumb: protecting shared data, use a mutex; counting resources or signalling events, use a semaphore."
+    }
+  ]
+}
