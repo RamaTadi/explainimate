@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "stack-overflow",
+      "prompt": "What causes a stack overflow, what happens when it occurs, and how do you fix it?",
+      "answer": "Every function call pushes a stack frame (its parameters, local variables and return address) onto the calling thread's stack, and the frame is popped only when the call returns. The stack has a fixed, fairly small size limit. A stack overflow happens when more frames are pushed than fit. The usual cause is recursion that never stops, because the base case (the condition that returns without calling again) is missing or never reached, for example countdown(n) calling countdown(n - 1) with no check for 0: n goes 5, 4, 3, ... 0, -1, -2 and frames pile up forever. Correct recursion can also overflow if it is simply too deep, such as recursing once per element of a very long list. Very large local variables (a huge array declared inside a function in C) can do it too. What happens: in C or C++ the process touches memory past the end of the stack and the OS kills it (a crash such as a segmentation fault). Python counts nested calls and raises a RecursionError at a fixed depth limit (1000 by default) before the real stack runs out, so you get a catchable error instead of a crash. Fixes: make sure every recursive path reaches a base case; turn deep recursion into a loop (often with your own explicit stack, a list on the heap); or, for an algorithm that is known to be deep, restructure it. Raising the limit only hides the problem and can turn a clean error into a real crash. It is different from running out of heap memory, which makes an allocation fail."
+    }
+  ]
+}
