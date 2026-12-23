@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ecs-building-blocks",
+      "prompt": "Explain ECS's building blocks: task definition, task, service and cluster. What is the difference between a task and a service, and which IAM roles are involved?",
+      "answer": "Amazon ECS is AWS's container orchestrator: it decides where containers run, starts them, restarts failed ones and updates them. The image is stored in ECR. A task definition is the JSON blueprint for running it: image, CPU and memory, ports, environment variables and IAM roles; every change creates a new numbered revision. A task is one running instance of a task definition, one or more containers started together, placed in a cluster, which is a named pool of capacity made of EC2 instances you manage or Fargate capacity AWS provides. A service maintains a desired count of tasks for a task definition revision: it replaces tasks that crash or whose host fails, registers tasks with a load balancer target group so traffic goes only to healthy ones, and performs rolling deployments when you point it at a new revision. So a task is a single run, while a service is a long-running controller that keeps N tasks alive; use standalone tasks for jobs that run to completion, such as a batch job, and services for things that must stay up, such as a web API. Two IAM roles: the task execution role is used by ECS itself to pull the image from ECR and write logs; the task role is assumed by the application code in the container to call AWS services such as S3 or DynamoDB, and should follow least privilege. Containers get temporary credentials for the task role automatically, so no access keys are baked into images."
+    }
+  ]
+}
