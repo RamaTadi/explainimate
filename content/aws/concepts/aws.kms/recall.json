@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-kms",
+      "prompt": "What is AWS KMS, and how would you encrypt an S3 bucket or an EBS volume at rest? Who can decrypt the data afterwards?",
+      "answer": "KMS (Key Management Service) is AWS's managed service for encryption keys. A KMS key is referenced by an ID or alias, but its key material, the secret bytes, never leaves KMS in readable form: you do not download it. Instead you call KMS to encrypt or decrypt, or let an AWS service do that for you. To encrypt an S3 bucket or an EBS volume at rest you turn on encryption for the bucket or volume and pick a KMS key, either an AWS managed key that AWS creates for that service or a customer managed key you create when you want to control its policy and rotation. The service then calls KMS whenever it writes or reads, so application code does not change. Who can decrypt is decided by the key policy, a resource policy attached to the key that lists which principals may use kms:Decrypt and the other key actions (it can delegate to IAM policies in the account). So reading the data needs two things: access to the stored data and permission to use the key. A stolen disk or a role with storage access but no key permission sees only ciphertext. Every use of the key is logged in CloudTrail, which gives an audit trail of who decrypted what, and KMS can rotate customer managed keys automatically while keeping old material so earlier data still decrypts."
+    }
+  ]
+}
