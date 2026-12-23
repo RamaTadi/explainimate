@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "redshift-how-and-when",
+      "prompt": "How does Redshift execute an analytical query, and when would you choose it over RDS and over Athena?",
+      "answer": "Redshift is a managed data warehouse built for analytics. A cluster has a leader node and several compute nodes, each divided into slices with their own CPU, memory and disk. Every table's rows are spread across all slices, and within a slice data is stored column by column and compressed, so queries read only the columns they use. When a query arrives, the leader node parses and plans it and sends the same piece of work to every slice; the slices scan their own share in parallel (massively parallel processing, MPP) and return partial results, which the leader combines into the final answer, for example adding partial sums. Adding nodes spreads data thinner, so large scans get faster. Where rows live matters: the distribution key decides which slice each row goes to, and if two joined tables share a distribution key (such as customer_id), matching rows are on the same slice and the join runs locally; otherwise data must be redistributed across the network, the classic cause of slow joins. Compared with RDS or Aurora, which store whole rows and are optimised for many small, fast transactions, Redshift is poor at single-row writes but fast at scanning and aggregating billions of rows, so RDS runs the app and Redshift analyses its data. Compared with Athena, which queries files in S3 serverlessly and bills per data scanned, Redshift keeps data in its own optimised storage and suits heavy, join-rich queries that dashboards run constantly; Athena suits ad hoc or occasional queries on the lake."
+    }
+  ]
+}
