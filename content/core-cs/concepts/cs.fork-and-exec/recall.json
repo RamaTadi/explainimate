@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "fork-and-exec",
+      "prompt": "What does fork() do and what does it return in the parent and in the child? What does exec() do, and how does a shell use both to run a command? How many processes exist after three fork() calls in a row?",
+      "answer": "fork() is a system call that creates a child process as a copy of the calling (parent) process: same code, same variable values, same open files and the same position in the program. Both processes continue from the line right after fork(). The return value is the only difference: the parent gets the child's PID (process ID), the child gets 0 (and -1 or an error means no child was created), so code checks the value to decide which branch each runs. After the fork the two have separate memory, so a change in one is not seen by the other; to make this cheap the OS uses copy-on-write, sharing memory pages until one side writes and only then copying that page. exec() replaces the program running in the current process with a new program: the PID stays the same, but the old code, data and stack are discarded and the new program starts from its beginning, so a successful exec never returns. A shell running a command such as ls forks, the child calls exec to become ls, and the parent waits for the child to finish (wait/waitpid) and then shows the prompt again. Each fork() doubles the number of processes that execute it, so three fork() calls in a row produce 2 x 2 x 2 = 8 processes (the original plus 7 children)."
+    }
+  ]
+}
