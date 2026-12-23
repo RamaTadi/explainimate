@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "peering-vs-transit-gateway-at-scale",
+      "prompt": "Your company has 20 VPCs across several accounts plus an on-premises data centre, and they all need connectivity. Would you use VPC peering or a Transit Gateway? Explain the trade-offs and how you would keep dev and prod apart.",
+      "answer": "I would use a Transit Gateway. VPC peering is a point-to-point link between exactly two VPCs and is not transitive, so full connectivity needs a full mesh of n(n-1)/2 peerings: 190 for 20 VPCs, each with route-table entries on both sides, and on-premises access would need a VPN to every VPC. A Transit Gateway is a regional hub router managed by AWS. Each VPC, Site-to-Site VPN or Direct Connect connection attaches to it once (20 VPC attachments plus one for the data centre), and it routes between attachments, so connectivity becomes transitive and adding a VPC is one new attachment. For segmentation I would use separate Transit Gateway route tables: production VPCs associate with a prod table, development VPCs with a dev table, and both tables get routes to a shared-services VPC, but neither has routes to the other, so dev-to-prod traffic is dropped. Trade-offs: the Transit Gateway charges per attachment-hour and per GB processed, and adds a hop, while peering has no per-GB processing fee, so a very high-volume link between two VPCs might still use a direct peering. In both designs the CIDR ranges must not overlap. For two or three stable VPCs, peering is simpler; Transit Gateways in different regions can be peered for multi-region setups."
+    }
+  ]
+}
