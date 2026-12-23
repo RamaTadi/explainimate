@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "async-failure-idempotency",
+      "prompt": "An S3 upload triggers a Lambda function that charges a customer and then emails a receipt. The email step throws an error. What does Lambda do next, where does the event end up if it keeps failing, and how do you avoid charging the customer twice?",
+      "answer": "S3 invokes Lambda asynchronously: S3 gets an immediate acceptance and Lambda holds the event in its own internal queue. When the function throws, Lambda retries it, by default two more times with a growing wait between attempts. If all attempts fail, Lambda sends the event to the dead-letter queue (an SQS queue or SNS topic) or on-failure destination you configured; with none configured the event is dropped. (For contrast: a synchronous caller such as API Gateway receives the error and Lambda does not retry; with an SQS trigger the message returns to the queue after its visibility timeout and the queue's own DLQ catches repeated failures.) Every retry reruns the whole handler, and async events can also be delivered twice without any error, so the charge step would run again and bill the customer twice. The fix is an idempotent handler: running it twice for one event has the same effect as running it once. Use a unique ID from the event, such as the order ID, as an idempotency key: pass it to the payment service so a repeated charge with the same key is ignored, write results as overwrites keyed by that ID, or record processed IDs with a conditional write that fails if the ID already exists. Finally alarm on the DLQ, fix the cause and replay the events."
+    }
+  ]
+}
