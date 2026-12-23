@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "multilevel-feedback-queue",
+      "prompt": "What is a multilevel feedback queue scheduler, and how does it give interactive programs good response time without knowing how long jobs will run?",
+      "answer": "A multilevel feedback queue (MLFQ) keeps several ready queues ordered by priority. The scheduler always runs a job from the highest non-empty queue, and within a queue it uses round robin. Higher queues get short time slices; lower queues get longer ones. The 'feedback' is that a job's queue changes based on how it behaved: every new job starts in the top queue; if a job uses up its whole slice, it is treated as CPU-heavy and moved down one level; if it gives up the CPU before its slice ends, for example to wait for a key press or a disk read (input/output), it stays at its level. Over time, interactive jobs, which run in short bursts and then wait, stay near the top and get the CPU quickly when they wake up, so response time is good. Long CPU-bound jobs sink to the bottom, where they run with long slices whenever nothing more urgent is ready. The scheduler never needs to know burst lengths in advance, which is what made shortest-job-first impractical; it learns them from how each job actually behaves, so it approximates shortest-job-first. The risk is starvation: if interactive jobs keep the top queues busy, jobs at the bottom may never run. The usual fix is a periodic priority boost: every so often, move every job back to the top queue, a form of aging. The boost also lets a job whose behaviour changed (a batch job that became interactive) climb back up."
+    }
+  ]
+}
