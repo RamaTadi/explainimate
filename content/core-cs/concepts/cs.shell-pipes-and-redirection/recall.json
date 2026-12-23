@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "pipes-and-redirection",
+      "prompt": "Explain what grep ERROR app.log | wc -l > count.txt does, step by step. What is the difference between > and >>, why might an error message still appear on screen, and what is an exit code?",
+      "answer": "Every process starts with three file descriptors: 0 standard input (stdin), 1 standard output (stdout) and 2 standard error (stderr); by default stdout and stderr go to the terminal. The shell sets up the plumbing before starting the programs. The pipe | creates a pipe (a kernel buffer with a write end and a read end) and connects grep's stdout to wc's stdin; both programs run at the same time, and lines flow from grep into wc as they are produced. grep ERROR app.log writes only the lines containing ERROR; wc -l counts lines. > count.txt opens count.txt for writing, truncating (emptying) it first, and makes it wc's stdout, so the count goes into the file and nothing appears on screen. >> would open the file in append mode instead, adding to the end and keeping the old contents. Redirecting with > only moves stdout (descriptor 1); error messages go to stderr (descriptor 2), so they still appear on the terminal unless you redirect them with 2> (or 2>&1 to send them where stdout goes). Every command finishes with an exit code, a small number: 0 means success and anything else means failure (grep returns 0 if it found a match, 1 if not, 2 on an error such as a missing file). The shell keeps the last one in $?, and cmd1 && cmd2 runs cmd2 only if cmd1 exited with 0 (|| runs it only on failure). In a pipeline, $? is normally the exit code of the last command."
+    }
+  ]
+}
