@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "design-clickstream",
+      "prompt": "Design clickstream analytics on AWS: millions of click events a day, a dashboard of clicks per page that is a few minutes fresh, cheap long-term history, and an alert within seconds when checkout errors spike. Walk through the pipeline and say where the latency comes from.",
+      "answer": "Browsers or the backend send each click as a small JSON event to a Kinesis data stream (directly with the SDK or through an API endpoint). The stream is a durable buffer that absorbs bursts and, importantly, lets several independent readers consume the same events. Reader one is Firehose: it buffers events until a size or time limit (for example 5 MB or 60 seconds), converts them to Parquet and writes files into S3 under date prefixes such as dt=2026-12-23/hour=10/. A Glue Data Catalog table describes those files and partitions, so Athena can run SQL over them; the dashboard (for example QuickSight) runs its Athena query every few minutes. Reader two is a stream-processing app (Managed Service for Apache Flink, or a Lambda function) that counts checkout errors per minute and raises an alert in seconds, without waiting for files. Latency: the stream adds under a second, the Firehose buffer adds up to its interval, Athena adds seconds per query, and the dashboard refresh interval adds the rest, so the dashboard is minutes fresh, not instant. Trade-offs: shorter buffers mean fresher data but many small files that slow Athena; Parquet plus date partitions keep each query scanning, and paying for, only the columns and days it needs; S3 keeps the full history cheaply. If seconds-fresh dashboards were required, you would serve them from the streaming app's results rather than from Athena."
+    }
+  ]
+}
