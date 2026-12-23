@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "host-static-site",
+      "prompt": "How would you host a static website (HTML, JavaScript, images) for users worldwide on AWS? Trace one request, and explain how you keep the files from being read around your CDN.",
+      "answer": "Put the files in an S3 bucket and keep the bucket private, with public access blocked. Create a CloudFront distribution, AWS's content delivery network (CDN), with the bucket as its origin, and attach an HTTPS certificate (from AWS Certificate Manager) for the domain. In Route 53, AWS's DNS service, create an alias record that points example.com at the CloudFront distribution. A request then goes: the browser asks DNS for example.com and Route 53 answers with CloudFront's address; the browser connects over HTTPS to the nearest CloudFront edge location; on a cache miss the edge fetches the file from S3, signing the request with origin access control (OAC), and keeps a copy; later visitors near that edge get cache hits without touching S3. To stop anyone reading around the CDN, the bucket policy allows reads only from that CloudFront distribution (through OAC), so a direct request to the bucket URL gets 403 Access Denied. To deploy, upload new files to S3 and either invalidate the changed paths in CloudFront or use new file names (such as names containing a content hash) so edges don't keep serving old copies. The design has no servers to patch or scale, is fast worldwide because content is served from edges near users, and you pay per request and per gigabyte."
+    }
+  ]
+}
