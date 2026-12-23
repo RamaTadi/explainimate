@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "nat-bill-high",
+      "prompt": "Your NAT gateway and data transfer charges have jumped. Explain which kinds of traffic AWS charges for, how you would find the expensive flows, and how you would cut them.",
+      "answer": "AWS charges per gigabyte depending on where data moves. Data coming in from the internet is free. Traffic between resources in the same Availability Zone (AZ) over private addresses is free. Traffic between AZs in the same region is charged per GB in each direction, so chatty services or database replication spread across AZs add up. A NAT gateway, which lets private-subnet servers reach the internet and AWS public endpoints, charges an hourly fee plus a per-GB processing fee on everything that passes through it, on top of any transfer charges, including an extra cross-AZ charge if a server uses a NAT gateway in another AZ. Data sent out to the internet (egress) is usually the most expensive per GB. Exact prices vary by region and change, so reason about the shape, not the numbers. To find the flows: in Cost Explorer, group the bill by usage type to see which category grew (NAT processing bytes, inter-AZ transfer, internet egress), then use VPC Flow Logs to see which sources and destinations send the bytes. A typical culprit is private servers pulling large amounts from S3, or container images, through the NAT gateway. Fixes: add gateway endpoints for S3 and DynamoDB, which route that traffic directly with no per-GB charge, and interface endpoints for other AWS services where the volume justifies their own fees; run one NAT gateway per AZ and route each subnet to its own AZ's NAT; keep chatty service-to-service traffic within one AZ where availability allows; and serve users through CloudFront, which caches near them and usually costs less for outbound data. Then watch the trend with Budgets so a regression is caught early."
+    }
+  ]
+}
