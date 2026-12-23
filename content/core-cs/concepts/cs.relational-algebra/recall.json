@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "basic-operators",
+      "prompt": "What are the basic relational algebra operators? Write SELECT name, building FROM Student JOIN Dept USING (dept) WHERE dept = 'CS' in relational algebra, and say how an optimiser might rewrite it.",
+      "answer": "Relational algebra is a set of operators that each take one or two relations (tables) and return a relation, so they compose. Select σ keeps the rows satisfying a condition (it corresponds to SQL's WHERE, not SQL's SELECT). Project π keeps chosen columns (SQL's select list); since a relation is a set, it removes duplicate rows, unlike plain SQL which needs DISTINCT. Join ⋈ combines rows from two relations that match on a condition or on common columns; it equals a Cartesian product followed by a select, and unmatched rows are dropped. The rest of the basic set: union ∪, set difference −, Cartesian product × and rename ρ. The query is π name, building(σ dept='CS'(Student ⋈ Dept)). An equivalent expression pushes the selection below the join: π name, building(σ dept='CS'(Student) ⋈ Dept). It returns the same rows but joins only CS students, so the join does less work. The query optimiser explores such equivalent rewrites (pushing selections and projections down, reordering joins) and picks the cheapest."
+    }
+  ]
+}
