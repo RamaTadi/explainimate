@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "rto-vs-rpo",
+      "prompt": "Explain RTO vs RPO with a timeline example, and say what you would change in an AWS design to shrink each one.",
+      "answer": "Both are targets the business sets per system for a disaster. RPO, the recovery point objective, is the maximum data you can afford to lose, measured in time backwards from the disaster to the last good copy of the data. RTO, the recovery time objective, is the maximum time you can afford to be down, measured forwards from the disaster until the service works again. Example: a database is snapshotted (a saved copy at one moment) every 4 hours, at 00:00 and 04:00. At 06:00 its disk is lost. Restoring the 04:00 snapshot finishes at 09:00. Two hours of orders are lost, so the achieved recovery point is 2 hours, and the service was down 3 hours, so the achieved recovery time is 3 hours. If the business needed RPO of minutes, this design fails. To shrink RPO, copy data more often (more frequent snapshots) or copy every change continuously to a replica in another Availability Zone or region, so little or nothing is lost. To shrink RTO, make recovery faster: automate the restore, keep infrastructure defined as code so it can be rebuilt quickly, or keep a standby copy already running so you only switch traffic to it. Each improvement costs more, so you match the design to what loss and downtime would actually cost the business."
+    }
+  ]
+}
