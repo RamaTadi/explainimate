@@ -98,7 +98,9 @@ export function QuizApp() {
 
   const toggleDomain = (id: string) =>
     setPrefs((p) => {
-      const cur = p.domains ?? domains.map((d) => d.id);
+      // From "All", tapping a topic narrows to just that topic.
+      if (!p.domains) return { ...p, domains: [id] };
+      const cur = p.domains;
       const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
       return { ...p, domains: next.length === domains.length ? null : next };
     });
