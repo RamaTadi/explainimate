@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-cloudfront",
+      "prompt": "What is CloudFront? Walk through what happens when the first and then the second user in Sydney request an image whose origin is an S3 bucket in US East, and explain why CloudFront can still help requests that are not cached.",
+      "answer": "CloudFront is AWS's content delivery network. You create a distribution with one or more origins (an S3 bucket, a load balancer or any HTTP server); it gets a cloudfront.net domain, usually mapped to your own domain. DNS sends each user to a nearby edge location. For the first Sydney user, the Sydney edge has no copy (a miss), so it asks a regional edge cache; if that also misses, the regional cache fetches the image from the S3 origin, and both the regional cache and the edge keep a copy before returning it. The first user still waits for the long trip. The second Sydney user gets a hit at the edge: a short trip, and the origin is not contacted. A user in another nearby city may miss at their own edge but hit at the shared regional edge cache. Benefits: lower latency, much less load and data transfer on the origin, and traffic spikes spread over many edges. Uncached or dynamic requests (for example `/api/*` routed to a load balancer with caching disabled) still gain, because the TLS connection is set up at the nearby edge and the trip to the origin runs over AWS's private backbone rather than the public internet."
+    }
+  ]
+}
