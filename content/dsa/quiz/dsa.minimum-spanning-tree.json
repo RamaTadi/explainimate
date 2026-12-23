@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.minimum-spanning-tree",
+  "questions": [
+    {
+      "id": "dsa.minimum-spanning-tree.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You connect 6 offices with cable at the lowest total cost, so that every office is reachable. How many cable links does the best plan use?",
+      "options": [
+        "6",
+        "15",
+        "3",
+        "5"
+      ],
+      "answer": 3,
+      "explanation": "The cheapest plan is a minimum spanning tree. Starting with 6 separate offices, each useful link joins two groups into one, so 5 links are needed to get to a single group. Any further link would only add cost.",
+      "wrongNotes": [
+        "A sixth link would close a loop between offices that are already connected.",
+        "That links every pair directly, but offices may be reached through others.",
+        "Three links can join at most four offices into one group.",
+        ""
+      ],
+      "takeaway": "n places need n - 1 links: one fewer than the places."
+    },
+    {
+      "id": "dsa.minimum-spanning-tree.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Kruskal's algorithm runs on nodes A, B, C, D with edges A-B 1, B-C 2, A-C 3, C-D 4. Which edges does it take?",
+      "options": [
+        "A-B, B-C, A-C",
+        "A-B, B-C, C-D",
+        "A-B, B-C, A-C, C-D",
+        "A-B, A-C, C-D"
+      ],
+      "answer": 1,
+      "explanation": "The edges are looked at from cheapest to most expensive. A-B and B-C each join separate groups. A-C would close a loop, so it is skipped although it is cheaper than C-D, which is needed to reach D.",
+      "wrongNotes": [
+        "These form a loop between A, B and C, and D is never connected.",
+        "",
+        "A-C is skipped, since A and C are already connected through B.",
+        "B-C costs 2 and comes before A-C, so it is taken first."
+      ],
+      "takeaway": "Take the cheapest edge that joins two groups, and skip any that closes a loop."
+    },
+    {
+      "id": "dsa.minimum-spanning-tree.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What is union-find used for in Kruskal's algorithm?",
+      "options": [
+        "To sort the edges from the cheapest to the dearest",
+        "To find the shortest path between any two nodes",
+        "To check if an edge's two ends are already connected",
+        "To count how many edges meet at each of the nodes"
+      ],
+      "answer": 2,
+      "explanation": "An edge whose ends are already in the same group would close a cycle. Union-find gives each connected group a representative, so the test is `find(u) == find(v)`, which is nearly O(1). When an edge is taken, the two groups are merged.",
+      "wrongNotes": [
+        "Sorting is a separate step, done once before the edges are scanned.",
+        "Kruskal does not look for shortest paths; it minimises the total weight.",
+        "",
+        "The number of edges at a node plays no role in the choice."
+      ],
+      "takeaway": "Same group? Skip. Different groups? Take the edge and unite them."
+    },
+    {
+      "id": "dsa.minimum-spanning-tree.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A student stops Kruskal's algorithm as soon as every node touches at least one chosen edge. Why can the result be wrong?",
+      "options": [
+        "The nodes may still be in separate groups",
+        "The chosen edges may contain a cycle",
+        "The chosen edges may not be the cheapest ones",
+        "The first node may have been counted twice"
+      ],
+      "answer": 0,
+      "explanation": "With A-B and C-D chosen, all four nodes touch an edge, but A cannot reach C. A spanning tree must join everything into one group. That is certain only after n - 1 edges have been taken without a cycle.",
+      "wrongNotes": [
+        "",
+        "The cycle test is still done for each edge, so no loop can appear.",
+        "The edges are still taken in order of cost; the scan just ends too soon.",
+        "Counting is not the issue; touching an edge is not the same as being connected."
+      ],
+      "takeaway": "Everyone holding a hand is not one circle: count to n - 1."
+    }
+  ]
+}

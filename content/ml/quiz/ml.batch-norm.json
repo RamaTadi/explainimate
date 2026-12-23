@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.batch-norm",
+  "questions": [
+    {
+      "id": "ml.batch-norm.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In training, where does batch norm get the mean and spread it uses to rescale a neuron's outputs?",
+      "options": [
+        "From all the neurons in the layer for one example",
+        "From the whole training set, computed in advance",
+        "From that neuron's outputs across the mini-batch",
+        "From a learned scale and shift stored in the layer"
+      ],
+      "answer": 2,
+      "explanation": "For each neuron, batch norm takes its outputs over the examples in the current mini-batch. It subtracts their mean and divides by their standard deviation. After that it applies a learned scale and shift.",
+      "wrongNotes": [
+        "Batch norm works per neuron across examples, not across neurons within one example.",
+        "The outputs change as weights update, so advance values would be out of date at once.",
+        "",
+        "Those are applied after normalizing; they are not the mean and spread of the data."
+      ],
+      "takeaway": "One neuron, many examples: normalize down the batch, not across the layer."
+    },
+    {
+      "id": "ml.batch-norm.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A network with batch norm predicts well on batches, but gives odd answers for one photo at a time in production. What is the likely cause?",
+      "options": [
+        "It was not switched to evaluation mode",
+        "One photo is too little data to update the weights",
+        "The learned scale and shift were not removed first",
+        "The learning rate was too high for a single photo"
+      ],
+      "answer": 0,
+      "explanation": "In training mode, batch norm uses the current batch's mean and spread. With a single example those numbers are meaningless. Evaluation mode uses the running averages saved during training instead, so one photo works well.",
+      "wrongNotes": [
+        "",
+        "Weights do not change at prediction time, so one photo should be fine.",
+        "These are part of the trained model and must stay in place at inference.",
+        "The learning rate only matters in training; no update happens when predicting."
+      ],
+      "takeaway": "Train on batch stats, predict on saved averages: remember to flip the switch."
+    },
+    {
+      "id": "ml.batch-norm.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Batch norm forces each neuron's outputs to mean 0 and spread 1. Why does it then apply a learned scale and shift?",
+      "options": [
+        "So the network can go back to unscaled raw inputs",
+        "So the outputs are certain to stay between 0 and 1",
+        "So that the batch statistics are no longer needed",
+        "So the network can choose another scale if it helps"
+      ],
+      "answer": 3,
+      "explanation": "Mean 0 and spread 1 is a steady starting point but may not be best for the next layer. The scale and shift are ordinary parameters learned by gradient descent. They let the network pick the scale that works, now under its direct control.",
+      "wrongNotes": [
+        "It may learn to undo the scaling, but the purpose is to allow any useful scale, not to cancel the step.",
+        "Nothing limits the range; mean 0 and spread 1 already includes negative values.",
+        "The mean and spread are still used to normalize first; scale and shift only follow.",
+        ""
+      ],
+      "takeaway": "First make it standard, then let the network set its own volume and offset."
+    }
+  ]
+}

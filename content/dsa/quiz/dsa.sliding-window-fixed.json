@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.sliding-window-fixed",
+  "questions": [
+    {
+      "id": "dsa.sliding-window-fixed.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A window of size 3 on `[4, 1, 6, 2, 5]` has sum 11 for its first position. How do you get the next window's sum?",
+      "options": [
+        "11 + 2 - 4 = 9",
+        "11 + 2 = 13",
+        "11 + 2 - 1 = 12",
+        "11 + 2 - 6 = 7"
+      ],
+      "answer": 0,
+      "explanation": "The window moves from `[4, 1, 6]` to `[1, 6, 2]`. Only two things change: 2 enters on the right and 4 leaves on the left. The shared items 1 and 6 need no new work.",
+      "wrongNotes": [
+        "",
+        "This adds the new item but keeps the 4, so the window would have 4 items.",
+        "The item that leaves is the oldest one, 4, not the 1.",
+        "6 is still in the next window; the item on the left side leaves."
+      ],
+      "takeaway": "Add the one who enters, subtract the one who leaves."
+    },
+    {
+      "id": "dsa.sliding-window-fixed.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "The window size k grows from 10 to 1,000 on a very long array. How does the cost of sliding one step change?",
+      "options": [
+        "It grows 100 times, as the window has 100 times the items",
+        "It shrinks, as a larger window has fewer places to stand",
+        "It stays the same: one addition and one subtraction",
+        "It doubles, as both ends of the window have to be moved"
+      ],
+      "answer": 2,
+      "explanation": "Neighbouring windows share k - 1 items, and their part of the sum is reused. Only the entering and leaving items matter, whatever k is. So the whole scan is O(n), not O(n · k).",
+      "wrongNotes": [
+        "That is the brute-force way, which sums every window from scratch.",
+        "There are slightly fewer positions, but each step costs the same.",
+        "",
+        "Both ends move at every size; k makes no difference to that."
+      ],
+      "takeaway": "However wide the window, each step touches just two items."
+    },
+    {
+      "id": "dsa.sliding-window-fixed.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which of these problems suits a fixed-size sliding window?",
+      "options": [
+        "The best total of any 7 days, picked freely from the year",
+        "The best total of sales over any 7 days in a row",
+        "The longest run of days with total sales below 1,000",
+        "Two days, anywhere in the year, whose sales add up to 500"
+      ],
+      "answer": 1,
+      "explanation": "A fixed window needs neighbouring items and a length known in advance. \"7 days in a row\" gives both. The sum is also easy to update when one day enters and another leaves.",
+      "wrongNotes": [
+        "The days need not be neighbours, so you would just take the 7 largest.",
+        "",
+        "The length is what you look for, so the window must be able to change size.",
+        "That is a pair search, for a hash map or two pointers on sorted data."
+      ],
+      "takeaway": "\"In a row\" plus a fixed k: slide a fixed window."
+    },
+    {
+      "id": "dsa.sliding-window-fixed.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "This loop should keep the sum of the last `k` items, but the results are wrong. What is the bug?\n```python\nwindow = sum(a[:k])\nfor i in range(k, len(a)):\n    window += a[i] - a[i - k + 1]\n```",
+      "options": [
+        "It subtracts the item that has only just been added",
+        "It starts at `k`, so it skips the first full window",
+        "It never resets `window` to 0 before the next step",
+        "It subtracts an item that is still inside the window"
+      ],
+      "answer": 3,
+      "explanation": "When `a[i]` enters, the new window covers indexes `i - k + 1` to `i`. So the item that just left is `a[i - k]`. The code removes the first item of the new window instead.",
+      "wrongNotes": [
+        "That would be `a[i]`; the line removes one near the window's left end.",
+        "The first window is already in `window` before the loop begins.",
+        "Resetting would throw away the shared items, which is the whole saving.",
+        ""
+      ],
+      "takeaway": "When i enters, i - k leaves: exactly k steps behind."
+    }
+  ]
+}

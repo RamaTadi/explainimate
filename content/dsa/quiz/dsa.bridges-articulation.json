@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.bridges-articulation",
+  "questions": [
+    {
+      "id": "dsa.bridges-articulation.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is a **bridge** in an undirected graph?",
+      "options": [
+        "An edge whose removal splits the graph into pieces",
+        "A node whose removal splits the graph into pieces",
+        "An edge that belongs to more than one cycle",
+        "An edge that connects the first and last nodes of a search"
+      ],
+      "answer": 0,
+      "explanation": "A bridge is the only connection between two parts. If you cut it, the parts can no longer reach each other. An edge on a cycle is never a bridge, because the rest of the cycle offers a way around.",
+      "wrongNotes": [
+        "",
+        "That is an articulation point: the same idea, but for a node instead of an edge.",
+        "An edge on a cycle has a detour, so it is exactly not a bridge.",
+        "The order of a search does not decide this; what matters is whether another route exists."
+      ],
+      "takeaway": "No detour around it? Then it is a bridge."
+    },
+    {
+      "id": "dsa.bridges-articulation.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Two triangles, A-B-C and D-E-F, are joined by the single edge C-D. Which are the bridges and articulation points?",
+      "options": [
+        "Bridge: C-D. Articulation points: none",
+        "Bridges: all seven edges. Articulation points: C and D",
+        "Bridge: C-D. Articulation points: C and D",
+        "Bridge: C-D. Articulation points: all six nodes"
+      ],
+      "answer": 2,
+      "explanation": "Every triangle edge lies on a cycle, so only C-D has no detour. Removing node C or node D also cuts the only link between the triangles. The other nodes can be removed without separating the rest.",
+      "wrongNotes": [
+        "Removing C takes the edge C-D with it, so A and B are cut off from D, E and F.",
+        "Cutting a triangle edge leaves the way round the other two edges.",
+        "",
+        "Removing A, for example, leaves B-C-D-E-F connected."
+      ],
+      "takeaway": "The single link and both of its ends are the weak spots here."
+    },
+    {
+      "id": "dsa.bridges-articulation.mcq3",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "In the DFS for bridges, `disc[u]` is when node `u` is first reached. What does `low[u]` tell you?",
+      "options": [
+        "The time when the DFS finishes with `u` and returns",
+        "The earliest discovery time that `u`'s subtree can reach with one back edge",
+        "The smallest number of edges from the start to `u`",
+        "The number of nodes in the subtree below `u`"
+      ],
+      "answer": 1,
+      "explanation": "A back edge jumps to a node that was visited earlier. `low[u]` records how far back u and the nodes below it can get in this way. If they cannot get back above the edge leading to them, that edge is their only link.",
+      "wrongNotes": [
+        "Finishing time is a different number; low is about how far back you can reach.",
+        "",
+        "That is a BFS distance; low compares discovery times, not path lengths.",
+        "The size of the subtree does not show whether it has another way out."
+      ],
+      "takeaway": "disc = when I arrived; low = how far back my family can escape."
+    },
+    {
+      "id": "dsa.bridges-articulation.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "For the DFS tree edge `u → v` you find `disc[u] = 3` and `low[v] = 3`. What follows, if `u` is not the root?",
+      "options": [
+        "`u-v` is a bridge, and `u` is an articulation point",
+        "`u-v` is a bridge, but `u` is not an articulation point",
+        "Neither, because the two values are equal",
+        "`u` is an articulation point, but `u-v` is not a bridge"
+      ],
+      "answer": 3,
+      "explanation": "v's subtree can get back to u itself, so there is a second way around the edge u-v. But it cannot get above u, so removing u would cut it off. The bridge test needs `low[v] > disc[u]`, while the node test needs only `>=`.",
+      "wrongNotes": [
+        "A bridge needs `low[v]` strictly greater than `disc[u]`; here a back edge returns to u.",
+        "This reverses the two tests: the edge has a detour, while the node does not.",
+        "Equal values do rule out a bridge, but they still satisfy the `>=` test for the node.",
+        ""
+      ],
+      "takeaway": "Reaching back to u saves the edge, but not the node."
+    }
+  ]
+}

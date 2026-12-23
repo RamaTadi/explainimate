@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.complexity-of-builtins",
+  "questions": [
+    {
+      "id": "dsa.complexity-of-builtins.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which operation on a Python list of `n` items is O(n)?",
+      "options": [
+        "`a.append(x)`",
+        "`a[5]`",
+        "`a.pop()`",
+        "`a.insert(0, x)`"
+      ],
+      "answer": 3,
+      "explanation": "List items sit side by side in memory. To put something at the front, every existing item must move one place to the right. Working at the end, or reading by index, moves nothing.",
+      "wrongNotes": [
+        "There is usually free space at the end, so append is O(1) amortized.",
+        "The position gives the address directly, so reading by index is O(1).",
+        "Without an index, pop removes the last item, and nothing has to shift.",
+        ""
+      ],
+      "takeaway": "The end of a list is cheap; the front makes everyone move."
+    },
+    {
+      "id": "dsa.complexity-of-builtins.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "This loop is slow for large `data`. What is the simplest fix?\n\n```python\nseen = []\nfor x in data:\n    if x not in seen:\n        seen.append(x)\n```",
+      "options": [
+        "Make `seen` a heap, so each check is O(log n)",
+        "Make `seen` a set, so each check is O(1) on average",
+        "Use `seen.insert(0, x)`, so new items are found sooner",
+        "Replace `append` with `+=`, so that adding is faster"
+      ],
+      "answer": 1,
+      "explanation": "`in` on a list compares items one by one, so it is O(n). Inside a loop that gives O(n²) in total. A set uses the item's hash to look in just one bucket, which brings the loop down to O(n).",
+      "wrongNotes": [
+        "A heap only makes the smallest item easy to find; `in` still checks everything, O(n).",
+        "",
+        "Inserting at the front adds another O(n) step, and the check stays slow.",
+        "Adding at the end is already cheap; the slow part is `not in seen`."
+      ],
+      "takeaway": "Asking \"have I seen this?\" again and again? Use a set."
+    },
+    {
+      "id": "dsa.complexity-of-builtins.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A program repeatedly adds new jobs and takes out the one with the **smallest** deadline. Which structure fits best?",
+      "options": [
+        "A set, with O(1) for both operations",
+        "A dict from job to deadline, with O(1) for both operations",
+        "A heap, with O(log n) for both operations",
+        "An unsorted list, with O(1) for both operations"
+      ],
+      "answer": 2,
+      "explanation": "A heap keeps its smallest item at index 0. Adding or removing repairs the order along a single path from top to bottom, which is O(log n). It does not sort everything, and here that is not needed.",
+      "wrongNotes": [
+        "Adding is O(1), but a set has no order, so finding the smallest means looking at every item.",
+        "It finds the deadline of a given job quickly, but not the job with the smallest deadline.",
+        "",
+        "Append is O(1), but finding the smallest takes a full O(n) scan."
+      ],
+      "takeaway": "Keep asking for the smallest? Keep a heap."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.skip-list",
+  "questions": [
+    {
+      "id": "dsa.skip-list.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A skip list search for 38 is at 19 on the top lane. The next node on that lane is 44. What happens?",
+      "options": [
+        "It moves to 44 and then walks back to 38",
+        "It stops, since 38 cannot be in the list",
+        "It drops down one lane and continues from 19",
+        "It goes back to the start on the lane below"
+      ],
+      "answer": 2,
+      "explanation": "44 is larger than 38, so moving there would overshoot. Dropping a lane gives smaller steps from the same place. The bottom lane holds every node, so only there can the search give a final answer.",
+      "wrongNotes": [
+        "Links point forward only, so passing the target would lose it.",
+        "The top lane skips many nodes; 38 may still be on a lower lane.",
+        "",
+        "Everything before 19 is smaller than 38, so there is no need to restart."
+      ],
+      "takeaway": "Go right while you can; when the next step is too far, go down a lane."
+    },
+    {
+      "id": "dsa.skip-list.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "When a skip list inserts a new node, how does it decide which lanes the node joins?",
+      "options": [
+        "By coin flips: each heads links it one lane higher",
+        "By its value: larger values are put on higher lanes",
+        "By its age: older nodes move up as new ones arrive",
+        "By a full recount, so each lane has exactly half"
+      ],
+      "answer": 0,
+      "explanation": "Every node joins the bottom lane. Then a coin is flipped, and each heads links the node one lane higher until tails comes up. So about half the nodes reach lane 2 and a quarter reach lane 3, with no rebalancing.",
+      "wrongNotes": [
+        "",
+        "Then the high lanes would cover only one end of the list and skip nothing elsewhere.",
+        "Nodes do not move between lanes later; the choice is made at insertion.",
+        "Recounting would cost O(n) per insert; chance gives about half without it."
+      ],
+      "takeaway": "A coin builds the express lanes: half go up, then half of those."
+    },
+    {
+      "id": "dsa.skip-list.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why is searching a skip list faster than searching a plain sorted linked list?",
+      "options": [
+        "Its nodes can be reached by index, as in an array",
+        "Its nodes are sorted, and those of a linked list are not",
+        "Its search starts in the middle and moves both ways",
+        "Its upper lanes let the search jump over many nodes"
+      ],
+      "answer": 3,
+      "explanation": "In a plain linked list you must walk node by node, which is O(n). Each lane of a skip list has about half the nodes of the lane below. A couple of moves on each of about log n lanes gives O(log n) on average.",
+      "wrongNotes": [
+        "There is no index access; the search still follows links.",
+        "Both lists in this comparison are sorted; order alone gives no way to jump.",
+        "It starts at the front on the top lane and only moves right or down.",
+        ""
+      ],
+      "takeaway": "Take the express train first, then the local for the last stops."
+    },
+    {
+      "id": "dsa.skip-list.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "In a skip list of n nodes, every coin flip happened to come up tails. What does a search cost now?",
+      "options": [
+        "O(log n), since the nodes are still in sorted order",
+        "O(n), since only the bottom lane exists",
+        "O(log n), since the list rebalances itself",
+        "O(1), since there is only one lane to search"
+      ],
+      "answer": 1,
+      "explanation": "If no node was promoted, there are no express lanes. What is left is a plain sorted linked list, walked node by node. This is so unlikely for a large list that we call the expected cost O(log n).",
+      "wrongNotes": [
+        "Sorted order does not help without lanes to jump on.",
+        "",
+        "A skip list never rebalances; it relies on the flips being varied.",
+        "One lane means more walking: every node has to be passed one by one."
+      ],
+      "takeaway": "No lucky flips, no express lanes: a skip list is fast on average, not by guarantee."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.jump-game-greedy",
+  "questions": [
+    {
+      "id": "dsa.jump-game-greedy.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Jump game on `[1, 2, 0, 0, 3]`: each value is the longest jump from its index. Is the last index reachable?",
+      "options": [
+        "No, the furthest reachable index is 3",
+        "Yes, because the last value is 3",
+        "Yes, because the jumps sum to more than 4",
+        "No, because index 1 cannot be reached"
+      ],
+      "answer": 0,
+      "explanation": "Index 0 stretches `far` to 1, and index 1 stretches it to 1 + 2 = 3. Indexes 2 and 3 hold 0, so they add nothing. Index 4 is beyond `far`, so it can never be reached.",
+      "wrongNotes": [
+        "",
+        "The value at the last index is a jump away from it and cannot help you get there.",
+        "You cannot add up all the values; a jump can be used only from an index you reach.",
+        "Index 0 allows a jump of 1, so index 1 is reachable."
+      ],
+      "takeaway": "Walk along and keep asking: is this index within my furthest reach?"
+    },
+    {
+      "id": "dsa.jump-game-greedy.mcq2",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why is it safe to remember only the single furthest reachable index, instead of all the reachable ones?",
+      "options": [
+        "The best path always takes the longest jump",
+        "Earlier indexes can never lead to the end",
+        "Each index can be reached in one way only",
+        "Every index before the furthest one is reachable too"
+      ],
+      "answer": 3,
+      "explanation": "A jump may be any length up to the value, so if you can jump past an index you could also have landed on it. The reachable indexes therefore form one solid block starting at 0. One number, the block's right edge, describes the block completely.",
+      "wrongNotes": [
+        "Longest jumps can land on a 0 and get stuck; the scan never commits to any path.",
+        "They might; the scan uses their jumps when it passes over them.",
+        "There may be many ways; the method only cares whether at least one exists.",
+        ""
+      ],
+      "takeaway": "Shorter jumps are always allowed, so reach has no holes."
+    },
+    {
+      "id": "dsa.jump-game-greedy.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "In the jump game scan, a coder writes `far = i + nums[i]` instead of `far = max(far, i + nums[i])`. What goes wrong on `[3, 1, 0, 2]`?",
+      "options": [
+        "`far` grows too fast and allows impossible jumps",
+        "The scan never ends, as `far` goes back and forth",
+        "`far` shrinks from 3 to 2, so index 3 looks unreachable",
+        "Nothing, because each index sets its own reach"
+      ],
+      "answer": 2,
+      "explanation": "Index 0 reaches index 3 directly, so `far` is 3. Index 1 alone reaches only 2, and without `max` this weaker value replaces the better one. When the scan gets to index 3, it is beyond `far`, and the code wrongly answers False.",
+      "wrongNotes": [
+        "Without `max` the number can only be the same or smaller than it should be.",
+        "The loop walks each index once whatever `far` is.",
+        "",
+        "The reach found from index 0 still counts, even if a later index offers less."
+      ],
+      "takeaway": "Your record reach stands until someone beats it: always take the `max`."
+    }
+  ]
+}

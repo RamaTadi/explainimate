@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.morris-traversal",
+  "questions": [
+    {
+      "id": "dsa.morris-traversal.mcq1",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Before Morris traversal goes left from a node, it sets a temporary link called a thread. Where does the thread start and end?",
+      "options": [
+        "From the leftmost node of the left subtree up to the root",
+        "From the rightmost node of the left subtree back to the node",
+        "From the node to its right child, to remember what is next",
+        "From each child to its parent, so that all can go upwards"
+      ],
+      "answer": 1,
+      "explanation": "The rightmost node of the left subtree is the last one visited before the node itself, its inorder predecessor. Its `right` link is empty, so it can be borrowed. After visiting it, the walk goes right as usual and arrives back at the node.",
+      "wrongNotes": [
+        "The way back is needed from the last node visited on the left, which is its rightmost.",
+        "",
+        "That link already exists and does not lead back up from the left side.",
+        "Only one empty link is borrowed for each node that has a left subtree."
+      ],
+      "takeaway": "The last one on the left holds the thread that leads you home."
+    },
+    {
+      "id": "dsa.morris-traversal.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What does Morris traversal gain over inorder traversal with recursion or a stack?",
+      "options": [
+        "It visits the nodes in fewer than n steps",
+        "It works without changing the tree at all",
+        "It returns the values in sorted order for any tree",
+        "It needs only O(1) extra space"
+      ],
+      "answer": 3,
+      "explanation": "Recursion and a stack both store the path back to unfinished nodes, which takes O(h) space for a tree of height h. Morris stores the way back inside the tree, in links that are empty anyway. Only a couple of pointers are needed besides.",
+      "wrongNotes": [
+        "Every node must still be visited; the time stays O(n).",
+        "It is the stack version that leaves the tree alone; Morris edits links for a while.",
+        "Inorder gives sorted values only for a binary search tree, whatever the method.",
+        ""
+      ],
+      "takeaway": "Morris leaves its breadcrumbs in the tree, not in a stack."
+    },
+    {
+      "id": "dsa.morris-traversal.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "During Morris inorder traversal, the predecessor's `right` link already points to the current node. What does that mean, and what comes next?",
+      "options": [
+        "The left side is done: remove the thread and visit the node",
+        "The tree has a cycle by mistake: stop and report an error",
+        "The left side is new: keep the thread and go left once more",
+        "The node was visited already: skip it and go up to its parent"
+      ],
+      "answer": 0,
+      "explanation": "The thread exists only if the walk has already passed this node and gone left. Finding it again means the walk came back through it, so everything on the left has been visited. The link is reset to `None`, the node is visited, and the walk goes right.",
+      "wrongNotes": [
+        "",
+        "The cycle is made on purpose and is temporary; it is the way back.",
+        "Going left again would repeat the same subtree without end.",
+        "In inorder, the node is visited just after its left side, which is now."
+      ],
+      "takeaway": "No thread: going down. Thread found: you're back, so clean up and visit."
+    },
+    {
+      "id": "dsa.morris-traversal.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Several threads of a program read the same tree at the same time. Why is Morris traversal a bad choice for one of them?",
+      "options": [
+        "It takes O(n²) time on a shared tree",
+        "It locks each node until the walk is over",
+        "It changes links in the tree while it runs",
+        "It needs a full copy of the tree for each reader"
+      ],
+      "answer": 2,
+      "explanation": "The temporary links make the tree contain loops for a while. Another reader could follow one and visit nodes twice or in the wrong order. A stack-based traversal uses O(h) memory but only reads the tree.",
+      "wrongNotes": [
+        "The time is O(n) and does not depend on who else reads the tree.",
+        "Nothing is locked, which is exactly why the others are at risk.",
+        "",
+        "It makes no copy; it borrows links inside the original tree."
+      ],
+      "takeaway": "Morris saves memory by scribbling on the map others are reading."
+    }
+  ]
+}

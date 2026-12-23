@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.stack-expression-evaluation",
+  "questions": [
+    {
+      "id": "dsa.stack-expression-evaluation.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What is the value of the postfix expression `9 4 1 - -`?",
+      "options": [
+        "6",
+        "4",
+        "-6",
+        "12"
+      ],
+      "answer": 0,
+      "explanation": "Push 9, 4 and 1. The first `-` pops 1 and 4 and pushes 4 - 1 = 3. The second `-` pops 3 and 9 and pushes 9 - 3 = 6.",
+      "wrongNotes": [
+        "",
+        "This computes (9 - 4) - 1, but the first `-` uses the top two values, 4 and 1.",
+        "The operands were swapped: the first value popped is the right side.",
+        "This is 9 + 4 - 1, but both operators are minus signs."
+      ],
+      "takeaway": "An operator always takes the two values on top of the stack."
+    },
+    {
+      "id": "dsa.stack-expression-evaluation.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A postfix evaluator gives the right answer for `+` and `*`, but `7 2 -` returns -5. What is the bug?",
+      "options": [
+        "The numbers are pushed in the wrong order",
+        "The stack still has a leftover value from before",
+        "The first popped value is used as the left operand",
+        "The `-` sign is read as part of a negative number"
+      ],
+      "answer": 2,
+      "explanation": "2 was pushed last, so it is popped first, and it is the right operand. The code computes 2 - 7 instead of 7 - 2. `+` and `*` hide the bug, because their order does not matter.",
+      "wrongNotes": [
+        "Pushing left to right is correct; the mix-up happens when popping.",
+        "Then `+` and `*` would give wrong answers as well.",
+        "",
+        "Then no subtraction would happen at all, and 7 would be left over."
+      ],
+      "takeaway": "First pop is b, second is a, then compute a op b."
+    },
+    {
+      "id": "dsa.stack-expression-evaluation.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "`(7 - 2) * 3` needs brackets in normal notation. Why does its postfix form, `7 2 - 3 *`, need none?",
+      "options": [
+        "Operators are applied by priority, `*` before `-`",
+        "Each operator comes when its two operands are ready",
+        "Postfix can only write expressions with no brackets",
+        "The stack stores the brackets while it is working"
+      ],
+      "answer": 1,
+      "explanation": "In postfix, the position of an operator tells you exactly when to apply it. When `-` arrives, 7 and 2 are on top of the stack. When `*` arrives, 5 and 3 are, so there is nothing for brackets to clarify.",
+      "wrongNotes": [
+        "Postfix ignores priority; here the `-` runs first because it comes first.",
+        "",
+        "Any expression can be written in postfix, including ones that needed brackets.",
+        "The stack holds only numbers here; the brackets are not needed at all."
+      ],
+      "takeaway": "In postfix, the order of writing is the order of working."
+    },
+    {
+      "id": "dsa.stack-expression-evaluation.mcq4",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A postfix evaluator reads a number, not an operator. What does it do with it?",
+      "options": [
+        "Multiplies it by the value on top of the stack",
+        "Compares it with the top and keeps the larger one",
+        "Adds it to the output, since only operators wait",
+        "Pushes it onto the stack to wait for an operator"
+      ],
+      "answer": 3,
+      "explanation": "In postfix the operator comes after its operands. So when a number arrives, it is not yet clear what to do with it. It waits on the stack until an operator pops it.",
+      "wrongNotes": [
+        "Nothing is computed until an operator says what to do.",
+        "Evaluation needs all the numbers, so none is dropped.",
+        "That is the infix-to-postfix conversion, a different algorithm.",
+        ""
+      ],
+      "takeaway": "Numbers wait on the stack; operators put them to work."
+    }
+  ]
+}

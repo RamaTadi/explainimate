@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.dp-grid",
+  "questions": [
+    {
+      "id": "dsa.dp-grid.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "In a grid you may move only right or down, and each cell has a cost. For an inner cell of cost 5, the cheapest cost to reach the cell above is 7 and the cell to the left is 2. What is the cheapest cost to reach this cell?",
+      "options": [
+        "7",
+        "14",
+        "12",
+        "2"
+      ],
+      "answer": 0,
+      "explanation": "The last move came from above or from the left, so take the cheaper of the two and pay this cell: min(7, 2) + 5 = 7. The neighbours' values already include everything before them.",
+      "wrongNotes": [
+        "",
+        "This adds both neighbours, but a path arrives through only one of them.",
+        "This comes from the cell above; the cheaper way in is from the left.",
+        "This forgets to pay the cost of the cell itself."
+      ],
+      "takeaway": "Cheaper of top and left, plus the cell you stand on."
+    },
+    {
+      "id": "dsa.dp-grid.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Minimum path sum uses `cost + min(above, left)`. How does the rule change if you want to count the different right/down paths?",
+      "options": [
+        "Take the larger neighbour: `max(above, left)`",
+        "Keep the minimum and add 1: `min(above, left) + 1`",
+        "Add the two neighbours: `above + left`",
+        "Multiply the two neighbours: `above * left`"
+      ],
+      "answer": 2,
+      "explanation": "Every path into a cell came from above or from the left, and no path is in both groups. So the number of paths is the sum. The first row and column hold 1, because there is only one straight way along them.",
+      "wrongNotes": [
+        "This would find a biggest value, but counting must include the routes from both neighbours.",
+        "A step from a neighbour adds no new route; each route there continues into this cell.",
+        "",
+        "Routes through the two neighbours are alternatives, and alternatives add up."
+      ],
+      "takeaway": "Same grid, different question: `min` for the cheapest, `+` for how many."
+    },
+    {
+      "id": "dsa.dp-grid.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A student fills the first row of a minimum-path-sum table with the same rule as other cells, treating cells outside the grid as cost 0. Why does it give wrong answers?",
+      "options": [
+        "The first row must be filled last, after all the other rows",
+        "The 0 looks like a free route from above that does not exist",
+        "The first row should hold just the plain cost of each cell",
+        "The 0 makes the loop skip those cells and leave them empty"
+      ],
+      "answer": 1,
+      "explanation": "In the first row you can only arrive from the left. `min(0, left)` picks the imaginary 0, so the costs of the earlier cells vanish. The first row and column need their own rule: a running total.",
+      "wrongNotes": [
+        "The first row must come first, since every later row reads the row above.",
+        "",
+        "Reaching those cells means passing the ones to their left, so the costs add up along the row.",
+        "The cells are filled, but with values that are too small."
+      ],
+      "takeaway": "Outside the grid is not free, it is impossible: edges get running totals."
+    }
+  ]
+}

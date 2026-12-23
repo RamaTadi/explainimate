@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.divide-and-conquer",
+  "questions": [
+    {
+      "id": "dsa.divide-and-conquer.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In merge sort, which part is the 'combine' step of divide and conquer?",
+      "options": [
+        "Splitting the list into two halves of similar size",
+        "Sorting each half by calling merge sort on it again",
+        "Stopping when a piece has only a single item left",
+        "Merging two sorted halves into one sorted list"
+      ],
+      "answer": 3,
+      "explanation": "Divide and conquer has three moves: split the problem, solve each piece recursively, then combine the pieces' answers. In merge sort, the sorted halves are the pieces' answers. Merging them gives the answer for the whole list.",
+      "wrongNotes": [
+        "That is the divide step: it makes smaller problems but builds no answer yet.",
+        "That is the conquer step: solving the smaller pieces recursively.",
+        "That is the base case, where the answer is obvious and the recursion ends.",
+        ""
+      ],
+      "takeaway": "Divide splits, conquer recurses, combine builds the answer on the way back up."
+    },
+    {
+      "id": "dsa.divide-and-conquer.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A divide-and-conquer function finds the largest of 8 numbers by splitting in half and returning the larger of the two halves' answers. How does its number of comparisons compare with a simple loop?",
+      "options": [
+        "The same: 7 in both cases",
+        "Fewer: about 3, as the list is halved 3 times",
+        "More: 8 per level, so 24 in total",
+        "Fewer: 4, as only one half is examined"
+      ],
+      "answer": 0,
+      "explanation": "Combining costs 4 comparisons for pairs, then 2, then 1: 7 in total. A loop also needs 7. Divide and conquer is a design pattern, not an automatic speed-up; it wins when the combine step is cheap for the work saved, or when pieces can be skipped.",
+      "wrongNotes": [
+        "",
+        "Halving gives 3 levels, but every level has comparisons on both sides: 4 + 2 + 1.",
+        "Each level compares pairs of answers, not all 8 items, so the levels cost 4, 2 and 1.",
+        "Skipping a half works for binary search, but the largest number could be in either half."
+      ],
+      "takeaway": "Splitting alone saves nothing; the win comes from a cheap combine or a skipped half."
+    },
+    {
+      "id": "dsa.divide-and-conquer.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Binary search and merge sort both halve their input. What does binary search do differently after splitting?",
+      "options": [
+        "It solves both halves and keeps the larger answer",
+        "It sorts both halves before it compares the middle",
+        "It solves only one half and throws the other away",
+        "It solves both halves and then merges the results"
+      ],
+      "answer": 2,
+      "explanation": "Comparing with the middle tells binary search which half could contain the target, so the other half needs no work. Merge sort needs both halves sorted, then merges them. Skipping a half each time is why binary search takes only O(log n) steps.",
+      "wrongNotes": [
+        "That describes finding a maximum; binary search never looks inside the other half.",
+        "Binary search needs input that is already sorted; it does no sorting itself.",
+        "",
+        "That is merge sort; binary search has nothing to merge."
+      ],
+      "takeaway": "Merge sort visits both halves; binary search closes one door for good."
+    },
+    {
+      "id": "dsa.divide-and-conquer.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "This function should return the largest item. What happens when it runs on a list of 4 items?\n```python\ndef big(a, lo, hi):\n    mid = (lo + hi) // 2\n    left = big(a, lo, mid)\n    right = big(a, mid + 1, hi)\n    return max(left, right)\n```",
+      "options": [
+        "It returns the largest item, but more slowly than a loop",
+        "It recurses until Python raises a recursion error",
+        "It returns the first item, as `left` is worked out first",
+        "It stops by itself once `lo` and `hi` become equal"
+      ],
+      "answer": 1,
+      "explanation": "There is no base case. When `lo == hi`, `mid` equals `lo`, so the first call is `big(a, lo, lo)` again, forever. Adding `if lo == hi: return a[lo]` gives the recursion a trivially small case where it can stop.",
+      "wrongNotes": [
+        "It never reaches `return`, because the first recursive call never finishes.",
+        "",
+        "`left` is never given a value; each call waits on another call.",
+        "Nothing in the code checks for that; a one-item range just calls itself again."
+      ],
+      "takeaway": "No base case, no bottom: always write the smallest case first."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.dynamic-array",
+  "questions": [
+    {
+      "id": "dsa.dynamic-array.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A dynamic array has size 6 and capacity 8. What do these two numbers mean?",
+      "options": [
+        "It holds 8 items, and 6 of them can be changed",
+        "It holds 6 items and can never hold more than 8",
+        "It holds 6 items and has room for 8 before it must grow",
+        "It holds 6 items, and each one takes 8 bytes"
+      ],
+      "answer": 2,
+      "explanation": "Size is how many items are stored, and capacity is how many slots the current block has. The two spare slots make the next two appends cheap. Only when size reaches capacity does an append trigger a move.",
+      "wrongNotes": [
+        "Size counts the items stored; capacity counts slots, some of which are still empty.",
+        "Capacity is only the current block's limit; a full array moves to a bigger block.",
+        "",
+        "Capacity counts slots for items, not bytes per item."
+      ],
+      "takeaway": "Size is people seated; capacity is chairs in the room."
+    },
+    {
+      "id": "dsa.dynamic-array.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A dynamic array that doubles when full has size 4 and capacity 4. You append 5 items, one after another. How many of these appends copy the old items to a new block?",
+      "options": [
+        "1",
+        "2",
+        "5",
+        "0"
+      ],
+      "answer": 1,
+      "explanation": "The first append finds it full, moves 4 items to a block of 8 and writes item 5. The next three fill slots 6, 7 and 8. The fifth append finds it full again and moves to a block of 16.",
+      "wrongNotes": [
+        "The first append grows it to 8 slots, but the fifth finds those 8 slots full again.",
+        "",
+        "After a resize there are free slots, so the next few appends just write one item.",
+        "The array is already full, so the very first append needs a bigger block."
+      ],
+      "takeaway": "One expensive move buys a long run of cheap appends."
+    },
+    {
+      "id": "dsa.dynamic-array.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A home-made dynamic array grows by 10 slots each time it is full, instead of doubling. Why are appends slow on average when the array gets big?",
+      "options": [
+        "It copies everything every 10 appends, and each copy gets bigger",
+        "It leaves too many unused slots, which each append must scan",
+        "It stores the items in separate blocks of 10, which breaks indexing",
+        "It resizes less often than doubling, so each resize costs far more"
+      ],
+      "answer": 0,
+      "explanation": "With a fixed step, resizes come at the same steady pace however large the array is, while each one copies more items. So the average cost per append grows with n. Doubling makes the gap between resizes grow along with the copying cost, keeping the average at O(1).",
+      "wrongNotes": [
+        "",
+        "An append jumps straight to the next free slot; empty slots are never scanned.",
+        "Growing still moves all the items into one new block, so indexing stays O(1).",
+        "For a big array it resizes much more often; doubling's resizes get rarer."
+      ],
+      "takeaway": "Grow by a multiple, not by a fixed few."
+    },
+    {
+      "id": "dsa.dynamic-array.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "When a dynamic array is full, why does it move to a new block instead of just making the current block longer?",
+      "options": [
+        "A new block lets the items be sorted while they are copied",
+        "A longer block would make reading by index slower",
+        "The current block can be read but not written once it is full",
+        "The memory right after the block may already be in use"
+      ],
+      "answer": 3,
+      "explanation": "An array's items must sit side by side in one block. The memory next to it may belong to something else, so the block cannot simply be stretched. The array asks for a bigger block elsewhere, copies the items and releases the old one.",
+      "wrongNotes": [
+        "The items are copied in the same order; nothing is sorted.",
+        "Reading by index is one jump whatever the block's length.",
+        "The slots can still be changed; there are just no free ones left.",
+        ""
+      ],
+      "takeaway": "You can't knock through a wall when a neighbour lives behind it, so you move house."
+    }
+  ]
+}

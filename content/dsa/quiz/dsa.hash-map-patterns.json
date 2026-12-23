@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.hash-map-patterns",
+  "questions": [
+    {
+      "id": "dsa.hash-map-patterns.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Two Sum scans `[5, 2, 9, 4]` with target 11, storing each number in `seen` after checking for its complement. At which number is the pair found?",
+      "options": [
+        "At 2, because 9 is later in the list",
+        "At 9, because 2 is already in `seen`",
+        "At 5, because it is checked first",
+        "At 4, because the whole list must be scanned"
+      ],
+      "answer": 1,
+      "explanation": "For each number x the code asks whether `11 - x` has been seen. 5 needs 6 and 2 needs 9, and neither is stored yet. When 9 arrives it needs 2, which was stored one step earlier, so the pair is complete.",
+      "wrongNotes": [
+        "The map only holds numbers already passed, so at 2 the 9 is still unknown.",
+        "",
+        "5 needs 6, and `seen` is empty at that moment.",
+        "The scan stops as soon as a complement is found; 4 is never reached."
+      ],
+      "takeaway": "The second member of the pair always finds the first one waiting in the map."
+    },
+    {
+      "id": "dsa.hash-map-patterns.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A Two Sum solution does `seen[x] = i` before checking `if target - x in seen`. For `[6, 1, 5]` with target 12, what goes wrong?",
+      "options": [
+        "Nothing; it correctly reports that no pair exists",
+        "5 is paired with 1, giving a wrong sum",
+        "The map loses 6 when 1 is stored",
+        "6 finds itself and is paired with its own index"
+      ],
+      "answer": 3,
+      "explanation": "The complement of 6 for target 12 is 6. If 6 is stored first, the check finds that very same element and returns index 0 twice. Checking before storing keeps `seen` limited to earlier numbers, so an item can never match itself.",
+      "wrongNotes": [
+        "It would if the check came first; storing first puts 6 in the map just before 6 is looked up.",
+        "The check looks for exactly 12 minus 5, which is 7, so a wrong sum cannot match.",
+        "Different keys are separate entries; storing 1 does not remove 6.",
+        ""
+      ],
+      "takeaway": "Check first, then store, so a number never meets itself."
+    },
+    {
+      "id": "dsa.hash-map-patterns.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What does the hash map version of Two Sum give up to go from O(n²) to O(n) time?",
+      "options": [
+        "O(n) extra memory for the numbers seen so far",
+        "The original order, as the list must be sorted",
+        "Support for duplicates, as map keys are unique",
+        "Exactness, as it may miss some valid pairs"
+      ],
+      "answer": 0,
+      "explanation": "The nested loops search the list again for each number but need no extra storage. The map remembers every number already passed, so each search becomes one O(1) average lookup. That memory grows with the list, up to n entries.",
+      "wrongNotes": [
+        "",
+        "Sorting is a different method; the map version scans the list as it is.",
+        "`[3, 3]` with target 6 works: the first 3 is stored before the second one asks.",
+        "Every number checks for its exact partner, so a pair cannot be missed."
+      ],
+      "takeaway": "Spend memory to remember, and you stop paying time to search again."
+    },
+    {
+      "id": "dsa.hash-map-patterns.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You must check whether any two numbers in a list differ by exactly 7. Which plan runs in O(n) on average?",
+      "options": [
+        "For each number, loop over all the later numbers",
+        "Compare each number with the one right after it",
+        "Scan once, checking if `x - 7` or `x + 7` was seen before",
+        "Store all the differences between pairs in a map"
+      ],
+      "answer": 2,
+      "explanation": "The question is really 'is there an earlier element that would complete this pair?'. For a difference of 7, the partner of x must be `x - 7` or `x + 7`. A map or set of earlier numbers answers both checks in O(1) on average, so one pass is enough.",
+      "wrongNotes": [
+        "This is correct but tries every pair, which is O(n²).",
+        "The two numbers may be far apart in the list, so neighbours alone miss pairs.",
+        "",
+        "Computing every pair's difference is already O(n²) work before the map helps."
+      ],
+      "takeaway": "If brute force asks 'was there an earlier element that...?', let a map answer."
+    }
+  ]
+}

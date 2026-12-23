@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.trie",
+  "questions": [
+    {
+      "id": "dsa.trie.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A trie holds `car`, `cat` and `dog`. You insert `card`. How many new nodes are created?",
+      "options": [
+        "1",
+        "4",
+        "2",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "Insert walks down from the root and creates a node only when a letter is missing. The path c → a → r exists because of `car`. Only `d` has to be added, and its `is_end` flag is set to mark a whole word.",
+      "wrongNotes": [
+        "",
+        "This makes a node for every letter, but `c`, `a` and `r` are already on the path from `car`.",
+        "The path already reaches `r`, so only the letter after it is missing.",
+        "The path for `car` ends at `r`, and that node has no child `d` yet."
+      ],
+      "takeaway": "Words with the same start share the same road and split only where they differ."
+    },
+    {
+      "id": "dsa.trie.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A trie holds only `cart`. A programmer's `search(\"car\")` returns `True` because it only checks that the path exists. What is missing?",
+      "options": [
+        "Checking that the last node has no children",
+        "Checking that the word's length equals the depth",
+        "Checking that the last node has `is_end` set",
+        "Checking that each node stores the full word so far"
+      ],
+      "answer": 2,
+      "explanation": "The path c → a → r exists only because `cart` passes through it. The `is_end` flag is what separates 'a word ends here' from 'a longer word goes through here'. Without checking it, search behaves just like `starts_with`.",
+      "wrongNotes": [
+        "A stored word can have children: with `car` and `cart` both stored, the `r` node still has the child `t`.",
+        "The path always has one node per letter, so this check would pass for every prefix.",
+        "",
+        "The path from the root already spells the letters, so storing words in nodes would add nothing."
+      ],
+      "takeaway": "Path exists = prefix. Path exists and is marked = word."
+    },
+    {
+      "id": "dsa.trie.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "You store a million words. When does a trie clearly beat a hash set?",
+      "options": [
+        "When checking whether one exact word is stored",
+        "When listing all the words that start with a given prefix",
+        "When memory is tight and the words share few letters",
+        "When adding one new word to the collection"
+      ],
+      "answer": 1,
+      "explanation": "A hash set scatters words with no regard for how they start, so a prefix question means checking every word. A trie walks down the letters of the prefix and collects only the words below that point. The price is usually more memory.",
+      "wrongNotes": [
+        "A hash set also does this in O(L), the time to hash the word, so the trie has no clear win.",
+        "",
+        "Every trie node carries its own dict of children, so with little sharing it can use much more memory.",
+        "Both take O(L) steps for a word of length L, so adding does not separate them."
+      ],
+      "takeaway": "Exact word: a hash set is fine. 'Starts with...': walk a trie."
+    }
+  ]
+}

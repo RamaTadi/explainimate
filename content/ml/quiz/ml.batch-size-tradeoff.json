@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.batch-size-tradeoff",
+  "questions": [
+    {
+      "id": "ml.batch-size-tradeoff.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You raise the batch size from 32 to 128, four times bigger. What happens to the noise in each gradient?",
+      "options": [
+        "It drops to a quarter",
+        "It stays the same",
+        "It halves",
+        "It doubles"
+      ],
+      "answer": 2,
+      "explanation": "The gradient is an average over the batch, and the noise of an average shrinks like 1/√B. Four times as many examples gives √4 = 2 times less noise. Each further cut in noise costs far more data per step.",
+      "wrongNotes": [
+        "Noise does not shrink in step with batch size; it shrinks with the square root.",
+        "Averaging over more examples does cancel some noise, just less than people expect.",
+        "",
+        "A larger average is steadier, not noisier; small batches are the noisy ones."
+      ],
+      "takeaway": "Four times the batch buys only half the noise."
+    },
+    {
+      "id": "ml.batch-size-tradeoff.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A dataset has 50,000 examples. You go from a batch size of 100 to 500. How many steps does one epoch take now?",
+      "options": [
+        "100",
+        "500",
+        "2,500",
+        "50,000"
+      ],
+      "answer": 0,
+      "explanation": "An epoch is one pass over the data, so steps per epoch = dataset size ÷ batch size. That is 50,000 ÷ 500 = 100 steps, down from 500. Each step now looks at more examples and needs more memory.",
+      "wrongNotes": [
+        "",
+        "This was the number of steps before the change (50,000 ÷ 100).",
+        "This multiplies the steps by 5, but larger batches mean fewer steps per pass.",
+        "That would be one step per example, which means a batch size of 1."
+      ],
+      "takeaway": "Bigger bites, fewer bites: steps per epoch = data ÷ batch size."
+    },
+    {
+      "id": "ml.batch-size-tradeoff.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why can training with very large batches give worse test accuracy than training with small ones?",
+      "options": [
+        "With more noise, it can never settle in any valley",
+        "With fewer steps, it sees only part of the data",
+        "With more memory, it memorises the training set",
+        "With little noise, it can settle in a sharp valley"
+      ],
+      "answer": 3,
+      "explanation": "Small-batch noise acts like random kicks that knock training out of narrow valleys and into wide ones. A wide valley still fits when new data shifts the loss a little. Without kicks, training can stay in a sharp valley, though tuning the learning rate often closes the gap.",
+      "wrongNotes": [
+        "Large batches have less noise, not more; small batches are the ones that bounce around.",
+        "Each epoch still covers every example; only the number of updates falls.",
+        "The GPU memory holds the batch; it has nothing to do with memorising examples.",
+        ""
+      ],
+      "takeaway": "A little shaking helps you out of narrow holes and into wide, safe valleys."
+    },
+    {
+      "id": "ml.batch-size-tradeoff.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A team makes the batch size 8 times larger and keeps everything else the same. Training now progresses slowly per epoch. What is the usual adjustment?",
+      "options": [
+        "Lower the learning rate, as each step is now bigger",
+        "Raise the learning rate, with a short warm-up",
+        "Raise the memory limit, as the batch now needs more",
+        "Remove some training data, to get even fewer steps"
+      ],
+      "answer": 1,
+      "explanation": "With 8 times fewer steps per epoch, the weights move less in each pass. Each gradient is also less noisy, so it can be trusted for a larger step. A warm-up starts small and ramps up to keep early training stable.",
+      "wrongNotes": [
+        "The step is not bigger, it is just more reliable, so it can safely go further.",
+        "",
+        "If the batch runs at all, memory is sufficient; the slow progress comes from having fewer steps.",
+        "Fewer steps is the cause of the slow progress, and losing data hurts too."
+      ],
+      "takeaway": "Fewer, surer steps? Make each one longer."
+    }
+  ]
+}

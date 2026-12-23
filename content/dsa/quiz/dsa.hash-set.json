@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.hash-set",
+  "questions": [
+    {
+      "id": "dsa.hash-set.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What does this print?\n`s = set()`\n`for x in [4, 1, 4, 4]: s.add(x)`\n`print(len(s))`",
+      "options": [
+        "`4`",
+        "`3`",
+        "An error, as 4 is added twice",
+        "`2`"
+      ],
+      "answer": 3,
+      "explanation": "Each `add` goes to the bucket picked by the item's hash and checks whether the item is already there. The second and third 4 are found, so nothing changes. Only 4 and 1 are stored.",
+      "wrongNotes": [
+        "A list would grow every time, but a set ignores an item it already holds.",
+        "Only back-to-back repeats would be skipped here; a set ignores every repeat.",
+        "Adding an existing item is allowed and simply does nothing.",
+        ""
+      ],
+      "takeaway": "Adding to a set twice is like switching on a light that is already on."
+    },
+    {
+      "id": "dsa.hash-set.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "This removes duplicates but is slow on large lists:\n`for x in nums:`\n`    if x not in result:`\n`        result.append(x)`\nWhat is the best fix that keeps the order?",
+      "options": [
+        "Return `list(set(nums))` instead of looping",
+        "Sort `nums` first, then keep the loop as it is",
+        "Also keep a `seen` set and check that instead",
+        "Use `insert(0, x)` in place of `append(x)`"
+      ],
+      "answer": 2,
+      "explanation": "`x not in result` compares x with the list's items one by one, so the whole loop is O(n²). A set checks one bucket instead, O(1) on average. The list still records items in their first-seen order, while the set only does the checking.",
+      "wrongNotes": [
+        "It removes duplicates fast, but a set has no order, so items may be shuffled.",
+        "Sorting changes the order, and the slow check against the list is still there.",
+        "",
+        "That adds shifting work and reverses the order; the slow part is the `not in` check."
+      ],
+      "takeaway": "Let the set remember and the list keep the order."
+    },
+    {
+      "id": "dsa.hash-set.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You need to know how many times each word appears in a text. Why is a hash set not enough?",
+      "options": [
+        "It stores only the words, with no count for each",
+        "It cannot hold strings, only numbers",
+        "It must scan all the words on each check",
+        "It drops words that share the same bucket"
+      ],
+      "answer": 0,
+      "explanation": "A set answers one yes-or-no question: is this item here? A repeated word leaves the set unchanged, so the number of repeats is lost. A hash map keeps a value beside each key, and that value can be the count.",
+      "wrongNotes": [
+        "",
+        "Strings are hashable, so a set holds them without trouble.",
+        "A set jumps to one bucket; it is a list that scans.",
+        "Words that collide are both kept, because the set compares the actual items."
+      ],
+      "takeaway": "Set: have I seen it? Map: what do I know about it?"
+    },
+    {
+      "id": "dsa.hash-set.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`s.add([1, 2])` fails in Python, but `s.add((1, 2))` works. What is the reason?",
+      "options": [
+        "A list holds many items, but sets take single ones",
+        "A list can change, so its bucket could become wrong",
+        "A list may contain duplicates, which sets forbid",
+        "A list is ordered, and sets have no order"
+      ],
+      "answer": 1,
+      "explanation": "A set files each item in a bucket computed from its hash. If the item changed later, its hash would change, and a lookup would go to a different bucket and miss it. A tuple cannot change, so its hash, and its place, stay valid.",
+      "wrongNotes": [
+        "The tuple also holds two items and is accepted, so size is not the issue.",
+        "",
+        "The no-duplicates rule is about items of the set, not about what is inside one item.",
+        "A tuple is ordered too; the difference is whether it can be changed."
+      ],
+      "takeaway": "Only things that cannot change can be safely filed by their hash."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.call-stack",
+  "questions": [
+    {
+      "id": "dsa.call-stack.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a **stack frame** hold?",
+      "options": [
+        "The source code of the function being called",
+        "One call's local variables and the place to resume from",
+        "The results of all the earlier calls to the function",
+        "The variables of all the calls that are now running"
+      ],
+      "answer": 1,
+      "explanation": "Each call gets its own record. When it calls another function, it is paused, and its frame keeps its variables safe. Once the other call returns, the program knows where to continue.",
+      "wrongNotes": [
+        "The code exists once and is shared; the frame holds what differs from call to call.",
+        "",
+        "Returned frames are removed; remembering old results would need a separate store.",
+        "Each call has a frame of its own, which is why their variables do not mix."
+      ],
+      "takeaway": "A frame is a bookmark plus the notes of one paused call."
+    },
+    {
+      "id": "dsa.call-stack.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`main` calls `f`, and `f` calls `g`. While `g` is running, which calls are on the call stack, and which one finishes first?",
+      "options": [
+        "All three are on it, and `g` finishes first",
+        "Only `g` is on it, and `g` finishes first",
+        "All three are on it, and `main` finishes first",
+        "Only `f` and `g` are on it, and `f` finishes first"
+      ],
+      "answer": 0,
+      "explanation": "A caller's frame stays on the stack, paused, until the call it made returns. The newest frame is on top and is popped first: last in, first out. So `g` ends, then `f`, then `main`.",
+      "wrongNotes": [
+        "",
+        "`main` and `f` are only paused; their frames must stay so that they can resume.",
+        "`main` started first, but it is waiting for `f`, so it finishes last.",
+        "`main` is still waiting as well, and `f` cannot finish before `g` returns."
+      ],
+      "takeaway": "Last called, first finished."
+    },
+    {
+      "id": "dsa.call-stack.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A recursive function has a **correct** base case and handles one list item per call. It works on small lists but raises `RecursionError` on a list of a million items. Why?",
+      "options": [
+        "The base case is skipped when the list is large",
+        "The list is copied into the call stack and fills it",
+        "Python allows a function to be called only 1,000 times",
+        "Every call is still waiting, so there are too many frames at once"
+      ],
+      "answer": 3,
+      "explanation": "No call can return until the one below it does. With one call per item, the stack would need a million frames. Python stops at roughly 1,000 nested calls. A loop avoids this, because it does not add frames.",
+      "wrongNotes": [
+        "The base case is fine; the limit is hit before the calls ever get that far.",
+        "A frame holds a reference to the list, not the list; it is the number of frames that counts.",
+        "The limit is on calls that are open at the same time; a loop may call it a million times.",
+        ""
+      ],
+      "takeaway": "A base case ends the recursion, but the stack must be deep enough to get there."
+    }
+  ]
+}

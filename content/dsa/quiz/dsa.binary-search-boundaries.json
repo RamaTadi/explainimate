@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.binary-search-boundaries",
+  "questions": [
+    {
+      "id": "dsa.binary-search-boundaries.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You want the **first** copy of a value in a sorted array with duplicates. What should binary search do when `a[mid]` matches?",
+      "options": [
+        "Remember `mid`, then keep searching on the left",
+        "Return `mid` immediately",
+        "Remember `mid`, then keep searching on the right",
+        "Walk left one step at a time until the value changes"
+      ],
+      "answer": 0,
+      "explanation": "A match in the middle may have more copies before it. Saving it means you never lose the best answer so far. Continuing with `hi = mid - 1` checks whether an earlier copy exists.",
+      "wrongNotes": [
+        "",
+        "This returns whichever copy was hit first, which may be any of them.",
+        "Going right finds the last copy, not the first.",
+        "This is correct but takes O(n) when there are many copies, losing the speed of halving."
+      ],
+      "takeaway": "A match is a candidate, not the end: note it and look further left."
+    },
+    {
+      "id": "dsa.binary-search-boundaries.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "For `a = [1, 3, 3, 3, 5, 8, 9]` and `x = 3`, what are the lower bound (first index with `a[i] >= x`) and the upper bound (first index with `a[i] > x`)?",
+      "options": [
+        "1 and 3",
+        "0 and 4",
+        "1 and 4",
+        "2 and 5"
+      ],
+      "answer": 2,
+      "explanation": "Index 1 holds the first 3, so it is the first value that is at least 3. Index 4 holds 5, the first value greater than 3. The difference, 4 - 1 = 3, is the number of 3s.",
+      "wrongNotes": [
+        "Index 3 is the last copy of 3, but the upper bound is one past it, at the first larger value.",
+        "Index 0 holds 1, which is less than 3, so it is not `>= 3`.",
+        "",
+        "This counts positions from 1, but array indices start at 0."
+      ],
+      "takeaway": "Upper bound minus lower bound = number of copies."
+    },
+    {
+      "id": "dsa.binary-search-boundaries.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Java code computes `mid = (lo + hi) / 2`. On a gigantic array, `mid` sometimes becomes negative. What is the fix?",
+      "options": [
+        "Use `mid = (hi - lo) / 2`",
+        "Use `mid = lo + (hi - lo) / 2`",
+        "Use `mid = (lo + hi + 1) / 2`",
+        "Swap `lo` and `hi` when `mid` is negative"
+      ],
+      "answer": 1,
+      "explanation": "Integers in Java have a fixed size. `lo + hi` can pass the largest value and wrap round to a negative number. Adding half the distance to `lo` gives the same middle without ever making a sum that large.",
+      "wrongNotes": [
+        "This is only half the length of the range; without adding `lo` it points to the wrong place.",
+        "",
+        "The sum is still computed first, so it can overflow in just the same way.",
+        "The two were never in the wrong order; it was their sum that overflowed."
+      ],
+      "takeaway": "Start at lo and step half the gap: same middle, no overflow."
+    }
+  ]
+}

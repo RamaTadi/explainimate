@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.load-factor-and-rehash",
+  "questions": [
+    {
+      "id": "dsa.load-factor-and-rehash.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A table grows from 4 to 8 buckets and uses `key % buckets`. Key 13 was in bucket 1. Where does it go?",
+      "options": [
+        "Bucket 1",
+        "Bucket 2",
+        "Bucket 5",
+        "Bucket 9"
+      ],
+      "answer": 2,
+      "explanation": "The index is the remainder after dividing by the number of buckets. `13 % 4` is 1, but `13 % 8` is 5. This is why keys cannot simply be copied across: a later lookup will look in bucket 5.",
+      "wrongNotes": [
+        "Its old place came from `13 % 4`; the bucket count has changed, so it must be recalculated.",
+        "The bucket number does not double with the table; it is a new remainder.",
+        "",
+        "Only buckets 0 to 7 exist; adding 8 to the old number is not how the index is found."
+      ],
+      "takeaway": "Change the number of buckets and every key gets a new address calculation."
+    },
+    {
+      "id": "dsa.load-factor-and-rehash.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A hash table has 16 buckets and holds 12 items. What is its load factor, and what does it measure?",
+      "options": [
+        "0.75, showing how crowded the table is",
+        "4, showing how many buckets are free",
+        "1.33, showing how many buckets each item has",
+        "12, showing the length of the longest chain"
+      ],
+      "answer": 0,
+      "explanation": "The load factor is items divided by buckets: 12 / 16 = 0.75. As it goes up, more keys share buckets, so chains get longer and lookups compare more keys. Tables watch this number to decide when to grow.",
+      "wrongNotes": [
+        "",
+        "Load factor is a ratio, not a difference, and collisions may leave more than 4 empty.",
+        "This is upside down: it is items divided by buckets.",
+        "The count of items alone says nothing about crowding or about chain lengths."
+      ],
+      "takeaway": "Load factor is guests divided by rooms."
+    },
+    {
+      "id": "dsa.load-factor-and-rehash.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "One rehash touches all n keys. Why is an insert still called O(1) amortized?",
+      "options": [
+        "The rehash happens in the background at no cost",
+        "Only the newest keys are moved in each rehash",
+        "A table is resized only once in its lifetime",
+        "Doubling makes rehashes rare, so their cost is shared"
+      ],
+      "answer": 3,
+      "explanation": "Each rehash doubles the size, so about as many cheap inserts must follow before the next one. Spread over all of those inserts, the moving costs only a few steps for each. Amortized means the average cost over a long run of operations.",
+      "wrongNotes": [
+        "The insert that triggers it really does pay for moving all the keys.",
+        "Every key is placed again, because the bucket count changes for all.",
+        "It grows again each time it fills up; the gaps between just get longer.",
+        ""
+      ],
+      "takeaway": "One big move, then a long quiet stretch: the average stays small."
+    },
+    {
+      "id": "dsa.load-factor-and-rehash.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You lower a chained table's resize threshold from 0.75 to 0.3. What trade are you making?",
+      "options": [
+        "Less memory, but longer chains and slower lookups",
+        "Shorter chains, but more memory in empty buckets",
+        "Fewer rehashes, but slower hash calculations",
+        "No collisions at all, but only integer keys"
+      ],
+      "answer": 1,
+      "explanation": "With a threshold of 0.3, the table grows when it is still mostly empty. Keys rarely share a bucket, so each lookup compares few keys. The price is an array with many unused slots.",
+      "wrongNotes": [
+        "This is what raising the threshold does; lowering it resizes earlier.",
+        "",
+        "The table resizes sooner, not less, and the hash function is unchanged.",
+        "Collisions get rarer but can still happen, and key types are not affected."
+      ],
+      "takeaway": "Empty buckets are the rent you pay for fast lookups."
+    }
+  ]
+}

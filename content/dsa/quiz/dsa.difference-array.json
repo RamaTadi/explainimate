@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.difference-array",
+  "questions": [
+    {
+      "id": "dsa.difference-array.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Using a difference array `d`, you want to add 4 to every item from index 2 to index 5 (inclusive). Which two writes do it?",
+      "options": [
+        "`d[2] += 4` and `d[5] -= 4`",
+        "`d[2] += 4` and `d[5] += 4`",
+        "`d[2] += 4` and `d[6] -= 4`",
+        "`d[1] += 4` and `d[5] -= 4`"
+      ],
+      "answer": 2,
+      "explanation": "The final values are the running total of `d`. A `+4` at index 2 lifts every total from there on, and a `-4` just after the range, at index 6, brings it back down. So exactly indices 2 to 5 end up 4 higher.",
+      "wrongNotes": [
+        "This cancels the 4 one place too early, so index 5 would miss its increase.",
+        "Marking both ends with a plus would add 8 from index 5 onwards and never stop.",
+        "",
+        "This shifts the whole range one place left, so indices 1 to 4 would rise instead."
+      ],
+      "takeaway": "Switch it on at `l`, switch it off at `r + 1`."
+    },
+    {
+      "id": "dsa.difference-array.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "After some range updates on an array of zeros, the difference array is `[1, 2, 0, -3]` (the last slot is the extra one). What are the final 3 values?",
+      "options": [
+        "`[1, 2, 0]`",
+        "`[3, 2, 0]`",
+        "`[1, 3, 0]`",
+        "`[1, 3, 3]`"
+      ],
+      "answer": 3,
+      "explanation": "Take the running total from left to right: 1, then 1 + 2 = 3, then 3 + 0 = 3. Each entry in `d` says how much the value changes at that point. The final -3 sits in the extra slot and simply closes the ranges that reach the end.",
+      "wrongNotes": [
+        "These are the raw marks; `d` stores changes, so you still need the running total.",
+        "This adds from the right, but each mark affects its own index and everything after it.",
+        "A 0 in `d` means 'no change here', not 'the value is 0', so the total stays at 3.",
+        ""
+      ],
+      "takeaway": "A difference array stores the steps; the running total gives you the heights."
+    },
+    {
+      "id": "dsa.difference-array.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which task suits a difference array rather than a prefix-sum array?",
+      "options": [
+        "Apply thousands of range increments, then read the final values once",
+        "Answer thousands of range-sum questions on an array that never changes",
+        "Find one value in a sorted array using as few steps as possible",
+        "Read a range sum right after each of thousands of single updates"
+      ],
+      "answer": 0,
+      "explanation": "A difference array turns each range write into two O(1) marks and needs one O(n) pass at the end. That is ideal when all the writes come first and the reading comes after. A prefix sum is the mirror image: it makes range reads fast when the data stays fixed.",
+      "wrongNotes": [
+        "",
+        "This is the prefix sum's job: it makes range reads fast on fixed data.",
+        "That calls for binary search; there are no ranges being updated here.",
+        "A difference array gives values only after a full O(n) pass, so constant reading between writes is slow."
+      ],
+      "takeaway": "Many range writes: difference array. Many range reads: prefix sum."
+    },
+    {
+      "id": "dsa.difference-array.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "For an array of `n` items, a student makes `d` with exactly `n` slots. Their code crashes on some updates. Which ones?",
+      "options": [
+        "Updates whose range starts at the first item",
+        "Updates whose range runs to the last item",
+        "Updates whose range covers a single item",
+        "Updates that overlap an earlier range"
+      ],
+      "answer": 1,
+      "explanation": "The closing mark goes at `r + 1`. When `r` is the last index, n − 1, that is slot n, which does not exist in a list of n slots. One extra slot gives every closing mark a place to land.",
+      "wrongNotes": [
+        "Starting at index 0 writes to `d[0]`, which exists in any version.",
+        "",
+        "A single item at `l` writes to `l` and `l + 1`, which is fine unless it is the last item.",
+        "Overlapping ranges just add to the same marks, so they never cause a crash."
+      ],
+      "takeaway": "The 'off' switch lives one step past the range, so leave room for it: n + 1 slots."
+    }
+  ]
+}

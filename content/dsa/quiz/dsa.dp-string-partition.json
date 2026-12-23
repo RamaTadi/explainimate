@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.dp-string-partition",
+  "questions": [
+    {
+      "id": "dsa.dp-string-partition.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In word break, `ok[i]` is a True/False table. What does `ok[4] = True` mean?",
+      "options": [
+        "The letter at index 4 starts a dictionary word",
+        "There is a dictionary word that is 4 letters long",
+        "The first 4 letters can be split into dictionary words",
+        "The string can be split into exactly 4 words"
+      ],
+      "answer": 2,
+      "explanation": "`ok[i]` describes the prefix `s[:i]`, the first `i` letters. It is True if that prefix can be cut into valid words, however many there are. The answer for the whole string is the last entry.",
+      "wrongNotes": [
+        "`i` is a cut position between letters, and `ok` speaks about everything before it.",
+        "A word's length alone says nothing about whether this string can be split.",
+        "",
+        "The table does not count words; it only records whether a cut can be reached."
+      ],
+      "takeaway": "`ok[i]`: can I reach cut number `i` using only valid words?"
+    },
+    {
+      "id": "dsa.dp-string-partition.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "For `s = \"catsand\"` and words {cat, cats, sand, and}, the cuts 0, 3 and 4 are reachable. Why is cut 7 reachable?",
+      "options": [
+        "`ok[7]` starts as True for the full string",
+        "`\"catsand\"` contains every word in the list",
+        "`ok[4]` is True and `\"sand\"` is a word",
+        "`ok[3]` is True and `\"sand\"` is a word"
+      ],
+      "answer": 3,
+      "explanation": "Cut 7 is reachable if some earlier reachable cut `j` is followed by a word that ends at 7. From cut 3 the remaining letters are `sand`, a word. From cut 4 they are `and`, which works as well.",
+      "wrongNotes": [
+        "Only `ok[0]` starts as True; every other cut has to be earned.",
+        "The pieces must cover the string end to end; containing words is not enough.",
+        "From cut 4 the remaining letters are `and`, not `sand`.",
+        ""
+      ],
+      "takeaway": "Reachable cut + valid word = next reachable cut."
+    },
+    {
+      "id": "dsa.dp-string-partition.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A word-break function checks only `s[j:i] in words` and leaves out the test `ok[j]`. For words {dog} and `s = \"xxdog\"`, what does it return and why?",
+      "options": [
+        "True, because it ignores that `xx` cannot be split",
+        "False, because `xxdog` is not in the word list",
+        "False, because `ok[0]` is True only for empty strings",
+        "True, because unknown letters at the start are allowed"
+      ],
+      "answer": 0,
+      "explanation": "The last word `dog` ends at the final cut, so the check passes. But the letters before it, `xx`, cannot be split, so the right answer is False. Testing `ok[j]` makes sure everything before the last word is valid too.",
+      "wrongNotes": [
+        "",
+        "The code tries every piece `s[j:i]`, and `dog` at the end is a word.",
+        "`ok[0]` is always True as the base case; it does not block the final cut.",
+        "The code does say True, but not by a rule: every letter must belong to a word."
+      ],
+      "takeaway": "A good last word is not enough: the part before it must be good as well."
+    },
+    {
+      "id": "dsa.dp-string-partition.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You build a table `is_pal[i][j]` that says whether `s[i..j]` is a palindrome, using the rule 'ends match and inside is a palindrome'. In what order should you fill it?",
+      "options": [
+        "From long ranges to short ranges",
+        "From short ranges to long ranges",
+        "Any order, as each range is checked on its own",
+        "From the first letter's row to the last letter's row"
+      ],
+      "answer": 1,
+      "explanation": "The inside of a range, `s[i+1..j-1]`, is always two letters shorter. Filling by length makes it ready when you need it. For `abba`, the answer for `bb` is used to decide the whole word.",
+      "wrongNotes": [
+        "A long range depends on its shorter inside, which would not be known yet.",
+        "",
+        "The rule reads the inside range, so ranges do depend on each other.",
+        "The inside of `i..j` starts at `i+1`, a later row that would still be empty."
+      ],
+      "takeaway": "Palindromes grow from the inside out, so fill the short ones first."
+    }
+  ]
+}

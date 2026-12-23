@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.dijkstra",
+  "questions": [
+    {
+      "id": "dsa.dijkstra.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Roads: S→A costs 4, S→B costs 1, B→A costs 2. Dijkstra starts at S. When A is settled, what is its distance and why?",
+      "options": [
+        "3, because B is popped first and gives a cheaper way to A",
+        "4, because the direct road reaches A before any other route does",
+        "1, because A takes the distance of the nearest node in the heap",
+        "4, because the route using the fewest roads is always chosen"
+      ],
+      "answer": 0,
+      "explanation": "S puts (4, A) and (1, B) on the heap. The nearest, B, is popped first, and relaxing B→A finds 1 + 2 = 3, which beats 4. So A is popped with distance 3, and that is final.",
+      "wrongNotes": [
+        "",
+        "The direct road gives A its first guess, but the guess is lowered before A is popped.",
+        "1 is B's distance; A still needs the B→A road, which adds 2.",
+        "Counting roads is what breadth-first search does; Dijkstra compares total cost."
+      ],
+      "takeaway": "A first guess is not final; a node is settled only when it is popped as the nearest."
+    },
+    {
+      "id": "dsa.dijkstra.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Dijkstra gave a wrong distance on a graph with one negative edge. What part of its reasoning broke?",
+      "options": [
+        "The heap can compare only positive numbers, so it pops in random order",
+        "Infinity cannot be lowered by an edge that has a negative weight",
+        "Relaxing an edge works only when both of its nodes are already settled",
+        "A popped distance is final only if later edges cannot make a route cheaper"
+      ],
+      "answer": 3,
+      "explanation": "Popping a node declares its distance final, because every other route passes through a node at least as far away and can only get longer. A negative edge can make such a route shorter afterwards. Bellman-Ford handles that case.",
+      "wrongNotes": [
+        "A heap orders negative numbers perfectly well; the algorithm's assumption is what fails.",
+        "Any finite total is smaller than infinity, so the first update works as usual.",
+        "Relaxing goes from a node just settled to neighbours that usually are not settled yet.",
+        ""
+      ],
+      "takeaway": "Dijkstra trusts that roads never pay you back; negative edges break that trust."
+    },
+    {
+      "id": "dsa.dijkstra.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In Dijkstra with Python's `heapq`, node A was pushed as (4, A) and later as (3, A). What should happen when (4, A) is popped?",
+      "options": [
+        "Set A's distance back to 4 and relax its edges again",
+        "Skip it, since 4 is bigger than A's recorded distance",
+        "Stop the search, since a node has been popped twice",
+        "Push (3, A) again so that A is settled correctly"
+      ],
+      "answer": 1,
+      "explanation": "Python's heap cannot change an item already inside it, so an improved distance is pushed as a new entry and the old one stays behind. When the old one surfaces, `d > dist[u]` shows it is stale. Skipping it avoids useless work.",
+      "wrongNotes": [
+        "This would replace a better answer with a worse one; the recorded 3 must stay.",
+        "",
+        "Other nodes may still be waiting in the heap; one old entry says nothing about them.",
+        "A was already settled when (3, A) came out earlier, so nothing needs repeating."
+      ],
+      "takeaway": "Old notes stay in the heap; if the number is worse than what you know, bin it."
+    }
+  ]
+}

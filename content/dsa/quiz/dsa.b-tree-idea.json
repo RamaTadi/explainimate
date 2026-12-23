@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.b-tree-idea",
+  "questions": [
+    {
+      "id": "dsa.b-tree-idea.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why do databases usually store indexes in B-trees rather than in balanced binary trees?",
+      "options": [
+        "A B-tree keeps its keys sorted, which a binary search tree does not",
+        "A B-tree is much shallower, so a lookup needs fewer slow disk reads",
+        "A B-tree does fewer key comparisons, since it skips most of them",
+        "A B-tree stays balanced, while a balanced binary tree becomes a chain"
+      ],
+      "answer": 1,
+      "explanation": "Each node visited on disk is a separate slow read. A B-tree node holds many keys and has many children, so a few levels cover millions of keys. Comparing keys inside a loaded node is cheap in comparison.",
+      "wrongNotes": [
+        "Both keep keys in sorted order; the difference is how many keys fit in one node.",
+        "",
+        "A B-tree may compare several keys per node; what it saves is reading nodes.",
+        "A balanced binary tree also stays short, but two children per node still makes it about 20 levels for a million keys."
+      ],
+      "takeaway": "On disk, count the trips, not the comparisons."
+    },
+    {
+      "id": "dsa.b-tree-idea.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A B-tree root holds the keys `[20 | 40]`. You are looking for 35. What happens next?",
+      "options": [
+        "Read the middle child, which covers 20 to 40",
+        "Read the left child, because 35 is less than 40",
+        "Read all three children, because each may hold 35",
+        "Read the right child, because 35 is more than 20"
+      ],
+      "answer": 0,
+      "explanation": "Two keys split the values into three ranges: below 20, between 20 and 40, and above 40. Since 35 lies between the keys, only the middle child can contain it. The other two children are never read.",
+      "wrongNotes": [
+        "",
+        "35 is less than 40 but also greater than 20, so the left child (below 20) cannot hold it.",
+        "The keys divide the range so that exactly one child can contain the value.",
+        "The right child holds values above 40; being above 20 is not enough."
+      ],
+      "takeaway": "The keys in a node are signposts; follow the one gap your value fits in."
+    },
+    {
+      "id": "dsa.b-tree-idea.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Each node of a search tree has about 100 children. Roughly how many levels are needed for a million keys?",
+      "options": [
+        "20",
+        "100",
+        "10,000",
+        "3"
+      ],
+      "answer": 3,
+      "explanation": "Each level multiplies the reach by 100: 100, then 10,000, then 1,000,000. So three levels are enough. A binary tree only doubles at each level, so it needs about 20.",
+      "wrongNotes": [
+        "That is the answer for two children per node, where each level only doubles the reach.",
+        "This is the number of children per node, not the number of levels.",
+        "Dividing a million by 100 treats growth as adding, but each level multiplies by 100.",
+        ""
+      ],
+      "takeaway": "Wider nodes multiply faster, so the tree stays flat."
+    },
+    {
+      "id": "dsa.b-tree-idea.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "An insert makes a B-tree leaf hold too many keys. How does the tree stay balanced?",
+      "options": [
+        "The leaf gets a new child below it for the extra key",
+        "The extra key is moved to whichever leaf has the most space",
+        "The leaf splits in two and its middle key moves up into the parent",
+        "The whole tree is rebuilt with wider nodes"
+      ],
+      "answer": 2,
+      "explanation": "Splitting creates two nodes side by side at the same depth, so no leaf ends up deeper. The middle key becomes the new signpost between them. If splits reach the root, the root splits too, and every leaf gets one level deeper together.",
+      "wrongNotes": [
+        "That is how a plain binary search tree grows; here it would make one leaf deeper than the rest.",
+        "Moving it to any leaf would put it in the wrong range and break the search.",
+        "",
+        "Only the overfull node, and perhaps its ancestors, change; the node size is fixed to a disk block."
+      ],
+      "takeaway": "B-trees grow at the root, so all leaves stay level."
+    }
+  ]
+}

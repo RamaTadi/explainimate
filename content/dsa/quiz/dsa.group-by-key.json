@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.group-by-key",
+  "questions": [
+    {
+      "id": "dsa.group-by-key.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want to group words that are anagrams of each other. Which key puts exactly the right words together?",
+      "options": [
+        "The word's length",
+        "The word itself",
+        "The word's letters in sorted order",
+        "The word's set of different letters"
+      ],
+      "answer": 2,
+      "explanation": "Anagrams use the same letters the same number of times, in any order. Sorting removes the order and keeps everything else, so `eat`, `tea` and `ate` all become `aet`. Words that are not anagrams get different keys.",
+      "wrongNotes": [
+        "This is too loose: `eat` and `dog` have the same length but different letters.",
+        "This is too strict: `eat` and `tea` would land in separate groups.",
+        "",
+        "This is too loose: `aab` and `abb` share a set but are not anagrams."
+      ],
+      "takeaway": "A good key forgets what doesn't matter and keeps what does."
+    },
+    {
+      "id": "dsa.group-by-key.mcq2",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Using `defaultdict(list)` and the key `\"\".join(sorted(w))`, how many groups do you get for `[\"tan\", \"nat\", \"bat\", \"ant\"]`?",
+      "options": [
+        "4",
+        "2",
+        "3",
+        "1"
+      ],
+      "answer": 1,
+      "explanation": "The keys are `ant`, `ant`, `abt` and `ant`. Words with the same key go to the same list. So one group has three words and the other has only `bat`.",
+      "wrongNotes": [
+        "This treats each word as its own group, but three of them have the key `ant`.",
+        "",
+        "`tan`, `nat` and `ant` all share one key, so only `bat` is separate.",
+        "`bat` has the key `abt`, which is different from `ant`."
+      ],
+      "takeaway": "Same key, same box."
+    },
+    {
+      "id": "dsa.group-by-key.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "To avoid sorting, a student uses a list of 26 letter counts as the dictionary key. Python raises an error. What is the fix?",
+      "options": [
+        "Turn the counts into a tuple",
+        "Sort the list of counts before using it",
+        "Use only the sum of the counts as the key",
+        "Store the list as the value and the word as the key"
+      ],
+      "answer": 0,
+      "explanation": "Dictionary keys must be hashable, and a list is not, because it can change. A tuple holds the same numbers but cannot change, so it works as a key. Anagrams have equal counts and therefore equal tuples.",
+      "wrongNotes": [
+        "",
+        "Sorting would mix up which count belongs to which letter, and it is still a list.",
+        "The sum is just the word's length, so words that are not anagrams would mix.",
+        "Then every word has its own entry, and nothing is grouped."
+      ],
+      "takeaway": "Keys must hold still: use a tuple, not a list."
+    },
+    {
+      "id": "dsa.group-by-key.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "For grouping `n` words of up to `k` letters, why can a 26-count key be faster than a sorted-letters key?",
+      "options": [
+        "Counting makes smaller groups, so the map has fewer lists",
+        "Counting looks at each word once, while sorting looks at all words",
+        "Counting needs no hash map, while sorting needs one for the keys",
+        "Counting takes O(k) per word, while sorting takes O(k log k)"
+      ],
+      "answer": 3,
+      "explanation": "Counting walks over a word's letters once and adds to a slot for each. Sorting has to put the letters in order, which costs an extra log k factor. Over n words that is O(n · k) against O(n · k log k).",
+      "wrongNotes": [
+        "Both keys produce exactly the same groups.",
+        "Each word is handled alone in both methods; words are never compared.",
+        "Both methods use the same map from key to list.",
+        ""
+      ],
+      "takeaway": "You don't need the letters in order, only how many of each."
+    }
+  ]
+}

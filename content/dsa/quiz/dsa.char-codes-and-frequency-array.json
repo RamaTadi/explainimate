@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.char-codes-and-frequency-array",
+  "questions": [
+    {
+      "id": "dsa.char-codes-and-frequency-array.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What is `ord('d') - ord('a')`?",
+      "options": [
+        "4",
+        "100",
+        "3",
+        "An error, because letters cannot be subtracted"
+      ],
+      "answer": 2,
+      "explanation": "Each character is stored as a number, and the lowercase letters are consecutive. Subtracting the code of `a` shifts them so that `a` is 0, `b` is 1, `c` is 2 and `d` is 3.",
+      "wrongNotes": [
+        "This counts `d` as the fourth letter, but the result is a distance, and `a` is at 0.",
+        "That is `ord('d')` itself, before the code of `a` (97) is subtracted.",
+        "",
+        "`ord` has already turned the letters into numbers, so subtracting is fine."
+      ],
+      "takeaway": "Subtract `'a'` to get how far a letter is from the start."
+    },
+    {
+      "id": "dsa.char-codes-and-frequency-array.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You compare the 26-slot letter counts of two lowercase words, and the arrays are equal. What do you know?",
+      "options": [
+        "The words are anagrams",
+        "The words are identical",
+        "The words have the same length, but may use other letters",
+        "The words share at least one letter"
+      ],
+      "answer": 0,
+      "explanation": "Each slot holds how often one letter appears. Equal arrays mean the same letters the same number of times, which is the definition of an anagram. The arrays say nothing about the order of the letters.",
+      "wrongNotes": [
+        "",
+        "The counts ignore order: `listen` and `silent` have equal arrays.",
+        "Any different letter would raise a different slot, and the arrays would not match.",
+        "That is true but far too weak: every letter matches in number."
+      ],
+      "takeaway": "Same counts, same letters, any order: anagram."
+    },
+    {
+      "id": "dsa.char-codes-and-frequency-array.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "This counting code works for `\"hello\"` but breaks for text with emoji or accented letters. Why?\n\n```python\ncount = [0] * 26\nfor ch in text:\n    count[ord(ch) - ord('a')] += 1\n```",
+      "options": [
+        "They have no character code, so `ord` cannot be used",
+        "They appear too often, so a slot overflows",
+        "They need the text to be sorted before counting",
+        "Their codes do not map to the slots 0 to 25"
+      ],
+      "answer": 3,
+      "explanation": "The trick relies on a small, known alphabet with consecutive codes. Other characters have codes far from those of `a` to `z`, so the index falls outside the array. A hash map of counts accepts any character as a key.",
+      "wrongNotes": [
+        "Every character is stored as a number, including accented letters; the number is just out of range.",
+        "Counts can grow without trouble; the index is what goes wrong.",
+        "Counting works in any order, for any alphabet.",
+        ""
+      ],
+      "takeaway": "Array of slots for a known alphabet; hash map for everything else."
+    },
+    {
+      "id": "dsa.char-codes-and-frequency-array.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "You can test for anagrams by sorting both strings, or by counting letters in 26-slot arrays. For lowercase words, how do they compare?",
+      "options": [
+        "Counting takes O(n) time but O(n) extra space; sorting needs less memory",
+        "Counting takes O(n) time and constant extra space; sorting takes O(n log n) time",
+        "Both take O(n) time, but counting also handles any alphabet",
+        "Counting takes O(n²) time, since each letter is compared with 26 slots"
+      ],
+      "answer": 1,
+      "explanation": "Counting does one O(1) update per letter, so it needs a single pass per string. The array has 26 slots however long the strings are, so its size is constant. Sorting does more work than needed, since you do not care about the order.",
+      "wrongNotes": [
+        "The array does not grow with the strings: it always has 26 slots.",
+        "",
+        "Sorting costs O(n log n), and it is counting in 26 slots that needs a fixed alphabet.",
+        "Each letter goes straight to its slot by its index, with no comparing."
+      ],
+      "takeaway": "Don't sort what you only need to count."
+    }
+  ]
+}

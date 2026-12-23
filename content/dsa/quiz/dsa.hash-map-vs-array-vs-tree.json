@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.hash-map-vs-array-vs-tree",
+  "questions": [
+    {
+      "id": "dsa.hash-map-vs-array-vs-tree.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You count how often each age from 0 to 120 appears in a list. Which structure is the simplest good fit for the counts?",
+      "options": [
+        "An array indexed by age",
+        "A tree map keyed by age",
+        "A sorted list of (age, count) pairs",
+        "One hash map for each age"
+      ],
+      "answer": 0,
+      "explanation": "Ages are small, dense whole numbers, so each one can be a slot number directly. Reading or updating `count[age]` is a direct jump, O(1), with no hashing. Only 121 slots are needed, so almost no memory is wasted.",
+      "wrongNotes": [
+        "",
+        "It works but pays O(log n) per update for ordering that the array already gives.",
+        "Each update would need a search, while an array jumps straight to the slot.",
+        "A single structure can hold all the counts; one map per key adds nothing."
+      ],
+      "takeaway": "Small, dense integer keys? Let the key itself be the index."
+    },
+    {
+      "id": "dsa.hash-map-vs-array-vs-tree.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "An app must often list all orders with a price between 50 and 80. Which structure answers this without checking every key?",
+      "options": [
+        "A hash map keyed by price",
+        "A Python `dict` keyed by price",
+        "A tree map keyed by price",
+        "A hash set of all the prices"
+      ],
+      "answer": 2,
+      "explanation": "A tree map keeps keys sorted. It finds the first price at or above 50 in O(log n), then walks forward in order until it passes 80. The cost is O(log n + k) for k results, instead of O(n).",
+      "wrongNotes": [
+        "Buckets follow hash order, so nearby prices are scattered and every key must be checked.",
+        "A `dict` remembers insertion order, not sorted order, so it has the same problem.",
+        "",
+        "A set is a hash map without values; it answers 'is it here?', not 'what lies between?'."
+      ],
+      "takeaway": "Hash maps answer 'exactly this key'; tree maps also answer 'everything between'."
+    },
+    {
+      "id": "dsa.hash-map-vs-array-vs-tree.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A teammate uses an array indexed by key for 5 customer IDs, one of which is 90,000,000. What is the problem?",
+      "options": [
+        "Reading the largest ID takes 90 million steps",
+        "It needs 90 million slots to hold 5 values",
+        "Two IDs may collide in the same slot",
+        "Integers cannot be used as array indexes"
+      ],
+      "answer": 1,
+      "explanation": "With index = key, the array must be long enough to include the largest key. Nearly all of those slots stay empty, so the memory is wasted. A hash map squeezes any key into a small number of buckets, which suits large, sparse keys.",
+      "wrongNotes": [
+        "Array indexing is a direct jump, so even the last slot is read in O(1).",
+        "",
+        "Each integer key has its own slot, so collisions are a hash map's concern.",
+        "Whole numbers are exactly what array indexes are; the trouble is their size."
+      ],
+      "takeaway": "An array pays for the biggest key; a hash map pays for the number of keys."
+    }
+  ]
+}

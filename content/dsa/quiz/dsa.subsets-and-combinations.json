@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.subsets-and-combinations",
+  "questions": [
+    {
+      "id": "dsa.subsets-and-combinations.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A pizza shop offers 4 toppings. Each one can be on or off your pizza. How many different pizzas are possible, counting the plain one?",
+      "options": [
+        "8",
+        "15",
+        "16",
+        "24"
+      ],
+      "answer": 2,
+      "explanation": "Each topping is an independent in-or-out decision. Every decision doubles the number of possibilities, so 4 toppings give 2 × 2 × 2 × 2 = 16. In general, n items have 2^n subsets, including the empty one and the full one.",
+      "wrongNotes": [
+        "This multiplies 4 toppings by 2 choices, but the choices combine, so each topping doubles the total instead of adding 2.",
+        "This forgets the plain pizza: choosing nothing is the empty subset, and it counts.",
+        "",
+        "This counts the orders you could arrange 4 toppings in, but a subset ignores order."
+      ],
+      "takeaway": "Each new item doubles the subsets: every old subset now exists with it and without it."
+    },
+    {
+      "id": "dsa.subsets-and-combinations.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A backtracking function builds each subset in one shared list `path`. At each leaf it runs `out.append(path)`. When it ends, `out` holds 8 empty lists. Why?",
+      "options": [
+        "`out` holds 8 references to one list, which ends up empty",
+        "The leaves are reached before any item is added to `path`",
+        "`path.pop()` deletes the matching entry from `out` as well",
+        "`out.append` clears a list after it has been stored"
+      ],
+      "answer": 0,
+      "explanation": "`append(path)` stores a reference, meaning a pointer to the same list, not a snapshot. The search keeps appending to and popping from that list, and by the end every item has been popped. Saving `path[:]` stores a copy of the contents at that moment.",
+      "wrongNotes": [
+        "",
+        "Items are in `path` at most leaves; the trouble is that they are popped again afterwards.",
+        "`pop` only changes `path` itself; `out` keeps its 8 entries, but they all show that same changed list.",
+        "`append` never changes the object it stores; it just keeps a reference to it."
+      ],
+      "takeaway": "Saving `path` saves a window onto a changing list; saving `path[:]` saves a photo."
+    },
+    {
+      "id": "dsa.subsets-and-combinations.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In the include-or-exclude decision tree for a list of items, what does one leaf stand for?",
+      "options": [
+        "One item of the list, waiting to be decided",
+        "One include-or-exclude choice for a single item",
+        "One dead end that the search has to throw away",
+        "One complete subset, with every item decided"
+      ],
+      "answer": 3,
+      "explanation": "Each level of the tree decides one item: include it on one branch, skip it on the other. A path from the root to a leaf has therefore made a decision about every item. Those decisions together describe exactly one subset.",
+      "wrongNotes": [
+        "Items match the levels of the tree: each level decides one item, while a leaf comes after all decisions.",
+        "A single choice is one branch between two levels, not the end of a whole path.",
+        "When generating all subsets nothing is a dead end: every leaf is recorded in the output.",
+        ""
+      ],
+      "takeaway": "Level = one item, branch = one choice, leaf = one finished subset."
+    },
+    {
+      "id": "dsa.subsets-and-combinations.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You adapt the subset search to list only the combinations of size 3 from 10 items. The current `path` holds 1 item, and only 1 undecided item is left. What should the search do?",
+      "options": [
+        "Record the path now, since the items are nearly used up",
+        "Stop this branch, since it can reach at most 2 items",
+        "Include the last item, then record the path of 2 items",
+        "Go back to the first item and choose it a second time"
+      ],
+      "answer": 1,
+      "explanation": "The path has 1 item and can gain at most 1 more, so it can never reach 3. Going deeper would only produce subsets that are too small. Stopping early, along with recording the path as soon as it holds 3 items, avoids that wasted work.",
+      "wrongNotes": [
+        "A combination of size 3 needs exactly 3 items; running low on items does not make a shorter path valid.",
+        "",
+        "Including it gives only 2 items, which is a subset but not a combination of size 3.",
+        "Each item is decided once per path, so an item cannot be reused to fill the gap."
+      ],
+      "takeaway": "If what you hold plus what is left cannot reach k, turn back now."
+    }
+  ]
+}

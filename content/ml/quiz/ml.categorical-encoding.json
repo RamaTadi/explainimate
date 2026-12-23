@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.categorical-encoding",
+  "questions": [
+    {
+      "id": "ml.categorical-encoding.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "You label-encode a colour column as red = 0, green = 1, blue = 2 and feed it to linear regression. What will the model assume?",
+      "options": [
+        "All three colours are equally far apart",
+        "The numbers are only names for the colours",
+        "Red is missing, since its value is zero",
+        "Green lies halfway between red and blue"
+      ],
+      "answer": 3,
+      "explanation": "Linear regression multiplies the code by a weight, so it treats 0, 1 and 2 as real amounts. That invents an order and distances that the colours never had. One-hot encoding avoids this by giving each colour its own 0/1 column.",
+      "wrongNotes": [
+        "That is what one-hot encoding gives; with these codes red and blue are twice as far apart.",
+        "People read them as names, but the model multiplies them by a weight like any other number.",
+        "Zero is an ordinary number to the model, not a sign of missing data.",
+        ""
+      ],
+      "takeaway": "Give a word a number and the model will do arithmetic with it."
+    },
+    {
+      "id": "ml.categorical-encoding.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A column holds T-shirt sizes: small, medium, large. Which encoding keeps the most useful information in one column?",
+      "options": [
+        "One-hot: a 0/1 column per size",
+        "Ordinal: 0, 1, 2 in size order",
+        "Label: 0, 1, 2 in order of appearance",
+        "One shared code: 1 for any known size"
+      ],
+      "answer": 1,
+      "explanation": "Sizes have a real order: small < medium < large. Codes 0, 1, 2 pass on that true information in a single column. Integer codes are harmful only when they suggest an order that does not exist.",
+      "wrongNotes": [
+        "It is safe, but it uses three columns and throws away the fact that the sizes are ordered.",
+        "",
+        "If a large shirt comes first in the data it becomes 0, so the codes would not follow the real size order.",
+        "Every row would look the same, so the size information would be lost."
+      ],
+      "takeaway": "Real order? Use numbers. No order? Use one-hot."
+    },
+    {
+      "id": "ml.categorical-encoding.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A team one-hot encodes a city column with 10,000 cities, and the model does poorly on small cities. What is the main problem?",
+      "options": [
+        "One-hot puts the cities in a false order",
+        "One-hot gives each row 10,000 ones to handle",
+        "Rare cities have too few rows to learn from",
+        "Small cities get smaller numbers than big ones"
+      ],
+      "answer": 2,
+      "explanation": "The model must learn a separate effect for each of 10,000 columns. For a city with only a few rows, there is almost nothing to learn from. Common fixes are grouping rare cities into 'other' or using target encoding with care.",
+      "wrongNotes": [
+        "One-hot implies no order; false order is the trouble with label encoding.",
+        "Each row has a single 1; nearly all the other values are 0.",
+        "",
+        "One-hot does not rank anything; every city's column holds 0 or 1."
+      ],
+      "takeaway": "One column per city only works if each city has enough rows."
+    },
+    {
+      "id": "ml.categorical-encoding.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why are decision trees hurt less by label encoding than linear models are?",
+      "options": [
+        "Trees split on thresholds and never multiply the code",
+        "Trees turn the codes back into the original words",
+        "Trees ignore any column that holds integer codes",
+        "Trees treat every code as the same distance apart"
+      ],
+      "answer": 0,
+      "explanation": "A linear model multiplies the code by one weight, so blue is forced to have twice green's effect. A tree asks 'is the code below 1.5?' and can split again to isolate a category. The false order is less damaging, though it still affects which groups are easy to split.",
+      "wrongNotes": [
+        "",
+        "A tree only sees the numbers; it does not know which words they came from.",
+        "Trees do use these columns, by asking questions such as 'is the code below 1.5?'.",
+        "Trees do not use distances at all, and one-hot is still safer for unordered categories."
+      ],
+      "takeaway": "Linear models use how big the code is; trees only ask which side it falls on."
+    }
+  ]
+}

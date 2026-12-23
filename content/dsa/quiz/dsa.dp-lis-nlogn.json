@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.dp-lis-nlogn",
+  "questions": [
+    {
+      "id": "dsa.dp-lis-nlogn.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The fast LIS method keeps `tails`, now `[2, 6, 8]`. The next value is 3. What does `tails` become?",
+      "options": [
+        "`[2, 6, 8, 3]`",
+        "`[2, 3, 6, 8]`",
+        "`[3, 6, 8]`",
+        "`[2, 3, 8]`"
+      ],
+      "answer": 3,
+      "explanation": "Find the first tail that is at least 3: that is 6. Replace it, because there is now a chain of length 2, namely 2 then 3, that ends lower. A lower ending is easier for later values to extend.",
+      "wrongNotes": [
+        "You append only when the value is bigger than every tail, and 3 is smaller than 8.",
+        "Inserting would claim there is a chain of length 4; the rule replaces, it does not insert.",
+        "3 replaces the first tail that is at least 3; that is 6, not the 2, which is smaller.",
+        ""
+      ],
+      "takeaway": "Bigger than all: append. Otherwise: replace the first tail that is not smaller."
+    },
+    {
+      "id": "dsa.dp-lis-nlogn.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "For `[2, 6, 8, 3, 4, 5, 1]`, the fast LIS method ends with `tails = [1, 3, 4, 5]`. A student reports `1, 3, 4, 5` as the subsequence. What is the mistake?",
+      "options": [
+        "The length should be 3, since the final 1 replaced an item",
+        "Only the length of `tails` is meaningful; 1 comes after 5 in the input",
+        "The tails must be sorted once more before they can be reported",
+        "The final 1 should be appended, which would give length 5"
+      ],
+      "answer": 1,
+      "explanation": "Each slot of `tails` is a separate record: the smallest ending for that length. The records can come from different chains. So `len(tails)` is right, but the values together may not appear in that order in the input.",
+      "wrongNotes": [
+        "Replacing keeps the length the same; a real chain of length 4 exists: 2, 3, 4, 5.",
+        "",
+        "`tails` is always sorted already; sorting cannot restore the input's order.",
+        "1 is smaller than every tail, so it can only replace the first one."
+      ],
+      "takeaway": "`tails` is a scoreboard of best endings, not the winning team."
+    },
+    {
+      "id": "dsa.dp-lis-nlogn.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In the O(n log n) LIS method, why do we keep the smallest possible last value for each length?",
+      "options": [
+        "A smaller ending makes the subsequence itself longer",
+        "A smaller ending takes less memory than a bigger one",
+        "A smaller ending can be extended by more future values",
+        "A smaller ending always appears earlier in the list"
+      ],
+      "answer": 2,
+      "explanation": "Take two chains of the same length, one ending in 3 and one ending in 6. A later 4 or 5 can extend the first but not the second. So the lower ending is never worse, and remembering only that one is enough.",
+      "wrongNotes": [
+        "Changing the last value does not change the length; it only helps with what comes later.",
+        "Memory is one number per length either way.",
+        "",
+        "It often appears later: a new, smaller value replaces an older, bigger one."
+      ],
+      "takeaway": "End low, keep your options open."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.cost-sensitive-learning",
+  "questions": [
+    {
+      "id": "ml.cost-sensitive-learning.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A missed fraud costs $200 and a review costs $10. The model's probabilities can be trusted. Above which fraud probability should you flag a payment?",
+      "options": [
+        "0.5",
+        "0.05",
+        "0.20",
+        "0.95"
+      ],
+      "answer": 1,
+      "explanation": "Letting a payment pass costs p × $200 on average, while a review costs $10. The two are equal at p = 10 ÷ 200 = 0.05. Above that, reviewing is cheaper, even though the payment is probably honest.",
+      "wrongNotes": [
+        "This default treats both mistakes as equal, but here a miss costs 20 times as much.",
+        "",
+        "This is lower than 0.5 but still too high: passing a 0.19 case would cost $38 on average, against a $10 review.",
+        "A high threshold avoids reviews, which are the cheap mistake here."
+      ],
+      "takeaway": "Flag when the expected loss beats the price of checking."
+    },
+    {
+      "id": "ml.cost-sensitive-learning.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team sets its threshold with the formula 'review cost ÷ miss cost', but real costs come out far higher than expected. The costs are correct. What should they check?",
+      "options": [
+        "Whether the threshold is at least 0.5",
+        "Whether the model has high accuracy",
+        "Whether the training set is balanced",
+        "Whether the probabilities are calibrated"
+      ],
+      "answer": 3,
+      "explanation": "The formula multiplies the probability by the cost, so the probability must be true. If cases scored 0.02 are really fraud 10% of the time, the expected costs are wrong. Calibrate the scores, or pick the threshold with the lowest total cost on validation data.",
+      "wrongNotes": [
+        "There is nothing special about 0.5; the right threshold depends on the costs.",
+        "Accuracy counts all mistakes as equal, so it cannot explain a cost problem.",
+        "The formula does not need balanced data, only probabilities that mean what they say.",
+        ""
+      ],
+      "takeaway": "Cost maths only works if 5% really means 5%."
+    },
+    {
+      "id": "ml.cost-sensitive-learning.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does focal loss change about training?",
+      "options": [
+        "Easy, already-correct examples count far less",
+        "Hard, wrongly predicted examples count far less",
+        "Rows of the common class are deleted at random",
+        "Each mistake is priced in dollars from a matrix"
+      ],
+      "answer": 0,
+      "explanation": "Millions of easy examples each add a small loss, and together they drown out the rare hard ones. Focal loss multiplies each loss by a factor that is tiny when the model is already confident and right. Training then concentrates on the hard cases.",
+      "wrongNotes": [
+        "",
+        "This is backwards: hard examples keep most of their loss so training focuses on them.",
+        "That is a resampling method; focal loss keeps every row and changes how much it counts.",
+        "That is a cost matrix; focal loss looks at how confident and correct each prediction is."
+      ],
+      "takeaway": "Focal loss turns down the easy crowd so the hard cases can be heard."
+    }
+  ]
+}

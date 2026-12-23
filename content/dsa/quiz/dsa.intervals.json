@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.intervals",
+  "questions": [
+    {
+      "id": "dsa.intervals.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Merging runs on `[[1, 9], [2, 4], [8, 12]]`, already sorted by start. What is the result?",
+      "options": [
+        "`[[1, 4], [8, 12]]`",
+        "`[[1, 12]]`",
+        "`[[1, 9], [8, 12]]`",
+        "`[[1, 9], [2, 4], [8, 12]]`"
+      ],
+      "answer": 1,
+      "explanation": "`[2, 4]` starts before 9, so it overlaps, and the end becomes `max(9, 4)`, which is still 9. Then `[8, 12]` starts before 9 as well, so the end stretches to 12. One interval covers everything.",
+      "wrongNotes": [
+        "This sets the end to the newest end, 4, but `[2, 4]` sits inside `[1, 9]`, so the end stays 9.",
+        "",
+        "8 is before 9, so the last interval overlaps and must be merged too.",
+        "Overlapping intervals must be combined, and both later ones overlap `[1, 9]`."
+      ],
+      "takeaway": "When merging, the end can stretch but never shrink, so use `max`."
+    },
+    {
+      "id": "dsa.intervals.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why is the list of intervals sorted by start before the merging pass?",
+      "options": [
+        "Then the intervals no longer overlap each other",
+        "Then the longest interval is always handled first",
+        "Then binary search can find each overlapping interval",
+        "Then each interval needs comparing with the last merged one only"
+      ],
+      "answer": 3,
+      "explanation": "In random order an interval could overlap one that is far away in the list, so every pair would need checking. Once they are in start order, anything that overlaps an earlier interval must reach the most recent merged one. One pass is then enough.",
+      "wrongNotes": [
+        "Sorting changes only the order; the overlaps are still there to be merged.",
+        "Sorting by start says nothing about length.",
+        "The method is a plain scan from left to right, with no searching.",
+        ""
+      ],
+      "takeaway": "Sort first, and overlaps become next-door neighbours."
+    },
+    {
+      "id": "dsa.intervals.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You want to know if one person can attend all the meetings. After sorting by start time, what do you check?",
+      "options": [
+        "Each meeting starts at or after the previous one ends",
+        "Each meeting is shorter than the previous one",
+        "The last meeting ends after the first one starts",
+        "The total length is less than the length of the day"
+      ],
+      "answer": 0,
+      "explanation": "Two meetings clash when one starts before the other has ended. After sorting by start, it is enough to compare neighbours: if no start comes before the previous end, no two meetings overlap. It is the same test as in merging, but you stop at the first overlap.",
+      "wrongNotes": [
+        "",
+        "Length does not decide a clash; two short meetings can happen at the same time.",
+        "That is true for almost any list and says nothing about clashes.",
+        "The meetings could fit in total and still overlap each other."
+      ],
+      "takeaway": "Sorted by start, a clash always shows up between neighbours."
+    }
+  ]
+}

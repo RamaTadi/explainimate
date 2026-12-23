@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.recursion-vs-iteration",
+  "questions": [
+    {
+      "id": "dsa.recursion-vs-iteration.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A loop and a recursive function both sum the numbers 1 to n. Which statement is right?",
+      "options": [
+        "The loop takes O(n) time, and recursion takes O(n²) time",
+        "Both take O(n) time, and both use O(1) extra space",
+        "Both take O(n) time, but recursion uses O(n) stack space",
+        "The loop uses more memory, as it stores all the numbers"
+      ],
+      "answer": 2,
+      "explanation": "Both versions do n additions. In the recursive one, no call can finish until the smaller one returns, so n + 1 frames wait at once. The loop stays in a single frame with one running total.",
+      "wrongNotes": [
+        "Both do n additions; waiting calls cost memory, not extra rounds of work.",
+        "Each unfinished call keeps a stack frame, so recursion needs about n of them.",
+        "",
+        "The loop keeps one running total and updates it in place."
+      ],
+      "takeaway": "Same time, different memory: every waiting call holds a frame."
+    },
+    {
+      "id": "dsa.recursion-vs-iteration.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You turn a recursive tree visit, which branches at every node, into a loop. What do you need?",
+      "options": [
+        "Your own stack of nodes that still need visiting",
+        "One running total that is updated at each node",
+        "A second loop for every level of the tree",
+        "Nothing, as branching recursion cannot be a loop"
+      ],
+      "answer": 0,
+      "explanation": "In a tree, going down one branch leaves the others waiting. The call stack used to remember them for you. In a loop you do it by hand: push the nodes to visit and pop them one at a time.",
+      "wrongNotes": [
+        "",
+        "That is enough for a simple chain, but not for remembering several open branches.",
+        "The depth is not known in advance, so you cannot write a fixed number of loops.",
+        "Any recursion can be written as a loop if you store the waiting work."
+      ],
+      "takeaway": "Chain: carry a variable. Branches: carry your own stack."
+    },
+    {
+      "id": "dsa.recursion-vs-iteration.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A recursive function that is correct for small lists raises `RecursionError` on a list of 100,000 items. What is the best explanation?",
+      "options": [
+        "It has no base case, so the calls never come to an end",
+        "It makes too many additions, so Python stops it to save time",
+        "It branches at every item, so the number of calls explodes",
+        "It goes one call deeper per item, so too many frames wait"
+      ],
+      "answer": 3,
+      "explanation": "Every waiting call keeps a stack frame, and the stack has limited room. With one call per item, 100,000 frames would have to wait at the same time. A loop needs just one frame, so it has no such limit.",
+      "wrongNotes": [
+        "Then it would fail on small lists too, but it is correct there.",
+        "The error is about how deep the calls are nested, not how much work is done.",
+        "Many calls alone would be slow; this error needs many calls waiting at once.",
+        ""
+      ],
+      "takeaway": "`RecursionError` is about depth: how many calls are waiting, not how many were made."
+    }
+  ]
+}

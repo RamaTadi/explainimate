@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.hash-collisions",
+  "questions": [
+    {
+      "id": "dsa.hash-collisions.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A hash map uses open addressing with linear probing. A new key hashes to slot 3, which is already taken. What happens?",
+      "options": [
+        "It is added to a small list kept in slot 3",
+        "It replaces the entry that was in slot 3",
+        "It is hashed again until it gives a random free slot",
+        "It tries slot 4, then 5, until it finds a free slot"
+      ],
+      "answer": 3,
+      "explanation": "In open addressing every entry lives inside the array itself, one per slot. So a collision is solved by looking at other slots in a fixed order. Linear probing uses the simplest order: just the next slot.",
+      "wrongNotes": [
+        "That is chaining; in open addressing each slot holds at most one entry.",
+        "Two different keys can share a slot number, and losing one would be a bug.",
+        "The search must follow a fixed rule, or later lookups could not repeat it.",
+        ""
+      ],
+      "takeaway": "Chaining: share the seat. Probing: try the next seat."
+    },
+    {
+      "id": "dsa.hash-collisions.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "With linear probing, `bob` is in slot 3, `tan` is in slot 4 and slot 5 is empty. You look up `kim`, which hashes to slot 3. When does the search stop?",
+      "options": [
+        "At slot 3, because a different key is stored there",
+        "At slot 4, because only one extra slot is ever tried",
+        "At slot 5, because an empty slot proves `kim` is absent",
+        "After every slot, because `kim` could be anywhere"
+      ],
+      "answer": 2,
+      "explanation": "A lookup follows the same path as an insert. It compares `kim` with `bob`, then with `tan`, and then finds slot 5 empty. An insert would have used that slot, so `kim` cannot be stored further on.",
+      "wrongNotes": [
+        "`kim` might have been pushed along by the collision, so the search must continue.",
+        "There is no limit of one; probing goes on until a match or an empty slot.",
+        "",
+        "If `kim` were stored, it would have taken the first free slot on this path."
+      ],
+      "takeaway": "Follow the same path; the first empty seat means they never came."
+    },
+    {
+      "id": "dsa.hash-collisions.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A hash table is getting very crowded. Why does this hurt open addressing more than chaining?",
+      "options": [
+        "Its lists grow long, and each list has to be sorted after an insert",
+        "Its probe runs grow long, and it cannot hold more entries than slots",
+        "Its hash function gives the same number for all keys once it is crowded",
+        "Its extra nodes are scattered in memory, so it runs out of space"
+      ],
+      "answer": 1,
+      "explanation": "With open addressing, all entries compete for the same slots, so in a nearly full table a search passes many taken ones. Chaining keeps a separate list for each bucket and still works with more entries than buckets. That is why open addressing must stay well below full.",
+      "wrongNotes": [
+        "Open addressing has no lists, and no hash map keeps its entries sorted.",
+        "",
+        "The hash depends only on the key, not on how full the table is.",
+        "Extra nodes belong to chaining; open addressing keeps everything in one array."
+      ],
+      "takeaway": "One seat per person: a packed cinema makes everyone walk further."
+    }
+  ]
+}

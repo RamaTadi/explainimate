@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.stack-matching",
+  "questions": [
+    {
+      "id": "dsa.stack-matching.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why is counting open and closed brackets not enough to check a string such as `([)]`?",
+      "options": [
+        "The counts differ, but the counter does not notice it",
+        "The string is valid, but counting would reject it",
+        "The counts match, but the pairs cross instead of nesting",
+        "The counter gets too big when the string is very long"
+      ],
+      "answer": 2,
+      "explanation": "There is one of each bracket, so every count comes out even. But `)` tries to close `(` while the newer `[` is still open. A stack remembers which opener is the newest, and a counter does not.",
+      "wrongNotes": [
+        "There are two openers and two closers, one of each kind.",
+        "`([)]` is invalid, because `)` arrives while `[` is still open.",
+        "",
+        "Size is not the problem; a counter cannot see the order."
+      ],
+      "takeaway": "Counters know how many; a stack knows which one is waiting."
+    },
+    {
+      "id": "dsa.stack-matching.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A bracket checker pushes openers and pops and checks on closers. When the string ends, it returns `True`. Which input does it wrongly accept?",
+      "options": [
+        "`(()`",
+        "`())`",
+        "`(]`",
+        "`)(`"
+      ],
+      "answer": 0,
+      "explanation": "In `(()` no closer ever fails, so the scan ends without a complaint. But one `(` is still on the stack, waiting for a partner. The final check has to be that the stack is empty.",
+      "wrongNotes": [
+        "",
+        "The last `)` finds an empty stack, so it is rejected during the scan.",
+        "`]` pops `(`, which is not its partner, so it is rejected at once.",
+        "The first `)` meets an empty stack, so it is rejected straight away."
+      ],
+      "takeaway": "No errors along the way is not enough: at the end, nobody may be left waiting."
+    },
+    {
+      "id": "dsa.stack-matching.mcq3",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A bracket checker has read `{[(`. Which closer must come next for the string to stay valid, if the next character is a closer?",
+      "options": [
+        "`}`, as `{` was the first bracket to be opened",
+        "`]`, as it closes the bracket in the middle",
+        "Any closer, as all three brackets are still open",
+        "`)`, as `(` is the most recent open bracket"
+      ],
+      "answer": 3,
+      "explanation": "The stack holds `{`, `[`, `(` with `(` on top. A closer must match the top, because the inner pair has to close before the outer ones. So `)` is the only one that works.",
+      "wrongNotes": [
+        "The first one opened is the last one to close, since the others sit inside it.",
+        "`[` still has an open `(` inside it, so closing it now would cross the pairs.",
+        "Only the newest open bracket may close without crossing another pair.",
+        ""
+      ],
+      "takeaway": "Last opened, first closed."
+    }
+  ]
+}

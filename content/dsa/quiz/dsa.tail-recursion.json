@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.tail-recursion",
+  "questions": [
+    {
+      "id": "dsa.tail-recursion.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which of these `return` lines makes a tail call?",
+      "options": [
+        "`return n + f(n - 1)`",
+        "`return f(n - 1) + f(n - 2)`",
+        "`return f(n - 1, a + n)`",
+        "`return 2 * f(n - 1, a)`"
+      ],
+      "answer": 2,
+      "explanation": "A tail call is the very last thing the function does: its result is handed back untouched. In `f(n - 1, a + n)` the addition is done before the call, while the arguments are worked out. After the call returns, nothing is left to do.",
+      "wrongNotes": [
+        "The call comes last on the line, but the addition still has to happen after it returns.",
+        "After either call returns there is still an addition to do, so neither is the last action.",
+        "",
+        "The extra argument makes it look tail recursive, but the doubling is still waiting for the result."
+      ],
+      "takeaway": "Ask: when the call comes back, is there anything left to do? If not, it is a tail call."
+    },
+    {
+      "id": "dsa.tail-recursion.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You rewrite a deep recursive function so it is tail recursive, then run it in Python with `n = 100000`. What happens?",
+      "options": [
+        "It still raises `RecursionError`",
+        "It runs in one reused stack frame",
+        "It runs, but takes twice the memory",
+        "It becomes an endless loop"
+      ],
+      "answer": 0,
+      "explanation": "Python pushes a new frame for every call, whether or not it is a tail call. Making the function tail recursive therefore does not stop the stack from growing. For deep inputs in Python, write the loop yourself.",
+      "wrongNotes": [
+        "",
+        "That is tail-call optimisation, which languages such as Scheme do but Python does not.",
+        "It never finishes: the stack reaches Python's recursion limit long before 100000 calls.",
+        "The base case is still there; the problem is how deep the calls go, not that they never stop."
+      ],
+      "takeaway": "Python does not reuse frames for tail calls: if recursion goes deep, write the loop."
+    },
+    {
+      "id": "dsa.tail-recursion.mcq3",
+      "kind": "recall",
+      "difficulty": 3,
+      "stem": "Why can a language with tail-call optimisation safely reuse the caller's stack frame?",
+      "options": [
+        "The caller's variables are copied to the heap first",
+        "The compiler can work out the final answer in advance",
+        "The callee takes no arguments, so it needs no frame",
+        "The caller has no work left that needs its variables"
+      ],
+      "answer": 3,
+      "explanation": "A stack frame exists to remember local variables and where to resume. When the call is the last action, the caller will never use its variables again; it would just pass the result along. So the frame can be overwritten with the new arguments, and the recursion uses O(1) stack space like a loop.",
+      "wrongNotes": [
+        "Nothing has to be saved elsewhere, because those old values will never be read again.",
+        "The calls still run one by one; only the storage for their frames is reused.",
+        "The callee does have arguments, and they are written over the old ones in the same frame.",
+        ""
+      ],
+      "takeaway": "A frame is a note to yourself for later; with no 'later', you can reuse the paper."
+    }
+  ]
+}

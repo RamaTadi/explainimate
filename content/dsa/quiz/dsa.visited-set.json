@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.visited-set",
+  "questions": [
+    {
+      "id": "dsa.visited-set.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Why does a graph traversal need a visited set, when walking down a tree does not?",
+      "options": [
+        "A graph has more vertices than a tree of the same size",
+        "A graph cannot be stored without a set of its vertices",
+        "A graph can have cycles that lead back to old vertices",
+        "A graph may have vertices that no edge can reach"
+      ],
+      "answer": 2,
+      "explanation": "In a tree, following children always goes downward, so the walk must end. In a graph, edges can lead from A to B to C and back to A. Without a memory of where it has been, the traversal goes round again and again.",
+      "wrongNotes": [
+        "The number of vertices is not the point; even a triangle of 3 can loop forever.",
+        "A dict of neighbour lists stores the graph; the visited set belongs to the traversal.",
+        "",
+        "That affects which vertices are found, but unreachable vertices never cause endless looping."
+      ],
+      "takeaway": "A tree only goes down; a graph can bring you back, so leave breadcrumbs."
+    },
+    {
+      "id": "dsa.visited-set.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A BFS marks a vertex as seen only when it is popped from the queue. On a large graph the queue grows huge. Why?",
+      "options": [
+        "A waiting vertex is unmarked, so others queue it again",
+        "Vertices already popped are queued again forever",
+        "Checking a set gets slower as more vertices join it",
+        "The queue keeps each vertex after it has been popped"
+      ],
+      "answer": 0,
+      "explanation": "Between being queued and being popped, a vertex is known but not marked. Every other neighbour that looks at it in that gap adds another copy. Marking it at the moment you queue it means each vertex enters the queue exactly once.",
+      "wrongNotes": [
+        "",
+        "Popped vertices are marked, so they are skipped; the extra copies come from those still waiting.",
+        "A set lookup stays O(1) on average, and lookups do not add items to the queue.",
+        "Popping removes the item; the growth comes from the same vertex being added many times."
+      ],
+      "takeaway": "Mark it when you queue it, not when you pop it."
+    },
+    {
+      "id": "dsa.visited-set.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "BFS with a visited set, marking on queueing, starts at A. The edges are A–B, A–C, B–C and C–D (undirected). How many times is C added to the queue?",
+      "options": [
+        "Twice",
+        "Three times",
+        "Never",
+        "Once"
+      ],
+      "answer": 3,
+      "explanation": "A is popped first and queues B and C, marking both. When B is popped it sees C again, but C is already in the set, so it is skipped. When D is popped it also finds C marked.",
+      "wrongNotes": [
+        "A and B both see C, but B finds it already marked and skips it.",
+        "C has three neighbours, but having three edges does not mean being queued three times.",
+        "C is reached from A, and it must be queued so that D can be found.",
+        ""
+      ],
+      "takeaway": "Many edges may point at a vertex, but only the first one gets it a ticket."
+    }
+  ]
+}

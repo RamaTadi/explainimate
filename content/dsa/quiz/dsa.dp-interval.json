@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.dp-interval",
+  "questions": [
+    {
+      "id": "dsa.dp-interval.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In interval DP, what does the state `dp[i][j]` describe?",
+      "options": [
+        "The best answer using `i` items and a limit of `j`",
+        "The best answer for the piece from item `i` to item `j`",
+        "The best answer for the first `i` and first `j` letters of two strings",
+        "The cost of swapping item `i` with item `j`"
+      ],
+      "answer": 1,
+      "explanation": "Interval DP works on one row of items, and each smaller problem is a range of it. The cell for `i..j` is built by trying every split point and combining the two shorter ranges. The whole row, from first to last item, is the final answer.",
+      "wrongNotes": [
+        "That is the knapsack state; here both numbers mark the ends of a range.",
+        "",
+        "That is the two-sequence grid; interval DP works on one row of items.",
+        "No items are swapped; the range between them is solved as a smaller problem."
+      ],
+      "takeaway": "Two indices, one row: `dp[i][j]` is a slice from `i` to `j`."
+    },
+    {
+      "id": "dsa.dp-interval.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Merging two neighbouring piles costs the size of the new pile. For piles `[3, 1, 4]`, what is the cheapest total cost to end with one pile?",
+      "options": [
+        "12",
+        "13",
+        "8",
+        "4"
+      ],
+      "answer": 0,
+      "explanation": "There are two splits. Joining 3 and 1 first costs 4, then the last merge costs 8: total 12. Joining 1 and 4 first costs 5 + 8 = 13. The last merge is always the full total, so the choice of split is what matters.",
+      "wrongNotes": [
+        "",
+        "This merges 1 and 4 first: 5 + 8 = 13; starting with 3 and 1 is cheaper.",
+        "8 is only the last merge; the first merge has a cost too.",
+        "4 is only the first merge of 3 and 1; the remaining two piles still have to be joined."
+      ],
+      "takeaway": "The last merge costs the same whatever you do; the split decides the rest."
+    },
+    {
+      "id": "dsa.dp-interval.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A student fills an interval DP table row by row, from the top row down, and gets wrong answers. Why?",
+      "options": [
+        "The answer cell is in the top-right corner, so it must be filled first",
+        "Each range needs only the two items at its ends, not other cells",
+        "Some shorter ranges it needs, such as `dp[k+1][j]`, are in rows not filled yet",
+        "The table should store one row only, so the later rows overwrite it"
+      ],
+      "answer": 2,
+      "explanation": "To solve `i..j` you need `dp[i][k]` and `dp[k+1][j]`. The second starts at a later item, so it lives in a lower row that a top-down fill has not reached. Filling by range length makes every shorter range ready first.",
+      "wrongNotes": [
+        "The answer covers the whole row of items, so it needs every shorter range and comes last.",
+        "A range is built from the answers for its two halves, not only from its end items.",
+        "",
+        "The splits read many different ranges, so the full table is needed."
+      ],
+      "takeaway": "Short ranges first: length 2, then 3, then 4."
+    },
+    {
+      "id": "dsa.dp-interval.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why does interval DP usually take O(n³) time, while grid DP on an n × n table takes O(n²)?",
+      "options": [
+        "Interval DP uses a three-dimensional table; a grid table has two dimensions",
+        "Interval DP fills its table n times; a grid table is filled only once",
+        "Interval DP must sort the items for every range; a grid needs no sorting",
+        "Each range tries up to n split points; a grid cell reads just two neighbours"
+      ],
+      "answer": 3,
+      "explanation": "Both tables have on the order of n² cells. In grid DP each cell looks at the one above and the one to the left. In interval DP the last step could join the two parts at any of up to n places, so each cell runs its own loop.",
+      "wrongNotes": [
+        "The interval table has two dimensions too; the extra n is work inside each cell.",
+        "Each range is solved once; the cost comes from checking its splits.",
+        "The items stay in their given order; nothing is sorted.",
+        ""
+      ],
+      "takeaway": "Total time = number of cells × work per cell; splits add the extra n."
+    }
+  ]
+}

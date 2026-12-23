@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.k-way-merge",
+  "questions": [
+    {
+      "id": "dsa.k-way-merge.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "You merge `[1, 8]`, `[2, 3]` and `[5, 6]` with a min-heap of fronts. After 1 is popped and output, which value is pushed?",
+      "options": [
+        "2",
+        "3",
+        "Nothing, as two fronts remain",
+        "8"
+      ],
+      "answer": 3,
+      "explanation": "The value 1 came from the first list, so that list must supply its next value, which is 8. The heap then holds 8, 2 and 5, one candidate for each list. The next pop will be 2.",
+      "wrongNotes": [
+        "2 is already in the heap as the front of the second list.",
+        "3 enters only after 2, the value before it in its own list, has been popped.",
+        "The first list still has a value, so it must keep one candidate in the heap.",
+        ""
+      ],
+      "takeaway": "Whoever's front leaves the heap sends in the next in line."
+    },
+    {
+      "id": "dsa.k-way-merge.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why is it enough for the heap to hold only one value from each sorted list?",
+      "options": [
+        "The lists all have the same length",
+        "The rest of each list is not smaller than its front",
+        "The heap sorts each of the lists as they are read in",
+        "The lists never contain equal values"
+      ],
+      "answer": 1,
+      "explanation": "In a sorted list, no value can come before its front. So the smallest value left anywhere must be one of the K fronts. Values deeper in a list cannot be next, so there is no need to look at them yet.",
+      "wrongNotes": [
+        "Lengths may differ; the heap handles lists that run out early.",
+        "",
+        "The lists are already sorted; the heap only compares their fronts.",
+        "Ties are allowed, and the list index in the entry breaks them."
+      ],
+      "takeaway": "In a sorted queue, only the person at the front can be next."
+    },
+    {
+      "id": "dsa.k-way-merge.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You merge 4 sorted lists that hold 1,000,000 values in total. How large does the heap get, and what does each step cost?",
+      "options": [
+        "1,000,000 entries, about O(log 1,000,000) per step",
+        "250,000 entries, about O(log 250,000) per step",
+        "At most 4 entries, about O(log 4) per step",
+        "At most 4 entries, about O(1,000,000) per step"
+      ],
+      "answer": 2,
+      "explanation": "The heap holds one candidate per unfinished list, so its size is limited by K = 4. Each of the N values is pushed and popped once at O(log K). That gives O(N log K) in total, less than O(N log N) for sorting everything.",
+      "wrongNotes": [
+        "That would be pouring everything into one heap and ignoring that the lists are sorted.",
+        "A whole list is never loaded; only its current front is in the heap.",
+        "",
+        "A heap operation costs the log of the heap's own size, not of all the data."
+      ],
+      "takeaway": "The heap is as big as the number of lists, not the number of values."
+    },
+    {
+      "id": "dsa.k-way-merge.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "While merging linked lists, a coder pushes `(node.val, node)` into the heap. It crashes as soon as two nodes have equal values. Why?",
+      "options": [
+        "On a tie, Python tries to compare the nodes themselves",
+        "A heap cannot hold two entries with equal values",
+        "The second node replaces the first in the heap",
+        "The two lists become linked to each other"
+      ],
+      "answer": 0,
+      "explanation": "Tuples are compared item by item. When the first items are equal, Python moves on to the second, and it does not know how to order two node objects. Putting the unique list index in between, as in `(node.val, i, node)`, settles each tie first.",
+      "wrongNotes": [
+        "",
+        "Heaps allow equal values; the crash comes from how the tie is settled.",
+        "Entries are never replaced for being equal; both would be stored.",
+        "Pushing an entry does not change any `next` pointers."
+      ],
+      "takeaway": "Put a unique number in the tuple so ties never reach the objects."
+    }
+  ]
+}

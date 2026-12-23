@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.topological-sort",
+  "questions": [
+    {
+      "id": "dsa.topological-sort.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Edges mean 'must come before': shirt → tie, tie → jacket, trousers → shoes, trousers → jacket. Which order is a valid topological order?",
+      "options": [
+        "trousers, shirt, tie, shoes, jacket",
+        "shirt, tie, jacket, trousers, shoes",
+        "shirt, trousers, jacket, tie, shoes",
+        "shoes, trousers, shirt, tie, jacket"
+      ],
+      "answer": 0,
+      "explanation": "In a topological order every edge points forward, from an earlier item to a later one. In the valid order, shirt is before tie, tie before jacket, and trousers before both shoes and jacket. Other valid orders exist too, such as one starting with shirt.",
+      "wrongNotes": [
+        "",
+        "Jacket comes before trousers here, which breaks the edge trousers → jacket.",
+        "Jacket comes before tie here, so that edge would point backwards.",
+        "Shoes comes first here, but trousers must come before shoes."
+      ],
+      "takeaway": "Check a topological order edge by edge: every arrow must point to the right."
+    },
+    {
+      "id": "dsa.topological-sort.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You run Kahn's algorithm on a graph with 7 nodes, and the output has only 4. What does this tell you?",
+      "options": [
+        "The other 3 nodes have no edges at all",
+        "The queue was started from the wrong node",
+        "The graph has a cycle, so no full order exists",
+        "The other 3 nodes can go in any order at the end"
+      ],
+      "answer": 2,
+      "explanation": "A node is output only after its in-degree, the number of prerequisites it still waits for, drops to 0. Nodes in a cycle wait for each other, so none of them ever reaches 0. Nodes that depend on the cycle are stuck as well.",
+      "wrongNotes": [
+        "A node with no edges has in-degree 0, so it goes into the queue at the very start.",
+        "Kahn's starts from every node with in-degree 0, so there is no single starting node to get wrong.",
+        "",
+        "They are missing because each still waits for a prerequisite, so any order would break an edge."
+      ],
+      "takeaway": "Short output means someone is waiting for someone who is waiting for them: a cycle."
+    },
+    {
+      "id": "dsa.topological-sort.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A DFS version adds each node to a list when it finishes, meaning after everything it points to has finished. For X → Y (X before Y), Y comes first in the list. What is missing?",
+      "options": [
+        "Sorting the list by in-degree at the end",
+        "Reversing the list at the end",
+        "Adding each node when it is first reached instead",
+        "Swapping DFS for BFS from the same start node"
+      ],
+      "answer": 1,
+      "explanation": "A node finishes only after everything it points to has finished. So the finishing list has dependents first and prerequisites last, which is exactly backwards. Reversing it puts X before Y for every edge, as long as the graph has no cycle.",
+      "wrongNotes": [
+        "In-degree does not give an order by itself: a node with few incoming edges may still belong late.",
+        "",
+        "First-reached order can fail too: a node may be reached before another of its prerequisites is.",
+        "Plain BFS goes by distance from the start, which says nothing about whether all prerequisites are done."
+      ],
+      "takeaway": "DFS finishes the last task first, so read the finishing list backwards."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.recursion-on-structures",
+  "questions": [
+    {
+      "id": "dsa.recursion-on-structures.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Fast power computes x^n from `power(x, n // 2)`, and stops at n = 0. Which values of n does `power(3, 16)` go through?",
+      "options": [
+        "16, 15, 14, ... 1, 0",
+        "16, 8, 4, 2, 1, 0",
+        "16, 8, 4, 2, 0",
+        "16, 4, 2, 1, 0"
+      ],
+      "answer": 1,
+      "explanation": "Each call halves n, so it reaches 0 after about log₂ n steps. Going back up, each result is squared, plus one extra multiplication when n is odd. That is 6 calls instead of 16 multiplications.",
+      "wrongNotes": [
+        "This shrinks by one each time, which is the slow O(n) version.",
+        "",
+        "2 // 2 is 1, not 0, so there is one more call before the base case.",
+        "Each call halves n; it does not take the square root."
+      ],
+      "takeaway": "Halve the exponent and square the answer: 16 needs only a handful of calls."
+    },
+    {
+      "id": "dsa.recursion-on-structures.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Someone writes fast power like this for even n. Why is it no longer O(log n)?\n`return power(x, n // 2) * power(x, n // 2)`",
+      "options": [
+        "The exponent is no longer halved, so there are n levels",
+        "Multiplying two results is slower than squaring one value",
+        "The two calls wait on each other and fill up the stack",
+        "The half is computed twice, so the calls double at each level"
+      ],
+      "answer": 3,
+      "explanation": "There are still about log n levels, but each level now has twice as many calls. Doubling log n times gives about n calls in total. Storing the half in a variable and squaring it keeps one call per level.",
+      "wrongNotes": [
+        "`n // 2` still halves it; the number of levels stays about log n.",
+        "Squaring is also one multiplication, so that step costs the same.",
+        "The first finishes before the second starts, so the depth stays about log n.",
+        ""
+      ],
+      "takeaway": "Compute the half once and reuse it: the saving comes from not asking twice."
+    },
+    {
+      "id": "dsa.recursion-on-structures.mcq3",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You want the largest item of a list using recursion on \"head plus rest\". What should one call do?",
+      "options": [
+        "Compare the head with the largest item of the rest",
+        "Compare the head with the next item only, then stop",
+        "Sort the rest first, then return the head of the list",
+        "Add the head to the largest item found in the rest"
+      ],
+      "answer": 0,
+      "explanation": "A recursive call handles one item and trusts a smaller call with the rest. If you know the largest of the rest, one comparison with the head gives the answer. A one-item list is the base case.",
+      "wrongNotes": [
+        "",
+        "That looks at two items; the largest could be further along.",
+        "The head is simply the first item, which need not be the largest.",
+        "Adding fits a sum; a maximum should pick one of the two values."
+      ],
+      "takeaway": "Handle the head, trust the call for the rest, then combine the two."
+    }
+  ]
+}

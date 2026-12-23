@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.amortized-analysis",
+  "questions": [
+    {
+      "id": "dsa.amortized-analysis.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does it mean to say that `append` on a dynamic array is **O(1) amortized**?",
+      "options": [
+        "Any long run of appends costs a constant amount per append when you divide the total",
+        "Every single append takes a constant number of steps",
+        "Appends are constant on random inputs, but may be slow on unlucky ones",
+        "The first append is slow, and all later appends are constant"
+      ],
+      "answer": 0,
+      "explanation": "Amortized cost adds up a whole run of operations and divides by how many there were. Resizes are expensive, but they become rarer as the array grows. Spread over all the appends, the total stays under 3 steps each.",
+      "wrongNotes": [
+        "",
+        "This is plain O(1); amortized allows an occasional append to cost O(n) when the array resizes.",
+        "This describes average case; amortized is a guarantee for every sequence, with no luck involved.",
+        "Resizes keep happening as the array fills, only at wider and wider gaps."
+      ],
+      "takeaway": "Amortized = the total bill split evenly over the whole run."
+    },
+    {
+      "id": "dsa.amortized-analysis.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A dynamic array starts with capacity 1 and doubles whenever it is full. It now holds 8 items with capacity 8. How many steps does append number 9 take, counting 1 per item copied and 1 for the write?",
+      "options": [
+        "1",
+        "9",
+        "3",
+        "16"
+      ],
+      "answer": 1,
+      "explanation": "The array is full, so a new block of 16 slots is made and all 8 items are copied. Then the new item is written: 8 + 1 = 9 steps. The next 7 appends find free space and cost 1 step each.",
+      "wrongNotes": [
+        "That is the cost when there is a free slot, but here all 8 slots are taken.",
+        "",
+        "About 3 is the bound on the average over the whole run, not the cost of this particular append.",
+        "The new block has 16 slots, but only the 8 existing items are copied into it."
+      ],
+      "takeaway": "A full array pays for a move; the next appends ride for free."
+    },
+    {
+      "id": "dsa.amortized-analysis.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A programmer changes a dynamic array so that it grows by **10 extra slots** each time it is full, instead of doubling. What happens to the total cost of n appends?",
+      "options": [
+        "It stays O(n), because 10 is only a constant",
+        "It falls below O(n), because less memory is wasted",
+        "It grows to O(n²), because copying happens every 10 appends",
+        "It becomes O(n log n), because each resize costs log n"
+      ],
+      "answer": 2,
+      "explanation": "With a fixed step, a resize comes every 10 appends no matter how big the array is, and each one copies everything. The copies are 10 + 20 + 30 + ..., which adds up to about n². Doubling keeps the copy total under 2n because the gaps between resizes grow too.",
+      "wrongNotes": [
+        "The 10 is constant, but the number of items copied at each resize keeps growing.",
+        "Wasting less memory means resizing more often, and n writes are needed anyway.",
+        "",
+        "A resize copies every item, so it costs O(n), not O(log n)."
+      ],
+      "takeaway": "Double the space and copies stay cheap; add a fixed amount and they pile up."
+    },
+    {
+      "id": "dsa.amortized-analysis.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A trading system must finish **every single** request within a strict time limit. Each request does one append to a huge dynamic array. Why might \"O(1) amortized\" not be good enough?",
+      "options": [
+        "The total cost of many appends can grow to O(n²)",
+        "The bound holds only if requests arrive in random order",
+        "Amortized costs ignore the time spent on copying",
+        "One append can still take O(n) when a resize happens"
+      ],
+      "answer": 3,
+      "explanation": "Amortized cost promises that the total over many operations is small. It says nothing about the slowest single one. An append that triggers a resize copies every item, and that one request could miss its deadline.",
+      "wrongNotes": [
+        "With doubling, the total for n appends stays under 3n, so the sum is not the problem.",
+        "That confuses it with average case; amortized bounds hold for any sequence.",
+        "The copies are counted; they are just spread across the whole run.",
+        ""
+      ],
+      "takeaway": "Amortized protects the total, not each single moment."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.union-find",
+  "questions": [
+    {
+      "id": "dsa.union-find.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`parent = [0, 0, 1, 3, 3]`, where each element points to its parent. Which statement is true?",
+      "options": [
+        "2 and 0 are not connected, as their parents differ",
+        "2 and 0 are connected, as both have root 0",
+        "2 and 4 are connected, as neither is a root",
+        "There are three groups, as three parent values appear"
+      ],
+      "answer": 1,
+      "explanation": "Follow the parents up: 2 → 1 → 0, and 0 is its own parent, so 0 is the root. Element 0 has the same root, so the two are in one group. Elements 3 and 4 form the other group, with root 3.",
+      "wrongNotes": [
+        "Direct parents can differ inside one group; you must follow them all the way up to the root.",
+        "",
+        "Not being a root says nothing; 2 leads up to 0, while 4 leads up to 3.",
+        "Groups are counted by roots, the elements that are their own parent: only 0 and 3."
+      ],
+      "takeaway": "To compare two elements, climb to the top of each and compare the bosses."
+    },
+    {
+      "id": "dsa.union-find.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A programmer writes `union(a, b)` as `parent[b] = a`, without finding the roots. Groups are {1, 2}, with 1 the root, and {5}. What does `union(5, 2)` do?",
+      "options": [
+        "Joins both groups correctly, as 2 brings 1 along",
+        "Changes nothing, as 2 already has a parent",
+        "Creates a cycle in which 5 and 2 are each other's parent",
+        "Moves only 2 into 5's group, leaving 1 behind"
+      ],
+      "answer": 3,
+      "explanation": "Element 2 pointed at its root 1. Overwriting that pointer with 5 cuts the link between 2 and 1, so 1 is left on its own. Linking the roots instead moves the whole tree in one step, because everyone below still leads up to the same root.",
+      "wrongNotes": [
+        "Pointers go upward: 2 pointed to 1, not the reverse, so 1 does not follow when 2 moves.",
+        "The assignment simply overwrites the old parent; nothing protects it.",
+        "Only `parent[2]` changes, and 5 is still its own parent, so there is no loop.",
+        ""
+      ],
+      "takeaway": "Join the bosses, not the workers: link root to root and the whole team follows."
+    },
+    {
+      "id": "dsa.union-find.mcq3",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You add the edges of a network one by one with union-find. For the edge 3 – 8, `find(3)` and `find(8)` return the same root. What does this mean?",
+      "options": [
+        "This edge would close a cycle",
+        "This edge joins two separate groups",
+        "3 and 8 are directly joined already",
+        "The number of groups drops by one"
+      ],
+      "answer": 0,
+      "explanation": "The root names the group, so the same root means 3 and 8 are already connected by some path. A second way to get from one to the other makes a loop. This is how union-find finds a redundant connection.",
+      "wrongNotes": [
+        "",
+        "Two separate groups would have two different roots.",
+        "The same root means some path joins them, perhaps through other nodes, not always a direct edge.",
+        "The count drops only when the roots differ and the two groups are merged."
+      ],
+      "takeaway": "Same root before you add the edge? Then the edge closes a loop."
+    }
+  ]
+}

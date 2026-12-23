@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.pruning",
+  "questions": [
+    {
+      "id": "dsa.pruning.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does it mean to prune a branch in a backtracking search?",
+      "options": [
+        "Visit its subtree later, after the promising branches",
+        "Drop it to save time, even if it might hold an answer",
+        "Undo the last choice after exploring the whole subtree",
+        "Skip its whole subtree because it cannot reach an answer"
+      ],
+      "answer": 3,
+      "explanation": "Pruning uses a cheap check that proves nothing below this point can work, such as a sum already over the target. The search then never enters that subtree. The answers stay the same, with far fewer calls.",
+      "wrongNotes": [
+        "Pruning never comes back; it is safe only because the branch is proven hopeless.",
+        "A cut must be provably safe, otherwise answers could be lost.",
+        "That is normal backtracking; pruning avoids exploring the subtree at all.",
+        ""
+      ],
+      "takeaway": "Prune only what you can prove is dead, and the answers never change."
+    },
+    {
+      "id": "dsa.pruning.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A search for combinations adding up to 7 uses `break` when `total + nums[i] > 7`. With `nums = [2, 6, 5, 3]` it misses `[2, 5]`. Why?",
+      "options": [
+        "The check should be `>=`, so that exactly 7 is also cut",
+        "The list is unsorted, so smaller numbers can follow a big one",
+        "Pruning always risks losing some of the valid answers",
+        "`break` ends the whole program instead of just the loop"
+      ],
+      "answer": 1,
+      "explanation": "`break` says \"every later number is too big as well\". That is only true if the numbers are in increasing order. After choosing 2, the 6 is too big and stops the loop, so 5 is never tried. Sort first, or use `continue`.",
+      "wrongNotes": [
+        "Cutting at exactly 7 would throw away the answers themselves.",
+        "",
+        "A correct check loses nothing; this one relies on an order that is missing.",
+        "`break` leaves only the current loop, and the callers continue."
+      ],
+      "takeaway": "`break` is a promise about all later items, and only sorted order keeps it."
+    },
+    {
+      "id": "dsa.pruning.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Two correct pruning checks cost the same. One cuts branches near the root, the other near the leaves. Which helps more?",
+      "options": [
+        "Near the leaves, because most of the nodes are there",
+        "Both help equally, because each cuts one branch",
+        "Near the root, because each cut removes a huge subtree",
+        "Neither helps, because the worst case is still exponential"
+      ],
+      "answer": 2,
+      "explanation": "A branch near the root contains everything that could be built from it, often thousands of calls. A branch near the leaves holds only a few. So failing early is worth far more than failing late.",
+      "wrongNotes": [
+        "Most nodes are there, but each cut that deep removes only a few of them.",
+        "Branches differ hugely in size, and an early one contains many later ones.",
+        "",
+        "The worst-case Big-O can stay the same while most of the real work disappears."
+      ],
+      "takeaway": "Cut a tree low on the trunk and a lot falls; snip a twig and little does."
+    }
+  ]
+}

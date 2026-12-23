@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.segment-tree",
+  "questions": [
+    {
+      "id": "dsa.segment-tree.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "An app constantly mixes single-value updates with range-sum queries on a large array. Why choose a segment tree over prefix sums?",
+      "options": [
+        "Its updates and its queries are both O(log n)",
+        "Its range queries are faster than prefix-sum queries",
+        "It needs less memory than a prefix array does",
+        "It keeps the values sorted, so sums are easy to find"
+      ],
+      "answer": 0,
+      "explanation": "Prefix sums answer queries in O(1), but each update costs O(n), because every later total changes. A segment tree gives up a little query speed so that updates cost only O(log n). With both mixed, that balance wins.",
+      "wrongNotes": [
+        "",
+        "Prefix sums answer a query in O(1), which is faster than O(log n).",
+        "It has about 2n nodes, so it uses more memory, not less.",
+        "The leaves stay in the array's own order; nothing is sorted."
+      ],
+      "takeaway": "Never changes: prefix sums. Changes and queries mixed: segment tree."
+    },
+    {
+      "id": "dsa.segment-tree.mcq2",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A segment tree stores block sums over indexes 0 to 7. `a[6]` increases by 5. Which nodes must change?",
+      "options": [
+        "Every block from index 6 to the end, as with prefix sums",
+        "Only the leaf 6, as the other blocks hold other items",
+        "The leaf 6, then blocks 6-7, 4-7 and 0-7",
+        "All of the nodes, as the root's sum has to be rebuilt"
+      ],
+      "answer": 2,
+      "explanation": "A block's sum changes only if the block contains index 6. Those blocks form one path from the leaf to the root. Each level has one of them, so an update costs O(log n).",
+      "wrongNotes": [
+        "Prefix totals depend on everything before them; a block depends only on its own items.",
+        "Blocks 6-7, 4-7 and 0-7 all include index 6, so their sums are now wrong.",
+        "",
+        "The root just gets +5; blocks without index 6 are still correct."
+      ],
+      "takeaway": "An update climbs one path: only the ancestors of the changed leaf."
+    },
+    {
+      "id": "dsa.segment-tree.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "While answering a range-sum query, a segment tree reaches a block that lies fully inside the range. What does it do?",
+      "options": [
+        "Asks both children, so that no item is missed",
+        "Uses the block's stored sum and goes no deeper",
+        "Skips the block, since it is already counted",
+        "Adds up the block's leaves to check the sum"
+      ],
+      "answer": 1,
+      "explanation": "Each node already holds the sum of its whole block. If the block fits entirely in the range, that one number is all you need. Only partly covered blocks are split into their children, which keeps the query at O(log n).",
+      "wrongNotes": [
+        "The stored sum already includes every item below; going deeper wastes work.",
+        "",
+        "Blocks outside the range are skipped; this one still has to be added.",
+        "The point of storing block sums is to avoid visiting the leaves."
+      ],
+      "takeaway": "Fully inside: take it. Fully outside: skip it. Partly: ask the children."
+    }
+  ]
+}
