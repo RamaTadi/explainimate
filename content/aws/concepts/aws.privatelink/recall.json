@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "expose-service-privately",
+      "prompt": "Your team owns an internal API in one VPC. Dozens of other teams' VPCs, some in other accounts and some using the same 10.0.0.0/16 range as you, need to call it privately. How do you expose it, and why not use VPC peering?",
+      "answer": "Use AWS PrivateLink. On the provider side, put the API behind a Network Load Balancer and publish it as a VPC endpoint service, allowing the consumer accounts and optionally requiring acceptance of each connection. Each consumer creates an interface endpoint for that endpoint service; AWS places an elastic network interface with a private IP from the consumer's own CIDR in the consumer's subnets (ideally one per AZ), often with a private DNS name. Consumer apps connect to that local IP, and AWS carries the traffic over its private network to the NLB and the API. Peering is a poor fit for three reasons. First, peering cannot connect VPCs whose CIDR ranges overlap, while PrivateLink does not care, because the consumer only talks to an address inside its own VPC and no routes between the VPCs are needed. Second, peering joins whole networks, so security groups and routes must be managed carefully to avoid exposing everything; PrivateLink exposes exactly one service and is one-directional, so consumers cannot reach the provider's other resources and the provider cannot initiate connections into consumer VPCs. Third, a full mesh of peerings does not scale to dozens of consumers, while one endpoint service can serve many. Trade-offs: interface endpoints cost per hour per AZ and per GB, the provider must run an NLB, and PrivateLink only suits consumer-initiated traffic to a service, not general two-way network connectivity."
+    }
+  ]
+}
