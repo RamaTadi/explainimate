@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "public-ip-vs-elastic-ip",
+      "prompt": "How do you SSH into an EC2 instance, and why might the same SSH command stop working after you stop and start the instance? What is an Elastic IP and when would you use one?",
+      "answer": "To SSH in you need three things: the instance's public IP address (or a DNS name for it), the private key file of the key pair the instance was launched with, and a security group rule, the instance's firewall, that allows port 22 from your address; then you run something like ssh -i my-key.pem ec2-user@<public-ip>. Every instance also has a private IP, used inside its AWS network, which stays the same for the instance's whole life. The public IP that AWS assigns automatically is different: it is released when the instance stops and a new, different one is given when it starts (a reboot keeps it). So a command or a DNS record that saved the old address now points at nothing, or at someone else's server. An Elastic IP is a static public IPv4 address that you reserve in your account and attach to an instance. It survives stop and start, and you can move it to another instance in seconds, so clients keep using the same address while you fail over to a standby or replace a server. Use one when something outside must reach a fixed address, for example a partner who allow-lists your IP. Public IPv4 addresses, Elastic IPs included, are billed while you hold them, so release ones you no longer use. For many servers you normally put a load balancer or a DNS name in front instead of pinning each server to an Elastic IP."
+    }
+  ]
+}
