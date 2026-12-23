@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "where-to-store-images",
+      "prompt": "Where do you store Docker images on AWS, how do images get from your build to your running containers, and why is deploying the tag `latest` risky?",
+      "answer": "In Amazon ECR, the Elastic Container Registry: a managed private registry where you create a repository per application. The flow is build, push, pull. A build pipeline (or a developer) builds the image with Docker, logs in to ECR using its IAM credentials (aws ecr get-login-password piped into docker login, so there is no separate registry password), tags the image with the repository address and pushes it. ECS, EKS or Lambda then pull the image from ECR when they start containers, using the IAM role they run under, for example the ECS task execution role. IAM policies therefore control who may push and who may pull, and the images never need to be public. Each image is identified by a tag, a movable label you choose, and by a digest, a hash of its contents that always identifies exactly one image. Deploying latest is risky because a tag is only a pointer: when someone pushes a new image as latest, containers started afterwards run different code from those started before, so two versions can be live without any deployment change, and you cannot tell or roll back precisely. The fix is a unique tag per build, such as a version or commit ID, with tag immutability turned on, or deploying by digest. ECR can also scan images for known vulnerabilities on push, and lifecycle policies expire old images."
+    }
+  ]
+}
