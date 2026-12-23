@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.api-keys-and-rbac",
+  "questions": [
+    {
+      "id": "sd.api-keys-and-rbac.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A key `report-bot` has the `viewer` role, which includes only `orders:read`. It sends `DELETE /orders/5`. What should the server answer?",
+      "options": [
+        "`403 Forbidden`, as the role lacks the permission",
+        "`401 Unauthorized`, as the key is not recognised",
+        "`200 OK`, as a valid key was sent with the request",
+        "`429 Too Many Requests`, as viewers are limited"
+      ],
+      "answer": 0,
+      "explanation": "The server first uses the key to learn who is calling, and that works. It then asks which permission the action needs, `orders:delete`, and whether the caller's role includes it. The viewer role does not, so the request is refused with 403.",
+      "wrongNotes": [
+        "",
+        "The key is valid and the caller is known; what is missing is the permission.",
+        "A valid key only says which program is calling, not what it may do.",
+        "`429` is about the rate of calls, not about roles or permissions."
+      ],
+      "takeaway": "The key says who is calling; the role says what they may do."
+    },
+    {
+      "id": "sd.api-keys-and-rbac.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A hundred callers have the `viewer` role, and all of them must now be able to export data. What is the RBAC way to do it?",
+      "options": [
+        "Give all hundred callers the admin role instead",
+        "Issue every caller a new key that allows exports",
+        "Add the export permission to the viewer role once",
+        "Add the export permission to each caller in turn"
+      ],
+      "answer": 2,
+      "explanation": "In RBAC, callers point to a role and the role points to permissions. Changing the role therefore changes what every caller with that role can do. One edit replaces a hundred.",
+      "wrongNotes": [
+        "This would also give them delete rights, which breaks least privilege.",
+        "A key identifies the caller; permissions come from the role, so new keys change nothing.",
+        "",
+        "This is the per-caller list that roles exist to avoid, and it is easy to miss someone."
+      ],
+      "takeaway": "Change the role once and everyone who holds it changes with it."
+    },
+    {
+      "id": "sd.api-keys-and-rbac.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Which situation calls for an API key rather than a login token?",
+      "options": [
+        "A phone user stays signed in to their account",
+        "A partner's server fetches orders every night",
+        "A shopper signs in to view their basket",
+        "An employee opens the admin page for an hour"
+      ],
+      "answer": 1,
+      "explanation": "An API key identifies a program and lives until someone rotates or deletes it, which suits server-to-server calls. A login token is issued to a person after they log in, and it expires. The nightly job has no person present to log in.",
+      "wrongNotes": [
+        "Signing in identifies a person, and a key placed in a phone app could be copied out.",
+        "",
+        "A shopper is a person with a session, which is what a short-lived login token represents.",
+        "This is a person's temporary session, so a token that expires fits better."
+      ],
+      "takeaway": "Programs carry keys; people carry tokens that expire."
+    }
+  ]
+}

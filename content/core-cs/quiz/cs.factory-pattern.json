@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.factory-pattern",
+  "questions": [
+    {
+      "id": "cs.factory-pattern.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Many files call `make_shape(kind, size)`, a factory that looks up the class in a table. You need a new `Triangle`. What do you change?",
+      "options": [
+        "Write the class and add an `elif` in each calling file",
+        "Write a second factory that only makes triangles",
+        "Import `Triangle` in every file that calls the factory",
+        "Write the class and add one entry to the factory's table"
+      ],
+      "answer": 3,
+      "explanation": "A factory keeps the choice of class in one place. Once \"triangle\" is in its table, every caller can ask for it right away. No caller changes, because none of them ever named a concrete class.",
+      "wrongNotes": [
+        "That is the situation without a factory; callers no longer choose the class themselves.",
+        "The existing factory already maps names to classes, so one more entry is enough.",
+        "Callers ask by name and never mention the concrete class, so they need no import.",
+        ""
+      ],
+      "takeaway": "With a factory, a new type means one new class and one new line."
+    },
+    {
+      "id": "cs.factory-pattern.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A caller runs `shape = make_shape(\"square\", 3)` and then `shape.area()`, without knowing which class it received. What makes the second line work?",
+      "options": [
+        "The factory keeps a table of areas for each shape",
+        "Every shape class offers its own `area()` method",
+        "The factory converts each object to one common class",
+        "The caller checks the class first and then picks `area`"
+      ],
+      "answer": 1,
+      "explanation": "This is polymorphism: different classes answer the same method call in their own way. `Square` and `Circle` each define `area()`, so the caller can use whatever the factory returns. That is why the caller never has to name the class.",
+      "wrongNotes": [
+        "The factory only creates objects; working out the area is each object's own job.",
+        "",
+        "The object stays a `Square`; it is simply used through a method all shapes share.",
+        "Avoiding that check is the benefit; the call goes straight to the object's own version."
+      ],
+      "takeaway": "The factory picks the class; polymorphism lets the caller not care which."
+    },
+    {
+      "id": "cs.factory-pattern.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "An app must draw buttons and menus in a light or dark theme, and the two styles must never be mixed. Which design fits best?",
+      "options": [
+        "One factory function per widget, each given a theme name",
+        "A base `Widget` class that light and dark both inherit",
+        "An abstract factory: one theme object makes every widget",
+        "An `if theme == \"dark\"` check wherever a widget is made"
+      ],
+      "answer": 2,
+      "explanation": "An abstract factory creates a whole family of related objects that must match. The app is handed one `LightTheme` or `DarkTheme` factory and asks it for each widget. Swapping that one object changes every widget together, so a mix cannot happen.",
+      "wrongNotes": [
+        "This works until one call gets the wrong name, and then a dark menu sits beside a light button.",
+        "Inheritance shares code, but it does not stop callers from creating a mix of styles.",
+        "",
+        "The choice is then copied across many files, and any missed copy gives a mismatched widget."
+      ],
+      "takeaway": "Factory: one object of the right class. Abstract factory: a whole matching set."
+    }
+  ]
+}

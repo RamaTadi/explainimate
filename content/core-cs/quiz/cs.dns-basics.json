@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.dns-basics",
+  "questions": [
+    {
+      "id": "cs.dns-basics.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the main job of DNS?",
+      "options": [
+        "Giving new devices an IP address",
+        "Turning IP addresses into MACs",
+        "Turning names into IP addresses",
+        "Encrypting traffic to a website"
+      ],
+      "answer": 2,
+      "explanation": "People remember names such as `example.com`, but packets need IP addresses. DNS is the directory that links the two. A browser looks up the name before it can connect.",
+      "wrongNotes": [
+        "That is DHCP's job when a device joins a network.",
+        "That is ARP's job on the local network.",
+        "",
+        "That is done by HTTPS; DNS only finds out where to connect."
+      ],
+      "takeaway": "DNS is the internet's phone book: name in, number out."
+    },
+    {
+      "id": "cs.dns-basics.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want `www.shop.example` to always follow `shop.example`, even when its IP address changes. Which record do you create for `www`?",
+      "options": [
+        "A CNAME that points to `shop.example`",
+        "An A record with the current IP address",
+        "An MX record that points to `shop.example`",
+        "An AAAA record with the current address"
+      ],
+      "answer": 0,
+      "explanation": "A CNAME says that this name is an alias for another name. The resolver then looks up the A record of `shop.example`. When that address changes, `www` follows without any edit.",
+      "wrongNotes": [
+        "",
+        "It works today, but you would have to edit it whenever the address changes.",
+        "MX says where to deliver email, not where the website is.",
+        "AAAA holds a fixed IPv6 address, so it would not follow the change either."
+      ],
+      "takeaway": "A record gives an address; CNAME says 'ask for that name instead'."
+    },
+    {
+      "id": "cs.dns-basics.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "The website `example.com` loads fine, but nobody can send email to `bob@example.com`. Which record should you check first?",
+      "options": [
+        "The A record, which holds the site's address",
+        "The MX record, which names the mail server",
+        "The CNAME record, which holds the user names",
+        "The AAAA record, which is used for all email"
+      ],
+      "answer": 1,
+      "explanation": "A sending mail server asks for the domain's MX record to learn which server receives its email. It then looks up that server's address. The website uses the A record, so it can work while mail is broken.",
+      "wrongNotes": [
+        "The site loads, so this record works; mail delivery starts from a different one.",
+        "",
+        "A CNAME is an alias between names, and DNS has no list of mail users.",
+        "AAAA maps a name to an IPv6 address and is not specific to email."
+      ],
+      "takeaway": "Web visitors follow A; mail follows MX."
+    },
+    {
+      "id": "cs.dns-basics.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why does DNS normally use UDP instead of TCP for a lookup?",
+      "options": [
+        "It must never lose a message, and UDP resends them",
+        "It sends answers that are far too large to fit in TCP",
+        "It needs to keep a connection open to each website",
+        "It is one small question and answer, so setup is waste"
+      ],
+      "answer": 3,
+      "explanation": "TCP would first need a connection setup, which adds a round trip before the question is even asked. UDP sends the question at once. If an answer is lost, repeating a tiny question costs little.",
+      "wrongNotes": [
+        "UDP does not resend anything; the asker simply asks again if no answer comes.",
+        "It is the other way round: DNS switches to TCP when an answer is too big for UDP.",
+        "A lookup needs no lasting connection, and it goes to a resolver, not to the website.",
+        ""
+      ],
+      "takeaway": "For a one-line question, don't book a meeting."
+    }
+  ]
+}

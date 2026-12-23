@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.chaos-engineering",
+  "questions": [
+    {
+      "id": "sd.chaos-engineering.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which is the best steady-state metric for a chaos experiment on a checkout service?",
+      "options": [
+        "The number of servers now running",
+        "The share of checkouts that succeed",
+        "The number of alerts sent that day",
+        "The average CPU use of the servers"
+      ],
+      "answer": 1,
+      "explanation": "The steady state should show that the system is healthy for users. If checkouts still succeed after a server dies, the design worked, whatever the internal numbers say. Internal signals can move without harming anyone, or stay calm while users suffer.",
+      "wrongNotes": [
+        "The experiment changes this on purpose, so it says nothing about users.",
+        "",
+        "Alerts are the team's signals and may be missing or wrong.",
+        "CPU can look normal while users get errors, so it does not show whether they are fine."
+      ],
+      "takeaway": "Measure what users feel, not what servers feel."
+    },
+    {
+      "id": "sd.chaos-engineering.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You are about to kill one production server as an experiment. What limits the harm if your prediction is wrong?",
+      "options": [
+        "A second failure at once, so both get tested together",
+        "A long run, so the system has time to repair itself",
+        "A secret start time, so nobody can affect the result",
+        "A small share of traffic and a rule for when to stop"
+      ],
+      "answer": 3,
+      "explanation": "This is called limiting the blast radius. Start with a test environment or a little real traffic, and set an abort condition, such as success falling below 99%. When the limit is crossed, you stop at once and restore.",
+      "wrongNotes": [
+        "Two failures widen the damage and make the cause harder to find.",
+        "Running on while users are being hurt makes the harm bigger.",
+        "People need to know, so that they can stop the test if it goes wrong.",
+        ""
+      ],
+      "takeaway": "Before you break something, decide how much and when to stop."
+    },
+    {
+      "id": "sd.chaos-engineering.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An experiment predicted 99.5% success after one server died, but it fell to 92% and was stopped. How should the team see this?",
+      "options": [
+        "As a real weakness found cheaply, to fix and test again",
+        "As a failed experiment, which should not have been run",
+        "As proof that failover is never worth its extra cost",
+        "As a poor prediction, to be lowered to 92% and passed"
+      ],
+      "answer": 0,
+      "explanation": "The point of a chaos experiment is to learn whether the design holds before a real outage tests it. A wrong prediction reveals a gap, such as clients retrying and overloading the servers that are left. The team fixes it and repeats the test.",
+      "wrongNotes": [
+        "",
+        "The experiment did its job: it showed that the design does not work as believed.",
+        "The result shows one gap in this setup, not that failover is useless.",
+        "Changing the target hides the problem, and users would still see the errors."
+      ],
+      "takeaway": "A failed prediction today is an outage you do not have tomorrow."
+    }
+  ]
+}

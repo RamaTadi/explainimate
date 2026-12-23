@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.global-load-balancing",
+  "questions": [
+    {
+      "id": "sd.global-load-balancing.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A shop runs in Europe, Asia and North America. How does geographic DNS send a user in Paris to Europe?",
+      "options": [
+        "It forwards the user's requests on to Europe itself",
+        "It answers the name lookup with the European address",
+        "It gives each region a different name to type in",
+        "It picks one free server from the European group"
+      ],
+      "answer": 1,
+      "explanation": "Before connecting, the browser must turn the site's name into an address. Geographic DNS sees roughly where the lookup comes from and returns the address of the nearest healthy region. Inside that region, a load balancer then picks a server.",
+      "wrongNotes": [
+        "DNS only answers the \"which address?\" question; the requests then go straight to that address.",
+        "",
+        "Users everywhere use the same name; only the answer differs.",
+        "Choosing a server is the job of the load balancer inside the region."
+      ],
+      "takeaway": "DNS picks the region; the load balancer picks the server."
+    },
+    {
+      "id": "sd.global-load-balancing.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Europe goes down. DNS stops returning its address at once, yet some users in Paris keep getting errors for another few minutes. Why?",
+      "options": [
+        "Their devices still hold the old answer until its TTL ends",
+        "Their requests are waiting in Europe's load balancer queue",
+        "The other regions refuse users who come from Europe",
+        "DNS needs those minutes to notice that Europe has failed"
+      ],
+      "answer": 0,
+      "explanation": "Browsers and resolvers remember a DNS answer for its TTL, a number of seconds set on the record. Users who looked up the name just before the failure don't ask again yet. They keep trying the dead region until their stored answer expires.",
+      "wrongNotes": [
+        "",
+        "The region is down, so nothing there is holding requests to finish later.",
+        "New lookups from Paris are served by another region, just more slowly.",
+        "The question says DNS already stopped returning the address; the old copies are the problem."
+      ],
+      "takeaway": "DNS changes fast; the world's memory of DNS doesn't."
+    },
+    {
+      "id": "sd.global-load-balancing.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A team lowers its DNS TTL from one hour to 60 seconds. What do they gain, and what do they pay?",
+      "options": [
+        "Fewer DNS lookups, in exchange for slower failover",
+        "Faster servers, in exchange for less accurate routing",
+        "Faster failover, in exchange for more DNS lookups",
+        "Instant failover, in exchange for no extra lookups"
+      ],
+      "answer": 2,
+      "explanation": "A stored answer now expires after a minute, so users leave a failed region sooner. But devices must also ask again far more often. The TTL is a trade between quick changes and fewer lookups.",
+      "wrongNotes": [
+        "That is the effect of raising the TTL, not lowering it.",
+        "The TTL doesn't affect how servers perform or how the nearest region is chosen.",
+        "",
+        "Answers are still kept for up to 60 seconds, and the shorter life does mean more lookups."
+      ],
+      "takeaway": "Short TTL: quick to change your mind, but asked more often."
+    },
+    {
+      "id": "sd.global-load-balancing.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "With anycast, every region announces the same IP address. Why can it fail over without waiting for DNS caches to expire?",
+      "options": [
+        "The address has a TTL of zero, so it is never cached",
+        "The address belongs to a server that sits outside all regions",
+        "The address changes at once in every browser's stored copy",
+        "The address stays the same; network routing changes the path"
+      ],
+      "answer": 3,
+      "explanation": "Users keep using the one address they already have. When a region stops announcing it, the internet's routing delivers their packets to another region that still does. No stored DNS answer has to be replaced.",
+      "wrongNotes": [
+        "The address can be cached as long as you like, because it doesn't need to change.",
+        "No central server is involved; each region announces the same address itself.",
+        "Nobody can reach into browsers to edit their caches, and with anycast nobody needs to.",
+        ""
+      ],
+      "takeaway": "Geographic DNS changes the address; anycast changes the road to it."
+    }
+  ]
+}

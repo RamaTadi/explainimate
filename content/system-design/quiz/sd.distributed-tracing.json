@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.distributed-tracing",
+  "questions": [
+    {
+      "id": "sd.distributed-tracing.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What lets the collector know that spans from ten different services belong to the same request?",
+      "options": [
+        "They all start at nearly the same time on the clock",
+        "They all come from the same user's IP address",
+        "They all share one span id, created by the gateway",
+        "They all carry the same trace id, passed along in a header"
+      ],
+      "answer": 3,
+      "explanation": "The first service creates a trace id for the request. Every call to another service includes that id in a header, so each service stamps it on its own span. The collector simply groups spans by it.",
+      "wrongNotes": [
+        "Many requests overlap in time, so timing can't tell them apart.",
+        "Inner services are called by other services, and one user can have many requests at once.",
+        "Each span has its own id; it is the trace id that they share.",
+        ""
+      ],
+      "takeaway": "One request, one trace id, carried from hop to hop."
+    },
+    {
+      "id": "sd.distributed-tracing.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A trace shows these spans, each one calling the next:\n```text\ngateway   3.2 s\norders    3.0 s\npayments  2.4 s\nbank      2.2 s\n```\nWhich span is the slow hop?",
+      "options": [
+        "The gateway, as its bar is the longest of all",
+        "The bank call, as nearly all of its time is its own",
+        "Orders, as it takes 3.0 s and calls everything else",
+        "Payments, as it is the one that chose to call the bank"
+      ],
+      "answer": 1,
+      "explanation": "Outer spans are long only because they wait for the calls inside them. Self time is a span's duration minus its children's: the gateway has 0.2 s, orders 0.6 s, payments 0.2 s and the bank 2.2 s. The bank call is where the time really goes.",
+      "wrongNotes": [
+        "The longest bar is just the outermost one; it includes everything beneath it.",
+        "",
+        "Most of that is waiting on payments; its own work is only about 0.6 s.",
+        "Payments spends only about 0.2 s itself; the rest is waiting on the bank."
+      ],
+      "takeaway": "Don't blame the longest bar; blame the one with the most time of its own."
+    },
+    {
+      "id": "sd.distributed-tracing.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Traces of one checkout always show up as two unrelated traces, split at the inventory service. What is the likely cause?",
+      "options": [
+        "The collector is overloaded and drops inventory's spans",
+        "Inventory is too slow, so its spans arrive too late",
+        "The call to inventory doesn't forward the trace header",
+        "Inventory has a different parent span from the others"
+      ],
+      "answer": 2,
+      "explanation": "A service that receives no trace header assumes it is the first one and creates a new trace id. Everything after that point carries the new id. The collector then sees two groups of spans with no link between them.",
+      "wrongNotes": [
+        "Dropped spans would leave gaps in one trace, not a second complete trace with its own id.",
+        "Spans are grouped by trace id, not by arrival time, so late ones still join the right trace.",
+        "",
+        "Different parents are normal in a tree; they still belong to one trace when the trace id matches."
+      ],
+      "takeaway": "Drop the header and the story splits into two books."
+    },
+    {
+      "id": "sd.distributed-tracing.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Storing a trace for every request is too expensive, but the team must not miss slow or failed requests. What should they do?",
+      "options": [
+        "Choose which traces to keep after each one finishes",
+        "Keep a random 1% of traces, chosen when each starts",
+        "Keep only the gateway's span for every request",
+        "Stop passing the trace id to services that look healthy"
+      ],
+      "answer": 0,
+      "explanation": "Only once a request has finished do you know whether it was slow or failed. Deciding then lets you keep those traces and just a few ordinary ones. This is called tail sampling.",
+      "wrongNotes": [
+        "",
+        "This is cheap, but at the start nobody knows which requests will fail, so most bad ones are lost.",
+        "You would know a request was slow, but not which service inside it was responsible.",
+        "That breaks traces into pieces and doesn't pick out the interesting ones."
+      ],
+      "takeaway": "To keep the interesting stories, wait for the ending before you choose."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.cors-and-same-origin",
+  "questions": [
+    {
+      "id": "cs.cors-and-same-origin.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A page is at `https://app.example/home`. Which address has the same origin?",
+      "options": [
+        "`http://app.example/home`",
+        "`https://api.example/home`",
+        "`https://app.example/cart`",
+        "`https://app.example:8443/home`"
+      ],
+      "answer": 2,
+      "explanation": "An origin is the scheme, the host and the port. The path is not part of it. So `/home` and `/cart` on the same scheme, host and port share an origin.",
+      "wrongNotes": [
+        "The scheme is `http`, not `https`, and a different scheme is a different origin.",
+        "The host is different, and a matching path does not count.",
+        "",
+        "The port is different; `https` uses 443 by default."
+      ],
+      "takeaway": "Origin = scheme + host + port; the path does not matter."
+    },
+    {
+      "id": "cs.cors-and-same-origin.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A script on `app.example` makes a simple GET `fetch` to `api.example`, and the console says it was blocked by CORS. What happened on the network?",
+      "options": [
+        "The browser never sent the request to the server",
+        "The server saw the origin and refused to answer",
+        "The network dropped the reply between two sites",
+        "The server answered, but the browser hid the reply"
+      ],
+      "answer": 3,
+      "explanation": "The same-origin policy lets a script send across origins but not read the reply freely. The browser looks for `Access-Control-Allow-Origin` in the response. Without it, the browser keeps the reply from the script and logs an error.",
+      "wrongNotes": [
+        "A simple request is sent; the rule limits reading the reply, not sending.",
+        "The server did answer; the browser found no header that allowed the script to read it.",
+        "The reply reached the browser safely, and the browser itself withheld it.",
+        ""
+      ],
+      "takeaway": "Send yes, read no, unless the server's header says you may."
+    },
+    {
+      "id": "cs.cors-and-same-origin.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team relies on CORS settings alone to keep outsiders away from its API. Why is the API still open?",
+      "options": [
+        "CORS only protects pages that are using HTTP",
+        "Only browsers enforce CORS; other clients ignore it",
+        "CORS blocks requests only after a user logs in",
+        "CORS headers expire and must be sent every day"
+      ],
+      "answer": 1,
+      "explanation": "CORS is a set of headers that the browser checks to protect its user. A tool such as `curl` or another server never does that check, so it can read any reply. The API needs real authentication to control who may use it.",
+      "wrongNotes": [
+        "The rule applies to both schemes; the scheme is just part of the origin.",
+        "",
+        "CORS does not look at logins; it compares origins.",
+        "They are part of each response; the gap is who respects them."
+      ],
+      "takeaway": "CORS guards the user's browser, not your API."
+    }
+  ]
+}

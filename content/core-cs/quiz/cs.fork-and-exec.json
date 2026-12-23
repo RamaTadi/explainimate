@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.fork-and-exec",
+  "questions": [
+    {
+      "id": "cs.fork-and-exec.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A program runs `fork()` three times in a row, with no `if` checks:\n```\nfork()\nfork()\nfork()\n```\nHow many processes exist afterwards, counting the original?",
+      "options": [
+        "4",
+        "3",
+        "8",
+        "6"
+      ],
+      "answer": 2,
+      "explanation": "Every process that reaches a `fork()` line becomes two, and both continue from the next line. So the count doubles each time: 1, 2, 4, 8. That is the original plus 7 children.",
+      "wrongNotes": [
+        "This adds one child per line, but children run the later `fork()` lines too.",
+        "This counts calls instead of processes and forgets both the original and the children's own forks.",
+        "",
+        "This doubles the number of calls, but each call doubles the number of processes."
+      ],
+      "takeaway": "Each `fork()` line doubles everyone who runs it."
+    },
+    {
+      "id": "cs.fork-and-exec.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "After `pid = os.fork()`, two processes continue from the same line. How does each one know whether it is the parent or the child?",
+      "options": [
+        "The child gets 0, and the parent gets the child's ID",
+        "The parent gets 0, and the child gets the parent's ID",
+        "Both get the same ID, and the parent is the one that runs first",
+        "The child restarts from the top of the program, not from this line"
+      ],
+      "answer": 0,
+      "explanation": "`fork` copies the process, so both have the same code, values and next line. The return value is the one difference: 0 in the child, and the child's process ID in the parent. Code checks `if pid == 0` to choose the branch.",
+      "wrongNotes": [
+        "",
+        "This is reversed: the parent needs a number to refer to its new child, so it gets the ID.",
+        "The return values differ on purpose, and the order in which they run is not promised.",
+        "The child is a copy with the same position, so it carries on right after `fork()`."
+      ],
+      "takeaway": "`fork` returns 0 to the child, and the child's ID to the parent."
+    },
+    {
+      "id": "cs.fork-and-exec.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A child process runs this:\n```python\nos.execvp(\"echo\", [\"echo\", \"hi\"])\nprint(\"done\")\n```\n`hi` appears, but `done` never does. Why?",
+      "options": [
+        "`exec` started a new process, and the child is waiting for it",
+        "`exec` runs in the background, so `done` is printed too early to see",
+        "`exec` closed the terminal output, so later prints are lost",
+        "`exec` replaced the whole program, so that line is gone"
+      ],
+      "answer": 3,
+      "explanation": "`exec` swaps the program inside the current process for a new one. The old code, data and stack are thrown away and the new program starts from its beginning. So a successful `exec` never returns, and there is no `print(\"done\")` left to run.",
+      "wrongNotes": [
+        "No new process is made; the same process, with the same ID, now runs `echo`.",
+        "Nothing runs side by side here; the old program no longer exists in this process.",
+        "`echo` printed `hi` to that same output, so it was clearly still open.",
+        ""
+      ],
+      "takeaway": "`exec` keeps the process but replaces its program, so nothing after it runs."
+    }
+  ]
+}

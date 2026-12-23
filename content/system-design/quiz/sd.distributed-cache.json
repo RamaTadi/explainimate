@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.distributed-cache",
+  "questions": [
+    {
+      "id": "sd.distributed-cache.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Three app servers each cache users in their own memory. A user renames themselves, then sees the new name on some page loads and the old one on others. Why?",
+      "options": [
+        "The database is returning two different names at random",
+        "The load balancer has cached the user's old page",
+        "The network to a shared cache is dropping messages",
+        "Only the server that handled the rename cleared its copy"
+      ],
+      "answer": 3,
+      "explanation": "Each server has its own separate cache. The one that processed the rename cleared its copy, but the other two still hold the old name. The load balancer may send each page load to a different server, so the answer keeps changing.",
+      "wrongNotes": [
+        "The database has the single new name; the disagreement is between the caches in front of it.",
+        "The balancer only spreads requests here; what changes is which server's memory answers.",
+        "There is no shared cache in this setup, and that is the reason one change can't reach every server.",
+        ""
+      ],
+      "takeaway": "Three private caches means three versions of the truth."
+    },
+    {
+      "id": "sd.distributed-cache.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What does a shared cache such as Redis cost, compared with a cache in each server's own memory?",
+      "options": [
+        "A separate copy of the data on each app server",
+        "An empty cache each time an app server restarts",
+        "A network trip on every lookup",
+        "A database read each time a value is requested"
+      ],
+      "answer": 2,
+      "explanation": "A local cache is just a memory lookup inside the server. A shared cache runs on other machines, so each lookup crosses the network. That is slower than local memory but still far faster than the database, and you must also keep that extra system running.",
+      "wrongNotes": [
+        "That is the cost of local caches; the shared one holds a single copy for everyone.",
+        "Local caches are lost on restart, while a shared cache lives outside the app servers and survives.",
+        "",
+        "Hits are answered from the cache's memory; the database is only read on a miss."
+      ],
+      "takeaway": "Local is fastest, shared is one hop away, but everyone agrees."
+    },
+    {
+      "id": "sd.distributed-cache.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A site uses Redis, but one settings value is read many thousands of times a second and almost never changes. How can you speed it up while keeping staleness small?",
+      "options": [
+        "Add a tiny local cache with a very short expiry time",
+        "Move all cached data from Redis into each server's memory",
+        "Add a local cache whose entries never expire",
+        "Clear the Redis key after every read to keep it fresh"
+      ],
+      "answer": 0,
+      "explanation": "Local memory removes the network hop for this extremely hot key. Because the copy expires after a very short time, a server can be out of date only briefly. This works for a few hot, rarely changing keys, while Redis still holds everything else.",
+      "wrongNotes": [
+        "",
+        "That fixes one key by bringing back duplicated, inconsistent copies for all the others.",
+        "It is just as fast, but when the value does change, servers would keep the old one until they restart.",
+        "Every read would then miss and go to the database, which is the slowest path of all."
+      ],
+      "takeaway": "For a few white-hot keys, keep a pocket copy that expires fast."
+    }
+  ]
+}

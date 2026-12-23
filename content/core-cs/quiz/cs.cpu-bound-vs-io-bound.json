@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.cpu-bound-vs-io-bound",
+  "questions": [
+    {
+      "id": "cs.cpu-bound-vs-io-bound.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A task takes 10 seconds on the clock but uses only 0.2 seconds of CPU time. What kind of task is it?",
+      "options": [
+        "CPU-bound, as it ran for 10 seconds",
+        "CPU-bound, as it used the CPU at all",
+        "I/O-bound, as it mostly waited",
+        "I/O-bound, as it mostly computed"
+      ],
+      "answer": 2,
+      "explanation": "CPU time counts only the moments when the CPU was working on the task. The other 9.8 seconds were spent waiting, for example for a disk or network. If the two times were about equal, the task would be CPU-bound.",
+      "wrongNotes": [
+        "Clock time includes waiting; the CPU worked for only 0.2 of those seconds.",
+        "Every task uses some CPU; what matters is where most of the time goes.",
+        "",
+        "The label is right but the reason is not: 0.2 seconds of computing is a tiny part."
+      ],
+      "takeaway": "Big gap between clock time and CPU time? It was waiting."
+    },
+    {
+      "id": "cs.cpu-bound-vs-io-bound.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A script makes 200 web requests one after another and is slow. What helps most?",
+      "options": [
+        "Buying a CPU that is twice as fast",
+        "Splitting the maths over more cores",
+        "Giving the script a longer time slice",
+        "Overlapping the requests with threads"
+      ],
+      "answer": 3,
+      "explanation": "Each request spends nearly all of its time waiting for a reply. If many requests wait during the same period, the total time shrinks a lot. An event loop would work in the same way.",
+      "wrongNotes": [
+        "The CPU is idle for most of the time, so a faster one would just wait faster.",
+        "There is hardly any maths here; the time goes on waiting for replies.",
+        "It rarely uses up its slice, because it stops early to wait for the network.",
+        ""
+      ],
+      "takeaway": "Don't make waiting faster; make the waits overlap."
+    },
+    {
+      "id": "cs.cpu-bound-vs-io-bound.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A job that compresses images is slow. On one core, a developer adds many threads so that \"the waits overlap\", and the time does not improve. Why?",
+      "options": [
+        "The job computes all the time, so there are no waits",
+        "The job waits on the disk, so it needs more threads",
+        "The job has too few threads to fill up a single core",
+        "The job's threads overlap only on a much faster CPU"
+      ],
+      "answer": 0,
+      "explanation": "Compression is CPU-bound, so one thread already keeps the core busy. Extra threads only take turns on the same core. A faster CPU, or splitting the work over several cores, would help.",
+      "wrongNotes": [
+        "",
+        "If waiting were the problem, the added threads would have helped.",
+        "One thread of pure computing already keeps one core completely busy.",
+        "A faster CPU would help by computing faster, not by creating waits to overlap."
+      ],
+      "takeaway": "You cannot fill idle time that does not exist."
+    }
+  ]
+}

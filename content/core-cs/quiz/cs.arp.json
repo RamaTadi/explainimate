@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.arp",
+  "questions": [
+    {
+      "id": "cs.arp.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What question does ARP answer on a local network?",
+      "options": [
+        "Which MAC address belongs to this IP address?",
+        "Which IP address belongs to this website name?",
+        "Which free IP address may this new device use?",
+        "Which router path is shortest to this IP address?"
+      ],
+      "answer": 0,
+      "explanation": "A packet is addressed by IP, but on the local network it travels inside a frame addressed to a MAC, the hardware address of a network card. ARP fills that gap by finding the MAC for a known IP.",
+      "wrongNotes": [
+        "",
+        "Turning names into IP addresses is the job of DNS.",
+        "Handing out addresses is the job of DHCP.",
+        "Finding paths between networks is routing; ARP never looks past the local network."
+      ],
+      "takeaway": "DNS: name to IP. ARP: IP to MAC."
+    },
+    {
+      "id": "cs.arp.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A laptop at `192.168.1.20/24` sends a packet to a web server at `203.0.113.50`. Its ARP cache is empty. Whose MAC address does it ask for?",
+      "options": [
+        "The web server's, because the packet is going there",
+        "The default gateway's, because the server is remote",
+        "The DNS server's, because it knows remote hosts",
+        "Nobody's, because remote packets need no MAC"
+      ],
+      "answer": 1,
+      "explanation": "The server is outside the laptop's subnet, so the first hop is the router. The laptop ARPs for the gateway's IP and sends the frame to the router's MAC. The packet inside still carries the server's IP as its destination.",
+      "wrongNotes": [
+        "The final IP is the server's, but ARP broadcasts do not cross routers, so its MAC cannot be learned.",
+        "",
+        "DNS maps names to IPs; it does not carry the packet out of the network.",
+        "The packet still has to cross the local network in a frame, and a frame needs a MAC."
+      ],
+      "takeaway": "Far-away IP on the packet, nearby router's MAC on the frame."
+    },
+    {
+      "id": "cs.arp.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A laptop broadcasts \"Who has 192.168.1.30?\" on a network with 40 devices. What happens next?",
+      "options": [
+        "All receive it, and each replies with its MAC",
+        "Only the owner receives it, and it replies",
+        "All receive it, and only the owner replies",
+        "Only the router receives it, and it replies"
+      ],
+      "answer": 2,
+      "explanation": "The laptop cannot address the owner directly, so it uses the broadcast MAC that reaches everyone. The device that owns the IP answers straight back with its MAC. The laptop then stores the pair in its ARP cache for a while.",
+      "wrongNotes": [
+        "The request names one IP, so devices with other addresses simply ignore it.",
+        "The laptop does not know the owner's MAC yet, which is why it had to send to everyone.",
+        "",
+        "A broadcast goes to every device on the local network; no router lookup is needed for a local address."
+      ],
+      "takeaway": "ARP shouts the question to the room; one voice answers."
+    },
+    {
+      "id": "cs.arp.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "On an office network, a laptop's ARP cache suddenly maps the router's IP to a coworker's machine, and traffic flows through it. Which property of ARP made this possible?",
+      "options": [
+        "Requests are broadcast across every router",
+        "Cache entries are kept forever once learned",
+        "Replies are encrypted, so fakes go unnoticed",
+        "Replies are trusted without any proof of sender"
+      ],
+      "answer": 3,
+      "explanation": "ARP has no way to check who sent a reply. An attacker can claim \"the router's IP is at my MAC\", and the laptop stores it. Frames meant for the router then go to the attacker, which is called ARP spoofing or poisoning.",
+      "wrongNotes": [
+        "Broadcasts stop at routers, and this attack happens entirely inside the local network.",
+        "Entries expire after a while; the trouble is that a false one was accepted at all.",
+        "ARP has no encryption or authentication, so nothing can be checked.",
+        ""
+      ],
+      "takeaway": "ARP believes whoever answers, and spoofing abuses that trust."
+    }
+  ]
+}

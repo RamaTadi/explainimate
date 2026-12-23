@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.dbms-vs-file-system",
+  "questions": [
+    {
+      "id": "cs.dbms-vs-file-system.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "Billing and shipping each keep a customer's address in their own file. After a crash during an update, the two disagree. What is the root cause?",
+      "options": [
+        "The files are stored on a disk instead of in memory",
+        "The same fact is stored in two separate places",
+        "The files have the wrong access permissions set",
+        "The files are plain text instead of a binary format"
+      ],
+      "answer": 1,
+      "explanation": "Every copy of a fact must be changed together, and the file system does not know that the files are related. A crash between the two writes leaves them different. A DBMS stores the address once, so there is no second copy to forget.",
+      "wrongNotes": [
+        "Memory would lose everything in a crash; the problem is having two copies.",
+        "",
+        "Permissions decide who may open a file, not whether two files agree.",
+        "The two copies could drift apart in any format."
+      ],
+      "takeaway": "Two copies of one fact will disagree one day."
+    },
+    {
+      "id": "cs.dbms-vs-file-system.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Two programs read the same file. Each changes a different line, and each writes the whole file back. What is the likely result?",
+      "options": [
+        "Both changes are kept, as the lines differ",
+        "The second write is refused with an error",
+        "The second write erases the first change",
+        "The file system merges the two versions"
+      ],
+      "answer": 2,
+      "explanation": "Both programs started from the same old contents. The last one to save puts back its whole version, which does not contain the other's change. A DBMS coordinates simultaneous writers so that neither change is lost.",
+      "wrongNotes": [
+        "Each program writes the entire file, including its old copy of the other line.",
+        "A plain file system generally stores the bytes it is given and notices no conflict.",
+        "",
+        "It sees only bytes and does not know what a line means."
+      ],
+      "takeaway": "With plain files, the last one to save wins and nobody is told."
+    },
+    {
+      "id": "cs.dbms-vs-file-system.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A transfer must subtract from one account and add to another. The program crashes between the two steps. What does a DBMS transaction guarantee?",
+      "options": [
+        "The first step stays, and the second is run later",
+        "The crash is prevented, so both steps are applied",
+        "The first step stays, and a warning is then logged",
+        "The half-done change is undone, so neither applies"
+      ],
+      "answer": 3,
+      "explanation": "A transaction groups changes so that they apply all or nothing. If it is interrupted, the DBMS undoes the partial change when it restarts. The accounts are then as they were before the transfer.",
+      "wrongNotes": [
+        "The database does not know what the program meant to do next, so it cannot finish the job.",
+        "Programs can still crash; the transaction controls what is left behind.",
+        "Leaving half a change is what plain files do; a transaction does not allow it.",
+        ""
+      ],
+      "takeaway": "All or nothing: a crash can never leave half a transfer."
+    },
+    {
+      "id": "cs.dbms-vs-file-system.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Which of these jobs is a plain file good enough for?",
+      "options": [
+        "A log that one simple program appends to",
+        "Orders that several services update at once",
+        "Customer data that needs rules on each row",
+        "Sales data that gets new questions each day"
+      ],
+      "answer": 0,
+      "explanation": "A DBMS is extra software to run and adds some overhead. That pays off when data is shared, queried or must survive crashes in a consistent state. A single program adding lines to a log needs none of that.",
+      "wrongNotes": [
+        "",
+        "Simultaneous writers need coordination, which a file system does not give.",
+        "File permissions cover the whole file, so whoever opens it sees every row.",
+        "Each new question needs new parsing code, while a query language answers it directly."
+      ],
+      "takeaway": "Use a database for shared facts, and a file for a simple diary."
+    }
+  ]
+}

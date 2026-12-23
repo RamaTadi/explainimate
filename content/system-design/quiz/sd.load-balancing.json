@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.load-balancing",
+  "questions": [
+    {
+      "id": "sd.load-balancing.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does the least connections rule choose a server?",
+      "options": [
+        "It picks the one that has handled the fewest requests ever",
+        "It picks the one whose turn is next in a fixed cycle",
+        "It picks the one that is matched to the client's address",
+        "It picks the one with the fewest requests in progress"
+      ],
+      "answer": 3,
+      "explanation": "The load balancer keeps a count for each server: plus one when it forwards a request, minus one when the response is finished. The lowest count shows who is least busy right now. Slow requests keep a server's count high, so it gets fewer new ones.",
+      "wrongNotes": [
+        "The count goes down when a request finishes, so it shows current load, not history.",
+        "That is round robin, which never looks at how busy a server is.",
+        "That is IP hash, which always gives a client the same server.",
+        ""
+      ],
+      "takeaway": "Least connections joins the shortest queue."
+    },
+    {
+      "id": "sd.load-balancing.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A site uses round robin. Some requests are quick, while others are reports that take 30 seconds. One server is swamped while others sit idle. Why?",
+      "options": [
+        "Round robin sends the slowest requests to one chosen server",
+        "Round robin keeps each client on the same server for good",
+        "Round robin ignores how busy each server already is",
+        "Round robin stops working when there are over two servers"
+      ],
+      "answer": 2,
+      "explanation": "Round robin gives every server the next request in turn. A server stuck with several slow reports still gets its full share of new ones, so work piles up. Least connections would send new requests to the idle servers.",
+      "wrongNotes": [
+        "It doesn't look at request cost at all, so the pile-up is just bad luck that it never corrects.",
+        "Tying a client to a server is what IP hash does.",
+        "",
+        "It rotates through any number of servers; the uneven cost of requests is the issue."
+      ],
+      "takeaway": "Taking turns is only fair when every job is the same size."
+    },
+    {
+      "id": "sd.load-balancing.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A team uses IP hash: the client's address, modulo the number of servers. They go from 3 servers to 4. What is the side effect?",
+      "options": [
+        "Most clients are moved to a different server",
+        "Only the new server's share of clients is moved",
+        "No client moves, as their addresses are the same",
+        "The new server gets no clients until a restart"
+      ],
+      "answer": 0,
+      "explanation": "The server is worked out as the hash modulo the number of servers. Changing 3 to 4 changes the result for most clients. Anything the old server kept for them, such as cached data, is no longer where they land.",
+      "wrongNotes": [
+        "",
+        "That would be ideal, but plain modulo reshuffles most clients, not just a quarter of them.",
+        "The address is unchanged, but the number it is divided by isn't.",
+        "The new server number is in range right away, so many clients are sent to it."
+      ],
+      "takeaway": "Change the divisor, and almost everyone gets a new answer."
+    }
+  ]
+}

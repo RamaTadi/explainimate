@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.message-queue",
+  "questions": [
+    {
+      "id": "sd.message-queue.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A signup page puts \"email Ana\" in a message queue and replies at once. The email worker is down for an hour. What happens?",
+      "options": [
+        "Signup works, and the email is sent when the worker is back",
+        "Signup fails, since the email can't be sent right now",
+        "Signup works, but the email is lost as nobody took it",
+        "Signup waits for an hour, then replies to the user"
+      ],
+      "answer": 0,
+      "explanation": "The web app only has to add a message, so it doesn't depend on the worker. The queue stores the message until a consumer takes it. When the worker returns, it works through whatever has piled up.",
+      "wrongNotes": [
+        "",
+        "That is what happens with a direct call, where the web app waits for the email service.",
+        "The queue stores messages, so they wait instead of disappearing.",
+        "The web app replies as soon as the message is in the queue."
+      ],
+      "takeaway": "Drop it in the box and move on; it will be collected."
+    },
+    {
+      "id": "sd.message-queue.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A worker takes a message from the queue and crashes halfway through the work, before sending an ack. What does the queue do?",
+      "options": [
+        "Deletes the message, as a worker has already taken it",
+        "Sends the message back to the producer to be fixed",
+        "Hands the message out again, as it was never acknowledged",
+        "Marks the work as half done and resumes from there"
+      ],
+      "answer": 2,
+      "explanation": "An acknowledgement (ack) means \"done, you can delete it\". Until it comes, the queue keeps the message. After a crash with no ack, the message goes to a consumer again, so the work isn't lost.",
+      "wrongNotes": [
+        "Taking a message isn't the same as finishing it; only the ack removes it.",
+        "The producer has moved on, and the queue itself takes care of the redelivery.",
+        "",
+        "The queue doesn't know what the worker did; it can only hand over the whole message again."
+      ],
+      "takeaway": "No ack means not done, so it comes round again."
+    },
+    {
+      "id": "sd.message-queue.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Which task should NOT be moved behind a message queue?",
+      "options": [
+        "Resizing a photo after the user has uploaded it",
+        "Showing a user their account balance on a page",
+        "Sending a notification after somebody likes a post",
+        "Building a long report that is emailed when ready"
+      ],
+      "answer": 1,
+      "explanation": "With a queue, the work happens later and the producer gets no result right away. The page can't be shown until the balance is known, so it needs a direct answer. The other tasks can finish a little later without anyone waiting.",
+      "wrongNotes": [
+        "The upload can be confirmed at once, and the smaller sizes can be made in the background.",
+        "",
+        "Nobody minds if it arrives a few seconds later, so it is a classic use of a queue.",
+        "The user isn't waiting on the page, so it can run at the worker's own pace."
+      ],
+      "takeaway": "Queue the work, not the answer someone is waiting for."
+    }
+  ]
+}

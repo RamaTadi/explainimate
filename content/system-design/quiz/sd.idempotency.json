@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.idempotency",
+  "questions": [
+    {
+      "id": "sd.idempotency.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which request is NOT idempotent, meaning that repeating it can change the result?",
+      "options": [
+        "`PUT /users/7` with the name \"Ana\"",
+        "`POST /payments` with an amount of 50",
+        "`DELETE /users/7` for an old account",
+        "`GET /users/7` to show a profile"
+      ],
+      "answer": 1,
+      "explanation": "An operation is idempotent if doing it twice has the same effect as doing it once. This `POST` creates a new payment each time, so two sends mean two charges. The others only read, set a fixed value or make sure something is gone.",
+      "wrongNotes": [
+        "It does change data, but setting the same name twice still leaves the name as Ana.",
+        "",
+        "Deleting feels drastic, but after a second delete the user is still just deleted.",
+        "It only reads, so repeating it changes nothing."
+      ],
+      "takeaway": "Setting is safe to repeat; adding or creating is not."
+    },
+    {
+      "id": "sd.idempotency.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A payment request times out, so the app retries it. Which idempotency key should the retry send?",
+      "options": [
+        "The same key as the first attempt, as it is the same payment",
+        "A new key, as each request must be unique",
+        "No key, as the first one has already been used up",
+        "The customer's id, as it never changes between tries"
+      ],
+      "answer": 0,
+      "explanation": "The key names the payment the customer intends to make, not the network request. If the first attempt went through, the server finds the key and returns the saved result without charging. A new key would look like a new payment.",
+      "wrongNotes": [
+        "",
+        "This mixes up the request with the payment, and the server would charge the card again.",
+        "Without a key, the server can't recognise the retry and may charge twice.",
+        "Then the customer's next real payment would also be treated as a repeat and skipped."
+      ],
+      "takeaway": "One key per intention, not per attempt."
+    },
+    {
+      "id": "sd.idempotency.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A server charges the card in its own database, commits, and then saves the idempotency key in a second transaction. What can go wrong?",
+      "options": [
+        "The key is saved twice, so later payments are refused",
+        "Two transactions are slower, so the client always times out",
+        "A crash between the two leaves a charge with no key saved",
+        "The saved key would block the customer from paying again"
+      ],
+      "answer": 2,
+      "explanation": "If the server dies after the first commit, the charge exists but the key doesn't. The retry looks like a brand-new payment and is charged again. Saving both in one transaction means either both are recorded or neither is.",
+      "wrongNotes": [
+        "A key belongs to one payment, and other payments have keys of their own.",
+        "The extra time is small; the danger is what happens if the server crashes in between.",
+        "",
+        "A genuinely new payment uses a new key, so an old key never blocks it."
+      ],
+      "takeaway": "The deed and the record of the deed must be saved together."
+    },
+    {
+      "id": "sd.idempotency.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The server has already handled payment key `a1f9` and saved the response. The same key arrives again. What does the server do?",
+      "options": [
+        "Returns an error, since a key can't be used again",
+        "Charges the card again and replaces the saved response",
+        "Cancels the first charge and then makes a new one",
+        "Returns the saved response without charging the card"
+      ],
+      "answer": 3,
+      "explanation": "A known key means this payment has already been done. The server skips the charge and replays the stored answer. The client gets the reply it missed the first time, and the card is charged once.",
+      "wrongNotes": [
+        "Reuse on a retry is the whole purpose, and an error would leave the client unsure about the payment.",
+        "That is what happens without a key; the key exists to prevent it.",
+        "There is nothing wrong with the first charge, so it doesn't need to be undone.",
+        ""
+      ],
+      "takeaway": "Seen this key before? Replay the answer, don't repeat the action."
+    }
+  ]
+}

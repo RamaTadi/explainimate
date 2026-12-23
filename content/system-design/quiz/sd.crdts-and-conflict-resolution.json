@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.crdts-and-conflict-resolution",
+  "questions": [
+    {
+      "id": "sd.crdts-and-conflict-resolution.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Replicas A and B of a like counter both show 10. While cut off, A counts 2 more likes and B counts 3 more. Last write wins keeps B's value. What is the result?",
+      "options": [
+        "13, so A's two likes are lost",
+        "15, so all the new likes are kept",
+        "25, so the first ten are counted twice",
+        "12, so B's three likes are dropped"
+      ],
+      "answer": 0,
+      "explanation": "Last write wins picks the newest value and throws the other away. B's value is 10 + 3 = 13, and it knows nothing of A's two likes. A single number does not hold enough information to merge correctly.",
+      "wrongNotes": [
+        "",
+        "This is the right total, but last write wins keeps one value and does not combine them.",
+        "This comes from adding 12 and 13, which is a different and also wrong way to merge.",
+        "This would be A's value, but the question says B's was kept."
+      ],
+      "takeaway": "Last write wins, and the other write simply vanishes."
+    },
+    {
+      "id": "sd.crdts-and-conflict-resolution.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A CRDT counter keeps one slot per replica. A holds `{A: 8, B: 4}` and B holds `{A: 6, B: 7}`. What is the total after merging?",
+      "options": [
+        "13",
+        "10",
+        "15",
+        "25"
+      ],
+      "answer": 2,
+      "explanation": "The merge takes the larger number in each slot, giving `{A: 8, B: 7}`, and the sum is 15. The larger number is always the newer one, because each replica only ever raises its own slot. Nothing is lost or counted twice.",
+      "wrongNotes": [
+        "This is only B's own total (6 + 7), as last write wins might keep.",
+        "This takes the smaller number of each slot, which throws away new likes.",
+        "",
+        "This adds all four numbers and counts the shared likes twice."
+      ],
+      "takeaway": "One slot each, keep the biggest, then add up."
+    },
+    {
+      "id": "sd.crdts-and-conflict-resolution.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Which need can a CRDT not meet without one place that decides?",
+      "options": [
+        "A text that two people edit at once",
+        "Stock that must never fall below zero",
+        "A like counter that merges in any order",
+        "A set where an add beats a removal"
+      ],
+      "answer": 1,
+      "explanation": "Each replica accepts changes without asking the others. Two replicas could each sell the last item, and a merge can only combine the sales, not undo them. A rule across all replicas needs coordination before the write.",
+      "wrongNotes": [
+        "CRDTs for shared text editing exist and merge both people's changes.",
+        "",
+        "This is the classic CRDT: one slot per replica, merged by the maximum.",
+        "Set CRDTs exist for this, as the rule can be applied during the merge."
+      ],
+      "takeaway": "CRDTs always agree in the end, but they cannot say no in time."
+    }
+  ]
+}

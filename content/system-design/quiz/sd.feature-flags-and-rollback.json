@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.feature-flags-and-rollback",
+  "questions": [
+    {
+      "id": "sd.feature-flags-and-rollback.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A team deploys a new checkout with its feature flag at 0%. What is the situation right after the deploy?",
+      "options": [
+        "The code is not on the servers until the flag is raised",
+        "The code is live for everyone, but errors are hidden",
+        "The code is on the servers, but no user runs it",
+        "The code runs for the staff's accounts and no others"
+      ],
+      "answer": 2,
+      "explanation": "A deploy puts code on servers, while a release lets users run it. The flag is read at run time, and at 0% every user takes the old path. The team can release later by changing the flag, without another deploy.",
+      "wrongNotes": [
+        "The flag doesn't move code; the new path is already there, just switched off.",
+        "At 0% nobody enters the new path, so there is nothing to hide.",
+        "",
+        "That would need a rule for those accounts; 0% simply means nobody."
+      ],
+      "takeaway": "Deploy ships the code; the flag opens the door."
+    },
+    {
+      "id": "sd.feature-flags-and-rollback.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A new checkout is on for 5% of users behind a flag, and its error rate jumps. What is the best first move?",
+      "options": [
+        "Turn the flag off, then look for the cause",
+        "Redeploy the previous version, then look for the cause",
+        "Raise the flag to 25% to collect more error data",
+        "Leave the flag alone and write a fix straight away"
+      ],
+      "answer": 0,
+      "explanation": "Turning the flag to 0% sends everyone back to the old path within seconds, with no build or deploy. Users stop being hurt right away. You can then investigate calmly.",
+      "wrongNotes": [
+        "",
+        "A rollback works too, but it takes minutes, and the flag stops this feature in seconds.",
+        "The signal is already bad, so widening it only hurts more users.",
+        "Users keep hitting errors the whole time you are coding, testing and deploying."
+      ],
+      "takeaway": "Stop the bleeding first, investigate second."
+    },
+    {
+      "id": "sd.feature-flags-and-rollback.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A percentage rollout picks a random number on every request. Users complain that the checkout keeps switching between two designs. What is the fix?",
+      "options": [
+        "Lower the percentage so that fewer users are affected",
+        "Pick the random number once per server at startup",
+        "Redeploy the servers so they all agree on the flag",
+        "Hash the user id into a fixed bucket and compare that"
+      ],
+      "answer": 3,
+      "explanation": "A hash of the same user id always gives the same bucket from 0 to 99. The user is either below the percentage or not, on every request. Their experience stays steady, and raising the percentage only adds new users.",
+      "wrongNotes": [
+        "Fewer requests would hit the new design, but those users would still flicker between versions.",
+        "Users move between servers, so they would still see different versions on different requests.",
+        "The servers do agree on the percentage; it is the fresh dice roll on each request that differs.",
+        ""
+      ],
+      "takeaway": "Roll by who the user is, not by a dice throw each time."
+    },
+    {
+      "id": "sd.feature-flags-and-rollback.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A flagged feature writes wrong prices to the database for an hour. The team turns the flag off. What state is the system in?",
+      "options": [
+        "The bad rows are removed, as the flag undoes the feature",
+        "No new bad rows appear, but the existing ones remain",
+        "Bad rows keep coming until the old version is redeployed",
+        "The bad rows would be fixed by a rollback, though not by a flag"
+      ],
+      "answer": 1,
+      "explanation": "The flag only chooses which code runs from now on. It stops new damage, but rows already written stay in the database. A code rollback has the same limit, so data changes need their own repair plan.",
+      "wrongNotes": [
+        "Turning a flag off doesn't reverse actions the feature has already taken.",
+        "",
+        "Every server reads the flag at run time, so the new path stops within seconds.",
+        "A rollback replaces code, not data, so it leaves the rows as they are too."
+      ],
+      "takeaway": "Flags and rollbacks rewind code, never data."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.read-heavy-vs-write-heavy",
+  "questions": [
+    {
+      "id": "sd.read-heavy-vs-write-heavy.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A news site has about 100 reads for every write, and its database is overloaded. What is the best first step?",
+      "options": [
+        "Put a queue in front of the database for writes",
+        "Shard the articles, so the writes are spread out",
+        "Save the new articles to the database in batches",
+        "Add a cache for the articles that are read often"
+      ],
+      "answer": 3,
+      "explanation": "The same articles are read again and again. A cache keeps them in fast memory, so most reads never reach the database. Read replicas can then share what remains.",
+      "wrongNotes": [
+        "Writes are only a tiny part of the load, so smoothing them changes little.",
+        "Sharding is a heavy step that is mainly for write load, which is not the problem.",
+        "Batching reduces write cost, and there are few writes here.",
+        ""
+      ],
+      "takeaway": "Reads repeat, so read-heavy systems should cache first."
+    },
+    {
+      "id": "sd.read-heavy-vs-write-heavy.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Sensors send 50 writes for each read, and the database cannot keep up. Someone suggests adding read replicas. Why will this not help?",
+      "options": [
+        "Every replica must also apply every write",
+        "Replicas can only be used with a small database",
+        "Replicas are always slower than the main database",
+        "Replicas would make the few reads less reliable"
+      ],
+      "answer": 0,
+      "explanation": "A replica is a full copy, so each write has to be repeated on it. More replicas mean more total write work, while the main database still takes every write. Queues, batching and sharding are what help with writes.",
+      "wrongNotes": [
+        "",
+        "Size is not the obstacle; replicas simply add capacity for reads, not writes.",
+        "They can be just as fast; the point is which work they take over.",
+        "The reads may even improve, but they are not what overloads the system."
+      ],
+      "takeaway": "Replicas share out the reads but repeat every write."
+    },
+    {
+      "id": "sd.read-heavy-vs-write-heavy.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why can sharding help a write-heavy system when a cache cannot?",
+      "options": [
+        "Each shard keeps recent writes in memory only",
+        "Each shard holds a full copy of all the data",
+        "Each shard stores only part of the writes",
+        "Each shard drops the writes that nobody reads"
+      ],
+      "answer": 2,
+      "explanation": "A cache can answer a repeated read without the database, but a write still has to be saved somewhere. Sharding divides the data by a key such as device id, so each database takes only its own part. The total work stays the same, but it is spread out.",
+      "wrongNotes": [
+        "Writes must be stored durably; keeping them only in memory would risk losing them.",
+        "That describes replicas; a shard holds just one slice of the data.",
+        "",
+        "No write is dropped, because every one still has to be stored."
+      ],
+      "takeaway": "You can skip a repeated read, but never a write, so spread the writes out."
+    },
+    {
+      "id": "sd.read-heavy-vs-write-heavy.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Devices send short bursts of 20,000 writes per second, but the average is far below what the database can handle. What helps most?",
+      "options": [
+        "A CDN that keeps copies of the readings close to the devices",
+        "A queue that takes the bursts and feeds the database steadily",
+        "A cache that answers the writes without using the database",
+        "A read replica that takes over when the database is too busy"
+      ],
+      "answer": 1,
+      "explanation": "The database can manage the average but not the peak. A queue accepts the writes as fast as they come and holds them for a moment. Workers then save them in batches at a pace that the database can handle.",
+      "wrongNotes": [
+        "A CDN serves copies of files to readers; it does not take in writes.",
+        "",
+        "A cache can answer reads, but each write must still be stored.",
+        "Replicas do not accept writes; they repeat those of the primary."
+      ],
+      "takeaway": "A queue turns a flood of writes into a steady stream."
+    }
+  ]
+}

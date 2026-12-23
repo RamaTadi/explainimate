@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.cdn-cache-control",
+  "questions": [
+    {
+      "id": "sd.cdn-cache-control.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "An edge caches `app.css` at 9 a.m. with `max-age=86400` (one day). You deploy a new `app.css` at noon under the same name. What does the edge serve at 1 p.m.?",
+      "options": [
+        "The new file",
+        "An error page",
+        "The old file",
+        "A mix of both"
+      ],
+      "answer": 2,
+      "explanation": "`max-age` tells the edge that it may serve its copy for that long without asking again. At 1 p.m. only four hours have passed. The edge therefore has no reason to check, and it keeps serving the old file.",
+      "wrongNotes": [
+        "The edge does not watch the origin; it may use its copy until the time runs out.",
+        "The edge has a copy that is still valid, so it has no reason to fail.",
+        "",
+        "An edge returns whole files, and it holds only the old one."
+      ],
+      "takeaway": "max-age is a promise not to ask again, even if you deploy."
+    },
+    {
+      "id": "sd.cdn-cache-control.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You put a hash of the content in file names, such as `app.7c1e.css`. How do users get a new version after a deploy?",
+      "options": [
+        "The HTML points to a new name, which no edge has cached",
+        "The new file replaces the old one under the same name",
+        "The browser asks the origin about each file on every visit",
+        "The edge compares the hash and deletes its older copy"
+      ],
+      "answer": 0,
+      "explanation": "When the content changes, so does the hash, and the file gets a new name. A new name is a new address, so every edge misses and fetches it. The old file can stay in the caches without harm.",
+      "wrongNotes": [
+        "",
+        "The content changed, so the hash and the name change as well.",
+        "Hashed files are cached for a long time, so that these questions are not needed.",
+        "An edge treats the name as a plain address and does not compare hashes."
+      ],
+      "takeaway": "New content, new name, new URL: nothing old is in the way."
+    },
+    {
+      "id": "sd.cdn-cache-control.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A site uses hashed file names. Which caching setup is right?",
+      "options": [
+        "A short time for both, as either file can change at any time",
+        "A short time for hashed files, a long time for the HTML",
+        "A long time for both, as the hash also covers the HTML",
+        "A long time for hashed files, a short time for the HTML"
+      ],
+      "answer": 3,
+      "explanation": "A hashed file's content can never change under that name, so its copy is always right. The HTML is what points to the current names, and its address stays the same. It must be checked often so users learn about new names quickly.",
+      "wrongNotes": [
+        "A hashed file never changes under its name, so a short time only adds needless trips.",
+        "With long-lived HTML, users would keep seeing the old list of names.",
+        "The HTML keeps the same address, so its cached copy would hide the new names.",
+        ""
+      ],
+      "takeaway": "Cache the parts for ever, but keep the list of parts fresh."
+    },
+    {
+      "id": "sd.cdn-cache-control.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You purge `/app.css` from the CDN after a bad deploy. Some returning visitors still see the broken styles. Why?",
+      "options": [
+        "The purge removed the file from the origin server",
+        "Their browsers still hold their own cached copy",
+        "The edges must wait for max-age before a purge works",
+        "The purge renamed the file, so the old link is broken"
+      ],
+      "answer": 1,
+      "explanation": "Browsers follow the same `Cache-Control` header and keep their own copies. A purge reaches the CDN's edges, not users' machines. Versioned file names avoid this, because the page then asks for a different address.",
+      "wrongNotes": [
+        "A purge deletes copies at the edges and leaves the origin alone.",
+        "",
+        "A purge exists to remove copies before their time is up.",
+        "A purge does not rename anything; new names come from cache busting."
+      ],
+      "takeaway": "A purge cleans the edges, not your users' browsers."
+    }
+  ]
+}

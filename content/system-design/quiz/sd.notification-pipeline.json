@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.notification-pipeline",
+  "questions": [
+    {
+      "id": "sd.notification-pipeline.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The message broker delivers the event \"order 77 shipped\" for Bo twice. The pipeline removes duplicates using the key `evt-77:bo`. What does Bo receive?",
+      "options": [
+        "One notification",
+        "Two notifications",
+        "No notification, as both are dropped",
+        "One now and one after the key expires"
+      ],
+      "answer": 0,
+      "explanation": "The first event finds no key, so the service stores `evt-77:bo` and continues. The second event builds the same key, sees that it is already there and stops. The broker may deliver twice, but the user is told once.",
+      "wrongNotes": [
+        "",
+        "That is what would happen without the check; the second event finds its key already stored.",
+        "The first event finds no key, so it goes through; only the repeat is dropped.",
+        "The duplicate is dropped, not held back for later."
+      ],
+      "takeaway": "Delivery may happen twice; a stored key makes the message happen once."
+    },
+    {
+      "id": "sd.notification-pipeline.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A promotion goes to 5 million users. During the send, login codes arrive ten minutes late. What change fixes this?",
+      "options": [
+        "Longer waits between retries when the provider fails",
+        "A dead-letter queue for the messages that are delayed",
+        "One bigger queue, so all the messages fit in together",
+        "Separate high and low priority queues, with high served first"
+      ],
+      "answer": 3,
+      "explanation": "In one shared queue, a login code waits behind every promotion that arrived before it. With two queues, workers empty the urgent one first. The promotion can take as long as it needs without delaying anyone's login.",
+      "wrongNotes": [
+        "Backoff protects a failing provider; here nothing failed, the codes were just stuck in line.",
+        "That queue holds messages that keep failing, and these were only waiting.",
+        "The codes would still wait behind 5 million promotions.",
+        ""
+      ],
+      "takeaway": "Urgent and bulk messages should never stand in the same line."
+    },
+    {
+      "id": "sd.notification-pipeline.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "The order service calls the email provider directly during checkout. One day the provider becomes very slow. What happens, and what is the better design?",
+      "options": [
+        "Checkout becomes slow; send the email before saving the order",
+        "Checkout becomes slow; publish an event and send the email later",
+        "Checkout is fine; the email is just delivered a little later",
+        "Checkout is fine; the provider keeps its own queue of emails"
+      ],
+      "answer": 1,
+      "explanation": "A direct call ties checkout to the provider's speed. If the order service only publishes \"order placed\" and moves on, a separate notification service sends the email. A slow provider then causes a longer queue, not a slow checkout.",
+      "wrongNotes": [
+        "Changing the order of steps does not help, because the buyer still waits for the provider.",
+        "",
+        "That would be true with a queue, but here checkout waits for the provider to answer.",
+        "The order service still waits for the provider to accept the request."
+      ],
+      "takeaway": "Announce the event and move on; never make checkout wait for an email."
+    }
+  ]
+}

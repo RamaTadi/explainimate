@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.jit-compilation",
+  "questions": [
+    {
+      "id": "cs.jit-compilation.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "\"Is Java compiled or interpreted?\" Which answer is right?",
+      "options": [
+        "Compiled only: `javac` produces machine code for your CPU",
+        "Interpreted only: the JVM reads the Java source line by line",
+        "Both: interpreted while testing, and compiled when released",
+        "Both: compiled to bytecode, then interpreted and JIT-compiled"
+      ],
+      "answer": 3,
+      "explanation": "First, `javac` turns the source into bytecode ahead of time. Then the JVM interprets that bytecode and counts how often methods run. The JIT (just-in-time) compiler turns the busy ones into machine code during the run.",
+      "wrongNotes": [
+        "`javac` produces bytecode, which is meant for the JVM and not for a real chip.",
+        "The JVM never sees your source; it runs bytecode, and compiles the busy parts.",
+        "There are no two such modes; both things happen in every normal run.",
+        ""
+      ],
+      "takeaway": "Source to bytecode before the run; hot bytecode to machine code during it."
+    },
+    {
+      "id": "cs.jit-compilation.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A Java service answers slowly for the first moments after each restart, then speeds up, with no change in load. What is the likely reason?",
+      "options": [
+        "Its source code is compiled to bytecode again at each start",
+        "Its hot methods are interpreted until the JIT compiles them",
+        "Its bytecode is first translated for this type of processor",
+        "Its methods are all compiled first, before any request runs"
+      ],
+      "answer": 1,
+      "explanation": "At the start, the JVM interprets the bytecode, which begins at once but runs slower. As methods prove to be hot, the JIT compiles them to machine code and keeps it in memory. This speeding-up is called warm-up, and a restart begins it again.",
+      "wrongNotes": [
+        "`javac` did that ahead of time, and the bytecode is stored in `.class` files.",
+        "",
+        "Nothing is translated all at once; the JVM starts interpreting bytecode right away.",
+        "The JIT does not compile everything up front; it waits to see what is hot."
+      ],
+      "takeaway": "A JIT program needs a warm-up before it runs at full speed."
+    },
+    {
+      "id": "cs.jit-compilation.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "In a Java program, `setup()` runs once and `add()` runs a million times. Why does the JIT compile `add()` but leave `setup()` interpreted?",
+      "options": [
+        "Compiling `setup()` would give the wrong result",
+        "Compiling `setup()` is impossible, as it has no loop",
+        "Compiling `setup()` would cost more time than it saves",
+        "Compiling `setup()` was already done by `javac`"
+      ],
+      "answer": 2,
+      "explanation": "Compiling takes time and memory. For `add()`, that cost is paid back over a million faster calls. For `setup()` there is no later call to benefit, so the JVM just interprets it.",
+      "wrongNotes": [
+        "Compiled and interpreted code do the same thing; only the speed differs.",
+        "Any method can be compiled; the question is whether it is worth it.",
+        "",
+        "`javac` gave both methods the same treatment: it turned them into bytecode."
+      ],
+      "takeaway": "Compile what repeats; interpret what runs once."
+    }
+  ]
+}

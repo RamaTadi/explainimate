@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.timeouts",
+  "questions": [
+    {
+      "id": "sd.timeouts.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "The payment service hangs, and soon even the shop's home page stops loading, although it never uses payments. The payment calls have no timeout. Why does the home page fail?",
+      "options": [
+        "All worker threads are stuck waiting for payments",
+        "The home page secretly calls the payment service too",
+        "The payment service sends too many replies at once",
+        "The browser blocks a site after a failed payment"
+      ],
+      "answer": 0,
+      "explanation": "A server has a limited number of worker threads, and each waiting request holds one. Without a timeout, threads that call the hung service never come back. Once all are stuck, no thread is free, not even for a simple page.",
+      "wrongNotes": [
+        "",
+        "The page has no link to payments; what they share is the pool of worker threads.",
+        "A hung service sends no replies at all, and that silence is what holds the threads.",
+        "The browser would show the page, but the server has no free thread to answer it."
+      ],
+      "takeaway": "Without a timeout, one stuck dependency can use up every worker you have."
+    },
+    {
+      "id": "sd.timeouts.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A user gives up after 5 seconds, and the gateway gives up on your service after 4. Healthy payment calls take up to 0.8 seconds. Which timeout suits your call to the payment service?",
+      "options": [
+        "0.5 seconds",
+        "4 seconds",
+        "2 seconds",
+        "10 seconds"
+      ],
+      "answer": 2,
+      "explanation": "A timeout should be longer than a normal slow answer and shorter than the deadline of whoever waits on you. Two seconds is well above 0.8, so healthy calls finish. It is also below the gateway's 4, leaving time to return a clear error.",
+      "wrongNotes": [
+        "Failing fast sounds good, but this would cut off healthy calls that take up to 0.8 seconds.",
+        "The gateway gives up at the same moment, so there is no time left to send a useful reply.",
+        "",
+        "The gateway and user are long gone by then, while your thread still waits."
+      ],
+      "takeaway": "Longer than a healthy call, shorter than the caller's patience."
+    },
+    {
+      "id": "sd.timeouts.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "This call has worked for months. What risk does it carry?\n```python\nrequests.post(PAYMENT_URL, json=order)\n```",
+      "options": [
+        "It may charge twice, as the library retries",
+        "It may wait forever, as no timeout is set",
+        "It may fail early, as the default timeout is short",
+        "It may lose the order, as no thread waits for it"
+      ],
+      "answer": 1,
+      "explanation": "The `requests` library has no timeout by default, so the call waits as long as the other side stays silent. While the service is healthy, nobody notices. On the day it hangs, each call holds a thread, a connection and memory until the server runs out.",
+      "wrongNotes": [
+        "It makes a single attempt here; a retry would have to be added on purpose.",
+        "",
+        "This assumes a default timeout exists, but this library waits without a limit.",
+        "It is the opposite: a thread does wait, and may never be released."
+      ],
+      "takeaway": "A missing timeout is invisible until the day the other side goes silent."
+    },
+    {
+      "id": "sd.timeouts.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A call to charge a card times out after 2 seconds. What does your code know at this point?",
+      "options": [
+        "The charge failed, so sending it again is always safe",
+        "The charge worked, but the reply was lost on its way",
+        "The charge was cancelled when the timer reached zero",
+        "It stopped waiting; the card may or may not be charged"
+      ],
+      "answer": 3,
+      "explanation": "A timeout only says that no answer came in time. The request could have been lost, or the charge could have worked with a slow reply. So retry only if the call is safe to repeat, or check the status first.",
+      "wrongNotes": [
+        "No reply is not a 'no': the first charge may have worked, and a retry could charge twice.",
+        "This is possible, but the code cannot tell it apart from a request that never arrived.",
+        "The timer is on your side only; it does not stop work at the payment service.",
+        ""
+      ],
+      "takeaway": "A timeout means 'unknown', not 'failed'."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.nosql-families",
+  "questions": [
+    {
+      "id": "sd.nosql-families.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "An app stores login sessions. It always reads a session by its id and uses the whole value. Which NoSQL family is the most natural fit?",
+      "options": [
+        "Graph",
+        "Wide-column",
+        "Key-value",
+        "Document"
+      ],
+      "answer": 2,
+      "explanation": "The only question asked is \"give me the value for this key\". A key-value store does exactly that, like a giant dictionary, and very quickly. You would give up searching inside the values, but this app never needs that.",
+      "wrongNotes": [
+        "A graph store shines when you follow links between things, and a session lookup follows none.",
+        "It is built for huge write streams read by key and range, which is more than this needs.",
+        "",
+        "It could work, but its extra feature is searching by fields inside, which this app never does."
+      ],
+      "takeaway": "One key in, one whole value out: that is key-value."
+    },
+    {
+      "id": "sd.nosql-families.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A chat app writes a huge number of messages. It mostly asks for \"the latest 50 messages of this chat\". Why does wide-column fit?",
+      "options": [
+        "It stores each chat as one JSON record read whole",
+        "It finds the chat by row key and reads a sorted range",
+        "It joins the chat, user and message tables quickly",
+        "It follows the links from each message to its author"
+      ],
+      "answer": 1,
+      "explanation": "Wide-column stores find a row by its key and keep that row's columns sorted. So \"this chat, newest 50\" is one lookup plus a short scan. Rows are spread over many machines by key, which is how it takes in so many writes.",
+      "wrongNotes": [
+        "That describes a document store, and loading the whole chat to show 50 messages is wasteful.",
+        "",
+        "Joins are a strength of relational databases, not of this family.",
+        "Following relationships is what a graph store is for."
+      ],
+      "takeaway": "Wide-column: huge writes, read back as \"this key, this range\"."
+    },
+    {
+      "id": "sd.nosql-families.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A shop keeps carts in a key-value store, with the user id as the key. A manager asks: \"Which carts contain shoes?\" Why is this hard?",
+      "options": [
+        "The store is too slow to look up a single cart by its key",
+        "The store cannot hold a list of items as a value",
+        "The store needs a join between carts and products",
+        "The store cannot search inside values, only fetch by key"
+      ],
+      "answer": 3,
+      "explanation": "A key-value store treats the value as a sealed box. You can put it in and take it out by key, but you cannot ask about its contents. If that question is common, a document store can search by fields inside each record.",
+      "wrongNotes": [
+        "Lookups by key are what this store does best.",
+        "It can store any value, including a list; it just does not look inside.",
+        "The problem comes earlier: it has no way to find carts by what they contain.",
+        ""
+      ],
+      "takeaway": "A key-value store hands you the box; it never looks inside."
+    },
+    {
+      "id": "sd.nosql-families.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A social app often asks: \"Who are the friends of my friends' friends?\" Which kind of database is built for this question?",
+      "options": [
+        "Graph, as it follows links from node to node",
+        "Document, as each user is one complete record",
+        "Key-value, as each user can be found by an id",
+        "Wide-column, as it can hold billions of users"
+      ],
+      "answer": 0,
+      "explanation": "A graph database stores things as nodes and relationships as links between them. A question with several hops simply follows the links. Other databases would need repeated joins or lookups for each hop.",
+      "wrongNotes": [
+        "",
+        "One read gives you one person; each further step needs another round of lookups.",
+        "Finding a user is quick, but the store knows nothing about how users are connected.",
+        "Size is not the difficulty here; hopping through relationships is."
+      ],
+      "takeaway": "Many hops through relationships? Think graph."
+    }
+  ]
+}

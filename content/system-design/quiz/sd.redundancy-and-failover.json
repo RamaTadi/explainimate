@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.redundancy-and-failover",
+  "questions": [
+    {
+      "id": "sd.redundancy-and-failover.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In an active-passive setup, what does the standby do while everything is healthy?",
+      "options": [
+        "Copies the primary's data and watches its heartbeat",
+        "Serves half of the requests to share the load",
+        "Stays switched off until someone starts it by hand",
+        "Accepts writes and sends them on to the primary"
+      ],
+      "answer": 0,
+      "explanation": "The standby keeps itself ready: it has an up-to-date copy and listens for the \"I am alive\" messages. It serves no users, so its hardware is mostly idle. When the heartbeats stop, it can take over.",
+      "wrongNotes": [
+        "",
+        "That is active-active, where every copy handles live traffic.",
+        "It must be running, or it would not have the data or notice the failure.",
+        "There is one writer, the primary, and the standby serves nothing."
+      ],
+      "takeaway": "Active-passive: one plays, one waits on the bench, warmed up."
+    },
+    {
+      "id": "sd.redundancy-and-failover.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Two active-active servers each run at 80% of their capacity. One of them dies. What happens?",
+      "options": [
+        "The other one takes over with no visible effect",
+        "The standby is promoted and takes the other half",
+        "Half of the users get errors until it is repaired",
+        "The other one is overloaded and may fail as well"
+      ],
+      "answer": 3,
+      "explanation": "The load balancer sends all the traffic to the survivor. That adds up to 160% of what one server can handle. With two copies, each should stay at about half or below, so that one can carry everything.",
+      "wrongNotes": [
+        "That needs spare room, and 80% plus 80% is far more than one server can do.",
+        "There is no standby here, because in active-active both copies already work.",
+        "The load balancer moves them to the survivor, and overload is what goes wrong then.",
+        ""
+      ],
+      "takeaway": "With two active copies, keep each under half full, or one failure becomes two."
+    },
+    {
+      "id": "sd.redundancy-and-failover.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why do stateless app servers usually run active-active, while a single-writer database does not?",
+      "options": [
+        "App servers fail less often, so they do not need a standby",
+        "Any app server can answer any request, as none holds its own data",
+        "App servers are cheaper, so leaving one idle costs nothing",
+        "A database cannot be copied, so only one can ever exist"
+      ],
+      "answer": 1,
+      "explanation": "A stateless server keeps no data of its own, so requests can go to any copy without coordination. Two databases that both accept writes must keep agreeing with each other, which is hard. A single writer avoids that problem.",
+      "wrongNotes": [
+        "They fail as well; the difference is how easily another copy can step in.",
+        "",
+        "Active-active leaves nothing idle, and price is not the deciding point.",
+        "A database can be copied; the hard part is having two copies that both accept writes."
+      ],
+      "takeaway": "Sharing work is easy when there is no data to agree on."
+    }
+  ]
+}

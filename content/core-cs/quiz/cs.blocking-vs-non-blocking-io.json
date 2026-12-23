@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.blocking-vs-non-blocking-io",
+  "questions": [
+    {
+      "id": "cs.blocking-vs-non-blocking-io.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A thread calls `sock.recv(4096)` on a normal blocking socket, and no data has arrived yet. What happens?",
+      "options": [
+        "The call returns an error straight away",
+        "The thread loops and uses the CPU fully",
+        "The whole computer pauses for the data",
+        "The thread sleeps until bytes arrive"
+      ],
+      "answer": 3,
+      "explanation": "A blocking call does not return until it has a result. The operating system puts the calling thread to sleep and wakes it when bytes arrive. It is simple to write, but that thread can do nothing else meanwhile.",
+      "wrongNotes": [
+        "Returning at once with 'not ready' is what a non-blocking socket does.",
+        "The operating system puts the thread to sleep, so waiting uses almost no CPU.",
+        "Only the calling thread waits; the CPU runs other threads meanwhile.",
+        ""
+      ],
+      "takeaway": "Blocking means: I will not come back until I have it."
+    },
+    {
+      "id": "cs.blocking-vs-non-blocking-io.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A program sets a socket to non-blocking and calls `recv` in a tight loop until data comes. It works, but one CPU core sits at 100%. Why?",
+      "options": [
+        "It polls nonstop, and most answers are empty",
+        "It blocks nonstop, and blocked calls use CPU",
+        "It receives data faster than it can be handled",
+        "It starts a new thread for every call it makes"
+      ],
+      "answer": 0,
+      "explanation": "A non-blocking call returns at once even when nothing is ready. Asking again immediately, called polling, turns waiting into constant work. It is better to do other work or be notified when data is ready.",
+      "wrongNotes": [
+        "",
+        "A blocked thread is asleep and uses almost no CPU; this thread never sleeps.",
+        "The loop is spinning because there is no data yet, not because there is too much.",
+        "Non-blocking calls run in the same thread and return at once; no threads are created."
+      ],
+      "takeaway": "Polling too fast is asking 'are we there yet?' a million times a second."
+    },
+    {
+      "id": "cs.blocking-vs-non-blocking-io.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Code sets a socket to non-blocking, then loops: try to read, do nothing else, try again until data arrives. How is this best described?",
+      "options": [
+        "Non-blocking calls, so asynchronous code",
+        "Non-blocking calls, but synchronous code",
+        "Blocking calls, but asynchronous code",
+        "Blocking calls, so synchronous code"
+      ],
+      "answer": 1,
+      "explanation": "Blocking or not asks whether one call waits. Synchronous or not asks whether your code waits for the result. Here each call returns at once, yet the code obtains the result through its own loop. Asynchronous code would carry on and be notified later.",
+      "wrongNotes": [
+        "These are two questions: each call returns at once, but the code itself still waits for the result.",
+        "",
+        "Each call returns immediately, so it is not blocking, and nothing notifies the code.",
+        "The code is synchronous, but not because of blocking: every single call returns at once."
+      ],
+      "takeaway": "Blocking asks 'does this call wait?'; async asks 'will I be told later?'"
+    },
+    {
+      "id": "cs.blocking-vs-non-blocking-io.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A server must keep 5,000 mostly idle connections open with very few threads. Which approach fits?",
+      "options": [
+        "Blocking sockets with one thread per connection",
+        "Blocking sockets that all share a single thread",
+        "Non-blocking sockets with readiness notifications",
+        "Non-blocking sockets polled in a constant loop"
+      ],
+      "answer": 2,
+      "explanation": "With non-blocking sockets, no single quiet client can hold up the thread. Notifications tell it which connections have data, so it works only when there is something to do. This combination is what event loops are built on.",
+      "wrongNotes": [
+        "This works for a few clients, but it needs 5,000 threads that mostly sleep.",
+        "The thread would get stuck on the first quiet connection while others have data.",
+        "",
+        "One thread can do it, but checking thousands of idle sockets nonstop wastes CPU."
+      ],
+      "takeaway": "One waiter can serve many tables if the tables ring when ready."
+    }
+  ]
+}

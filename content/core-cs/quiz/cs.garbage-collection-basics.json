@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.garbage-collection-basics",
+  "questions": [
+    {
+      "id": "cs.garbage-collection-basics.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does a tracing garbage collector decide that an object can be freed?",
+      "options": [
+        "No chain of references from the roots leads to it",
+        "It has not been used for a certain length of time",
+        "No other object holds a reference pointing at it",
+        "The function that created it has already returned"
+      ],
+      "answer": 0,
+      "explanation": "The roots are the starting points a program already holds, such as local and global variables. The collector follows every reference from them and marks what it reaches. Anything unmarked can never be used again by any line of code, so its memory is reclaimed.",
+      "wrongNotes": [
+        "",
+        "Age and idleness do not matter; a reachable object stays, however long it sits unused.",
+        "Two dead objects may point at each other; what counts is whether the roots can reach them.",
+        "An object can outlive its creator if it was returned or stored somewhere still reachable."
+      ],
+      "takeaway": "Garbage is whatever the roots can no longer reach."
+    },
+    {
+      "id": "cs.garbage-collection-basics.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Objects `a` and `b` point at each other, and no variable reaches either of them. Why does pure reference counting never free them?",
+      "options": [
+        "Each has a count of zero, which looks like an error",
+        "Each is still reachable from the program's variables",
+        "Each still has a count of one, held by the other",
+        "Each must be freed first by the other's own code"
+      ],
+      "answer": 2,
+      "explanation": "Reference counting frees an object the moment its count drops to zero. In a cycle, each object keeps the other's count at one even when the program has let go of both. A tracing collector ignores counts and asks only whether the roots can reach them, so it frees both.",
+      "wrongNotes": [
+        "Zero is exactly what triggers freeing; the trouble is that the counts never get there.",
+        "No variable leads to them; counting simply never checks that.",
+        "",
+        "No object frees another here; the count is just stuck above zero."
+      ],
+      "takeaway": "Counting asks \"does anyone point at you?\"; tracing asks \"can the program reach you?\""
+    },
+    {
+      "id": "cs.garbage-collection-basics.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A Java service keeps every result it ever computes in a global map that never shrinks. Memory keeps growing, even with a garbage collector. Why?",
+      "options": [
+        "The collector handles local variables, not global ones",
+        "The map is reachable, so everything in it counts as live",
+        "The map contains a cycle, which collectors cannot free",
+        "The collector only runs once a program has finished"
+      ],
+      "answer": 1,
+      "explanation": "A garbage collector frees only unreachable objects. A global map is a root, so every entry can be reached through it, even if the program will never look at it again. The collector cannot guess your intention; you must remove old entries yourself.",
+      "wrongNotes": [
+        "Globals are roots, and that is exactly why the map and its contents are kept.",
+        "",
+        "Tracing collectors do free cycles, and nothing here suggests that there is one.",
+        "It runs while the program does; it simply finds that all of these objects are reachable."
+      ],
+      "takeaway": "A collector frees what you can't reach, not what you forgot about."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.resharding",
+  "questions": [
+    {
+      "id": "sd.resharding.mcq1",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "While data moves from shard A to shard C, an engineer updates the shard map to C before C has caught up. What goes wrong?",
+      "options": [
+        "Recent writes that only A received are lost",
+        "Requests fail until all of the rows are deleted from A",
+        "A and C both accept new writes for the same keys",
+        "All of the keys have to be copied again to new shards"
+      ],
+      "answer": 0,
+      "explanation": "During the copy, A keeps taking new writes, and they reach C by replaying A's change log. If the map flips early, the last of those changes never arrive on C. From then on C is the owner, and those writes are gone.",
+      "wrongNotes": [
+        "",
+        "Requests go to C without trouble, but C answers with data that is incomplete.",
+        "After the flip only C receives them; the writes from before it are what is missing.",
+        "Only this range is affected, and the others never moved."
+      ],
+      "takeaway": "Copy, catch up, flip, clean up: never flip before the copy has caught up."
+    },
+    {
+      "id": "sd.resharding.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "During resharding, which shard answers requests for the moving keys while the rows are being copied?",
+      "options": [
+        "The new shard, for both reads and writes",
+        "The old shard for reads and the new one for writes",
+        "Neither, as the keys are locked until the copy ends",
+        "The old shard, for both reads and writes"
+      ],
+      "answer": 3,
+      "explanation": "The shard map still points to the old shard while the copy runs. It stays the only owner, so users notice nothing. If anything goes wrong before the flip, you can simply throw the new copy away.",
+      "wrongNotes": [
+        "It does not have all of the rows yet, so it cannot be trusted to answer.",
+        "Splitting them would mean that a user does not see what they have just written.",
+        "The goal is to avoid downtime, so only a very short pause is needed at the flip.",
+        ""
+      ],
+      "takeaway": "Until the map flips, the old shard is in charge and the copy is disposable."
+    },
+    {
+      "id": "sd.resharding.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You go from 4 shards to 5. Why is consistent hashing better here than `hash(key) % N`?",
+      "options": [
+        "No keys have to move, as the new shard starts out empty",
+        "Only the keys that the new shard takes over have to move",
+        "All keys move at once, so the change is finished sooner",
+        "The keys move without copying, as only the map changes"
+      ],
+      "answer": 1,
+      "explanation": "With `hash(key) % N`, changing N changes the result for most keys, around 80% here. Almost all the data would have to travel. Consistent hashing changes the home only of the keys that go to the new shard.",
+      "wrongNotes": [
+        "An empty shard would relieve nobody; it has to take over some keys.",
+        "",
+        "Moving everything is the slowest and riskiest way, and it is what you want to avoid.",
+        "The map only says where to look, so the rows must really be there."
+      ],
+      "takeaway": "Change N in `% N` and nearly everything moves; consistent hashing moves only a slice."
+    }
+  ]
+}

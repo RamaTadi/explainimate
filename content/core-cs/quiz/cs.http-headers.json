@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.http-headers",
+  "questions": [
+    {
+      "id": "cs.http-headers.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A client sends valid JSON in a `POST`, but the server answers `415 Unsupported Media Type`. What should you check first?",
+      "options": [
+        "The `Accept` header",
+        "The `Content-Type` header",
+        "The `Authorization` header",
+        "The `Host` header"
+      ],
+      "answer": 1,
+      "explanation": "To the server, the body is just bytes. `Content-Type: application/json` tells it to parse them as JSON. If the header is missing or wrong, the server cannot tell how to read a perfectly good body, so it refuses.",
+      "wrongNotes": [
+        "`Accept` is about the format the client wants back, not the format it is sending.",
+        "",
+        "Missing credentials would normally give `401`, not `415`.",
+        "`Host` picks which site is meant; it says nothing about the body's format."
+      ],
+      "takeaway": "The body can be perfect and still be refused if its label is wrong."
+    },
+    {
+      "id": "cs.http-headers.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "One server at one IP address runs both `shop.example.com` and `blog.example.com`. How does it know which site a request is for?",
+      "options": [
+        "From the destination IP address",
+        "From the `Authorization` header",
+        "From the path, such as `/index.html`",
+        "From the `Host` header"
+      ],
+      "answer": 3,
+      "explanation": "The packet's address only brings the request to the machine. The `Host` header then names the site the client asked for. Without it, a shared server could not choose between them.",
+      "wrongNotes": [
+        "Both sites share the same IP address, so it cannot tell them apart.",
+        "That says who is calling, not which site they want.",
+        "Both sites may have the same path, so it is not enough on its own.",
+        ""
+      ],
+      "takeaway": "The IP address finds the building; `Host` picks the door."
+    },
+    {
+      "id": "cs.http-headers.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A client sends JSON but wants XML back. Which headers should it send?",
+      "options": [
+        "`Content-Type` for JSON, `Accept` for XML",
+        "`Content-Type` for XML, `Accept` for JSON",
+        "`Accept` for JSON, then `Accept` for XML",
+        "`Content-Type` for JSON and for XML"
+      ],
+      "answer": 0,
+      "explanation": "`Content-Type` labels the body of the message it is on, so here it says JSON. `Accept` tells the server which format the client would like in the response. They often hold the same value, which hides the fact that they answer different questions.",
+      "wrongNotes": [
+        "",
+        "This is reversed: `Content-Type` describes the body you send, `Accept` the reply you want.",
+        "Both lines would describe the reply, so nothing says how to read the body being sent.",
+        "One body has one type, and this header cannot ask for a reply format."
+      ],
+      "takeaway": "`Content-Type`: what I'm sending. `Accept`: what I'd like back."
+    },
+    {
+      "id": "cs.http-headers.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Two responses travel one after the other on the same open connection. How does the client know where the first body ends?",
+      "options": [
+        "`Content-Type` marks where each format ends",
+        "A blank line always comes after the body",
+        "`Content-Length` gives the body's size in bytes",
+        "The server closes the connection after each body"
+      ],
+      "answer": 2,
+      "explanation": "An open connection carries just one long run of bytes. After the blank line that ends the headers, the client reads exactly `Content-Length` bytes as the body. The next byte belongs to the next message.",
+      "wrongNotes": [
+        "It says how to read the bytes, not how many there are.",
+        "The blank line separates headers from the body, and a body may contain blank lines itself.",
+        "",
+        "Here the connection stays open for the next message, so closing cannot be the signal."
+      ],
+      "takeaway": "On a shared connection, `Content-Length` says when to stop reading."
+    }
+  ]
+}

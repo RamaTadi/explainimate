@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.cqrs-and-event-sourcing",
+  "questions": [
+    {
+      "id": "sd.cqrs-and-event-sourcing.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "An event-sourced account has these events: opened 0, deposit 80, withdraw 30, deposit 10. How does the system know the balance?",
+      "options": [
+        "It adds up all the amounts and gets 120",
+        "It reads the last event and gets 10",
+        "It reads a balance that each event replaces",
+        "It replays the events and gets 60"
+      ],
+      "answer": 3,
+      "explanation": "Event sourcing stores what happened, in order, and works out the state from it. Starting at 0, add 80, subtract 30 and add 10 to get 60. For long logs, a saved snapshot avoids starting from the beginning.",
+      "wrongNotes": [
+        "The withdrawal must be subtracted, so the events must be applied by their kind.",
+        "The last event is only one change, not the resulting balance.",
+        "This is how a normal table works; here the changes are stored, not the result.",
+        ""
+      ],
+      "takeaway": "Store the story, and work out the ending when you need it."
+    },
+    {
+      "id": "sd.cqrs-and-event-sourcing.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "In an event-sourced ledger, a deposit of 100 was recorded by mistake; it should have been 10. How is this fixed?",
+      "options": [
+        "Edit the old event so that its amount becomes 10",
+        "Append a new event that corrects the balance by 90",
+        "Delete the old event and then replay the full log",
+        "Change the balance in the read model down to 10"
+      ],
+      "answer": 1,
+      "explanation": "The log only grows; events are never edited or deleted. A correcting event brings the balance to the right value. The history then shows both the mistake and its correction, which is what audits need.",
+      "wrongNotes": [
+        "Events are never changed, because that would falsify the history.",
+        "",
+        "Deleting also destroys history, including the fact that a mistake was made.",
+        "The read model is built from the log, so the mistake would return on a rebuild."
+      ],
+      "takeaway": "Never rewrite history; add a line that puts it right."
+    },
+    {
+      "id": "sd.cqrs-and-event-sourcing.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "In a CQRS system, a user withdraws money and for a moment still sees the old balance. The withdrawal was accepted. Why?",
+      "options": [
+        "The event is only stored once the user reloads it",
+        "The two models hold data for different customers",
+        "The read model has not processed the new event yet",
+        "The write side forgot to check the current balance"
+      ],
+      "answer": 2,
+      "explanation": "The write side adds an event, and a separate process then updates the read models. There is a short gap between the two steps. This is eventual consistency, the price for reads that scale on their own.",
+      "wrongNotes": [
+        "The event is stored when the command is accepted, before any reload.",
+        "Both describe the same account; one is just slightly behind.",
+        "",
+        "The check was done when the command was accepted; the delay is on the read side."
+      ],
+      "takeaway": "Writes go first; the screens catch up a moment later."
+    },
+    {
+      "id": "sd.cqrs-and-event-sourcing.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "How are CQRS and event sourcing related?",
+      "options": [
+        "They are separate ideas that work well together",
+        "Event sourcing always needs read models",
+        "They are two names for the same pattern",
+        "CQRS only works when events are stored"
+      ],
+      "answer": 0,
+      "explanation": "Event sourcing says to store changes, not the current state. CQRS says to use one model for writes and others for reads. Each works alone, but a log of events is a handy source for building read models.",
+      "wrongNotes": [
+        "",
+        "An event-sourced system can also be queried by replaying its log.",
+        "One is about how state is stored, the other about splitting writes from reads.",
+        "CQRS can use ordinary tables for the write side and the read side."
+      ],
+      "takeaway": "Event sourcing is how you store; CQRS is how you split."
+    }
+  ]
+}

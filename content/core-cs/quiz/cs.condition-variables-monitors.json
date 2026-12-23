@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.condition-variables-monitors",
+  "questions": [
+    {
+      "id": "cs.condition-variables-monitors.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does `wait()` on a condition variable do?",
+      "options": [
+        "It keeps the lock and sleeps until it is notified",
+        "It releases the lock and keeps on checking the data",
+        "It releases the lock and sleeps in a single step",
+        "It takes the lock and wakes up another thread"
+      ],
+      "answer": 2,
+      "explanation": "The waiting thread must let go of the lock so another thread can change the data. Releasing and falling asleep happen as one step, so a notify cannot slip in between and be missed. The thread takes the lock again before `wait()` returns.",
+      "wrongNotes": [
+        "If it kept the lock, no other thread could change the data, so the wait would never end.",
+        "Repeated checking is busy-waiting, which condition variables exist to avoid.",
+        "",
+        "Waking another thread is the job of `notify()`."
+      ],
+      "takeaway": "`wait()` hands over the key and naps in one move."
+    },
+    {
+      "id": "cs.condition-variables-monitors.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A consumer uses this code. With several consumers it sometimes crashes on an empty list. Why?\n```python\nwith cv:\n    if not items:\n        cv.wait()\n    return items.pop()\n```",
+      "options": [
+        "It calls `wait()` while it is holding the lock",
+        "It calls `pop()` after the lock was released",
+        "It should call `notify()` before it calls `wait()`",
+        "It does not re-check `items` after waking up"
+      ],
+      "answer": 3,
+      "explanation": "Between the notify and the moment this thread gets the lock back, another consumer may take the item. Some systems also wake threads with no notify at all. Using `while not items:` makes the thread look again and go back to sleep if needed.",
+      "wrongNotes": [
+        "`wait()` must be called with the lock held; it releases the lock itself.",
+        "`wait()` takes the lock back before returning, so `pop()` runs with the lock held.",
+        "The consumer has nothing to announce; the producer notifies after adding an item.",
+        ""
+      ],
+      "takeaway": "Waking up means 'look again', not 'it is ready': use `while`, not `if`."
+    },
+    {
+      "id": "cs.condition-variables-monitors.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A producer holds the lock, appends an item and calls `notify()`. It then does more work inside the `with` block. When can the woken consumer continue?",
+      "options": [
+        "Once the producer has released the lock",
+        "At once, as `notify()` hands the lock over",
+        "At once, as a waiter does not need the lock",
+        "Once a second `notify()` call has been made"
+      ],
+      "answer": 0,
+      "explanation": "A woken thread must re-take the lock before `wait()` returns. The producer keeps the lock until its `with` block ends. Only then can the consumer continue and check the condition again.",
+      "wrongNotes": [
+        "",
+        "`notify()` only wakes a waiter; the producer still owns the lock.",
+        "`wait()` returns only after it has taken the lock again.",
+        "One notify is enough to wake it; it is only waiting for the lock now."
+      ],
+      "takeaway": "`notify()` rings the bell, but the door opens only when the lock is free."
+    },
+    {
+      "id": "cs.condition-variables-monitors.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What does a monitor give you beyond a separate lock and condition variable?",
+      "options": [
+        "A background thread that watches out for deadlocks",
+        "One object whose methods all take the lock for you",
+        "A lock that allows several threads in at the same time",
+        "A way to share data without using any lock at all"
+      ],
+      "answer": 1,
+      "explanation": "A monitor bundles the shared data, one lock and its condition variables. Each method runs while holding the lock, so callers cannot forget to take it. Java objects have this built in.",
+      "wrongNotes": [
+        "Despite its name, a monitor does not watch anything; it is a way to package shared data.",
+        "",
+        "A monitor lets one thread run its methods at a time.",
+        "A monitor contains a lock; it only hides it from the callers."
+      ],
+      "takeaway": "A monitor is a room with its own lock: enter by a method and the door locks itself."
+    }
+  ]
+}

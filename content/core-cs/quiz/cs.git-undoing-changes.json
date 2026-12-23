@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.git-undoing-changes",
+  "questions": [
+    {
+      "id": "cs.git-undoing-changes.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A bad commit has been pushed to `main`, and teammates have already pulled it. What is the safe way to undo it?",
+      "options": [
+        "`git reset --hard` past it, then force push",
+        "`git restore` the files, then push the branch",
+        "`git revert` it, then push the new commit",
+        "`git reset --soft` past it, then push as usual"
+      ],
+      "answer": 2,
+      "explanation": "`git revert` creates a new commit that makes the exact opposite change. History only grows, so teammates just pull one more commit. Reset would remove the commit from your branch and break the match with everyone else's copy.",
+      "wrongNotes": [
+        "This rewrites shared history and leaves teammates holding a commit the server no longer has.",
+        "Restore discards uncommitted edits; it does nothing to a commit already made.",
+        "",
+        "The branch now lags behind the server, so a normal push is refused, and history is still rewritten."
+      ],
+      "takeaway": "Pushed? Revert. Still only yours? Reset is fine."
+    },
+    {
+      "id": "cs.git-undoing-changes.mcq2",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "You run `git revert C`, where C is the latest commit on your branch. What does the history look like afterwards?",
+      "options": [
+        "C is still there, followed by a new commit that cancels it",
+        "C is gone, and the branch points at the commit before it",
+        "C is still there, but its contents have been blanked out",
+        "C is gone, and its changes are back in your files unstaged"
+      ],
+      "answer": 0,
+      "explanation": "Revert never removes anything. It works out the opposite of C's change and records it as a new commit on top. The mistake and its fix both stay visible.",
+      "wrongNotes": [
+        "",
+        "That is the effect of `git reset HEAD~1`, which moves the label back.",
+        "Commits are not edited in place; the cancelling change goes into a new commit.",
+        "That describes `git reset --mixed`, which drops the commit but keeps its changes."
+      ],
+      "takeaway": "Revert goes forward to undo; reset goes back."
+    },
+    {
+      "id": "cs.git-undoing-changes.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "You committed too early, only on your laptop. You want to undo the commit but keep its changes staged, ready to commit again. Which command?",
+      "options": [
+        "`git reset --hard HEAD~1`",
+        "`git restore --staged .`",
+        "`git revert HEAD`",
+        "`git reset --soft HEAD~1`"
+      ],
+      "answer": 3,
+      "explanation": "`reset` moves the branch label back one commit, and its mode decides what happens to that commit's changes. `--soft` keeps them staged, `--mixed` keeps them in your files unstaged, and `--hard` discards them. The commit is still local, so rewriting history is fine.",
+      "wrongNotes": [
+        "Hard mode throws the changes away, so your work would be lost.",
+        "This unstages files but leaves the commit in place.",
+        "This adds a second commit that cancels your work, instead of taking the first one back.",
+        ""
+      ],
+      "takeaway": "Soft keeps it staged, mixed keeps it unstaged, hard throws it away."
+    }
+  ]
+}

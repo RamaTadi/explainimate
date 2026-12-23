@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.sharding",
+  "questions": [
+    {
+      "id": "sd.sharding.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A database has run out of disk space and its one leader cannot accept writes fast enough. Why does sharding help when read replicas do not?",
+      "options": [
+        "Each shard keeps a full copy, so any shard can take a write",
+        "Shards compress the rows, so the same disk can hold more data",
+        "Each shard stores and writes only its own part of the rows",
+        "Shards accept writes in memory, while replicas write to disk"
+      ],
+      "answer": 2,
+      "explanation": "Sharding divides the rows across servers, so each one holds less data and handles fewer writes. A replica is a full copy, so it needs the same disk space, and every write still goes through the one leader.",
+      "wrongNotes": [
+        "Full copies describe replication; a shard holds only a share of the rows.",
+        "Sharding does not shrink the data; it spreads it over more disks.",
+        "",
+        "The gain comes from dividing the work, not from where a shard stores its data."
+      ],
+      "takeaway": "Replication copies data to spread reads; sharding divides data to spread writes and storage."
+    },
+    {
+      "id": "sd.sharding.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A `users` table is sharded by user id across 8 servers. An admin runs a search for all users named \"Sam\". What happens?",
+      "options": [
+        "The query goes to all 8 shards and the results are merged",
+        "The router hashes \"Sam\" and sends the query to one shard",
+        "The query fails, since only lookups by user id are allowed",
+        "The query reads one shard, as each shard has every user name"
+      ],
+      "answer": 0,
+      "explanation": "The router finds a shard by applying its rule to the shard key, here the user id. A name says nothing about which shard holds the row, so every shard must be asked. The answers are then combined into one result.",
+      "wrongNotes": [
+        "",
+        "The router can only use the shard key, and rows were placed by user id, not by name.",
+        "Such queries still work; they are just more expensive because every shard does work.",
+        "Shards divide the rows, so users named Sam can be on any of them."
+      ],
+      "takeaway": "With the shard key, ask one shard; without it, ask them all."
+    },
+    {
+      "id": "sd.sharding.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A growing app's database is slow. It has one modest server, no caching, and several queries without an index. What should the team try first?",
+      "options": [
+        "Shard now, since it is easier to do while data is small",
+        "Shard now, since a shard removes the need for indexes",
+        "Add more shard keys, so that slow queries find one shard",
+        "Add indexes and caching, and keep sharding for later"
+      ],
+      "answer": 3,
+      "explanation": "Sharding makes some things permanently harder: queries without the shard key hit every shard, and joins or transactions across shards need coordination. Indexes, caching, a bigger machine and read replicas are simpler. So shard only when one server truly cannot cope.",
+      "wrongNotes": [
+        "Starting early sounds wise, but it brings lasting complexity before there is a need for it.",
+        "Each shard is still a database that scans its rows if an index is missing.",
+        "The database is not sharded yet, and slow unindexed queries are fixed far more simply.",
+        ""
+      ],
+      "takeaway": "Shard last: first try indexes, caching, a bigger machine and replicas."
+    }
+  ]
+}

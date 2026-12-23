@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.acid-vs-base",
+  "questions": [
+    {
+      "id": "sd.acid-vs-base.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A transfer takes 100 from account A, then adds 100 to B, in one ACID transaction. The server crashes after the first step, before commit. What does the database show after restart?",
+      "options": [
+        "A is 100 lower and B is unchanged",
+        "A is 100 lower and B is 100 higher",
+        "A and B both have their original balances",
+        "A and B differ between replicas for a while"
+      ],
+      "answer": 2,
+      "explanation": "The two changes are grouped in one transaction, so they happen together or not at all. The crash came before the commit, so the database undoes (rolls back) the first step. No money vanishes, because half-done work is never kept.",
+      "wrongNotes": [
+        "This would be a half-done transfer, which is exactly what atomicity rules out.",
+        "The second step never ran and nothing was committed, so the database does not finish the transfer for you.",
+        "",
+        "Temporary disagreement between copies is a BASE behaviour, not how an uncommitted transaction ends."
+      ],
+      "takeaway": "No commit, no change: a transaction is all or nothing."
+    },
+    {
+      "id": "sd.acid-vs-base.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which feature is the best fit for BASE-style storage, where replicas answer at once and agree later?",
+      "options": [
+        "The number of likes shown under a post",
+        "The balance checked before a withdrawal",
+        "The payment step of placing an order",
+        "The stock left for the last concert ticket"
+      ],
+      "answer": 0,
+      "explanation": "BASE accepts that a read may be briefly out of date in exchange for staying available. A like count that shows 10 instead of 11 for a moment harms nobody. Money and stock are different, because acting on a wrong value causes real damage.",
+      "wrongNotes": [
+        "",
+        "A stale balance can let someone spend money they no longer have, which costs real money.",
+        "A half-done or lost payment costs money and trust, so it needs an all-or-nothing transaction.",
+        "A stale stock count can sell the same ticket twice, so this needs a guarantee that is correct at once."
+      ],
+      "takeaway": "Ask what a stale answer costs: nothing means BASE is fine, money means ACID."
+    },
+    {
+      "id": "sd.acid-vs-base.mcq3",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "A payment was committed, and one second later the server lost power. After restart the payment is still there. Which ACID property promises this?",
+      "options": [
+        "Consistency",
+        "Atomicity",
+        "Isolation",
+        "Durability"
+      ],
+      "answer": 3,
+      "explanation": "Durability means that once a transaction is committed, the change survives a crash. Atomicity covers the moment before commit, when unfinished work is undone. Durability covers everything after it.",
+      "wrongNotes": [
+        "Consistency means the rules, such as no negative balance, always hold; it is not about surviving a crash.",
+        "Atomicity is about all steps happening or none; it does not describe what survives after the commit.",
+        "Isolation hides half-done work from other users; it says nothing about power loss.",
+        ""
+      ],
+      "takeaway": "Atomicity protects you before the commit; durability protects you after it."
+    },
+    {
+      "id": "sd.acid-vs-base.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A teammate says: \"We use a NoSQL database, so we are BASE and can't have transactions.\" What is the best reply?",
+      "options": [
+        "Correct, only SQL databases can group several changes safely",
+        "Many NoSQL stores offer transactions, so choose per operation",
+        "Correct, so the whole company should move to a SQL database",
+        "Wrong, since every NoSQL store is ACID across all its replicas"
+      ],
+      "answer": 1,
+      "explanation": "ACID and BASE describe promises about data, not product families. Many NoSQL databases offer transactions, and a SQL database can have replicas that lag behind. So you ask what each operation needs and check what the store promises for it.",
+      "wrongNotes": [
+        "This treats ACID as a SQL-only feature, but many NoSQL databases offer transactions, often for one record at a time.",
+        "",
+        "The choice is made per operation; likes and payments can have different needs in the same company.",
+        "This swings too far: many NoSQL stores do let replicas disagree for a while."
+      ],
+      "takeaway": "ACID or BASE is a choice per operation, not a label for SQL or NoSQL."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.cap-and-pacelc",
+  "questions": [
+    {
+      "id": "sd.cap-and-pacelc.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "The network splits two replicas. A client writes `x = 2` on N1, then another client asks N2 for `x`. What can N2 do?",
+      "options": [
+        "Return 2, since both hold the same data",
+        "Refuse to answer, or return an old value",
+        "Return 2 after a short delay of its own",
+        "Ask the client to repeat the write on N1"
+      ],
+      "answer": 1,
+      "explanation": "N2 is cut off, so it cannot know whether its value is current. If it refuses, it stays consistent but is not available. If it answers with its old value, it stays available but may be wrong.",
+      "wrongNotes": [
+        "N2 never heard about the write, because the split stops N1 from telling it.",
+        "",
+        "Waiting does not help while the split lasts, as no message can arrive.",
+        "N1 already has the write; the trouble is that N2 cannot learn of it."
+      ],
+      "takeaway": "Cut off from the others, a node can be silent or possibly wrong."
+    },
+    {
+      "id": "sd.cap-and-pacelc.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Someone explains CAP as \"pick any two of the three\". Why is that misleading for a system spread over a network?",
+      "options": [
+        "Only one of the three can be had at any given time",
+        "The choice is made once and can never be changed",
+        "All three can be had if the servers are fast enough",
+        "Partitions will happen, so the real choice is C or A"
+      ],
+      "answer": 3,
+      "explanation": "You cannot decide that the network will never break, so partition tolerance is not optional. What you do decide is how the system behaves during a break: refuse (C) or answer with possibly old data (A). When the network is healthy, you can have both.",
+      "wrongNotes": [
+        "With a healthy network you can have both consistency and availability.",
+        "Many databases let you choose for each request.",
+        "Speed does not let a message cross a broken network link.",
+        ""
+      ],
+      "takeaway": "You don't pick partitions; partitions pick you. Then you choose C or A."
+    },
+    {
+      "id": "sd.cap-and-pacelc.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "What does PACELC add to CAP?",
+      "options": [
+        "With no partition, there is still a choice of latency or consistency",
+        "During a partition, the larger group of nodes is always the faster",
+        "With no partition, a system gets consistency at no extra cost",
+        "During a partition, a system can keep both consistency and speed"
+      ],
+      "answer": 0,
+      "explanation": "CAP only speaks about the rare moments when the network is split. PACELC adds the Else part: in normal operation, being consistent means each write waits for other copies to confirm. Replying at once is faster, but a read elsewhere may be stale.",
+      "wrongNotes": [
+        "",
+        "PACELC says nothing about group sizes; it describes the trade-off in normal times.",
+        "Copies must still confirm each write, and that waiting takes time.",
+        "During a partition the choice remains availability or consistency, as CAP says."
+      ],
+      "takeaway": "Partition: A or C. Else: latency or consistency."
+    }
+  ]
+}

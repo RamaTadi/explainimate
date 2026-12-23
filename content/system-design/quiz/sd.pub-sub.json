@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.pub-sub",
+  "questions": [
+    {
+      "id": "sd.pub-sub.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Email, Analytics and Inventory must each react to every order. Why is pub/sub a better fit than one shared queue?",
+      "options": [
+        "Each order event goes to whichever service is free",
+        "Each service handles a third of the order events",
+        "Each event is sent again until one service replies",
+        "Each service gets its own copy of every order event"
+      ],
+      "answer": 3,
+      "explanation": "A queue shares work out: each message goes to one consumer. Pub/sub broadcasts: every subscriber of the topic gets its own copy. Three services that all need the same fact need a broadcast.",
+      "wrongNotes": [
+        "That is how a queue behaves, and two of the three services would miss each order.",
+        "Splitting the work is what a queue does; here every service needs every event.",
+        "Repeating until one reply still reaches only one service.",
+        ""
+      ],
+      "takeaway": "A queue splits the work; pub/sub spreads the news."
+    },
+    {
+      "id": "sd.pub-sub.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Orders publishes `order-placed` to a topic. A new Loyalty service must award points for each order. What has to change?",
+      "options": [
+        "Loyalty subscribes to the topic, and Orders stays the same",
+        "Orders adds a call to Loyalty after it publishes the event",
+        "Orders publishes each event twice, once for the new service",
+        "Loyalty reads the copies that Email has already received"
+      ],
+      "answer": 0,
+      "explanation": "The publisher sends to a topic and does not know who is listening. A new subscriber simply joins and starts getting its own copies. Nobody has to edit or redeploy Orders.",
+      "wrongNotes": [
+        "",
+        "This would bring back the direct link between the services that pub/sub removes.",
+        "One publish is enough, because the topic makes a copy for each subscriber.",
+        "Each subscriber has its own line of events and does not depend on another."
+      ],
+      "takeaway": "In pub/sub, new listeners join without the speaker knowing."
+    },
+    {
+      "id": "sd.pub-sub.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Email, Inventory and Analytics each have a subscription to the same topic. Analytics is down for an hour. What happens?",
+      "options": [
+        "All three stop, as they read from the same topic",
+        "Its events go to Email and Inventory instead",
+        "Only the events for Analytics wait; the others continue",
+        "The publisher waits until Analytics is back"
+      ],
+      "answer": 2,
+      "explanation": "Each subscription keeps its own line of events and moves at its own pace. The copies for Analytics pile up and are handled when it recovers. The other services never notice.",
+      "wrongNotes": [
+        "They share a topic, but each one has its own line of events.",
+        "Those two already get their own copies and never receive another service's share.",
+        "",
+        "The publisher does not wait for subscribers and does not even know them."
+      ],
+      "takeaway": "Each subscriber has its own inbox, so one full inbox delays nobody else."
+    },
+    {
+      "id": "sd.pub-sub.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A checkout must know whether the card was charged before it shows \"paid\". A developer publishes a `charge-card` event and shows \"paid\" right away. What is wrong?",
+      "options": [
+        "The event reaches only one of the services that need it",
+        "The publisher does not learn whether the charge worked",
+        "The event is delayed until all subscribers are ready",
+        "The publisher must first be told who the subscribers are"
+      ],
+      "answer": 1,
+      "explanation": "Publishing means announcing something and moving on. No answer comes back, so the checkout cannot know if the charge succeeded. A step that needs an answer should use a direct call instead.",
+      "wrongNotes": [
+        "In pub/sub every subscriber gets its own copy, so reach is not the problem.",
+        "",
+        "Each subscriber works at its own pace, and nobody waits for the others.",
+        "A publisher never needs to know its subscribers."
+      ],
+      "takeaway": "Pub/sub is an announcement, not a question: do not expect an answer."
+    }
+  ]
+}

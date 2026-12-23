@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.rest-resource-design",
+  "questions": [
+    {
+      "id": "sd.rest-resource-design.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Which request follows REST style for deleting post 42?",
+      "options": [
+        "`GET /deletePost?id=42`",
+        "`POST /posts/42/delete`",
+        "`DELETE /posts`",
+        "`DELETE /posts/42`"
+      ],
+      "answer": 3,
+      "explanation": "In REST, the URL names a thing and the HTTP method says what to do with it. The thing is `/posts/42` and the action is `DELETE`. No verb is needed in the URL.",
+      "wrongNotes": [
+        "This puts the action in the URL and uses GET, which should only read.",
+        "The verb belongs in the HTTP method, not in the URL.",
+        "This names the whole collection instead of the one post.",
+        ""
+      ],
+      "takeaway": "The URL is the noun; the method is the verb."
+    },
+    {
+      "id": "sd.rest-resource-design.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A client sends `POST /posts` without the required title. Which response should the API give?",
+      "options": [
+        "`400 Bad Request`, with a message about the title",
+        "`500 Internal Server Error`, with a message about the title",
+        "`404 Not Found`, with a message about the title",
+        "`200 OK`, with a message about the title"
+      ],
+      "answer": 0,
+      "explanation": "The input is invalid, so this is the client's mistake and belongs to the 4xx family. Code 400 says that the request must be changed before trying again. The message tells the developer what to fix.",
+      "wrongNotes": [
+        "",
+        "5xx means the server failed, but here the server works and the input is wrong.",
+        "404 is for a resource that does not exist, and `/posts` does exist.",
+        "The client's code would believe that the post was created."
+      ],
+      "takeaway": "4xx: you need to change something. 5xx: we need to fix something."
+    },
+    {
+      "id": "sd.rest-resource-design.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A client retries every failed request three times, no matter which status code comes back. Why is this wrong for `404` and `400`?",
+      "options": [
+        "The server blocks clients that send a 4xx twice",
+        "The first request succeeded, so a retry repeats it",
+        "The same request will fail the same way again",
+        "The codes mean that the server needs more time"
+      ],
+      "answer": 2,
+      "explanation": "A 4xx says that something in the request is wrong, and sending it again changes nothing. A 5xx says that the server had a problem, which may be over soon. So a client should retry only on the second kind.",
+      "wrongNotes": [
+        "No such rule exists; the retry is simply pointless.",
+        "A 4xx means that it did not succeed, so there is nothing to repeat.",
+        "",
+        "A server that is temporarily in trouble answers with 5xx."
+      ],
+      "takeaway": "Retry a 5xx later; fix a 4xx first."
+    },
+    {
+      "id": "sd.rest-resource-design.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You want to change only the title of post 42 and leave its other fields as they are. Which request says this best?",
+      "options": [
+        "`PUT /posts/42` with just the new title",
+        "`PATCH /posts/42` with just the new title",
+        "`POST /posts` with just the new title",
+        "`GET /posts/42` with just the new title"
+      ],
+      "answer": 1,
+      "explanation": "PATCH means \"change these fields of the thing at this URL\". PUT means \"replace the thing with what I send\". For a small change to one field, PATCH says exactly what you want.",
+      "wrongNotes": [
+        "PUT replaces the whole post, so the fields you left out could be lost.",
+        "",
+        "POST on the collection creates a new post instead of changing post 42.",
+        "GET is for reading and should never change anything."
+      ],
+      "takeaway": "PATCH fixes one part; PUT swaps the whole thing."
+    }
+  ]
+}

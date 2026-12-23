@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.connection-pooling",
+  "questions": [
+    {
+      "id": "sd.connection-pooling.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a request do with a pooled connection when it has finished its query?",
+      "options": [
+        "It copies the connection, so that others can use it as well",
+        "It closes the connection, so that the database frees memory",
+        "It returns the connection, still open, for the next request",
+        "It keeps the connection, in case the same user comes back"
+      ],
+      "answer": 2,
+      "explanation": "Opening a connection takes several network trips and a login, so the pool does it once and keeps the connection open. Requests borrow and return it like a library book. The next request can start its query at once.",
+      "wrongNotes": [
+        "A connection is lent to one request at a time, not copied.",
+        "Closing it would mean paying the connect and login cost again next time.",
+        "",
+        "Holding it idle would leave fewer connections for everyone else."
+      ],
+      "takeaway": "Borrow, use, return: never burn the book after reading."
+    },
+    {
+      "id": "sd.connection-pooling.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A pool has 3 connections and all are busy. A fourth request arrives. What happens?",
+      "options": [
+        "It waits for one to be returned, or times out",
+        "It opens a fourth connection to the database",
+        "It shares a busy connection with a request",
+        "It is refused at once, without any waiting"
+      ],
+      "answer": 0,
+      "explanation": "The pool never goes above its maximum. The request stands in line until another one returns a connection, and it fails with a timeout if that takes too long. This keeps a traffic spike from flooding the database.",
+      "wrongNotes": [
+        "",
+        "The maximum size exists to stop this and protect the database.",
+        "A connection is used by one request at a time.",
+        "Most waits are short, so the pool lets requests queue before giving up."
+      ],
+      "takeaway": "When all the books are out, you wait at the desk."
+    },
+    {
+      "id": "sd.connection-pooling.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Each app server has a pool of 20, and the database allows 100 connections. After growing from 4 to 8 servers, new connections are refused. Why?",
+      "options": [
+        "8 servers must share one pool, and it only holds 20",
+        "8 servers need larger pools, as 20 each is too small",
+        "8 servers send queries that are too large for the pool",
+        "8 servers × 20 is 160, which is above the limit of 100"
+      ],
+      "answer": 3,
+      "explanation": "The database counts the connections from all servers together. Four pools of 20 made 80, which fitted, but eight make 160. Each pool must shrink when servers are added, or something must limit the total.",
+      "wrongNotes": [
+        "Each server has its own pool, and that is why the numbers add up.",
+        "Larger pools would ask the database for even more connections.",
+        "The size of a query does not count towards the number of connections.",
+        ""
+      ],
+      "takeaway": "Servers × pool size must stay under the database's limit."
+    },
+    {
+      "id": "sd.connection-pooling.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An app uses a pool. After some hours every request times out waiting for a connection, though the database is idle. What is the likely bug?",
+      "options": [
+        "The pool is so large that requests cannot find a free one",
+        "Some code path borrows a connection and never returns it",
+        "The pool closes each of its connections after every query",
+        "The database has reached the limit of what it can process"
+      ],
+      "answer": 1,
+      "explanation": "Each connection that is not returned is lost to the pool, for example when an error skips the return step. After enough of these, none are left and everyone waits. A `with` block returns the connection even when the query fails.",
+      "wrongNotes": [
+        "A larger pool makes it easier to find a free connection.",
+        "",
+        "The app would be slower, but requests would still get new connections.",
+        "The database is idle, so it is not the one that is overloaded."
+      ],
+      "takeaway": "A pool drains one forgotten return at a time, so borrow inside a `with` block."
+    }
+  ]
+}

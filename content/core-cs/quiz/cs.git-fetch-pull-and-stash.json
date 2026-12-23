@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.git-fetch-pull-and-stash",
+  "questions": [
+    {
+      "id": "cs.git-fetch-pull-and-stash.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A teammate has pushed new commits to `main`. On your `main` branch you run only `git fetch`. What changes?",
+      "options": [
+        "Your `main` moves to the new commits, but your files stay the same",
+        "Your `main` and your files both update to the teammate's version",
+        "Only `origin/main` moves; your branch and files stay as they were",
+        "Nothing is downloaded; Git only reports that new commits exist"
+      ],
+      "answer": 2,
+      "explanation": "`git fetch` downloads the commits you lack and moves `origin/main`, your local note of where the remote's branch is. It never touches your own branch or files. That makes it always safe, and you can look at the new work before taking it.",
+      "wrongNotes": [
+        "Your own branch moves only when you merge, for example with `git pull`.",
+        "That is what `git pull` does, because it adds a merge after the fetch.",
+        "",
+        "Fetch does download the commits; it just does not mix them into your work."
+      ],
+      "takeaway": "Fetch lets you look; pull makes you take."
+    },
+    {
+      "id": "cs.git-fetch-pull-and-stash.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You have half-finished, uncommitted edits. `git pull` refuses, because the incoming commits touch the same files. What is the neat way through?",
+      "options": [
+        "`git stash`, then `git pull`, then `git stash pop`",
+        "`git fetch`, then `git pull`, then `git stash pop`",
+        "`git stash pop`, then `git pull`, then `git stash`",
+        "`git cherry-pick`, then `git pull`, then `git stash`"
+      ],
+      "answer": 0,
+      "explanation": "`git stash` saves your uncommitted edits on a stack and resets the files to the last commit. The pull can then update clean files safely. `git stash pop` puts your edits back on top of the new code.",
+      "wrongNotes": [
+        "",
+        "Fetching does not move your edits aside, so the pull would refuse again.",
+        "This is backwards: you must put the edits away before the pull and bring them back after.",
+        "Cherry-pick copies an existing commit, and your edits are not in any commit yet."
+      ],
+      "takeaway": "Stash: put your half-done work on the shelf, update, then take it back."
+    },
+    {
+      "id": "cs.git-fetch-pull-and-stash.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "`git pull` stops with a conflict, but `git fetch` never does. What explains the difference?",
+      "options": [
+        "Pull also uploads your commits to the remote",
+        "Pull also deletes edits you have not committed",
+        "Pull also downloads the commits, while fetch does not",
+        "Pull also merges the new commits into your branch"
+      ],
+      "answer": 3,
+      "explanation": "`git pull` is `git fetch` followed by a merge (or a rebase, if you ask for one). A conflict happens when both sides changed the same lines, which only matters when the two are combined. Fetch combines nothing.",
+      "wrongNotes": [
+        "Uploading is `git push`; pull only brings work in.",
+        "Git refuses to overwrite such edits; the conflict comes from combining commits.",
+        "Both download the commits, and downloading alone cannot cause a conflict.",
+        ""
+      ],
+      "takeaway": "Pull = fetch + merge, and only the merge can conflict."
+    },
+    {
+      "id": "cs.git-fetch-pull-and-stash.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A branch called `experiment` has ten commits. You want just one of them, a bug fix, on `main`. Which command fits?",
+      "options": [
+        "`git merge experiment` while on `main`",
+        "`git cherry-pick` with that commit's ID",
+        "`git stash pop` while on `main`",
+        "`git pull` with that commit's ID"
+      ],
+      "answer": 1,
+      "explanation": "`git cherry-pick` takes the change made by one commit and replays it on your current branch as a new commit. The other nine commits stay where they are. That suits a single fix you need without the rest of the branch.",
+      "wrongNotes": [
+        "A merge brings in all ten commits, including the unfinished ones.",
+        "",
+        "Pop restores shelved, uncommitted edits; the fix is already a commit on another branch.",
+        "Pull integrates a remote branch as a whole; it is not for picking one commit."
+      ],
+      "takeaway": "Cherry-pick: take one commit, leave the rest of the tree."
+    }
+  ]
+}

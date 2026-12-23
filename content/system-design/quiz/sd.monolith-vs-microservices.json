@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.monolith-vs-microservices",
+  "questions": [
+    {
+      "id": "sd.monolith-vs-microservices.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Payments was a function call inside a monolith. It becomes its own service that is called over HTTP. What new problem must the orders code now handle?",
+      "options": [
+        "The call can no longer return a result",
+        "Orders must restart when payments is deployed",
+        "Orders must load the payments code first",
+        "The call may time out or never get a reply"
+      ],
+      "answer": 3,
+      "explanation": "Inside one process, a function call does not cross a network. Once it does, the request or reply can be slow or get lost, so every caller needs timeouts and a plan for failure. This is one of the main prices of microservices.",
+      "wrongNotes": [
+        "An HTTP call still returns a result; it is just slower and less certain.",
+        "It is the opposite: separate services can be deployed without restarting each other.",
+        "The payments code now runs in its own process, so orders only sends a request.",
+        ""
+      ],
+      "takeaway": "Splitting a service turns a function call into a network call, and networks fail."
+    },
+    {
+      "id": "sd.monolith-vs-microservices.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Three developers are starting a new product. They still change their minds weekly about which parts it needs. What is the best starting architecture?",
+      "options": [
+        "A monolith with clear module boundaries",
+        "Microservices, so it can scale from day one",
+        "Microservices, one for each developer to own",
+        "A monolith with no modules, to move faster"
+      ],
+      "answer": 0,
+      "explanation": "Microservices solve problems this team does not have: many teams blocking each other and parts with very different load. The boundaries are still moving too, so an early split would probably cut in the wrong places. A modular monolith stays simple and can be split later.",
+      "wrongNotes": [
+        "",
+        "A new product rarely has the uneven load that would repay the cost of running many services.",
+        "Ownership helps many teams that block each other; three people can simply talk.",
+        "Skipping boundaries feels quick, but it makes the code hard to change or split later."
+      ],
+      "takeaway": "Start with a modular monolith; split when a real pain appears, not when it sounds modern."
+    },
+    {
+      "id": "sd.monolith-vs-microservices.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Orders and payments are separate services, each with its own database. Which of these is no longer simple to do?",
+      "options": [
+        "Deploy a payments fix without touching orders",
+        "Run more copies of only the payments service",
+        "Save an order and its charge in one transaction",
+        "Keep orders running while payments restarts"
+      ],
+      "answer": 2,
+      "explanation": "A normal database transaction covers one database. When the data is split between two services, no single transaction can wrap both changes, and you cannot join their tables either. The other three are benefits that the split gives you.",
+      "wrongNotes": [
+        "This gets easier after a split, because each service is deployed on its own.",
+        "This is something a split makes possible: each service scales on its own.",
+        "",
+        "Separate processes make this easier, as long as orders handles the short absence."
+      ],
+      "takeaway": "Split the services and you split the data: no shared joins, no shared transaction."
+    },
+    {
+      "id": "sd.monolith-vs-microservices.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team splits its app into eight services. Whenever the catalog service crashes, checkout crashes as well. What is the likely cause?",
+      "options": [
+        "Each service has a database of its own, not a shared one",
+        "Checkout does not handle the catalog being missing",
+        "The services are deployed at different times",
+        "Eight services are too few to isolate failures"
+      ],
+      "answer": 1,
+      "explanation": "Separate processes stop a memory leak in one service from killing another directly. Yet a caller that waits forever or fails when the catalog does not answer will still go down with it. Fault isolation only works if callers use timeouts and have a fallback.",
+      "wrongNotes": [
+        "Separate databases help isolate services; they do not spread a crash.",
+        "",
+        "Independent deploys are a goal of the split and do not explain a shared crash.",
+        "Isolation depends on how callers react to a failure, not on how many services exist."
+      ],
+      "takeaway": "Fault isolation is not automatic: callers must be ready for a missing neighbour."
+    }
+  ]
+}

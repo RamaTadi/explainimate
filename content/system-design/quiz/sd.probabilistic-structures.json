@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.probabilistic-structures",
+  "questions": [
+    {
+      "id": "sd.probabilistic-structures.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A dashboard should show roughly how many different people visited today, out of billions of page views. Memory is tight. What fits best?",
+      "options": [
+        "A count-min sketch",
+        "A set of every visitor id",
+        "HyperLogLog",
+        "A counter that adds 1 per view"
+      ],
+      "answer": 2,
+      "explanation": "HyperLogLog estimates the number of distinct items with a few kilobytes and an error of around 1%. Repeat visits produce the same hash, so they change nothing. For a dashboard, \"about 1.2 million\" is good enough.",
+      "wrongNotes": [
+        "It estimates how often each item appears, not how many different items there are.",
+        "It gives the exact answer, but its memory grows with the number of visitors.",
+        "",
+        "It counts views, so someone who visits ten times is counted ten times."
+      ],
+      "takeaway": "How many different ones? HyperLogLog. How often each one? Count-min sketch."
+    },
+    {
+      "id": "sd.probabilistic-structures.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A count-min sketch estimates that a page was viewed 105 times. What do you know about the true count?",
+      "options": [
+        "It is 105 or more",
+        "It is 105 or less",
+        "It is exactly 105",
+        "It may be above or below 105"
+      ],
+      "answer": 1,
+      "explanation": "Each view of the page adds 1 to its counter in every row, so no view is ever missed. Other pages may land on the same counters and add extra. The estimate can therefore be too high but never too low.",
+      "wrongNotes": [
+        "This is reversed: shared counters add extra views, so the estimate can only be too high.",
+        "",
+        "The sketch is an estimate, because other pages may share its counters.",
+        "Counters never lose a view of this page, so the estimate cannot be too low."
+      ],
+      "takeaway": "Sharing a counter only adds to it, so count-min may overcount but never undercounts."
+    },
+    {
+      "id": "sd.probabilistic-structures.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A count-min sketch has three rows. For one item, its counters show 9, 4 and 12. Why is 4 used as the estimate?",
+      "options": [
+        "It is the average of the counters after removing the errors",
+        "It is the latest value, since the rows are updated in turn",
+        "It is the safest value, since the sketch must never overcount",
+        "It is the counter with the fewest extra counts from other items"
+      ],
+      "answer": 3,
+      "explanation": "All three counters include every appearance of the item, plus extra from items that share them. The smallest one therefore has the least extra. It is the closest you can get to the true count.",
+      "wrongNotes": [
+        "No average is taken; collisions only add, so an average would still be too high.",
+        "Each event updates one counter in every row, so no row is newer than another.",
+        "The sketch may overcount; taking the smallest just keeps the extra as small as possible.",
+        ""
+      ],
+      "takeaway": "Every row tells the truth plus some noise; the smallest has the least noise."
+    },
+    {
+      "id": "sd.probabilistic-structures.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A visitor opens a site 50 times in one day. HyperLogLog is counting the unique visitors. How do the 49 repeat visits affect the estimate?",
+      "options": [
+        "Not at all, as the same id always gives the same hash",
+        "They raise it by 49, as each visit is counted once",
+        "They raise it slightly, as each repeat adds a small error",
+        "They lower it, as repeated visits cancel each other out"
+      ],
+      "answer": 0,
+      "explanation": "HyperLogLog hashes each id and remembers only the longest run of leading zeros. The same id gives the same hash and therefore the same run. A repeat cannot set a new record, so nothing changes.",
+      "wrongNotes": [
+        "",
+        "That would count visits, but this structure estimates distinct visitors.",
+        "The error comes from guessing by patterns in hashes; repeats add nothing to it.",
+        "The longest run of zeros can only stay the same or grow, never shrink."
+      ],
+      "takeaway": "Same visitor, same hash, no new record: duplicates are ignored for free."
+    }
+  ]
+}

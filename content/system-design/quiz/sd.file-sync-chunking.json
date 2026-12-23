@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.file-sync-chunking",
+  "questions": [
+    {
+      "id": "sd.file-sync-chunking.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A 1 GB file is split into chunks, and each chunk has a hash. You overwrite a few bytes in the middle without changing the file's length. What does the client upload?",
+      "options": [
+        "The whole file, because its contents have changed",
+        "The edited chunk and every single chunk after it",
+        "Only the few edited bytes, sent on their own",
+        "Only the chunk that contains the edit"
+      ],
+      "answer": 3,
+      "explanation": "The same bytes always give the same hash, so untouched chunks keep their hashes. The client sends the list of hashes, and the server asks only for the one it doesn't have. Only that chunk travels.",
+      "wrongNotes": [
+        "That is what syncing without chunks would do; splitting the file exists to avoid it.",
+        "That happens when bytes are inserted and shift the rest; here the length is unchanged.",
+        "The unit of comparison and storage is the chunk, so the whole chunk is sent.",
+        ""
+      ],
+      "takeaway": "Same bytes, same hash, nothing to send."
+    },
+    {
+      "id": "sd.file-sync-chunking.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A colleague already uploaded a large presentation. You now add the identical file to your own folder. How much data does your client upload?",
+      "options": [
+        "The full file: each user's files are stored separately",
+        "Almost nothing: the server already has every chunk",
+        "The first chunk only: the server compares the beginnings",
+        "About half the file: the rest is copied from your colleague"
+      ],
+      "answer": 1,
+      "explanation": "The server stores chunks under their hash. Your file produces exactly the same hashes, so the server reports that none are missing. It only needs to save your file's list of hashes, which is called deduplication.",
+      "wrongNotes": [
+        "Chunks are stored by content, not by owner, so identical ones are kept once.",
+        "",
+        "The server compares the hash of every chunk, not just the start of the file.",
+        "Every chunk matches, so there is no reason for any of them to be sent."
+      ],
+      "takeaway": "Name chunks by their content, and identical ones are stored once."
+    },
+    {
+      "id": "sd.file-sync-chunking.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "With fixed-size chunks, inserting one word near the start of a big file causes almost the whole file to upload again. Why?",
+      "options": [
+        "Every later chunk's hash includes the hash before it",
+        "The insertion makes the file too large for its old chunks",
+        "Every later byte shifts, so later chunks hold different bytes",
+        "The server deletes old chunks when any part of a file changes"
+      ],
+      "answer": 2,
+      "explanation": "Fixed-size chunking cuts every N bytes, counted from the start. An insertion pushes all the following content along, so each later cut falls in a different place in the text. Those chunks get new hashes, and the server treats them as new.",
+      "wrongNotes": [
+        "Each hash is computed only from its own chunk's bytes; it is the bytes that moved.",
+        "A longer file simply gets more chunks; size alone wouldn't change existing ones.",
+        "",
+        "Chunks stay stored under their hash; the client just no longer produces the same hashes."
+      ],
+      "takeaway": "Cut by position, and one new word moves every cut after it."
+    },
+    {
+      "id": "sd.file-sync-chunking.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "How does content-defined chunking keep an insertion from affecting the whole file?",
+      "options": [
+        "It cuts where the content matches a pattern, so cuts move with it",
+        "It uses much smaller chunks, so fewer bytes are sent again",
+        "It leaves empty space in each chunk for later insertions",
+        "It hashes the whole file first and compares only that hash"
+      ],
+      "answer": 0,
+      "explanation": "The boundaries depend on the bytes themselves, not on their position. When text shifts, the pattern shifts with it, and the same cuts appear around the same content. Only the chunk or two near the insertion gets a new hash.",
+      "wrongNotes": [
+        "",
+        "Smaller fixed chunks would still all shift after an insertion, so nearly everything is sent anyway.",
+        "No space is reserved; chunks vary in size and end where the pattern appears.",
+        "One hash for the file says that something changed but not which part."
+      ],
+      "takeaway": "Let the content choose the cuts, and the cuts will follow the content."
+    }
+  ]
+}

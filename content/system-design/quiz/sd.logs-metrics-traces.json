@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.logs-metrics-traces",
+  "questions": [
+    {
+      "id": "sd.logs-metrics-traces.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "You want an alert when checkout becomes slow for many users. Which kind of data is the best source?",
+      "options": [
+        "Logs, as they hold the full detail about each event",
+        "Metrics, as they are cheap numbers tracked over time",
+        "Traces, as they show the path of one single request",
+        "Logs, as one warning line means that checkout is slow"
+      ],
+      "answer": 1,
+      "explanation": "A metric such as p95 latency sums up thousands of requests in one number every few seconds. It is cheap to store and easy to compare with a limit. When it jumps, the alert fires, and then you look for the cause elsewhere.",
+      "wrongNotes": [
+        "The detail is great for finding a cause, but it is bulky and doesn't show a trend by itself.",
+        "",
+        "One slow request doesn't tell you that many users are affected.",
+        "A single line can be harmless, while a trend across all requests is what matters here."
+      ],
+      "takeaway": "Metrics ring the bell."
+    },
+    {
+      "id": "sd.logs-metrics-traces.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An alert says checkout is slow. A request passes through ten services. What is the quickest way to see which service takes the time?",
+      "options": [
+        "Read the logs of all ten services, one after another",
+        "Look at the same latency metric for a longer period",
+        "Restart the ten services in turn until checkout is fast",
+        "Open a trace of a slow checkout and compare its spans"
+      ],
+      "answer": 3,
+      "explanation": "A trace follows one request through all the services and shows each step as a timed bar, called a span. The step that takes most of the time stands out at once. You then read that one service's logs to learn why.",
+      "wrongNotes": [
+        "The answer may be in there, but matching up lines from ten services by hand is slow.",
+        "It confirms that checkout is slow, but it can't show where one request spent its time.",
+        "Restarting is guesswork, and it may remove the evidence without explaining the cause.",
+        ""
+      ],
+      "takeaway": "Traces show where the time went."
+    },
+    {
+      "id": "sd.logs-metrics-traces.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A metric shows that latency jumped at 10:02, and a trace shows payments took 2.4 of 3.2 seconds. What do the payments logs add?",
+      "options": [
+        "The reason, such as \"bank timeout, retrying\"",
+        "The proof that payments was the slowest step",
+        "The number of users affected since 10:02",
+        "The list of services that the request visited"
+      ],
+      "answer": 0,
+      "explanation": "Metrics show that something is wrong, and traces show where. Neither one records what the code met along the way. A log line written at that moment gives the detailed reason.",
+      "wrongNotes": [
+        "",
+        "The trace already showed that; logs are read to find out why.",
+        "Counting across all requests is what metrics do well, not individual log lines.",
+        "The trace already shows the path; the payments logs cover only that one service."
+      ],
+      "takeaway": "Metrics: whether. Traces: where. Logs: why."
+    }
+  ]
+}

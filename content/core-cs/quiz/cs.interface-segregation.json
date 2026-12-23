@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.interface-segregation",
+  "questions": [
+    {
+      "id": "cs.interface-segregation.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "`Machine` requires `print`, `scan` and `fax`. `SimplePrinter` can only print, so its `scan` and `fax` raise `NotImplementedError`. What is wrong with the design?",
+      "options": [
+        "The class should inherit from two or three parents instead",
+        "The class should return `None` instead of raising an error",
+        "The interface forces the class to promise what it can't do",
+        "The interface is fine, but callers must catch the error"
+      ],
+      "answer": 2,
+      "explanation": "The interface segregation principle says no class should be forced to depend on methods it does not use. Here one fat interface makes a simple printer fake two methods. Code that holds a `Machine` trusts the promise, calls `scan()` and crashes at runtime.",
+      "wrongNotes": [
+        "More parents would only add promises; the printer needs fewer of them.",
+        "That hides the problem, since callers would think the scan had worked.",
+        "",
+        "Every caller would then have to guard against a method that should not exist there."
+      ],
+      "takeaway": "A method that only raises \"not implemented\" is a sign of a fat interface."
+    },
+    {
+      "id": "cs.interface-segregation.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "How would the interface segregation principle fix a fat `Machine` interface with `print`, `scan` and `fax`?",
+      "options": [
+        "Split it into `Printer`, `Scanner` and `Fax`",
+        "Split it into one interface per machine model",
+        "Give all three methods an empty default body",
+        "Merge it with other interfaces to have fewer"
+      ],
+      "answer": 0,
+      "explanation": "Interfaces are split by role, meaning one ability each. A simple printer implements only `Printer`, while an office machine implements all three. Every promise a class makes is then one it can keep.",
+      "wrongNotes": [
+        "",
+        "Models that share an ability would repeat it; the split should follow roles.",
+        "Classes would still promise things they cannot do, only now they fail silently.",
+        "This makes the interface even fatter, so more classes depend on what they never use."
+      ],
+      "takeaway": "Many small promises you can keep beat one big one you can't."
+    },
+    {
+      "id": "cs.interface-segregation.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "After splitting by role, the `fax` method gets a new parameter. Which classes must be edited?",
+      "options": [
+        "All classes that ever implemented `Machine`",
+        "Only the classes that implement `Printer`",
+        "No classes, as interfaces hide such changes",
+        "Only the classes that implement `Fax`"
+      ],
+      "answer": 3,
+      "explanation": "Before the split, even a printer that never faxes depended on `fax`, so it had to be edited and retested. With small interfaces, a class depends only on the roles it really plays. The change stays among the classes that fax.",
+      "wrongNotes": [
+        "That was the situation before the split, when every class depended on `fax`.",
+        "Printing and faxing are now separate interfaces, so printers never see the change.",
+        "A class that provides `fax` must match the new parameter, so it does have to change.",
+        ""
+      ],
+      "takeaway": "Depend only on what you use, and other people's changes pass you by."
+    },
+    {
+      "id": "cs.interface-segregation.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A function only needs to scan documents. After the split, what type should it ask for, and what does that gain?",
+      "options": [
+        "`OfficeMachine`, so it is ready if it needs to fax later",
+        "`Scanner`, so it can never get a machine that can't scan",
+        "`Machine`, so that any device at all can be passed in",
+        "`Printer`, so that both printers and scanners will fit"
+      ],
+      "answer": 1,
+      "explanation": "The function asks for exactly the role it uses. Anything that is a `Scanner` has truly promised to scan, so the call is safe. It also accepts every kind of scanner, from a simple one to a full office machine.",
+      "wrongNotes": [
+        "This shuts out plain scanners and depends on abilities that the function does not use.",
+        "",
+        "Devices that cannot scan would be accepted too, and would fail at runtime.",
+        "A `Printer` promises only to print, so the call to `scan()` might not exist."
+      ],
+      "takeaway": "Ask for the role you need, not for the whole machine."
+    }
+  ]
+}

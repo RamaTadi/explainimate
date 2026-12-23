@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.back-of-envelope-estimation",
+  "questions": [
+    {
+      "id": "sd.back-of-envelope-estimation.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "An app has 5 million daily users, and each sends 20 requests a day. Using 100,000 seconds per day, what is the average load?",
+      "options": [
+        "About 50 requests per second",
+        "About 1,000 requests per second",
+        "About 20,000 requests per second",
+        "About 100 million requests per second"
+      ],
+      "answer": 1,
+      "explanation": "Go from users to actions to seconds. 5 million users times 20 is 100 million requests a day. Dividing by 100,000 seconds gives 1,000 per second.",
+      "wrongNotes": [
+        "This divides only the users by the seconds and forgets the 20 requests each.",
+        "",
+        "This is off by a factor of twenty; check the zeros in 100 million divided by 100,000.",
+        "This is the total for the whole day, before dividing by the seconds in it."
+      ],
+      "takeaway": "Users × actions ÷ 100,000 gives requests per second."
+    },
+    {
+      "id": "sd.back-of-envelope-estimation.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You estimate 100 writes and 10,000 image reads per second. Which design step does this point to first?",
+      "options": [
+        "Store the images as rows in the main database",
+        "Run one bigger server for reads and writes alike",
+        "Split the database so that it can take the writes",
+        "Put a cache and a CDN in front of the images"
+      ],
+      "answer": 3,
+      "explanation": "Reads outnumber writes a hundred to one, so the system is read-heavy. Copies of the same images can answer most of those reads without touching the origin. The write rate is small enough to leave alone.",
+      "wrongNotes": [
+        "This sends the heaviest traffic to the database, when huge files belong in object storage.",
+        "This ignores the pattern: the reads repeat the same files and can be served from copies.",
+        "100 writes per second fits one database, so writes are not the problem here.",
+        ""
+      ],
+      "takeaway": "Let the read-to-write ratio point at the part that needs help."
+    },
+    {
+      "id": "sd.back-of-envelope-estimation.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team sized its servers for the average of 5,000 requests per second. The estimate was right, yet the site fails every evening. What was missed?",
+      "options": [
+        "The peak is well above the average",
+        "The number of users was stated out loud",
+        "The day was rounded to 100,000 seconds",
+        "The storage per year was not worked out"
+      ],
+      "answer": 0,
+      "explanation": "Traffic is not spread evenly over the day. If the busiest hour has twice the average load, servers sized for 5,000 face 10,000. An estimate should always include the peak, because that is the moment the servers must survive.",
+      "wrongNotes": [
+        "",
+        "Stating assumptions is a good habit and has no effect on capacity.",
+        "That rounding changes the result by a small amount, not enough to break the site each evening.",
+        "Storage growth would not make the site fail at the same time every evening."
+      ],
+      "takeaway": "Averages hide the rush hour, so size for the peak."
+    }
+  ]
+}

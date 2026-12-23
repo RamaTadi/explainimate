@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.single-point-of-failure",
+  "questions": [
+    {
+      "id": "sd.single-point-of-failure.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Users reach one load balancer, which spreads requests over 3 app servers that all use one database. Which parts are single points of failure?",
+      "options": [
+        "The load balancer and the database",
+        "Only the database",
+        "The three app servers",
+        "Every part of the system"
+      ],
+      "answer": 0,
+      "explanation": "Ask of each part: if this one dies, does everything stop? Every request passes through the load balancer and needs the database, and neither has a replacement. If one app server dies, the balancer sends traffic to the other two.",
+      "wrongNotes": [
+        "",
+        "It is easy to overlook the balancer, but if it dies no request reaches any server.",
+        "They are the redundant part: two others can do the job when one fails.",
+        "Any part can fail, but a single point of failure is one whose failure stops the whole system."
+      ],
+      "takeaway": "For every box ask: if this one dies, does everything stop?"
+    },
+    {
+      "id": "sd.single-point-of-failure.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A team keeps a standby copy of its database. The main database crashes at night and the site stays down until morning. What was most likely missing?",
+      "options": [
+        "More app servers in front of the main database",
+        "A larger machine for the main database to run on",
+        "Automatic, tested switch-over to the standby",
+        "A second standby copy that also stays unused"
+      ],
+      "answer": 2,
+      "explanation": "A spare copy helps only if something notices the failure and moves work to it. Here the data was safe on the standby, but nothing promoted it. Without an automatic and tested switch, a person has to wake up and do it.",
+      "wrongNotes": [
+        "App servers all need the database, so adding more does not help when it is down.",
+        "A bigger machine can still crash, and it stays one machine.",
+        "",
+        "More copies do not help if nothing makes any of them take over."
+      ],
+      "takeaway": "A spare nobody switches to is not redundancy, just a spare."
+    },
+    {
+      "id": "sd.single-point-of-failure.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A site has two load balancers, several app servers, and a database with a standby. All of it runs in one data centre. Is a single point of failure left?",
+      "options": [
+        "No, since every component in the design now has a second copy",
+        "Yes, the data centre itself, since losing it stops everything",
+        "Yes, the app servers, since they have no standby of their own",
+        "No, since a data centre is a place and not a part of the system"
+      ],
+      "answer": 1,
+      "explanation": "Not every single point of failure is a box on the diagram. Things that all the boxes share count too: one data centre, one network link, one domain-name provider. Whether to remove this one is a trade-off between its cost and the harm an outage would do.",
+      "wrongNotes": [
+        "The copies share one building, so one power or network failure can stop them all together.",
+        "",
+        "Several equal app servers already cover for each other, so no separate standby is needed.",
+        "Anything whose failure stops the whole system counts, even if it is not a server."
+      ],
+      "takeaway": "After checking the boxes, check what all the boxes share."
+    },
+    {
+      "id": "sd.single-point-of-failure.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why does replacing one big server with several equal servers behind a load balancer improve reliability as well as capacity?",
+      "options": [
+        "Smaller servers break down less often than big ones",
+        "The load balancer repairs a server when it fails",
+        "Each server stores a part of the data, so none is lost",
+        "The others keep serving when one of them fails"
+      ],
+      "answer": 3,
+      "explanation": "One big machine is itself a single point of failure: if it stops, everything stops. With several equal machines, each can do the same job, so losing one only reduces capacity. This is redundancy.",
+      "wrongNotes": [
+        "Each small server can fail just as easily; the gain is that a failure no longer stops everything.",
+        "The balancer only sends traffic elsewhere; it does not fix the broken server.",
+        "That describes splitting data; here the servers are equal and can replace each other.",
+        ""
+      ],
+      "takeaway": "Many equal machines lose one and carry on; one big machine loses one and stops."
+    }
+  ]
+}

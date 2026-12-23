@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.deadlock-prevention",
+  "questions": [
+    {
+      "id": "cs.deadlock-prevention.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why does taking locks in one fixed global order prevent deadlock?",
+      "options": [
+        "A thread can no longer hold more than one lock",
+        "A cycle of waiting threads can no longer form",
+        "A lock can now be shared by several threads",
+        "A waiting thread is now stopped after a while"
+      ],
+      "answer": 1,
+      "explanation": "With a fixed order, a thread only ever waits for a lock ranked above all the locks it holds. So every waiting arrow points up the order. A cycle would need an arrow pointing back down, which cannot exist.",
+      "wrongNotes": [
+        "Threads may still hold several; they just take them in the agreed order.",
+        "",
+        "Each lock still has one owner at a time.",
+        "That describes a timeout, which is a different cure."
+      ],
+      "takeaway": "If everyone climbs the same ladder upward, nobody can go round in circles."
+    },
+    {
+      "id": "cs.deadlock-prevention.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`transfer(a, b)` always locks `a` first, then `b`. Two threads run `transfer(x, y)` and `transfer(y, x)` and get stuck. What is the fix?",
+      "options": [
+        "Lock `b` first and then `a` in every transfer",
+        "Lock only `a`, since `b` is just receiving",
+        "Sort the two accounts by id before locking",
+        "Lock `a`, then wait a moment before `b`"
+      ],
+      "answer": 2,
+      "explanation": "The order of the arguments is not a global order, because callers can swap them. Sorting by something stable, such as the account id, makes both threads lock the same account first. The loser then waits while holding nothing.",
+      "wrongNotes": [
+        "The two calls would still lock `x` and `y` in opposite orders.",
+        "The balance of `b` changes too, so leaving it unlocked allows lost updates.",
+        "",
+        "A pause between the locks makes the unlucky timing more likely, not less."
+      ],
+      "takeaway": "Order by the lock itself, not by the argument position."
+    },
+    {
+      "id": "cs.deadlock-prevention.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Another way to prevent deadlock is to take every needed lock at once or none. Which condition does it break, and what is the cost?",
+      "options": [
+        "Hold and wait; locks are held longer than needed",
+        "Circular wait; every lock needs a fixed rank first",
+        "Mutual exclusion; data can be changed by two at once",
+        "No preemption; locks may be taken away by force"
+      ],
+      "answer": 0,
+      "explanation": "A waiting thread holds nothing, so nobody is waiting for it, and no cycle can form. But it takes all the locks at the start, even ones it needs only at the end. Other threads then wait longer.",
+      "wrongNotes": [
+        "",
+        "That describes lock ordering, which is a different method.",
+        "Each lock still has one owner; only the way of taking them has changed.",
+        "No lock is taken away; a thread that cannot get them all just holds none."
+      ],
+      "takeaway": "All or nothing is safe, but it hogs the locks."
+    }
+  ]
+}

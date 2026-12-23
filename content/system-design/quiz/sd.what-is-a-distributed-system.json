@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.what-is-a-distributed-system",
+  "questions": [
+    {
+      "id": "sd.what-is-a-distributed-system.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "Node A asks node B to do something and gets no reply. What can A conclude?",
+      "options": [
+        "Nothing certain: B may even have done the work",
+        "B has crashed, so A should replace it",
+        "The request was lost, so B did not do the work",
+        "B refused the request, so A should give up"
+      ],
+      "answer": 0,
+      "explanation": "Silence looks the same in every case: B crashed, the request was lost, the reply was lost, or everything is just slow. A sees only that no answer came. That is why designs use timeouts and make retries safe to repeat.",
+      "wrongNotes": [
+        "",
+        "A crash is only one explanation; B may be healthy and just slow to answer.",
+        "The reply may have been the message that was lost, after B did the work.",
+        "A refusal would be a reply, and here there was none."
+      ],
+      "takeaway": "On a network, silence is not an answer."
+    },
+    {
+      "id": "sd.what-is-a-distributed-system.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is a partial failure?",
+      "options": [
+        "A machine that runs, but at only half its normal speed",
+        "A message that arrives with some of its data missing",
+        "Some machines are down while the others keep running",
+        "A failure that stops all of the machines for a short time"
+      ],
+      "answer": 2,
+      "explanation": "On one computer things mostly either work or stop. In a distributed system each node can fail alone, so part of the system is up and part is down. The healthy nodes have to carry on and deal with what is missing.",
+      "wrongNotes": [
+        "A slow machine is also a problem, but partial failure is about parts of the system being down.",
+        "The term is about nodes failing, not about a message being cut short.",
+        "",
+        "If everything stops, it is a total failure, however short."
+      ],
+      "takeaway": "One computer stops; a distributed system limps."
+    },
+    {
+      "id": "sd.what-is-a-distributed-system.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why do teams accept the extra difficulty of a distributed system instead of using one machine?",
+      "options": [
+        "For simpler code, as each machine does only a small part of the work",
+        "For more capacity, and to keep serving when a machine crashes",
+        "For faster calls, as machines talk quicker than parts of one program",
+        "For exact timing, as several clocks are more reliable than one clock"
+      ],
+      "answer": 1,
+      "explanation": "One machine has limits, and when it stops everything stops. Several machines can share the load, cover for one that crashes, and sit closer to users. The price is lost or slow messages, clocks that disagree and partial failures.",
+      "wrongNotes": [
+        "The code gets harder, because it must cope with failures and lost messages.",
+        "",
+        "It is the reverse: a call over the network is slower than one inside a program.",
+        "The clocks drift apart, and this is one of the problems, not a benefit."
+      ],
+      "takeaway": "Many machines buy capacity and survival, and you pay in uncertainty."
+    },
+    {
+      "id": "sd.what-is-a-distributed-system.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A caller hears nothing back after asking a service to add 10 to a balance, so it retries. Why is this risky, while retrying \"set the balance to 50\" is not?",
+      "options": [
+        "Adding is slower than setting, so the retry is likely to time out as well",
+        "The service drops a repeated set request, but it never drops an add request",
+        "The first try surely failed, and a failed add leaves the balance broken",
+        "The first try may have worked, and adding twice changes the result"
+      ],
+      "answer": 3,
+      "explanation": "The caller cannot know whether only the reply was lost. If the work was done, a second \"add 10\" adds 20 in total. Setting the balance to 50 twice still gives 50, so doing it again has the same effect as doing it once.",
+      "wrongNotes": [
+        "Speed is not the issue; what matters is the effect of running it twice.",
+        "The service may run both; a repeated set is harmless because its result is the same.",
+        "Silence does not prove failure, and the danger is a success that is repeated.",
+        ""
+      ],
+      "takeaway": "Retry freely only when doing it twice equals doing it once."
+    }
+  ]
+}

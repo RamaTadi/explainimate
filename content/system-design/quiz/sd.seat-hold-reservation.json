@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.seat-hold-reservation",
+  "questions": [
+    {
+      "id": "sd.seat-hold-reservation.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Ana and Bo click on seat 12A at the same moment. Each request runs one `UPDATE` that sets the seat to held only if it is available. What happens?",
+      "options": [
+        "One update changes 1 row, and the other changes 0 rows",
+        "Both updates change 1 row, and the later one keeps the seat",
+        "Both updates change 0 rows, as they block each other",
+        "One update succeeds, and the other waits for the payment"
+      ],
+      "answer": 0,
+      "explanation": "The check and the change are one atomic step. The first update finds the seat available and takes it. The second then finds it held, matches no row, and that user is asked to choose another seat.",
+      "wrongNotes": [
+        "",
+        "The second update checks the status as well, and the seat is no longer available.",
+        "The database handles them one after the other, so the first one succeeds.",
+        "The second one gets its answer right away and does not wait for minutes."
+      ],
+      "takeaway": "Check and take in one step, and only one person can win."
+    },
+    {
+      "id": "sd.seat-hold-reservation.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why does a seat hold have an expiry time?",
+      "options": [
+        "So the payment page loads faster for the buyer",
+        "So two buyers can hold the same seat in turn",
+        "So the price can be changed while someone pays",
+        "So an abandoned seat becomes free again by itself"
+      ],
+      "answer": 3,
+      "explanation": "Many buyers close the page without paying, and nobody tells the server. Without a time limit, their seats would stay locked forever. With `hold_until`, the hold simply stops counting once the time has passed.",
+      "wrongNotes": [
+        "The time limit has nothing to do with how fast pages load.",
+        "Turns are a side effect; the point is to free seats from buyers who have left.",
+        "The hold protects the seat; it does not deal with prices.",
+        ""
+      ],
+      "takeaway": "A hold is a promise with a timer: pay in time, or the seat is free again."
+    },
+    {
+      "id": "sd.seat-hold-reservation.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Ana's hold expires, and Bo then takes the seat. Only now does Ana's payment go through. What should the system do?",
+      "options": [
+        "Book the seat for Ana, as she was the first to choose it",
+        "Not book the seat for Ana, and refund the payment",
+        "Book the seat for both, and sort it out at the entrance",
+        "Extend Ana's hold, so that Bo has to wait for his turn"
+      ],
+      "answer": 1,
+      "explanation": "The confirming update requires that the hold is still Ana's and has not expired. It matches 0 rows, so the seat must not be booked. She gets her money back, and it is even better to check the hold just before charging.",
+      "wrongNotes": [
+        "Her hold ran out, so the seat now rightly belongs to Bo's hold.",
+        "",
+        "Selling one seat twice is exactly what this design is meant to prevent.",
+        "An expired hold cannot be extended once somebody else holds the seat."
+      ],
+      "takeaway": "Paying is not enough: the hold must still be yours when you confirm."
+    }
+  ]
+}

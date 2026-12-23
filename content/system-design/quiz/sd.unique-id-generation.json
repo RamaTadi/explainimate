@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.unique-id-generation",
+  "questions": [
+    {
+      "id": "sd.unique-id-generation.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "Orders are split over 3 database shards, and each uses auto-increment for order ids. Soon, looking up order 17 returns the wrong order. Why?",
+      "options": [
+        "Each shard has its own counter, so ids repeat",
+        "Each shard reuses the ids of deleted orders",
+        "The counters ran out of numbers and restarted",
+        "The shards share a counter that is updated late"
+      ],
+      "answer": 0,
+      "explanation": "Auto-increment is a counter inside one database. Three databases have three counters, and each one hands out 1, 2, 3 and so on. So there can be three different orders with id 17.",
+      "wrongNotes": [
+        "",
+        "No deletion is needed for this: the shards count separately from the start.",
+        "At id 17 nothing has run out; the same small numbers were handed out three times.",
+        "They share nothing, and this lack of coordination is the cause."
+      ],
+      "takeaway": "A local counter is unique only locally."
+    },
+    {
+      "id": "sd.unique-id-generation.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A Snowflake-style id is made of time, machine number and sequence. Two servers each create an id in the same millisecond. What keeps the ids different?",
+      "options": [
+        "The time part, since no two servers share a millisecond",
+        "The sequence, which is shared by all of the servers",
+        "The machine number, which is unique to each server",
+        "A check, where each server asks if the id is taken"
+      ],
+      "answer": 2,
+      "explanation": "The time part is the same, and both sequences may be 0. But each server puts its own machine number in the middle bits, so the ids differ. No server has to ask another one, which keeps creation fast.",
+      "wrongNotes": [
+        "Busy servers often create ids in the same millisecond, so time alone is not enough.",
+        "Each server has its own sequence; it separates ids made by one server in one millisecond.",
+        "",
+        "Avoiding this check is the point: the parts make the id unique by themselves."
+      ],
+      "takeaway": "Same moment, different machine, different id."
+    },
+    {
+      "id": "sd.unique-id-generation.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A chat app creates messages on many servers and wants to sort them by id to get roughly the order of creation. Which id fits best?",
+      "options": [
+        "A UUID, as each one is larger than the one before",
+        "A Snowflake-style id, as time fills its high bits",
+        "Auto-increment on each server, as numbers only go up",
+        "A UUID, as it is unique without asking other servers"
+      ],
+      "answer": 1,
+      "explanation": "The high bits of a number decide most of its size, and in a Snowflake id they hold the time. So a later id is a bigger number, and sorting by id gives roughly the creation order. It also fits in a normal 64-bit integer column.",
+      "wrongNotes": [
+        "A UUID is random, so its value says nothing about when it was created.",
+        "",
+        "They go up on each server alone, so ids from different servers collide and do not compare.",
+        "That is true, but the app also needs order by time, which random values cannot give."
+      ],
+      "takeaway": "Put time in front, and sorting by id becomes sorting by time."
+    }
+  ]
+}

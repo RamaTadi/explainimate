@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.http-methods",
+  "questions": [
+    {
+      "id": "cs.http-methods.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A `POST /orders` request times out, so the client simply sends it again. The customer is charged twice. What explains this?",
+      "options": [
+        "`POST` is not safe, so it should never be used for creating things",
+        "A timeout means that the server never ran the first request",
+        "`POST` is not idempotent, so a repeat can create a second order",
+        "The server should have answered `404` to the second request"
+      ],
+      "answer": 2,
+      "explanation": "After a timeout, the client cannot tell whether the request ran. Repeating an idempotent request leaves the same state, but each `POST` creates something new. An idempotency key, one unique id per intended action, lets the server spot the repeat and skip it.",
+      "wrongNotes": [
+        "Not safe only means that it changes something, and creating is exactly what it is for.",
+        "The client cannot know that; here the server did run it, and only the reply was lost.",
+        "",
+        "`404` means a thing was not found; the server saw a perfectly normal new order."
+      ],
+      "takeaway": "Retry `GET`, `PUT` and `DELETE` freely; give `POST` an idempotency key."
+    },
+    {
+      "id": "cs.http-methods.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Note 3 has a title, a text and a `done` flag. You want to change only `done`. Which request fits best?",
+      "options": [
+        "`PATCH /notes/3` with just the `done` field",
+        "`PUT /notes/3` with just the `done` field",
+        "`POST /notes` with the whole new note",
+        "`GET /notes/3` with `done` in the URL"
+      ],
+      "answer": 0,
+      "explanation": "`PATCH` changes part of an item, so you send only what differs. `PUT` replaces the whole item at a known path, so its body must be the full note. `POST` adds a new item to a collection.",
+      "wrongNotes": [
+        "",
+        "`PUT` replaces the whole item, so sending one field could wipe the title and text.",
+        "This creates another note instead of changing note 3.",
+        "`GET` only reads; it should not change anything on the server."
+      ],
+      "takeaway": "`PATCH` mends a part; `PUT` replaces the whole."
+    },
+    {
+      "id": "cs.http-methods.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "`DELETE /notes/4` returns `204`. Sent again, it returns `404`. Is `DELETE` idempotent here?",
+      "options": [
+        "No, as the two responses are not the same",
+        "No, as the second call ended in an error",
+        "Yes, as deleting changes nothing on the server",
+        "Yes, as the note is gone after one call or two"
+      ],
+      "answer": 3,
+      "explanation": "A method is idempotent when doing it twice leaves the server in the same state as doing it once. After the first call note 4 is gone, and after the second it is still gone. The status code may differ, but the state does not.",
+      "wrongNotes": [
+        "Idempotence is about the state left on the server, not about identical replies.",
+        "The `404` only reports that there was nothing left to delete; no harm was done.",
+        "That would make it safe; `DELETE` does change something, just not twice.",
+        ""
+      ],
+      "takeaway": "Idempotent means same end state, not same reply."
+    }
+  ]
+}

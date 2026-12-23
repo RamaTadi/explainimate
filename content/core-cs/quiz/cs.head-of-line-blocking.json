@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.head-of-line-blocking",
+  "questions": [
+    {
+      "id": "cs.head-of-line-blocking.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "HTTP/2 sends streams A, B and C over one TCP connection. A packet carrying only stream A's data is lost. What happens to B's data that arrives just after it?",
+      "options": [
+        "TCP holds it until A's lost packet is resent",
+        "The app gets it at once, as B is complete",
+        "TCP throws it away and asks for it again",
+        "The browser opens a new connection for B"
+      ],
+      "answer": 0,
+      "explanation": "TCP promises the app one ordered stream of bytes. With a gap in the middle, it may not hand over anything after the gap, so complete data for B and C sits in the receive buffer. This is head-of-line blocking at the TCP level.",
+      "wrongNotes": [
+        "",
+        "TCP sees one stream of bytes with a gap in it; it does not know about HTTP/2 streams.",
+        "It arrived safely, so it waits in the receive buffer and need not be sent again.",
+        "The streams stay on the one connection, and that is what makes them all wait."
+      ],
+      "takeaway": "TCP sees one line of bytes, so one gap stops everyone behind it."
+    },
+    {
+      "id": "cs.head-of-line-blocking.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does head-of-line blocking mean?",
+      "options": [
+        "A long line fills up, so new items are turned away",
+        "The first item goes ahead, so the others feel slow",
+        "A stuck first item delays ready items behind it",
+        "Items arrive out of order, so some must be dropped"
+      ],
+      "answer": 2,
+      "explanation": "Picture a supermarket queue where the first shopper's card fails. Everyone behind is ready to pay, yet nobody can move. The same happens whenever independent work is forced into one shared order.",
+      "wrongNotes": [
+        "That is a full queue; here the items are accepted but cannot move.",
+        "The trouble is not that the first goes first, but that it is stuck.",
+        "",
+        "Nothing has to be dropped; ready items simply wait their turn."
+      ],
+      "takeaway": "One failed card at the till, and the whole queue waits."
+    },
+    {
+      "id": "cs.head-of-line-blocking.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "HTTP/3 also sends many streams over one connection. Why does one lost packet no longer stall all of them?",
+      "options": [
+        "QUIC runs on UDP, so lost packets are ignored",
+        "QUIC keeps order separately for each stream",
+        "QUIC opens a separate connection for each stream",
+        "QUIC sends each packet twice, so none is missing"
+      ],
+      "answer": 1,
+      "explanation": "QUIC is a transport that knows about streams. A lost packet leaves a gap only in the stream it carried, so that stream waits for the resend. The other streams have no gap, so their data goes straight to the app.",
+      "wrongNotes": [
+        "UDP itself does not resend, but QUIC adds its own reliability and does resend lost data.",
+        "",
+        "All streams share one connection; the difference is in how their order is tracked.",
+        "It resends only what was lost; it does not avoid loss by sending copies."
+      ],
+      "takeaway": "Give each stream its own queue, and one stuck stream blocks only itself."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.leaderboard-sorted-set",
+  "questions": [
+    {
+      "id": "sd.leaderboard-sorted-set.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A table has an index on `score`. Why is finding one player's rank still expensive with a SQL count?",
+      "options": [
+        "It must sort the entire table on every single request",
+        "It must update the player's score before counting",
+        "It must read the top 10 players first, then count",
+        "It must count every player who has a higher score"
+      ],
+      "answer": 3,
+      "explanation": "A rank is the number of players above you, plus one. The database has to go through all those entries to count them, so the work grows with the number of players. A sorted set can find the position in about log n steps instead.",
+      "wrongNotes": [
+        "The index already keeps scores in order; counting is the part that is still slow.",
+        "Reading a rank changes nothing, so no update takes place.",
+        "The top 10 is a separate and cheap question that the rank doesn't depend on.",
+        ""
+      ],
+      "takeaway": "The top 10 is a short read; your rank is a long count."
+    },
+    {
+      "id": "sd.leaderboard-sorted-set.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A sorted set holds one million players. One player earns points. Roughly how much work is the update?",
+      "options": [
+        "About a million steps to sort the players again",
+        "About 20 steps to move that one player",
+        "One step, as the order is worked out when it is read",
+        "About 10 steps, as only the top 10 are kept in order"
+      ],
+      "answer": 1,
+      "explanation": "The set is always kept in score order, with an index structure to find places in it. Moving a member takes about log n steps, and log n of a million is around 20. Nobody else has to be re-sorted.",
+      "wrongNotes": [
+        "The others are already in order, so only the changed member has to move.",
+        "",
+        "The order is kept up to date on each write, which is what makes reads fast.",
+        "All members are kept in order, so anyone's rank can be found, not just the top players'."
+      ],
+      "takeaway": "Move one member, not the whole crowd."
+    },
+    {
+      "id": "sd.leaderboard-sorted-set.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "The leaderboard lives in a sorted set in memory. What protects the scores if that memory is lost?",
+      "options": [
+        "Keep a second sorted set in the same server's memory",
+        "Keep only the top 10 scores in a database as a backup",
+        "Keep scores in a database and rebuild the set from it",
+        "Keep nothing else, as a sorted set can't lose its data"
+      ],
+      "answer": 2,
+      "explanation": "Memory is fast but not the safest home for data. The database is the source of truth, meaning the place where the real scores live. The sorted set is a fast copy that can be filled again after a loss.",
+      "wrongNotes": [
+        "Both copies would vanish together when that server fails.",
+        "Every other player's score would be lost, so ranks couldn't be rebuilt.",
+        "",
+        "It keeps things in order, but data in memory can still be lost in a crash."
+      ],
+      "takeaway": "Database for truth, sorted set for speed."
+    },
+    {
+      "id": "sd.leaderboard-sorted-set.mcq4",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Why can a sorted set return the top 10 players so quickly?",
+      "options": [
+        "Members are always kept in score order, so it reads the first 10",
+        "It sorts all members when asked, but in memory, so it is quick",
+        "It saves a finished top 10 list once a minute and returns that",
+        "It stores only 10 members and drops anyone with a lower score"
+      ],
+      "answer": 0,
+      "explanation": "A sorted set puts each member in its right place on every write. When someone asks for the top 10, no sorting is left to do. The store simply reads the first 10 members in order.",
+      "wrongNotes": [
+        "",
+        "Sorting millions of members on each request would still be a lot of work, even in memory.",
+        "Nothing is saved on a schedule; the set is up to date after each score change.",
+        "It holds every player, which is also how it can tell anyone their rank."
+      ],
+      "takeaway": "Keep it sorted as you write, and reading the top is free."
+    }
+  ]
+}

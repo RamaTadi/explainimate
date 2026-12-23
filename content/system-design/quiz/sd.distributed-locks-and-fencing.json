@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.distributed-locks-and-fencing",
+  "questions": [
+    {
+      "id": "sd.distributed-locks-and-fencing.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why does a distributed lock need a TTL (an automatic expiry time)?",
+      "options": [
+        "So that waiting clients each get an equal turn",
+        "So the holder is warned before it is too slow",
+        "So a crashed holder can't block everyone forever",
+        "So that storage can tell old writes from new ones"
+      ],
+      "answer": 2,
+      "explanation": "If a client crashes while holding the lock, it can never release it. Without an expiry, no other client could ever get the lock. The TTL frees it after a set time.",
+      "wrongNotes": [
+        "Expiry doesn't share the lock fairly; it only frees it if the holder never releases it.",
+        "A paused holder isn't warned; it can sleep past the expiry and never notice.",
+        "",
+        "That is the job of a fencing token, not of the TTL."
+      ],
+      "takeaway": "The TTL is the lock's dead man's switch."
+    },
+    {
+      "id": "sd.distributed-locks-and-fencing.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Client 1 gets a lock with a 10-second TTL, then freezes for 15 seconds. There are no fencing tokens. What can happen when it wakes up?",
+      "options": [
+        "It writes too, overwriting the work of a new lock holder",
+        "Its write fails, since the lock service blocks old holders",
+        "It notices the lost time and asks for the lock again",
+        "It keeps the lock, since a TTL stops while a client is paused"
+      ],
+      "answer": 0,
+      "explanation": "While client 1 was frozen, the lock expired and client 2 could take it and write. Client 1 can't sense its own pause, so it still believes it holds the lock. With nothing checking its write, it overwrites client 2's work.",
+      "wrongNotes": [
+        "",
+        "The lock service only grants locks; it isn't in the path of writes to storage.",
+        "A paused program doesn't feel the pause, so it carries on from the next line.",
+        "The TTL runs in the lock service and keeps counting whatever the client is doing."
+      ],
+      "takeaway": "A sleeping lock holder wakes up believing it is still in charge."
+    },
+    {
+      "id": "sd.distributed-locks-and-fencing.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Storage has accepted a write with fencing token 34. Then a late write arrives with token 33. What does storage do?",
+      "options": [
+        "Accepts it, because 33 was a valid token when granted",
+        "Accepts it, because the latest write to arrive should win",
+        "Asks the lock service to choose between 33 and 34",
+        "Rejects it, because 33 is lower than the highest seen"
+      ],
+      "answer": 3,
+      "explanation": "Tokens only ever increase, so a lower number proves the write comes from an earlier lock holder. Storage remembers the highest token it has accepted and refuses anything lower. The stale client is stopped no matter what it believes.",
+      "wrongNotes": [
+        "It was valid once, but a later grant (34) has replaced it.",
+        "Arriving last is exactly the danger: the late write is from the old holder.",
+        "No extra call is needed; comparing with the remembered highest token is enough.",
+        ""
+      ],
+      "takeaway": "Storage trusts the bigger ticket number, not the client's confidence."
+    },
+    {
+      "id": "sd.distributed-locks-and-fencing.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A developer avoids fencing tokens by checking \"do I still hold the lock?\" just before each write. Why is this still unsafe?",
+      "options": [
+        "The check always answers yes, even after expiry",
+        "The client can pause between the check and the write",
+        "The check resets the TTL, so nobody else gets the lock",
+        "The check is too slow when many clients are running"
+      ],
+      "answer": 1,
+      "explanation": "The check and the write are two separate steps. A pause after a successful check can outlast the TTL, so another client takes the lock before the write happens. Only a check made by storage, as part of handling the write, closes that gap.",
+      "wrongNotes": [
+        "The answer can be perfectly correct; it just becomes out of date before the write lands.",
+        "",
+        "Asking whether you hold a lock doesn't extend it, and the problem is that someone else does get it.",
+        "Speed isn't the flaw; even a very fast check leaves a gap before the write."
+      ],
+      "takeaway": "Check-then-write leaves a gap, and a pause always fits in it."
+    }
+  ]
+}

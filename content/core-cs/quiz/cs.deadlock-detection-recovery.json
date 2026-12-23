@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.deadlock-detection-recovery",
+  "questions": [
+    {
+      "id": "cs.deadlock-detection-recovery.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a wait-for graph, what does an arrow from A to B mean, and what shows a deadlock?",
+      "options": [
+        "A holds a lock B waits for; a cycle",
+        "A waits for a lock B holds; a long chain",
+        "A waits for a lock B holds; a cycle",
+        "A started thread B; a thread with no arrows"
+      ],
+      "answer": 2,
+      "explanation": "Each arrow points from a waiting thread to the thread that holds the lock. If you follow the arrows and return to where you started, every thread on that loop waits for the next. None can ever move.",
+      "wrongNotes": [
+        "A cycle is the right sign, but the arrow goes from the waiter to the holder.",
+        "A chain with an end can clear, because the last thread is not waiting.",
+        "",
+        "The graph records waiting, and a thread with no outgoing arrow is free to run."
+      ],
+      "takeaway": "Follow who waits for whom; if you come back around, it is a deadlock."
+    },
+    {
+      "id": "cs.deadlock-detection-recovery.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "T1 waits for T2, T2 waits for T3, and T3 waits for T1. T4 also waits for T1. What must recovery do so that all can go on?",
+      "options": [
+        "End T4, as it was the last thread to join in",
+        "End one of T1, T2 or T3; T4 is then freed too",
+        "End all four threads, as they are all stuck",
+        "End T1 and T4, as they both involve T1's lock"
+      ],
+      "answer": 1,
+      "explanation": "The cycle is T1, T2, T3. Removing one of them releases its locks, so the next thread can continue, and so on around. T4 was only waiting on the cycle, so it gets its turn once T1's lock is free.",
+      "wrongNotes": [
+        "T4 is not on the cycle, so removing it leaves the other three stuck.",
+        "",
+        "Breaking one link of the cycle is enough for the rest to finish one by one.",
+        "T1 alone would do; T4 only waits on the cycle and can finish afterwards."
+      ],
+      "takeaway": "Cut one link and the whole ring falls open."
+    },
+    {
+      "id": "cs.deadlock-detection-recovery.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Your application gets a \"deadlock detected\" error from the database, and its transaction was aborted. What should the code do?",
+      "options": [
+        "Restart the database, as it is now stuck",
+        "Ignore the error, as the changes were saved",
+        "Remove all locks, as they are what caused it",
+        "Retry the transaction, as it was the chosen victim"
+      ],
+      "answer": 3,
+      "explanation": "The database found a cycle and chose this transaction as the victim to free the others. Its work was undone, so nothing is half done. The clash was a matter of timing, so running it again usually works.",
+      "wrongNotes": [
+        "The database has already broken the deadlock by aborting this one transaction.",
+        "An aborted transaction is undone, so its changes were not saved.",
+        "Locks protect the data; one unlucky clash is not a reason to give that up.",
+        ""
+      ],
+      "takeaway": "A deadlock error means 'you lost this round, please try again'."
+    },
+    {
+      "id": "cs.deadlock-detection-recovery.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "General-purpose operating systems often ignore deadlocks inside programs, while databases detect them. What explains this?",
+      "options": [
+        "In databases they are common and cheap to undo",
+        "In databases they can never be broken by force",
+        "In operating systems they cannot ever happen",
+        "In operating systems they always fix themselves"
+      ],
+      "answer": 0,
+      "explanation": "Ignoring the problem, called the ostrich algorithm, makes sense when deadlocks are rare and checking would cost more than a restart. Databases run many transactions that compete for the same rows. They can also roll one back cleanly, so detection is worth it.",
+      "wrongNotes": [
+        "",
+        "Databases break them all the time by aborting one transaction.",
+        "They can happen; the bet is that they are rare enough to live with.",
+        "A deadlock never ends alone; someone has to restart the program."
+      ],
+      "takeaway": "Rare and costly to check: ignore. Common and easy to undo: detect."
+    }
+  ]
+}

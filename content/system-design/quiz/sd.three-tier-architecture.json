@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.three-tier-architecture",
+  "questions": [
+    {
+      "id": "sd.three-tier-architecture.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "In a three-tier web app, where should the rule \"users may only see their own orders\" be enforced?",
+      "options": [
+        "In the browser, by hiding other people's orders",
+        "In the web server, while it serves the images",
+        "In the database tier, by letting browsers log in",
+        "In the application tier, before it asks the database"
+      ],
+      "answer": 3,
+      "explanation": "The application tier holds the business logic: the rules and decisions. Every request for data passes through it, so a rule there cannot be skipped. Code in the browser runs on the user's device, where it can be changed or bypassed.",
+      "wrongNotes": [
+        "Hiding is not protecting: the user controls the browser and could still get the data.",
+        "The web server handles HTTP and fixed files; it does not run the business rules.",
+        "Browsers should never reach the database directly, as this exposes its password and tables.",
+        ""
+      ],
+      "takeaway": "Rules live in the middle tier, where nobody can walk around them."
+    },
+    {
+      "id": "sd.three-tier-architecture.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A browser requests `/logo.png` and then `/orders`. How are the two handled in a typical three-tier app?",
+      "options": [
+        "The application server builds both of the responses",
+        "The web server serves the logo and forwards `/orders`",
+        "The web server queries the database for both of them",
+        "The database sends the orders straight to the browser"
+      ],
+      "answer": 1,
+      "explanation": "A web server speaks HTTP and can send fixed files straight from disk. The orders page depends on who is asking, so it needs code. The web server passes it to the application server, which checks the user and queries the database.",
+      "wrongNotes": [
+        "The logo is the same for everyone, so no program needs to run for it.",
+        "",
+        "The web server talks only to its neighbour, the application tier, not to the database.",
+        "Each tier talks only to the next one, so rows return through the application server."
+      ],
+      "takeaway": "Fixed files stop at the web server; answers that need thinking go to the app server."
+    },
+    {
+      "id": "sd.three-tier-architecture.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "To save a step, a developer lets the browser query the database directly. What is the biggest problem with this?",
+      "options": [
+        "Pages get slower, since direct queries need more network hops",
+        "The database has to serve images and style sheets as well",
+        "Users get the database's password and can skip the rules",
+        "The browser cannot show rows until they are turned into JSON"
+      ],
+      "answer": 2,
+      "explanation": "Anything the browser needs in order to connect is on the user's device, including the password. The user could then send any query, not just the ones the page makes. With an application tier in between, the database stays on a private network and each request is checked.",
+      "wrongNotes": [
+        "It removes a hop, so speed is not the problem; safety is.",
+        "Fixed files still come from the web server, so this does not change.",
+        "",
+        "The format of the data is a detail that code can handle; the exposed database is the danger."
+      ],
+      "takeaway": "Whatever the browser knows, the user knows too."
+    },
+    {
+      "id": "sd.three-tier-architecture.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A site is slow. The team triples its application servers, but pages take just as long, and every page waits for a heavy database query. Why did this not help?",
+      "options": [
+        "The data tier is the bottleneck, and it was not scaled",
+        "The tiers can only be scaled all together, never alone",
+        "The web server must be removed before others can scale",
+        "The application servers now have to agree on each page"
+      ],
+      "answer": 0,
+      "explanation": "Tiers scale independently, which helps only if you scale the right one. Each request still has to wait for the same slow query. In fact, more application servers can send the same database even more work.",
+      "wrongNotes": [
+        "",
+        "Scaling one tier on its own is a main benefit of the design; the wrong tier was chosen here.",
+        "The web server is not what the pages wait for, so removing it changes nothing.",
+        "Each server builds its answer alone, and what they all wait for is the database."
+      ],
+      "takeaway": "Find the slow tier first; adding power elsewhere just queues at the same door."
+    }
+  ]
+}

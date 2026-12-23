@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.jwt",
+  "questions": [
+    {
+      "id": "sd.jwt.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A developer wants to put a user's password in a JWT's payload because \"the token is signed\". Why is this a bad idea?",
+      "options": [
+        "The signature gets too weak if the payload is long",
+        "Anyone who holds the token can read its payload",
+        "The payload is deleted once the signature is checked",
+        "Only the header is signed, so the password can be edited"
+      ],
+      "answer": 1,
+      "explanation": "The payload is only encoded, meaning written in a text-safe alphabet, not encrypted. A signature proves that nobody changed the contents; it doesn't hide them. So a payload should never hold secrets.",
+      "wrongNotes": [
+        "Payload length doesn't weaken the signature; the problem is that the contents are visible.",
+        "",
+        "The payload stays in the token, which is the reason servers can read the claims.",
+        "The signature covers both the header and the payload, so edits are detected."
+      ],
+      "takeaway": "Signed means tamper-proof, not secret."
+    },
+    {
+      "id": "sd.jwt.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A user edits their JWT's payload from `\"role\": \"user\"` to `\"role\": \"admin\"` and sends it. What happens?",
+      "options": [
+        "The server trusts it, because payloads can be edited freely",
+        "The server looks up the real role and corrects the token",
+        "The server accepts it until the token's expiry time passes",
+        "The recomputed signature doesn't match, so it is rejected"
+      ],
+      "answer": 3,
+      "explanation": "The server computes the signature again from the header, the edited payload and its secret key. The result differs from the signature in the token. The user can't make a matching one because they don't have the key.",
+      "wrongNotes": [
+        "They can be edited, but any edit breaks the match with the signature.",
+        "Checking a JWT needs no lookup, and a token that doesn't match is refused, not repaired.",
+        "Expiry is checked as well, but a bad signature is refused whatever the time.",
+        ""
+      ],
+      "takeaway": "Change one character of the payload, and the seal breaks."
+    },
+    {
+      "id": "sd.jwt.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "An admin bans a user who holds a JWT that is valid for another 10 hours. Compared with server-side sessions, what is the problem?",
+      "options": [
+        "The token keeps working, as no server looks up its status",
+        "The token stops at once, but the user can sign a new one",
+        "The token keeps working, as its signature hides who owns it",
+        "The token must be deleted from every server that stored it"
+      ],
+      "answer": 0,
+      "explanation": "A JWT is judged only by its signature and expiry, and both are still fine. With a session, the server looks up a stored record on each request, so deleting that record ends access at once. This is why access tokens are kept short-lived and paired with a refresh token that can be revoked.",
+      "wrongNotes": [
+        "",
+        "Users can't sign tokens without the key, and the old one doesn't stop on its own.",
+        "The payload says who the user is; the point is that nobody checks whether they are banned.",
+        "Servers don't store JWTs, which is their advantage and also why there is nothing to delete."
+      ],
+      "takeaway": "No lookup on the way in means no way to throw someone out early."
+    }
+  ]
+}

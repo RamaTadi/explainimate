@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.choosing-a-datastore",
+  "questions": [
+    {
+      "id": "sd.choosing-a-datastore.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Moving money must change two account balances together, or neither of them. Which kind of store fits best?",
+      "options": [
+        "Relational database",
+        "Key-value store",
+        "Analytics warehouse",
+        "Graph database"
+      ],
+      "answer": 0,
+      "explanation": "The property that decides this is that both changes must succeed or fail together. Relational databases offer transactions for exactly this. So the ledger's needs, not a favourite product, lead to the choice.",
+      "wrongNotes": [
+        "",
+        "It is great for reading one value by its key, but the main need here is several changes succeeding together.",
+        "It is built for totals over many rows, not for many small, safe updates.",
+        "It is built for following relationships, which is not the need here."
+      ],
+      "takeaway": "Must change together? Start with relational."
+    },
+    {
+      "id": "sd.choosing-a-datastore.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A chat app writes messages at a huge rate and reads \"the latest messages of this chat\". Which store matches this pattern?",
+      "options": [
+        "Analytics warehouse, by message totals",
+        "Key-value store, by one key for each chat",
+        "Wide-column store, by chat and time",
+        "Graph database, by links between users"
+      ],
+      "answer": 2,
+      "explanation": "The reads use a key (the chat) plus a range of time, and the writes are very heavy. A wide-column store is built for that shape. It keeps a chat's messages together in time order and spreads the writes over many machines.",
+      "wrongNotes": [
+        "Totals over many rows are not what the app reads here.",
+        "The whole chat would be one value, rewritten and read in full for each message.",
+        "",
+        "Reading a chat's latest messages does not hop through relationships."
+      ],
+      "takeaway": "Huge writes, read by key and time: think wide-column."
+    },
+    {
+      "id": "sd.choosing-a-datastore.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "In a design interview, a candidate says: \"I'd use a document database because it is modern and scales.\" What is missing?",
+      "options": [
+        "A detailed list of the version and server settings",
+        "A property of the workload that calls for it",
+        "A second product name, in case the first is slow",
+        "A promise to use one database for the whole system"
+      ],
+      "answer": 1,
+      "explanation": "A choice of store is only as good as the reason behind it. The candidate should name what the app writes, how often, and which questions it asks. For example, records read whole with a varying shape would point to a document store.",
+      "wrongNotes": [
+        "Such details do not show that the choice fits the problem.",
+        "",
+        "Naming more products does not explain why any of them fits.",
+        "Real systems often use several stores, one for each kind of work."
+      ],
+      "takeaway": "Name the need first, then the database."
+    }
+  ]
+}

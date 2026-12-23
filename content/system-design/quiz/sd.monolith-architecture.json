@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.monolith-architecture",
+  "questions": [
+    {
+      "id": "sd.monolith-architecture.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What makes an application a monolith?",
+      "options": [
+        "It is built, deployed and run as one unit",
+        "It runs as a single copy on one server",
+        "Its code is not divided into modules",
+        "It is an old system that needs replacing"
+      ],
+      "answer": 0,
+      "explanation": "A monolith packages all its parts, such as users, catalog, orders and payments, into one deployable program. The parts can still be tidy, separate modules inside. What makes it a monolith is that they are built, started and released together.",
+      "wrongNotes": [
+        "",
+        "You can run many copies of a monolith; the word describes how it is packaged, not how many copies run.",
+        "A monolith can have clean modules inside; they are simply shipped together.",
+        "A monolith is a design choice and a sensible default, not a sign of age."
+      ],
+      "takeaway": "Monolith means one thing to ship, not one messy pile of code."
+    },
+    {
+      "id": "sd.monolith-architecture.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In a monolith with one database, `orders` saves an order and then `payments` records the charge, all in one transaction. The charge step fails. What is left in the database?",
+      "options": [
+        "The order, but not the charge",
+        "The order, marked for a later retry",
+        "The charge, but not the order",
+        "Neither the order nor the charge"
+      ],
+      "answer": 3,
+      "explanation": "Both modules share one database, so their changes can sit in a single transaction. A transaction is all or nothing: if any step fails, the earlier steps are undone too. Once services have separate databases, you lose this simple guarantee.",
+      "wrongNotes": [
+        "That is the risk when the steps commit separately; one transaction undoes the order as well.",
+        "A transaction does not schedule retries; it simply undoes everything on failure.",
+        "The charge is the step that failed, so it cannot be the one that remains.",
+        ""
+      ],
+      "takeaway": "One database lets one transaction cover many modules: all of it happens, or none of it."
+    },
+    {
+      "id": "sd.monolith-architecture.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Only the catalog part of a monolith is overloaded. The team keeps the monolith. How can they handle the extra load?",
+      "options": [
+        "Run more copies of the catalog module alone",
+        "Run more copies of the whole application",
+        "Nothing, as a monolith cannot be scaled out",
+        "Move the catalog calls onto the network first"
+      ],
+      "answer": 1,
+      "explanation": "A monolith is one deployable unit, so the unit you copy is the entire app. Running more copies does work, because each copy can serve catalog requests. The cost is some waste, since every copy also carries orders, payments and users.",
+      "wrongNotes": [
+        "That needs the catalog to be its own deployable; in a monolith, modules ship together.",
+        "",
+        "A monolith can scale by running more copies of it behind a load balancer.",
+        "Adding network calls makes them slower and does not add any capacity by itself."
+      ],
+      "takeaway": "A monolith does scale, but only as a whole: to copy one part, you copy them all."
+    }
+  ]
+}

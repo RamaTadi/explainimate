@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.consensus-raft",
+  "questions": [
+    {
+      "id": "sd.consensus-raft.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A Raft group has 5 servers. How many must store an entry before it is committed?",
+      "options": [
+        "5",
+        "3",
+        "2",
+        "1"
+      ],
+      "answer": 1,
+      "explanation": "An entry is committed once a majority, more than half of the servers, has stored it. For 5 servers this is 3, and the leader counts as one of them. Slow or crashed servers can catch up later.",
+      "wrongNotes": [
+        "Waiting for everyone would let a single slow server block all writes.",
+        "",
+        "Two of five is not more than half, so another group of three might not know of it.",
+        "If only the leader has the entry, it is lost when the leader dies."
+      ],
+      "takeaway": "Not all, not one: more than half makes it final."
+    },
+    {
+      "id": "sd.consensus-raft.mcq2",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A leader commits an entry and then crashes. Why can't a server that lacks this entry become the new leader?",
+      "options": [
+        "The client sends the entry again to each server before the election",
+        "The entry is stored by all servers before it can be called committed",
+        "The old leader names the next one before it crashes in every case",
+        "Any majority of voters includes one that has the entry and refuses"
+      ],
+      "answer": 3,
+      "explanation": "The entry is on more than half of the servers, and winning needs votes from more than half. Two majorities always share at least one server. That server's log is ahead of the candidate's, so it refuses to vote for it.",
+      "wrongNotes": [
+        "Clients play no part in elections and may not know that the leader died.",
+        "Only a majority must store it, so some servers may well lack it.",
+        "A crash gives no warning; the new leader is chosen by votes.",
+        ""
+      ],
+      "takeaway": "Two majorities always overlap, and the overlap remembers."
+    },
+    {
+      "id": "sd.consensus-raft.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In a 5-server Raft group, 3 servers go down. What do the remaining 2 do with new writes?",
+      "options": [
+        "They commit nothing until a majority is back",
+        "They restart as a new group of two servers",
+        "They commit writes once both of them agree",
+        "They each commit the writes on their own"
+      ],
+      "answer": 0,
+      "explanation": "The two servers cannot tell whether the others are dead or just unreachable. If those three are still running together, they could be making other decisions. Raft therefore prefers to stop rather than risk two different answers.",
+      "wrongNotes": [
+        "",
+        "The group's size does not shrink by itself just because servers are silent.",
+        "Two of five is not a majority, even if those two agree.",
+        "This could give two different histories, which consensus must prevent."
+      ],
+      "takeaway": "No majority, no decisions: Raft would rather be silent than wrong."
+    }
+  ]
+}

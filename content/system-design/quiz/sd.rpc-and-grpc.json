@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.rpc-and-grpc",
+  "questions": [
+    {
+      "id": "sd.rpc-and-grpc.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In an RPC such as `stub.GetUser(...)`, what does the client stub do?",
+      "options": [
+        "Packs the arguments, sends them and unpacks the reply",
+        "Runs a local copy of the `GetUser` function's code",
+        "Stores earlier replies so that the network is not used",
+        "Finds the user in the database and returns the row"
+      ],
+      "answer": 0,
+      "explanation": "The stub is generated code that looks like the real function. It turns the arguments into bytes, sends them to the other machine and turns the reply back into a normal value. This is why a remote call looks like a local one.",
+      "wrongNotes": [
+        "",
+        "The real function runs on the other machine; the stub only stands in for it.",
+        "That would be a cache, and each RPC normally does cross the network.",
+        "That is the work of the real function on the users service."
+      ],
+      "takeaway": "The stub is a stand-in: it carries the message, but others do the work."
+    },
+    {
+      "id": "sd.rpc-and-grpc.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A developer writes `user = stub.GetUser(...)` and adds no timeout, because \"it is just a function call\". What is wrong?",
+      "options": [
+        "It returns text, so it must first be parsed as JSON",
+        "It runs in the background, so the result is not ready",
+        "It only works if both services run on the same machine",
+        "It crosses the network, so it can hang or fail"
+      ],
+      "answer": 3,
+      "explanation": "The syntax hides the network, but the network is still there. The other service may be slow, down or unreachable. Without a timeout, the caller may wait forever for a reply that never comes.",
+      "wrongNotes": [
+        "The stub already returns an ordinary value, and gRPC messages are binary anyway.",
+        "This call waits for the reply; the danger is that it may wait far too long.",
+        "An RPC exists precisely to call a function on another machine.",
+        ""
+      ],
+      "takeaway": "An RPC only looks local, so treat it as a network call: timeout and error handling."
+    },
+    {
+      "id": "sd.rpc-and-grpc.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You offer a public API that is called straight from web browsers and by developers who like to test it by hand. What fits better, and why?",
+      "options": [
+        "gRPC, as its binary messages are the smallest and the fastest",
+        "REST with JSON, as browsers can call it and people can read it",
+        "gRPC, as its strict schema is easy for people to read by hand",
+        "REST with JSON, as it supports streaming and generated code"
+      ],
+      "answer": 1,
+      "explanation": "A public API has to work for everyone with simple tools. JSON is readable text, and browsers can call REST directly. gRPC is strongest between your own services, where speed and a strict shared schema matter more.",
+      "wrongNotes": [
+        "Speed is a real advantage, but browsers cannot call gRPC directly without a proxy.",
+        "",
+        "The schema is readable, but the binary messages are not, which makes testing harder.",
+        "REST is the right choice here, but those are the strengths of gRPC."
+      ],
+      "takeaway": "REST for the public and browsers, gRPC for fast calls between your own services."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.kernel-vs-user-mode",
+  "questions": [
+    {
+      "id": "cs.kernel-vs-user-mode.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A normal program, running in user mode, tries an instruction that drives the disk directly. What happens?",
+      "options": [
+        "The CPU refuses and hands control to the kernel",
+        "The CPU switches to kernel mode and runs it",
+        "The CPU runs it, but more slowly than the kernel",
+        "The CPU skips it and carries on with the next one"
+      ],
+      "answer": 0,
+      "explanation": "The CPU keeps a flag that says which mode it is in. In user mode, privileged instructions such as driving a device are off limits. When one is tried, the CPU gives control to the kernel, which usually ends the program.",
+      "wrongNotes": [
+        "",
+        "Then any program could do anything; the switch happens only through the kernel's own entry point.",
+        "User mode does not slow instructions down; it forbids the privileged ones.",
+        "It is not quietly ignored; the kernel takes over and usually stops the program."
+      ],
+      "takeaway": "User mode can ask, but only kernel mode can touch the hardware."
+    },
+    {
+      "id": "cs.kernel-vs-user-mode.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An ordinary program runs in user mode and may not touch the disk itself. How does it read a file?",
+      "options": [
+        "It switches itself to kernel mode for the time of the read",
+        "It reads the file from the kernel's memory on its own",
+        "It makes a system call, and the kernel reads the disk for it",
+        "It gets kernel mode if the user is the administrator"
+      ],
+      "answer": 2,
+      "explanation": "A system call is the one controlled gate into the kernel. It switches the CPU to kernel mode and jumps to a spot the kernel chose. The kernel checks the request, does the disk work, switches back and returns the data.",
+      "wrongNotes": [
+        "A program cannot run its own code in kernel mode; only the kernel's code runs there.",
+        "The kernel's memory is off limits too; the kernel must hand the data over.",
+        "",
+        "Even an administrator's programs run in user mode and must ask the kernel."
+      ],
+      "takeaway": "Programs don't touch the disk; they ask the kernel at the counter."
+    },
+    {
+      "id": "cs.kernel-vs-user-mode.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A system call always jumps to a place chosen by the kernel, never by the program. What would go wrong if the program could choose?",
+      "options": [
+        "It could make the system call slower than before",
+        "It could jump past the checks while in kernel mode",
+        "It could forget to switch back to user mode later",
+        "It could jump to code that only works in user mode"
+      ],
+      "answer": 1,
+      "explanation": "In kernel mode, every instruction is allowed. The checks, such as \"is this your file?\", are at the start of the kernel's own entry point. If a program could pick the landing spot, it could skip those checks and still have full power.",
+      "wrongNotes": [
+        "Speed is not the worry; the danger is what the code would be allowed to do.",
+        "",
+        "Switching back is the kernel's job, and the greater danger comes before that.",
+        "Ordinary instructions work in both modes; the harm is in skipping protection."
+      ],
+      "takeaway": "A guarded gate only works if visitors can't choose where to enter."
+    },
+    {
+      "id": "cs.kernel-vs-user-mode.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A bug makes one app write to a wrong memory address and crash. The other apps carry on. Why?",
+      "options": [
+        "In kernel mode, each app is given its own separate CPU",
+        "The kernel repairs the wrong address before it is used",
+        "The other apps keep a spare copy of all their memory",
+        "In user mode, it cannot reach the memory of others"
+      ],
+      "answer": 3,
+      "explanation": "User mode keeps each program inside its own memory. The CPU refuses the bad access and hands control to the kernel, which stops only the faulty app. The same bug inside the kernel could harm the whole machine, as nothing is off limits there.",
+      "wrongNotes": [
+        "Apps do not run in kernel mode, and many of them share the same CPU.",
+        "The kernel does not fix the bug; it stops the program that caused it.",
+        "No copies are needed, because the faulty write never reaches their memory.",
+        ""
+      ],
+      "takeaway": "User mode puts walls around each app, so one crash stays in one room."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.dependency-inversion-and-injection",
+  "questions": [
+    {
+      "id": "cs.dependency-inversion-and-injection.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "How do dependency inversion and dependency injection differ?",
+      "options": [
+        "Inversion is what to depend on; injection is how you get it",
+        "Inversion is how you get it; injection is what to depend on",
+        "Inversion is for testing; injection is for production code",
+        "They are two names for passing objects to a constructor"
+      ],
+      "answer": 0,
+      "explanation": "The inversion principle says that high-level code should depend on an abstraction, such as a `Database` interface. Injection is the technique of passing the dependency in from outside. Injection is the usual way to follow the principle.",
+      "wrongNotes": [
+        "",
+        "This swaps them: injecting is the act of handing the dependency in.",
+        "Both apply in both places; easier testing is a result of using them together.",
+        "Passing objects in is only injection; inversion is a rule about abstractions."
+      ],
+      "takeaway": "Inversion picks the plug shape; injection plugs something in."
+    },
+    {
+      "id": "cs.dependency-inversion-and-injection.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A `ReportService` runs `self.db = MySQLDatabase()` in its constructor. Why is `total()` hard to test?",
+      "options": [
+        "Each test must first edit the code of MySQL",
+        "Each test needs a real MySQL server with data",
+        "Each test can call the constructor only once",
+        "Each test sees `db` as private and can't run"
+      ],
+      "answer": 1,
+      "explanation": "The class builds its own dependency, so a test has no chance to supply something simpler. Every test then needs a running server with the right rows, which is slow and fragile. Passing `db` in would allow a fake.",
+      "wrongNotes": [
+        "No one edits MySQL; the trouble is that the service always connects to it.",
+        "",
+        "A test can create as many services as it likes; each will want MySQL.",
+        "Reading the field is not the issue; the service builds the real database by itself."
+      ],
+      "takeaway": "If a class builds its own tools, a test cannot swap them."
+    },
+    {
+      "id": "cs.dependency-inversion-and-injection.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "`ReportService` receives `db` in its constructor and calls `db.fetch_sales()`. How do you test `total()` without a database?",
+      "options": [
+        "Pass `None`, and let the service create its own database",
+        "Edit `ReportService` so that it skips the database in tests",
+        "Pass an object whose `fetch_sales()` returns fixed numbers",
+        "Start MySQL and fill it with rows before every single test"
+      ],
+      "answer": 2,
+      "explanation": "The service only relies on `fetch_sales()`. A small fake with canned answers, such as `[10, 20]`, is enough to check that the total is 30. The real database is passed in only by the production code.",
+      "wrongNotes": [
+        "Creating it inside is the old problem, and `None` has no `fetch_sales()` method.",
+        "The benefit of injection is that the service needs no edits for a test.",
+        "",
+        "This works but is slow and fragile, which is what a fake avoids."
+      ],
+      "takeaway": "Hand in a stand-in: same method, canned answer."
+    },
+    {
+      "id": "cs.dependency-inversion-and-injection.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A service gets its dependency through the constructor, but it calls methods that only `MySQLDatabase` has. What is still missing?",
+      "options": [
+        "Injection, since the object should be built inside",
+        "Nothing, since injection always brings inversion",
+        "Inversion, since the database should build the service",
+        "Inversion, since it still relies on a concrete class"
+      ],
+      "answer": 3,
+      "explanation": "The object arrives from outside, so injection is done. But the service still depends on MySQL's own methods, so no other database can take its place. Depending on a small `Database` abstraction would complete the picture.",
+      "wrongNotes": [
+        "Building it inside would be a step back; it is already injected.",
+        "You can inject a concrete class and still be tied to its details.",
+        "The flip is about both sides relying on an abstraction, not about who creates whom.",
+        ""
+      ],
+      "takeaway": "Being handed a tool is not enough if only one brand will fit."
+    }
+  ]
+}

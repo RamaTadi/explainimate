@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.cache-and-db-scaling-ladder",
+  "questions": [
+    {
+      "id": "sd.cache-and-db-scaling-ladder.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A growing app's database has become slow. What should the team do first?",
+      "options": [
+        "Put a cache in front of all of the slow queries",
+        "Split the rows across several primary databases",
+        "Add read replicas to share the incoming queries",
+        "Find the slow queries and check their indexes"
+      ],
+      "answer": 3,
+      "explanation": "The ladder starts with the cheapest and simplest step. Measuring shows which queries are slow, and an index often fixes them almost for free. Each higher rung adds cost or complexity, so you climb only when you must.",
+      "wrongNotes": [
+        "A cache can hide a slow query, but it adds stale data before the cheap fix was tried.",
+        "Sharding is the last rung, because it brings the most complexity.",
+        "Replicas may help later, but a missing index would be slow on every replica as well.",
+        ""
+      ],
+      "takeaway": "Measure and index first; sharding is the top of the ladder, not the first step."
+    },
+    {
+      "id": "sd.cache-and-db-scaling-ladder.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Writes are maxing out the primary database. The team adds three read replicas and nothing improves. Why?",
+      "options": [
+        "Replicas need a cache in front before they help",
+        "Every write still goes through the one primary",
+        "Three replicas are too few to share the writes",
+        "Replicas are slower until their indexes are built"
+      ],
+      "answer": 1,
+      "explanation": "Replicas are copies that answer reads. Each write must still be done by the primary and then copied to every replica. To spread writes you have to split the data itself across machines.",
+      "wrongNotes": [
+        "A cache only answers reads as well, so it would not relieve the writes either.",
+        "",
+        "Replicas do not share writes at all, so more of them would not help.",
+        "Index speed on replicas affects reads, not the load on the primary from writes."
+      ],
+      "takeaway": "Copies share the reading; only splitting shares the writing."
+    },
+    {
+      "id": "sd.cache-and-db-scaling-ladder.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "An app is 95% reads, many of them for the same popular items. Queries are already indexed and the machine is large. What is the next rung?",
+      "options": [
+        "Move old rows into tables by date",
+        "Drop the indexes to speed up writes",
+        "Cache the popular results in memory",
+        "Shard the data by a customer id"
+      ],
+      "answer": 2,
+      "explanation": "Repeated reads of the same items are ideal for a cache: after the first read, the database is not asked again. It is the next cheapest rung after indexing and scaling up. If reads still overload the database, read replicas come next.",
+      "wrongNotes": [
+        "Partitioning helps with huge tables and writes, not with repeated reads of popular items.",
+        "Writes are only 5% of the load, and the reads would become far slower.",
+        "",
+        "Sharding mainly spreads writes and brings heavy extra work, but this load is almost all reads."
+      ],
+      "takeaway": "The same question asked again and again belongs in a cache."
+    },
+    {
+      "id": "sd.cache-and-db-scaling-ladder.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "After adding read replicas, users save their profile, reload the page and sometimes see the old version. What is the cause?",
+      "options": [
+        "The reload was served by a replica that had not caught up",
+        "The reload was served by the primary before the commit",
+        "The save was sent to a replica and thrown away later",
+        "The save was rolled back, as two replicas disagreed"
+      ],
+      "answer": 0,
+      "explanation": "The write goes to the primary and is then copied to the replicas a moment later. That gap is called replication lag. A read that lands on a lagging replica returns the old value, which is the price of this rung.",
+      "wrongNotes": [
+        "",
+        "The save had finished before the reload, so the primary already had the new version.",
+        "Writes go to the primary, and the new version does appear after a moment.",
+        "Replicas follow the primary and do not vote on writes here."
+      ],
+      "takeaway": "Replicas scale reads, and lag is the price."
+    }
+  ]
+}

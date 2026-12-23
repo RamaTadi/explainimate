@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.http-semantics-caching",
+  "questions": [
+    {
+      "id": "cs.http-semantics-caching.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A file was stored with `Cache-Control: max-age=60`. The browser needs it again 20 seconds later. What happens?",
+      "options": [
+        "It asks the server and gets a `304`",
+        "It downloads the whole file once more",
+        "It uses its copy, but also tells the server",
+        "It uses its copy and sends no request"
+      ],
+      "answer": 3,
+      "explanation": "`max-age=60` means \"reuse this for 60 seconds without asking me\". At 20 seconds the copy is fresh, so the browser takes it straight from its cache. That is the fastest possible request: none.",
+      "wrongNotes": [
+        "That is the step after the copy goes stale; at 20 seconds it is still fresh.",
+        "Avoiding that is the whole purpose of keeping a copy.",
+        "While the copy is fresh, nothing leaves the machine at all.",
+        ""
+      ],
+      "takeaway": "Fresh copy, no request at all."
+    },
+    {
+      "id": "cs.http-semantics-caching.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A browser's cached copy of a file has gone stale. It sends `If-None-Match: \"v1\"`, and the file on the server has not changed. What comes back?",
+      "options": [
+        "`200 OK`, with the whole file again",
+        "`304 Not Modified`, without the file",
+        "`404 Not Found`, as `v1` has expired",
+        "`304 Not Modified`, along with the file"
+      ],
+      "answer": 1,
+      "explanation": "The ETag is a version label for the content. The browser asks \"do you still have v1?\", and the server says yes with a `304` and no body. The browser keeps its copy and treats it as fresh for another `max-age`.",
+      "wrongNotes": [
+        "That is the answer when the file has changed; here the version still matches.",
+        "",
+        "Stale does not mean deleted; the file is there and its version still matches.",
+        "A `304` has no body; the browser already holds the content."
+      ],
+      "takeaway": "`304` means \"what you have is still good\"."
+    },
+    {
+      "id": "cs.http-semantics-caching.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team sets `Cache-Control: no-cache` on a page with bank details, to make sure that no copy is ever stored. What is the mistake?",
+      "options": [
+        "`no-cache` lasts only 60 seconds; they need a larger `max-age`",
+        "`no-cache` works only for `POST`; they need it on a `GET` page",
+        "`no-cache` allows storing; `no-store` is what they need",
+        "`no-cache` removes the ETag; they need to add one by hand"
+      ],
+      "answer": 2,
+      "explanation": "The name is misleading. `no-cache` means \"you may keep a copy, but check with me before every use\". `no-store` means \"never keep a copy\", which is the right choice for sensitive data.",
+      "wrongNotes": [
+        "A `max-age` says how long to reuse a copy, which is the opposite of what they want.",
+        "Caching mainly concerns `GET`, and the header applies there as usual.",
+        "",
+        "The header does not touch ETags, and an ETag would not stop a copy being stored."
+      ],
+      "takeaway": "`no-cache` = ask first. `no-store` = keep nothing."
+    },
+    {
+      "id": "cs.http-semantics-caching.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A file changes at unpredictable times, and users must always see the latest version. You still want to avoid needless downloads. Which header fits?",
+      "options": [
+        "`Cache-Control: no-cache`, with an ETag",
+        "`Cache-Control: no-store`, with an ETag",
+        "`Cache-Control: max-age=86400` alone",
+        "`ETag` with a very long `max-age`"
+      ],
+      "answer": 0,
+      "explanation": "`no-cache` lets the browser store the file but makes it revalidate before every use. If the ETag still matches, the server sends a tiny `304` with no body. If not, it sends the new file, so users are never behind.",
+      "wrongNotes": [
+        "",
+        "With no stored copy there is nothing to revalidate, so every visit downloads the full file.",
+        "Browsers would reuse an old copy for a whole day without asking.",
+        "While the copy is fresh the browser never asks, so the ETag is not used in time."
+      ],
+      "takeaway": "Always fresh yet cheap: store it, but check the version each time."
+    }
+  ]
+}

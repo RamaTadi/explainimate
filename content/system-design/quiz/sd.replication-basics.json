@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.replication-basics",
+  "questions": [
+    {
+      "id": "sd.replication-basics.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "Someone runs `DELETE FROM orders;` by accident on a database with two replicas. How can the orders be recovered?",
+      "options": [
+        "Copy them back from one of the replicas",
+        "Restore them from a backup made earlier",
+        "Promote a replica to be the new primary",
+        "Restart the primary to load the old data"
+      ],
+      "answer": 1,
+      "explanation": "Replication copies every change, and it does not know which changes are mistakes. All the copies end up empty. A backup is a snapshot of an earlier moment, so it still has the orders.",
+      "wrongNotes": [
+        "The delete was copied to the replicas within moments, so they are empty too.",
+        "",
+        "That helps when a machine dies, but every copy has already applied the delete.",
+        "The delete was saved, so a restart brings back the same empty table."
+      ],
+      "takeaway": "Replicas copy your mistakes too; only a backup remembers yesterday."
+    },
+    {
+      "id": "sd.replication-basics.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "One database server handles all reads and is overloaded. Writes are few. How does replication help here?",
+      "options": [
+        "The data is split, so each server holds less",
+        "The writes are shared between all the copies",
+        "The reads can be spread over several copies",
+        "The reads become unnecessary, as data is cached"
+      ],
+      "answer": 2,
+      "explanation": "Every replica holds the same data, so any of them can answer a read. With three copies, each takes about a third of the reads. This works well here because reads, not writes, are the problem.",
+      "wrongNotes": [
+        "That is sharding; each replica holds the same full data.",
+        "Changes still go to the primary, and each replica then applies them too.",
+        "",
+        "Replicas answer reads; they do not remove the need for them."
+      ],
+      "takeaway": "Same data in more places means more places to read from."
+    },
+    {
+      "id": "sd.replication-basics.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A company in Europe adds a replica in Australia, and Australian users read from it. What changes for them?",
+      "options": [
+        "Their reads get faster, as the data is closer",
+        "Their writes get faster, as the replica accepts them",
+        "Their reads get slower, as there are more copies",
+        "Nothing, as all the data still belongs to Europe"
+      ],
+      "answer": 0,
+      "explanation": "Much of the wait for a distant user is the trip across the world. A nearby copy makes that trip short for reads. Writes still go to the primary, so they take as long as before.",
+      "wrongNotes": [
+        "",
+        "Changes still go to the primary in Europe, so writes travel just as far.",
+        "A read needs only one copy, so other copies do not slow it down.",
+        "The replica holds a full copy, so it can answer reads without asking Europe."
+      ],
+      "takeaway": "Put a copy near the readers and the long trip disappears, for reads."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.token-bucket",
+  "questions": [
+    {
+      "id": "sd.token-bucket.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A token bucket has capacity 5 and refills 1 token per second. It is full. A client sends 6 requests at the same instant. What happens?",
+      "options": [
+        "1 is allowed and 5 are rejected",
+        "6 are allowed, as 1 token refills",
+        "5 are allowed and 1 is rejected",
+        "5 are allowed and 1 waits in line"
+      ],
+      "answer": 2,
+      "explanation": "Each request spends one token, and a full bucket holds 5. The first five requests take them all, and the sixth finds the bucket empty. At one instant no time has passed, so no new token has dripped in.",
+      "wrongNotes": [
+        "This uses the refill rate as the limit, but saved-up tokens can be spent at once.",
+        "That token arrives only after a second, and the requests come at the same instant.",
+        "",
+        "A token bucket rejects when empty; waiting in line is how a leaky bucket works."
+      ],
+      "takeaway": "No token, no entry: a burst can never be larger than the bucket."
+    },
+    {
+      "id": "sd.token-bucket.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An API should let clients send up to 20 requests at once, but average no more than 2 per second over time. How do you set the token bucket?",
+      "options": [
+        "Capacity 20, refill 2 per second",
+        "Capacity 2, refill 20 per second",
+        "Capacity 20, refill 20 per second",
+        "Capacity 2, refill 2 per second"
+      ],
+      "answer": 0,
+      "explanation": "Capacity is the most tokens a client can save up, so it sets the largest burst. The refill rate is how fast tokens arrive, so it sets the long-run average. The two settings are independent.",
+      "wrongNotes": [
+        "",
+        "This swaps the two: bursts would stop at 2 while the average could reach 20 per second.",
+        "The burst is right, but a client could keep sending 20 every second.",
+        "The average is right, but a quiet client could send only 2 at once."
+      ],
+      "takeaway": "Capacity bounds the burst; refill rate bounds the average."
+    },
+    {
+      "id": "sd.token-bucket.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A fragile old system behind your API must receive a steady flow, never a burst. Which limiter fits, and why?",
+      "options": [
+        "Token bucket, as its refill rate makes the output perfectly even",
+        "Token bucket, as it makes extra requests wait for the next token",
+        "Leaky bucket, as it rejects each request that arrives in a burst",
+        "Leaky bucket, as it queues requests and releases them evenly"
+      ],
+      "answer": 3,
+      "explanation": "A leaky bucket holds requests in a queue and lets them out at a constant rate, so a burst comes out as a smooth stream. A token bucket would let a client spend its saved tokens at once, and the burst would hit the old system.",
+      "wrongNotes": [
+        "The refill rate limits only the average; saved tokens still allow a sudden burst.",
+        "Requests without a token are rejected, not held back and sent later.",
+        "The type is right but the reason is not: a burst waits in the queue, and only overflow is rejected.",
+        ""
+      ],
+      "takeaway": "Token bucket lets bursts through; leaky bucket irons them flat."
+    }
+  ]
+}

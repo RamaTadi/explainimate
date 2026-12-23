@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.capacity-planning-and-load-testing",
+  "questions": [
+    {
+      "id": "sd.capacity-planning-and-load-testing.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Peak traffic is 6,000 requests per second. After load testing you plan for 500 per server. How many servers do you run, including one spare?",
+      "options": [
+        "6",
+        "24",
+        "12",
+        "13"
+      ],
+      "answer": 3,
+      "explanation": "Divide the peak by the planned load per server: 6,000 / 500 = 12. Then add one spare, so that losing a server or taking one out for a deploy still leaves enough. That gives 13.",
+      "wrongNotes": [
+        "This would put 1,000 requests per second on each server, twice what was planned.",
+        "Doubling everything is far more than one spare and pays for idle machines.",
+        "This covers the peak exactly, but one failure or deploy would overload the rest.",
+        ""
+      ],
+      "takeaway": "Peak ÷ safe load per server, plus one for bad days."
+    },
+    {
+      "id": "sd.capacity-planning-and-load-testing.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You raise the traffic to one server steadily. How does its p99 latency usually behave?",
+      "options": [
+        "It stays nearly flat, and only the error count ever changes",
+        "It stays nearly flat, then rises sharply near the limit",
+        "It rises evenly, by the same amount for each extra request",
+        "It rises sharply at first, then levels off near the limit"
+      ],
+      "answer": 1,
+      "explanation": "With spare capacity, requests are served at once. As arrivals come close to the rate the server can finish, requests queue behind each other and the line grows fast. The turning point on the curve is called the knee.",
+      "wrongNotes": [
+        "Requests wait in line before they fail, so latency climbs clearly.",
+        "",
+        "This expects a straight line, but there is little waiting until the server is almost full.",
+        "This is the wrong way round: queues are short at low load and explode near the limit."
+      ],
+      "takeaway": "Flat, flat, flat, then a wall: find the knee before your users do."
+    },
+    {
+      "id": "sd.capacity-planning-and-load-testing.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A load test showed 5,000 requests per second per server, but in production the server struggles at 600. The test requested one page over and over. What went wrong?",
+      "options": [
+        "The test measured p99 latency when it needed the average",
+        "The test ran on one server when it needed the entire fleet",
+        "The page came from a cache, so real work was not tested",
+        "The test raised the traffic slowly when it needed a sudden jump"
+      ],
+      "answer": 2,
+      "explanation": "The repeated page was stored after the first request, so the server only returned a ready answer. Real users ask for many different things that need code and database work. A useful test uses a realistic mix in a setup like production.",
+      "wrongNotes": [
+        "The average hides slow requests, so using it would make the test look even better.",
+        "Testing one server is the normal method and gives the number to divide by.",
+        "",
+        "A slow rise is how you find the knee, and it does not explain a gap this large."
+      ],
+      "takeaway": "A test that only hits the cache measures the cache."
+    },
+    {
+      "id": "sd.capacity-planning-and-load-testing.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A server meets its latency target up to 750 requests per second. Why plan for about 500 instead?",
+      "options": [
+        "To leave room for spikes until more servers are ready",
+        "To make each request use less processor time than before",
+        "To keep the servers from being removed by autoscaling",
+        "To make up for errors in the load testing tool itself"
+      ],
+      "answer": 0,
+      "explanation": "At 750 the server sits right at the knee, where a little extra load makes latency shoot up. Spikes, slow dependencies and the minutes a new server takes to boot all need spare room. That room is called headroom.",
+      "wrongNotes": [
+        "",
+        "Each request costs the same; there are just fewer of them per server.",
+        "Spare capacity makes removal more likely, not less, and is not the goal.",
+        "Headroom is there for real events in production, not for a faulty tool."
+      ],
+      "takeaway": "Don't plan to live at the edge of the cliff."
+    }
+  ]
+}

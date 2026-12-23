@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.load-shedding",
+  "questions": [
+    {
+      "id": "sd.load-shedding.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is load shedding?",
+      "options": [
+        "Putting extra requests in a queue until things calm down",
+        "Moving extra requests to a bigger server that has room",
+        "Rejecting some requests early so that the rest succeed",
+        "Slowing down all requests equally so that none is refused"
+      ],
+      "answer": 2,
+      "explanation": "An overloaded server can't finish everything. Turning some requests away quickly, for example with a `503`, costs almost nothing. The requests it does accept then finish on time.",
+      "wrongNotes": [
+        "If demand stays above capacity, the queue keeps growing and every request ends up too late.",
+        "Adding capacity is a separate tool; shedding is what you do when there isn't enough.",
+        "",
+        "Then every request may pass its timeout, and nobody gets a useful answer."
+      ],
+      "takeaway": "Turn a few away at the door so the seated guests get fed."
+    },
+    {
+      "id": "sd.load-shedding.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A server can finish 100 requests per second, but 150 arrive. It accepts all of them into a queue. What happens after a while?",
+      "options": [
+        "Waits pass the clients' timeouts, so little work is useful",
+        "It serves 100 per second on time, and 50 per second late",
+        "It catches up in the end, since the queue saves the work",
+        "It speeds up to 150 per second, as the queue keeps it busy"
+      ],
+      "answer": 0,
+      "explanation": "The queue grows by about 50 every second, so each request waits longer than the one before. Clients give up and often retry, which adds more load. The server stays busy with answers that nobody is waiting for any more.",
+      "wrongNotes": [
+        "",
+        "Everyone waits in the same growing line, so soon all the requests are late.",
+        "It can only catch up if demand drops below 100 per second.",
+        "It was already busy; a queue adds waiting, not capacity."
+      ],
+      "takeaway": "A queue can absorb a burst, but not a permanent flood."
+    },
+    {
+      "id": "sd.load-shedding.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A shop is overloaded. Which requests should it reject first?",
+      "options": [
+        "Checkout and payments",
+        "Customer logins",
+        "Whatever arrived last",
+        "Background analytics events"
+      ],
+      "answer": 3,
+      "explanation": "Requests are ranked by how much they matter. Losing some analytics hurts no customer, so it is dropped first. Browsing comes next, and critical paths such as login and checkout are protected until last.",
+      "wrongNotes": [
+        "They may be heavy, but they are the most valuable requests and should be the last to go.",
+        "Without a login, many customers can't do anything else, so logins count as critical.",
+        "Arrival order says nothing about importance, so this could drop a payment and keep an analytics event.",
+        ""
+      ],
+      "takeaway": "Drop what nobody will miss; guard the checkout."
+    },
+    {
+      "id": "sd.load-shedding.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Every client stays within its rate limit, yet the server is overloaded because so many clients are active at once. What is needed, and why?",
+      "options": [
+        "Nothing, as clients within limits can't cause overload",
+        "Load shedding, as it reacts to the server's total load",
+        "Rate limiting, as it already covers the server's total load",
+        "Longer timeouts, as clients then wait for their turn"
+      ],
+      "answer": 1,
+      "explanation": "Rate limiting caps each client on its own, and here each client is behaving. The trouble is their sum. Load shedding watches the server itself, such as requests in progress or time spent in the queue, and rejects some when that gets too high.",
+      "wrongNotes": [
+        "Many small, polite loads can add up to more than the server can handle.",
+        "",
+        "A per-client limit doesn't know how many clients there are.",
+        "Longer waiting lets the queue grow further, and it doesn't add any capacity."
+      ],
+      "takeaway": "Rate limits police each client; load shedding protects the server."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.compilation-phases",
+  "questions": [
+    {
+      "id": "cs.compilation-phases.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does the lexing phase of a compiler produce?",
+      "options": [
+        "A syntax tree that shows structure",
+        "Tokens, the words of the program",
+        "Machine instructions for the CPU",
+        "A list of undefined names and types"
+      ],
+      "answer": 1,
+      "explanation": "Lexing reads raw characters and groups them into tokens, each with a kind such as name, operator or number. Spaces and comments are dropped. Parsing then arranges the tokens into a tree.",
+      "wrongNotes": [
+        "The tree is built by the next phase, parsing, out of the tokens.",
+        "",
+        "Instructions come from code generation, at the end.",
+        "Checking names and types is semantic analysis, which needs the tree first."
+      ],
+      "takeaway": "Letters to words is lexing; words to sentences is parsing."
+    },
+    {
+      "id": "cs.compilation-phases.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A program contains `(price * 2` with the closing bracket missing. Which phase reports the error?",
+      "options": [
+        "Lexing, as the bracket is not a valid character",
+        "Semantic checking, as `price` has the wrong type",
+        "Code generation, as no instruction can be written",
+        "Parsing, as the tokens break the grammar"
+      ],
+      "answer": 3,
+      "explanation": "Every token here is fine on its own. The grammar rules say that an opening bracket must be closed, and parsing is the phase that applies those rules. Breaking them is a syntax error.",
+      "wrongNotes": [
+        "`(` is a valid token; the trouble is that its partner never appears.",
+        "Types are checked on a finished tree, and this code never produces one.",
+        "The compiler stops at the first failing phase, well before code generation.",
+        ""
+      ],
+      "takeaway": "Good words in a broken sentence: that is a parsing error."
+    },
+    {
+      "id": "cs.compilation-phases.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In the syntax tree for `total = price * 2 + tax`, where is the multiplication?",
+      "options": [
+        "Below the `+`, so it is worked out first",
+        "Above the `+`, so it is worked out first",
+        "At the very top, since it appears first",
+        "Beside the `+`, so the order does not matter"
+      ],
+      "answer": 0,
+      "explanation": "`*` binds tighter than `+`, so `price * 2` becomes one child of the `+`. Code is generated from the bottom of the tree upward. The product is therefore ready before the addition needs it.",
+      "wrongNotes": [
+        "",
+        "The tree is evaluated from the bottom up, so what sits above happens later.",
+        "`=` is at the top; position in the text does not decide position in the tree.",
+        "The order does matter, and the tree records it: `+` needs the product as its input."
+      ],
+      "takeaway": "In a syntax tree, lower means sooner."
+    },
+    {
+      "id": "cs.compilation-phases.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A line reads `pricee * 2`, but only `price` was ever defined. Lexing and parsing both succeed. Why, and what catches the typo?",
+      "options": [
+        "It is not well formed; the optimizer repairs the name",
+        "It is well formed; code generation creates the name",
+        "It is well formed; semantic checking finds no such name",
+        "It is not well formed; the lexer has skipped the word"
+      ],
+      "answer": 2,
+      "explanation": "Lexing only asks whether the characters form tokens, and parsing only asks whether the tokens fit the grammar. `pricee * 2` passes both. Semantic analysis then asks whether it makes sense, and finds that the name was never defined.",
+      "wrongNotes": [
+        "Its shape is legal, and an optimizer never guesses at names.",
+        "Compilers do not invent missing variables; the error is reported earlier.",
+        "",
+        "The lexer sees `pricee` as a perfectly good name token."
+      ],
+      "takeaway": "Spelling, grammar, meaning: each phase checks only its own layer."
+    }
+  ]
+}

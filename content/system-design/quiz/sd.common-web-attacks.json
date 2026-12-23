@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.common-web-attacks",
+  "questions": [
+    {
+      "id": "sd.common-web-attacks.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Which change stops SQL injection in this code?\n```python\nsql = f\"SELECT * FROM users WHERE name = '{name}'\"\ncur.execute(sql)\n```",
+      "options": [
+        "Pass `name` separately through a `?` placeholder",
+        "Add a random hidden token to the form that sends `name`",
+        "Check that the user is logged in before running the SQL",
+        "Turn `<` into `&lt;` before `name` is put in the SQL"
+      ],
+      "answer": 0,
+      "explanation": "The code pastes the input into the SQL text, so a quote in the input can end the string and add new SQL. A placeholder sends the input separately, as a value. It can then never become part of the command.",
+      "wrongNotes": [
+        "",
+        "A CSRF token shows where the form came from, not whether its text is safe.",
+        "A logged-in user can type a harmful name just as easily.",
+        "This is the defence against XSS and leaves the harmful quote mark in place."
+      ],
+      "takeaway": "Keep code and data apart: use placeholders, never paste."
+    },
+    {
+      "id": "sd.common-web-attacks.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What is the key difference between XSS and CSRF?",
+      "options": [
+        "XSS needs a stolen password; CSRF needs many machines to send the traffic",
+        "XSS sends requests from another site; CSRF runs code inside the trusted site",
+        "XSS runs code inside the trusted site; CSRF sends requests from another site",
+        "XSS attacks the database directly; CSRF attacks the network between servers"
+      ],
+      "answer": 2,
+      "explanation": "In XSS, the attacker's script becomes part of a page on the trusted site, so visitors' browsers run it. In CSRF, the attacker stays on a different site and makes your browser send a request there. The browser adds your cookie on its own.",
+      "wrongNotes": [
+        "Neither needs these; flooding from many machines describes a DDoS attack.",
+        "The two are swapped: the 'forgery' in CSRF is the request from another site.",
+        "",
+        "XSS runs in browsers, and changing database queries through input is SQL injection."
+      ],
+      "takeaway": "XSS gets inside the site; CSRF borrows your browser from outside."
+    },
+    {
+      "id": "sd.common-web-attacks.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A bank is hit by CSRF. A developer says: \"Impossible, the evil site can't read our cookie.\" What did they miss?",
+      "options": [
+        "The evil site can read any cookie once the page has been opened",
+        "The browser attaches the cookie without the evil site reading it",
+        "The cookie is not used, as the evil site knows the user's password",
+        "The browser runs the evil site's script as part of the bank's page"
+      ],
+      "answer": 1,
+      "explanation": "A browser sends a site's cookie with every request to that site, whichever page started it. The hidden form on the evil page therefore reaches the bank with a valid login. A CSRF token helps, because the evil site cannot read it and so cannot include it.",
+      "wrongNotes": [
+        "Browsers keep cookies away from other sites, and the attack does not need to read them.",
+        "",
+        "No password is needed; the attack relies on the user being logged in already.",
+        "That describes XSS; here the script stays on the evil site."
+      ],
+      "takeaway": "CSRF never steals the key; it gets your browser to turn it."
+    }
+  ]
+}

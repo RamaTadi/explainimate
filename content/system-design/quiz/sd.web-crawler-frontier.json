@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.web-crawler-frontier",
+  "questions": [
+    {
+      "id": "sd.web-crawler-frontier.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a web crawler, what is the URL frontier?",
+      "options": [
+        "The set of URLs that have already been queued once",
+        "The list of paths a site does not want crawled",
+        "The store of pages that were already downloaded",
+        "The queue of URLs that still have to be fetched"
+      ],
+      "answer": 3,
+      "explanation": "The crawler repeats a loop: take a URL from the frontier, fetch the page, extract its links and add the new ones. The frontier is therefore its to-do list. A separate seen-set remembers which URLs were already queued.",
+      "wrongNotes": [
+        "This is the seen-set, which is used to drop repeated links.",
+        "That list is in the site's `robots.txt` file.",
+        "The frontier holds addresses still to visit, not the content of finished pages.",
+        ""
+      ],
+      "takeaway": "The frontier is the to-do list; the seen-set is the memory."
+    },
+    {
+      "id": "sd.web-crawler-frontier.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A crawler fetches `a/1`, then `a/2`, then `a/1`, then `a/2`, without end. What is missing?",
+      "options": [
+        "A longer delay between fetches from one site",
+        "A check of each link against a seen-set",
+        "A separate queue for each site it visits",
+        "A larger frontier with more space for URLs"
+      ],
+      "answer": 1,
+      "explanation": "The two pages link to each other, so each fetch finds the other link again. If the crawler remembers every URL it has queued, it can drop a link that is already known. Then each page is fetched once and the loop ends.",
+      "wrongNotes": [
+        "A delay is about politeness; the endless loop would continue, only more slowly.",
+        "",
+        "Queues per site control speed, but the same links would keep coming back.",
+        "More space would only hold more repeats of the same two links."
+      ],
+      "takeaway": "The web is full of loops, so a crawler needs a memory."
+    },
+    {
+      "id": "sd.web-crawler-frontier.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "The frontier holds 1,000 URLs from one small site and URLs from many others. How does a polite crawler keep its workers busy without overloading the small site?",
+      "options": [
+        "One queue for all, with a pause after every fetch",
+        "One queue for all, with fewer workers taking URLs",
+        "One queue per site, each with a next-allowed time",
+        "One worker per URL, so the site is finished quickly"
+      ],
+      "answer": 2,
+      "explanation": "A worker may take a URL only from a site whose time has come. After the fetch, that site's next-allowed time moves forward by a delay. In the meantime workers fetch from other sites, so nobody is idle and each site sees a gentle, steady rate.",
+      "wrongNotes": [
+        "This is polite, but slows the whole crawler down, although other sites are ready.",
+        "The few workers could still take many URLs from the same site in a row.",
+        "",
+        "A thousand requests at once is exactly the flood that politeness should prevent."
+      ],
+      "takeaway": "Be slow with each site, but fast across all sites."
+    },
+    {
+      "id": "sd.web-crawler-frontier.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A large crawler uses a Bloom filter as its seen-set. It sometimes says \"probably seen\" about a new URL. Why is this acceptable?",
+      "options": [
+        "It only skips a page now and then, and saves much memory",
+        "It only fetches a page twice, which the site hardly notices",
+        "It checks the exact list as well, so the mistake is corrected",
+        "It becomes more exact over time, as more URLs are added to it"
+      ],
+      "answer": 0,
+      "explanation": "A Bloom filter is a compact bit array that answers \"definitely new\" or \"probably seen\". Its only mistake is to call a new URL seen, so a page is missed. It never calls a queued URL new, so loops are still stopped.",
+      "wrongNotes": [
+        "",
+        "It is the other mistake: a queued URL is never reported as new, so repeats do not slip through.",
+        "Keeping an exact list too would use up the memory the filter is meant to save.",
+        "More URLs set more bits, which makes false \"seen\" answers more common, not rarer."
+      ],
+      "takeaway": "A Bloom filter may skip a new page, but it never lets a loop through."
+    }
+  ]
+}

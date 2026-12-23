@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.two-phase-commit",
+  "questions": [
+    {
+      "id": "sd.two-phase-commit.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "In two-phase commit, Orders votes YES and Payments votes NO because there is too little money. What does the coordinator do?",
+      "options": [
+        "It commits Orders and retries Payments",
+        "It commits, as half of the votes were YES",
+        "It lets each database decide for itself",
+        "It sends ABORT, and both roll back"
+      ],
+      "answer": 3,
+      "explanation": "The goal is all or nothing, so one NO is enough to cancel everything. Orders has prepared but not committed, so it can still undo its work when told to. That is why nobody commits before all votes are in.",
+      "wrongNotes": [
+        "This would leave an order without a payment, which is exactly what 2PC prevents.",
+        "2PC needs every vote to be YES; it is not a majority decision.",
+        "Separate decisions could differ, so the coordinator makes one for all.",
+        ""
+      ],
+      "takeaway": "One NO vote cancels the commit for everyone."
+    },
+    {
+      "id": "sd.two-phase-commit.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "What does a participant promise when it votes YES in the prepare phase?",
+      "options": [
+        "That it has already committed its own part",
+        "That it can commit later, even after a restart",
+        "That all the other participants can commit",
+        "That it will commit unless it gets too busy"
+      ],
+      "answer": 1,
+      "explanation": "Before voting YES it does the work, saves it to disk and locks the rows. So it can still finish if it crashes and comes back. Only when everyone has made this promise is it safe to tell all of them to commit.",
+      "wrongNotes": [
+        "Committing comes in phase 2; at this point the work can still be rolled back.",
+        "",
+        "A participant knows only about itself; the coordinator collects the votes.",
+        "A YES cannot be taken back, whether the database is busy or not."
+      ],
+      "takeaway": "YES means 'ready and able', not 'done'."
+    },
+    {
+      "id": "sd.two-phase-commit.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Both databases voted YES, and then the coordinator crashed before sending its decision. Other transactions on those rows now hang. Why don't the databases just abort and release their locks?",
+      "options": [
+        "Their rows were already changed for good",
+        "Databases cannot release locks on their own",
+        "The coordinator may have decided to commit",
+        "Each one is waiting for the other's vote"
+      ],
+      "answer": 2,
+      "explanation": "After a YES vote a database has given up the right to decide alone. If one aborted while the recorded decision was commit, the two would disagree. So each waits with its locks held until the coordinator returns and reads its log.",
+      "wrongNotes": [
+        "Prepared work can still be rolled back; what is missing is permission to do so.",
+        "They can in general, but here the promise to be able to commit forbids it.",
+        "",
+        "Both votes are in; what they lack is the coordinator's decision."
+      ],
+      "takeaway": "After voting YES you must wait for the verdict: that is why 2PC blocks."
+    }
+  ]
+}

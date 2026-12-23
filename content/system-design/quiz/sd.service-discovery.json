@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.service-discovery",
+  "questions": [
+    {
+      "id": "sd.service-discovery.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "The orders service has `PAYMENTS = \"10.0.0.5:8080\"` in its settings. One night all payment calls fail, although several payments instances are healthy. Why?",
+      "options": [
+        "The healthy instances refuse calls from a service they do not know",
+        "That instance was replaced, and its address is no longer valid",
+        "The payments service has too many instances for one address",
+        "The orders service has to be restarted to renew the address"
+      ],
+      "answer": 1,
+      "explanation": "Instances come and go, and their addresses change with them. A fixed address points to one instance and breaks when that one disappears. With service discovery, orders asks for \"payments\" by name and gets addresses that work now.",
+      "wrongNotes": [
+        "Orders never reached them, because it only knows the one old address.",
+        "",
+        "Extra instances do no harm; the fixed address simply points to one that is gone.",
+        "A restart would load the same old address from the settings."
+      ],
+      "takeaway": "Look services up by name; addresses are only temporary."
+    },
+    {
+      "id": "sd.service-discovery.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A payments instance crashes without any warning. How does the service registry find out?",
+      "options": [
+        "It tells the registry to remove it just before it crashes",
+        "The other instances vote, and then they remove it together",
+        "Its heartbeats stop, and after a timeout it is removed",
+        "The registry learns it when the next caller complains"
+      ],
+      "answer": 2,
+      "explanation": "Every instance sends a short \"I'm alive\" message every few seconds. A crashed one goes silent, and after a short timeout the registry drops it from the list. Later lookups then return only the instances that are left.",
+      "wrongNotes": [
+        "That works only for a clean shutdown; a crashed instance cannot say goodbye.",
+        "Instances report only on themselves; the registry simply notices the silence.",
+        "",
+        "The registry does not wait for complaints; it expects regular signs of life."
+      ],
+      "takeaway": "No heartbeat, no listing: silence removes you from the registry."
+    },
+    {
+      "id": "sd.service-discovery.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What is the difference between client-side and server-side discovery?",
+      "options": [
+        "Whether the caller or a load balancer looks up and picks an instance",
+        "Whether the caller or the instance sends the regular heartbeats",
+        "Whether the registry runs on the caller's machine or on a server",
+        "Whether the addresses are fixed in the settings or looked up live"
+      ],
+      "answer": 0,
+      "explanation": "With client-side discovery, the caller gets the list from the registry and chooses an instance itself. With server-side discovery, it calls a fixed name, and a load balancer does the lookup and passes the request on. The second keeps callers simpler.",
+      "wrongNotes": [
+        "",
+        "Heartbeats always come from the instances, in both styles.",
+        "The registry is a separate service in both; what differs is who asks it.",
+        "Both look addresses up live; fixed addresses are what discovery replaces."
+      ],
+      "takeaway": "Client-side: you read the list yourself. Server-side: the receptionist does it for you."
+    }
+  ]
+}

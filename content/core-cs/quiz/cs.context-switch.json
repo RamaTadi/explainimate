@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.context-switch",
+  "questions": [
+    {
+      "id": "cs.context-switch.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "During a context switch from process A to B, where are A's register values saved?",
+      "options": [
+        "In B's registers, so that B can hand them back",
+        "In a file on disk, so they survive a power cut",
+        "In A's process control block, kept by the kernel",
+        "In the CPU's caches, next to A's recent data"
+      ],
+      "answer": 2,
+      "explanation": "A's progress lives in the CPU's registers, including the address of its next instruction. The kernel copies them into A's process control block, its record for that process. Loading them back later lets A carry on exactly where it stopped.",
+      "wrongNotes": [
+        "B's own values must go into the registers, so A's cannot stay there.",
+        "They only need to last until A runs again, so they stay in fast kernel memory.",
+        "",
+        "Caches hold copies of recent memory and can be overwritten at any time."
+      ],
+      "takeaway": "The kernel bookmarks your page before giving the desk to someone else."
+    },
+    {
+      "id": "cs.context-switch.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Process B has just been switched in and runs slowly at first, although its registers were restored perfectly. Why?",
+      "options": [
+        "The CPU caches still hold the other process's data",
+        "Its program counter restarts from the first line",
+        "Its registers are filled in one by one as it runs",
+        "The kernel keeps running beside it on the core"
+      ],
+      "answer": 0,
+      "explanation": "The CPU speeds up memory by keeping recently used data in small, fast caches. After the switch they are full of A's data, so B must fetch its own from slower memory. This indirect cost comes on top of the switch itself.",
+      "wrongNotes": [
+        "",
+        "The saved program counter is restored, so B continues where it stopped.",
+        "All of the registers are loaded before B starts running.",
+        "The kernel has finished the switch and handed the core over to B."
+      ],
+      "takeaway": "After a switch, the desk is yours but covered in someone else's papers."
+    },
+    {
+      "id": "cs.context-switch.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why is switching between two threads of one process cheaper than switching between two processes?",
+      "options": [
+        "Threads have no registers that need to be saved",
+        "The memory map stays the same, so caches stay useful",
+        "Threads switch without any help from the kernel",
+        "Threads of one process always use different cores"
+      ],
+      "answer": 1,
+      "explanation": "Threads of the same process share their memory. A switch between them swaps only registers and stacks, and much of the cached data is still useful. A process switch must also change the whole memory map.",
+      "wrongNotes": [
+        "Each thread has its own registers and stack, and these are still swapped.",
+        "",
+        "The kernel still saves one thread's state and loads the other's.",
+        "Threads can share a core, and that is exactly when a switch is needed."
+      ],
+      "takeaway": "Changing threads swaps the worker; changing processes swaps the whole workshop."
+    }
+  ]
+}

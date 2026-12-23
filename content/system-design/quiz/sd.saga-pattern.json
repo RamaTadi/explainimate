@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.saga-pattern",
+  "questions": [
+    {
+      "id": "sd.saga-pattern.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An order saga creates the order and charges the card. The third step, reserving the item, fails. What does the saga do?",
+      "options": [
+        "Rolls both steps back in one transaction",
+        "Cancels the order, then refunds the card",
+        "Leaves both and asks a person to fix them",
+        "Refunds the card, then cancels the order"
+      ],
+      "answer": 3,
+      "explanation": "The earlier steps are already committed, so there is no rollback. Instead, the saga runs a compensating action for each completed step, newest first. The refund cancels the charge, and then the order is marked as cancelled.",
+      "wrongNotes": [
+        "Each step has already been committed in its own database, so it cannot be rolled back.",
+        "Compensation goes in reverse order, so the most recent step is undone first.",
+        "The saga runs the undo steps itself, using actions that were planned in advance.",
+        ""
+      ],
+      "takeaway": "A saga cannot roll back, so it walks backwards: newest step first."
+    },
+    {
+      "id": "sd.saga-pattern.mcq2",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "What do you give up when you use a saga instead of two-phase commit?",
+      "options": [
+        "Isolation, as others can see the in-between states",
+        "Availability, as every service stays locked until the end",
+        "Progress, as a crashed coordinator blocks all the services",
+        "Durability, as the steps are kept in memory until the end"
+      ],
+      "answer": 0,
+      "explanation": "In a saga, each step commits at once and becomes visible. For a moment, someone may see a charged card for an order that will be cancelled. Designs handle this with a \"pending\" status, or by doing the riskiest step first.",
+      "wrongNotes": [
+        "",
+        "Locking everyone is the weakness of two-phase commit, which a saga avoids.",
+        "This too is a weakness of two-phase commit; a saga resumes from its saved progress.",
+        "Each step is committed to its own database as soon as it is done."
+      ],
+      "takeaway": "A saga trades locks for visible in-between states."
+    },
+    {
+      "id": "sd.saga-pattern.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A refund step in a saga times out, so it is tried again. How do you make sure that the customer is not refunded twice?",
+      "options": [
+        "Never retry a compensating action",
+        "Wait longer before trying it again",
+        "Give the refund an idempotency key",
+        "Run the refund before the charge"
+      ],
+      "answer": 2,
+      "explanation": "A compensation must succeed in the end, so it has to be retried after a failure. A timeout may hide a refund that really worked. With an idempotency key, the payment service recognises the repeat and pays out only once.",
+      "wrongNotes": [
+        "Then the refund might never happen, and a compensation has to succeed in the end.",
+        "Waiting does not tell the payment service that it is the same refund.",
+        "",
+        "There is nothing to refund before the charge, and the retry problem stays."
+      ],
+      "takeaway": "Compensations are retried until they work, so they must be safe to run twice."
+    },
+    {
+      "id": "sd.saga-pattern.mcq4",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is a compensating action in a saga?",
+      "options": [
+        "A database rollback that erases an earlier transaction",
+        "A new transaction that cancels the effect of an earlier one",
+        "A lock that keeps other services out until the saga ends",
+        "A second try of the step that failed, with the same data"
+      ],
+      "answer": 1,
+      "explanation": "Every step of a saga is committed at once, so it cannot be erased later. The saga does something new that balances it out, such as a refund for a charge. That is why both the charge and the refund appear on the statement.",
+      "wrongNotes": [
+        "The earlier transaction is committed, so it can no longer be rolled back.",
+        "",
+        "Avoiding locks across services is the reason for using a saga.",
+        "A retry repeats a step; a compensation undoes the ones that worked."
+      ],
+      "takeaway": "You cannot unring the bell, but you can issue a refund."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.cookies-and-sessions",
+  "questions": [
+    {
+      "id": "cs.cookies-and-sessions.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A site uses session ids for logins. What does the cookie hold, and what does the session hold?",
+      "options": [
+        "Cookie: the user's data. Session: the id",
+        "Cookie: the password. Session: the id",
+        "Cookie: the id. Session: the browser's history",
+        "Cookie: the id. Session: the user's data"
+      ],
+      "answer": 3,
+      "explanation": "The server stores a session, a record of who you are, under a long random id. The browser stores a cookie that contains just that id. On each request the server uses the id to look the record up.",
+      "wrongNotes": [
+        "This is reversed: the data stays on the server and only the key travels.",
+        "The password is checked once at login and is not stored in the cookie.",
+        "The session is a server record about the user, not a list of visited pages.",
+        ""
+      ],
+      "takeaway": "The cookie is the key; the session is the locker."
+    },
+    {
+      "id": "cs.cookies-and-sessions.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You log out, and the server deletes your session. Your browser still has the old cookie and sends it. What happens?",
+      "options": [
+        "The cookie logs you in again until it expires",
+        "The cookie recreates the session with your data",
+        "The id finds no session, so you are not logged in",
+        "The browser blocks it, since you have logged out"
+      ],
+      "answer": 2,
+      "explanation": "The cookie holds only an id. When the server looks it up, no session is found, so the request counts as not logged in. That is why deleting the session on the server is enough to log out.",
+      "wrongNotes": [
+        "The cookie is only a key, and the locker it opened is gone.",
+        "The cookie has no user data in it, so there is nothing to rebuild from.",
+        "",
+        "The browser does not know about the session; it sends the cookie automatically."
+      ],
+      "takeaway": "Remove the locker and the key opens nothing."
+    },
+    {
+      "id": "cs.cookies-and-sessions.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Injected script on a page reads the session cookie and sends it to an attacker. Which cookie setting would have stopped the script from reading it?",
+      "options": [
+        "`HttpOnly`, which hides it from page scripts",
+        "`Secure`, which sends it only over HTTPS",
+        "A long random id, which can't be guessed",
+        "A short expiry, which ends the session soon"
+      ],
+      "answer": 0,
+      "explanation": "Whoever holds the session cookie is treated as the user. `HttpOnly` tells the browser not to let page scripts read it. The browser still sends it with requests, so the login keeps working.",
+      "wrongNotes": [
+        "",
+        "This protects the cookie while travelling, but a script on the page could still read it.",
+        "The attacker did not guess the id; the script read it directly.",
+        "This limits how long a stolen id works, but it does not stop the reading."
+      ],
+      "takeaway": "`HttpOnly` blocks scripts; `Secure` blocks plain HTTP."
+    },
+    {
+      "id": "cs.cookies-and-sessions.mcq4",
+      "kind": "recall",
+      "difficulty": 3,
+      "stem": "HTTP is stateless. How can a site still know that your tenth request comes from the same logged-in user?",
+      "options": [
+        "The server keeps the first request open for you",
+        "The browser sends the session cookie each time",
+        "The browser sends your password on each request",
+        "The server remembers your last request by itself"
+      ],
+      "answer": 1,
+      "explanation": "The server treats each request as new. The browser adds the `Cookie` header automatically, and the server uses the id in it to find your session. The memory comes from this pair, not from HTTP itself.",
+      "wrongNotes": [
+        "Each request stands alone; the server does not hold one open to remember you.",
+        "",
+        "The password is sent once at login; afterwards the session id takes its place.",
+        "Stateless means that it does not; the request must carry something to identify you."
+      ],
+      "takeaway": "HTTP forgets you every time, so your browser shows its ticket every time."
+    }
+  ]
+}

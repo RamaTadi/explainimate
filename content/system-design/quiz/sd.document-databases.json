@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.document-databases",
+  "questions": [
+    {
+      "id": "sd.document-databases.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "An app shows a user's profile together with their two or three addresses, which belong only to that user. How should a document database store the addresses?",
+      "options": [
+        "Embedded inside the user document",
+        "As separate documents that hold the user's id",
+        "In one shared document listing all users' addresses",
+        "As one long text field that the app splits itself"
+      ],
+      "answer": 0,
+      "explanation": "The addresses are read with the user, belong to one user and stay few. Embedding them means a single read returns everything, with no second query. Changing that one document is also all-or-nothing.",
+      "wrongNotes": [
+        "",
+        "That works, but it adds a second query for data that is always read together and stays small.",
+        "That document would grow with every user, and each profile read would touch other people's data.",
+        "The database could then no longer query or index a field such as the pin code."
+      ],
+      "takeaway": "Read together and stays small? Put it inside."
+    },
+    {
+      "id": "sd.document-databases.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A shop embeds every order inside the customer's document. It worked at launch, but years later reads and updates for loyal customers are slow. What is the design mistake?",
+      "options": [
+        "Orders have varied fields, so they can't be in a document",
+        "Customers lack an index, so each read scans everything",
+        "Orders grow without limit, so they should be referenced",
+        "Orders are nested data, and nesting is always slow"
+      ],
+      "answer": 2,
+      "explanation": "Each new order makes the parent document bigger, and nothing ever stops it. Databases also cap how large one document may be. Storing orders as their own documents with a `user_id` keeps each one small, at the cost of a second query.",
+      "wrongNotes": [
+        "Documents in a collection may have different fields; that flexibility is a strength.",
+        "Fetching by customer is not the issue; the document that comes back has become huge.",
+        "",
+        "Nesting is fine for small bounded data, such as addresses; endless growth is what hurts."
+      ],
+      "takeaway": "Never embed a list that has no last item."
+    },
+    {
+      "id": "sd.document-databases.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Your app must find all users whose `city` is Pune. Why does a document database suit this better than a key-value store?",
+      "options": [
+        "It keeps all its data in memory, so scans cost nothing",
+        "It can look inside a value and index one of its fields",
+        "It forces every record to have the same set of fields",
+        "It stores each city as a table that the app can join"
+      ],
+      "answer": 1,
+      "explanation": "A document database understands the fields in each document. You can query on `city` and add an index so the lookup is fast. A key-value store treats the value as sealed, so it can only fetch by key.",
+      "wrongNotes": [
+        "Being in memory isn't what separates the two; looking inside the record is.",
+        "",
+        "That describes a strict table; documents in one collection may differ.",
+        "Documents live in collections, and there is no automatic table per city."
+      ],
+      "takeaway": "Key-value stores see a sealed box; document databases can read the contents."
+    }
+  ]
+}

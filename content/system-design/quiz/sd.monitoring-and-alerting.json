@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.monitoring-and-alerting",
+  "questions": [
+    {
+      "id": "sd.monitoring-and-alerting.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "An alert is set to fire if the error rate is above 2% for 5 minutes. The rate jumps to 4% for one minute, then drops back to 0.5%. What happens?",
+      "options": [
+        "A page, as 4% is above the 2% threshold",
+        "A page, but only after the 5 minutes are over",
+        "No page, as the rise did not last long enough",
+        "No page, as 4% is too small to count as bad"
+      ],
+      "answer": 2,
+      "explanation": "The rule has two conditions: how bad (the threshold) and how long (the duration). The rate crossed the threshold but recovered after one minute, so the duration was never met. This is what stops short blips from waking someone up.",
+      "wrongNotes": [
+        "The threshold is only half of the rule; the rate must also stay above it for the full 5 minutes.",
+        "The duration is not a delay before paging; by minute 5 the rate is healthy, so the condition is no longer true.",
+        "",
+        "The rule sets bad at above 2%, so 4% does count; it just did not last."
+      ],
+      "takeaway": "A threshold says how bad; a duration says how long. An alert needs both."
+    },
+    {
+      "id": "sd.monitoring-and-alerting.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which of these is the best reason to page a person at 3 a.m.?",
+      "options": [
+        "CPU on one server has been above 80% for ten minutes",
+        "Checkout errors have been above 2% for ten minutes",
+        "A disk is filling up and will be full in three weeks",
+        "Traffic is higher today than at this time last week"
+      ],
+      "answer": 1,
+      "explanation": "A page should fire on a symptom users feel right now, and failed checkouts are exactly that. The others are possible causes, slow problems or plain information. Those belong on a dashboard or in a ticket.",
+      "wrongNotes": [
+        "High CPU is a cause that may be harmless; users may notice nothing at all.",
+        "",
+        "This needs action, but not tonight, so a ticket is the right severity.",
+        "More traffic is worth seeing on a dashboard, but by itself it does not mean anyone is hurt."
+      ],
+      "takeaway": "Page for pain users feel now; make a ticket for problems that can wait."
+    },
+    {
+      "id": "sd.monitoring-and-alerting.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A service answers quickly and has no errors, but its job queue is 95% full and still growing. Which golden signal is giving the warning?",
+      "options": [
+        "Latency",
+        "Traffic",
+        "Errors",
+        "Saturation"
+      ],
+      "answer": 3,
+      "explanation": "Saturation measures how full the busiest resource is, such as CPU, memory or a queue. It often warns you before users are hurt, because a resource that fills up will soon cause slow or failed requests.",
+      "wrongNotes": [
+        "Latency is how long requests take, and that still looks fine here.",
+        "Traffic counts how many requests arrive, not how full a resource has become.",
+        "Errors are the share of requests that fail, and none are failing yet.",
+        ""
+      ],
+      "takeaway": "Saturation asks \"how close to full are we?\", so it can warn before latency and errors do."
+    },
+    {
+      "id": "sd.monitoring-and-alerting.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team has 40 alerts that fire every night. Most fix themselves. Last week the team missed a real outage, even though an alert fired for it. What is the best fix?",
+      "options": [
+        "Delete or downgrade the alerts that nobody acts on",
+        "Add more alerts, so a real outage triggers several",
+        "Page two people at once, so one of them will notice",
+        "Lower the thresholds, so real outages fire earlier"
+      ],
+      "answer": 0,
+      "explanation": "This is alert fatigue: when most pages need no action, people learn to ignore all of them, including the real one. Removing alerts that nobody acts on makes each remaining page mean something. The alert did fire here, so detection was not what failed.",
+      "wrongNotes": [
+        "",
+        "More noise makes the real signal harder to spot, which is the problem they already have.",
+        "Both people will learn to ignore a pager that is usually wrong.",
+        "Lower thresholds fire more often on harmless blips, which adds even more noise."
+      ],
+      "takeaway": "If nobody acted on an alert last month, delete it or turn it into a ticket."
+    }
+  ]
+}

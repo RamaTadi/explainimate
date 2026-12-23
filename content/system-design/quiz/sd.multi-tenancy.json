@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.multi-tenancy",
+  "questions": [
+    {
+      "id": "sd.multi-tenancy.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Acme opens its invoices page and sees invoices from another company. All companies share one `invoices` table. What is the most likely bug?",
+      "options": [
+        "A noisy neighbour is using too much CPU",
+        "The table has too many rows for one database",
+        "Acme has gone over its per-tenant rate limit",
+        "A query is missing its `tenant_id` filter"
+      ],
+      "answer": 3,
+      "explanation": "In a shared table, every company's rows sit side by side, and only the `tenant_id` tells them apart. A query without that filter returns everyone's rows. That is why teams add the filter in one central place instead of trusting every query to remember it.",
+      "wrongNotes": [
+        "A noisy neighbour makes others slow; it does not mix up their data.",
+        "Size affects speed, not which company's rows a query returns.",
+        "A rate limit rejects or delays requests; it never shows someone else's data.",
+        ""
+      ],
+      "takeaway": "In a shared table, one forgotten `tenant_id` filter is a data leak."
+    },
+    {
+      "id": "sd.multi-tenancy.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "One customer starts a huge export, and the app becomes slow for all the others. Which change targets this problem directly?",
+      "options": [
+        "Give each tenant its own limit on requests and jobs",
+        "Add a `tenant_id` column to the export table",
+        "Put one limit on the total requests of all tenants",
+        "Take the tenant from the login and not the request"
+      ],
+      "answer": 0,
+      "explanation": "This is a noisy neighbour: one tenant eats shared capacity and the rest suffer. Separate budgets mean its extra work is rejected or queued while everyone else is unaffected. A single global limit cannot tell the heavy tenant from the innocent ones.",
+      "wrongNotes": [
+        "",
+        "That keeps the data apart, but the export would still use up the shared machines.",
+        "With one shared limit, the big tenant can use it up and the small ones get rejected.",
+        "This stops a user from pretending to be another tenant; it does nothing about load."
+      ],
+      "takeaway": "Contain a noisy neighbour with a budget per tenant, not one budget for all."
+    },
+    {
+      "id": "sd.multi-tenancy.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A hospital group demands that its data and servers are shared with nobody. Your many small customers want a low price. What fits best?",
+      "options": [
+        "Pool for everyone, with a strict filter on each query",
+        "Silo for everyone, so that all of them are isolated",
+        "Silo for the hospital, pool for the small customers",
+        "Bridge for the hospital, silo for the small customers"
+      ],
+      "answer": 2,
+      "explanation": "A silo gives one tenant a dedicated stack, which is the most isolated and costs the most. A pool shares everything, which is the cheapest. Isolation is a dial, so a product can place different customers at different settings.",
+      "wrongNotes": [
+        "A filter keeps the data apart, but the hospital would still share servers with others.",
+        "A dedicated stack for each small customer would cost far too much for a low price.",
+        "",
+        "Bridge still shares the app servers, and silo is the most expensive for small customers."
+      ],
+      "takeaway": "Pool is cheap, silo is safe, bridge is between, and you can mix them."
+    },
+    {
+      "id": "sd.multi-tenancy.mcq4",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A shared app reads the `tenant_id` from the request body that the browser sends. Why is this dangerous?",
+      "options": [
+        "The body is too large to be read for each request",
+        "A user could send another tenant's id and see its data",
+        "The id may change whenever the tenant adds a user",
+        "The database cannot filter rows by a value from a body"
+      ],
+      "answer": 1,
+      "explanation": "Anything that the browser sends can be changed by the person using it. Someone could swap `acme` for another id, and the filter would happily return the wrong company's rows. The tenant must come from the logged-in user, whom the server has checked.",
+      "wrongNotes": [
+        "An id is tiny; the danger is who controls the value.",
+        "",
+        "The id names the customer organisation and does not depend on its users.",
+        "It can filter by any value, and that is why a false one would work."
+      ],
+      "takeaway": "Never ask the client which tenant it is; the login already tells you."
+    }
+  ]
+}

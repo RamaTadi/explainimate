@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.realtime-updates",
+  "questions": [
+    {
+      "id": "sd.realtime-updates.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "One million users each poll for new messages every 2 seconds. Most of the time there is nothing new. What load does the server see?",
+      "options": [
+        "Almost none, as there is nothing new to send",
+        "One request for each new message that is sent",
+        "500,000 requests per second, nearly all of them useless",
+        "1,000,000 open connections, but few requests"
+      ],
+      "answer": 2,
+      "explanation": "Polling asks at a fixed pace, no matter what happens. A million users divided by 2 seconds is 500,000 requests per second. A new message also has to wait until the next time the app asks.",
+      "wrongNotes": [
+        "The server must still receive and answer each question, even if the answer is \"no\".",
+        "That is closer to pushing; polling asks on a timer, whether or not there is news.",
+        "",
+        "Long-lived open connections belong to WebSockets, not to polling."
+      ],
+      "takeaway": "Polling pays for every question, even when the answer is always \"nothing new\"."
+    },
+    {
+      "id": "sd.realtime-updates.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Alice is connected to server 1 and Bob to server 3, both by WebSocket. Alice sends Bob a message, but it never reaches him. What is missing in the design?",
+      "options": [
+        "A direct WebSocket from Alice's phone to Bob's phone",
+        "A pub/sub layer that carries messages between servers",
+        "A load balancer that spreads users over the servers",
+        "A shorter polling interval on Bob's phone to fetch it"
+      ],
+      "answer": 1,
+      "explanation": "Server 1 receives the message but does not hold Bob's connection. With pub/sub, server 3 subscribes to `user:bob` because it holds him. Server 1 publishes there, and server 3 pushes the message down Bob's connection.",
+      "wrongNotes": [
+        "Clients connect to servers, and it is the servers that need a way to reach each other.",
+        "",
+        "It already exists in such a design, and it is why the two are on different servers.",
+        "Bob has an open connection, so the message should be pushed and not fetched."
+      ],
+      "takeaway": "The message must find the server that holds the connection; pub/sub is the route."
+    },
+    {
+      "id": "sd.realtime-updates.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "An app shows whether a parcel has shipped. The status changes about once a day, and checking once a minute is good enough. What is the better choice?",
+      "options": [
+        "WebSockets, as polling cannot show new values",
+        "WebSockets, as a push is always the cheaper way",
+        "Polling, as it delivers updates the moment they happen",
+        "Polling, as it is simple and updates are rare"
+      ],
+      "answer": 3,
+      "explanation": "WebSockets pay off when updates are frequent or go both ways. Here they are rare and a minute's delay hurts nobody, so simple polling is enough. It also avoids holding many long-lived connections and handling reconnects.",
+      "wrongNotes": [
+        "Polling does show them, at most one interval late, which is fine here.",
+        "Holding a connection open all day for one update is not cheap at large scale.",
+        "Polling is a fair choice here, but its updates wait until the next ask.",
+        ""
+      ],
+      "takeaway": "Rare and not urgent? Poll. Frequent and two-way? Keep a WebSocket open."
+    },
+    {
+      "id": "sd.realtime-updates.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Bob is offline when Alice sends him a message, so there is no open connection to push to. How does he still get it?",
+      "options": [
+        "It is saved in a database and delivered when he reconnects",
+        "The server keeps his WebSocket open until he is back online",
+        "Alice's app sends it again and again until Bob's app answers",
+        "The message is lost, as WebSockets reach only online users"
+      ],
+      "answer": 0,
+      "explanation": "A WebSocket is just a pipe for whoever is connected right now. The message itself has to be stored somewhere safe. When Bob connects again, the app loads what he missed.",
+      "wrongNotes": [
+        "",
+        "The connection ended when he went offline, so there is nothing to keep open.",
+        "Alice may go offline as well; the server side should keep the message.",
+        "The push reaches only online users, but a good design also stores the message."
+      ],
+      "takeaway": "Push for those who are online, store for those who are not."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.stateless-services-horizontal-scaling",
+  "questions": [
+    {
+      "id": "sd.stateless-services-horizontal-scaling.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "After a second web server is added behind a load balancer, users say their carts are sometimes empty. The code stores carts in a Python dictionary, `carts = {}`. What is the cause?",
+      "options": [
+        "The load balancer drops the cart data when it forwards requests",
+        "Two servers write to the same `carts` and overwrite each other",
+        "A dictionary is too slow, so the cart is not saved in time",
+        "Each server has its own `carts`, so the other one finds nothing"
+      ],
+      "answer": 3,
+      "explanation": "The dictionary lives in one server's memory. When the load balancer sends a user's next request to the other server, that server has never seen the cart. Moving carts to a shared store lets any server answer.",
+      "wrongNotes": [
+        "The balancer only forwards requests; the cart was never in them, it was in server memory.",
+        "They do not share it: each running copy of the program has a separate dictionary.",
+        "Speed is not the issue; the cart was saved, but on a different server.",
+        ""
+      ],
+      "takeaway": "State in one server's memory is invisible to every other server."
+    },
+    {
+      "id": "sd.stateless-services-horizontal-scaling.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Five stateless web servers keep sessions in a shared store. One web server crashes. What do its users notice?",
+      "options": [
+        "They are logged out and have to sign in again",
+        "Almost nothing: other servers load their sessions",
+        "They wait until that same server is restarted",
+        "They stay logged in, but their carts are empty"
+      ],
+      "answer": 1,
+      "explanation": "The session id travels in the user's cookie and the session itself is in the shared store. Any other server can look it up and carry on. The crashed server held nothing that is missing elsewhere.",
+      "wrongNotes": [
+        "This happens when sessions live in the crashed server's memory, not in a shared store.",
+        "",
+        "Users are not tied to one server, so the load balancer sends them to a healthy one.",
+        "The cart is state as well, so it is kept in the shared store with the session."
+      ],
+      "takeaway": "If a server holds nothing unique, losing it loses nothing."
+    },
+    {
+      "id": "sd.stateless-services-horizontal-scaling.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Traffic spikes, and a team adds 3 servers. The app uses sticky sessions. Why does this help less than it would with stateless servers?",
+      "options": [
+        "The new servers must first copy every old session",
+        "The load balancer cannot send traffic to new servers",
+        "Current users stay pinned to the old, busy servers",
+        "The shared store becomes too slow for more servers"
+      ],
+      "answer": 2,
+      "explanation": "Sticky sessions send each user back to the server they first landed on. Existing users therefore stay on the overloaded servers, and only new users reach the added ones. With stateless servers, every request can go to any server at once.",
+      "wrongNotes": [
+        "No such copying happens; the sessions stay where they are, which is the problem.",
+        "It can, and new users do land on them; only the pinned users do not move.",
+        "",
+        "With sticky sessions the state is in each server's memory, not in a shared store."
+      ],
+      "takeaway": "With sticky sessions, new servers only help new users."
+    }
+  ]
+}

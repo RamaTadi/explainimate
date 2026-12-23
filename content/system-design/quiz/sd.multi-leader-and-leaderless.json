@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.multi-leader-and-leaderless",
+  "questions": [
+    {
+      "id": "sd.multi-leader-and-leaderless.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the main difference between single-leader, multi-leader and leaderless replication?",
+      "options": [
+        "How many copies of the data are kept",
+        "Which servers are allowed to accept a write",
+        "Whether the copies can answer reads",
+        "Whether the data is copied over a network"
+      ],
+      "answer": 1,
+      "explanation": "With a single leader, one server takes every write. With multi-leader, several leaders do. With leaderless, any replica can. The rest follows from this choice, including whether two writes can conflict.",
+      "wrongNotes": [
+        "All three can keep any number of copies; the count does not separate them.",
+        "",
+        "Copies can serve reads in all three designs.",
+        "All replication copies data between machines, so this is the same in each."
+      ],
+      "takeaway": "To tell replication designs apart, ask one question: who may accept a write?"
+    },
+    {
+      "id": "sd.multi-leader-and-leaderless.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Ana sets `theme = red` and Bo sets `theme = blue` at the same moment. The database has a single leader. What happens?",
+      "options": [
+        "Both writes are refused because they conflict",
+        "Some copies end with red and others with blue",
+        "Both are put in one order, and all copies agree",
+        "The leader asks the users which one to keep"
+      ],
+      "answer": 2,
+      "explanation": "Both writes reach the same server, which puts them into one order, such as red and then blue. The followers copy the changes in that order, so everyone ends with the same value. No conflict rule is needed.",
+      "wrongNotes": [
+        "The leader does not see a conflict, only two writes that it handles in turn.",
+        "Copies can disagree like this when several servers accept writes, not when one orders them.",
+        "",
+        "Asking the user is a conflict rule, and a single leader has no conflict to resolve."
+      ],
+      "takeaway": "One leader means one order, and one order means no write conflicts."
+    },
+    {
+      "id": "sd.multi-leader-and-leaderless.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Two regions both accept writes and use \"last write wins\". A user reports that their saved edit vanished with no error. What most likely happened?",
+      "options": [
+        "Another edit with a newer timestamp replaced it",
+        "Their region was down, so the edit was refused",
+        "The two edits were merged and the text got mixed",
+        "The edit is waiting in a queue for confirmation"
+      ],
+      "answer": 0,
+      "explanation": "Last write wins compares timestamps and keeps only the newest version. The other edit had already been accepted, but it is dropped silently when the regions sync. If losing edits matters, merge the versions or ask the user.",
+      "wrongNotes": [
+        "",
+        "A refused edit would have shown an error; this one was saved first.",
+        "Last write wins never merges; it keeps one whole value and drops the other.",
+        "This rule holds nothing for review; it decides at once by timestamp."
+      ],
+      "takeaway": "Last write wins also means the other write loses, silently."
+    }
+  ]
+}

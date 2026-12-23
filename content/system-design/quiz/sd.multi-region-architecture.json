@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.multi-region-architecture",
+  "questions": [
+    {
+      "id": "sd.multi-region-architecture.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a multi-region setup, how are users moved away from a region that has failed?",
+      "options": [
+        "DNS health checks fail, so DNS stops giving out its address",
+        "Each user picks a working region from a list",
+        "The failed region redirects its users to another",
+        "The database sends users to where the replica is"
+      ],
+      "answer": 0,
+      "explanation": "DNS turns a name like `shop.com` into an address and can check whether each region is healthy. When a region stops answering, DNS hands out only the address of a healthy one. New visitors then go to the region that survived.",
+      "wrongNotes": [
+        "",
+        "Users do not choose; routing happens when the name is turned into an address.",
+        "A region that is down cannot answer at all, so it cannot redirect anyone.",
+        "Databases store data; they do not decide which region a browser connects to."
+      ],
+      "takeaway": "DNS is the signpost: when a region fails its health check, the sign points elsewhere."
+    },
+    {
+      "id": "sd.multi-region-architecture.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Two regions each run at 80% of their capacity. One region fails, DNS moves everyone to the other, and that one goes down too. What was missing in the design?",
+      "options": [
+        "A third database replica in the failed region",
+        "Faster health checks to move the users sooner",
+        "Synchronous copying of data between regions",
+        "Room in each region for the other one's traffic"
+      ],
+      "answer": 3,
+      "explanation": "After a failover, one region carries everyone. At 80% each, the survivor would need 160% of what it has, so it collapses. Each region needs enough spare room for the other's share, or must be able to scale up very fast.",
+      "wrongNotes": [
+        "A copy in the failed region is lost with it and does not help the survivor carry load.",
+        "Moving users sooner would only overload the surviving region sooner.",
+        "That protects recent writes, but the failure here is about capacity.",
+        ""
+      ],
+      "takeaway": "Failover only works if the survivor has room for everyone."
+    },
+    {
+      "id": "sd.multi-region-architecture.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A bank says that no confirmed transfer may be lost, even if a whole region disappears. Which copying method fits, and what does it cost?",
+      "options": [
+        "Asynchronous copying, and every write gets slower",
+        "Synchronous copying, and every write gets slower",
+        "Synchronous copying, and a few writes may be lost",
+        "Asynchronous copying, and reads become slower"
+      ],
+      "answer": 1,
+      "explanation": "Synchronous copying confirms a write only after the other region has it too. A region failure therefore cannot lose a confirmed write. The cost is a cross-region round trip on every write.",
+      "wrongNotes": [
+        "Asynchronous writes stay fast because they do not wait; what they risk is losing recent data.",
+        "",
+        "That loss belongs to asynchronous copying; synchronous waits so that it cannot happen.",
+        "Reads are served locally either way, and this method cannot promise zero loss."
+      ],
+      "takeaway": "Zero loss means waiting for the other region on every single write."
+    }
+  ]
+}

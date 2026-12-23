@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.files-inodes-links",
+  "questions": [
+    {
+      "id": "cs.files-inodes-links.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You run these commands:\n```\necho hi > a.txt\nln a.txt hard.txt\nln -s a.txt soft.txt\nrm a.txt\n```\nWhat happens with `cat hard.txt` and `cat soft.txt` now?",
+      "options": [
+        "Both of them fail",
+        "`hard.txt` prints `hi`; `soft.txt` fails",
+        "Both of them print `hi`",
+        "`soft.txt` prints `hi`; `hard.txt` fails"
+      ],
+      "answer": 1,
+      "explanation": "A hard link is a second name for the same inode, so after `rm a.txt` the link count drops from 2 to 1 and the data survives. A soft link is a tiny file containing the path `a.txt`. With that path gone, it is a dangling link.",
+      "wrongNotes": [
+        "`rm` removes the name `a.txt`, not the data, and `hard.txt` still names the same inode.",
+        "",
+        "The soft link holds only the path `a.txt`, and that path no longer exists.",
+        "This swaps them: the hard link points at the inode itself, the soft link at a path."
+      ],
+      "takeaway": "A hard link holds the file; a soft link holds only directions to it."
+    },
+    {
+      "id": "cs.files-inodes-links.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "An inode is the file system's record about a file. Which detail does it not hold?",
+      "options": [
+        "The file's size",
+        "The file's owner",
+        "Where the data blocks are",
+        "The file's name"
+      ],
+      "answer": 3,
+      "explanation": "A file's name lives in a directory, which is a table mapping names to inode numbers. The inode holds everything else: owner, permissions, size, link count and data locations. Keeping the name outside is what lets one file have several names.",
+      "wrongNotes": [
+        "Size is one of the details kept in the inode.",
+        "Ownership and permissions are both stored in the inode.",
+        "Finding the file's data is one of the inode's main jobs.",
+        ""
+      ],
+      "takeaway": "The inode knows everything about the file except what it is called."
+    },
+    {
+      "id": "cs.files-inodes-links.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You delete a huge log file with `rm`, and it has no other links. The disk space is not freed. A server is still writing to that log. Why?",
+      "options": [
+        "The data is kept while a running program has the file open",
+        "The data is kept until the system's trash folder is emptied",
+        "The inode keeps the file's name, so it can be restored later",
+        "The directory keeps a hard link to every file that is deleted"
+      ],
+      "answer": 0,
+      "explanation": "`rm` removes a name and lowers the inode's link count. The data is freed only when that count is 0 and no running program still has the file open. The server still has it open, so the space comes back once it closes the file or stops.",
+      "wrongNotes": [
+        "",
+        "`rm` does not use a trash folder; it removes the name straight away.",
+        "The name was in the directory, not the inode, and it is already gone.",
+        "The directory entry was the link, and `rm` removed it, so the count is now 0."
+      ],
+      "takeaway": "Space is freed only when nobody names the file and nobody has it open."
+    }
+  ]
+}

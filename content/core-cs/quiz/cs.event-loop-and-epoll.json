@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.event-loop-and-epoll",
+  "questions": [
+    {
+      "id": "cs.event-loop-and-epoll.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How can one thread serve 10,000 open connections, most of them idle?",
+      "options": [
+        "It asks each socket in turn and waits there until data arrives",
+        "It starts a hidden helper thread for each open connection",
+        "It closes idle connections and reopens them when needed",
+        "It sleeps in one call until any socket is ready, then handles those"
+      ],
+      "answer": 3,
+      "explanation": "The thread gives the OS a watch list and says \"wake me when any of these is ready\". This is I/O multiplexing. When it wakes, the ready sockets already have data, so handling them involves no waiting, and then the loop repeats.",
+      "wrongNotes": [
+        "Waiting on one quiet socket would freeze the thread while the other 9,999 go unserved.",
+        "The point of an event loop is to avoid a thread per connection; idle sockets just sit in a watch list.",
+        "The connections stay open; being idle simply costs almost nothing in this design.",
+        ""
+      ],
+      "takeaway": "An event loop waits on everyone at once and serves only whoever is ready."
+    },
+    {
+      "id": "cs.event-loop-and-epoll.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A server holds 50,000 connections, and about 10 are ready at any moment. Why does `epoll` beat `select` here?",
+      "options": [
+        "`epoll` gives each socket its own thread; `select` uses just one",
+        "`epoll` returns only the ready sockets; `select` checks all of them",
+        "`epoll` reads the data for you; `select` only reports readiness",
+        "`epoll` skips idle sockets forever; `select` keeps them open"
+      ],
+      "answer": 1,
+      "explanation": "With `select`, every call passes the full list and the OS checks each socket, so the work grows with the total, here 50,000. With `epoll`, sockets are registered once and the kernel puts each on a ready list as data arrives. The work then grows with the ready ones, here about 10.",
+      "wrongNotes": [
+        "Both let a single thread wait on many sockets; neither creates threads.",
+        "",
+        "Both only report which sockets are ready, and your code still does the reading.",
+        "Idle sockets stay registered with `epoll` and are reported as soon as their data arrives."
+      ],
+      "takeaway": "`select` rereads the whole guest list; `epoll` gets told who is at the door."
+    },
+    {
+      "id": "cs.event-loop-and-epoll.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "In a single-threaded event loop server, one handler spends 3 seconds on heavy maths. Users of every other connection see a freeze. Why?",
+      "options": [
+        "The OS closes other sockets while one handler is running",
+        "Heavy maths makes the sockets blocking for those 3 seconds",
+        "The only thread is busy, so no other ready socket gets handled",
+        "The ready list holds one socket, so the others are dropped"
+      ],
+      "answer": 2,
+      "explanation": "An event loop has one thread that runs handlers one after another. It only gets back to waiting and dispatching when the current handler returns. Three seconds of CPU work means three seconds in which nobody else is served, so such work belongs in a separate pool of threads or processes.",
+      "wrongNotes": [
+        "The OS keeps collecting data and marking sockets ready; nobody is free to handle them.",
+        "The sockets stay non-blocking; it is the thread that is occupied by CPU work.",
+        "",
+        "The ready list can hold many sockets, and they wait there until the thread returns."
+      ],
+      "takeaway": "Never block the loop: one slow handler makes everyone wait."
+    },
+    {
+      "id": "cs.event-loop-and-epoll.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "An event loop server handles 1,000 active connections. Then 20,000 more connect but stay silent. With `epoll`, how does the cost of each wait change?",
+      "options": [
+        "Barely at all, as silent sockets never join the ready list",
+        "It grows about 20 times, as every socket must be checked",
+        "It grows a lot, as each silent socket needs a sleeping thread",
+        "It drops, as the load is now shared over more connections"
+      ],
+      "answer": 0,
+      "explanation": "Each socket is registered with `epoll` once and then sits in the kernel's watch list. A wait returns only sockets whose data has arrived. Silent connections add a little memory but no work per wait, so the cost follows how many are ready, not how many exist.",
+      "wrongNotes": [
+        "",
+        "That is how `select` behaves, because it rescans the full list on each call.",
+        "No thread waits on a socket here; idle ones are just entries in the kernel's watch list.",
+        "More connections do not share out work; the active ones still need the same handling."
+      ],
+      "takeaway": "With `epoll` you pay for who is talking, not for who is connected."
+    }
+  ]
+}

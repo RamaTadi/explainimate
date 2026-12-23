@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.object-storage-and-blobs",
+  "questions": [
+    {
+      "id": "sd.object-storage-and-blobs.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Users upload profile photos. What should the `users` table in the database store?",
+      "options": [
+        "The photo's bytes in a column of the user's row",
+        "A key that points to the photo in object storage",
+        "The photo's bytes in a separate table of photos",
+        "Nothing, as object storage can find it by the name"
+      ],
+      "answer": 1,
+      "explanation": "The file itself lives in object storage, a service built for large files. The database row only holds a short key such as `photos/u42/cat.jpg`. The database stays small and fast, and the app can still find each user's photo.",
+      "wrongNotes": [
+        "This works for a few photos, but it makes the database huge and backups slow.",
+        "",
+        "Another table still leaves all the bytes inside the same database.",
+        "You find files through your database, so it must remember which key belongs to which user."
+      ],
+      "takeaway": "Files go in the bucket; the database keeps only the label."
+    },
+    {
+      "id": "sd.object-storage-and-blobs.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A user crops a photo that is already in object storage. How is the change saved?",
+      "options": [
+        "Overwrite only the bytes that were cropped out",
+        "Update the size in the metadata of the old object",
+        "Upload the cropped photo as a whole new object",
+        "Run an update query on the pixels in the bucket"
+      ],
+      "answer": 2,
+      "explanation": "Objects in storage are written as a whole, so an edit means a new upload. The app then updates the key in the user's row so that it points at the new photo. This limit is part of the trade for cheap and nearly unlimited space.",
+      "wrongNotes": [
+        "Objects are written whole; you cannot change a few bytes inside one.",
+        "Metadata only describes the file; the bytes would still be the uncropped photo.",
+        "",
+        "Object storage cannot look inside or query the contents of a file."
+      ],
+      "takeaway": "Object storage has no edit button, only \"upload a new one\"."
+    },
+    {
+      "id": "sd.object-storage-and-blobs.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A team wants to find all uploaded videos longer than ten minutes. The videos are in object storage. What is the right approach?",
+      "options": [
+        "Store each video's length in the database and query there",
+        "Ask object storage to search inside the video files",
+        "Move the video files into the database and query them",
+        "Put the length in the key and list the entire bucket"
+      ],
+      "answer": 0,
+      "explanation": "Object storage is good at one thing: giving back a file by its key. Details that you want to search, such as length, owner or upload date, belong in database rows next to the key. The query runs there and returns the keys of the matching videos.",
+      "wrongNotes": [
+        "",
+        "Object storage does not understand the contents, so it cannot search inside.",
+        "The database would only see raw bytes, and it would grow enormous.",
+        "Listing everything to filter it yourself is slow, and searching details is a database's job."
+      ],
+      "takeaway": "Search the details in the database, then fetch the file by its key."
+    }
+  ]
+}

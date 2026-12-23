@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.load-balancer",
+  "questions": [
+    {
+      "id": "sd.load-balancer.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a load balancer do?",
+      "options": [
+        "Makes one server fast enough to take every request",
+        "Takes all requests at one address and shares them out",
+        "Stores copies of pages so that servers can rest",
+        "Sends each request to all servers at the same time"
+      ],
+      "answer": 1,
+      "explanation": "Users know only the load balancer's address. It forwards each request to one of several servers, so no single one is overwhelmed. Because the servers are hidden, they can be added, removed or replaced without users noticing.",
+      "wrongNotes": [
+        "It doesn't speed up a server; it spreads the requests over several.",
+        "",
+        "Keeping copies of answers is what a cache does; the balancer forwards requests.",
+        "Each request goes to just one server; otherwise every server would do all the work."
+      ],
+      "takeaway": "One front door, many workers behind it."
+    },
+    {
+      "id": "sd.load-balancer.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "After adding a load balancer and a second server, users are randomly asked to log in again. Sessions are kept in each server's memory. Why does this happen?",
+      "options": [
+        "Requests may reach a server that lacks the user's session",
+        "The load balancer deletes sessions when it forwards them",
+        "The second server is too slow and logs people out",
+        "The health checks count as logins and replace users' sessions"
+      ],
+      "answer": 0,
+      "explanation": "The load balancer can send each request to any server. If the login is stored only in server 1's memory, server 2 doesn't know the user. The servers should be stateless, with sessions kept in a place they all share.",
+      "wrongNotes": [
+        "",
+        "It passes requests along and never touches the servers' memory.",
+        "Speed isn't the cause; it never had the session in the first place.",
+        "Health checks are small test requests from the balancer and don't affect any user's session."
+      ],
+      "takeaway": "If any server may answer, no server may keep secrets to itself."
+    },
+    {
+      "id": "sd.load-balancer.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A design has five web servers behind one load balancer. An interviewer asks, \"What if the load balancer dies?\" What is the best answer?",
+      "options": [
+        "Add more web servers, so there is more spare capacity",
+        "Nothing is needed, as its health checks will repair it",
+        "Run a standby that takes over the shared address",
+        "Give users all five server addresses to choose from"
+      ],
+      "answer": 2,
+      "explanation": "A single load balancer is a single point of failure, since every request passes through it. With an active and a standby sharing one address, the standby takes over within seconds. Cloud providers' balancers are already built this way.",
+      "wrongNotes": [
+        "More servers don't help if nothing can reach them.",
+        "Health checks test the servers behind it; they don't protect the balancer itself.",
+        "",
+        "Users would have to handle failures themselves, and the servers would no longer be hidden."
+      ],
+      "takeaway": "The thing that removes single points of failure must not be one."
+    },
+    {
+      "id": "sd.load-balancer.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A site has 3 stateless servers behind a load balancer. One crashes, and the next health checks fail. What do users notice after that?",
+      "options": [
+        "One in three requests fails until the server is repaired",
+        "All requests fail, since the group is no longer complete",
+        "Users of that server lose their data until it returns",
+        "Little or nothing, as requests go to the other two"
+      ],
+      "answer": 3,
+      "explanation": "Once the checks fail, the balancer takes the dead server out of rotation. Any server can handle any request, so the other two take over its share. They need enough spare room, and a few requests may fail before the crash is detected.",
+      "wrongNotes": [
+        "That is what would happen with no health checks to route around the dead server.",
+        "The servers work independently, so the healthy ones carry on.",
+        "Stateless servers keep no user data of their own, so nothing is tied to the crashed one.",
+        ""
+      ],
+      "takeaway": "A dead server is just one name crossed off the list."
+    }
+  ]
+}

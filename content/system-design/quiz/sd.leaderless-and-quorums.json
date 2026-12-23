@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.leaderless-and-quorums",
+  "questions": [
+    {
+      "id": "sd.leaderless-and-quorums.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A leaderless store keeps N = 3 replicas of each key. Which setting guarantees that the replicas read overlap the replicas written?",
+      "options": [
+        "W = 2 and R = 2",
+        "W = 1 and R = 1",
+        "W = 2 and R = 1",
+        "W = 1 and R = 2"
+      ],
+      "answer": 0,
+      "explanation": "The rule is R + W > N. Here 2 + 2 = 4, which is more than 3, so a group of 2 written and a group of 2 read must share at least one replica. That shared replica has the latest successful write.",
+      "wrongNotes": [
+        "",
+        "1 + 1 is only 2, so a write can land on one replica while the read asks a different one.",
+        "2 + 1 equals 3 but isn't more than 3, so the one replica read may be the one that missed the write.",
+        "This also adds up to exactly 3, so the two replicas read may both have missed the write."
+      ],
+      "takeaway": "R + W > N: the two groups can't avoid each other."
+    },
+    {
+      "id": "sd.leaderless-and-quorums.mcq2",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A read asks two replicas. One returns `x = 7` (version 2) and the other returns `x = 5` (version 1). Which value does the read return?",
+      "options": [
+        "5, because it was stored first and is more trusted",
+        "6, because the read averages the replies it gets",
+        "7, because it has the higher version number",
+        "Neither, because replicas that disagree cause an error"
+      ],
+      "answer": 2,
+      "explanation": "Every value carries a version so that newer can be told from older. Version 2 was written after version 1, so 7 is the latest. The replica with version 1 simply missed a write.",
+      "wrongNotes": [
+        "Being older makes it out of date, not more reliable.",
+        "Mixing the two would give a value that nobody ever wrote.",
+        "",
+        "Disagreement is expected here, and version numbers exist to settle it."
+      ],
+      "takeaway": "When copies disagree, trust the higher version."
+    },
+    {
+      "id": "sd.leaderless-and-quorums.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Replica C is down during a write, so another node stores the write with a note saying \"this is for C\" and passes it on when C returns. What is this called?",
+      "options": [
+        "Read repair",
+        "Hinted handoff",
+        "Leader election",
+        "Quorum overlap"
+      ],
+      "answer": 1,
+      "explanation": "The note is the hint, and passing the write on is the handoff. It brings C up to date without waiting for anyone to read the key. Read repair does a similar job, but only when a read happens to find an old version.",
+      "wrongNotes": [
+        "That fixes a stale replica when a read notices it, but here no read is involved.",
+        "",
+        "There is no leader in this design, and nobody is being chosen to be in charge.",
+        "That is why reads see recent writes; it doesn't deliver a missed write to C."
+      ],
+      "takeaway": "Hinted handoff: a neighbour holds your parcel until you are home."
+    }
+  ]
+}

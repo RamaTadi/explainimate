@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.bulkhead-and-isolation",
+  "questions": [
+    {
+      "id": "sd.bulkhead-and-isolation.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A server gives payments, search and recommendations 4 threads each. The recommendation service becomes very slow. What happens to payments?",
+      "options": [
+        "They slow down, as threads are lent out",
+        "They keep working on their own 4 threads",
+        "They stop until recommendations recover",
+        "They fail, as slow calls take every thread"
+      ],
+      "answer": 1,
+      "explanation": "A bulkhead limits each dependency to its own share of the server. Slow recommendation calls fill their 4 threads, and any further ones are refused with a fallback. The other shares are untouched.",
+      "wrongNotes": [
+        "Compartments do not lend threads to each other, which is what keeps them safe.",
+        "",
+        "Payments do not depend on recommendations and hold separate threads.",
+        "That is what happens with one shared pool; here the slow calls can fill only their own 4."
+      ],
+      "takeaway": "One flooded compartment should never sink the whole ship."
+    },
+    {
+      "id": "sd.bulkhead-and-isolation.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "One shared thread pool serves all calls. An optional feature's service becomes slow, not down. Why can that be worse than being down?",
+      "options": [
+        "A slow service uses up the CPU of the calling server",
+        "A slow service returns wrong data to the other calls",
+        "A slow service makes the server restart its threads",
+        "Each slow call holds a thread, until none are left"
+      ],
+      "answer": 3,
+      "explanation": "A service that is down fails quickly and frees the thread. A slow one keeps the thread waiting for seconds while more requests arrive. Soon every thread in the shared pool is waiting, and even payment requests find none free.",
+      "wrongNotes": [
+        "A waiting thread uses almost no CPU, yet it still cannot serve anyone else.",
+        "Slowness affects how long threads are held, not the data other calls receive.",
+        "Nothing restarts; the threads are simply stuck waiting.",
+        ""
+      ],
+      "takeaway": "Fast failures free your threads; slow answers hold them hostage."
+    },
+    {
+      "id": "sd.bulkhead-and-isolation.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A semaphore bulkhead allows 4 calls at once, each on the caller's own thread. What does it still need that a separate thread pool gives you?",
+      "options": [
+        "A way to stop waiting, such as a timeout on the call",
+        "A limit on how many calls may run at the same time",
+        "A way to refuse extra calls once all slots are taken",
+        "A second server, so the slots are not all in one place"
+      ],
+      "answer": 0,
+      "explanation": "With a separate pool, the caller hands the call over and can walk away whenever it likes. With a semaphore, the caller itself is making the call, so it is stuck until the call returns. A timeout puts a limit on that wait.",
+      "wrongNotes": [
+        "",
+        "That is precisely what the semaphore's 4 slots provide.",
+        "A semaphore can refuse at once when no slot is free.",
+        "Bulkheads work inside one server; the gap here is about stuck calls."
+      ],
+      "takeaway": "A semaphore counts who is inside; it does not pull anyone out."
+    }
+  ]
+}

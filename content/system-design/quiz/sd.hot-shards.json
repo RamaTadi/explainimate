@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.hot-shards",
+  "questions": [
+    {
+      "id": "sd.hot-shards.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "Posts are sharded by a hashed post id. One celebrity post gets millions of likes and overloads its shard. The team adds more shards, and nothing improves. Why?",
+      "options": [
+        "All requests for one key still go to a single shard",
+        "The new shards need time to copy the celebrity's likes",
+        "A hash spreads keys unevenly, so a new hash is needed",
+        "Likes are writes, and extra shards only help with reads"
+      ],
+      "answer": 0,
+      "explanation": "Sharding spreads different keys across servers. The hash of the same key always gives the same shard, however many shards there are. The hot key's whole load may land on a different shard, but it stays in one place.",
+      "wrongNotes": [
+        "",
+        "Even after everything has been copied, one key maps to one shard.",
+        "The hash spreads millions of keys well; the trouble is one key with extreme traffic.",
+        "Extra shards do share writes when those writes are for different keys."
+      ],
+      "takeaway": "More shards split the keys, not the one key everybody wants."
+    },
+    {
+      "id": "sd.hot-shards.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "How does salting relieve a shard that is overloaded by writes to one key, `celeb`?",
+      "options": [
+        "It encrypts `celeb`, so that the shard can process it faster",
+        "It copies all of `celeb` to every shard on each write",
+        "It splits the key into `celeb#0`…`celeb#3`, on different shards",
+        "It blocks some of the writes until the shard has recovered"
+      ],
+      "answer": 2,
+      "explanation": "Each write adds a random suffix to the key. The suffixed keys hash to different values, so they usually land on different shards and share the load. The price is that a read must fetch all the parts and combine them.",
+      "wrongNotes": [
+        "The word is borrowed from password hashing, but here salting only means adding a suffix to spread writes.",
+        "That would multiply the writes, making the overload worse instead of sharing it.",
+        "",
+        "Salting doesn't reject anything; it sends writes to more places."
+      ],
+      "takeaway": "Salting turns one hot key into several warm ones."
+    },
+    {
+      "id": "sd.hot-shards.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A post gets millions of views but very few likes, and its shard is overloaded by the reads. Which fix is the best first choice?",
+      "options": [
+        "Salt the post's key, so that each view reads all the parts",
+        "Put a cache in front, so most views never reach the shard",
+        "Add more shards, so that the views are shared between them",
+        "Salt every key in the system, so no post can become hot"
+      ],
+      "answer": 1,
+      "explanation": "The same data is being read again and again and hardly changes, which is ideal for a cache. The cache answers nearly all the views, and the shard is barely touched. Salting helps with heavy writes, but it makes each read do more work.",
+      "wrongNotes": [
+        "Salting spreads writes; here it would make every one of the millions of reads more expensive.",
+        "",
+        "All views are for the same key, so they would still go to one shard.",
+        "Every read would then have to gather parts, though only a few keys are ever hot."
+      ],
+      "takeaway": "Hot reads want a cache; hot writes want salt."
+    }
+  ]
+}

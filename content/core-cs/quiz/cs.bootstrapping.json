@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.bootstrapping",
+  "questions": [
+    {
+      "id": "cs.bootstrapping.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why can't a computer simply start running its operating system from RAM the moment it is switched on?",
+      "options": [
+        "RAM is empty at power-on, so no program is there",
+        "RAM is locked until the user has logged in",
+        "RAM is too small to hold an operating system",
+        "RAM still holds the programs from last time"
+      ],
+      "answer": 0,
+      "explanation": "RAM loses its contents without power. The operating system is on the disk, but reading the disk also needs a program. So the CPU starts with firmware, a small program on a chip that keeps its contents.",
+      "wrongNotes": [
+        "",
+        "Login comes at the very end; the hardware uses RAM long before that.",
+        "The kernel is copied into RAM during booting, so it does fit.",
+        "RAM forgets everything when the power goes off."
+      ],
+      "takeaway": "At power-on the desk is empty, so the first program must come from a chip."
+    },
+    {
+      "id": "cs.bootstrapping.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Which order shows the relay from power-on to login?",
+      "options": [
+        "Bootloader, firmware, kernel, first process",
+        "Firmware, bootloader, kernel, first process",
+        "Firmware, kernel, bootloader, first process",
+        "Kernel, firmware, bootloader, first process"
+      ],
+      "answer": 1,
+      "explanation": "Each small program loads a bigger one and hands over control. Firmware on a chip loads the bootloader from disk, the bootloader loads the kernel, and the kernel starts the first process. That process then starts services and the login screen.",
+      "wrongNotes": [
+        "The bootloader is on the disk, so something must already be running to load it: the firmware.",
+        "",
+        "The bootloader's whole job is to find and load the kernel, so it must come before it.",
+        "The kernel is on disk and cannot start itself; it is loaded near the end of the relay."
+      ],
+      "takeaway": "Chip, loader, kernel, init: each runner passes the baton to a bigger one."
+    },
+    {
+      "id": "cs.bootstrapping.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A PC powers on, passes its hardware check, then reports that no bootable disk was found. Which step failed?",
+      "options": [
+        "The kernel could not start its device drivers",
+        "The first process could not start the services",
+        "Firmware could not find a bootloader to load",
+        "The CPU could not find any firmware to run"
+      ],
+      "answer": 2,
+      "explanation": "After the hardware check, the firmware follows its boot order to look for a disk with a bootloader. If none has one, the relay stops there. The kernel is loaded only after the bootloader runs, so it cannot be at fault yet.",
+      "wrongNotes": [
+        "The kernel has not been loaded yet, since nothing got as far as reading the disk's bootloader.",
+        "That happens after the kernel is running, much later than this message.",
+        "",
+        "The hardware check is done by firmware, so it clearly ran."
+      ],
+      "takeaway": "Find the last step that worked: the fault is in the next handover."
+    }
+  ]
+}

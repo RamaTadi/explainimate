@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.deployment-strategies",
+  "questions": [
+    {
+      "id": "sd.deployment-strategies.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a canary deployment do?",
+      "options": [
+        "Builds a full second environment and switches everyone over",
+        "Sends a small share of real traffic to the new version first",
+        "Upgrades the servers one by one until all are replaced",
+        "Runs the new version against made-up traffic before release"
+      ],
+      "answer": 1,
+      "explanation": "A canary lets perhaps 5% of users reach the new version while its errors and response times are compared with the old one. If it looks healthy, the share grows step by step. If not, only a few users were ever affected.",
+      "wrongNotes": [
+        "That describes blue-green, where all traffic moves at once.",
+        "",
+        "That describes rolling, which has no planned comparison on a small share of users.",
+        "Testing before release is useful, but the point of a canary is that real users reveal problems tests miss."
+      ],
+      "takeaway": "A canary risks a few users to protect all of them."
+    },
+    {
+      "id": "sd.deployment-strategies.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Halfway through a rolling deployment, some users get errors. The new version renamed a database column that the old version still uses. What rule was broken?",
+      "options": [
+        "Old and new versions must be compatible while both run",
+        "All servers must be stopped before a rolling upgrade starts",
+        "A rolling upgrade must have twice the usual hardware",
+        "Health checks must be switched off during the upgrade"
+      ],
+      "answer": 0,
+      "explanation": "Rolling upgrades servers one at a time, so for a while both versions serve users on the same database. A change that only the new code understands breaks the servers not yet upgraded. Database changes must work with both versions.",
+      "wrongNotes": [
+        "",
+        "Stopping everything would avoid the clash, but it causes the downtime that rolling is meant to avoid.",
+        "Double hardware belongs to blue-green, and a shared database would have the same problem there.",
+        "Health checks tell the balancer when an upgraded server is ready, so removing them makes things worse."
+      ],
+      "takeaway": "While you roll, two versions live together: make sure they get along."
+    },
+    {
+      "id": "sd.deployment-strategies.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A team wants to undo a bad release almost instantly and is willing to pay for extra servers during the release. Which strategy fits best?",
+      "options": [
+        "Rolling, since each server can be downgraded in turn",
+        "Rolling, since it always keeps a spare environment",
+        "Blue-green, since the old environment is still running",
+        "Stop-and-restart, since only one version ever exists"
+      ],
+      "answer": 2,
+      "explanation": "In blue-green, the old version (blue) stays up while traffic moves to the new copy (green). Rolling back is just pointing the load balancer at blue again. The cost is running about double the servers during the release.",
+      "wrongNotes": [
+        "Going back through every server one by one is the slow kind of rollback.",
+        "Rolling reuses the same servers, so there is no complete old environment to switch to.",
+        "",
+        "It avoids mixed versions, but it causes downtime both on release and on rollback."
+      ],
+      "takeaway": "Blue-green keeps the old world warm, so going back is one switch."
+    },
+    {
+      "id": "sd.deployment-strategies.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A bug appears only under real user traffic, not in tests. All traffic would hit it in which strategy, and which one would limit it to a few users?",
+      "options": [
+        "Canary exposes everyone; blue-green limits it to a few",
+        "Rolling exposes everyone at once; blue-green exposes no one",
+        "Both expose everyone, since both use a load balancer",
+        "Blue-green exposes everyone; canary limits it to a few"
+      ],
+      "answer": 3,
+      "explanation": "Blue-green tests green in private, then switches all users at once, so a bug that needs real traffic hits everybody until you switch back. A canary meets real traffic with only a small share of users. Its metrics show the problem before the share grows.",
+      "wrongNotes": [
+        "These are swapped: the canary is the small-share strategy, and blue-green is the all-at-once switch.",
+        "Rolling exposes a growing share, and testing green can't reveal a bug that only real traffic triggers.",
+        "Both do use one, but in a canary it sends only a small percentage to the new version.",
+        ""
+      ],
+      "takeaway": "Blue-green is quick to undo; canary is small to hurt."
+    }
+  ]
+}
