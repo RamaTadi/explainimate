@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.vocabulary",
+  "questions": [
+    {
+      "id": "genai.vocabulary.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A modern LLM tokenizer meets an emoji that has no token of its own. What happens?",
+      "options": [
+        "It is broken into several tokens, one for each of its bytes",
+        "It becomes `[UNK]`, the shared unknown token",
+        "It is added to the vocabulary with a new id",
+        "It is removed, as the model can read only words"
+      ],
+      "answer": 0,
+      "explanation": "Computers store all text as bytes, numbers from 0 to 255. Modern vocabularies include all 256 of them. When no larger piece fits, the text falls back to bytes, so it costs more tokens but is never unknown.",
+      "wrongNotes": [
+        "",
+        "Older whole-word tokenizers did this; including every byte makes it unnecessary.",
+        "The vocabulary is fixed once the tokenizer has been trained.",
+        "Nothing is dropped; any text can be written as bytes."
+      ],
+      "takeaway": "Nothing is unknown any more, only more expensive."
+    },
+    {
+      "id": "genai.vocabulary.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A team doubles the size of its tokenizer's vocabulary. What is the trade-off?",
+      "options": [
+        "Texts need more tokens, but the model gets smaller",
+        "Texts need fewer tokens, and the model stays the same size",
+        "Texts need fewer tokens, but the model gets bigger",
+        "Fewer words are unknown, but the text gets longer"
+      ],
+      "answer": 2,
+      "explanation": "More entries mean more words and chunks fit into a single token. But every token needs a row of learned numbers, and the model scores every token at each step. So sequences shrink while the model and each step get heavier.",
+      "wrongNotes": [
+        "A larger list holds more whole words, so texts get shorter, and the table of numbers grows.",
+        "Each new token needs its own row of learned numbers in the model.",
+        "",
+        "With bytes included nothing was unknown before, and the text gets shorter."
+      ],
+      "takeaway": "Bigger vocabulary: shorter text, heavier model."
+    },
+    {
+      "id": "genai.vocabulary.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An old whole-word tokenizer turns two different new product names into `[UNK]`. Why is this a problem for the model?",
+      "options": [
+        "The names take up too many tokens in the input",
+        "The names look identical, so their difference is lost",
+        "The names are split into pieces that change their meaning",
+        "The names get the ids of the most similar known words"
+      ],
+      "answer": 1,
+      "explanation": "The model receives only the id of `[UNK]` for both names. It cannot tell which product was meant, or that there were two. Subword tokenizers keep the information by splitting new words into known pieces.",
+      "wrongNotes": [
+        "Each one becomes a single token; the cost is meaning, not length.",
+        "",
+        "Splitting into pieces is what subword tokenizers do; here no pieces are kept.",
+        "No similar word is searched for; all unknown words share one marker."
+      ],
+      "takeaway": "One shared \"unknown\" label erases every difference."
+    }
+  ]
+}

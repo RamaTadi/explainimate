@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.workflow-vs-agent",
+  "questions": [
+    {
+      "id": "genai.workflow-vs-agent.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A workflow labels each ticket as \"refund\" or \"delivery\" and follows that branch. A ticket says the order arrived broken **and** was charged twice. What happens?",
+      "options": [
+        "Both problems get handled, as the LLM read the whole ticket",
+        "The workflow adds a new branch for tickets of this type",
+        "Only one of the two problems gets handled, by one branch",
+        "The workflow turns into an agent for this one ticket"
+      ],
+      "answer": 2,
+      "explanation": "A workflow's paths are fixed in code. The classifier returns one label, so one branch runs. An agent could notice both problems and call the tools for each, which is the flexibility a workflow gives up.",
+      "wrongNotes": [
+        "The LLM saw both, but the code follows only the branch of the one label.",
+        "Branches are written in advance by developers and do not appear at run time.",
+        "",
+        "It runs the same fixed path every time, unless someone built in such a step."
+      ],
+      "takeaway": "A workflow only handles what someone planned for."
+    },
+    {
+      "id": "genai.workflow-vs-agent.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An agent gets each step right 95% of the time, but ten-step tasks succeed only about 60% of the time. Why?",
+      "options": [
+        "Errors compound: 0.95 multiplied ten times is about 0.6",
+        "The agent gets tired, so the later steps are less accurate",
+        "The agent repeats 40% of its steps without any need",
+        "The agent should reach 95% on tasks, so the test is faulty"
+      ],
+      "answer": 0,
+      "explanation": "All ten steps must be right for the task to succeed. Each step multiplies the chance by 0.95 again, which leaves about 60%. Keeping more decisions in ordinary code reduces the number of risky steps.",
+      "wrongNotes": [
+        "",
+        "Every step is assumed to be equally good; the drop comes from needing all of them.",
+        "Repeated steps are not involved; the figure follows from multiplying the chances.",
+        "95% is the chance per step, and a task succeeds only if every step does."
+      ],
+      "takeaway": "Small risks per step multiply into big risks per task."
+    },
+    {
+      "id": "genai.workflow-vs-agent.mcq3",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A team wants to extract the same five fields from thousands of invoices. What should it build first?",
+      "options": [
+        "An agent, as it can choose the best order for each invoice",
+        "An agent with many tools, in case an invoice is unusual",
+        "Several agents that check each other's extracted fields",
+        "A simple workflow whose fixed steps are written in code"
+      ],
+      "answer": 3,
+      "explanation": "The steps are the same each time, so they can be written in code. A workflow is cheaper, faster and easier to debug. Autonomy is worth its price only when the steps cannot be known in advance.",
+      "wrongNotes": [
+        "The order never needs to change, so this freedom only adds cost and risk.",
+        "Start simple, and add autonomy only when real cases show that it is needed.",
+        "That multiplies the cost for a job with known, repeated steps.",
+        ""
+      ],
+      "takeaway": "Start with the simplest design that works."
+    },
+    {
+      "id": "genai.workflow-vs-agent.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which is a good reason to choose an agent over a workflow?",
+      "options": [
+        "The results must follow the same path every time",
+        "The steps depend on what is found along the way",
+        "The cost per request must be as low as possible",
+        "The team needs to find the cause of failures quickly"
+      ],
+      "answer": 1,
+      "explanation": "In open research or debugging, each result changes what makes sense next. No flowchart can list those steps beforehand. An agent lets the model decide at run time, at the price of speed, cost and predictability.",
+      "wrongNotes": [
+        "That predictability is the main strength of a workflow.",
+        "",
+        "Agents make more model calls, so they usually cost more.",
+        "A fixed path is easier to debug than one the model chose."
+      ],
+      "takeaway": "Choose an agent when you can't draw the flowchart."
+    }
+  ]
+}

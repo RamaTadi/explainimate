@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.spark-sql",
+  "questions": [
+    {
+      "id": "de.spark-sql.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does `df.createOrReplaceTempView(\"orders\")` do?",
+      "options": [
+        "Gives `df` a name that SQL queries can use",
+        "Copies the rows of `df` into a new table",
+        "Saves `df` to storage under the name `orders`",
+        "Runs all the steps of `df` and keeps the result"
+      ],
+      "answer": 0,
+      "explanation": "SQL needs a name to put after `FROM`. The temp view links the word `orders` to the DataFrame and the steps that build it, inside this session only. The rows stay where they were.",
+      "wrongNotes": [
+        "",
+        "No data is copied; the view only points at the DataFrame.",
+        "Nothing is written; other jobs cannot see the view.",
+        "Creating a view runs nothing; the work starts when a result is requested."
+      ],
+      "takeaway": "A temp view is a name tag, not a copy."
+    },
+    {
+      "id": "de.spark-sql.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "One developer writes `SELECT city, SUM(amount) FROM orders GROUP BY city`. Another writes `df.groupBy(\"city\").sum(\"amount\")`. Which runs faster?",
+      "options": [
+        "The SQL, as databases are built for it",
+        "The DataFrame code, as SQL text must be read first",
+        "Neither, as both become the same plan",
+        "The DataFrame code, as it skips the optimizer"
+      ],
+      "answer": 2,
+      "explanation": "Spark translates SQL and DataFrame code into the same internal plan before anything runs. From there on, the work is identical. So choose the style your team reads more easily.",
+      "wrongNotes": [
+        "The SQL text is only an input; Spark runs both through the same engine.",
+        "Reading the text takes a moment, and the heavy work afterwards is identical.",
+        "",
+        "Both go through the same optimizer; neither skips it."
+      ],
+      "takeaway": "Two languages, one plan: pick the clearer one."
+    },
+    {
+      "id": "de.spark-sql.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Job A creates the temp view `daily_totals` and ends. Job B starts later and gets 'table not found' for `daily_totals`. How should this be fixed?",
+      "options": [
+        "Job B should wait longer for the view to appear",
+        "Job A should write the data out as a table",
+        "Job A should create the view twice to make it permanent",
+        "Job B should use DataFrame code to read the same view"
+      ],
+      "answer": 1,
+      "explanation": "A temp view lives only in the session that made it. When Job A ended, the name was gone, and no data had been saved. To share a result between jobs, it must be written to storage.",
+      "wrongNotes": [
+        "The view ended with Job A's session, so it will never appear.",
+        "",
+        "Creating it again only replaces the name within the same session.",
+        "The view does not exist in Job B's session, whichever style it uses."
+      ],
+      "takeaway": "A temp view dies with its session; a table outlives it."
+    },
+    {
+      "id": "de.spark-sql.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "What does this give you?\n```python\ntotals = spark.sql(\"SELECT city, SUM(amount) AS total FROM orders GROUP BY city\")\nbig = totals.filter(\"total > 100\")\n```",
+      "options": [
+        "An error, as SQL results cannot be filtered in Python",
+        "An error, as `totals` must first become a view",
+        "`big` is a plain Python list of matching rows",
+        "`big` is a DataFrame of the larger totals"
+      ],
+      "answer": 3,
+      "explanation": "`spark.sql` returns a DataFrame like any other. You can chain methods on it, or register it as a view and go back to SQL. Many pipelines mix both styles.",
+      "wrongNotes": [
+        "`spark.sql` returns a normal DataFrame, so all its methods work.",
+        "A view is needed only to refer to it in SQL, not to call methods on it.",
+        "You get rows in Python only by asking for them, for example with `collect()`.",
+        ""
+      ],
+      "takeaway": "SQL in, DataFrame out, so you can switch styles at any step."
+    }
+  ]
+}

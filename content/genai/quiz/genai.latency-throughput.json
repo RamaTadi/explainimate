@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.latency-throughput",
+  "questions": [
+    {
+      "id": "genai.latency-throughput.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "In LLM serving, what is the difference between latency and throughput?",
+      "options": [
+        "Latency is how long one user waits; throughput is total work per second",
+        "Latency is total work per second; throughput is how long one user waits",
+        "Latency is for long prompts; throughput is for prompts that are short",
+        "Latency counts input tokens; throughput counts the output tokens alone"
+      ],
+      "answer": 0,
+      "explanation": "Latency is the experience of one person: the wait for the first token and then the pace of the rest. Throughput is what the server delivers across all users. A server can do well on one and badly on the other.",
+      "wrongNotes": [
+        "",
+        "The two are swapped: 'late' is about waiting, 'through' is about volume.",
+        "Both apply to every request; they measure different things, not different prompts.",
+        "Latency is measured in time, and it covers both reading the prompt and writing the reply."
+      ],
+      "takeaway": "Latency is your wait in the café; throughput is cups sold per hour."
+    },
+    {
+      "id": "genai.latency-throughput.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Time to first token is 0.5 s and each output token takes 0.02 s. About how long does a 100-token reply take in total?",
+      "options": [
+        "2.0 seconds",
+        "0.52 seconds",
+        "50 seconds",
+        "2.5 seconds"
+      ],
+      "answer": 3,
+      "explanation": "Total time is the first-token time plus tokens times the time per token. That is 0.5 + 100 × 0.02 = 2.5 seconds. For long replies the second part dominates; for short ones the first does.",
+      "wrongNotes": [
+        "This counts the 100 tokens but leaves out the wait for the first token.",
+        "This adds the time for just one token instead of 100.",
+        "This charges the first-token wait for every token, but it happens only once.",
+        ""
+      ],
+      "takeaway": "Total wait = time to start + tokens × time per token."
+    },
+    {
+      "id": "genai.latency-throughput.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A server moves from handling 1 request at a time to 16 together. What is the likely effect?",
+      "options": [
+        "Each user gets 16 times slower, and total tokens per second is the same",
+        "Each user gets faster, and total tokens per second also rises a lot",
+        "Each user gets slightly slower, and total tokens per second rises a lot",
+        "Each user sees no change, and total tokens per second rises 16 times"
+      ],
+      "answer": 2,
+      "explanation": "Each decode pass must read all the weights, whether it serves one request or 16. Sharing that read produces many more tokens for nearly the same effort. Each pass takes a little longer, so individual users slow down slightly.",
+      "wrongNotes": [
+        "The requests share each pass over the weights, so they do not simply take turns.",
+        "Sharing the GPU adds a little time to every step, so no single user speeds up.",
+        "",
+        "Each step does get a bit slower, so the gain is large but below 16 times."
+      ],
+      "takeaway": "A full bus is a little slower for each rider and moves far more people."
+    }
+  ]
+}

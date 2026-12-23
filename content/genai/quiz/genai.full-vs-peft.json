@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.full-vs-peft",
+  "questions": [
+    {
+      "id": "genai.full-vs-peft.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the difference between full fine-tuning and parameter-efficient fine-tuning (PEFT)?",
+      "options": [
+        "Full trains on all the data; PEFT trains on a small part of the same data",
+        "Full starts from random weights; PEFT starts from the pretrained weights",
+        "Full updates every weight; PEFT deletes the weights that are not needed",
+        "Full updates every weight; PEFT freezes the base and trains small added parts"
+      ],
+      "answer": 3,
+      "explanation": "In full fine-tuning every weight can move. In PEFT the original weights are frozen, and only a few added parts, often under 1% of the total, are trained. The base stays untouched, so it can be shared between tasks.",
+      "wrongNotes": [
+        "The names refer to how many weights are trained, not how much data is used.",
+        "Both start from a pretrained model; random weights would mean training from scratch.",
+        "PEFT removes nothing; the base weights stay in place and are only read.",
+        ""
+      ],
+      "takeaway": "PEFT leaves the book as printed and writes on sticky notes."
+    },
+    {
+      "id": "genai.full-vs-peft.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A 7B model takes about 14 GB to hold, so a team expects to fully fine-tune it on a 24 GB GPU. It runs out of memory. Why?",
+      "options": [
+        "Training makes the model grow new weights as it learns",
+        "Each trained weight also needs a gradient and optimizer state",
+        "All the training data must sit in GPU memory at once",
+        "The base model and its finished copy must both be loaded"
+      ],
+      "answer": 1,
+      "explanation": "To update a weight you store its gradient, and an optimizer such as Adam keeps two running averages as well. That multiplies the memory per weight, so a 7B model needs over 100 GB. Frozen weights need none of this, which is what PEFT uses.",
+      "wrongNotes": [
+        "The number of weights stays fixed; the extra memory is bookkeeping for updating them.",
+        "",
+        "Data is fed in small batches; the large cost is what is stored for every weight.",
+        "Full fine-tuning updates the weights in place; it does not need a second copy of the model."
+      ],
+      "takeaway": "Reading a weight is cheap; teaching it costs several times more."
+    },
+    {
+      "id": "genai.full-vs-peft.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A company needs one model adapted to 30 clients' writing styles. Why does PEFT suit this well?",
+      "options": [
+        "One shared base can serve all, with a small trained file per client",
+        "One set of trained parts can cover all 30 styles without any mixing",
+        "PEFT always beats full fine-tuning on quality, whatever the task is",
+        "The base learns every client's style, so no extra files are needed"
+      ],
+      "answer": 0,
+      "explanation": "Full fine-tuning would save 30 complete copies of the model. PEFT saves only the small trained parts, tens of megabytes each, and swaps them on the same base. Adapting style is also a case where PEFT quality is usually close to full.",
+      "wrongNotes": [
+        "",
+        "Each style gets its own small parts; a single set trained on everything would tend to blend them.",
+        "It usually comes close, but full fine-tuning can win when a task is very new and data is plentiful.",
+        "The base is frozen and learns nothing; the styles live only in the added parts."
+      ],
+      "takeaway": "One camera body, thirty lenses."
+    }
+  ]
+}

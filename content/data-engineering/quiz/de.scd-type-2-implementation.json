@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.scd-type-2-implementation",
+  "questions": [
+    {
+      "id": "de.scd-type-2-implementation.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In an SCD Type 2 customer dimension, what does each value of the surrogate key identify?",
+      "options": [
+        "One customer, across all versions",
+        "One version of one customer",
+        "One sale made by the customer",
+        "One day in the customer's history"
+      ],
+      "answer": 1,
+      "explanation": "The warehouse generates a new surrogate key each time it adds a version. That lets a fact row point at the exact version that was true when the event happened. The natural key stays the same and ties the versions together.",
+      "wrongNotes": [
+        "That is the natural key from the source, which repeats on every version.",
+        "",
+        "Sales live in the fact table; they point at the dimension's key.",
+        "A version can last months; the dates are held in `valid_from` and `valid_to`."
+      ],
+      "takeaway": "Natural key: which customer. Surrogate key: which version of them."
+    },
+    {
+      "id": "de.scd-type-2-implementation.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A Type 2 row says `city = 'Pune'`, `valid_to = '2026-03-01'`. The next says `city = 'Mumbai'`, `valid_from = '2026-03-01'`. With an exclusive `valid_to`, which city is returned for 2026-03-01?",
+      "options": [
+        "Pune only",
+        "Both cities",
+        "Neither city",
+        "Mumbai only"
+      ],
+      "answer": 3,
+      "explanation": "The as-of filter is `valid_from <= date AND date < valid_to`. On 1 March, the Pune row fails the second part and the Mumbai row passes both. Because one window starts exactly where the other ends, every date matches one row.",
+      "wrongNotes": [
+        "Exclusive means the version ends just before `valid_to`, so Pune no longer covers that day.",
+        "The query uses `date < valid_to`, so the closing date never matches the old row.",
+        "The new row includes its start date through `valid_from <= date`, so there is no gap.",
+        ""
+      ],
+      "takeaway": "Include the start, exclude the end: windows meet with no gap and no overlap."
+    },
+    {
+      "id": "de.scd-type-2-implementation.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Asha moves from Pune (key 1) to Mumbai (key 7) in a Type 2 dimension. What should happen to her older sales, which hold key 1?",
+      "options": [
+        "Leave them on key 1",
+        "Update them to key 7",
+        "Copy them so both keys have them",
+        "Set their key to empty, as row 1 is closed"
+      ],
+      "answer": 0,
+      "explanation": "Old sales point at the Pune version, which is still stored and still says Pune. So past reports stay correct with no work. Only new sales look up the current row and store key 7.",
+      "wrongNotes": [
+        "",
+        "That would move past sales to Mumbai, which throws away the history Type 2 keeps.",
+        "Duplicated sales would be counted twice in every total.",
+        "A closed row is still in the table and still joins; closed only means not current."
+      ],
+      "takeaway": "Old facts keep the old key; that is how history stays still."
+    },
+    {
+      "id": "de.scd-type-2-implementation.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "After a change, a Type 2 table holds two rows for customer 101 that both have `is_current = TRUE`. Which step was most likely missed?",
+      "options": [
+        "Inserting the new row",
+        "Creating a new surrogate key",
+        "Closing the old row",
+        "Updating the old sales"
+      ],
+      "answer": 2,
+      "explanation": "A change needs two writes: close the current row by setting `valid_to` and `is_current = FALSE`, then insert the new open row. If only the insert runs, both versions look current. Joins on the current row would then match twice and double the numbers.",
+      "wrongNotes": [
+        "The new row is there; with it missing you would see one row, not two.",
+        "A key problem would not affect the flag; `is_current` is set separately.",
+        "",
+        "Sales are never changed in Type 2, and they do not control the flag."
+      ],
+      "takeaway": "Two current rows means someone opened a version without closing the last one."
+    }
+  ]
+}

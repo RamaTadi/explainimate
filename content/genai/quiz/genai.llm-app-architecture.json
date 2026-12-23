@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.llm-app-architecture",
+  "questions": [
+    {
+      "id": "genai.llm-app-architecture.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A mobile app calls the LLM provider directly, with the API key inside the app. What is the main risk?",
+      "options": [
+        "Someone can copy the key out of the app and spend your money",
+        "Replies will be less accurate than those sent through a server",
+        "The provider will refuse any request that comes from a phone",
+        "Users will be able to see the model's weights in the app's files"
+      ],
+      "answer": 0,
+      "explanation": "Anything shipped inside an app can be extracted. With the key, anyone can call the model on your account. A backend keeps the key on your server and lets you check users and limit their requests.",
+      "wrongNotes": [
+        "",
+        "The model gives the same quality either way; what is exposed is the secret.",
+        "Requests with a valid key usually work, and that is exactly what makes a stolen key dangerous.",
+        "The weights stay with the provider; only the key is shipped in the app."
+      ],
+      "takeaway": "A secret shipped to every phone is no longer a secret."
+    },
+    {
+      "id": "genai.llm-app-architecture.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "The provider returns `429 Too Many Requests`. What should the backend do?",
+      "options": [
+        "Retry at once, as many times as needed, until a call succeeds",
+        "Send the same request several times in parallel to get through",
+        "Wait and retry, with longer waits plus a random extra each time",
+        "Treat it as permanent and tell the user the service has ended"
+      ],
+      "answer": 2,
+      "explanation": "A 429 means too many requests in a period of time, so waiting helps. Exponential backoff waits longer after each failure. The random extra stops thousands of clients from all retrying at the same instant.",
+      "wrongNotes": [
+        "Instant retries add load while you are already over the limit, so they make things worse.",
+        "This uses up the limit even faster and pays for duplicates.",
+        "",
+        "A 429 is usually temporary; a short wait often solves it."
+      ],
+      "takeaway": "When told 'too fast', slow down, and don't all come back together."
+    },
+    {
+      "id": "genai.llm-app-architecture.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Your backend already retries with backoff. Why does it also need a fallback model?",
+      "options": [
+        "Retries make the main model slower, and a fallback makes it faster",
+        "Retries work only for timeouts, and a fallback handles 429 errors",
+        "Retries are free, and a fallback is needed to log each failed call",
+        "Retries help with short glitches, not when the main model stays down"
+      ],
+      "answer": 3,
+      "explanation": "Backoff assumes the problem will pass within seconds. In a real outage every retry fails, and the user is left waiting. After a few tries the app switches to a second model or a polite message, so it keeps working.",
+      "wrongNotes": [
+        "A fallback does not speed the main model up; it answers in its place.",
+        "Retries suit both; the fallback is for when the retries run out.",
+        "Logging is separate and should record both retries and fallbacks.",
+        ""
+      ],
+      "takeaway": "Retry for hiccups, fall back for outages."
+    }
+  ]
+}

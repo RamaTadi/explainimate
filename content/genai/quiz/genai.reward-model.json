@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.reward-model",
+  "questions": [
+    {
+      "id": "genai.reward-model.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a reward model in RLHF take in, and what does it output?",
+      "options": [
+        "A prompt in, the ideal answer written by a human out",
+        "Two answers in, a merged and improved answer out",
+        "A prompt and an answer in, one number that scores the answer out",
+        "An answer in, a list of the factual errors it contains out"
+      ],
+      "answer": 2,
+      "explanation": "The reward model stands in for human raters, who cannot score millions of answers. It is usually an LLM whose next-token output is replaced by a single number. A higher number means people would more likely prefer that answer.",
+      "wrongNotes": [
+        "It does not write answers; it judges answers that already exist.",
+        "Pairs are used to train it, but its output is a number, not a new text.",
+        "",
+        "It gives a single learned score of quality, not an explanation or a fact check."
+      ],
+      "takeaway": "A reward model is a judge that speaks in one number."
+    },
+    {
+      "id": "genai.reward-model.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A reward model gives the chosen answer 0.3 and the rejected answer 0.8. What does one training step try to do?",
+      "options": [
+        "Raise the chosen score and lower the rejected score",
+        "Move both scores to 1, as both answers respond to the prompt",
+        "Swap the labels, as the model rates the rejected answer higher",
+        "Leave both alone, as the difference of 0.5 is large enough"
+      ],
+      "answer": 0,
+      "explanation": "The loss is −log of the predicted probability that the chosen answer wins. That probability depends on chosen score minus rejected score, which here is negative. Gradient descent widens the gap in the human's favour.",
+      "wrongNotes": [
+        "",
+        "The loss cares about the gap between the scores, and the chosen one must come out ahead.",
+        "The human choice is the target; the model is what must change.",
+        "The difference has the wrong sign, so the loss is high."
+      ],
+      "takeaway": "Training pushes winners up and losers down until the gap agrees with people."
+    },
+    {
+      "id": "genai.reward-model.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Raters often picked the longer answer. After RLHF, the model writes very long replies that are no better. What happened?",
+      "options": [
+        "The reward model was trained on too many pairs and forgot the prompts",
+        "The raters' choices were ignored, so the model went its own way",
+        "The model learned new facts and needed more space to explain them",
+        "The reward model learned length as a shortcut for quality"
+      ],
+      "answer": 3,
+      "explanation": "A reward model learns every pattern in the raters' choices, including accidental ones. If length often went with winning, length itself earns reward. The model being trained then exploits that, so you should probe for such shortcuts first.",
+      "wrongNotes": [
+        "More pairs do not cause this; the pattern came from what the raters preferred.",
+        "The choices were followed too closely, including their hidden habit.",
+        "RLHF shapes behaviour, and longer replies here carry no extra value.",
+        ""
+      ],
+      "takeaway": "A reward model is a proxy, and proxies can be gamed."
+    },
+    {
+      "id": "genai.reward-model.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Reward model X scores two answers 2.1 and −0.4. Reward model Y scores the same two answers 12.1 and 9.6. How do their judgments compare?",
+      "options": [
+        "Y likes both answers more, as its scores are much higher",
+        "They are the same, as the first answer leads by 2.5 in both",
+        "X is more certain, as it gives one of the answers a negative score",
+        "They cannot be compared, as the scores are not between 0 and 1"
+      ],
+      "answer": 1,
+      "explanation": "The loss uses only the chosen score minus the rejected score. Both models give a gap of 2.5, so both predict the same probability that the first answer wins. The absolute level of a score means nothing alone.",
+      "wrongNotes": [
+        "Scores have no fixed zero, so adding 10 to everything changes nothing.",
+        "",
+        "A negative number has no special meaning; only the difference counts.",
+        "The sigmoid turns the difference into a probability, so raw scores can be any size."
+      ],
+      "takeaway": "In a reward model, only the gap speaks."
+    }
+  ]
+}

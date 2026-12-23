@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.contextual-embedding",
+  "questions": [
+    {
+      "id": "genai.contextual-embedding.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A static embedding table, such as Word2Vec, looks up \"bank\" in \"river bank\" and in \"bank loan\". What do you get?",
+      "options": [
+        "Two vectors, one for each meaning",
+        "The same vector both times",
+        "Two vectors, one for each position",
+        "No vector, as the word is unclear"
+      ],
+      "answer": 1,
+      "explanation": "A static table stores one fixed vector per word. The lookup uses only the word itself, so the rest of the sentence has no effect. The single vector ends up as a blend of both meanings.",
+      "wrongNotes": [
+        "The table has one row per word and never looks at the sentence.",
+        "",
+        "Position plays no part in a table lookup.",
+        "The table does not notice that a word has two meanings; it just returns the row."
+      ],
+      "takeaway": "Static: one word, one vector, everywhere."
+    },
+    {
+      "id": "genai.contextual-embedding.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "How does a transformer give \"bank\" different vectors in different sentences?",
+      "options": [
+        "It stores a separate row in the table for every meaning of a word",
+        "It retrains the embedding table on each new sentence it is given",
+        "It adds a small random change, so that no two vectors are the same",
+        "Its layers mix information from the other words into each vector"
+      ],
+      "answer": 3,
+      "explanation": "The first step is still a static lookup. Then attention in each layer lets a token take in information from the others. Near \"river\" the vector moves toward water, and near \"loan\" toward money.",
+      "wrongNotes": [
+        "It starts from one shared row; the difference appears later, in the layers.",
+        "No training happens when text is processed; the parameters stay fixed.",
+        "The change is not random; it is driven by the surrounding words.",
+        ""
+      ],
+      "takeaway": "A word's vector is shaped by the company it keeps."
+    },
+    {
+      "id": "genai.contextual-embedding.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "When is a static embedding still a reasonable choice over a contextual one?",
+      "options": [
+        "When speed matters more than telling word senses apart",
+        "When the text has many words that have several meanings",
+        "When each word's vector must reflect its full sentence",
+        "When the model must be run on the whole text anyway"
+      ],
+      "answer": 0,
+      "explanation": "A static embedding is a single table lookup, so it is cheap and can be reused. A contextual one needs a model run over the whole text. If word senses hardly matter for the task, the lookup can be enough.",
+      "wrongNotes": [
+        "",
+        "That is where a static embedding does worst, since it blends the meanings.",
+        "That describes a contextual embedding.",
+        "If the model runs already, contextual vectors come out of it, so a static table saves little."
+      ],
+      "takeaway": "Static is a quick dictionary; contextual reads the sentence."
+    },
+    {
+      "id": "genai.contextual-embedding.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A student prints the vectors for \"bank\" from a transformer's first lookup, before any layer, and finds them identical in two sentences. They conclude that the model is not contextual. What did they miss?",
+      "options": [
+        "The context is mixed in only during the model's training",
+        "The two sentences were too short for the vectors to differ",
+        "The context is mixed in by the layers after that lookup",
+        "The model needs a second table that holds each word's senses"
+      ],
+      "answer": 2,
+      "explanation": "A transformer begins with the same static lookup for each word. The vectors become contextual only as layers let the tokens exchange information. Comparing the outputs after the layers would show two different vectors.",
+      "wrongNotes": [
+        "Training sets the parameters, but mixing happens each time a sentence is processed.",
+        "Even one nearby word such as \"river\" can change the vector after the layers.",
+        "",
+        "No table of senses is used; attention works out the meaning from the words around it."
+      ],
+      "takeaway": "Same starting point, different destination."
+    }
+  ]
+}

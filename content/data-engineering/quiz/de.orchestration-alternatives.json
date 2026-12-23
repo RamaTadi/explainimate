@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.orchestration-alternatives",
+  "questions": [
+    {
+      "id": "de.orchestration-alternatives.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the main difference between Airflow's and Dagster's view of a pipeline?",
+      "options": [
+        "Airflow runs on a schedule; Dagster can only be run by hand",
+        "Airflow uses a graph of steps; Dagster runs steps in one line",
+        "Airflow stores the data; Dagster only moves it elsewhere",
+        "Airflow wires tasks; Dagster declares tables and files"
+      ],
+      "answer": 3,
+      "explanation": "In Airflow the nodes are tasks, meaning units of work, and you set their order. In Dagster the nodes are assets, the tables or files that should exist, each with a function that builds it. That changes what each tool can tell you about your data.",
+      "wrongNotes": [
+        "Scheduling, retries and run history are shared by all orchestrators.",
+        "Both run a graph of dependent work; what differs is what its nodes stand for.",
+        "Neither is a storage system; they start and track work that reads and writes data elsewhere.",
+        ""
+      ],
+      "takeaway": "Airflow asks \"what should run?\"; Dagster asks \"what should exist?\""
+    },
+    {
+      "id": "de.orchestration-alternatives.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In Dagster you write this. Which table is built first, and how does Dagster know?\n\n```python\n@asset\ndef clean_orders(raw_orders): ...\n\n@asset\ndef raw_orders(): ...\n```",
+      "options": [
+        "`clean_orders`, because it is written first in the file",
+        "Neither, because no order such as `a >> b` was given",
+        "`raw_orders`, because `clean_orders` takes it as input",
+        "Both at once, because each asset is independent"
+      ],
+      "answer": 2,
+      "explanation": "Dagster reads the function's inputs. The parameter `raw_orders` in `clean_orders` says that this table is built from that one, so the graph gets an arrow between them. The order follows without anyone writing it down.",
+      "wrongNotes": [
+        "The position in the file does not matter; dependencies set the order.",
+        "Writing arrows is Airflow's way; here the arrows come from the function inputs.",
+        "",
+        "The input name links them, so `clean_orders` has to wait."
+      ],
+      "takeaway": "In Dagster, a function's inputs are the arrows."
+    },
+    {
+      "id": "de.orchestration-alternatives.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "After `raw_orders` changes, a team wants to see which tables are now out of date and rebuild only those. Why does an asset-based orchestrator make this easier?",
+      "options": [
+        "It rebuilds every table after any change, to be safe",
+        "It tracks each table and what it was built from",
+        "It runs tasks faster, so out-of-date tables are rare",
+        "It records that each task succeeded and at what time"
+      ],
+      "answer": 1,
+      "explanation": "When tables are the nodes of the graph, the tool knows how each is built from others (its lineage) and when it was last built. It can see that a table is older than the data it depends on. In a task-based tool, the tables are side effects that it does not track.",
+      "wrongNotes": [
+        "That would do far more work; the aim is to rebuild only what is stale.",
+        "",
+        "Staleness comes from an upstream change, not from how fast the tasks run.",
+        "That is what a task-based tool knows, and a task's success does not show that its table is now stale."
+      ],
+      "takeaway": "To know what is stale, you must track the tables, not just the tasks."
+    }
+  ]
+}

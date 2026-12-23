@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.row-vs-column-storage",
+  "questions": [
+    {
+      "id": "de.row-vs-column-storage.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which workload suits column-oriented storage best?",
+      "options": [
+        "Showing one customer's complete order",
+        "Adding new orders one at a time",
+        "Changing the address in a single record",
+        "Summing one column over millions of rows"
+      ],
+      "answer": 3,
+      "explanation": "Column storage keeps all values of a column together. A sum over one column reads only that part and skips the rest. That is why analytics tools use formats such as Parquet, while app databases usually store rows.",
+      "wrongNotes": [
+        "A whole record sits in one piece in row storage, but is spread over all the columns here.",
+        "Every added record must touch each column's region, so row storage suits this better.",
+        "Small changes to single records are typical transaction work, which row storage handles well.",
+        ""
+      ],
+      "takeaway": "Few columns, many rows: columns. Whole records, one at a time: rows."
+    },
+    {
+      "id": "de.row-vs-column-storage.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Why does `SELECT SUM(amount)` read names and countries too, when the table is stored row by row?",
+      "options": [
+        "They are needed to check that each amount is valid",
+        "They are read first, as they come first in the query",
+        "They sit in the same disk blocks as the amounts",
+        "They have to be sorted before a sum can be calculated"
+      ],
+      "answer": 2,
+      "explanation": "A disk is read in blocks, which are fixed-size chunks. In row storage, each record's amount lies between its other values, so every block with amounts also holds names and countries. Reading part of a block costs the whole block.",
+      "wrongNotes": [
+        "The sum does not use the other columns at all; they are read only because of where they are.",
+        "The query names only `amount`, and the layout on disk causes the extra reading.",
+        "",
+        "A sum needs no order, so nothing is sorted."
+      ],
+      "takeaway": "You pay for the whole block, even if you want one value from it."
+    },
+    {
+      "id": "de.row-vs-column-storage.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "The same table is saved in a row format and in a column format, and both are compressed. The column version is much smaller. Why?",
+      "options": [
+        "Similar values sit next to each other, so they shrink well",
+        "Repeated values are stored only once for the whole table",
+        "Values that no query uses are left out of the file",
+        "Column formats round long numbers to save some space"
+      ],
+      "answer": 0,
+      "explanation": "One column holds values of one type that often repeat, such as `PT, PT, US`. Compression works best when neighbours are alike. In a row format, an id, a name, a country and an amount alternate, so there is less repetition to use.",
+      "wrongNotes": [
+        "",
+        "Every row still has its value; compression just writes runs of similar values in less space.",
+        "The file contains all the data, as it cannot know which queries will come.",
+        "The values are kept exactly; the saving comes from their arrangement."
+      ],
+      "takeaway": "Put alike next to alike, and it packs small."
+    }
+  ]
+}

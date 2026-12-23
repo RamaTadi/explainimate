@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.pandas-vs-spark",
+  "questions": [
+    {
+      "id": "de.pandas-vs-spark.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the first question to ask when choosing between pandas and Spark?",
+      "options": [
+        "Does the job need to group rows and sum their values?",
+        "Is the data stored in Parquet files rather than CSV?",
+        "Will the job be written in Python or in another language?",
+        "Does the data fit comfortably in one machine's memory?"
+      ],
+      "answer": 3,
+      "explanation": "pandas loads the whole table into the memory of one machine and works there. Spark splits the table over many machines. So the size of the data in memory, now and as it grows, is what decides.",
+      "wrongNotes": [
+        "Both tools do this with nearly the same code, so it does not decide anything.",
+        "Both can read Parquet, so the format does not settle the choice.",
+        "Both can be used from Python, so the language does not separate them here.",
+        ""
+      ],
+      "takeaway": "Fits on one machine with room to spare: pandas. If not: think Spark."
+    },
+    {
+      "id": "de.pandas-vs-spark.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A 10 GB compressed Parquet file is loaded with pandas on a laptop with 16 GB of memory. What will most likely happen?",
+      "options": [
+        "It works, as a 10 GB file fits easily into 16 GB of memory",
+        "It works slowly, as pandas reads the file in small parts by itself",
+        "It runs out of memory, as the data expands when loaded",
+        "It works, as pandas splits the file between the laptop's cores"
+      ],
+      "answer": 2,
+      "explanation": "Compressed data expands when loaded, text columns are costly, and many operations make temporary copies. A rough plan is about three times the file size, or 30 GB here. That does not fit, so pandas raises an error, the process is killed, or the machine slows to a crawl.",
+      "wrongNotes": [
+        "The file size is the compressed size; in memory the same data can take several times more.",
+        "pandas loads the whole table by default; you have to ask for chunks yourself.",
+        "",
+        "Sharing the data out in partitions is Spark's approach, and it would still need the memory here."
+      ],
+      "takeaway": "File size is not memory size: plan for about three times."
+    },
+    {
+      "id": "de.pandas-vs-spark.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team moves a 1 GB daily job from pandas to a Spark cluster to \"make it faster\", and it gets slower. Why?",
+      "options": [
+        "Starting and coordinating the cluster costs more than the work",
+        "Spark has to load the full table onto every one of its machines",
+        "Spark reads every file row by row, while pandas reads columns",
+        "Spark waits for more data to arrive before it starts the job"
+      ],
+      "answer": 0,
+      "explanation": "Spark has fixed costs: starting executors, planning the job and coordinating many machines. For big data these are small next to the work itself. For 1 GB, pandas can finish before Spark has got going.",
+      "wrongNotes": [
+        "",
+        "Each executor gets only its own share of the partitions.",
+        "Both can read single columns from Parquet, so this is not the difference.",
+        "Spark plans first and runs when an action asks for a result; it does not wait for more data."
+      ],
+      "takeaway": "Don't hire a fleet of trucks to move one box."
+    }
+  ]
+}

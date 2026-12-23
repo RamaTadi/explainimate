@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.flash-attention",
+  "questions": [
+    {
+      "id": "genai.flash-attention.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does FlashAttention's output compare with that of standard attention?",
+      "options": [
+        "It is a close approximation that trades accuracy for speed",
+        "It is the same for short texts but approximate for long ones",
+        "It differs because only the most important tokens are scored",
+        "It is the same result, computed in a different order"
+      ],
+      "answer": 3,
+      "explanation": "FlashAttention changes where the work happens, not what is computed. It processes small tiles in fast memory and keeps running sums. After the last tile, dividing the sums gives exactly the same answer.",
+      "wrongNotes": [
+        "The speed comes from moving less data; no scores are skipped or estimated.",
+        "It is exact at any length; the running sums always complete each row's softmax.",
+        "Every pair of tokens is still scored; that would be a sparse method.",
+        ""
+      ],
+      "takeaway": "FlashAttention is a better route to the same destination."
+    },
+    {
+      "id": "genai.flash-attention.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "FlashAttention does the same number of multiplications as standard attention. So why is it faster?",
+      "options": [
+        "It spreads the multiplications over several GPUs at once",
+        "It stores the full score grid so it can be reused later",
+        "It makes far fewer trips to the GPU's slow main memory",
+        "It uses smaller numbers, so each multiplication is quicker"
+      ],
+      "answer": 2,
+      "explanation": "For attention, arithmetic is cheap and moving data is slow. Standard attention writes and reads a full n × n grid through main memory several times. FlashAttention uses each tile's scores at once in fast on-chip memory and throws them away.",
+      "wrongNotes": [
+        "It works on a single GPU; the gain comes from using that GPU's fast memory better.",
+        "The opposite is true: the full grid is never stored, and that is where the saving comes from.",
+        "",
+        "Lower precision is a different technique; here the arithmetic is unchanged."
+      ],
+      "takeaway": "The calculator was never the bottleneck; the walk to the filing cabinet was."
+    },
+    {
+      "id": "genai.flash-attention.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "With FlashAttention, a text becomes twice as long. How do the attention compute and the extra memory it needs change?",
+      "options": [
+        "Compute about 4×, memory about 2×",
+        "Compute about 2×, memory about 2×",
+        "Compute about 4×, memory about 4×",
+        "Compute about 2×, memory about 4×"
+      ],
+      "answer": 0,
+      "explanation": "All pairs of tokens are still scored, so doubling the length gives 4 times the multiplications. The full grid is never stored, only running sums per row, so memory grows in line with length. That removes the memory bottleneck for long texts, not the quadratic compute.",
+      "wrongNotes": [
+        "",
+        "The memory part is right, but every token is still compared with every other, so compute is quadratic.",
+        "This is standard attention, which stores the full n × n grid; FlashAttention never does.",
+        "This swaps the two: it is memory that becomes linear, while compute stays quadratic."
+      ],
+      "takeaway": "FlashAttention flattens the memory bill, not the maths bill."
+    }
+  ]
+}

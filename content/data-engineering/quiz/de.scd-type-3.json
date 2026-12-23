@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.scd-type-3",
+  "questions": [
+    {
+      "id": "de.scd-type-3.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A Type 3 row has `current_city` and `previous_city`. Asha lives in Pune, moves to Mumbai, then to Delhi. What does her row hold now?",
+      "options": [
+        "Current Delhi, previous Pune",
+        "Three rows: Pune, Mumbai and Delhi",
+        "Current Delhi, previous Mumbai",
+        "Current Delhi, previous empty"
+      ],
+      "answer": 2,
+      "explanation": "On each change, the current value moves into `previous_city` and the new value takes its place. The second move pushes Mumbai into that column and overwrites Pune. So only one step of history survives.",
+      "wrongNotes": [
+        "The previous column is not frozen at the first value; each change shifts the latest one into it.",
+        "A row per version is Type 2; Type 3 always keeps one row per customer.",
+        "",
+        "That would lose all history like Type 1, but Type 3 shifts the old value across first."
+      ],
+      "takeaway": "Type 3 remembers one step back, and no further."
+    },
+    {
+      "id": "de.scd-type-3.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A company redraws its sales regions. For a few months it wants the same sales totals shown under the old regions and under the new ones. Which SCD type fits best?",
+      "options": [
+        "Type 3, with a previous-region column",
+        "Type 1, overwriting the region",
+        "Type 2, one dated row per version",
+        "No type, just two copies of the sales"
+      ],
+      "answer": 0,
+      "explanation": "With both values on one row, every sale can be grouped by `current_region` or by `previous_region`. That gives the same numbers in two views. It is the classic use of Type 3.",
+      "wrongNotes": [
+        "",
+        "Overwriting removes the old region, so the 'before' view cannot be built.",
+        "This ties each sale to the region at that time, not to both regions for the same sale.",
+        "Copying facts risks double counting, when one extra dimension column does the job."
+      ],
+      "takeaway": "Need before and after side by side? That is the one job for Type 3."
+    },
+    {
+      "id": "de.scd-type-3.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A report must show each sale under the city the customer lived in when they bought. Why is Type 3 the wrong choice, even for a customer who moved only once?",
+      "options": [
+        "It keeps no old value at all",
+        "It adds too many rows for each customer",
+        "It can only store the change for one customer",
+        "It does not record when the change happened"
+      ],
+      "answer": 3,
+      "explanation": "Type 3 stores two values but no dates. For a given sale you cannot tell whether it came before or after the move, so you must pick one column for all sales. Type 2 solves this by linking each sale to a dated version.",
+      "wrongNotes": [
+        "That describes Type 1; Type 3 does keep the one previous value.",
+        "Type 3 keeps one row per customer; it is Type 2 that adds rows.",
+        "Each customer's row has its own previous value, so all of them can change.",
+        ""
+      ],
+      "takeaway": "Type 3 knows what the old value was, but not when it stopped being true."
+    }
+  ]
+}

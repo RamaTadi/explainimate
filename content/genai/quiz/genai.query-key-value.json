@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.query-key-value",
+  "questions": [
+    {
+      "id": "genai.query-key-value.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In attention, what does a token's **key** vector do?",
+      "options": [
+        "It holds the content that gets blended into the output",
+        "It describes what this token is searching for in the others",
+        "It is matched against queries to set this token's weight",
+        "It records where the token sits in the sentence"
+      ],
+      "answer": 2,
+      "explanation": "Attention works like a soft search. Each token's query is compared with every token's key, and the match decides the weight. The weight is then applied to the value, which carries the actual content.",
+      "wrongNotes": [
+        "That is the value's job; the key only helps decide how much of the value is used.",
+        "That is the query; the key is the other side of the match, what the token advertises.",
+        "",
+        "Position is supplied separately; a key is a learned view of the token used for matching."
+      ],
+      "takeaway": "Query asks, key matches, value delivers."
+    },
+    {
+      "id": "genai.query-key-value.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "For the token \"it\", the scaled scores have gone through softmax, giving weights 0.06, 0.72, 0.10 and 0.13 over four tokens. What is done with these weights to get the output for \"it\"?",
+      "options": [
+        "They multiply the four value vectors, which are then added",
+        "They multiply the four key vectors, which are then added up",
+        "They pick the one value vector with the largest weight",
+        "They replace the query vector of \"it\" for the next token"
+      ],
+      "answer": 0,
+      "explanation": "The weights say how much of each token to take. Attention multiplies each value vector by its weight and sums the results. The token with weight 0.72 contributes most, but the others still contribute a little.",
+      "wrongNotes": [
+        "",
+        "Keys are only used to compute the scores; the content that gets passed on lives in the values.",
+        "Attention is a soft search: it blends all the values rather than returning only the best match.",
+        "Weights are a list of shares over tokens, not a new query; their job is to mix the values."
+      ],
+      "takeaway": "Keys decide how much; values decide what."
+    },
+    {
+      "id": "genai.query-key-value.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team builds attention with long query and key vectors but forgets to divide the scores by √d. Training barely makes progress. Why?",
+      "options": [
+        "Scores get small, so softmax gives every token the same weight and nothing stands out",
+        "The weights no longer add up to 1, so the output vectors grow without limit",
+        "The keys and queries end up with different lengths, so they cannot be compared",
+        "Scores get large, so softmax nears one-hot and gradients nearly vanish"
+      ],
+      "answer": 3,
+      "explanation": "A dot product adds up d products, so longer vectors give larger scores. Softmax of large scores is nearly one-hot, and there the weights hardly change when the parameters change. That leaves training with almost no signal, and dividing by √d brings the scores back to a moderate range.",
+      "wrongNotes": [
+        "Summing more products makes scores grow in size, not shrink, as the vectors get longer.",
+        "Softmax always gives weights that sum to 1, whatever the size of the scores.",
+        "Dividing by √d changes only the size of the scores, not the shape of any vector.",
+        ""
+      ],
+      "takeaway": "Divide by √d to keep softmax soft enough to learn from."
+    },
+    {
+      "id": "genai.query-key-value.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why does a transformer use learned query and key projections instead of comparing the raw token vectors with each other?",
+      "options": [
+        "It removes the need for softmax, since the scores are already weights",
+        "A token can then look for something different from what it offers",
+        "It lets the model skip comparing most pairs of tokens",
+        "It makes each token's vector store its position in the sentence"
+      ],
+      "answer": 1,
+      "explanation": "With one vector for everything, the same numbers must say both what a token seeks and what it advertises. Separate learned matrices split those roles. The pronoun \"it\" can then search for a noun while its own key announces that it is a pronoun.",
+      "wrongNotes": [
+        "The projected scores are still raw numbers, so softmax is still needed to make weights.",
+        "",
+        "Every query is still scored against every key; the projections change what is compared, not how many pairs.",
+        "Position comes from a separate signal; these projections separate the roles of asking and offering."
+      ],
+      "takeaway": "Separate roles: what I'm looking for need not be what I am."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.kafka-topics-partitions",
+  "questions": [
+    {
+      "id": "de.kafka-topics-partitions.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Within a Kafka topic that has several partitions, where is the order of events guaranteed?",
+      "options": [
+        "Across the entire topic",
+        "Across all partitions on one broker",
+        "Nowhere, since readers run in parallel",
+        "Inside each partition only"
+      ],
+      "answer": 3,
+      "explanation": "A topic with several partitions is really several separate append-only logs. Each log is read in exactly the order it was written. Nothing ties an event in one log to an event in another, so there is no order across them.",
+      "wrongNotes": [
+        "Each partition is its own separate log, so there is no single order that covers all of them.",
+        "Sharing a server does not link the logs; each partition still has its own order.",
+        "Parallel readers take different partitions, and inside each one the written order is kept.",
+        ""
+      ],
+      "takeaway": "A topic is a bundle of logs: ordered inside each one, not between them."
+    },
+    {
+      "id": "de.kafka-topics-partitions.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A reader sometimes sees \"order 42 shipped\" before \"order 42 paid\", although \"paid\" was sent first. The events have no key. What is the best fix?",
+      "options": [
+        "Send events with the order id as the key",
+        "Add more partitions to the topic",
+        "Add more consumers to the group",
+        "Sort the events by offset when reading"
+      ],
+      "answer": 0,
+      "explanation": "Without a key, the two events can land in different partitions, and there is no order between partitions. Using the order id as the key sends both to the same partition. There they are read in the order they were written.",
+      "wrongNotes": [
+        "",
+        "More partitions create more separate logs, which makes this kind of mixing more likely.",
+        "More parallel readers do not create any order between partitions.",
+        "Offsets are counted separately in each partition, so comparing them across partitions means nothing."
+      ],
+      "takeaway": "Events that must stay in order must share a key."
+    },
+    {
+      "id": "de.kafka-topics-partitions.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Two events in the topic `orders` both have offset 1. How is that possible?",
+      "options": [
+        "One is an updated version of the other, saved in place",
+        "They were written at the same moment, so they share a number",
+        "They are in different partitions, and each one counts from 0",
+        "They were read by two consumer groups, which number events"
+      ],
+      "answer": 2,
+      "explanation": "Every partition is a separate log and numbers its own events starting at 0. So a topic with three partitions can hold three events with offset 1. To point to one exact event you need the topic, the partition and the offset.",
+      "wrongNotes": [
+        "Partitions are append-only, so an event is never changed and an update would get a new offset.",
+        "Even simultaneous writes to one partition are given different positions.",
+        "",
+        "Groups track their own position, but the offsets themselves belong to the partition."
+      ],
+      "takeaway": "An offset is like a house number: useless without the street, its partition."
+    }
+  ]
+}

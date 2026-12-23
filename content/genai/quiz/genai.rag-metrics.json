@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.rag-metrics",
+  "questions": [
+    {
+      "id": "genai.rag-metrics.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A RAG bot's scores are context precision 0.9, context recall 0.95 and faithfulness 0.4. Which part should be fixed?",
+      "options": [
+        "Retrieval: the chunks are missing facts the answer needs",
+        "Retrieval: most of the chunks are irrelevant to the question",
+        "Generation: the model's claims lack support",
+        "The test questions: the scores contradict each other"
+      ],
+      "answer": 2,
+      "explanation": "The two context metrics grade the retriever, and both are high. Faithfulness is the share of the answer's claims that the context supports, so 0.4 means the model is adding its own. The usual fix is to tell it to answer only from the context and admit when the answer is missing.",
+      "wrongNotes": [
+        "Context recall of 0.95 says nearly all the needed facts were retrieved.",
+        "Context precision of 0.9 says nearly all of the chunks are relevant.",
+        "",
+        "Good context with unfaithful answers is a normal pattern, because the two halves fail separately."
+      ],
+      "takeaway": "Good context plus low faithfulness: the generator is making things up."
+    },
+    {
+      "id": "genai.rag-metrics.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An answer makes two claims: \"You have 30 days to return shoes\" and \"return shipping costs $5\". The retrieved chunks mention only the 30-day rule. What is the faithfulness score?",
+      "options": [
+        "0.5, as one of the two claims is backed by the chunks",
+        "1.0, as both claims answer the question that was asked",
+        "0.0, as any unsupported claim makes the whole answer fail",
+        "It cannot be known without a human-written reference answer"
+      ],
+      "answer": 0,
+      "explanation": "Faithfulness splits the answer into claims and checks each one against the retrieved context. \"30 days\" is supported and \"$5\" appears nowhere, so the score is 1 out of 2. A judge model usually does this check.",
+      "wrongNotes": [
+        "",
+        "Answering the question is answer relevance; faithfulness asks whether the chunks support each claim.",
+        "Faithfulness is a share of claims, so a supported claim still counts.",
+        "Faithfulness compares the answer with the retrieved chunks, so no reference answer is needed."
+      ],
+      "takeaway": "Faithfulness = supported claims divided by all claims."
+    },
+    {
+      "id": "genai.rag-metrics.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A RAG answer scores 1.0 for faithfulness, yet a customer reports it is wrong. How can both be true?",
+      "options": [
+        "The answer used a fact from training that is not in the chunks",
+        "The answer is written badly, and faithfulness grades the writing",
+        "The answer was compared with an outdated reference answer",
+        "The answer matches a retrieved chunk that is itself wrong"
+      ],
+      "answer": 3,
+      "explanation": "Faithfulness measures agreement with the retrieved context, not with the real world. If the chunk is outdated or about the wrong product, the answer can repeat it perfectly and still be wrong. An end-to-end correctness check on labelled questions catches this.",
+      "wrongNotes": [
+        "That would lower faithfulness, because the claim would have no support in the context.",
+        "Faithfulness ignores style; it only checks whether claims are supported.",
+        "Faithfulness does not use a reference answer at all.",
+        ""
+      ],
+      "takeaway": "Faithful means true to the chunks, not true to the world."
+    },
+    {
+      "id": "genai.rag-metrics.mcq4",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does **context recall** measure in a RAG system?",
+      "options": [
+        "The share of the retrieved chunks that are relevant",
+        "The share of the needed facts that were retrieved",
+        "The share of the answer's claims that the chunks support",
+        "The share of earlier chat turns that the model remembers"
+      ],
+      "answer": 1,
+      "explanation": "Context recall asks whether everything the answer needs reached the model. If a needed fact was never retrieved, the answer cannot be right, however good the model is. It needs a human-written reference so you know which facts were required.",
+      "wrongNotes": [
+        "That is context precision, which looks at noise rather than at missing facts.",
+        "",
+        "That is faithfulness, which grades the generator rather than the retriever.",
+        "The word recall misleads here; it is about finding needed facts, not about memory."
+      ],
+      "takeaway": "Recall: did we fetch everything we needed? Precision: is what we fetched useful?"
+    }
+  ]
+}

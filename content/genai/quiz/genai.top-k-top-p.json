@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.top-k-top-p",
+  "questions": [
+    {
+      "id": "genai.top-k-top-p.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The next-token probabilities are mango 0.40, apple 0.25, banana 0.15, kiwi 0.10, durian 0.06 and rock 0.04. Which tokens does top-p with p = 0.9 keep?",
+      "options": [
+        "mango, apple and banana",
+        "mango, apple, banana and kiwi",
+        "every token except rock",
+        "none, as no single token has a probability of 0.9"
+      ],
+      "answer": 1,
+      "explanation": "Top-p goes down the sorted list and stops once the running total reaches p. The totals are 0.40, 0.65, 0.80 and 0.90, so it stops after kiwi. The four are rescaled to add up to 1, and one is drawn.",
+      "wrongNotes": [
+        "These add up to only 0.80, so the set has not reached 0.9 yet.",
+        "",
+        "durian is not needed, as the first four already reach 0.90.",
+        "Top-p adds probabilities from the top; it does not need one token to reach p."
+      ],
+      "takeaway": "Top-p: keep adding from the top until you reach p."
+    },
+    {
+      "id": "genai.top-k-top-p.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "The model is very sure: \"Paris\" has probability 0.92 and the rest are poor options. How do top-k 3 and top-p 0.9 differ here?",
+      "options": [
+        "Top-k keeps only \"Paris\"; top-p keeps two poor options as well",
+        "They both keep only \"Paris\", as it is far ahead of the rest",
+        "They both keep three tokens, as each removes only the tail",
+        "Top-p keeps only \"Paris\"; top-k keeps two poor options as well"
+      ],
+      "answer": 3,
+      "explanation": "Top-k keeps a fixed number of tokens. Top-p keeps as many as are needed to reach p, so it adapts to the model's confidence. With one token at 0.92, that token alone is enough.",
+      "wrongNotes": [
+        "Top-k always keeps k tokens, however sure the model is.",
+        "Top-k 3 ignores the size of the gap and keeps three tokens.",
+        "Top-p stops as soon as p is reached, which here takes one token.",
+        ""
+      ],
+      "takeaway": "Top-k counts tokens; top-p counts probability."
+    },
+    {
+      "id": "genai.top-k-top-p.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "What do top-k and top-p do that temperature does not?",
+      "options": [
+        "They set the chance of unlikely tokens to exactly zero",
+        "They make the most likely tokens even more likely than before",
+        "They change the raw scores before softmax is applied",
+        "They guarantee that the model picks the correct token"
+      ],
+      "answer": 0,
+      "explanation": "Temperature reshapes the whole distribution, but every token keeps some chance. Top-k and top-p cut off the tail by setting it to 0 and then rescale the rest. An odd token in the tail can then never be drawn.",
+      "wrongNotes": [
+        "",
+        "Rescaling does raise the kept ones, but a low temperature also does that, so it is not the difference.",
+        "That is how temperature works: it divides the logits.",
+        "They only narrow the choice; the model can still be wrong."
+      ],
+      "takeaway": "Temperature reshapes the list; top-k and top-p cut it."
+    }
+  ]
+}

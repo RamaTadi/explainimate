@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.tokenizer-quirks",
+  "questions": [
+    {
+      "id": "genai.tokenizer-quirks.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "An LLM says \"strawberry\" has two r's. What is the underlying cause?",
+      "options": [
+        "It sees a few multi-letter tokens, not single letters",
+        "It was trained on text that often misspells the word",
+        "Its context window is too small to hold the whole word",
+        "Its temperature is too low to consider the third letter"
+      ],
+      "answer": 0,
+      "explanation": "The tokenizer turns the word into chunks such as `str`, `aw`, `berry` and passes on only their ids. To count letters, the model must remember how each chunk is spelled. It was never directly trained to do that.",
+      "wrongNotes": [
+        "",
+        "Good training text would not change the fact that letters are hidden inside tokens.",
+        "One word takes only a few tokens, far below any limit.",
+        "Temperature affects randomness and does not reveal any letters."
+      ],
+      "takeaway": "The model reads chunks, so letters are hidden inside."
+    },
+    {
+      "id": "genai.tokenizer-quirks.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Your app must count how often a letter appears in product names, and errors are not acceptable. What is the best design?",
+      "options": [
+        "Ask the model to count again and take the second answer",
+        "Write the names in capitals so that letters are easier to see",
+        "Let the model call code that counts the characters",
+        "Ask the model to spell each name out before it counts"
+      ],
+      "answer": 2,
+      "explanation": "Code works on real characters, so `name.count(\"r\")` is always right. Spelling the word out helps because each letter becomes its own token, yet it still relies on the model. When errors are not acceptable, use the tool.",
+      "wrongNotes": [
+        "The second count has the same blind spot as the first.",
+        "Capitals only change the tokens; the letters stay hidden.",
+        "",
+        "This helps a lot, but the model can still slip, while code is exact."
+      ],
+      "takeaway": "Characters and digits? Hand it to code."
+    },
+    {
+      "id": "genai.tokenizer-quirks.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "To a typical tokenizer, how are `\"hello\"`, `\" hello\"` and `\"HELLO\"` related?",
+      "options": [
+        "They are the same token, as the word is the same",
+        "They are usually different tokens, despite being one word",
+        "They are the same token with a small mark for the case",
+        "They are errors, as only lowercase words are allowed"
+      ],
+      "answer": 1,
+      "explanation": "A tokenizer works on the exact characters. A leading space or capital letters lead to a different vocabulary entry, or to several pieces. The model has to learn from data that they mean the same word, so spacing and case can change an answer.",
+      "wrongNotes": [
+        "The tokenizer matches exact text, so a space or capital letter makes a difference.",
+        "",
+        "No such mark is added; each form has its own entry or gets split.",
+        "Vocabularies include capitals and spaces, so all of these forms are valid."
+      ],
+      "takeaway": "To a tokenizer, a space or a capital makes a new token."
+    }
+  ]
+}

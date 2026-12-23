@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.kafka-retention-compaction",
+  "questions": [
+    {
+      "id": "de.kafka-retention-compaction.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A consumer reads a message from a Kafka topic and commits its offset. What happens to the message in the log?",
+      "options": [
+        "It is deleted once the commit arrives",
+        "It is deleted once every group has read it",
+        "It moves to a separate archive partition",
+        "It stays until a cleanup rule removes it"
+      ],
+      "answer": 3,
+      "explanation": "Kafka keeps messages after they are read. They go only when retention removes old segments or compaction drops an outdated value for a key. That is why several groups can read the same message, and why old messages can be read again.",
+      "wrongNotes": [
+        "That is how a message queue treats an acknowledgement; Kafka only moves the reader's position.",
+        "Kafka's cleanup ignores consumers completely, so it does not wait for or react to readers.",
+        "Reading does not move data; the message keeps its place and offset in the same partition.",
+        ""
+      ],
+      "takeaway": "In Kafka, reading never deletes; only the cleanup rules do."
+    },
+    {
+      "id": "de.kafka-retention-compaction.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A topic holds each user's current address, keyed by user id. A new service must rebuild every user's latest address by reading the topic from the start. Which cleanup rule fits?",
+      "options": [
+        "Retention of seven days",
+        "Log compaction",
+        "Retention by partition size",
+        "Deleting messages after they are read"
+      ],
+      "answer": 1,
+      "explanation": "Compaction drops a message only when the same key appears again later in the log. So at least the latest value for every key survives, however old it is. Reading the topic from the start then gives a full picture of the current state.",
+      "wrongNotes": [
+        "A user who has not moved for a month would have their only address message deleted.",
+        "",
+        "Size limits also delete old messages, even when one is the only value for its key.",
+        "Kafka has no such rule, and the next new service would find nothing to read."
+      ],
+      "takeaway": "Retention keeps the recent; compaction keeps the latest per key."
+    },
+    {
+      "id": "de.kafka-retention-compaction.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Log compaction runs fully on these older messages. What remains?\n\n```text\n0 u1=Pune  1 u2=Delhi  2 u1=Goa  3 u2=Agra\n```",
+      "options": [
+        "`2 u1=Goa  3 u2=Agra`",
+        "`0 u1=Goa  1 u2=Agra`",
+        "`0 u1=Pune  1 u2=Delhi`",
+        "`3 u2=Agra`"
+      ],
+      "answer": 0,
+      "explanation": "Offsets 0 and 1 hold keys that appear again later, so they are dropped. The latest message for each key stays in place with its offset and order unchanged. The log now simply has a gap at the start.",
+      "wrongNotes": [
+        "",
+        "The right values survive, but compaction does not renumber: messages keep their original offsets.",
+        "This keeps the first value per key, but compaction keeps the latest one.",
+        "Compaction keeps the latest message for each key, not one message for the whole log."
+      ],
+      "takeaway": "Compaction leaves gaps, never new numbers."
+    },
+    {
+      "id": "de.kafka-retention-compaction.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A topic keeps messages for 7 days. A consumer was offline for 10 days. When it restarts, its saved offset is no longer in the log. Why, and what now?",
+      "options": [
+        "Its commit expired; it must start again from offset 0 in the log",
+        "Offsets were renumbered; it must subtract the deleted messages first",
+        "Retention deleted that part; it must start from the oldest message left",
+        "Kafka paused deletion for it; it must wait for the log to be restored"
+      ],
+      "answer": 2,
+      "explanation": "Retention deletes whole old segments by age or size, whether or not anyone has read them. After 10 days, the messages at the saved offset were past the 7-day limit. The consumer has missed them and can only continue from the oldest message that remains.",
+      "wrongNotes": [
+        "Offset 0 is even older than its saved position, so that data is gone too.",
+        "Remaining messages keep their offsets, so there is nothing to recalculate.",
+        "",
+        "Kafka does not hold data back for slow or offline consumers."
+      ],
+      "takeaway": "Retention doesn't wait for you: stay offline longer than the limit and you lose data."
+    }
+  ]
+}

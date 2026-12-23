@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.spark-architecture",
+  "questions": [
+    {
+      "id": "de.spark-architecture.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a Spark application, which part turns your code into tasks and decides where they run?",
+      "options": [
+        "The cluster manager",
+        "The executors",
+        "The storage system",
+        "The driver"
+      ],
+      "answer": 3,
+      "explanation": "The driver runs your main program. It builds the plan, splits it into one task per partition and sends the tasks to executors. The executors report back to it directly.",
+      "wrongNotes": [
+        "It hands out machines and starts executors, but never sees your plan.",
+        "They carry out the tasks they are given; they do not plan.",
+        "It holds the files and has no part in planning.",
+        ""
+      ],
+      "takeaway": "Driver plans, executors work, cluster manager lends the machines."
+    },
+    {
+      "id": "de.spark-architecture.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Halfway through a job, one of ten executors crashes. What happens?",
+      "options": [
+        "The whole application stops and must be submitted again",
+        "Its tasks run again on other executors, and the job continues",
+        "The job finishes, but the lost rows are missing from the result",
+        "The cluster manager finishes the lost tasks by itself"
+      ],
+      "answer": 1,
+      "explanation": "The driver tracks which tasks each executor had. When one disappears, it schedules those tasks elsewhere. The job takes longer, but the result is complete.",
+      "wrongNotes": [
+        "That is what happens when the driver dies, since only it knows the plan.",
+        "",
+        "Spark does not skip lost work silently; it redoes it.",
+        "The cluster manager only provides machines and never runs your tasks."
+      ],
+      "takeaway": "Lose a worker, lose time. Lose the driver, lose the job."
+    },
+    {
+      "id": "de.spark-architecture.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A job processes 500 GB without trouble on the executors, then crashes on the line `rows = result.collect()`. The result is 80 GB. Why?",
+      "options": [
+        "Each executor receives a copy of the full result",
+        "The cluster manager has to pass the result along",
+        "The full result is copied into the driver's memory",
+        "The result has too few partitions to be written out"
+      ],
+      "answer": 2,
+      "explanation": "Until then the data was spread over many machines. `collect()` brings every row to the single driver process, and 80 GB does not fit. Writing the result to storage lets each executor save its own part.",
+      "wrongNotes": [
+        "`collect()` sends data one way, from the executors to the driver.",
+        "Executors talk directly to the driver; the cluster manager carries no data.",
+        "",
+        "Nothing is being written; the rows are being gathered in one process."
+      ],
+      "takeaway": "`collect()` pours the whole lake into one bucket."
+    }
+  ]
+}

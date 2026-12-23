@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.kafka-producer",
+  "questions": [
+    {
+      "id": "de.kafka-producer.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A Kafka producer sends an event with the key `ann`. How does it decide which partition the event goes to?",
+      "options": [
+        "It hashes the key and takes the remainder by the partition count",
+        "It picks the partition that currently holds the fewest events",
+        "It asks the consumer group which partition is free to read",
+        "It takes the next partition in turn, whatever the key says"
+      ],
+      "answer": 0,
+      "explanation": "A hash function turns the key into a number and always gives the same number for the same text. The remainder after dividing by the partition count is a valid partition number. So every event keyed `ann` lands in the same partition.",
+      "wrongNotes": [
+        "",
+        "This imagines a load balancer, but with a key the choice depends only on the key, not on how full partitions are.",
+        "Producers and consumers are independent; the producer chooses without knowing who reads.",
+        "Taking turns is roughly what happens to events without a key; a key fixes the partition."
+      ],
+      "takeaway": "Same key, same hash, same partition."
+    },
+    {
+      "id": "de.kafka-producer.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Each order produces the events \"created\", \"paid\" and \"shipped\". Consumers must see them in that order for every order. What should the producer use as the key?",
+      "options": [
+        "The event type, such as `paid`",
+        "A random id for each event",
+        "No key, as Kafka orders the whole topic",
+        "The order id"
+      ],
+      "answer": 3,
+      "explanation": "Kafka keeps order only within a partition. Keying by order id sends all events of one order to the same partition, so they are read in the order they were written. Different orders may interleave, which is fine here.",
+      "wrongNotes": [
+        "This groups all \"paid\" events together, but splits one order's events over different partitions, where no order holds between them.",
+        "Random keys spread load nicely but scatter one order's events, so their order is lost.",
+        "Kafka keeps order only inside a partition, not across the topic.",
+        ""
+      ],
+      "takeaway": "Key by the thing whose order matters."
+    },
+    {
+      "id": "de.kafka-producer.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A topic is keyed by customer id. One huge customer sends half of all events. One consumer is overloaded while the others sit nearly idle. Why?",
+      "options": [
+        "The group has more consumers than partitions",
+        "All of that customer's events hash to a single partition",
+        "The hash function gives that customer a new partition each time",
+        "Keyless events are being sent to one partition in bulk"
+      ],
+      "answer": 1,
+      "explanation": "A key always maps to one partition, and one partition is read by one consumer in the group. So a very busy key, called a hot key, puts its whole load on one partition and one consumer. Fixes are a better-spread key, or adding a small suffix to the busy key, which gives up its ordering.",
+      "wrongNotes": [
+        "That would leave some consumers with no work at all, but it would not make one of them overloaded.",
+        "",
+        "The hash is stable; if it did vary, the load would be spread rather than piled up.",
+        "These events have a key, and keyless events are spread out over partitions over time."
+      ],
+      "takeaway": "A hot key makes a hot partition, and extra consumers can't share it."
+    },
+    {
+      "id": "de.kafka-producer.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A keyed topic grows from 3 partitions to 4. What can happen to events for an existing key such as `ann`?",
+      "options": [
+        "Old events are moved so that all of `ann` stays together",
+        "Nothing changes, because a key is tied to its partition for good",
+        "New events may go to a different partition than the old ones",
+        "New events for `ann` are rejected until the key is remapped"
+      ],
+      "answer": 2,
+      "explanation": "The partition is `hash(key) % partition_count`, so changing the count changes the result for many keys. Old events stay where they are while new ones may land elsewhere. There is no order between partitions, so that key's order across the change is lost.",
+      "wrongNotes": [
+        "Kafka does not rehash stored events; they stay in the partition where they were written.",
+        "The key is not stored against a partition; the partition is recalculated with the current count for every event.",
+        "",
+        "Nothing is rejected; the formula simply gives a possibly different answer without any error."
+      ],
+      "takeaway": "Change the partition count and you change the map: pick it up front, with room to grow."
+    }
+  ]
+}

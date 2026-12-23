@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.pii-masking-and-compliance",
+  "questions": [
+    {
+      "id": "de.pii-masking-and-compliance.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which columns in `customers(id, name, email, city, amount)` most clearly count as PII (personally identifiable information)?",
+      "options": [
+        "`city` and `amount`",
+        "`amount` only, as money is private",
+        "All of them, as they describe a customer",
+        "`name` and `email`"
+      ],
+      "answer": 3,
+      "explanation": "PII is any value that can point to a real person, such as a name, email, phone number or address. Finding and labelling such columns is the first step. After that you can protect them before the data spreads to many copies.",
+      "wrongNotes": [
+        "Many people share a city or an amount, so on their own they do not point to one person.",
+        "PII is about identifying someone, not about how sensitive a value feels.",
+        "A column that describes a person does not always identify them, as with `city` alone.",
+        ""
+      ],
+      "takeaway": "Ask: could this value lead me to one real person?"
+    },
+    {
+      "id": "de.pii-masking-and-compliance.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Analysts must count unique customers and join tables by email, but must never see the addresses. What should the pipeline do with the email column?",
+      "options": [
+        "Replace it with a hash made with a secret key",
+        "Mask it, so that `ravi@mail.com` becomes `r***@mail.com`",
+        "Remove it from every table before the analysts get access",
+        "Replace it with a new random code in each row and table"
+      ],
+      "answer": 0,
+      "explanation": "A hash always gives the same code for the same input, so equal emails stay equal and joins still work. The code cannot simply be read back into an email. The secret key stops outsiders from hashing a list of known emails and comparing the results.",
+      "wrongNotes": [
+        "",
+        "Different people can end up with the same masked value, so counts and joins would be wrong.",
+        "This protects people, but the analysts would have nothing left to count or join on.",
+        "The same person would get different codes, so nothing would match up."
+      ],
+      "takeaway": "Need to match but not to see? Hash with a key."
+    },
+    {
+      "id": "de.pii-masking-and-compliance.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Emails are hashed without a secret key. Why could someone with a list of known email addresses still identify people?",
+      "options": [
+        "They can run the hash backwards to get each email",
+        "They can see part of each email inside the code",
+        "They can hash their own list and compare the codes",
+        "They can ask the hash function for its stored inputs"
+      ],
+      "answer": 2,
+      "explanation": "The same input always gives the same code, and anyone can run a public hash function. So an outsider hashes the emails they know and looks for equal codes. With a secret key in the calculation, they cannot produce matching codes.",
+      "wrongNotes": [
+        "A hash cannot simply be reversed; the attack works by hashing guesses forwards.",
+        "The code shows no piece of the original; that is a feature of masking.",
+        "",
+        "A hash function is only a calculation and stores nothing."
+      ],
+      "takeaway": "No key means anyone can make the same codes."
+    },
+    {
+      "id": "de.pii-masking-and-compliance.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A customer asks to be erased under the GDPR. Their row is deleted from the app database and the warehouse. A week later they are back in the warehouse. What is the likely cause?",
+      "options": [
+        "The warehouse undoes deletions after a certain time",
+        "A pipeline reloaded them from a copy that was missed",
+        "The hash of their email was turned back into a row",
+        "The customer's request ran out after a few days"
+      ],
+      "answer": 1,
+      "explanation": "Personal data spreads to raw files, derived tables, exports and backups. If one copy remains, a later load can put the person back. That is why teams keep an inventory of where the data flows (lineage) and log each deletion.",
+      "wrongNotes": [
+        "Warehouses do not bring back rows by themselves; some job wrote them again.",
+        "",
+        "A hash cannot recreate a customer's record.",
+        "The right to be erased does not lapse in this way, and it would not load any data."
+      ],
+      "takeaway": "Erased means erased from every copy, or the pipeline brings them back."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.advanced-chunking",
+  "questions": [
+    {
+      "id": "genai.advanced-chunking.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In parent-document retrieval, what is searched and what is sent to the model?",
+      "options": [
+        "Small child chunks are searched, and their larger parents are sent",
+        "Large parent chunks are searched, and their small children are sent",
+        "Small child chunks are searched, and those same chunks are sent",
+        "Parents and children are both searched, and the best match is sent"
+      ],
+      "answer": 0,
+      "explanation": "A small chunk covers one idea, so its vector matches a question sharply. But a sentence or two is rarely enough to answer from, so each child stores its parent's id and the whole section goes into the prompt. The search unit and the reading unit are different on purpose.",
+      "wrongNotes": [
+        "",
+        "This reverses the idea: a large chunk's vector blends many topics, and a tiny child gives the model too little to answer from.",
+        "That is plain small-chunk retrieval, which matches well but leaves the model without the surrounding rules.",
+        "Only children are searched; the parent is found through the id stored on each child, not by competing in the search."
+      ],
+      "takeaway": "Search small, read big."
+    },
+    {
+      "id": "genai.advanced-chunking.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Vector search returns three child chunks. Two belong to the `leave` section and one belongs to the `travel` section. With parent-document retrieval, what should go into the prompt?",
+      "options": [
+        "The `leave` section twice and the `travel` section once",
+        "Only the `leave` section, because it had more hits",
+        "The `leave` section once and the `travel` section once",
+        "The three child chunks only, without their sections"
+      ],
+      "answer": 2,
+      "explanation": "Each hit is swapped for its parent, and duplicate parents are removed. Two children point to `leave`, so that section is added once, alongside `travel`. Without this step the same text would be paid for twice.",
+      "wrongNotes": [
+        "This treats hits and parents as one-to-one; repeating a section wastes tokens and adds no new facts.",
+        "Hit counts are not a vote; each retrieved child brings its own parent.",
+        "",
+        "The children are for matching; sending only them loses the surrounding context this method exists to provide."
+      ],
+      "takeaway": "Many children, one parent: send the parent once."
+    },
+    {
+      "id": "genai.advanced-chunking.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A handbook chunk reads only \"It is 18 days.\" The question \"How much vacation do new staff get?\" fails to find it. Which fix targets the cause?",
+      "options": [
+        "Prepend a blurb naming the document and section after retrieval",
+        "Prepend a blurb naming the document and section before embedding",
+        "Split the chunk into even smaller pieces before embedding",
+        "Ask the model to write a longer answer from the retrieved text"
+      ],
+      "answer": 1,
+      "explanation": "The chunk never says what \"it\" is, so its vector carries no hint of vacation or new staff. A contextual chunk adds that missing information before embedding, for example \"From the leave policy, about vacation for new staff.\" Now the vector sits near the question.",
+      "wrongNotes": [
+        "The blurb must be inside the embedded text; adding it after retrieval cannot help a chunk that was never found.",
+        "",
+        "The chunk is already too terse, so cutting further removes even more of its meaning.",
+        "The failure is in search, before the model answers, so changing the answer length does nothing."
+      ],
+      "takeaway": "If a chunk cannot stand alone, tell it where it came from before you embed it."
+    },
+    {
+      "id": "genai.advanced-chunking.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A team has LLM-written context blurbs and parent-document retrieval both working. Where does each one mainly add cost?",
+      "options": [
+        "Blurbs make each search slower; parents cost at training time",
+        "Parents cost at indexing time; blurbs need a call per question",
+        "Both cost only at indexing time, so answering costs the same",
+        "Blurbs cost at indexing time; parents make each prompt longer"
+      ],
+      "answer": 3,
+      "explanation": "An LLM-written blurb needs one extra call per chunk while building the index, repeated when documents change. Parent retrieval replaces each short hit with a whole section, so every question carries more tokens. Knowing where the cost lands helps you decide if the measured gain is worth it.",
+      "wrongNotes": [
+        "Blurbs are written before any search happens, and neither technique trains a model.",
+        "This swaps them: the LLM writes a blurb once per chunk when indexing, not once per question.",
+        "Parents are read by the model on every question, so they add prompt tokens at answer time.",
+        ""
+      ],
+      "takeaway": "Blurbs: pay while indexing. Parents: pay on every question."
+    }
+  ]
+}

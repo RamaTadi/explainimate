@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.kafka-vs-rabbitmq",
+  "questions": [
+    {
+      "id": "de.kafka-vs-rabbitmq.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the core difference between how RabbitMQ and Kafka treat a message once a consumer has handled it?",
+      "options": [
+        "RabbitMQ keeps it for a set time; Kafka deletes it after the ack",
+        "RabbitMQ deletes it after the ack; Kafka keeps it for a set time",
+        "Both delete it after the ack, but Kafka does so in large batches",
+        "Both keep it for a set time, but RabbitMQ hides it from readers"
+      ],
+      "answer": 1,
+      "explanation": "RabbitMQ is a queue: a worker's acknowledgement means \"done\", so the message can go. Kafka is a log: consumers only move a position number, the offset, and events stay for the retention period. This one difference explains replay and many independent readers.",
+      "wrongNotes": [
+        "This swaps the two: Kafka is the log that keeps data, RabbitMQ is the queue.",
+        "",
+        "Kafka does not delete because of reading at all; only retention rules remove events.",
+        "A broker queue really removes an acknowledged message, so it cannot be read again."
+      ],
+      "takeaway": "Queue: done means deleted. Log: done means my bookmark moved."
+    },
+    {
+      "id": "de.kafka-vs-rabbitmq.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A site must resize each uploaded image once. Some images take far longer than others, and failed ones need individual retries. Which tool fits best?",
+      "options": [
+        "Kafka, as each group reads every event",
+        "Kafka, as events can be replayed later",
+        "A broker such as RabbitMQ or SQS",
+        "Kafka, as order is kept in a partition"
+      ],
+      "answer": 2,
+      "explanation": "This is a task queue: each job goes to one worker and is finished once. A broker tracks every message separately, so it can retry one image, and a slow image does not block the others. In Kafka, a consumer moves through a partition in order, so a slow event delays the ones behind it.",
+      "wrongNotes": [
+        "Having many groups read everything helps when several systems need the data, but here each job is done once.",
+        "Replay suits event history; here a finished image should just be marked done and forgotten.",
+        "",
+        "Order brings a drawback here: one slow image would hold up those behind it in its partition."
+      ],
+      "takeaway": "Jobs to be done go to a broker; events to be remembered go to Kafka."
+    },
+    {
+      "id": "de.kafka-vs-rabbitmq.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Orders must be read by billing, analytics and search. After a bug fix, analytics must re-read last week's orders. Why does Kafka suit this?",
+      "options": [
+        "Events are kept, and each group has its own offset to move back",
+        "Each event is routed by an exchange to the team that needs it",
+        "The broker redelivers any event that a worker did not acknowledge",
+        "Each event is copied into a separate queue for every team's use"
+      ],
+      "answer": 0,
+      "explanation": "Kafka keeps events for a retention period whether they were read or not. Every consumer group stores only its own offset, so analytics can move back a week without affecting billing or search. A broker would have deleted those messages after the acks.",
+      "wrongNotes": [
+        "",
+        "An exchange is a RabbitMQ routing step, and it does not bring back events that were already acknowledged.",
+        "Redelivery covers crashed workers, not events that were handled successfully last week.",
+        "That is how a broker serves several teams; in Kafka they read one shared stream without copies."
+      ],
+      "takeaway": "Replay is just moving a bookmark back, and only a log still has the pages."
+    },
+    {
+      "id": "de.kafka-vs-rabbitmq.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A Kafka consumer hits one event that takes ten minutes. Later events in that partition wait, though other partitions are fine. Why?",
+      "options": [
+        "Kafka stops all writes while an event is read",
+        "Kafka is redelivering the event to other workers",
+        "The whole group shares a single offset",
+        "A consumer works through each partition in order"
+      ],
+      "answer": 3,
+      "explanation": "In a partition, one consumer reads events in order and tracks a single position. A slow event therefore holds up everything behind it in that partition. A broker hands out single messages, so another worker could take the next one.",
+      "wrongNotes": [
+        "Producers keep appending regardless of how fast consumers are.",
+        "Redelivery after a missing ack is how a broker behaves; Kafka leaves the partition with its owner.",
+        "Offsets are kept per partition, which is exactly why the other partitions continue normally.",
+        ""
+      ],
+      "takeaway": "Kafka's order has a price: one slow event blocks its lane."
+    }
+  ]
+}

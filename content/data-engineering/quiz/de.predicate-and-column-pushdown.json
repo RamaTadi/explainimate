@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.predicate-and-column-pushdown",
+  "questions": [
+    {
+      "id": "de.predicate-and-column-pushdown.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "For `SELECT customer, amount FROM orders WHERE amount > 500` on Parquet, what does column pruning do?",
+      "options": [
+        "It skips the row groups whose amounts are all too small",
+        "It skips the columns that the query does not use",
+        "It deletes the unused columns from the file to save space",
+        "It reads all columns, then drops the unused ones in memory"
+      ],
+      "answer": 1,
+      "explanation": "The query needs only `customer` and `amount`. Parquet stores each column in its own chunks, and the footer says where they are. So the reader fetches just those two and never touches the others.",
+      "wrongNotes": [
+        "That is predicate pushdown, which uses the filter; column pruning uses the list of columns.",
+        "",
+        "Nothing in the file is changed; the reader just does not read those parts.",
+        "That would give the same result without saving any reading."
+      ],
+      "takeaway": "Column pruning skips columns; predicate pushdown skips rows, group by group."
+    },
+    {
+      "id": "de.predicate-and-column-pushdown.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The footer gives the `amount` range of each row group. Which groups must be read for `WHERE amount > 500`?\n\n```text\ngroup 1: min  5  max 120\ngroup 2: min 80  max 640\ngroup 3: min 20  max 300\n```",
+      "options": [
+        "Groups 2 and 3",
+        "No groups, as every minimum is below 500",
+        "All three groups, as each row must be checked",
+        "Only group 2"
+      ],
+      "answer": 3,
+      "explanation": "For a filter with `>`, the maximum tells you whether a match is possible. Groups 1 and 3 have a maximum below 500, so they are skipped without reading their data. Group 2 may contain matches, so it is read and its rows are checked one by one.",
+      "wrongNotes": [
+        "Group 3 goes up to 300 at most, so it cannot hold an amount above 500.",
+        "The minimum does not rule out larger values; for `>`, look at the maximum.",
+        "Rows are checked only in groups that might match, and the statistics rule two of them out.",
+        ""
+      ],
+      "takeaway": "If even the maximum fails the filter, skip the whole group."
+    },
+    {
+      "id": "de.predicate-and-column-pushdown.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Predicate pushdown is on, but `WHERE amount > 500` still reads every row group. Large orders are scattered through the whole file. What is the best fix?",
+      "options": [
+        "Select fewer columns, so that groups can be skipped",
+        "Remove the statistics, since they are not being used",
+        "Sort the data by `amount` before writing the file",
+        "Move the filter to the program after loading the data"
+      ],
+      "answer": 2,
+      "explanation": "When each group holds at least one large order, every maximum is above 500 and no group can be ruled out. Sorting gathers the large amounts in a few groups. The other groups then have a low maximum and can be skipped.",
+      "wrongNotes": [
+        "This reads less from each group, but every group still has to be read.",
+        "They are used; their ranges are just too broad to rule anything out.",
+        "",
+        "Then all the data would be loaded first, which is what pushdown tries to avoid."
+      ],
+      "takeaway": "Statistics can only skip what sorting has gathered."
+    },
+    {
+      "id": "de.predicate-and-column-pushdown.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A row group has a `min` of 80 and a `max` of 640 for `amount`. After reading it for `amount > 500`, why must the engine still check each row?",
+      "options": [
+        "The range shows that a match is possible, not which rows match",
+        "The range is only an estimate and may be wrong for some rows",
+        "The rows inside a group must be sorted before use",
+        "The filter is ignored whenever a group is actually read"
+      ],
+      "answer": 0,
+      "explanation": "Statistics summarise the whole group in two numbers. They can prove that no row matches, but not that every row does. This group holds amounts from 80 to 640, so the ones up to 500 still have to be filtered out.",
+      "wrongNotes": [
+        "",
+        "The minimum and maximum are exact; they just say nothing about individual rows.",
+        "No sorting is needed to compare each value with 500.",
+        "The filter still applies, first to the group and then to the rows."
+      ],
+      "takeaway": "Statistics rule groups out; only checking rows lets rows in."
+    }
+  ]
+}

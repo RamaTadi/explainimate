@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.stream-joins",
+  "questions": [
+    {
+      "id": "de.stream-joins.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A job joins an impressions stream with a clicks stream on `ad_id`. A click for ad C arrives before C's impression. What happens?",
+      "options": [
+        "The click is dropped, because no impression was there to match it",
+        "The click is sent out at once with an empty impression",
+        "The click waits in state and is joined when the impression comes",
+        "The job stops reading clicks until the impression arrives"
+      ],
+      "answer": 2,
+      "explanation": "A stream-stream join stores the events of both sides, by key. Each new event is checked against the stored events of the other side. So it does not matter which partner arrives first.",
+      "wrongNotes": [
+        "This assumes events come in order, but the join is built for the opposite.",
+        "An inner join sends out only pairs, and an outer join waits for the time limit.",
+        "",
+        "The job keeps going; the click is just remembered on the side."
+      ],
+      "takeaway": "Both sides wait for each other, so order does not matter."
+    },
+    {
+      "id": "de.stream-joins.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A stream-stream join has no time limit. After a few weeks the job runs out of memory. Why?",
+      "options": [
+        "It keeps every event, as a match might still come",
+        "It sends out every pair again each time an event arrives",
+        "It keeps the whole table that it looks events up in",
+        "It reads both streams from the start for each new event"
+      ],
+      "answer": 0,
+      "explanation": "Without a limit, an impression from weeks ago could still be clicked, so nothing can be thrown away. A condition such as 'click within 10 minutes', plus watermarks, tells the job when an event can no longer match. Then it can be removed.",
+      "wrongNotes": [
+        "",
+        "A pair is sent once; it is the stored events that pile up.",
+        "That would be a stream-table join; here both sides are streams.",
+        "It uses stored state for matching and does not read old input again."
+      ],
+      "takeaway": "No time limit means nothing can ever be forgotten."
+    },
+    {
+      "id": "de.stream-joins.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "An orders stream is joined to a `customers` table. A customer changes country an hour after an order was processed. What happens to that order's output?",
+      "options": [
+        "It is sent out again with the new country",
+        "It is held back until the country is final",
+        "It is removed, as it no longer matches",
+        "It keeps the old country"
+      ],
+      "answer": 3,
+      "explanation": "In a stream-table join, each event looks up the current row once and is sent out immediately. The stream side is not stored. So the result shows the table as it was at that moment.",
+      "wrongNotes": [
+        "The order was not stored, so a later change in the table cannot trigger it.",
+        "A lookup happens at once; the job does not wait for the table to settle.",
+        "The customer's key is the same, and output already sent is not taken back.",
+        ""
+      ],
+      "takeaway": "Stream-table join: one look, one answer, no going back."
+    }
+  ]
+}

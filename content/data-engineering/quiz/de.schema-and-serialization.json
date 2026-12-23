@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.schema-and-serialization",
+  "questions": [
+    {
+      "id": "de.schema-and-serialization.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does serialization do?",
+      "options": [
+        "Turns an in-memory object into bytes",
+        "Turns bytes back into an object",
+        "Puts rows in order by their id",
+        "Locks a file so one job writes at a time"
+      ],
+      "answer": 0,
+      "explanation": "A file or a network can only carry a flat run of bytes, while a program holds objects such as dicts. Serialization converts the object so it can be saved or sent. The receiver deserializes to get an object again.",
+      "wrongNotes": [
+        "",
+        "That is the return trip, called deserialization.",
+        "'Serial' sounds like a sequence of numbers, but here it means a flat sequence of bytes.",
+        "That is about controlling access; serialization is about the form of the data."
+      ],
+      "takeaway": "Serialize to travel, deserialize to use."
+    },
+    {
+      "id": "de.schema-and-serialization.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "The same order takes 50 bytes as JSON and 13 bytes in a compact binary format. What did the binary version leave out?",
+      "options": [
+        "The field values",
+        "The text fields",
+        "The field names",
+        "The last few fields"
+      ],
+      "answer": 2,
+      "explanation": "JSON spells out every field name inside every record. A compact binary format writes only the values, one after another. The names live in the schema, so they do not need repeating in each record.",
+      "wrongNotes": [
+        "The values must be there, or the order could not be rebuilt.",
+        "Text such as the country is still stored; it is just not labelled.",
+        "",
+        "Binary formats keep every field; they save space by not repeating labels."
+      ],
+      "takeaway": "JSON labels every value every time; binary keeps the labels in the schema."
+    },
+    {
+      "id": "de.schema-and-serialization.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A writer encodes values in the order `order_id, amount, country` in a compact binary format. A reader decodes with a schema listing `amount, order_id, country`. What is the likely result?",
+      "options": [
+        "The reader matches the fields by name and is fine",
+        "Values land in the wrong fields, or decoding fails",
+        "The reader gets the right data but more slowly",
+        "The writer raises an error while saving the data"
+      ],
+      "answer": 1,
+      "explanation": "The bytes carry no labels, so the reader simply walks through them using its schema as a map. With a different map, the first bytes are read as an amount when they were an id. Writer and reader must therefore agree on the schema.",
+      "wrongNotes": [
+        "The bytes hold only values here, so there are no names in them to match on.",
+        "",
+        "Order is not a speed matter; it is how the reader knows which bytes belong to which field.",
+        "The writer finished long before and cannot know which schema a reader will pick."
+      ],
+      "takeaway": "Bytes without the right schema are a letter without the right alphabet."
+    },
+    {
+      "id": "de.schema-and-serialization.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A pipeline sometimes stores `amount` as the text `\"abc\"`, and reports break days later. How can a schema help most?",
+      "options": [
+        "The schema turns the text into the nearest number",
+        "The reader hides any record with a strange value",
+        "The file gets smaller, so bad values are easier to see",
+        "The writer checks types and rejects the record before storing it"
+      ],
+      "answer": 3,
+      "explanation": "A schema says `amount` must be a number. When the writer encodes against it, text does not fit and the write fails at once. The problem shows up at its source and not in a report days later.",
+      "wrongNotes": [
+        "A schema describes the expected type; it cannot guess what number was meant.",
+        "Hiding bad data late is not a schema's job, and it would leave totals silently wrong.",
+        "Smaller files are a real benefit, but size does not reveal a wrong type.",
+        ""
+      ],
+      "takeaway": "A schema is a door check: wrong type, no entry."
+    }
+  ]
+}

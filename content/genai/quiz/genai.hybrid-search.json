@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.hybrid-search",
+  "questions": [
+    {
+      "id": "genai.hybrid-search.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does hybrid search combine?",
+      "options": [
+        "Two vector searches that use different embedding models",
+        "A search of your documents and a search of the web",
+        "A search by the model and a search by a human expert",
+        "Keyword search and vector search on the same query"
+      ],
+      "answer": 3,
+      "explanation": "Keyword search catches exact codes, ids and names. Vector search catches meaning and paraphrases. Because each fails where the other is strong, running both covers more kinds of question.",
+      "wrongNotes": [
+        "Both would match by meaning and could still miss exact codes; the point is to mix two kinds of search.",
+        "That mixes two sources; hybrid search mixes two ways of matching.",
+        "No person is involved; both searches run automatically and their lists are merged.",
+        ""
+      ],
+      "takeaway": "One search reads the letters, the other reads the meaning."
+    },
+    {
+      "id": "genai.hybrid-search.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A team merges results by adding raw scores: BM25 gives values around 14, cosine similarity gives values below 1. What goes wrong?",
+      "options": [
+        "Vector search decides nearly everything, as cosine is more precise",
+        "Keyword search decides nearly everything, as its numbers are larger",
+        "Both searches count equally, but the final ranking takes longer",
+        "The sum is undefined, since the two searches return different units"
+      ],
+      "answer": 1,
+      "explanation": "The two scores live on different scales. Adding 0.83 to 14.2 barely changes it, so the vector side has almost no say. Using ranks avoids this, because first place means the same thing in every list.",
+      "wrongNotes": [
+        "Precision does not matter when adding; the bigger numbers dominate the sum.",
+        "",
+        "They do not count equally: a gap of a few BM25 points outweighs any cosine score.",
+        "The sum can be computed without error; it is just misleading."
+      ],
+      "takeaway": "Don't add metres to millimetres; compare places instead."
+    },
+    {
+      "id": "genai.hybrid-search.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Reciprocal rank fusion adds 1/(60 + rank) for each list a document is in. Which document ends up on top?",
+      "options": [
+        "One ranked 1st by keyword and missing from vector search",
+        "One ranked 1st by vector and missing from keyword search",
+        "One ranked 3rd by keyword and 2nd by vector search",
+        "One ranked 40th by keyword and 45th by vector search"
+      ],
+      "answer": 2,
+      "explanation": "The document in both lists gets 1/63 + 1/62, about 0.032. A lone first place gets just 1/61, about 0.016. RRF rewards agreement: good places in both lists beat one great place.",
+      "wrongNotes": [
+        "It gets only 1/61, about 0.016, while good places in both lists earn about twice as much.",
+        "A single first place gives about 0.016, which cannot match two good places.",
+        "",
+        "It earns points from both lists, but low ranks give only about 0.0195 in total."
+      ],
+      "takeaway": "Two bronze medals from different judges beat one lonely gold."
+    },
+    {
+      "id": "genai.hybrid-search.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Users of a support search type both 'E-4012' and 'my screen is frozen'. The search uses vectors only. Which problem will hybrid search mainly fix?",
+      "options": [
+        "The code query, where vectors blur similar-looking codes",
+        "The frozen screen query, where vectors need exact words",
+        "Both queries, since vector search cannot rank any results",
+        "Neither query, since fusion only changes the display order"
+      ],
+      "answer": 0,
+      "explanation": "To an embedding model, E-4012 and E-4021 both look like 'an error code', so they land almost together. Keyword search matches the exact string. The described problem was already served by meaning-based search.",
+      "wrongNotes": [
+        "",
+        "Vectors match meaning, so differently worded descriptions already work well.",
+        "Vector search ranks results fine; it is weak mainly on exact rare tokens.",
+        "Fusion also brings in documents that only the keyword search found."
+      ],
+      "takeaway": "Codes need letters matched; descriptions need meaning matched."
+    }
+  ]
+}

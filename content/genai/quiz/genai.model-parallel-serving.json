@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.model-parallel-serving",
+  "questions": [
+    {
+      "id": "genai.model-parallel-serving.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does pipeline parallelism give to each GPU?",
+      "options": [
+        "A block of consecutive layers",
+        "A slice of every layer's matrices",
+        "A full copy of the model",
+        "A share of the words in each prompt"
+      ],
+      "answer": 0,
+      "explanation": "Pipeline parallelism cuts the model by depth: one GPU might hold layers 1 to 40 and the next 41 to 80. A token's activations are computed on the first and handed over once to the second.",
+      "wrongNotes": [
+        "",
+        "That is tensor parallelism, which cuts the model by width.",
+        "Copies help when a model fits on one GPU, but here the weights are too big for that.",
+        "The model's weights are being split here, not the text."
+      ],
+      "takeaway": "Pipeline: each GPU owns some layers. Tensor: each GPU owns a slice of every layer."
+    },
+    {
+      "id": "genai.model-parallel-serving.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A model is split by layers over 2 GPUs. Only one request is running. What do the GPUs do?",
+      "options": [
+        "They halve the time, as each does half the work",
+        "They both work on the same layer at once",
+        "They take turns, so one is always idle",
+        "They swap layers so that both are always busy"
+      ],
+      "answer": 2,
+      "explanation": "The second GPU needs the activations from the first before it can start, and the first then waits for the next token. Many requests in flight keep both busy, like an assembly line.",
+      "wrongNotes": [
+        "Each does half the work, but one after the other, so a single request gets no faster.",
+        "That happens when every layer is split, which is tensor parallelism.",
+        "",
+        "Each GPU keeps its own block of layers; nothing moves but activations."
+      ],
+      "takeaway": "A pipeline is an assembly line: it needs many items to keep every station busy."
+    },
+    {
+      "id": "genai.model-parallel-serving.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why is tensor parallelism normally kept inside one server?",
+      "options": [
+        "Each GPU holds the whole model, and copying it between servers is slow",
+        "GPUs must combine results after every layer, so links must be fast",
+        "It passes data on only once per token, too little to need a network",
+        "It leaves most GPUs idle, so more servers would be wasted"
+      ],
+      "answer": 1,
+      "explanation": "Each GPU computes only part of each layer, so the parts must be joined before the next layer can begin. That happens many times per token, and slow links between servers would eat up the gain.",
+      "wrongNotes": [
+        "Each GPU holds only a slice of every layer, which is the point of splitting.",
+        "",
+        "One hand-off per stage describes pipeline parallelism, which is why that suits separate servers.",
+        "In tensor parallelism all GPUs work on each token at the same moment."
+      ],
+      "takeaway": "Tensor parallelism talks after every layer, so keep the talkers close."
+    },
+    {
+      "id": "genai.model-parallel-serving.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A 70B model needs 140 GB at 16-bit. Your GPUs hold 80 GB each. What should you check before splitting it?",
+      "options": [
+        "Whether shorter prompts let the weights fit on one GPU",
+        "Whether half of the layers can be left out to save space",
+        "Whether one GPU can run it slowly from its 80 GB",
+        "Whether a 4-bit version fits on one GPU with good quality"
+      ],
+      "answer": 3,
+      "explanation": "At 4 bits, or half a byte per weight, 70 billion weights take about 35 GB. That leaves room on one card for the KV cache, and avoids the communication that comes with splitting. Check quality on your own task first.",
+      "wrongNotes": [
+        "Shorter prompts shrink the KV cache, but the weights stay at 140 GB.",
+        "Every layer is needed to produce the answer; dropping half would break the model.",
+        "Too little memory means the weights cannot load on that GPU at all, not that they run slowly.",
+        ""
+      ],
+      "takeaway": "Try to shrink the model before you split it."
+    }
+  ]
+}

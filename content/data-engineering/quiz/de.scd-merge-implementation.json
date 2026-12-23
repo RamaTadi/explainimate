@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.scd-merge-implementation",
+  "questions": [
+    {
+      "id": "de.scd-merge-implementation.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "An incremental SCD Type 2 load runs a `MERGE` and then an `INSERT`. What is the job of the `MERGE`?",
+      "options": [
+        "Overwrite the changed values in the current rows",
+        "Delete the old versions that are no longer current",
+        "Close the current rows whose tracked values changed",
+        "Add a new version for every row in the staging batch"
+      ],
+      "answer": 2,
+      "explanation": "Type 2 keeps every version, so a change starts by ending the old one: `valid_to` is set and `is_current` becomes false. The `MERGE` does this only where a tracked value differs. The `INSERT` that follows opens the new versions.",
+      "wrongNotes": [
+        "Overwriting in place is Type 1; Type 2 must leave the old value readable, so it only ends that version.",
+        "Old versions are the history Type 2 exists to keep, so they are ended with a date, never deleted.",
+        "",
+        "Opening new versions is the second statement's job, and unchanged keys should get no new version at all."
+      ],
+      "takeaway": "Close the old version first, then open the new one."
+    },
+    {
+      "id": "de.scd-merge-implementation.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The `MERGE` has just closed changed rows. The next statement inserts every staged key that has no current row in the dimension. Which keys does it insert?",
+      "options": [
+        "Changed keys and brand-new keys",
+        "Only brand-new keys",
+        "Every key in the staging batch",
+        "Only the changed keys"
+      ],
+      "answer": 0,
+      "explanation": "The rule only asks one thing: is there a current row for this key? Changed keys lost theirs a moment ago and new keys never had one, so both get a fresh row. Unchanged keys still have a current row and are skipped.",
+      "wrongNotes": [
+        "",
+        "It is easy to forget that the `MERGE` just closed the changed keys, so they have no current row either.",
+        "Unchanged keys still have their current row, so the `NOT EXISTS` check skips them.",
+        "New customers never had a current row, so they pass the same check and get their first version."
+      ],
+      "takeaway": "After closing, 'no current row' means exactly 'changed or new'."
+    },
+    {
+      "id": "de.scd-merge-implementation.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A teammate tries to do the whole Type 2 load with one simple `MERGE` that matches on `customer_id` and `is_current`. Changed customers are closed, but their new version never appears. Why?",
+      "options": [
+        "`MERGE` can only work on tables with no history rows",
+        "The new version was inserted but the rerun removed it",
+        "The staging table must hold two rows for each changed key",
+        "A matched row can be updated or deleted, but not also inserted"
+      ],
+      "answer": 3,
+      "explanation": "A changed key needs two actions: update the old row and insert a new one. In a `MERGE`, that staged row is 'matched', so it goes down the update path and never reaches the insert path. That is why the load uses a second statement.",
+      "wrongNotes": [
+        "`MERGE` works fine on history tables; the limit is on how many actions one matched row can trigger.",
+        "Nothing in the load deletes rows; the new version was never created in the first place.",
+        "Staging should hold one row per key; duplicates would make several rows match the same target.",
+        ""
+      ],
+      "takeaway": "One matched row, one action: a change needs two actions, so use two statements."
+    },
+    {
+      "id": "de.scd-merge-implementation.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "The nightly SCD2 load finished, but the scheduler runs it again with the same batch. The load is the standard close-then-insert pair. What happens to the dimension?",
+      "options": [
+        "Each staged customer gets a duplicate current row",
+        "Nothing changes",
+        "The new versions are closed and opened again",
+        "The first run's history is erased"
+      ],
+      "answer": 1,
+      "explanation": "On the second run the current rows already hold the staged values, so the `MERGE` finds no difference to close. Every key also has a current row, so the `INSERT` adds nothing. A load that can be repeated without extra effect is called idempotent.",
+      "wrongNotes": [
+        "A plain append would do this, but the insert skips any key that already has a current row.",
+        "",
+        "Closing needs a tracked value to differ, and the current rows already match the batch.",
+        "No step deletes rows, so past versions stay exactly as they were."
+      ],
+      "takeaway": "Compare before you write, and a rerun finds nothing left to do."
+    }
+  ]
+}

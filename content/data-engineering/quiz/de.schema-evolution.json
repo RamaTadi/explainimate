@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.schema-evolution",
+  "questions": [
+    {
+      "id": "de.schema-evolution.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A new schema adds the field `coupon` with a default of null. A reader using the new schema opens old Avro records that have no `coupon`. What happens?",
+      "options": [
+        "Reading fails, as the field is missing",
+        "The old records are skipped",
+        "The old files are rewritten with `coupon`",
+        "`coupon` is filled with null"
+      ],
+      "answer": 3,
+      "explanation": "Avro decodes the record with the schema it was written with, then maps the fields by name onto the reader's schema. A field only the reader knows gets its default. This makes the change backward compatible: new readers can read old data.",
+      "wrongNotes": [
+        "It would fail only if the new field had no default to fall back on.",
+        "Schema matching works field by field; it does not throw whole records away.",
+        "Nothing on disk changes; the gap is filled while reading.",
+        ""
+      ],
+      "takeaway": "A default is the answer to 'what if the old data never had this?'"
+    },
+    {
+      "id": "de.schema-evolution.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team renames `amount` to `total` in its Avro schema. The data is the same, yet new readers fail on old files. Why?",
+      "options": [
+        "Fields are matched by position, so every later field moves by one place",
+        "Fields are matched by name, so `total` looks like a new field with no value",
+        "Old files are deleted as soon as a schema changes",
+        "A renamed field must also change its type to be valid"
+      ],
+      "answer": 1,
+      "explanation": "Avro has no idea that `total` is the old `amount`. It sees one field that vanished and another that appeared. Old records have nothing called `total`, and with no default the read fails.",
+      "wrongNotes": [
+        "Avro matches the two schemas by name, and a rename does not move any field.",
+        "",
+        "A schema change does not touch stored files; the failure is in matching.",
+        "A rename has nothing to do with type, and changing the type would add a second break."
+      ],
+      "takeaway": "To a schema, a rename is a delete plus an add."
+    },
+    {
+      "id": "de.schema-evolution.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "An old reader, still on last year's schema, can read records written with this year's schema. What is this called?",
+      "options": [
+        "Backward compatibility",
+        "Full compatibility",
+        "Forward compatibility",
+        "Schema-on-read"
+      ],
+      "answer": 2,
+      "explanation": "The name is seen from the reader's side. An old reader that copes with data from its future is forward compatible, because it ignores the fields it does not know. A new reader that copes with data from its past is backward compatible.",
+      "wrongNotes": [
+        "That is the other direction: new readers reading old data.",
+        "Full means both directions work, and only one is described here.",
+        "",
+        "That is about when a schema is applied, not whether two versions fit together."
+      ],
+      "takeaway": "Forward: old reader, future data. Backward: new reader, past data."
+    }
+  ]
+}

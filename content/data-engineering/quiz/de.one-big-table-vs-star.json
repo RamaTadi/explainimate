@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.one-big-table-vs-star",
+  "questions": [
+    {
+      "id": "de.one-big-table-vs-star.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What makes a table a \"one big table\" (OBT)?",
+      "options": [
+        "It holds more rows than any other table in the warehouse",
+        "It stores all of a company's raw data in a single place",
+        "It has links to many dimension tables around it",
+        "Each fact row already carries its dimension attributes"
+      ],
+      "answer": 3,
+      "explanation": "In an OBT, details such as the customer's region and the product's category are copied onto every sale. The joins were done once, when the table was built. Queries can then group by those columns without any join.",
+      "wrongNotes": [
+        "\"Big\" is about width here: joined-in columns, not a record number of rows.",
+        "That describes a lake; an OBT is a modelled table for a set of questions.",
+        "That is a star schema, where the joins still happen in each query.",
+        ""
+      ],
+      "takeaway": "OBT: join once when building, never when querying."
+    },
+    {
+      "id": "de.one-big-table-vs-star.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A customer's region is corrected. How much must change in a star schema, compared with a one big table?",
+      "options": [
+        "Star: all of that customer's sales. OBT: one wide row",
+        "Star: one dimension row. OBT: all of that customer's sales",
+        "Star: one dimension row. OBT: one wide row",
+        "Star: nothing. OBT: nothing, as the join finds the region"
+      ],
+      "answer": 1,
+      "explanation": "The star stores the region once, in the customer dimension, and queries look it up. The wide table copied it onto every sale of that customer, so each of those rows must be rewritten. That is the price of avoiding joins.",
+      "wrongNotes": [
+        "This is swapped: the wide table repeats the region on each sale, while the star keeps it in one place.",
+        "",
+        "The wide table has no single row per customer; the region is copied onto every sale.",
+        "The region is stored data that must be corrected somewhere, and an OBT does no join when queried."
+      ],
+      "takeaway": "Copy a value everywhere, and you must fix it everywhere."
+    },
+    {
+      "id": "de.one-big-table-vs-star.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Colleagues object that a 60-column wide table must be slow, as each query reads all 60 columns. The warehouse stores data by column. Are they right?",
+      "options": [
+        "Yes, but only because the repeated values take much space",
+        "Yes, since every row must be loaded whole before use",
+        "No, a query reads only the columns that it names",
+        "No, as the warehouse quietly splits it back into a star"
+      ],
+      "answer": 2,
+      "explanation": "In a columnar warehouse, each column is stored on its own, so unused columns are simply not read. Repeated values such as the same region also compress very well. The real cost of a wide table is keeping its copies up to date, not its width.",
+      "wrongNotes": [
+        "Repeated values next to each other compress very well, so they add little.",
+        "That is how row storage behaves; column storage keeps each column separately.",
+        "",
+        "The table stays wide; it is column storage that makes the width cheap."
+      ],
+      "takeaway": "With column storage, width is cheap; updates are not."
+    }
+  ]
+}

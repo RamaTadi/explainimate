@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.gpu-memory",
+  "questions": [
+    {
+      "id": "genai.gpu-memory.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "About how much GPU memory do the weights of a 7-billion-parameter model need at 16-bit (2 bytes each)?",
+      "options": [
+        "About 7 GB",
+        "About 14 GB",
+        "About 3.5 GB",
+        "About 112 GB"
+      ],
+      "answer": 1,
+      "explanation": "Weight memory is parameters times bytes per parameter. Seven billion times 2 bytes is 14 billion bytes, or about 14 GB. Storing each weight in fewer bits, called quantization, shrinks this in proportion.",
+      "wrongNotes": [
+        "This counts one byte per parameter, which is the 8-bit case.",
+        "",
+        "This is half a byte per parameter, which is the 4-bit case.",
+        "This is roughly what training needs, with gradients and optimizer state, not just the weights."
+      ],
+      "takeaway": "Billions of parameters × bytes each = gigabytes of weights."
+    },
+    {
+      "id": "genai.gpu-memory.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A 14 GB model loads fine on a 24 GB GPU and serves one chat well. With several long chats at once, it runs out of memory. What is growing?",
+      "options": [
+        "The weights, which are copied again for every chat",
+        "The gradients, which are stored for each new token",
+        "The KV cache, which grows with tokens and with chats",
+        "The activations, which are kept until the chat ends"
+      ],
+      "answer": 2,
+      "explanation": "For every token in every active chat, the model stores keys and values in each layer. Long chats and many users multiply this. The weights decide whether the model loads; the KV cache decides how many users fit.",
+      "wrongNotes": [
+        "All chats share a single copy of the weights, so they stay at 14 GB.",
+        "Gradients are needed for training; serving chats does not compute them.",
+        "",
+        "During inference these are small and freed after each step, so they do not pile up."
+      ],
+      "takeaway": "Weights are the furniture; the KV cache is the guests who keep arriving."
+    },
+    {
+      "id": "genai.gpu-memory.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why does training a model need far more memory than running it?",
+      "options": [
+        "It must keep the entire training dataset in GPU memory throughout",
+        "It has a KV cache for each of the examples seen so far in training",
+        "It needs a larger model, which is cut down once training is over",
+        "It also stores a gradient and optimizer averages for every weight"
+      ],
+      "answer": 3,
+      "explanation": "Running a model only reads the weights. Training must also hold how each weight should change and the optimizer's running averages for it. That comes to roughly 16 bytes per parameter instead of 2.",
+      "wrongNotes": [
+        "Data is loaded in batches; the big extra cost is per weight, not per example.",
+        "The KV cache is for generating text step by step; it is not what makes training so large.",
+        "The number of parameters is the same in training and in use.",
+        ""
+      ],
+      "takeaway": "To use a weight, store it; to train it, store its whole diary too."
+    },
+    {
+      "id": "genai.gpu-memory.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "You switch a model's weights from 16-bit to 4-bit but leave the KV cache at 16-bit. What happens to memory use?",
+      "options": [
+        "Weights shrink about 4×; the cache per token stays the same",
+        "Weights and cache both shrink about 4×, as they are linked",
+        "Weights stay the same; the cache per token shrinks about 4×",
+        "Weights shrink about 4×; the cache grows to make up for it"
+      ],
+      "answer": 0,
+      "explanation": "Weights and cache are two separate parts of the memory budget. Using 4 bits instead of 16 cuts weight memory to a quarter. The cache is unchanged per token, but the freed space leaves room for more chats.",
+      "wrongNotes": [
+        "",
+        "They are stored separately, so changing the weights' format does not change the cache's.",
+        "This is reversed: the weights are the part that was stored in fewer bits.",
+        "The cache size depends on layers, width, tokens and its own number format, not on the weights' format."
+      ],
+      "takeaway": "Quantizing the weights frees space; it does not shrink the cache by itself."
+    }
+  ]
+}

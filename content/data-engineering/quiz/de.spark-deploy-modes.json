@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.spark-deploy-modes",
+  "questions": [
+    {
+      "id": "de.spark-deploy-modes.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does Spark's deploy mode decide?",
+      "options": [
+        "How many executors there are",
+        "Which files are read",
+        "How rows are partitioned",
+        "Where the driver runs"
+      ],
+      "answer": 3,
+      "explanation": "The driver is the one process that runs your program and coordinates the executors. In client mode it runs on the machine you submitted from. In cluster mode it runs on a machine inside the cluster.",
+      "wrongNotes": [
+        "That is a resource setting; the mode concerns only the driver's location.",
+        "Your program chooses the files, whatever the mode.",
+        "Partitioning depends on the input and shuffle settings.",
+        ""
+      ],
+      "takeaway": "Deploy mode answers one question: where does the driver live?"
+    },
+    {
+      "id": "de.spark-deploy-modes.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "You submit a long job from your laptop in client mode, then close the lid. The job dies, though the cluster is healthy. Why?",
+      "options": [
+        "The executors were running on your laptop",
+        "The driver was running on your laptop",
+        "The input data was streaming from your laptop",
+        "The cluster stops jobs when a user goes offline"
+      ],
+      "answer": 1,
+      "explanation": "In client mode the driver lives on the machine that submitted the job. When the laptop sleeps, the driver goes with it. The executors have nobody to report to, so the whole application fails.",
+      "wrongNotes": [
+        "In client mode the executors still run in the cluster; only the driver is local.",
+        "",
+        "Executors read data from storage; the laptop held the coordinator, not the data.",
+        "The cluster does not check on users; it lost contact with the driver."
+      ],
+      "takeaway": "Client mode: close the laptop, lose the driver, lose the job."
+    },
+    {
+      "id": "de.spark-deploy-modes.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which mode fits a nightly production job started by a scheduler, and why?",
+      "options": [
+        "Client mode, as the output prints on the machine that submitted the job",
+        "Local mode, as it avoids the cost of sending data over the network at all",
+        "Cluster mode, as the job survives if the submitting machine goes away",
+        "Client mode, as the driver sits closer to the executors"
+      ],
+      "answer": 2,
+      "explanation": "In cluster mode your program is shipped to the cluster and the driver starts there. The submitting machine can disconnect as soon as the job is accepted. The logs are kept in the cluster, too.",
+      "wrongNotes": [
+        "Nobody is watching a screen at night, and the job would depend on that machine.",
+        "Local mode uses one machine, so it cannot handle data that needs a cluster.",
+        "",
+        "It is the other way round: a driver inside the cluster is nearer to them."
+      ],
+      "takeaway": "Watching it live? Client. Walking away? Cluster."
+    },
+    {
+      "id": "de.spark-deploy-modes.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "You run `spark-submit --master \"local[4]\" job.py` on a laptop connected to a large cluster. Where does the work happen?",
+      "options": [
+        "In one process on the laptop, using 4 threads",
+        "On 4 machines of the cluster, managed by the laptop",
+        "On the whole cluster, but with only 4 tasks in total",
+        "In 4 separate executor processes on the laptop"
+      ],
+      "answer": 0,
+      "explanation": "Local mode uses no cluster at all. The driver and the work share one process, and the 4 threads play the role of executor cores. That is ideal for tests and small samples.",
+      "wrongNotes": [
+        "",
+        "The 4 counts threads on this machine, not cluster machines.",
+        "Local mode never contacts a cluster, however large it is.",
+        "Threads inside a single process stand in for executor cores here."
+      ],
+      "takeaway": "`local[4]` is a pretend cluster: one process, four threads."
+    }
+  ]
+}

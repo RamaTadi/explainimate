@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.overwrite-vs-append",
+  "questions": [
+    {
+      "id": "de.overwrite-vs-append.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A daily job uses `INSERT INTO sales SELECT ...` for one day. The job is run twice by mistake. What is in the table for that day?",
+      "options": [
+        "Every row twice",
+        "Every row once, as the second run replaces the first",
+        "Every row once, as identical rows are ignored",
+        "No rows, as the two runs cancel each other out"
+      ],
+      "answer": 0,
+      "explanation": "A plain insert is an append: it adds rows to whatever is already in the table. It does not know that the same day was loaded before. So a rerun doubles that day's rows, and the totals double as well.",
+      "wrongNotes": [
+        "",
+        "That would be an overwrite; a plain insert only adds rows.",
+        "A plain insert does not compare rows with what is there; matching on a key needs a merge.",
+        "Nothing is removed by an insert, so the rows of both runs remain."
+      ],
+      "takeaway": "Append has no memory: run it twice, get it twice."
+    },
+    {
+      "id": "de.overwrite-vs-append.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A Spark job runs daily with one day of data and `mode(\"overwrite\")` on a partitioned table, using default settings. After the second day, only that day is left. Why?",
+      "options": [
+        "The second day's rows had the same keys as the first day's",
+        "The partitions were too small, so Spark merged them into one",
+        "The overwrite replaced the whole table, not one partition",
+        "The first day's data was never written to the table at all"
+      ],
+      "answer": 2,
+      "explanation": "By default, a plain overwrite in Spark clears the whole table before writing the new data, even when the table is partitioned. So one day's data replaces all the others. Name the partition, or use dynamic partition overwrite, to replace only the partitions present in the new data.",
+      "wrongNotes": [
+        "A plain overwrite does not look at keys; that is how a merge works.",
+        "Spark does not combine a table's partitions on write; the older days were deleted.",
+        "",
+        "It was there until the second run removed it."
+      ],
+      "takeaway": "Before you overwrite, ask: overwrite how much?"
+    },
+    {
+      "id": "de.overwrite-vs-append.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An `orders` feed sends new orders, and also existing orders whose status has changed. Reruns must be safe. Which write mode fits?",
+      "options": [
+        "Append every incoming row",
+        "Overwrite the whole table",
+        "Append, then never rerun the job",
+        "Merge on `order_id`"
+      ],
+      "answer": 3,
+      "explanation": "A merge, also called an upsert, looks up each incoming row by its key. If the order exists, it is updated; if not, it is inserted. Running it again finds the same keys and gives the same result, at the cost of looking up each key.",
+      "wrongNotes": [
+        "Each status change would add another row for the same order, and reruns would add more.",
+        "The feed contains only new and changed orders, so all other orders would be lost.",
+        "Even without reruns, every changed order would appear more than once.",
+        ""
+      ],
+      "takeaway": "Rows that can change need a key and a merge."
+    },
+    {
+      "id": "de.overwrite-vs-append.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A job rebuilds one full day of sales on every run. Why is overwriting that day's partition usually a better choice than a merge?",
+      "options": [
+        "It keeps the old rows, so that both versions are stored",
+        "It is safe to rerun and avoids looking up every key",
+        "It is the only one of the two that is safe to rerun",
+        "It can update single rows inside many different days"
+      ],
+      "answer": 1,
+      "explanation": "The run owns the entire day, so it can replace that partition with a fresh result. Other days are untouched, and a rerun gives the same content. A merge would also work, but it would check every incoming key against the table for no benefit.",
+      "wrongNotes": [
+        "An overwrite removes the partition's old rows; keeping both would be appending.",
+        "",
+        "A merge on a key is safe to rerun as well; it just costs more.",
+        "That is the strength of a merge, while an overwrite replaces a whole partition."
+      ],
+      "takeaway": "Own the whole slice? Swap the slice."
+    }
+  ]
+}

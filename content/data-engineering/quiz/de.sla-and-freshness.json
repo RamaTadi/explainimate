@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.sla-and-freshness",
+  "questions": [
+    {
+      "id": "de.sla-and-freshness.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "The team is alerted whenever a job fails. One day the sales table is five hours old, yet no alert came. What is the likely reason?",
+      "options": [
+        "The load failed, but alerts skip old tables",
+        "The load was waiting on a late file, so nothing failed",
+        "The table was read too often, which made it old",
+        "The SLA was not broken, so the alert was held back"
+      ],
+      "answer": 1,
+      "explanation": "A job that is waiting is not a failed job, so a failure alert stays silent. Meanwhile the newest data keeps getting older. Only a check on the data's age, now minus the last load, notices this.",
+      "wrongNotes": [
+        "A failure would have fired the alert; being late is a different problem.",
+        "",
+        "Reading does not change age; only a new load makes the data fresher.",
+        "This alert watches for job failures and knows nothing about an SLA."
+      ],
+      "takeaway": "Green does not mean fresh: watch the age of the data, not just the job."
+    },
+    {
+      "id": "de.sla-and-freshness.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A team promises users 'never more than 2 hours old' and sets its own alert at 1.5 hours. What are these two numbers called?",
+      "options": [
+        "2 hours is the SLO, 1.5 hours is the SLA",
+        "2 hours is the SLA, 1.5 hours is the SLI",
+        "Both are SLAs, one for each group of people",
+        "2 hours is the SLA, 1.5 hours is the SLO"
+      ],
+      "answer": 3,
+      "explanation": "The SLA is what users were promised. The SLO is stricter on purpose, so that crossing it warns the team while there is still time to act. The gap between them is the time you have to fix things.",
+      "wrongNotes": [
+        "The agreement is the promise made to users; the objective is the team's own target.",
+        "The SLI is the measured value, such as the actual age right now.",
+        "Only the promise to users is an agreement; the stricter number is internal.",
+        ""
+      ],
+      "takeaway": "SLA is the promise; SLO is the early warning."
+    },
+    {
+      "id": "de.sla-and-freshness.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Loads finish on time every hour. But phones send their events 6 hours late. You compare `now() - MAX(loaded_at)` with `now() - MAX(event_time)`. What do you see?",
+      "options": [
+        "The first looks healthy; the second shows a long delay",
+        "The first shows a long delay; the second looks healthy",
+        "Both look healthy, as every load finished on time",
+        "Both show a long delay, as they measure the same thing"
+      ],
+      "answer": 0,
+      "explanation": "`loaded_at` answers 'when did my pipeline last deliver?'. `event_time` answers 'how far behind the real world am I?', and that includes delay before the pipeline. Here the pipeline is fine but the source is late.",
+      "wrongNotes": [
+        "",
+        "This swaps them: `loaded_at` only knows about your loads, and they are on time.",
+        "Event time is when things happened, so it exposes delay before your pipeline.",
+        "They start from different moments: one when data landed, one when the event occurred."
+      ],
+      "takeaway": "`loaded_at` checks your pipeline; `event_time` checks reality."
+    }
+  ]
+}

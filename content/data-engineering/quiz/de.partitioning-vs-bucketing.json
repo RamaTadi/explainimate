@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.partitioning-vs-bucketing",
+  "questions": [
+    {
+      "id": "de.partitioning-vs-bucketing.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "How does the number of pieces grow in each layout when the number of distinct values goes up?",
+      "options": [
+        "Partitioning: more folders. Bucketing: stays the same",
+        "Partitioning: stays the same. Bucketing: more files",
+        "Partitioning: more folders. Bucketing: more files",
+        "Partitioning: stays the same. Bucketing: stays the same"
+      ],
+      "answer": 0,
+      "explanation": "Partitioning creates one folder for each distinct value. Bucketing computes `hash(key) % N`, which always gives one of N buckets, for ten customers or for ten million. That is why columns with many values suit bucketing.",
+      "wrongNotes": [
+        "",
+        "This is swapped: bucketing fixes its number of files in advance.",
+        "The hash is taken modulo a fixed number, so new values go into existing buckets.",
+        "Each new partition value needs its own folder, so partitioning does grow."
+      ],
+      "takeaway": "Partitions follow the values; buckets are a number you pick."
+    },
+    {
+      "id": "de.partitioning-vs-bucketing.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Two huge tables are joined on `customer_id` many times a day. There are millions of customers. Which layout helps this join most?",
+      "options": [
+        "Partition both by `customer_id`, for one folder each",
+        "Bucket both by `customer_id`, with the same bucket count",
+        "Partition both by order date, so that fewer days are read",
+        "Bucket both by order date, with the same bucket count"
+      ],
+      "answer": 1,
+      "explanation": "Hashing the same key into the same number of buckets puts equal customers in matching buckets. The engine can then join bucket by bucket, without a shuffle, which means sending rows across the network. The number of files stays under control despite the many customers.",
+      "wrongNotes": [
+        "Millions of customers would mean millions of tiny folders.",
+        "",
+        "That helps date filters, but one customer's rows would still be spread over many folders.",
+        "Buckets help only on the hashed column, and the join is on `customer_id`."
+      ],
+      "takeaway": "Same key, same bucket count: bucket i only ever meets bucket i."
+    },
+    {
+      "id": "de.partitioning-vs-bucketing.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`orders` is bucketed by `customer_id` and has no partitions. A query with `WHERE dt = '2025-01-02'` still reads every bucket. Why?",
+      "options": [
+        "The table has too few buckets to be able to skip any",
+        "The hash of the date does not match any of the buckets",
+        "Buckets can only be skipped when two tables are joined",
+        "Any bucket may contain orders from that day"
+      ],
+      "answer": 3,
+      "explanation": "Rows were placed by the hash of `customer_id`, which has nothing to do with the date. So orders from one day are scattered over all buckets, and none can be ruled out. Partitioning by `dt` and bucketing by customer inside each day would help both queries.",
+      "wrongNotes": [
+        "More buckets would not help, as each could still hold some orders from that day.",
+        "The buckets were made from `customer_id`, so the date's hash is never used.",
+        "A lookup by `customer_id` can use a single bucket; the filter here is on another column.",
+        ""
+      ],
+      "takeaway": "A layout only helps queries that use its column."
+    }
+  ]
+}

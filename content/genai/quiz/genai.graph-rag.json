@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.graph-rag",
+  "questions": [
+    {
+      "id": "genai.graph-rag.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In graph RAG, what does the knowledge graph store?",
+      "options": [
+        "Chunks, joined by how similar their embeddings are",
+        "Entities, joined by labelled relations between them",
+        "Questions, joined to the answers given in the past",
+        "Words, joined whenever they occur in one sentence"
+      ],
+      "answer": 1,
+      "explanation": "An LLM reads the documents and extracts triples such as (Project Atlas, led_by, Meera Rao). Each entity becomes a dot and each relation a labelled arrow. Retrieval then follows arrows instead of comparing text similarity.",
+      "wrongNotes": [
+        "That is similarity search drawn as a graph; graph RAG links things by stated facts.",
+        "",
+        "That would be a cache of past answers, not a map of facts from documents.",
+        "Appearing together is not a relation; the edge must say how two things relate."
+      ],
+      "takeaway": "Dots are things, arrows are facts."
+    },
+    {
+      "id": "genai.graph-rag.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Chunk 1 says 'Project Atlas is led by Meera Rao.' Chunk 2 says 'Meera Rao works in the Pune office.' Vector search fails on 'Which office does the lead of Project Atlas work in?' Why?",
+      "options": [
+        "Chunk 2 never mentions Atlas, so it scores low for the question",
+        "Chunk 1 is too short to be turned into a useful embedding",
+        "Vector search returns one chunk only, so it stops at chunk 1",
+        "Names of people and places cannot be embedded as vectors"
+      ],
+      "answer": 0,
+      "explanation": "The question needs two facts chained together. Vector search looks for text that resembles the question, and chunk 2 does not mention Atlas or a project lead. Only by knowing the first fact can you see that the second one matters.",
+      "wrongNotes": [
+        "",
+        "Chunk 1 is found without trouble, since it mentions Atlas and leading.",
+        "It can return many chunks; the trouble is that chunk 2 does not resemble the question.",
+        "Any text can be embedded; here the link between two facts is what is missing."
+      ],
+      "takeaway": "If you need fact 1 to know that fact 2 matters, similarity alone will miss it."
+    },
+    {
+      "id": "genai.graph-rag.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which question gains the most from adding graph RAG to a company search?",
+      "options": [
+        "What does the travel policy say about taxi expenses?",
+        "How do I reset the password for my office laptop?",
+        "Who manages the person who approved the Orion budget?",
+        "What is the opening time of the Pune office canteen?"
+      ],
+      "answer": 2,
+      "explanation": "This question chains facts: find who approved the budget, then find that person's manager. The two facts probably sit in different documents. A graph can follow approved_by and then reports_to.",
+      "wrongNotes": [
+        "One passage holds the answer, so ordinary vector search handles it well.",
+        "This is a single lookup that closely resembles its answer passage.",
+        "",
+        "This is one fact in one place, with no chain of relations to follow."
+      ],
+      "takeaway": "Count the hops: one hop suits vector search, two or more suit a graph."
+    },
+    {
+      "id": "genai.graph-rag.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why is graph RAG usually added next to vector search rather than replacing it?",
+      "options": [
+        "Building the graph is free, but following its edges is slower than reading",
+        "The graph holds no source text, so answers from it can never cite a chunk",
+        "The graph answers every question, but its answers are too long for a prompt",
+        "Building and updating the graph is costly, and most questions need one fact"
+      ],
+      "answer": 3,
+      "explanation": "An LLM must read every document to extract triples, and it makes mistakes. Names must be merged and the graph rebuilt when documents change. Single-fact questions do not need any of that, so vector search stays the default.",
+      "wrongNotes": [
+        "The building step is the expensive one: an LLM call over every document.",
+        "Each triple can remember its source chunk, so answers can be traced back.",
+        "It does not answer everything; missing or wrong edges silently break answers.",
+        ""
+      ],
+      "takeaway": "Use the expensive map only for journeys with more than one stop."
+    }
+  ]
+}

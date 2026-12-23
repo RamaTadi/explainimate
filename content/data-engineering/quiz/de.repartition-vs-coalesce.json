@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.repartition-vs-coalesce",
+  "questions": [
+    {
+      "id": "de.repartition-vs-coalesce.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Why is `coalesce` usually cheaper than `repartition` in Spark?",
+      "options": [
+        "It compresses the rows before it sends them to other machines",
+        "It moves only the rows of the largest partitions to new places",
+        "It drops the empty partitions and leaves the others as they are",
+        "It merges partitions on the same executor, without a shuffle"
+      ],
+      "answer": 3,
+      "explanation": "`coalesce` joins partitions that already sit on the same executor, so no rows cross the network. `repartition` sends rows to new partitions everywhere, which is a full shuffle. The price of the cheap way is that sizes can be uneven.",
+      "wrongNotes": [
+        "It doesn't need to send rows at all, which is why it is cheap.",
+        "It does not balance sizes; it glues whole neighbouring partitions together.",
+        "It merges partitions to reach the requested count, whether or not they are empty.",
+        ""
+      ],
+      "takeaway": "Coalesce glues neighbours; repartition deals all the cards again."
+    },
+    {
+      "id": "de.repartition-vs-coalesce.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A DataFrame has 8 partitions. How many does it have after `df.coalesce(12)`?",
+      "options": [
+        "8",
+        "12",
+        "4",
+        "1"
+      ],
+      "answer": 0,
+      "explanation": "`coalesce` can only merge existing partitions, so it can only lower their number. If you ask for more, nothing changes and no error is raised. To raise the number, rows must be spread out again, and that needs `repartition`.",
+      "wrongNotes": [
+        "",
+        "`repartition(12)` would give this, but `coalesce` cannot split partitions.",
+        "The number in brackets is the target count, not an amount to subtract from or add to the current one.",
+        "It would merge down to one only if you asked for `coalesce(1)`."
+      ],
+      "takeaway": "Coalesce only goes down; to go up, repartition."
+    },
+    {
+      "id": "de.repartition-vs-coalesce.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A heavy job ends with `coalesce(1)` to write a single file. The heavy step before it now runs as one slow task. Why, and what helps?",
+      "options": [
+        "The merge needs a shuffle; `coalesce(2)` would avoid this shuffle",
+        "No shuffle separates them; `repartition(1)` keeps the step parallel",
+        "The file is too large; writing it as CSV would make the step parallel",
+        "The executor is out of memory; caching would split the work up again"
+      ],
+      "answer": 1,
+      "explanation": "`coalesce` is narrow, so it runs in the same stage as the work before it. With one output partition, that whole stage can shrink to a single task. `repartition(1)` adds a shuffle, so the heavy step keeps its many tasks and only the final write is single.",
+      "wrongNotes": [
+        "`coalesce` never shuffles here, and that is exactly why the earlier step is affected.",
+        "",
+        "The output format does not decide how many tasks the step before it uses.",
+        "Nothing points to memory, and caching does not change the number of tasks."
+      ],
+      "takeaway": "A shuffle can be worth it: it shields the heavy work from the final squeeze."
+    }
+  ]
+}

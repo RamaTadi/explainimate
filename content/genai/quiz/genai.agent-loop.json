@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.agent-loop",
+  "questions": [
+    {
+      "id": "genai.agent-loop.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What are the three repeating moves of the agent loop, in order?",
+      "options": [
+        "Run every tool, append the results, call the model once",
+        "Call the model, run the tool it asks for, append the result",
+        "Call the model, append its reply, retrain on the new messages",
+        "Append the result, call the model, let the model run the tool"
+      ],
+      "answer": 1,
+      "explanation": "The moves are think, act and observe. The model decides the next step, the app runs the tool, and the result joins the messages. The next call can then use what just happened.",
+      "wrongNotes": [
+        "The model chooses one tool at a time from what it has seen; running everything first skips that choice.",
+        "",
+        "Nothing is trained during a run; the agent learns only through its message list.",
+        "The model only writes a request; the app's code is what runs the tool."
+      ],
+      "takeaway": "Think, act, observe, repeat."
+    },
+    {
+      "id": "genai.agent-loop.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Look at this agent loop:\n\n```python\nfor step in range(10):\n    reply = llm(messages)\n    if reply[\"tool\"] is None:\n        return reply[\"text\"]\n    result = run_tool(reply[\"tool\"])\nreturn \"stopped\"\n```\n\nThe agent keeps asking for the same tool. Why?",
+      "options": [
+        "The loop allows only 10 steps, which is too few",
+        "The loop returns before the tool has been run",
+        "The model forgets because it is retrained each turn",
+        "The tool result is never added to `messages`"
+      ],
+      "answer": 3,
+      "explanation": "The model keeps no memory between calls, so `messages` is all it knows. The result is saved in a variable but never appended, so every call has the same input and leads to the same request. Adding `messages.append(result)` completes the observe step.",
+      "wrongNotes": [
+        "More steps would only repeat the same request more times, since the input never changes.",
+        "It returns only when no tool is requested; otherwise `run_tool` does run.",
+        "The model is never retrained here; it simply receives the same messages every time.",
+        ""
+      ],
+      "takeaway": "No append, no observation: the model cannot know what you never sent back."
+    },
+    {
+      "id": "genai.agent-loop.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "In a basic agent loop, what normally tells the app that the agent believes the goal is met?",
+      "options": [
+        "The model replies with text and no tool request",
+        "The model's reply is shorter than its last reply",
+        "A tool returns a result without any error",
+        "The message list reaches the context window limit"
+      ],
+      "answer": 0,
+      "explanation": "While the agent needs more work done, it asks for a tool. When it answers in plain text instead, the loop treats that as the final answer. This is still only the model's claim, so a real check such as running tests is wise.",
+      "wrongNotes": [
+        "",
+        "Length carries no signal; a short reply can still contain a tool request.",
+        "One successful tool call is just a step, and more may be needed after it.",
+        "Running out of room is a failure to handle, not a sign of success."
+      ],
+      "takeaway": "No tool request means \"I think I'm finished\"."
+    },
+    {
+      "id": "genai.agent-loop.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An agent has a perfect stop check for \"goal met\" but no step limit. Why is that still a problem?",
+      "options": [
+        "The goal check runs only after a limit has been set in the code",
+        "The model needs the limit in order to plan its steps properly",
+        "A confused agent may never reach the goal, so it never stops",
+        "The message list stays the same size, so it wastes no tokens"
+      ],
+      "answer": 2,
+      "explanation": "The goal exit works only if the agent gets there. If it keeps repeating a failing action, that condition is never true and each turn costs another model call. A limit on steps, cost or time gives the loop an exit that does not depend on success.",
+      "wrongNotes": [
+        "The two exits are independent; the goal check works without any limit.",
+        "The limit is enforced by the app; the model may not even know that it exists.",
+        "",
+        "The list grows every turn, which makes an endless run more costly, not free."
+      ],
+      "takeaway": "One exit for success, one exit for never getting there."
+    }
+  ]
+}

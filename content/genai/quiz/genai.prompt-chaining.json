@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.prompt-chaining",
+  "questions": [
+    {
+      "id": "genai.prompt-chaining.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is prompt chaining?",
+      "options": [
+        "One long prompt that lists all the jobs in the right order",
+        "The same prompt sent many times to pick the best reply",
+        "Small prompts in a row, each feeding the next",
+        "A chat in which the user keeps asking follow-up questions"
+      ],
+      "answer": 2,
+      "explanation": "One big task is split into single jobs, such as extract, classify, draft and check. The output of each prompt becomes part of the next prompt's input.",
+      "wrongNotes": [
+        "That is the single big prompt which chaining replaces, and it often drops a job.",
+        "Repeating one prompt does not split the task into different jobs.",
+        "",
+        "A chain is a pipeline built by the developer and needs no user between steps."
+      ],
+      "takeaway": "One job per prompt, passed along like a relay baton."
+    },
+    {
+      "id": "genai.prompt-chaining.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A four-step chain produces a reply with the wrong order number. What is the quickest way to find the cause?",
+      "options": [
+        "Read each step's output and find the first wrong one",
+        "Rewrite the last prompt, since that is where the error shows up",
+        "Join all four steps into one prompt so there is less to check",
+        "Run the chain again until the order number comes out right"
+      ],
+      "answer": 0,
+      "explanation": "Every step leaves an output you can inspect. If the extracted facts already hold the wrong number, the first prompt is at fault, and you fix just that one. A single big prompt gives no such view inside.",
+      "wrongNotes": [
+        "",
+        "The last step may have copied a mistake made much earlier.",
+        "This hides the steps in between, and makes the fault harder to find.",
+        "A lucky run does not remove the fault, which will come back."
+      ],
+      "takeaway": "In a chain, follow the error upstream to where it began."
+    },
+    {
+      "id": "genai.prompt-chaining.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A classify step should return refund, delivery or other. Once it returned \"I think refund?\". What advantage of a chain helps here?",
+      "options": [
+        "The next prompt always corrects mistakes from the one before",
+        "The model trains itself on the error and will not repeat it",
+        "The chain makes fewer calls, so there are fewer such errors",
+        "Code can check the label before the next step runs"
+      ],
+      "answer": 3,
+      "explanation": "Between two prompts there is ordinary code. It can compare the label with the allowed list, and then retry or fall back to \"other\", so the bad value never reaches the drafting step.",
+      "wrongNotes": [
+        "Mistakes flow downstream unless something checks them.",
+        "Using a model does not change its weights, so nothing is learned.",
+        "A chain makes more calls; its benefit is control between them.",
+        ""
+      ],
+      "takeaway": "The gaps between prompts are where code can stand guard."
+    },
+    {
+      "id": "genai.prompt-chaining.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "When is a single prompt a better choice than a chain?",
+      "options": [
+        "When a mistake would be costly and must be caught",
+        "When the task is one simple job",
+        "When the task has several different jobs to do",
+        "When you need to see where a wrong answer came from"
+      ],
+      "answer": 1,
+      "explanation": "Each extra step adds a model call, with its own delay and cost, and another prompt to maintain. If one prompt already does the job reliably, splitting it only adds work.",
+      "wrongNotes": [
+        "This calls for checks between steps, which a chain makes possible.",
+        "",
+        "One prompt that juggles many jobs tends to drop one of them.",
+        "A chain is better here, since you can read each step's output."
+      ],
+      "takeaway": "Chain when there are several jobs; one job needs one prompt."
+    }
+  ]
+}

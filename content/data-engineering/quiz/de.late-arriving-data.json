@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.late-arriving-data",
+  "questions": [
+    {
+      "id": "de.late-arriving-data.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A sale is made on Monday but reaches the pipeline on Wednesday. Which day's sales total should include it?",
+      "options": [
+        "Monday, its event time",
+        "Wednesday, its arrival time",
+        "Tuesday, halfway between them",
+        "Neither, as Monday is closed"
+      ],
+      "answer": 0,
+      "explanation": "Every record has an event time, when the thing happened, and an arrival time, when the pipeline got it. Reports ask \"how much did we sell on Monday?\", so they group by event time. Late data is hard only because Monday's total was already built.",
+      "wrongNotes": [
+        "",
+        "Arrival time shows when the pipeline received it, but the report is about when sales happened.",
+        "Nothing happened on Tuesday; a record belongs to the time of its event.",
+        "Leaving it out makes Monday's total wrong for good, without any error."
+      ],
+      "takeaway": "A late letter still carries its original date."
+    },
+    {
+      "id": "de.late-arriving-data.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A daily job loads all newly arrived rows, but only rebuilds the total for its own run date. On Wednesday, a sale dated Monday arrives. What goes wrong?",
+      "options": [
+        "Wednesday's total becomes too high by that sale",
+        "The job fails because the row's date is in the past",
+        "Monday's total stays too low, and no error appears",
+        "The row is never loaded, as the job skips old dates"
+      ],
+      "answer": 2,
+      "explanation": "The row lands safely in the events table, because loading follows arrival time. But nothing recalculates Monday, whose total was built before the row came. The job reports success while the number is wrong.",
+      "wrongNotes": [
+        "The total is grouped by event date, so a sale dated Monday is not counted under Wednesday.",
+        "An old date is a perfectly valid value, so nothing fails, and that is what makes it dangerous.",
+        "",
+        "The load uses arrival time, so it does pick up the row; the total is what never gets rebuilt."
+      ],
+      "takeaway": "Loading a late row isn't enough: its day must be rebuilt."
+    },
+    {
+      "id": "de.late-arriving-data.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A job rebuilds the last 3 event days on every run. Why must it overwrite those days rather than add to them?",
+      "options": [
+        "Otherwise late rows would be ignored by the rebuild",
+        "Otherwise the job would have to read the whole table",
+        "Otherwise the window would grow larger on every run",
+        "Otherwise rows already counted would be counted again"
+      ],
+      "answer": 3,
+      "explanation": "Each run recalculates the full total of each day from all the rows it now has. Adding that to the existing total would count the earlier rows twice. Overwriting makes the rebuild safe to repeat: run it once or five times and the result is the same.",
+      "wrongNotes": [
+        "The rebuild reads all rows for those days either way; adding would count them, but too often.",
+        "The amount read depends on the 3-day filter, not on how the result is written.",
+        "The window is a fixed setting and does not depend on how results are stored.",
+        ""
+      ],
+      "takeaway": "Rebuild and replace, never rebuild and add."
+    },
+    {
+      "id": "de.late-arriving-data.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Measurements show 99% of records arrive within two days. The team uses a 3-day lookback window. What should they do about the last 1%?",
+      "options": [
+        "Widen the daily window to a year so nothing can be missed",
+        "Plan a wider rerun now and then, or count them and alert",
+        "Nothing, as the window already covers all records",
+        "Change their event date to today so that they are counted"
+      ],
+      "answer": 1,
+      "explanation": "A window trades coverage against compute cost, so it is sized to catch nearly all late rows cheaply. The rare later ones still need a plan. A wider rerun, such as the whole month every Sunday, corrects them, and an alert makes sure someone knows.",
+      "wrongNotes": [
+        "This would catch more, but every single run would pay to rebuild a whole year.",
+        "",
+        "The window covers nearly everything, but rows later than it would still leave old totals wrong unnoticed.",
+        "That puts the sale on a day when it did not happen, so two days become wrong."
+      ],
+      "takeaway": "Size the window for the usual late rows, and have a plan for the very late ones."
+    }
+  ]
+}

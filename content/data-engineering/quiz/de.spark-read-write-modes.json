@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.spark-read-write-modes",
+  "questions": [
+    {
+      "id": "de.spark-read-write-modes.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A nightly job writes with `mode(\"append\")`. It finishes, but the scheduler runs it a second time with the same input. What is in the output?",
+      "options": [
+        "Every row from that night, once",
+        "Only the rows from the second run",
+        "Every row from that night, twice",
+        "The first run's rows, plus an error"
+      ],
+      "answer": 2,
+      "explanation": "Append writes new files next to the old ones and never looks inside them. The second run therefore adds the same rows again. No error appears, so the duplicates are easy to miss.",
+      "wrongNotes": [
+        "Append does not compare rows with what is there; it just adds files.",
+        "Replacing earlier data is what `overwrite` does.",
+        "",
+        "Failing on an existing path is the default mode's behaviour, not append's."
+      ],
+      "takeaway": "Append never checks: run twice, get it twice."
+    },
+    {
+      "id": "de.spark-read-write-modes.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A table partitioned by date holds a year of data. A job writes only today's rows with `overwrite` and `partitionBy(\"date\")`, using default settings. What happens?",
+      "options": [
+        "The whole table is replaced, leaving only today",
+        "Only today's folder is replaced, and the rest stays",
+        "Today's rows are added next to the old ones",
+        "The job fails because the path already exists"
+      ],
+      "answer": 0,
+      "explanation": "By default, `overwrite` clears everything at the path before writing, whatever the partitions. A year of data goes and one day remains. Dynamic partition overwrite limits it to the dates present in the new data.",
+      "wrongNotes": [
+        "",
+        "This is what people expect, but it needs dynamic partition overwrite turned on.",
+        "Adding files is what `append` does; `overwrite` removes first.",
+        "That is the default `error` mode, and here `overwrite` was chosen."
+      ],
+      "takeaway": "Plain `overwrite` clears the whole table, not just the folder you had in mind."
+    },
+    {
+      "id": "de.spark-read-write-modes.mcq3",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A CSV has zip codes such as `01234`. After reading it with `inferSchema`, the code shows as `1234`. What is the best fix?",
+      "options": [
+        "Add a zero to the front of every zip code",
+        "Read the file twice so the guess gets better",
+        "Save the result as Parquet to bring the zero back",
+        "Give a schema that says `zip` is a string"
+      ],
+      "answer": 3,
+      "explanation": "Spark looked at the values, saw digits and guessed 'number', and numbers have no leading zeros. When you give the schema, there is no guessing. It also saves the extra pass over the data.",
+      "wrongNotes": [
+        "Not every code starts with a zero, so this would break the correct ones.",
+        "Inferring already reads the data an extra time and would guess the same.",
+        "The zero was lost on reading, and Parquet stores only what it is given.",
+        ""
+      ],
+      "takeaway": "If you know the types, say so; guesses eat leading zeros."
+    }
+  ]
+}

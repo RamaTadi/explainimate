@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.master-data-and-golden-record",
+  "questions": [
+    {
+      "id": "de.master-data-and-golden-record.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In master data management, what is a golden record?",
+      "options": [
+        "The oldest record for an entity, kept for its history",
+        "The record from the system with the most customers",
+        "A backup copy that is kept in case a system fails",
+        "One merged record for an entity, built from several systems"
+      ],
+      "answer": 3,
+      "explanation": "Every system keeps its own version of the same customer, with gaps and differences. Entity resolution finds which records describe the same one. Survivorship rules then pick the best value for each field and produce one trusted record.",
+      "wrongNotes": [
+        "Age does not make a record golden; it is assembled from the best value for each field.",
+        "No single system wins as a whole, since the best values are chosen field by field.",
+        "It is not a backup; it is the agreed version of an entity for everyone to use.",
+        ""
+      ],
+      "takeaway": "Many partial copies in, one best-of-all record out."
+    },
+    {
+      "id": "de.master-data-and-golden-record.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "After normalising, the shop and CRM records share an email. The CRM and billing records share a phone. Shop and billing share only a similar name. How many customers are these three records?",
+      "options": [
+        "One, because the matches chain through the CRM record",
+        "Two, because shop and billing share no strong identifier",
+        "Three, because the systems use different customer ids",
+        "One, because the names on all three records look similar"
+      ],
+      "answer": 0,
+      "explanation": "Shop equals CRM by email, and CRM equals billing by phone. Together these links put all three records in one group. Strong identifiers such as email and phone make each link trustworthy, which a name alone could not.",
+      "wrongNotes": [
+        "",
+        "They need no direct match: both match the CRM record, which links them.",
+        "Different ids are expected, as each system makes its own; that is why matching is needed.",
+        "The conclusion is right, but a similar name is weak evidence, since different people can share one."
+      ],
+      "takeaway": "If A matches B and B matches C, all three are one."
+    },
+    {
+      "id": "de.master-data-and-golden-record.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team merges any two customers who have the same full name. Why is this rule dangerous?",
+      "options": [
+        "It leaves the same person split in two, so counts are too high",
+        "It joins different people, so one may see the other's orders",
+        "It is too strict, so almost no records would ever be merged",
+        "It removes the source ids, so orders can no longer be joined"
+      ],
+      "answer": 1,
+      "explanation": "Two different people can both be called Asha Rao. Merging them is a false merge, which mixes their data and can expose one person's orders to the other. Use strong identifiers such as email or phone, and send unsure matches to a person for review.",
+      "wrongNotes": [
+        "That is a missed match, the milder problem; a name-only rule mainly causes the opposite.",
+        "",
+        "Many people share a name, so the rule merges far too easily.",
+        "Keeping source ids is the job of the cross-reference table, whatever the matching rule."
+      ],
+      "takeaway": "Better to miss a match than to merge two strangers."
+    }
+  ]
+}

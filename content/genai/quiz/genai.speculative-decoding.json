@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.speculative-decoding",
+  "questions": [
+    {
+      "id": "genai.speculative-decoding.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A draft model guesses \"mat\", \".\", \"It\", \"was\". The big model's own picks are \"mat\", \".\", \"It\", \"is\". What is kept from this pass?",
+      "options": [
+        "\"mat\", \".\", \"It\", \"was\"",
+        "\"mat\", \".\", \"It\" and nothing more",
+        "Nothing, as one of the guesses was wrong",
+        "\"mat\", \".\", \"It\", \"is\""
+      ],
+      "answer": 3,
+      "explanation": "Guesses are kept from the left while they match. At the first mismatch the guess is replaced by the big model's own token. One expensive pass therefore gave four tokens instead of one.",
+      "wrongNotes": [
+        "The draft's last guess disagrees with the big model, and the big model always wins.",
+        "The big model has already worked out its own token at the mismatch, so \"is\" comes for free.",
+        "Guesses are accepted from the left up to the first mismatch, so three correct ones survive.",
+        ""
+      ],
+      "takeaway": "Keep the matching start, then take the big model's word."
+    },
+    {
+      "id": "genai.speculative-decoding.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Why does speculative decoding not lower quality, although a small model writes the guesses?",
+      "options": [
+        "The small model is trained until it is as good as the big one",
+        "Every kept token is one the big model would have chosen",
+        "The big model rewrites the whole text again once it is finished",
+        "The small model only writes punctuation and other easy tokens"
+      ],
+      "answer": 1,
+      "explanation": "The draft only proposes tokens. The big model computes its own choice at each position and accepts a guess only when it agrees. A bad draft makes generation slower, never worse.",
+      "wrongNotes": [
+        "It stays weaker, and its mistakes are simply thrown away.",
+        "",
+        "There is no second rewrite; checking happens during generation, a few tokens at a time.",
+        "It guesses every kind of token, and the big model checks each guess."
+      ],
+      "takeaway": "The small model guesses; the big model decides."
+    },
+    {
+      "id": "genai.speculative-decoding.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why can the big model check four guessed tokens in about the time it takes to generate one?",
+      "options": [
+        "The guesses are checked by the small model, not by the big one",
+        "The big model uses only a quarter of its weights when checking",
+        "The guesses are known, so they are processed in parallel",
+        "The checking skips attention, which takes most of the time"
+      ],
+      "answer": 2,
+      "explanation": "Generating needs one pass per token, because each new token depends on the last. Each pass is dominated by reading the weights from memory. When the tokens are already written down, one pass can handle them all together.",
+      "wrongNotes": [
+        "The big model does the checking, otherwise its quality would not be preserved.",
+        "It uses all its weights; the saving is that they are read once for several tokens.",
+        "",
+        "Checking is a normal forward pass and includes attention."
+      ],
+      "takeaway": "Writing is one at a time; checking is all at once."
+    },
+    {
+      "id": "genai.speculative-decoding.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Where will speculative decoding give the largest speed-up?",
+      "options": [
+        "Predictable text such as code, with spare GPU compute",
+        "Unusual creative text, where the draft is often surprised",
+        "Very busy servers, where many requests already fill the GPU",
+        "Any text at all, as the gain does not depend on the draft"
+      ],
+      "answer": 0,
+      "explanation": "The speed-up comes from accepted guesses, so the text should be easy for the draft to predict. Checking also needs compute that is otherwise unused, as with small batches. Under heavy load that spare capacity is gone.",
+      "wrongNotes": [
+        "",
+        "Low agreement means most guesses are discarded, so few extra tokens are gained.",
+        "The extra checking work then competes with other requests.",
+        "The gain depends directly on how often the draft's guesses are accepted."
+      ],
+      "takeaway": "Good guesses plus idle GPU equals speed."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.quantization",
+  "questions": [
+    {
+      "id": "genai.quantization.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the basic trade-off of quantization?",
+      "options": [
+        "Fewer weights in the model, in return for a shorter context",
+        "Better answers, in return for much slower training",
+        "Much less memory, in return for small rounding errors",
+        "Exact weights in less space, in return for slow loading"
+      ],
+      "answer": 2,
+      "explanation": "Each weight is rounded to the nearest of a few levels, so it needs fewer bits. The restored value is close to the original but not equal. Fewer bits mean less memory and larger errors.",
+      "wrongNotes": [
+        "The number of weights stays the same; each one is stored in fewer bits.",
+        "Quality drops slightly at best, and this is about storing a model, not training it longer.",
+        "",
+        "The weights are not kept exactly, as rounding throws some detail away."
+      ],
+      "takeaway": "Fewer bits: a lighter model with slightly blurred weights."
+    },
+    {
+      "id": "genai.quantization.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A group of weights is mostly between −1 and 1, but one is 8.0. After 4-bit quantization with one shared scale, most others become 0. Why?",
+      "options": [
+        "4-bit numbers can store whole weights only, so fractions are lost",
+        "The outlier uses up the bits that belong to the other weights",
+        "Weights below 1 are always dropped to make the model smaller",
+        "The outlier makes the shared grid too coarse"
+      ],
+      "answer": 3,
+      "explanation": "The scale is the largest weight divided by 7, here about 1.14. Any weight smaller than half of that is nearest to level 0. Small groups with their own scales keep the harm inside one group.",
+      "wrongNotes": [
+        "The stored integer is multiplied by the scale, so fractions can be restored.",
+        "Every weight gets its own 4 bits; what they share is the scale.",
+        "No weight is dropped by rule; with a fine grid these would survive.",
+        ""
+      ],
+      "takeaway": "One giant in the photo makes everyone else look tiny."
+    },
+    {
+      "id": "genai.quantization.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Generating each token is limited by the time to read all the weights from memory. You go from 16-bit to 8-bit. What happens to speed?",
+      "options": [
+        "It halves, as rounded numbers need twice as many steps",
+        "It often rises, as only half as many bytes are read",
+        "It stays the same, as quantization only saves disk space",
+        "It falls, as each rounded weight must be corrected first"
+      ],
+      "answer": 1,
+      "explanation": "When reading from memory takes most of the time, halving the bytes halves most of the work. So quantization can make generation faster as well as smaller.",
+      "wrongNotes": [
+        "The number of weights and steps is the same; each weight is just smaller to read.",
+        "",
+        "The saving is in GPU memory too, and so in how much must be read per token.",
+        "The rounding error is accepted and not corrected; unpacking is a quick multiplication."
+      ],
+      "takeaway": "Lighter weights are quicker to carry."
+    }
+  ]
+}

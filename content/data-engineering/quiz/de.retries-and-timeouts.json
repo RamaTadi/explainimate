@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.retries-and-timeouts",
+  "questions": [
+    {
+      "id": "de.retries-and-timeouts.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which of these errors is worth retrying automatically?",
+      "options": [
+        "A password that the server rejected",
+        "A connection that dropped for a moment",
+        "A table that does not exist",
+        "A row with text in a number column"
+      ],
+      "answer": 1,
+      "explanation": "Retries help with transient errors, which are short-lived problems such as a network blip or a busy service. The next attempt meets different conditions and often works. Permanent errors fail in the same way each time, and retrying only hides the real cause.",
+      "wrongNotes": [
+        "The password is just as wrong on the next attempt, so fail at once and alert someone.",
+        "",
+        "Waiting a few seconds does not create the table.",
+        "The same row fails in the same way each time, so it should be set aside instead."
+      ],
+      "takeaway": "Retry bad luck, not bad input."
+    },
+    {
+      "id": "de.retries-and-timeouts.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A pipeline step calls a service that sometimes never answers. The step has retries, but it hangs for hours without an error. What is missing?",
+      "options": [
+        "A larger number of attempts",
+        "A longer wait between attempts",
+        "A timeout on each attempt",
+        "A random extra delay, or jitter"
+      ],
+      "answer": 2,
+      "explanation": "A retry starts only after an attempt has failed. A call without a time limit can wait forever, so it neither succeeds nor fails. A timeout turns the silence into an error, which the retry can then handle.",
+      "wrongNotes": [
+        "The first attempt never ends, so the later ones never start.",
+        "Waiting happens after a failure, and here no failure is ever reported.",
+        "",
+        "Jitter spreads out clients that retry together; it cannot end a call that hangs."
+      ],
+      "takeaway": "No timeout, no failure; no failure, no retry."
+    },
+    {
+      "id": "de.retries-and-timeouts.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A task inserts order 42, and the call times out. The task retries, and the insert succeeds. The insert is a plain one with no check on the id. What may be in the table?",
+      "options": [
+        "Order 42 once, as a timeout means that nothing was saved",
+        "Order 42 once, as the database spots the repeated call",
+        "No order 42, as the retry cancels the first attempt",
+        "Order 42 twice, as the first try may have been saved"
+      ],
+      "answer": 3,
+      "explanation": "A timeout means \"I don't know what happened\". The database may have saved the row while only its reply was lost. A write that is safe to repeat, such as an upsert keyed on `order_id`, makes the second attempt harmless.",
+      "wrongNotes": [
+        "A timeout only means that no reply came in time; the save may have worked.",
+        "Without a rule on the id, the database treats it as just another new row.",
+        "A second insert never removes anything.",
+        ""
+      ],
+      "takeaway": "A timeout is a question mark, not a no."
+    },
+    {
+      "id": "de.retries-and-timeouts.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A thousand clients fail at the same moment because a service is overloaded. What retry policy gives the service the best chance to recover?",
+      "options": [
+        "Growing waits with a small random extra, up to a limit",
+        "The same one-second wait for all, until it works",
+        "An immediate retry, as the problem may be over already",
+        "Growing waits, but the same for all clients, without a limit"
+      ],
+      "answer": 0,
+      "explanation": "Growing waits, called exponential backoff, give the service time to recover. The random extra, called jitter, spreads the clients out so they do not return at the same instant. A limit makes sure that a lasting problem fails loudly.",
+      "wrongNotes": [
+        "",
+        "All clients would come back together every second and overload the service again.",
+        "This adds a second wave of load at the worst possible moment.",
+        "They would still return in step, and without a limit nobody is told about a lasting fault."
+      ],
+      "takeaway": "Back off, spread out, and know when to stop."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.llm-api-call",
+  "questions": [
+    {
+      "id": "genai.llm-api-call.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "You call an LLM with `max_tokens` set to 20 and ask for a detailed essay. What do you get?",
+      "options": [
+        "A complete essay squeezed into 20 tokens",
+        "The start of an essay, cut off after 20 tokens",
+        "An error saying the requested reply is too long",
+        "A full essay, with only 20 of its tokens billed"
+      ],
+      "answer": 1,
+      "explanation": "`max_tokens` is a hard limit applied from outside. The model writes as it normally would and is stopped when it reaches 20 tokens. If you want a short answer, ask for one in the prompt.",
+      "wrongNotes": [
+        "The cap does not tell the model to be brief; it just stops the output.",
+        "",
+        "The request is valid; the reply is simply cut when it reaches the cap.",
+        "Generation stops at the cap, so the rest is never written."
+      ],
+      "takeaway": "`max_tokens` is a pair of scissors, not a request to be brief."
+    },
+    {
+      "id": "genai.llm-api-call.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An app asks for JSON and sometimes crashes while parsing the reply. The failing responses all have finish reason `length`. What is happening?",
+      "options": [
+        "The reply hit a stop sequence, so the JSON was cut off early",
+        "The prompt was too long, so the model could not read it all",
+        "The model finished normally but wrote its JSON incorrectly",
+        "The reply hit `max_tokens`, so the JSON was cut off midway"
+      ],
+      "answer": 3,
+      "explanation": "Finish reason `length` means that the token cap ended the reply, perhaps in the middle of a bracket. The text is incomplete, so parsing fails. Check the finish reason first, then retry with a higher cap or handle the case.",
+      "wrongNotes": [
+        "A stop sequence gives finish reason `stop`, not `length`.",
+        "`length` here describes the reply reaching its cap, not the size of the prompt.",
+        "A natural ending is reported as `stop`; `length` means it was interrupted.",
+        ""
+      ],
+      "takeaway": "Before trusting the text, ask why it stopped."
+    },
+    {
+      "id": "genai.llm-api-call.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A request asks for a numbered list of fruits and sets `stop` to `[\"4.\"]`. What does the reply contain?",
+      "options": [
+        "Items 1 to 4, ending with the fourth fruit",
+        "Items 1 to 3, and then `4.` at the very end",
+        "Items 1 to 3, without the text `4.`",
+        "Exactly 4 tokens, whatever they turn out to be"
+      ],
+      "answer": 2,
+      "explanation": "A stop sequence is a string to watch for. The moment the output would contain it, generation ends and that string is left out. So the list ends neatly after the third item.",
+      "wrongNotes": [
+        "Generation ends as soon as `4.` would appear, so the fourth fruit is never written.",
+        "The stop text itself is left out of the returned reply.",
+        "",
+        "Limiting by token count is the job of `max_tokens`; `stop` looks for matching text."
+      ],
+      "takeaway": "A stop sequence is a tripwire: touch it and writing ends, with the wire left out."
+    },
+    {
+      "id": "genai.llm-api-call.mcq4",
+      "kind": "recall",
+      "difficulty": 3,
+      "stem": "The model finishes its answer naturally, well under the token cap. Which finish reason and usage should you expect?",
+      "options": [
+        "`stop`, with both input and output tokens counted",
+        "`stop`, with only the output tokens counted",
+        "`length`, with both input and output tokens counted",
+        "`length`, with the unused part of the cap counted"
+      ],
+      "answer": 0,
+      "explanation": "`stop` covers both a natural ending and hitting a stop sequence. Usage lists the tokens sent in and the tokens generated, which are what you are billed for. A generous cap costs nothing extra if the reply is short.",
+      "wrongNotes": [
+        "",
+        "The prompt is billed as well, so usage reports both numbers.",
+        "`length` appears only when the cap cut the reply off, and here it was not reached.",
+        "You pay for tokens actually produced, not for the size of the cap."
+      ],
+      "takeaway": "`stop` means finished; `length` means interrupted."
+    }
+  ]
+}

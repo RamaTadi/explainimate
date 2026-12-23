@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.parquet",
+  "questions": [
+    {
+      "id": "de.parquet.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Where does a Parquet reader look first to find out where the `amount` values are stored?",
+      "options": [
+        "In the first row, which holds the column names",
+        "In a separate schema file in the same folder",
+        "In the footer at the end of the file",
+        "In every row group, checking them one at a time"
+      ],
+      "answer": 2,
+      "explanation": "The footer holds the schema, the position of each column chunk, and statistics such as minimum and maximum. The reader opens it first and then jumps straight to the chunks it needs. All other columns are left untouched.",
+      "wrongNotes": [
+        "That is how CSV files work; Parquet keeps its schema in the footer.",
+        "A Parquet file describes itself, so no second file is needed.",
+        "",
+        "The footer already lists where each column chunk starts, so no search is needed."
+      ],
+      "takeaway": "Read the footer first: it is the map of the file."
+    },
+    {
+      "id": "de.parquet.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A Parquet file has 4 columns and 2 row groups. How many column chunks does `SELECT SUM(amount)` need to read?",
+      "options": [
+        "2",
+        "1",
+        "4",
+        "8"
+      ],
+      "answer": 0,
+      "explanation": "Rows are first cut into row groups, and each group stores every column as its own chunk. So the file has 4 × 2 = 8 chunks, and `amount` has one in each of the 2 groups. The footer tells the reader where those two are.",
+      "wrongNotes": [
+        "",
+        "Each row group has its own `amount` chunk, so there is not one single chunk for the whole file.",
+        "This counts all the columns of one row group, but the query needs only one column.",
+        "This is every chunk in the file; reading them all would waste the columnar layout."
+      ],
+      "takeaway": "One chunk per column, per row group."
+    },
+    {
+      "id": "de.parquet.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A CSV column holds codes such as `007`, and some tools turn them into the number 7. Why does this not happen with Parquet, when the column was saved as text?",
+      "options": [
+        "The file stores all values as text, so nothing changes",
+        "The file stores each column's type in its schema",
+        "The reader compares many rows to guess the right type",
+        "The compression adds the missing zeros when it is read"
+      ],
+      "answer": 1,
+      "explanation": "A CSV file is plain text, so each reader has to guess the types. A Parquet file carries its schema, the column names and types, in the footer. A column saved as text is read back as text, with nothing to guess.",
+      "wrongNotes": [
+        "Parquet keeps real types such as numbers and text, not only text.",
+        "",
+        "Guessing from the values is what CSV readers must do, and it is how `007` becomes 7.",
+        "Compression returns exactly what was stored and does not repair values."
+      ],
+      "takeaway": "CSV makes readers guess the types; Parquet tells them."
+    },
+    {
+      "id": "de.parquet.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "An app must change single orders in place many times a second. A colleague proposes storing the orders as one Parquet file. Why is that a poor fit?",
+      "options": [
+        "A Parquet file can hold only numbers, not order details",
+        "A Parquet file must be read in full to find any column",
+        "A Parquet file grows much larger than the same CSV file",
+        "A Parquet file is written once, not edited in place"
+      ],
+      "answer": 3,
+      "explanation": "Changing data in Parquet means writing new files, because values are packed into compressed column chunks. That suits analytics, where data is written once and scanned many times. Many small changes to single records suit a database.",
+      "wrongNotes": [
+        "It can hold text, dates and more; that is what the schema describes.",
+        "The opposite is true: the footer lets a reader jump to the columns it needs.",
+        "It is usually much smaller, as similar values sit together and compress well.",
+        ""
+      ],
+      "takeaway": "Parquet is for write once, scan often."
+    }
+  ]
+}

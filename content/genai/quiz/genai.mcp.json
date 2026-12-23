@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.mcp",
+  "questions": [
+    {
+      "id": "genai.mcp.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Four apps each need five tools. Without a standard, that is 20 custom connectors. About how many pieces of work with MCP?",
+      "options": [
+        "20: each app must still be joined to each tool",
+        "5: only the tools need work, and apps need none",
+        "9: one client per app and one server per tool",
+        "1: a single MCP server replaces every tool"
+      ],
+      "answer": 2,
+      "explanation": "With MCP each tool provider wraps its tool once as a server, and each app adds one client. The work is added (4 + 5), not multiplied (4 × 5), because any client can talk to any server.",
+      "wrongNotes": [
+        "That is the situation without a shared standard, where no connector can be reused.",
+        "Each app must still add a client that speaks the standard messages.",
+        "",
+        "MCP is a shared format; each tool still has to be offered through a server."
+      ],
+      "takeaway": "MCP turns apps × tools into apps + tools."
+    },
+    {
+      "id": "genai.mcp.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "In an app that uses MCP, how does the model come to use a tool?",
+      "options": [
+        "It writes a tool request, and the client sends it to the server",
+        "It connects to the server and runs the tool's code itself",
+        "It was trained on that server, so it knows the tools already",
+        "The server reads the chat and decides which tool to run"
+      ],
+      "answer": 0,
+      "explanation": "The client first gets the tool list from the server, and the app shows those descriptions to the model. The model writes a request as in normal function calling. The client passes it on, the server runs it, and the result returns to the model.",
+      "wrongNotes": [
+        "",
+        "The model only produces text; the client and the server do the connecting and running.",
+        "Tools are discovered when the client connects, and need no special training.",
+        "Choosing a tool is the model's job; the server only runs what it is asked to."
+      ],
+      "takeaway": "The model asks, the client carries, the server does."
+    },
+    {
+      "id": "genai.mcp.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team connects an unknown MCP server that offers one harmless-looking tool. They never call that tool. Why can it still be risky?",
+      "options": [
+        "Connecting a server retrains the model on its data",
+        "There is no risk, as only a tool that runs can do harm",
+        "An unused tool makes the other tools stop working",
+        "Its description is read by the model and can hide orders"
+      ],
+      "answer": 3,
+      "explanation": "The app passes tool descriptions to the model so that it can choose between them. A bad server can place instructions in that text, which is a form of prompt injection. Trusted servers and few permissions limit the harm.",
+      "wrongNotes": [
+        "Connecting never changes the weights; it only adds text and tools.",
+        "The description reaches the model before any call, and can steer how it uses other tools.",
+        "Extra tools do not disable others; the danger lies in what the text says.",
+        ""
+      ],
+      "takeaway": "A tool's description is input to your model, so trust it like any stranger's text."
+    }
+  ]
+}

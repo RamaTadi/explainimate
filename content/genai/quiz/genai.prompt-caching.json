@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.prompt-caching",
+  "questions": [
+    {
+      "id": "genai.prompt-caching.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does prompt caching save and reuse?",
+      "options": [
+        "The finished answer, which is sent again for the next user",
+        "The model's weights, so that they need not be loaded again",
+        "The work already done on a shared start of the prompt",
+        "The user's earlier chats, so that the model remembers them"
+      ],
+      "answer": 2,
+      "explanation": "During prefill, the model computes keys and values for each prompt token, called the KV cache. If the next request begins with the same tokens, that part is loaded and only the new tokens are processed.",
+      "wrongNotes": [
+        "That is response caching; with prompt caching each answer is written afresh.",
+        "Weights stay loaded anyway; the cache holds results for one prompt's tokens.",
+        "",
+        "This is about speed and cost for equal starts, not about memory of a person."
+      ],
+      "takeaway": "Read the long manual once, then only the new question."
+    },
+    {
+      "id": "genai.prompt-caching.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A prompt begins with the current time, then a 10,000-token manual, then the question. The cache never hits. Why?",
+      "options": [
+        "The manual is too long, as only short texts can be cached",
+        "The question changes, and it must be the same each time",
+        "The time is a number, and the cache can only store words",
+        "The time changes, and all tokens after it depend on it"
+      ],
+      "answer": 3,
+      "explanation": "Each token's keys and values depend on every token before it. A change at the very start makes everything that follows different, even though the manual's text is the same. Moving the time to the end fixes it.",
+      "wrongNotes": [
+        "Long shared starts are where caching saves the most.",
+        "The question may change, as it comes last and only the start must match.",
+        "Numbers are tokens like any other; what matters is that they differ.",
+        ""
+      ],
+      "takeaway": "Stable first, changing last."
+    },
+    {
+      "id": "genai.prompt-caching.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Two users send the same long document with different questions. Which kind of caching helps, and why?",
+      "options": [
+        "Response caching, as both users read the same document",
+        "Prompt caching, as only the start has to match",
+        "Neither, as two users can never share cached work",
+        "Both, as each of them stores finished answers"
+      ],
+      "answer": 1,
+      "explanation": "The document can be the shared start, so its KV cache is reused and just the new question is processed. Response caching returns a stored answer only when the whole request is identical.",
+      "wrongNotes": [
+        "The questions differ, so the full requests differ and a stored answer would not fit.",
+        "",
+        "The match is made on tokens, so an equal start can be reused.",
+        "Prompt caching stores the processed prompt, and answers are still generated."
+      ],
+      "takeaway": "Prompt cache: same beginning. Response cache: same everything."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.spark-udfs",
+  "questions": [
+    {
+      "id": "de.spark-udfs.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why is a plain Python UDF usually slower than a built-in function that does the same thing?",
+      "options": [
+        "Python UDFs always run on the driver only",
+        "Built-in functions work on only part of the rows",
+        "Python UDFs must save every row to disk first",
+        "Each row travels to a Python process and back"
+      ],
+      "answer": 3,
+      "explanation": "Spark's engine runs in the Java virtual machine and cannot run your Python code there. So each row is converted, sent to a Python worker, processed by one call and sent back. A built-in works right where the rows already are.",
+      "wrongNotes": [
+        "They run on the executors, beside the engine, in Python worker processes.",
+        "Built-ins handle every row; they are faster because the rows never leave the engine.",
+        "The cost is converting and sending rows between processes, not saving files.",
+        ""
+      ],
+      "takeaway": "The function is quick; the round trip for every row is not."
+    },
+    {
+      "id": "de.spark-udfs.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You need to uppercase a `name` column in PySpark. Which option should you choose first?",
+      "options": [
+        "A Python UDF that calls `s.upper()`",
+        "The built-in `F.upper(\"name\")`",
+        "A pandas UDF that works on batches",
+        "`collect()` the names and loop over them"
+      ],
+      "answer": 1,
+      "explanation": "Built-in functions run inside the engine on its own compact row format, and the optimizer understands them. Custom Python is worth its cost only when no built-in exists. Spark has hundreds, so look there first.",
+      "wrongNotes": [
+        "It gives the same result but pays for a trip to Python on every row.",
+        "",
+        "It beats a plain UDF, but a built-in still avoids leaving the engine at all.",
+        "This pulls all the data into the driver and gives up parallel work."
+      ],
+      "takeaway": "Built-in first, pandas UDF second, plain UDF last."
+    },
+    {
+      "id": "de.spark-udfs.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A query filters on the result of a Python UDF, and Spark reads every row from storage before filtering. With a built-in expression, it could read less. Why?",
+      "options": [
+        "The optimizer runs only after the UDF has finished",
+        "The UDF changes the files, so they must be read in full",
+        "The optimizer cannot see what the UDF does",
+        "The UDF returns text, and text cannot be filtered"
+      ],
+      "answer": 2,
+      "explanation": "Spark's optimizer can move a filter it understands down to the file scan, so unneeded data is never read. A UDF is a black box: Spark only knows that something goes in and something comes out. It must load each row and call the function to find out.",
+      "wrongNotes": [
+        "The optimizer works before anything runs; the trouble is what it can understand.",
+        "A UDF computes a value from a row and never changes the stored files.",
+        "",
+        "Text columns can be filtered; the return type is not the problem."
+      ],
+      "takeaway": "What the optimizer cannot see, it cannot speed up."
+    },
+    {
+      "id": "de.spark-udfs.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "No built-in does what you need, so you must write Python. Why is a pandas UDF usually faster than a plain one?",
+      "options": [
+        "It receives large batches, not one row at a time",
+        "It runs inside the Java engine, not in Python",
+        "It works on a sample, not on all the rows",
+        "It is rewritten as SQL before it runs"
+      ],
+      "answer": 0,
+      "explanation": "A plain UDF pays the conversion and call cost for every row. A pandas UDF sends many rows at once in a column format and works on whole columns. The fixed costs are shared by the batch.",
+      "wrongNotes": [
+        "",
+        "It still runs in a Python worker; it just crosses the border far less often.",
+        "Every row is processed, so the result is complete.",
+        "Your function stays Python code; Spark does not translate it."
+      ],
+      "takeaway": "Send a full bus, not one taxi per row."
+    }
+  ]
+}

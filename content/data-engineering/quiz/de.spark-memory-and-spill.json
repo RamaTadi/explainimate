@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.spark-memory-and-spill",
+  "questions": [
+    {
+      "id": "de.spark-memory-and-spill.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A task's data does not fit in memory. What is the difference between a spill and an out-of-memory error?",
+      "options": [
+        "A spill loses some rows; an out-of-memory error loses them all",
+        "A spill slows the job; an out-of-memory error stops the work",
+        "A spill is on the driver; an out-of-memory error is on executors",
+        "A spill needs a restart; an out-of-memory error fixes itself"
+      ],
+      "answer": 1,
+      "explanation": "When working data does not fit, Spark writes sorted chunks to local disk, frees the memory and merges the chunks later. That costs extra disk work, but it finishes. An out-of-memory error means something could not be cut up and written out.",
+      "wrongNotes": [
+        "Spilled rows are written to disk and read back, so nothing is lost.",
+        "",
+        "Spill happens on executors, and either side can run out of memory.",
+        "This is reversed: a spill is handled quietly and the task carries on."
+      ],
+      "takeaway": "Spill is slow but safe; out-of-memory is the crash."
+    },
+    {
+      "id": "de.spark-memory-and-spill.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A job groups by customer and uses `collect_list` to gather all of each customer's events. One customer has most of the events, and the executor runs out of memory. Why does spilling not save it?",
+      "options": [
+        "Spilling only works for data that has been cached first",
+        "Spilling is switched off as soon as `groupBy` is used",
+        "The list is built on the driver, which cannot spill",
+        "The one customer's list must be held whole in memory"
+      ],
+      "answer": 3,
+      "explanation": "Spill works by cutting data into chunks that can be written out one by one. A single list for one key is one value, so it cannot be cut. When it outgrows the memory, the task fails.",
+      "wrongNotes": [
+        "Spilling is for working data such as sorts and joins, cached or not.",
+        "A `groupBy` can spill; the giant single value is the problem.",
+        "The list is built by a task on an executor, which is where the crash is.",
+        ""
+      ],
+      "takeaway": "You can spill many rows, but not one giant value."
+    },
+    {
+      "id": "de.spark-memory-and-spill.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "The Spark UI shows heavy spill in every task after a join. The keys are evenly spread. Which change is most likely to help?",
+      "options": [
+        "Use more shuffle partitions",
+        "Use fewer shuffle partitions",
+        "Run more cores on each executor",
+        "Collect the join result on the driver"
+      ],
+      "answer": 0,
+      "explanation": "Spill means a task's partition is larger than its share of memory. More shuffle partitions cut the same data into smaller pieces. Each piece is then more likely to fit.",
+      "wrongNotes": [
+        "",
+        "Each partition would get bigger, and tasks would spill even more.",
+        "More tasks would share the same memory, leaving less for each.",
+        "This moves the problem to one process, which may then crash."
+      ],
+      "takeaway": "Too big to fit? Cut smaller slices."
+    }
+  ]
+}

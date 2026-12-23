@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.feed-forward-residual-norm",
+  "questions": [
+    {
+      "id": "genai.feed-forward-residual-norm.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "In a transformer block, how do attention and the feed-forward network (FFN) divide the work?",
+      "options": [
+        "The FFN mixes information between tokens; attention processes each token alone",
+        "Attention mixes information between tokens; the FFN processes each token alone",
+        "Attention is used while training; the FFN is used while generating text",
+        "Attention handles the first tokens; the FFN handles those that come later"
+      ],
+      "answer": 1,
+      "explanation": "Attention lets each token gather information from other tokens. The FFN then works within each token's own vector: expand, activate, shrink. The same FFN weights are used for every token.",
+      "wrongNotes": [
+        "This swaps the roles: looking at other tokens is exactly what attention is for.",
+        "",
+        "Both run in every block, in training and in generation.",
+        "Every token goes through both parts of each block."
+      ],
+      "takeaway": "Attention is the meeting; the feed-forward step is thinking it over alone."
+    },
+    {
+      "id": "genai.feed-forward-residual-norm.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A sublayer receives `x = [1.0, 2.0]` and computes `f(x) = [0.0, 0.0]`. With a residual connection, what comes out?",
+      "options": [
+        "`[1.0, 2.0]`, because the input is added back",
+        "`[0.0, 0.0]`, because the sublayer's output replaces the input",
+        "`[2.0, 4.0]`, because the input is counted twice",
+        "An error, because a sublayer may not output zeros"
+      ],
+      "answer": 0,
+      "explanation": "The output is `x + f(x)`, so a zero change lets the token pass through untouched. The sublayer therefore only has to learn a change, not rebuild the whole vector. The same shortcut gives gradients a direct path back through a deep stack.",
+      "wrongNotes": [
+        "",
+        "That would happen without the residual connection; with it, the output is `x + f(x)`.",
+        "The input is added once to the sublayer's change, which here is zero.",
+        "Zeros are allowed and useful: they mean 'nothing to add here'."
+      ],
+      "takeaway": "Residual means 'keep what you had, plus my edit'."
+    },
+    {
+      "id": "genai.feed-forward-residual-norm.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "What problem does layer norm solve in a deep transformer?",
+      "options": [
+        "Tokens can see later words unless they are normalised",
+        "Tokens in a long text lose track of their order",
+        "Each batch needs the same size to be processed at all",
+        "Values can drift large as block after block adds to them"
+      ],
+      "answer": 3,
+      "explanation": "Residual connections keep adding numbers to each token's vector, so values could grow out of control over dozens of blocks. Layer norm rescales each token's vector to mean 0 and spread 1, then applies a learned scale and shift. This keeps the numbers in a stable range.",
+      "wrongNotes": [
+        "Hiding later tokens is the job of the causal mask, not of layer norm.",
+        "Order is handled by position information; layer norm only rescales values.",
+        "Layer norm treats each token on its own, so batch size does not matter to it.",
+        ""
+      ],
+      "takeaway": "Residuals keep adding; layer norm keeps the volume level."
+    }
+  ]
+}

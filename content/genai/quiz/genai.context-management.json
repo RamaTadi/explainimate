@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.context-management",
+  "questions": [
+    {
+      "id": "genai.context-management.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "An app handles long chats with a sliding window (truncation). What does it send?",
+      "options": [
+        "The system message plus the oldest turns that fit",
+        "Only the newest turns, with the system message dropped first",
+        "The system message plus the newest turns that fit",
+        "The system message plus a short summary of all the turns"
+      ],
+      "answer": 2,
+      "explanation": "The system message is reserved first. Then the newest messages are added until the token budget is used up. It is simple and cheap, but anything said early disappears silently.",
+      "wrongNotes": [
+        "The latest turns matter most for the next reply, so the oldest are the ones dropped.",
+        "The system message is always kept, because it holds the standing rules.",
+        "",
+        "Replacing turns with a summary is a different strategy with its own model call."
+      ],
+      "takeaway": "Sliding window: keep the rules and the latest words."
+    },
+    {
+      "id": "genai.context-management.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "In a long chat, the user may ask about an exact order number they gave 200 messages ago. Which strategy is most likely to bring back that exact detail cheaply?",
+      "options": [
+        "Retrieval: search the stored turns and add the matching ones",
+        "Truncation: keep the newest turns, as they matter the most",
+        "Summarising: compress all of the old turns into a few lines",
+        "Sending everything: include every turn in each of the calls"
+      ],
+      "answer": 0,
+      "explanation": "Retrieval keeps every old message word for word outside the prompt. A search brings back only the few that relate to the new question. The price is more moving parts and the risk that the search misses.",
+      "wrongNotes": [
+        "",
+        "An old message falls out of the window first, so the number would be gone.",
+        "A summary keeps the gist and may drop or change an exact number.",
+        "This costs the most tokens and fails once the chat outgrows the window."
+      ],
+      "takeaway": "Gist: summarise. Exact old detail: retrieve."
+    },
+    {
+      "id": "genai.context-management.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A user says \"I'm vegetarian\" in the first message. After 100 turns, the assistant suggests steak. The app uses plain truncation. What is the most direct fix?",
+      "options": [
+        "Tell the model in the system message to remember all facts",
+        "Lower the temperature so the replies become more careful",
+        "Drop the newest turns first so that the early ones are kept",
+        "Keep key user facts in a pinned note that is always sent"
+      ],
+      "answer": 3,
+      "explanation": "Truncation dropped the first message, so the model never sees the fact. A small pinned note of must-keep facts survives any trimming. A running summary could help too, but a pinned note cannot lose the detail.",
+      "wrongNotes": [
+        "The model cannot remember text that it is not sent, whatever it is told.",
+        "Randomness is not the cause; the fact is missing from the input.",
+        "The model would then miss the current request, which is worse.",
+        ""
+      ],
+      "takeaway": "If it must never be lost, pin it."
+    },
+    {
+      "id": "genai.context-management.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A chat app must stay within a token budget, keep the overall story, recall old exact details and answer the latest message well. What should each prompt contain?",
+      "options": [
+        "System message, the full history, a running summary, the latest turns",
+        "System message, a running summary, a few retrieved turns, the latest turns",
+        "A running summary and retrieved turns only, as they cover the whole chat",
+        "System message and as many of the latest turns as the budget can hold"
+      ],
+      "answer": 1,
+      "explanation": "Each part covers a different need. The summary carries the gist, retrieval brings exact old details, and the latest turns stay word for word. Combining them keeps every weakness small within one budget.",
+      "wrongNotes": [
+        "Sending the full history defeats the budget and makes the summary pointless.",
+        "",
+        "Without the system message and latest turns, the rules and current request are lost.",
+        "This is plain truncation, which loses both the early story and the old details."
+      ],
+      "takeaway": "Rules, gist, looked-up details, latest words: one budget."
+    }
+  ]
+}

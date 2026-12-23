@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.structured-output",
+  "questions": [
+    {
+      "id": "genai.structured-output.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A reply is guaranteed to be valid JSON, but it sometimes lacks the `amount` key. Which feature is probably in use, and which one would help?",
+      "options": [
+        "Structured outputs are in use; JSON mode would be stricter",
+        "A prompt request is in use; a longer prompt would guarantee the key",
+        "Structured outputs are in use; a lower temperature would add the key",
+        "JSON mode is in use; structured outputs with a schema would help"
+      ],
+      "answer": 3,
+      "explanation": "JSON mode promises only that the text parses. It does not know which keys you need. Structured outputs take a JSON schema and keep the reply within it, including the required keys and types.",
+      "wrongNotes": [
+        "It is the other way round: a schema is stricter than JSON that merely parses.",
+        "Asking in the prompt gives no guarantee at all, however long the prompt is.",
+        "With a schema that requires the key, it would already be there.",
+        ""
+      ],
+      "takeaway": "JSON mode: it parses. Schema: it fits."
+    },
+    {
+      "id": "genai.structured-output.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An app uses structured outputs, so every reply matches the schema. One reply says `{\"name\": \"Asha\", \"amount\": 900}`, but the message said 500. What does this show?",
+      "options": [
+        "The schema was not sent, as a wrong value breaks a schema",
+        "A schema guarantees the shape of the reply, but not its facts",
+        "The JSON was damaged on the way and should be parsed again",
+        "The amount should be a string, as numbers are often misread"
+      ],
+      "answer": 1,
+      "explanation": "The schema checks that `amount` exists and is a number. It cannot know which number is true. The app still needs business checks, and retries or human review for doubtful cases.",
+      "wrongNotes": [
+        "900 is a valid number, so it satisfies the schema perfectly.",
+        "",
+        "The JSON is valid, and parsing it again gives the same wrong amount.",
+        "Changing the type does not make the model read the message correctly."
+      ],
+      "takeaway": "Well-formed is not the same as correct."
+    },
+    {
+      "id": "genai.structured-output.mcq3",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What happens when this code runs?\n```python\nimport json\nreply = \"Sure! Asha paid 500 rupees.\"\ndata = json.loads(reply)\n```",
+      "options": [
+        "It returns a dict with the name and the amount",
+        "It returns the sentence as a plain string",
+        "It raises an error, as the reply is not JSON",
+        "It returns 500, the only number in the reply"
+      ],
+      "answer": 2,
+      "explanation": "`json.loads` expects text in JSON format, such as `{\"amount\": 500}`. A friendly sentence does not follow that format, so parsing fails. This is why code needs structured replies and not prose.",
+      "wrongNotes": [
+        "`json.loads` only reads JSON syntax; it does not understand sentences.",
+        "A JSON string needs quotation marks inside the text, so this does not parse.",
+        "",
+        "The parser does not search text for numbers."
+      ],
+      "takeaway": "Prose is for people; code needs a fixed shape."
+    },
+    {
+      "id": "genai.structured-output.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A structured reply passes the schema, but the amount is negative, which your business does not allow. What should the app do?",
+      "options": [
+        "Reject it, then retry with the error message or flag it for a person",
+        "Accept it, as a reply that matches the schema is safe to use",
+        "Change the amount to positive, as the minus sign must be a typo",
+        "Switch structured outputs off, as they cause negative numbers"
+      ],
+      "answer": 0,
+      "explanation": "Validation has two layers: the shape and the business rules. The second one is your app's job. Telling the model what was wrong often gives a corrected reply, and a person can handle what is left.",
+      "wrongNotes": [
+        "",
+        "The schema checks types and keys, not whether the value makes sense for you.",
+        "Guessing a fix hides the error and may store a wrong amount.",
+        "The feature controls the format and did not cause the wrong content."
+      ],
+      "takeaway": "Check the shape, then check the sense."
+    }
+  ]
+}

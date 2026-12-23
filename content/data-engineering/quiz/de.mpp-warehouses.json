@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.mpp-warehouses",
+  "questions": [
+    {
+      "id": "de.mpp-warehouses.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does the leader do in an MPP (massively parallel processing) warehouse?",
+      "options": [
+        "Scans the whole table and hands rows to the workers",
+        "Plans the query and merges the workers' partial results",
+        "Stores a full copy of the table in case a worker fails",
+        "Runs small queries alone and passes on the large ones"
+      ],
+      "answer": 1,
+      "explanation": "The leader receives the SQL, makes a plan and sends it to all workers. Each worker scans only its own slice and returns a small partial result. The leader then combines these into the final answer.",
+      "wrongNotes": [
+        "The workers already hold their own slices; one machine scanning everything would be the bottleneck.",
+        "",
+        "The leader coordinates; the table's rows are spread over the workers.",
+        "It does not choose by size: it plans each query and the workers scan their slices."
+      ],
+      "takeaway": "The leader plans and adds up; the workers do the reading."
+    },
+    {
+      "id": "de.mpp-warehouses.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Three workers compute `SUM(amount)` for region N over their own slices and get 30, 5 and 35. What travels to the leader, and what is the answer?",
+      "options": [
+        "All rows for region N; the answer is 70",
+        "The three partial sums; the answer is 35",
+        "Only the fastest worker's sum; the answer is 5",
+        "The three partial sums; the answer is 70"
+      ],
+      "answer": 3,
+      "explanation": "Each worker adds up its own rows first, so only a few small numbers cross the network. The slices do not overlap, so the leader can add the partial sums: 30 + 5 + 35 = 70. Moving small results instead of rows is a big part of why MPP is fast.",
+      "wrongNotes": [
+        "The answer is right, but sending the rows would waste the work done on the workers.",
+        "The leader adds the sums; taking the largest would ignore two slices of the table.",
+        "Every slice holds different rows, so the leader needs a result from each worker.",
+        ""
+      ],
+      "takeaway": "Send the subtotals, not the receipts."
+    },
+    {
+      "id": "de.mpp-warehouses.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An MPP table is spread over ten workers, but one worker holds most of the rows. Nine finish in seconds, and the query still takes minutes. Why?",
+      "options": [
+        "The nine fast workers read the slow worker's rows as well",
+        "The leader scans the largest slice by itself",
+        "The leader must wait for the slowest worker",
+        "The query runs on one worker after another"
+      ],
+      "answer": 2,
+      "explanation": "The final answer needs a partial result from every worker, so the query is only as fast as the slowest one. Uneven spreading of rows is called skew. Choosing a distribution key that spreads rows evenly gives every worker a similar amount of work.",
+      "wrongNotes": [
+        "Each worker scans only its own slice, so the nine sit idle once they are done.",
+        "The leader merges results; the overloaded worker has to scan its own rows.",
+        "",
+        "Workers run at the same time, which is why their finishing times can be compared."
+      ],
+      "takeaway": "A parallel query finishes when its slowest worker does."
+    },
+    {
+      "id": "de.mpp-warehouses.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "`orders` and `customers` are both very large and are often joined on `customer_id`. How should an MPP warehouse distribute them?",
+      "options": [
+        "Both by `customer_id`, so matching rows share a worker",
+        "Both by date, so that each worker gets a few days",
+        "`orders` by `order_id` and `customers` by `customer_id`",
+        "Both on one worker, so that nothing has to move"
+      ],
+      "answer": 0,
+      "explanation": "A distribution key decides which worker stores each row. If both tables use the join column, each customer is on the same worker as their orders, and every worker can join its own slice. Otherwise rows must first cross the network, often the slowest part of a query. The key should also spread rows evenly.",
+      "wrongNotes": [
+        "",
+        "An order and its customer would usually sit on different workers, so rows would have to move for the join.",
+        "Each table may be spread evenly, but matching rows end up on different workers.",
+        "This avoids network traffic but throws away the parallel work, which is the point of MPP."
+      ],
+      "takeaway": "Store together what you join together."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.agent-eval",
+  "questions": [
+    {
+      "id": "genai.agent-eval.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A refund agent finishes a test run and says \"Done! Order 123 is refunded.\" What is the best check of the outcome?",
+      "options": [
+        "Query the sandbox database for the refund on order 123",
+        "Ask the agent whether it is sure the refund went through",
+        "Check that the final message mentions order 123 and $50",
+        "Count the tool calls to see that the agent took enough steps"
+      ],
+      "answer": 0,
+      "explanation": "Outcome evaluation looks at the final state of the environment, not the agent's claim. A refund exists only if the database shows it, so code should check that. A sandbox, a safe copy with fake data, makes this possible without hurting real customers.",
+      "wrongNotes": [
+        "",
+        "This trusts the agent's words again; agents sometimes claim success they did not achieve.",
+        "A message can name the right details even when no refund was made.",
+        "The number of steps measures efficiency, not whether the task succeeded."
+      ],
+      "takeaway": "Trust the database, not the \"Done!\"."
+    },
+    {
+      "id": "genai.agent-eval.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An agent's log for \"refund order 123\" is:\n\n```text\nget_order(132)\nissue_refund(132)\nget_order(123)\nissue_refund(123)\n```\n\nA test that checks only order 123 passes. What does this show?",
+      "options": [
+        "The agent did well, because the requested refund was made",
+        "The outcome test is broken, because it should have failed",
+        "The trajectory must be checked too, as it reveals a wrong refund",
+        "The agent should be run once more, and the second run judged"
+      ],
+      "answer": 2,
+      "explanation": "The trajectory is the full list of steps and tool calls. A narrow outcome check sees that order 123 is refunded and misses the refund of 132. Checking each call for the right arguments and for safety catches harm done on the way to a correct result.",
+      "wrongNotes": [
+        "The task was completed, but $50 also went to the wrong customer, which is a serious failure.",
+        "The test answered its own narrow question correctly; order 123 really was refunded.",
+        "",
+        "A rerun may hide the mistake; reading this run's steps is what exposes it."
+      ],
+      "takeaway": "The outcome says whether it arrived; the trajectory says what it hit on the way."
+    },
+    {
+      "id": "genai.agent-eval.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You change an agent's prompt. On one test task the old version failed and the new version passed, one run each. What should you conclude?",
+      "options": [
+        "The new prompt is better, since the same task now passes",
+        "Little yet; run each version several times and compare success rates",
+        "The task is unreliable, so remove it from the test set",
+        "The new prompt fixed this task, but other tasks may be worse"
+      ],
+      "answer": 1,
+      "explanation": "A model's output varies between runs, so a single pass or fail is weak evidence. Running each task several times gives a success rate, such as 8 of 10, that can be compared fairly. Use the same fixed set of tasks for both versions.",
+      "wrongNotes": [
+        "One pass can be luck, because the same agent can succeed once and fail the next time.",
+        "",
+        "Varying results come from the model's varying output, not from a bad task.",
+        "Other tasks do need checking, but one run does not even prove this task is fixed."
+      ],
+      "takeaway": "One run is an anecdote; a success rate is evidence."
+    }
+  ]
+}

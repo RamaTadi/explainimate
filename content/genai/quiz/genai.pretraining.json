@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.pretraining",
+  "questions": [
+    {
+      "id": "genai.pretraining.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Where do the labels used in pretraining come from?",
+      "options": [
+        "From people who write the right answer for each sentence",
+        "From an older model that marks each prediction right or wrong",
+        "From the text itself: the next token is the label",
+        "From a dictionary that lists which words can follow each other"
+      ],
+      "answer": 2,
+      "explanation": "Each position in a text is an example. The tokens so far are the input, and the token that really comes next is the right answer. This is called self-supervised learning, and it is why trillions of tokens can be used.",
+      "wrongNotes": [
+        "Hand labelling could never cover trillions of tokens; that style of data comes in later stages.",
+        "No judge is needed, because the real next token is already known.",
+        "",
+        "The model learns such patterns from real text, and no list is supplied."
+      ],
+      "takeaway": "The text is its own answer key."
+    },
+    {
+      "id": "genai.pretraining.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "After \"The cat sat on the\", a model gives \"mat\" 0.32 and \"floor\" 0.53. The true next token is \"mat\". What does this training step do?",
+      "options": [
+        "Nudges the weights so that \"mat\" becomes a bit more likely",
+        "Stores the sentence, so that it can be looked up the next time",
+        "Sets the probability of \"mat\" to 1 for this sentence from now on",
+        "Nothing, as \"floor\" also makes sense after these words"
+      ],
+      "answer": 0,
+      "explanation": "The loss is −log(0.32), about 1.13, since the true token got a fairly low probability. Backpropagation finds how each weight added to that loss, and gradient descent moves each a tiny step to lower it.",
+      "wrongNotes": [
+        "",
+        "The model has no store of sentences; it only adjusts its weights.",
+        "One step makes a small change, such as from 0.32 to 0.59, and never a perfect fix.",
+        "\"Floor\" is sensible, but the loss compares only with the token that really came next."
+      ],
+      "takeaway": "Each wrong guess gives every weight a tiny push towards the truth."
+    },
+    {
+      "id": "genai.pretraining.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You ask a fresh base model \"What is the capital of France?\" It replies with more quiz questions. Why?",
+      "options": [
+        "It never saw the answer, as pretraining contains no facts",
+        "Its loss was zero, so it stopped learning too early",
+        "Its weights are still random before instruction tuning",
+        "It learned to continue text, not to follow instructions"
+      ],
+      "answer": 3,
+      "explanation": "Pretraining rewards predicting what comes next in real text. A question is often followed by more questions, for example in a quiz, so that is a likely continuation. Later training stages teach it to answer.",
+      "wrongNotes": [
+        "Pretraining is where most facts are picked up; the behaviour is what is missing.",
+        "Loss does not reach zero on real text, and more pretraining would still teach continuation.",
+        "Pretraining has already set the weights; that is how it can write fluent questions.",
+        ""
+      ],
+      "takeaway": "A base model continues; an assistant answers."
+    }
+  ]
+}

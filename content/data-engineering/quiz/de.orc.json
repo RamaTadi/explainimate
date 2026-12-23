@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.orc",
+  "questions": [
+    {
+      "id": "de.orc.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "ORC stands for \"Optimized Row Columnar\". How does it store a table's data?",
+      "options": [
+        "Row by row, with an index on every column",
+        "Row by row, but compressed more than CSV",
+        "Column by column, in one separate file per column",
+        "Column by column, inside large batches of rows"
+      ],
+      "answer": 3,
+      "explanation": "ORC cuts the rows into large batches called stripes. Inside each stripe, every column's values are stored together and compressed. So it is a columnar format, very much like Parquet.",
+      "wrongNotes": [
+        "The word \"Row\" in the name misleads; the values are laid out by column.",
+        "Good compression comes from storing similar column values together, not from rows.",
+        "One ORC file holds all the columns, grouped inside each batch of rows.",
+        ""
+      ],
+      "takeaway": "Ignore the R in ORC: it is a column format."
+    },
+    {
+      "id": "de.orc.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which part of a Parquet file plays the same role as an ORC stripe?",
+      "options": [
+        "The row group",
+        "The column chunk",
+        "The footer",
+        "The min/max statistics"
+      ],
+      "answer": 0,
+      "explanation": "Both formats first cut the rows into large batches, then store each column together inside a batch. Parquet calls the batch a row group and ORC calls it a stripe. In both, statistics about a batch let a reader skip it when nothing can match.",
+      "wrongNotes": [
+        "",
+        "A column chunk is one column's values, while a stripe holds all the columns for a batch of rows.",
+        "Both formats have a footer for the schema and positions; a stripe holds actual data.",
+        "Statistics help readers skip a batch; the stripe is the batch itself."
+      ],
+      "takeaway": "Stripe in ORC, row group in Parquet: same idea, different name."
+    },
+    {
+      "id": "de.orc.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A new project uses Spark, pandas and Delta Lake. No existing platform has to be supported. Which file format is the sensible default?",
+      "options": [
+        "ORC, since it has indexes and Parquet has no statistics",
+        "Parquet, since all of these tools support it by default",
+        "ORC, since it can read single columns and Parquet cannot",
+        "Parquet, since it is much faster than ORC on all data"
+      ],
+      "answer": 1,
+      "explanation": "The two formats are technically close, so the surrounding tools decide. Parquet is Spark's default, the natural choice in pandas, and the data format of Delta Lake. ORC makes most sense where a Hive-based platform already uses it.",
+      "wrongNotes": [
+        "Parquet also stores min/max statistics that let readers skip data.",
+        "",
+        "Reading only the needed columns is a core feature of both formats.",
+        "The choice is right but the reason is wrong: speed is broadly similar and depends on data and engine."
+      ],
+      "takeaway": "Pick the format your tools already speak."
+    },
+    {
+      "id": "de.orc.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A company has a well-working Hive platform built on ORC. Someone suggests converting every file to Parquet \"because Parquet is better\". What is the best reply?",
+      "options": [
+        "Agree, since ORC cannot skip data that a filter rules out",
+        "Agree, since a columnar format will shrink the files a lot",
+        "The gain is unclear, so convert only for a real tool need",
+        "Refuse, since ORC is always the faster of the two formats"
+      ],
+      "answer": 2,
+      "explanation": "ORC and Parquet offer the same main benefits: column pruning, compression and skipping. Converting costs time and risk without a clear gain in speed. It becomes worthwhile when an important tool in the stack needs Parquet.",
+      "wrongNotes": [
+        "ORC has statistics for exactly this, so it can skip stripes that cannot match.",
+        "ORC is already columnar and compressed, so that benefit is already there.",
+        "",
+        "Neither is always faster; it depends on the data and the engine."
+      ],
+      "takeaway": "Near twins: switch for the ecosystem, not for fashion."
+    }
+  ]
+}

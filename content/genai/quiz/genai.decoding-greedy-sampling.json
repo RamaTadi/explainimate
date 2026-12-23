@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.decoding-greedy-sampling",
+  "questions": [
+    {
+      "id": "genai.decoding-greedy-sampling.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "After \"I'd like a cup of\", a model gives tea 0.5, coffee 0.3, juice 0.15, soup 0.05. What does greedy decoding pick over 1,000 runs?",
+      "options": [
+        "\"tea\" about 500 times",
+        "Each word about 250 times",
+        "\"tea\" every time",
+        "\"tea\" first, then \"coffee\" next"
+      ],
+      "answer": 2,
+      "explanation": "Greedy decoding always takes the most likely token. The probabilities are the same on every run, so the choice is as well. That makes it repeatable, but often bland.",
+      "wrongNotes": [
+        "That is sampling, which picks tokens in proportion to their probability.",
+        "Neither method treats the words as equal; greedy looks only at the highest.",
+        "",
+        "Each run starts from the same probabilities, and greedy does not take turns."
+      ],
+      "takeaway": "Greedy never gambles: the tallest bar always wins."
+    },
+    {
+      "id": "genai.decoding-greedy-sampling.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "How does sampling choose the next token?",
+      "options": [
+        "At random, with each token's chance equal to its probability",
+        "At random, with every token in the vocabulary equally likely",
+        "By taking the most likely token, then the second most likely",
+        "By keeping several partial sentences and extending each of them"
+      ],
+      "answer": 0,
+      "explanation": "Think of the probabilities laid end to end on a line from 0 to 1. A random point on the line picks the token it lands on. A token with probability 0.5 covers half the line, so it wins about half the time.",
+      "wrongNotes": [
+        "",
+        "Equal chances would ignore the model; the dice are weighted by its probabilities.",
+        "No rotation takes place; each choice is a separate weighted draw.",
+        "That is beam search, which tracks candidate sentences."
+      ],
+      "takeaway": "Sampling rolls weighted dice."
+    },
+    {
+      "id": "genai.decoding-greedy-sampling.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You are building two features: one pulls the invoice date out of an email, the other suggests names for a pet. Which decoding suits each?",
+      "options": [
+        "Sampling for the date, greedy for the names",
+        "Greedy for both, as the top token is always best",
+        "Sampling for both, as varied output is always better",
+        "Greedy for the date, sampling for the names"
+      ],
+      "answer": 3,
+      "explanation": "A date has one right answer, so taking the most likely token every time is sensible and repeatable. Name ideas gain from variety, which sampling gives. The task decides how much chance you want.",
+      "wrongNotes": [
+        "The date has one right answer, and greedy would suggest the same names on every run.",
+        "Greedy text is safe but bland, which is poor for fresh ideas.",
+        "Variety is a risk when only one answer is correct.",
+        ""
+      ],
+      "takeaway": "One right answer: greedy. Many good answers: sample."
+    },
+    {
+      "id": "genai.decoding-greedy-sampling.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A story generator uses greedy decoding and often gets stuck repeating the same phrase. What is the best explanation?",
+      "options": [
+        "The random draws happen to land on the same words many times",
+        "The safest word keeps winning, so the text falls into a loop",
+        "The model has run out of words that it learned in training",
+        "The model keeps several sentences alive and mixes them together"
+      ],
+      "answer": 1,
+      "explanation": "Once a phrase appears, repeating it can become the most likely next step. Greedy always takes that step, so nothing breaks the pattern. Sampling sometimes picks another word and moves the story on.",
+      "wrongNotes": [
+        "Greedy makes no random draws at all, which is part of the problem.",
+        "",
+        "All words are still available with some probability; greedy just never picks them.",
+        "Tracking several sentences is beam search, and it does not mix them."
+      ],
+      "takeaway": "With no surprise allowed, the safest phrase can repeat for ever."
+    }
+  ]
+}

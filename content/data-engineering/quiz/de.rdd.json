@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.rdd",
+  "questions": [
+    {
+      "id": "de.rdd.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does `rdd.filter(...)` do to the original `rdd` in Spark?",
+      "options": [
+        "It removes the rows that fail the test",
+        "It marks the failing rows as hidden",
+        "Nothing: it describes a new RDD",
+        "It replaces it once an action is run"
+      ],
+      "answer": 2,
+      "explanation": "An RDD is immutable, so a transformation never changes it. `filter` returns a new RDD that remembers its parent and the function to apply. Nothing is computed until an action such as `collect()` runs.",
+      "wrongNotes": [
+        "RDDs are immutable, so the original still contains all its rows.",
+        "Nothing in the original is changed; the new RDD just records its parent and the filter.",
+        "",
+        "An action computes the new RDD's result, and the original still stays the same."
+      ],
+      "takeaway": "RDDs are never edited, only built upon."
+    },
+    {
+      "id": "de.rdd.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why can Spark usually run `df.filter(df.amount > 100)` faster than `rdd.filter(lambda r: r[1] > 100)`?",
+      "options": [
+        "It splits DataFrames into partitions, but keeps RDDs whole",
+        "It runs the DataFrame filter at once, but the RDD one later",
+        "It runs DataFrames on more machines than it uses for RDDs",
+        "It can see what the DataFrame filter does and optimise it"
+      ],
+      "answer": 3,
+      "explanation": "A lambda is a black box: Spark can only call it on every object. The DataFrame expression names a column and a comparison, which Spark understands. So it can read only the needed columns and apply the filter while reading.",
+      "wrongNotes": [
+        "RDDs are also split into partitions across executors; the \"D\" stands for distributed.",
+        "Both are lazy and wait for an action.",
+        "Both can use the same cluster; the difference is what Spark knows about the work.",
+        ""
+      ],
+      "takeaway": "Spark can't optimise what it can't see inside."
+    },
+    {
+      "id": "de.rdd.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "An executor dies, and one partition of an RDD is lost. How can Spark recover it?",
+      "options": [
+        "Ask the other partitions for their copies of the rows",
+        "Rebuild it by running its recorded steps again",
+        "Return the RDD without the rows that were lost",
+        "Undo the last change that was made to the RDD"
+      ],
+      "answer": 1,
+      "explanation": "Every RDD remembers how it was made: its parent and the function applied. This chain is called its lineage. Spark follows it for just the missing partition and computes it again, which is what makes the dataset \"resilient\".",
+      "wrongNotes": [
+        "Partitions hold different rows, so the others do not contain the lost ones.",
+        "",
+        "Silently losing rows would make results wrong; Spark restores them.",
+        "RDDs are immutable, so there are no changes to undo."
+      ],
+      "takeaway": "Lineage is the recipe: lose a dish, cook it again."
+    }
+  ]
+}

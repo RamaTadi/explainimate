@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.query-cost-and-pruning-in-warehouses",
+  "questions": [
+    {
+      "id": "de.query-cost-and-pruning-in-warehouses.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "In a warehouse table, `SELECT * FROM events` scans 2,000 GB. How much does `SELECT * FROM events LIMIT 10` usually scan?",
+      "options": [
+        "Only the size of ten rows",
+        "Still about 2,000 GB",
+        "About 10 GB, one for each row",
+        "Nothing, as ten rows come from memory"
+      ],
+      "answer": 1,
+      "explanation": "Cost follows the bytes scanned, and `LIMIT` only trims the rows that are returned. The query still asks for all columns and all partitions. To scan less, name fewer columns and filter on the partition column.",
+      "wrongNotes": [
+        "`LIMIT` cuts down the result, not the columns and partitions that are read.",
+        "",
+        "The number in `LIMIT` counts returned rows and has no link to gigabytes.",
+        "The engine has to read the table's storage to produce even a few rows."
+      ],
+      "takeaway": "`LIMIT` shortens the answer, not the reading."
+    },
+    {
+      "id": "de.query-cost-and-pruning-in-warehouses.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A query uses `SELECT *` on 10 columns and a year of daily partitions. The report needs 3 columns for the last 7 days. Which change cuts the scan the most?",
+      "options": [
+        "Name only the 3 needed columns",
+        "Add `ORDER BY` on the date column",
+        "Filter on the partition column to get 7 days",
+        "Add `LIMIT` with the expected row count"
+      ],
+      "answer": 2,
+      "explanation": "The partition filter keeps 7 of 365 days, about 2% of the data. Naming 3 of 10 columns keeps about 30%. Both are worth doing and they multiply, but skipping partitions gives the larger saving here.",
+      "wrongNotes": [
+        "This helps, but it still leaves about a third of the data if the columns are similar in size.",
+        "Sorting the result happens after reading, so it does not reduce the scan.",
+        "",
+        "`LIMIT` cuts the rows returned, while the scan stays the same."
+      ],
+      "takeaway": "Ask what share of the table you still read: the smallest share wins."
+    },
+    {
+      "id": "de.query-cost-and-pruning-in-warehouses.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A table is partitioned by `dt`. A query wraps `dt` in a function inside its `WHERE` clause, and the scan is suddenly as large as the full table. What is the likely reason?",
+      "options": [
+        "The engine can no longer match the filter to partitions",
+        "The function runs once per row and adds to the bytes",
+        "The function changes the stored dates in the table",
+        "The table lost its partitions when the query was run"
+      ],
+      "answer": 0,
+      "explanation": "Pruning works by comparing the filter with the known value of each partition. When the column is hidden inside a function, the engine may not be able to do that comparison, so it reads everything. Compare the partition column directly with a value.",
+      "wrongNotes": [
+        "",
+        "Running a function costs some computing, but it does not add bytes to the scan.",
+        "A query's filter never changes the stored data.",
+        "Partitions belong to the table and are not affected by a query."
+      ],
+      "takeaway": "Leave the partition column bare in the filter."
+    },
+    {
+      "id": "de.query-cost-and-pruning-in-warehouses.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "After the date filter, queries on `events` almost always filter by `country` too. How does clustering the table by `country` reduce the scan?",
+      "options": [
+        "Each country gets a separate copy of the table to read",
+        "The engine keeps the results per country in its memory",
+        "Every query is faster, even one that filters by `page`",
+        "Each block holds a narrow range, so others can be skipped"
+      ],
+      "answer": 3,
+      "explanation": "Clustering keeps rows sorted by `country`, so the values in each storage block are close together. The minimum and maximum of a block then show whether `'IN'` can be in it. Blocks that cannot match are skipped without being read.",
+      "wrongNotes": [
+        "Clustering reorders the rows that exist and does not copy them.",
+        "That would be caching; clustering changes the way rows are stored.",
+        "Clustering helps only queries that filter on the clustered column.",
+        ""
+      ],
+      "takeaway": "Sorted neighbours make whole blocks skippable."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.transformer-block",
+  "questions": [
+    {
+      "id": "genai.transformer-block.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Inside a transformer block, which part lets tokens share information with each other?",
+      "options": [
+        "The feed-forward step",
+        "The layer normalisation step",
+        "The attention step",
+        "The residual connection"
+      ],
+      "answer": 2,
+      "explanation": "Attention is the only place in a block where tokens talk to each other. Each one gathers information from itself and the earlier tokens. The feed-forward network then processes each enriched vector separately.",
+      "wrongNotes": [
+        "It processes each token's vector on its own, with no view of the other tokens.",
+        "It rescales each token's vector to a steady range and mixes nothing between tokens.",
+        "",
+        "It adds a step's input back to its output for the same token."
+      ],
+      "takeaway": "Attention: talk to others. Feed-forward: think alone."
+    },
+    {
+      "id": "genai.transformer-block.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A block receives 5 token vectors of 768 numbers each. What does it return?",
+      "options": [
+        "5 vectors of 768 numbers, the same shape as before",
+        "1 vector of 768 numbers that sums up all five tokens",
+        "5 vectors of 1,536 numbers, as two steps ran",
+        "5 token ids, ready to be turned back into text"
+      ],
+      "answer": 0,
+      "explanation": "Both steps of a block add their result back to the input, so the shape never changes. That is why the output of one block can go straight into the next. The numbers are refined while the shape stays the same.",
+      "wrongNotes": [
+        "",
+        "Nothing is merged into one; every token keeps its own vector through all the blocks.",
+        "Each step's result is added to the vector, not attached to its end, so the length stays the same.",
+        "Ids appear only after the output layer at the very top."
+      ],
+      "takeaway": "Same shape in, same shape out: that's why blocks stack."
+    },
+    {
+      "id": "genai.transformer-block.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "After the last block, the model must predict the next token. Which vector is used for this?",
+      "options": [
+        "The final vector of the first token, as it starts the sentence",
+        "The average of all the token vectors in the sentence",
+        "The embedding of the last token, taken before the first block",
+        "The final vector of the last token, which has seen all the others"
+      ],
+      "answer": 3,
+      "explanation": "Each token gathers information from itself and the tokens before it. Only the last token has seen the whole text so far. The output layer turns its final vector into one score per vocabulary token.",
+      "wrongNotes": [
+        "The first token only sees itself, as each token gathers from itself and earlier tokens.",
+        "No averaging is done; the last position already holds the context it needs.",
+        "That vector carries no context, so the work of all the blocks would be lost.",
+        ""
+      ],
+      "takeaway": "The last token has heard everything, so it does the predicting."
+    },
+    {
+      "id": "genai.transformer-block.mcq4",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "What does the residual connection do in `x = x + block.attention(norm(x))`?",
+      "options": [
+        "It removes the parts of the input that attention did not use",
+        "It adds the step's result to the input instead of replacing it",
+        "It copies the weights of this block into the next block",
+        "It turns the scores of the step into probabilities"
+      ],
+      "answer": 1,
+      "explanation": "The `x +` part keeps the original vector and adds what attention found. Each block therefore nudges the vectors a little. The earlier information is not lost on its way up through dozens of blocks.",
+      "wrongNotes": [
+        "Nothing is removed; the full input is kept and something is added.",
+        "",
+        "Each block has its own weights, and none are copied.",
+        "That is the job of softmax, not of the addition."
+      ],
+      "takeaway": "Each block edits the draft; it doesn't start a new page."
+    }
+  ]
+}

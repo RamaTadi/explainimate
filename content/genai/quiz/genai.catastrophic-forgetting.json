@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.catastrophic-forgetting",
+  "questions": [
+    {
+      "id": "genai.catastrophic-forgetting.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is catastrophic forgetting?",
+      "options": [
+        "A long chat pushes early messages out of what the model can see",
+        "A model slowly loses its skills if it is not used for a while",
+        "A model fails to learn a new task because its old skills block it",
+        "Training on a new task sharply damages the skills a model had"
+      ],
+      "answer": 3,
+      "explanation": "Fine-tuning changes the weights to suit the new data. The same weights also hold the old skills, so those can get much worse. \"Catastrophic\" means that the drop is large and fast.",
+      "wrongNotes": [
+        "That is a context window limit; the model's weights and skills are untouched.",
+        "Weights do not fade with time; the damage comes from further training.",
+        "The new task is usually learned well; it is the old skills that suffer.",
+        ""
+      ],
+      "takeaway": "Learning the new can overwrite the old."
+    },
+    {
+      "id": "genai.catastrophic-forgetting.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A model is fine-tuned only on legal contracts. Its maths gets worse, though no maths example was ever wrong. Why?",
+      "options": [
+        "The loss punishes maths, so training removes the skill on purpose",
+        "The loss covers only legal text, so nothing protects the maths weights",
+        "The legal text contains numbers, so it teaches the model wrong maths",
+        "The legal text filled the model's storage, so maths had to be deleted"
+      ],
+      "answer": 1,
+      "explanation": "Every skill is spread across the same weights. Each update moves them in the direction that helps legal text, and the loss never asks whether maths still works. Weights that maths relied on are pushed away.",
+      "wrongNotes": [
+        "Nothing targets maths; it is harmed as a side effect because the loss ignores it.",
+        "",
+        "Bad numbers are not needed; the damage happens even with perfectly clean legal data.",
+        "Skills are not stored in separate slots that fill up; they are spread over shared weights."
+      ],
+      "takeaway": "What the loss does not measure, training will not protect."
+    },
+    {
+      "id": "genai.catastrophic-forgetting.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You must fine-tune a chat model on medical notes, and it must keep its general skills. Which plan is best?",
+      "options": [
+        "Use only medical notes, a high learning rate, and test on medical notes",
+        "Use only medical notes with LoRA, which makes forgetting impossible",
+        "Add some general examples, use LoRA, and test old skills before and after",
+        "Add some general examples, train many epochs, and skip the old tests"
+      ],
+      "answer": 2,
+      "explanation": "General examples make the loss reward old skills again. LoRA trains only a small add-on while the base stays frozen, so the model changes less. Testing general skills before and after shows whether the plan worked.",
+      "wrongNotes": [
+        "A high rate moves the weights further, and a medical-only test cannot reveal lost skills.",
+        "LoRA freezes the base weights and reduces forgetting, but some still happens.",
+        "",
+        "Many epochs increase the damage, and without a test you would not notice it."
+      ],
+      "takeaway": "Mix in the old, change a little, test both."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.partition-pruning",
+  "questions": [
+    {
+      "id": "de.partition-pruning.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`sales` is partitioned by `dt`, with one folder per day for 7 days. How many folders does this query read?\n\n```sql\nSELECT SUM(amount) FROM sales\nWHERE dt BETWEEN '2026-12-02' AND '2026-12-04';\n```",
+      "options": [
+        "1",
+        "3",
+        "2",
+        "7"
+      ],
+      "answer": 1,
+      "explanation": "The engine compares the filter with the folder names before it opens any files. Only the folders for the 2nd, 3rd and 4th can match, so the other four are dropped from the plan. This is partition pruning.",
+      "wrongNotes": [
+        "One folder is enough for one day, but this range covers three days.",
+        "",
+        "`BETWEEN` includes both ends, so the 2nd, 3rd and 4th all count.",
+        "The filter is on the partition column, so folders outside the range are skipped."
+      ],
+      "takeaway": "Folder names decide which folders are opened."
+    },
+    {
+      "id": "de.partition-pruning.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`sales` is partitioned by `dt`. A query filters one day using only `order_time`, a column inside the files. It reads every folder. Why?",
+      "options": [
+        "The filter keeps too many rows for pruning to be worth it",
+        "The files must first be sorted by `order_time` to be found",
+        "The folder names say nothing about `order_time`",
+        "A filter on a time value has to be written as a range"
+      ],
+      "answer": 2,
+      "explanation": "Before reading, the engine only knows what the folder names tell it, which is the value of `dt`. It cannot tell which folders hold which `order_time` values, so it must open them all. Adding `AND dt = ...` for the same day gives it something to prune on.",
+      "wrongNotes": [
+        "Pruning does not depend on the row count, but on whether folder names can be checked against the filter.",
+        "Sorting could help inside files, but the engine would still not know which folders to skip.",
+        "",
+        "How the filter is written is not the issue: a range on `dt` prunes, while a range on `order_time` does not."
+      ],
+      "takeaway": "Same day, wrong column, full scan: filter on the partition column."
+    },
+    {
+      "id": "de.partition-pruning.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You rewrote a query so that it should prune partitions. The result is correct. How do you confirm that pruning really happens?",
+      "options": [
+        "Check that the result has the same rows as before",
+        "Check that the query contains a `WHERE` clause",
+        "Check that the table's folders are named by date",
+        "Check the plan or compare the bytes scanned"
+      ],
+      "answer": 3,
+      "explanation": "A query without pruning gives the same answer, just more slowly and at a higher cost. The difference shows only in what was read. `EXPLAIN` lists the partitions that will be read, and the bytes scanned should drop after the change.",
+      "wrongNotes": [
+        "Pruning changes how much is read and not the answer, so equal results prove nothing.",
+        "A filter on the wrong column still reads every folder.",
+        "The folders make pruning possible, but the query must also use the partition column.",
+        ""
+      ],
+      "takeaway": "Right answer doesn't mean light work: look at what was read."
+    }
+  ]
+}

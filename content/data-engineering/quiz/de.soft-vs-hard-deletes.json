@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.soft-vs-hard-deletes",
+  "questions": [
+    {
+      "id": "de.soft-vs-hard-deletes.mcq1",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A pipeline copies rows changed since yesterday. A customer was deleted in the source last week but still appears as active in the warehouse. Why?",
+      "options": [
+        "The delete was copied, but the warehouse refused it",
+        "Deleted rows take a few more days to be copied",
+        "A deleted row is no longer there for the query to return",
+        "The customer must have been soft deleted in the source"
+      ],
+      "answer": 2,
+      "explanation": "The extract asks 'which rows changed?', and only rows that exist can answer. A deleted row is silent. You need a delete event from change data capture, or a comparison of all source keys with the target's keys.",
+      "wrongNotes": [
+        "The warehouse was never told; the delete was missed at the extraction step.",
+        "Waiting will not help, since no later run will return the row either.",
+        "",
+        "A soft delete would count as a changed row, so the copy would have picked it up."
+      ],
+      "takeaway": "You cannot find a deleted row by asking for changed rows."
+    },
+    {
+      "id": "de.soft-vs-hard-deletes.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A person asks for their data to be erased under privacy rules. Which kind of delete is needed in the warehouse?",
+      "options": [
+        "A hard delete, because the data must really be gone",
+        "A soft delete, because the flag hides the row from reports",
+        "A soft delete, because history must always be kept",
+        "No delete, because the source has already removed the row"
+      ],
+      "answer": 0,
+      "explanation": "A soft delete only sets a flag such as `is_deleted`, so the name and email are still in the table. Erasure means the data no longer exists. That needs the row to be removed.",
+      "wrongNotes": [
+        "",
+        "Hiding is not erasing: the personal data is still stored and readable.",
+        "Keeping history is a good default, but an erasure request overrides it.",
+        "The warehouse has its own copy, which stays until someone removes it."
+      ],
+      "takeaway": "A flag hides; only a hard delete forgets."
+    },
+    {
+      "id": "de.soft-vs-hard-deletes.mcq3",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Your `customers` table uses soft deletes. A colleague keeps counting closed accounts by mistake. What is the usual remedy?",
+      "options": [
+        "Remove the flagged rows at the end of each day",
+        "Set every column of a flagged row to empty",
+        "Rename the flag so that it is easier to notice",
+        "Offer a view that already filters out deleted rows"
+      ],
+      "answer": 3,
+      "explanation": "With soft deletes every query must include `WHERE NOT is_deleted`, and people forget. A view, which is a saved query such as `active_customers`, applies the filter once for everyone. The full table remains for history questions.",
+      "wrongNotes": [
+        "That turns it into hard deletes and loses the history you chose to keep.",
+        "The rows would still be counted, and the history would be ruined.",
+        "A better name still relies on everyone remembering the filter each time.",
+        ""
+      ],
+      "takeaway": "Soft delete plus a view: keep the past, show the present."
+    }
+  ]
+}

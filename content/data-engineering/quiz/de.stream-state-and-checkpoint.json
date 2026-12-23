@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.stream-state-and-checkpoint",
+  "questions": [
+    {
+      "id": "de.stream-state-and-checkpoint.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a checkpoint of a stateful stream job contain?",
+      "options": [
+        "The state only, as the input can be read again",
+        "The input position only, as counts can be rebuilt",
+        "A copy of every event since the job began",
+        "The state and the input position it covers"
+      ],
+      "answer": 3,
+      "explanation": "The state is what the job remembers, such as counts per page. The position says which events are already included in it. The two are saved as one unit so that they always fit together.",
+      "wrongNotes": [
+        "Without the position, the job would not know where to start reading again.",
+        "Rebuilding would mean reading the whole stream from its start.",
+        "That would grow for ever; a snapshot of the state is far smaller.",
+        ""
+      ],
+      "takeaway": "A checkpoint is the score plus the minute of the game."
+    },
+    {
+      "id": "de.stream-state-and-checkpoint.mcq2",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A checkpoint holds counts that include events up to offset 3, with next offset 4. The job then counts events 4 and 5 and crashes. It restores the saved counts but wrongly resumes at offset 6. What goes wrong?",
+      "options": [
+        "Events 4 and 5 are counted twice",
+        "Events 4 and 5 are never counted",
+        "All events are counted again from 0",
+        "Nothing, as the counts were restored"
+      ],
+      "answer": 1,
+      "explanation": "The restored counts know nothing of events 4 and 5, and reading from 6 skips them. Rewinding to offset 4, the position saved with that state, would replay them once. State and position must come from the same checkpoint.",
+      "wrongNotes": [
+        "That happens if newer counts are kept while the input is rewound to 4.",
+        "",
+        "The restored counts already include 0 to 3, and reading resumes at 6.",
+        "The restored counts are older than the position, so there is a hole between them."
+      ],
+      "takeaway": "Old score with a new clock time: the goals in between vanish."
+    },
+    {
+      "id": "de.stream-state-and-checkpoint.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "After a crash and restore, a job's internal counts are right, but some results are written to the output table a second time. How do you make this harmless?",
+      "options": [
+        "Write by appending each result as a new row",
+        "Write only the first result and ignore later ones",
+        "Write with an upsert keyed by page",
+        "Take checkpoints less often to replay fewer events"
+      ],
+      "answer": 2,
+      "explanation": "Results sent after the last checkpoint are sent again during the replay. An upsert updates the row for that page if it exists, so writing the same value twice changes nothing. Such a sink is called idempotent.",
+      "wrongNotes": [
+        "Appending turns every repeated write into a duplicate row.",
+        "Later counts are newer, so ignoring them would leave the table out of date.",
+        "",
+        "Fewer checkpoints mean more events to replay, and so more repeated output."
+      ],
+      "takeaway": "Replays will happen; make writing twice the same as writing once."
+    }
+  ]
+}

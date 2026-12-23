@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.instruction-tuning",
+  "questions": [
+    {
+      "id": "genai.instruction-tuning.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "You give a base model, one that has only been pretrained, the text 'Translate to French: Good morning'. What is it likely to do?",
+      "options": [
+        "Continue the text, perhaps with more exercises like it",
+        "Reply 'Bonjour' and then stop, as a chat assistant would",
+        "Refuse, because it has never been taught any French",
+        "Ask which French-speaking country the reader is from"
+      ],
+      "answer": 0,
+      "explanation": "A base model has one skill: predicting what text comes next. The request looks like a line from a worksheet, so more worksheet lines are a likely continuation. Instruction tuning teaches it to treat the input as a request.",
+      "wrongNotes": [
+        "",
+        "That habit comes from instruction tuning, which a base model has not had.",
+        "It has probably read plenty of French; what it lacks is the habit of answering.",
+        "Asking a helpful question back is assistant behaviour, which it has not learned."
+      ],
+      "takeaway": "A base model finishes your document; a tuned model answers your question."
+    },
+    {
+      "id": "genai.instruction-tuning.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "In instruction tuning, the loss is usually computed on which tokens?",
+      "options": [
+        "Only the instruction tokens, as they define the task",
+        "Only the end marker, so the model learns when to stop",
+        "Only the response tokens, including the end marker",
+        "Only the tokens that are new facts for the model"
+      ],
+      "answer": 2,
+      "explanation": "The instruction is supplied by the user, so the model only needs to be good at writing the response. Grading just those tokens focuses learning there. The end marker is included so it also learns to stop when the answer is complete.",
+      "wrongNotes": [
+        "The instruction is given to the model, so it should not be graded on writing it.",
+        "The end marker counts, but so does the content of the answer before it.",
+        "",
+        "Training does not pick out facts, and this stage mainly teaches behaviour."
+      ],
+      "takeaway": "Grade the answer, not the question."
+    },
+    {
+      "id": "genai.instruction-tuning.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "How does the training step in instruction tuning compare with pretraining?",
+      "options": [
+        "It replaces next-token prediction with rules for each kind of request",
+        "It predicts the next token as before, but on instruction-response pairs",
+        "It uses the same raw web text, but goes over it a second time",
+        "It leaves the weights alone and stores the pairs in a lookup table"
+      ],
+      "answer": 1,
+      "explanation": "The mechanism is unchanged: predict the next token, measure the loss, nudge the weights. What is new is the data, a comparatively small set of requests paired with good answers. From these the model learns the habit of answering.",
+      "wrongNotes": [
+        "No rules are written in; the behaviour is learned from many examples.",
+        "",
+        "The data is what changes: carefully written pairs instead of raw text.",
+        "The weights are adjusted by gradient descent; nothing is looked up afterwards."
+      ],
+      "takeaway": "Same lesson method, new textbook."
+    },
+    {
+      "id": "genai.instruction-tuning.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A company's model follows instructions well but does not know its new product line. Someone suggests more instruction tuning. What is the better plan?",
+      "options": [
+        "Run the same instruction tuning again with a higher learning rate",
+        "Go back to the base model, since it holds more facts than the tuned one",
+        "Write longer instructions that tell the model to know the products",
+        "Retrieve the product facts and add them to the prompt when asked"
+      ],
+      "answer": 3,
+      "explanation": "Instruction tuning shapes behaviour: following requests, format, tone and when to stop. Knowledge mostly comes from pretraining, and new facts do not stick reliably at this stage. Fetching them at question time also keeps them up to date.",
+      "wrongNotes": [
+        "Pushing the weights harder does not reliably add facts and can damage other skills.",
+        "The base model does not know the new products either, and it no longer follows requests.",
+        "A model cannot obey its way to facts it has never seen; the facts must be supplied.",
+        ""
+      ],
+      "takeaway": "Tuning teaches manners; retrieval supplies the facts."
+    }
+  ]
+}

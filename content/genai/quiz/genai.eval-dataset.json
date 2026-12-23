@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.eval-dataset",
+  "questions": [
+    {
+      "id": "genai.eval-dataset.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is a golden set for an LLM app?",
+      "options": [
+        "A set of the best answers, used as training data for the model",
+        "A fixed list of test inputs, each with an expected answer or a check",
+        "A new random sample of user messages picked for each test run",
+        "A list of the best prompts to use for common kinds of question"
+      ],
+      "answer": 1,
+      "explanation": "A golden set works like the test suite of normal software. Each row pairs an input with a way to grade the answer. Because the list is fixed, you can rerun it after every change and compare results fairly.",
+      "wrongNotes": [
+        "A golden set is for testing; training on it would make the score meaningless.",
+        "",
+        "The set must stay fixed, or you cannot tell whether a change in score came from your edit.",
+        "It holds test inputs and how to grade the replies, not prompt templates."
+      ],
+      "takeaway": "A golden set is a unit test suite for your prompt."
+    },
+    {
+      "id": "genai.eval-dataset.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Prompt v1 passes 4 of 5 cases. Prompt v2 also passes 4 of 5: it fixed the refund case but now fails the French reply. What should you conclude?",
+      "options": [
+        "v2 has a regression that the equal totals are hiding",
+        "v2 is equal to v1, so either one can be released",
+        "v2 is better, because fixing a bug outweighs a new one",
+        "The set is faulty, because the same total came up twice"
+      ],
+      "answer": 0,
+      "explanation": "A regression is something that worked before and fails now. The total stayed at 4 because one fix and one break cancelled out. Comparing case by case reveals the broken French reply, which should block the release until handled.",
+      "wrongNotes": [
+        "",
+        "Equal totals do not mean equal behaviour; one user need that used to work is now broken.",
+        "That cannot be assumed; the newly broken case must be fixed or knowingly accepted first.",
+        "Two versions can easily reach the same total; the set did its job by revealing which cases changed."
+      ],
+      "takeaway": "Compare case by case: a fix and a break add up to 'no change'."
+    },
+    {
+      "id": "genai.eval-dataset.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You are choosing inputs for a support bot's golden set. Which mix is best?",
+      "options": [
+        "Only the most common questions, as they matter most",
+        "Only the inputs the current prompt already answers well",
+        "Only inputs invented by the team, to keep them tidy",
+        "Common questions, edge cases, attacks and past bugs"
+      ],
+      "answer": 3,
+      "explanation": "The set should reflect what the app will actually face. Common questions cover daily use, edge cases and attacks probe weak spots, and past bugs make sure old problems stay fixed. Each new production bug becomes a new row.",
+      "wrongNotes": [
+        "Rare inputs and attacks cause many of the worst failures, and this set would never reveal them.",
+        "Such a set always looks good, so it cannot show where the app is weak.",
+        "Real user messages are messier than invented ones, so they should be used where possible.",
+        ""
+      ],
+      "takeaway": "Every bug you meet in production earns a permanent seat in the test set."
+    },
+    {
+      "id": "genai.eval-dataset.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team edits its prompt for weeks while looking at the same 30 cases. The score reaches 100%, yet users still complain. What is the likely cause?",
+      "options": [
+        "The checks were written in code, which cannot grade the answers of an LLM",
+        "The set was rerun too often, and this wears down the model's performance",
+        "The prompt was tuned to those cases, so the score no longer reflects new inputs",
+        "The users must be asking wrongly, since a 100% score proves the app is right"
+      ],
+      "answer": 2,
+      "explanation": "Editing while staring at the same cases fits the prompt to them, much like testing a model on its training data. The score then says little about unseen inputs. Keep some cases held out and refresh the set from real traffic.",
+      "wrongNotes": [
+        "Code checks work well for many things, such as valid JSON or the right tool being called.",
+        "Running tests does not change the model; the trouble is tuning the prompt to fit the same cases.",
+        "",
+        "A perfect score only covers those 30 inputs; real users send many others."
+      ],
+      "takeaway": "If you study the exam paper, the grade stops measuring what you know."
+    }
+  ]
+}

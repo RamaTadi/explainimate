@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.overlap-metrics",
+  "questions": [
+    {
+      "id": "genai.overlap-metrics.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The reference is \"the cat sat on the mat\". Which output gets a perfect ROUGE-1 score, though its meaning is wrong?",
+      "options": [
+        "\"the mat sat on the cat\"",
+        "\"a kitten was sitting on the rug\"",
+        "\"the cat sat on a mat\"",
+        "\"the dog ran to the park\""
+      ],
+      "answer": 0,
+      "explanation": "ROUGE-1 counts how many of the reference's single words appear in the output, and ignores their order. This output uses the same six words, so it scores 1.00 with the cat and the mat swapped.",
+      "wrongNotes": [
+        "",
+        "Its meaning is right, but it shares only two words with the reference, so it scores low.",
+        "This is close and scores well, but it misses one \"the\" and its meaning is fine.",
+        "The meaning is wrong, but only \"the\" is shared, so the score is low."
+      ],
+      "takeaway": "Same words, wrong story, full marks: overlap is not meaning."
+    },
+    {
+      "id": "genai.overlap-metrics.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the main difference between ROUGE and BLEU?",
+      "options": [
+        "ROUGE compares the meaning of two texts; BLEU compares only their exact words",
+        "ROUGE needs a reference written by a person; BLEU can score text without one",
+        "ROUGE asks how much of the reference is covered; BLEU, how much of the output matches",
+        "ROUGE measures how slow a model is; BLEU measures how many words it writes"
+      ],
+      "answer": 2,
+      "explanation": "ROUGE divides the shared words by the length of the reference, which suits summaries. BLEU looks at how much of the output is found in the reference, and is the usual score for translation.",
+      "wrongNotes": [
+        "Both count shared words and word sequences, and neither understands meaning.",
+        "Both compare with a reference, so neither works without it.",
+        "",
+        "Both score the overlap of words, not speed or length alone."
+      ],
+      "takeaway": "ROUGE looks from the reference; BLEU looks from the output."
+    },
+    {
+      "id": "genai.overlap-metrics.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "For which job is an overlap metric a reasonable choice?",
+      "options": [
+        "Scoring open-ended advice in a chat app",
+        "Tracking a translation system from version to version",
+        "Checking whether an answer is factually true",
+        "Judging whether a rephrased text kept its meaning"
+      ],
+      "answer": 1,
+      "explanation": "In translation the wording is fairly fixed and good references exist, so shared words say something useful. The score is also cheap and repeatable, which makes it good for watching a trend.",
+      "wrongNotes": [
+        "There is no single correct answer to compare with, so overlap says little.",
+        "",
+        "A false sentence can share almost every word with the reference.",
+        "A good paraphrase uses other words, which is where overlap fails."
+      ],
+      "takeaway": "Use word overlap where the wording is nearly fixed."
+    },
+    {
+      "id": "genai.overlap-metrics.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "The reference is \"the drug is safe\", and a model writes \"the drug is not safe\". ROUGE-1 gives 1.00. Why is this score misleading?",
+      "options": [
+        "The text is too short, and with a longer text ROUGE would notice the word \"not\"",
+        "ROUGE treats \"safe\" and \"not safe\" as synonyms that it learned in training",
+        "The score of 1.00 means the texts differ, as lower is better for ROUGE",
+        "All reference words appear, and the added \"not\" is not counted against it"
+      ],
+      "answer": 3,
+      "explanation": "ROUGE-1 asks only what share of the reference's words the output contains. All four are there, so it is perfect. The one extra word reverses the meaning, but the metric compares surface words.",
+      "wrongNotes": [
+        "Length does not help: the metric never looks at what a word does to the meaning.",
+        "It has no knowledge of synonyms; it simply counts matching words.",
+        "For ROUGE a higher score means more overlap, so 1.00 is the maximum.",
+        ""
+      ],
+      "takeaway": "One small \"not\" flips the meaning but hardly moves the score."
+    }
+  ]
+}

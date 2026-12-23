@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.agentic-rag",
+  "questions": [
+    {
+      "id": "genai.agentic-rag.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the key difference between plain RAG and agentic RAG?",
+      "options": [
+        "Agentic RAG trains the model on the documents beforehand",
+        "Agentic RAG searches once but fetches many more chunks",
+        "Agentic RAG answers from the model's memory with no search",
+        "Agentic RAG lets the model decide when and what to search"
+      ],
+      "answer": 3,
+      "explanation": "Plain RAG is a fixed pipeline: one search with the user's words, then an answer. Agentic RAG makes search a tool inside the agent loop. The model can write its own query, read the results and search again.",
+      "wrongNotes": [
+        "Both approaches look up text at question time; neither puts the documents into the weights.",
+        "Fetching more in one search is still plain RAG, because no step reacts to what was found.",
+        "It may skip a search for small talk, but retrieval is still its main source of evidence.",
+        ""
+      ],
+      "takeaway": "Plain RAG follows a recipe; agentic RAG decides what to look up next."
+    },
+    {
+      "id": "genai.agentic-rag.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A user asks: \"Who manages the Berlin office, and how many leave days do they get?\" Leave days depend on job level, in a separate document. Why does a single search with this question often fail?",
+      "options": [
+        "The question is too long for an embedding to hold its meaning",
+        "The second query depends on a fact that the first search must find",
+        "The two documents cannot be stored in the same vector index",
+        "The model refuses questions that ask for two things at once"
+      ],
+      "answer": 1,
+      "explanation": "This is a multi-hop question: each hop uses the previous answer. Only after learning that Ana Ruiz is a manager does \"leave days for managers\" become the right query. A one-shot pipeline has no chance to write that second query.",
+      "wrongNotes": [
+        "One sentence is easy to embed; the missing link between two facts is the real problem.",
+        "",
+        "One index can hold both; the leave rule is missed because the question never mentions managers' leave.",
+        "Models can answer two-part questions if the evidence for both parts is in the prompt."
+      ],
+      "takeaway": "If query two needs answer one, one search is not enough."
+    },
+    {
+      "id": "genai.agentic-rag.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A help desk gets thousands of simple questions such as \"What are your opening hours?\" and a few complex ones that span several documents. Which setup fits best?",
+      "options": [
+        "Send every question to the agent, as it can always search again",
+        "Send every question to plain RAG, as one search is always enough",
+        "Send simple questions to plain RAG and complex ones to the agent",
+        "Send simple questions to the agent and complex ones to plain RAG"
+      ],
+      "answer": 2,
+      "explanation": "The agent loop costs several model calls and searches per question. That is worth it when evidence is spread out or must be found in stages. For a simple lookup, plain RAG gives the same answer faster and cheaper.",
+      "wrongNotes": [
+        "Extra model calls add delay and money to questions that a single lookup already answers.",
+        "Multi-part questions often need a second query built from the first result.",
+        "",
+        "This is backwards: it spends the most effort where it is needed least."
+      ],
+      "takeaway": "Save the detective for the mysteries; the front desk can handle opening hours."
+    },
+    {
+      "id": "genai.agentic-rag.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An agentic RAG system answers well, but some questions take a minute and cost a lot because it keeps rephrasing the same search. What is the best fix?",
+      "options": [
+        "Cap the number of searches and log every query it writes",
+        "Remove the search tool so the model answers from memory",
+        "Raise the number of chunks fetched by each of the searches",
+        "Tell users to write shorter questions with fewer details"
+      ],
+      "answer": 0,
+      "explanation": "Letting the model decide when to stop also lets it carry on too long. A cap in the app's code gives a firm end, and the log shows which queries repeat and whether answers are backed by results. You keep the benefit of iteration within a known cost.",
+      "wrongNotes": [
+        "",
+        "This removes the evidence, so answers may be invented.",
+        "More text per search makes each round dearer and does nothing to stop the repeats.",
+        "The loop comes from the agent's own choices, and vaguer questions may trigger even more searches."
+      ],
+      "takeaway": "Freedom to search again needs a limit on how often."
+    }
+  ]
+}

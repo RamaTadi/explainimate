@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.tool-safety",
+  "questions": [
+    {
+      "id": "genai.tool-safety.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does **least privilege** mean for an LLM agent?",
+      "options": [
+        "It gets all tools but is told to use them only when necessary",
+        "It gets the access of the most senior person on the team",
+        "It gets only the tools and access that its task needs",
+        "It gets no tools at all, so that it can never do any harm"
+      ],
+      "answer": 2,
+      "explanation": "Prompt injection cannot be fully prevented, so assume the agent will be tricked one day. What it can do then depends on its permissions. Fewer tools and a narrower scope mean a smaller blast radius.",
+      "wrongNotes": [
+        "An instruction is a request the model may ignore; unneeded access should not exist.",
+        "That is the opposite, as it would maximise the harm of a mistake.",
+        "",
+        "The agent still has to do its job; the aim is to give it just enough."
+      ],
+      "takeaway": "Give the agent a key to one room, not to the building."
+    },
+    {
+      "id": "genai.tool-safety.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A support agent must tell customers where their order is. Which tool is the safest choice?",
+      "options": [
+        "`get_order_status(order_id)` limited to the current customer",
+        "`run_sql(query)` with an instruction to only read data",
+        "`run_sql(query)` with an admin login that logs every query",
+        "`get_all_orders()` with a note not to mention other customers"
+      ],
+      "answer": 0,
+      "explanation": "A specific, read-only tool can only do the one thing it was made for. Even a hijacked agent cannot delete records or see other people's orders with it. General tools leave that choice to a model that may have been tricked.",
+      "wrongNotes": [
+        "",
+        "A general tool can do anything, and an injected command can ignore the instruction.",
+        "Logging helps afterwards, but it does not stop a harmful query.",
+        "Other customers' data would reach the prompt, from where it can leak."
+      ],
+      "takeaway": "Prefer a narrow tool over a broad tool with a warning label."
+    },
+    {
+      "id": "genai.tool-safety.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An agent's system prompt says \"Never delete data\". A hidden line in an email makes it delete records anyway. What is the right lesson?",
+      "options": [
+        "The rule should be repeated several times in the prompt",
+        "The rule should come at the end, where the model reads it last",
+        "The model should be told that emails sometimes contain tricks",
+        "Rules must be enforced in the tool's code, not in the prompt"
+      ],
+      "answer": 3,
+      "explanation": "To the model, a prompt rule is guidance, and injected text competes with it. A check in the tool layer refuses the call whatever the model says. Better still, an agent that never needs to delete should not have that tool.",
+      "wrongNotes": [
+        "Repeating a request does not turn it into a control.",
+        "Position may change how much attention it gets, but the model can still be talked out of it.",
+        "A warning may help a little, but the delete call would still be available.",
+        ""
+      ],
+      "takeaway": "A prompt asks; code enforces."
+    },
+    {
+      "id": "genai.tool-safety.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which agent action most needs a human's approval before it runs?",
+      "options": [
+        "Reading the current customer's own order history",
+        "Sending a payment to a supplier's bank account",
+        "Drafting a reply that a colleague will send later",
+        "Searching the company's public help pages"
+      ],
+      "answer": 1,
+      "explanation": "Approval matters most for actions that cannot be undone or that affect the outside world. Paying, sending, deleting and publishing belong here. Asking for approval on harmless reads would only slow the agent down.",
+      "wrongNotes": [
+        "This is read-only and within the task's scope, so it does little harm.",
+        "",
+        "A person already reviews the draft before anything goes out.",
+        "This changes nothing and reveals nothing private."
+      ],
+      "takeaway": "If it can't be undone, a person clicks yes."
+    }
+  ]
+}

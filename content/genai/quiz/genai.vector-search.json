@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.vector-search",
+  "questions": [
+    {
+      "id": "genai.vector-search.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An HR search index is asked for the top 3 chunks for \"best pizza in town?\". Nothing in it is about food. What does plain top-k return?",
+      "options": [
+        "Nothing, as no chunk is relevant to the question",
+        "An error saying that the topic is not in the index",
+        "Fewer than three chunks, as weak matches are left out",
+        "Three chunks, even though all of them have low scores"
+      ],
+      "answer": 3,
+      "explanation": "Top-k sorts by score and takes the first k, however low they are. The model may then answer from irrelevant text. A minimum score and permission to say \"not in the context\" guard against this.",
+      "wrongNotes": [
+        "Top-k ranks and returns k results and has no idea of \"good enough\".",
+        "The search only compares vectors and cannot tell that a topic is missing.",
+        "Leaving out weak matches needs an extra minimum score, which plain top-k lacks.",
+        ""
+      ],
+      "takeaway": "Top-k always hands you k, even when none fit."
+    },
+    {
+      "id": "genai.vector-search.mcq2",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A user searches \"time off for beginners\" and vector search finds \"New staff get 18 vacation days\". They share no words. Why does this work?",
+      "options": [
+        "The search replaces each word with synonyms from a list",
+        "Their embeddings are close, as the meanings are similar",
+        "The search matches the parts of words that look alike",
+        "The search always returns this chunk, as it was stored first"
+      ],
+      "answer": 1,
+      "explanation": "The embedding model places texts with similar meanings near each other. \"Time off\" and \"vacation days\" land close together, and so do \"beginners\" and \"new staff\". Cosine similarity then gives the pair a high score.",
+      "wrongNotes": [
+        "No word list is involved; closeness comes from the learned vectors.",
+        "",
+        "Spelling plays no direct role in comparing embeddings.",
+        "Results are sorted by similarity, not by the order they were stored in."
+      ],
+      "takeaway": "Vector search matches meaning, not words."
+    },
+    {
+      "id": "genai.vector-search.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Questions that need two facts from different chunks often get half an answer with k = 1. With k = 30, answers get distracted. What should you do?",
+      "options": [
+        "Keep k = 30, as more context can never harm the answer",
+        "Keep k = 1, as the closest chunk always has the full answer",
+        "Test several values of k on real questions and pick the best",
+        "Drop the scores and pick the chunks at random up to a limit"
+      ],
+      "answer": 2,
+      "explanation": "A k that is too small misses facts, and one that is too large fills the prompt with noise. The right balance depends on your documents and questions. So it has to be measured and not guessed.",
+      "wrongNotes": [
+        "Extra chunks add noise and tokens, and here they already distract the model.",
+        "Some questions need more than one chunk, as the half answers show.",
+        "",
+        "The scores are what separate relevant chunks from irrelevant ones."
+      ],
+      "takeaway": "Too small misses facts, too big adds noise, so measure k."
+    },
+    {
+      "id": "genai.vector-search.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Stored vectors are often normalised to length 1. What does this make easier?",
+      "options": [
+        "Cosine similarity becomes a simple dot product",
+        "Each vector needs fewer numbers, so the index gets smaller",
+        "The nearest vectors are found without comparing any scores",
+        "Vectors from different embedding models become comparable"
+      ],
+      "answer": 0,
+      "explanation": "Cosine similarity is the dot product divided by the two lengths. If both lengths are 1, the division changes nothing. One matrix multiplication then scores every stored vector.",
+      "wrongNotes": [
+        "",
+        "Normalising changes the scale of the numbers, not how many there are.",
+        "Scores are still needed; they are just simpler to compute.",
+        "Different models use different spaces, and the same length does not align them."
+      ],
+      "takeaway": "Length 1 for all, and the dot product is the cosine."
+    }
+  ]
+}

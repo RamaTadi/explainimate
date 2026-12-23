@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.lazy-evaluation",
+  "questions": [
+    {
+      "id": "de.lazy-evaluation.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Spark runs these lines. When does it process the order rows?\n\n```python\ndf = spark.read.parquet(\"orders\")\nt = df.filter(df.country == \"IN\")\nn = t.count()\n```",
+      "options": [
+        "On line 1, when the file is loaded",
+        "On line 2, when the filter is written",
+        "On each line, one step at a time",
+        "On line 3, when `count()` is called"
+      ],
+      "answer": 3,
+      "explanation": "`read` and `filter` only add steps to a plan. `count()` is an action: it asks for a result, so Spark must now run the plan. Until then, no order rows are processed.",
+      "wrongNotes": [
+        "pandas loads the rows at this point; Spark only notes where the data is and which columns it has.",
+        "A filter is a transformation, so it is only added to the plan.",
+        "This is how ordinary Python runs, but Spark waits so that it can plan all the steps together.",
+        ""
+      ],
+      "takeaway": "Transformations write the recipe; the action starts the cooking."
+    },
+    {
+      "id": "de.lazy-evaluation.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "This job computes `tax`, then drops it. What does Spark do when `write` runs?\n\n```python\nt = df.withColumn(\"tax\", df.amount * 0.18)\nout = t.select(\"city\", \"amount\")\nout.write.parquet(\"result\")\n```",
+      "options": [
+        "It never computes `tax`, since the output does not use it",
+        "It computes `tax` for every row, then throws it away",
+        "It fails, because `tax` was created but never used",
+        "It adds `tax` to the output, as it was asked to compute it"
+      ],
+      "answer": 0,
+      "explanation": "Spark holds back until the action, so its optimizer can look at all the steps together. It notices that nothing after the `select` needs `tax`, and removes that step. The result is the same with less work.",
+      "wrongNotes": [
+        "",
+        "A system that ran each line at once would do this, but Spark sees the `select` before it starts.",
+        "An unused column is not an error; it is simply work that can be skipped.",
+        "The `select` decides the output columns, and only `city` and `amount` are listed."
+      ],
+      "takeaway": "Seeing the whole recipe first lets Spark skip the steps nobody eats."
+    },
+    {
+      "id": "de.lazy-evaluation.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A line that parses dates runs without trouble. Ten lines later, `count()` fails with a date parsing error. Why does it appear there?",
+      "options": [
+        "The `count()` function tried to parse the dates again itself",
+        "The parsing only really ran when the action was called",
+        "The data was changed in between by one of the other lines",
+        "The error was in line ten, and the date line is not involved"
+      ],
+      "answer": 1,
+      "explanation": "The parsing line only added a step to the plan, so it could not fail on bad values. When `count()` ran the plan, Spark met the value that it could not parse. With lazy evaluation, look for the cause in the steps before the action.",
+      "wrongNotes": [
+        "`count()` has no parsing logic of its own; it only triggers the steps in the plan.",
+        "",
+        "Transformations do not modify the data; they only add steps to the plan.",
+        "The message points to the place that triggered the work, not the step that caused it."
+      ],
+      "takeaway": "In Spark, the action gets the blame for an earlier line's bad data."
+    },
+    {
+      "id": "de.lazy-evaluation.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A script calls `t.count()` and then `t.write.parquet(...)`, where `t` comes from a long chain of steps. Why might it take about twice as long as expected?",
+      "options": [
+        "Each action makes Spark check every earlier line of Python code",
+        "The write must wait for the count's result to be saved to disk",
+        "Each action runs the plan again unless `t` is cached",
+        "The optimizer is switched off after the first action has run"
+      ],
+      "answer": 2,
+      "explanation": "`t` is a plan and not a stored result. `count()` runs the whole chain, and so does `write`. Caching `t` keeps its rows after the first run, so the second action can reuse them.",
+      "wrongNotes": [
+        "Spark works from its plan of steps, and does not re-run your Python script.",
+        "The count only returns a number to the program; the write does not depend on it.",
+        "",
+        "Every action gets its own optimized run; the repeated work is the problem."
+      ],
+      "takeaway": "No cache means every action starts from the beginning."
+    }
+  ]
+}

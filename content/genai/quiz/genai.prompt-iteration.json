@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.prompt-iteration",
+  "questions": [
+    {
+      "id": "genai.prompt-iteration.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "You change a prompt to fix one wrong answer. You retry that one message and it now works. Why is this not enough to ship?",
+      "options": [
+        "The model needs several days to get used to a new prompt",
+        "The first retry always uses the old prompt from memory",
+        "A prompt should never be changed to fix a single mistake",
+        "The change may have broken messages that used to work"
+      ],
+      "answer": 3,
+      "explanation": "One example shows only that this case is fixed. A new rule can pull other messages to the wrong label, which is called a regression. Only running the full test set shows it.",
+      "wrongNotes": [
+        "A prompt works from the next call on, since nothing has to be learned.",
+        "Each call reads the prompt you send, so the retry did use the new one.",
+        "Real mistakes are a good reason to edit; the point is to test the edit widely.",
+        ""
+      ],
+      "takeaway": "One fixed example proves one fixed example."
+    },
+    {
+      "id": "genai.prompt-iteration.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "On the same 6 messages, the old prompt gets 4 right and the new one gets 5. What should you look at next?",
+      "options": [
+        "Nothing, as a higher score proves the new prompt is safe",
+        "Which messages failed, mainly ones that used to pass",
+        "The length of both prompts, as the shorter one must win",
+        "Only the five right answers, to see what the prompt does well"
+      ],
+      "answer": 1,
+      "explanation": "The score hides what happened. The new prompt may have fixed two messages and broken one. Reading the failures shows such regressions, and tells you what to edit next.",
+      "wrongNotes": [
+        "On six messages a gain of one may be luck, and a regression may hide in it.",
+        "",
+        "Length does not tell you whether the answers are right.",
+        "Successes are nice to see, but the failures show what to repair."
+      ],
+      "takeaway": "The score says how many; the failures say why."
+    },
+    {
+      "id": "genai.prompt-iteration.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Two runs of the same prompt on the same test set score 82% and 85%. What does this tell you about comparing prompts?",
+      "options": [
+        "The test set is broken and must be thrown away",
+        "The model improved itself between the two runs",
+        "A gap of about 3 points could be just noise",
+        "The higher of the two scores is the prompt's real one"
+      ],
+      "answer": 2,
+      "explanation": "The model can answer the same input differently from run to run. If one prompt varies by 3 points against itself, a 3-point win for a new prompt proves little. Use temperature 0, repeat the runs, or add test cases.",
+      "wrongNotes": [
+        "Some variation is normal; you handle it with repeats and more cases.",
+        "Running a model does not change its weights.",
+        "",
+        "Picking the best run flatters the prompt; the real level is nearer the average."
+      ],
+      "takeaway": "First learn how much a prompt differs from itself."
+    },
+    {
+      "id": "genai.prompt-iteration.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A user reports a message that your prompt gets wrong. Besides fixing the prompt, what should you do with it?",
+      "options": [
+        "Add it to the test set with its correct answer",
+        "Leave it out, as it would lower the score of the prompt",
+        "Use it to replace the whole test set, since it is newest",
+        "Paste it into the prompt and skip the test run this time"
+      ],
+      "answer": 0,
+      "explanation": "The test set is only as good as its cases, and real failures are the best source. Once added, each later version is checked against it, so the same mistake cannot quietly return.",
+      "wrongNotes": [
+        "",
+        "A lower but honest score is more useful than a flattering one.",
+        "One case cannot stand in for the range of inputs that users send.",
+        "An example may help, but that is a new prompt version and needs testing."
+      ],
+      "takeaway": "Every real failure becomes a permanent exam question."
+    }
+  ]
+}

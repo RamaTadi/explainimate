@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.determinism",
+  "questions": [
+    {
+      "id": "genai.determinism.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A chatbot gives two different replies to exactly the same prompt. What is the most common reason?",
+      "options": [
+        "The model learned from the first reply and changed its mind",
+        "The model has a bug, as the same input must give one output",
+        "Each token is sampled at random, so the runs drift apart",
+        "The prompt was cut into different tokens in the second run"
+      ],
+      "answer": 2,
+      "explanation": "With sampling, each token is drawn in proportion to its probability. One different early draw changes the text that all later tokens are predicted from. So a small difference grows into a different reply.",
+      "wrongNotes": [
+        "Answering does not train the model; its weights are the same in both runs.",
+        "With sampling, varied output is the expected behaviour and not a fault.",
+        "",
+        "The same text is always split into the same tokens by a given model."
+      ],
+      "takeaway": "One different early word, and the whole reply takes another road."
+    },
+    {
+      "id": "genai.determinism.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A team sets temperature 0 and expects identical output for ever. Which statement is right?",
+      "options": [
+        "Output is far more repeatable, but near-ties can still flip",
+        "Output is identical for ever, since no randomness is left",
+        "Output is just as varied, since temperature affects only style",
+        "Output is identical, but only if the prompt is short enough"
+      ],
+      "answer": 0,
+      "explanation": "Temperature 0 always takes the top token, so the dice are gone. But servers add numbers in varying orders, and tiny rounding differences can swap two nearly tied tokens. The provider may also update the model behind the same name.",
+      "wrongNotes": [
+        "",
+        "Rounding on the server and model updates can still change the result.",
+        "At temperature 0 the top token is always taken, which removes the random draws.",
+        "Prompt length gives no guarantee; the causes lie in rounding and model changes."
+      ],
+      "takeaway": "Temperature 0 removes the dice, not every wobble."
+    },
+    {
+      "id": "genai.determinism.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You are writing automated tests for a feature where an LLM returns an order summary as JSON. Which test is the most robust?",
+      "options": [
+        "Run it once and check that the text equals a saved reply exactly",
+        "Run it several times and check that all of the replies are the same",
+        "Run it once at temperature 0 and check that no error is returned",
+        "Run it several times and check that it parses and has the right total"
+      ],
+      "answer": 3,
+      "explanation": "LLM wording can vary while the answer stays correct. Checking properties, such as valid JSON and the right total, tests what matters. Several runs reveal failures that appear only some of the time.",
+      "wrongNotes": [
+        "A harmless change in wording would fail this test, even when the answer is right.",
+        "Identical replies are not needed, and they could all be wrong in the same way.",
+        "A reply without an error can still hold a wrong total or a missing field.",
+        ""
+      ],
+      "takeaway": "Test what must be true, not the exact words."
+    }
+  ]
+}

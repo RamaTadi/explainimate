@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.speech-models",
+  "questions": [
+    {
+      "id": "genai.speech-models.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a typical voice assistant, what does the LLM work on?",
+      "options": [
+        "The words of the user, as text from a speech-to-text model",
+        "The raw sound wave recorded by the microphone",
+        "The picture of pitch and loudness, called a spectrogram",
+        "The finished audio, which it checks before it is played"
+      ],
+      "answer": 0,
+      "explanation": "The usual chain has three models. Speech-to-text writes down what the user said, the LLM writes a reply, and text-to-speech reads it aloud. The LLM only ever handles text.",
+      "wrongNotes": [
+        "",
+        "In the usual chain, a separate model turns the sound into text first.",
+        "The speech-to-text model reads the spectrogram; the LLM gets the words.",
+        "Audio is made after the LLM by text-to-speech, and the LLM does not hear it."
+      ],
+      "takeaway": "Ears, brain, mouth: three models in a row."
+    },
+    {
+      "id": "genai.speech-models.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A voice assistant takes 4.5 seconds to start speaking, as each stage waits for the previous one to finish. What is the best fix?",
+      "options": [
+        "Ask users to speak faster, so there is less audio to process",
+        "Play the whole reply at double speed to win back the time",
+        "Stream each stage and speak the first sentence early",
+        "Wait longer after the user stops, to be sure they are done"
+      ],
+      "answer": 2,
+      "explanation": "When stages run one after another, their delays add up. Streaming lets each stage start on the first output of the one before it. The first sentence can then be spoken while the LLM is still writing the rest.",
+      "wrongNotes": [
+        "The delay comes from stages waiting on each other, mostly after the user has finished.",
+        "The silence before the first word stays just as long.",
+        "",
+        "That adds even more silence at the start."
+      ],
+      "takeaway": "Don't wait for the whole reply: speak the first sentence."
+    },
+    {
+      "id": "genai.speech-models.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A voice assistant is changed to stream every stage. What happens to the total amount of work done by the models?",
+      "options": [
+        "It drops sharply, as streaming skips most of the reply",
+        "It stays about the same, but speech starts sooner",
+        "It drops, as speech-to-text is no longer needed",
+        "It doubles, as each stage now has to run twice"
+      ],
+      "answer": 1,
+      "explanation": "Streaming overlaps the stages instead of removing any. The same words are transcribed, generated and spoken. What drops is the silence before the first sound, which is what the user notices.",
+      "wrongNotes": [
+        "The whole reply is still generated and spoken; only the timing overlaps.",
+        "",
+        "The user's words must still be turned into text; that now happens while they talk.",
+        "Each stage runs once and passes its output on in pieces."
+      ],
+      "takeaway": "Streaming hides the work; it doesn't shrink it."
+    }
+  ]
+}

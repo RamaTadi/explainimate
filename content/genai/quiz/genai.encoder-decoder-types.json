@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.encoder-decoder-types",
+  "questions": [
+    {
+      "id": "genai.encoder-decoder-types.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the key difference between what tokens can see in a BERT-style encoder and in a GPT-style decoder?",
+      "options": [
+        "Encoder tokens see only earlier ones; decoder tokens see the whole input at once",
+        "Encoder tokens see the whole input; decoder tokens see only themselves and earlier ones",
+        "Encoder tokens see only themselves; decoder tokens see all their neighbours",
+        "Both see the whole input, but only the decoder is built from transformer blocks"
+      ],
+      "answer": 1,
+      "explanation": "An encoder has no causal mask, so each token uses context from both sides. A decoder has a causal mask that hides later tokens. The mask suits writing left to right, where later words do not exist yet.",
+      "wrongNotes": [
+        "This is reversed: the causal mask that hides later tokens belongs to the decoder.",
+        "",
+        "Encoder tokens attend to every other token; that is how each gets a context-rich vector.",
+        "Both are built from the same blocks; the difference is the causal mask."
+      ],
+      "takeaway": "Encoders read the whole page; decoders write without peeking ahead."
+    },
+    {
+      "id": "genai.encoder-decoder-types.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You need one vector per review to classify it as positive or negative. No text has to be written. Which type is the natural fit?",
+      "options": [
+        "Encoder-only",
+        "Decoder-only",
+        "Encoder-decoder",
+        "Decoder with cross-attention"
+      ],
+      "answer": 0,
+      "explanation": "Encoder-only models turn text into rich vectors, with each token seeing context on both sides. That is what understanding tasks need: classification, tagging and embeddings for search. The other types add the ability to generate, which is not required.",
+      "wrongNotes": [
+        "",
+        "It could be prompted to do this, but it is built to generate text and sees only earlier tokens.",
+        "The second stack exists to write an output text, which this task does not need.",
+        "Cross-attention lets a decoder look at an encoder's output while writing, and nothing is being written here."
+      ],
+      "takeaway": "To understand text, encode; to write text, decode."
+    },
+    {
+      "id": "genai.encoder-decoder-types.mcq3",
+      "kind": "recall",
+      "difficulty": 3,
+      "stem": "In an encoder-decoder model used for translation, what does cross-attention do?",
+      "options": [
+        "Lets each source token look at the output written so far",
+        "Lets the encoder skip source words that seem unimportant",
+        "Lets each output token look at the encoded source text",
+        "Lets output tokens look ahead at words not yet written"
+      ],
+      "answer": 2,
+      "explanation": "The encoder reads the whole source and produces a vector per source token. In each decoder block, cross-attention lets the token being written consult those vectors. So the output is based on both the source and the words already written.",
+      "wrongNotes": [
+        "The flow goes the other way: the source is fully read first, and then the decoder looks back at it.",
+        "The encoder reads the whole source; cross-attention is a step inside the decoder's blocks.",
+        "",
+        "The decoder still uses a causal mask, so future output tokens stay hidden."
+      ],
+      "takeaway": "Cross-attention is the translator glancing back at the original page."
+    }
+  ]
+}

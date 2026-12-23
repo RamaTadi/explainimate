@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.function-calling",
+  "questions": [
+    {
+      "id": "genai.function-calling.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In function calling, who actually runs the function?",
+      "options": [
+        "The model, inside its layers while it writes the reply",
+        "The model provider, using the tool description you sent",
+        "The user, by copying the request into another program",
+        "The app's own code, after reading the model's request"
+      ],
+      "answer": 3,
+      "explanation": "The model writes a structured request that names a function and its arguments. Your code parses it, checks it and runs the real function. The result is then sent back so the model can use it in its answer.",
+      "wrongNotes": [
+        "The model only produces text; it cannot reach the internet or run code by itself.",
+        "The description only tells the model what the tool does; your function lives in your app.",
+        "The app handles the request automatically; the user normally never sees it.",
+        ""
+      ],
+      "takeaway": "The model writes the order; your code cooks the meal."
+    },
+    {
+      "id": "genai.function-calling.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A user asks 'Is it hot in Pune right now?' and the app offers a `get_weather` tool. What does the first model reply typically contain?",
+      "options": [
+        "A JSON request to call `get_weather` with the city Pune",
+        "The current temperature in Pune, read from the tool",
+        "The Python source code needed to fetch the weather",
+        "A final answer in prose, with a link to the tool"
+      ],
+      "answer": 0,
+      "explanation": "The model sees that a listed tool fits, so it writes a tool request instead of prose. The app runs the function and adds the result to the conversation. A second model call then turns that result into the final answer.",
+      "wrongNotes": [
+        "",
+        "The function has not been run yet, so the model cannot know the result.",
+        "The app already has the function; the model only names it and fills in the arguments.",
+        "The final answer comes on a later call, after the result has been added to the conversation."
+      ],
+      "takeaway": "Two calls: the first asks for the tool, the second uses its result."
+    },
+    {
+      "id": "genai.function-calling.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An agent with ten tools often picks the wrong one. The functions themselves work perfectly. What should you check first?",
+      "options": [
+        "The speed at which each function returns its result",
+        "The Python code inside each of the ten functions",
+        "The tool names and descriptions the model reads",
+        "The order in which results are added to the chat"
+      ],
+      "answer": 2,
+      "explanation": "The model chooses tools by reading their names and descriptions. If two sound alike or say little, it has to guess. Clear wording and offering only the tools the task needs usually improve the choice.",
+      "wrongNotes": [
+        "The choice is made before any function runs, so speed has no effect on it.",
+        "The model never sees the code; it sees only the name, description and schema.",
+        "",
+        "Results arrive after a tool has already been chosen, so they do not explain the first wrong pick."
+      ],
+      "takeaway": "To the model, a tool is only as good as its label."
+    },
+    {
+      "id": "genai.function-calling.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "The model sends a tool request with a missing required argument. What should the app do?",
+      "options": [
+        "Run the function anyway and let it crash if it must",
+        "Reject the call and return the error as the tool result",
+        "Fill in a likely value and run the function silently",
+        "Show the user the raw JSON and end the conversation"
+      ],
+      "answer": 1,
+      "explanation": "The app checks each request against the schema before running it. Sending the error message back as the tool result lets the model see what was wrong and try again. A limit on retries stops it looping forever.",
+      "wrongNotes": [
+        "Unchecked requests can cause harm or crash the app, so validation should come before running anything.",
+        "",
+        "Guessing hides the mistake and can perform the wrong action without anyone noticing.",
+        "The model can often repair its own request, so giving up straight away wastes that chance."
+      ],
+      "takeaway": "Validate first, and let the error message be the model's teacher."
+    }
+  ]
+}

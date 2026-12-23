@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.qlora",
+  "questions": [
+    {
+      "id": "genai.qlora.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In QLoRA, what is stored in 4-bit?",
+      "options": [
+        "The frozen base model",
+        "The LoRA matrices",
+        "The training examples",
+        "The gradients"
+      ],
+      "answer": 0,
+      "explanation": "The base weights take up most of the memory and never change, so they are rounded to 4 bits. The small LoRA matrices are what is trained, and they stay in 16-bit.",
+      "wrongNotes": [
+        "",
+        "These are tiny and are being trained, so they are kept at higher precision.",
+        "The text is not what fills the memory; the base weights are.",
+        "Gradients flow back in higher precision to the LoRA matrices."
+      ],
+      "takeaway": "4-bit and frozen: the base. 16-bit and learning: the adapters."
+    },
+    {
+      "id": "genai.qlora.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A 7B base model takes 14 GB at 16-bit. How much does it take in QLoRA's 4-bit form?",
+      "options": [
+        "About 7 GB",
+        "About 10.5 GB",
+        "About 3.5 GB",
+        "About 14 GB"
+      ],
+      "answer": 2,
+      "explanation": "4 bits are a quarter of 16 bits, and half a byte per weight. So 7 billion weights take about 3.5 billion bytes. This is most of what QLoRA saves compared with LoRA.",
+      "wrongNotes": [
+        "This would be 8-bit, or one byte per weight.",
+        "This is the amount saved (14 − 3.5), not the amount left.",
+        "",
+        "The weights are stored in 4-bit; only one layer at a time is unpacked."
+      ],
+      "takeaway": "A quarter of the bits means a quarter of the memory."
+    },
+    {
+      "id": "genai.qlora.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "What does QLoRA give up, compared with plain LoRA, to save memory?",
+      "options": [
+        "Safety: the base weights are overwritten while it trains",
+        "Speed: each layer is unpacked at every training step",
+        "Flexibility: the adapters cannot be swapped between tasks",
+        "Most of its quality: the 4-bit errors cannot be made up for"
+      ],
+      "answer": 1,
+      "explanation": "A 4-bit weight must be turned back into a 16-bit number before the multiplication, and the unpacked copy is then thrown away. This extra work makes each step slower, while quality usually stays close.",
+      "wrongNotes": [
+        "The base stays frozen in both methods; only the adapters change.",
+        "",
+        "The adapters are still separate, small matrices beside the base.",
+        "The adapters are trained on top of the rounded model and learn around its errors."
+      ],
+      "takeaway": "QLoRA pays for memory with time."
+    },
+    {
+      "id": "genai.qlora.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A student asks: \"If the 4-bit base is frozen, why do gradients pass through it at all?\" What is the answer?",
+      "options": [
+        "They slowly turn the 4-bit weights back into 16-bit ones",
+        "They change the base a little, but too little to matter",
+        "They do not pass: the adapters learn without gradients",
+        "They must pass through it to reach the adapters"
+      ],
+      "answer": 3,
+      "explanation": "The adapters sit inside the layers, so the error signal at the output has to travel back through the frozen weights to find them. The base passes the signal on, but gets no update and needs no optimizer state.",
+      "wrongNotes": [
+        "Unpacking is a temporary step in the calculation and has nothing to do with gradients.",
+        "The base weights are not changed at all; only the adapters are updated.",
+        "The adapters are trained by gradient descent, so they do need gradients.",
+        ""
+      ],
+      "takeaway": "Frozen weights carry the message without changing themselves."
+    }
+  ]
+}

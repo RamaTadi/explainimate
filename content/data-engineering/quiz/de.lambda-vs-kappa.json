@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.lambda-vs-kappa",
+  "questions": [
+    {
+      "id": "de.lambda-vs-kappa.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the main cost of the Lambda architecture that Kappa avoids?",
+      "options": [
+        "The raw events are thrown away after each run",
+        "Results are only ever as fresh as the last batch",
+        "The history can never be computed again",
+        "The same logic is written and maintained twice"
+      ],
+      "answer": 3,
+      "explanation": "Lambda runs a batch layer and a speed layer, usually on two different engines. The same business rule must exist in both and give matching answers, and each change must be made and tested twice. Kappa has a single stream job, so there is a single version of the logic.",
+      "wrongNotes": [
+        "Lambda keeps every raw event in a master dataset, so nothing is thrown away.",
+        "The speed layer exists to cover the events since the last batch.",
+        "Recomputing all history is exactly what Lambda's batch layer does.",
+        ""
+      ],
+      "takeaway": "Lambda: two paths, two codebases. Kappa: one path, one codebase."
+    },
+    {
+      "id": "de.lambda-vs-kappa.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In a Lambda system, the batch view says 1,000 orders up to midnight. The speed layer has counted 37 since midnight. What does the serving layer return for the running total?",
+      "options": [
+        "1,037",
+        "1,000",
+        "37",
+        "963"
+      ],
+      "answer": 0,
+      "explanation": "The batch view covers all history up to its last run, and the speed view covers only events after that. The serving layer merges the two at query time: 1,000 plus 37. When the next batch run covers those 37 events, its result replaces the speed layer's.",
+      "wrongNotes": [
+        "",
+        "This ignores the speed layer, whose purpose is to cover what the batch has not reached yet.",
+        "This is only the recent part; the speed layer does not cover the older history.",
+        "The two views cover different periods, so they are added and never subtracted."
+      ],
+      "takeaway": "Batch for \"up to then\", speed for \"since then\": add them."
+    },
+    {
+      "id": "de.lambda-vs-kappa.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "In a Kappa system you find a bug in the stream job, and past results are wrong. What is the standard fix?",
+      "options": [
+        "Write a batch job to correct the old results, then keep both running",
+        "Run a new version over the log from the start, then switch readers",
+        "Fix the job and continue from the current offset, as the past will heal",
+        "Ask every source system to send its old events to the topic once more"
+      ],
+      "answer": 1,
+      "explanation": "Kappa relies on a replayable log that keeps enough history. Version 2 reads that log from the beginning and writes to a new output table while version 1 keeps serving. When version 2 has caught up, readers are switched over and version 1 is stopped.",
+      "wrongNotes": [
+        "Keeping a separate batch path brings back Lambda's two sets of logic.",
+        "",
+        "New code only affects events it reads, so results already written would stay wrong.",
+        "The log already keeps the history, so there is no need to go back to the sources."
+      ],
+      "takeaway": "In Kappa, reprocessing means replaying: new job, old log, new table."
+    }
+  ]
+}

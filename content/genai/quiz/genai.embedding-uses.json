@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.embedding-uses",
+  "questions": [
+    {
+      "id": "genai.embedding-uses.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Semantic search, clustering and recommendations can all use the same stored vectors. What do they have in common?",
+      "options": [
+        "Each needs people to label the items first",
+        "Each asks an LLM to read every item again",
+        "Each looks for items that share exact words",
+        "Each asks which items are near which others"
+      ],
+      "answer": 3,
+      "explanation": "Embedding turns items into points where near means similar. Search asks what is near a query, clustering asks which points form groups, and recommendations ask what is near the things you liked. The vectors stay the same; only the question changes.",
+      "wrongNotes": [
+        "Clustering and search need no labels; they rely only on how close the vectors are.",
+        "The items are embedded once, and after that only the stored vectors are compared.",
+        "Matching exact words is keyword search; embeddings compare meaning.",
+        ""
+      ],
+      "takeaway": "One map, many questions, and all of them ask: what is near what?"
+    },
+    {
+      "id": "genai.embedding-uses.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A support team has 20,000 unlabelled tickets and wants to discover the main topics in them. Which use of embeddings fits?",
+      "options": [
+        "Classification: copy the label of the nearest labelled ticket",
+        "Duplicate detection: flag pairs with nearly identical vectors",
+        "Clustering: group the tickets whose vectors sit close together",
+        "Semantic search: return the tickets nearest to one query"
+      ],
+      "answer": 2,
+      "explanation": "Clustering finds tight groups of nearby items without any labels. Topics such as 'login problems' and 'refunds' appear on their own because those tickets sit close together. Someone can then read a few tickets per group and name it.",
+      "wrongNotes": [
+        "Classification needs tickets that already have labels, and here none exist.",
+        "This finds near-copies of the same ticket, not broad topics such as refunds or logins.",
+        "",
+        "Search needs a query to start from, but the team does not yet know which topics to ask about."
+      ],
+      "takeaway": "No labels and no query? Let the points form their own crowds."
+    },
+    {
+      "id": "genai.embedding-uses.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A shop has two listings: 'Espresso beans 1kg' and '1 kg espresso coffee beans'. How would embeddings flag them as duplicates?",
+      "options": [
+        "Their similarity would be above a threshold you choose",
+        "Their vectors would be identical in every number",
+        "They would share the same id in the embedding table",
+        "They would both be far away from every other item"
+      ],
+      "answer": 0,
+      "explanation": "Both texts mean the same product, so their vectors land almost on the same point. You compute their similarity and flag the pair if it passes a chosen threshold. Setting the threshold matters: too low and merely similar products get flagged.",
+      "wrongNotes": [
+        "",
+        "Different wording gives slightly different vectors, so checking for exact equality would miss this pair.",
+        "The table holds token ids inside a model; it does not give a whole listing an id.",
+        "Being far from everything marks an outlier, not a pair of duplicates."
+      ],
+      "takeaway": "Duplicates are points almost on top of each other, not exactly equal."
+    },
+    {
+      "id": "genai.embedding-uses.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A shop recommends 'items nearest to what the user bought'. Buyers of running shoes keep being shown the shoes they just bought. What is the simplest fix?",
+      "options": [
+        "Embed each user's purchases with a different embedding model",
+        "Skip items the user already owns, then suggest the next nearest",
+        "Recommend the items that are farthest from the purchase",
+        "Increase the number of dimensions so the shoes move apart"
+      ],
+      "answer": 1,
+      "explanation": "The nearest vector to a product is the product itself, so nearest-neighbour search returns it first. Filtering out owned items lets the next neighbours through, such as trail shoes or sports socks. The vectors are fine; the list just needs a rule.",
+      "wrongNotes": [
+        "Vectors from another model live on a different map, so the nearest items would become meaningless.",
+        "",
+        "Farthest items are the least related, so this replaces repeats with random suggestions.",
+        "An item is always nearest to itself, however many dimensions the vectors have."
+      ],
+      "takeaway": "Your closest neighbour on the map is yourself, so filter that out first."
+    }
+  ]
+}

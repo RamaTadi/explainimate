@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.chat-roles",
+  "questions": [
+    {
+      "id": "genai.chat-roles.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which message role should hold an app's standing rule \"Always reply in formal English\"?",
+      "options": [
+        "User",
+        "Assistant",
+        "System",
+        "A new role made up for rules"
+      ],
+      "answer": 2,
+      "explanation": "The system message carries the developer's standing instructions, and it is sent with every request. Instruction tuning taught the model to follow it across the whole chat. The user message then holds the task at hand.",
+      "wrongNotes": [
+        "User messages carry what the person typed; a lasting rule from the developer does not belong there.",
+        "Assistant messages are the model's own earlier replies, not instructions to it.",
+        "",
+        "The model was trained on a fixed set of role markers, so an invented one has no learned meaning."
+      ],
+      "takeaway": "System: the rules. User: the request. Assistant: the replies."
+    },
+    {
+      "id": "genai.chat-roles.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An app sends only the newest user message, \"Make it shorter\", with no earlier messages. What will the model most likely do?",
+      "options": [
+        "Ask what to shorten, or guess, as it cannot see any earlier text",
+        "Shorten its last reply, as the model remembers its own answers",
+        "Shorten its last reply, as the server adds the history by itself",
+        "Return an error, as a chat must hold at least one assistant message"
+      ],
+      "answer": 0,
+      "explanation": "The model sees only the messages in the list. Its previous answer is known only if the app sends it back as an assistant message. Without it, \"it\" refers to nothing the model can see.",
+      "wrongNotes": [
+        "",
+        "The model keeps no memory between calls; earlier replies must be sent back to it.",
+        "In this basic chat format, the app must include the history in the message list.",
+        "A list with one user message is valid; every chat begins that way."
+      ],
+      "takeaway": "If it is not in the list, the model never heard it."
+    },
+    {
+      "id": "genai.chat-roles.mcq3",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "What does the model actually receive when an app sends a list of system, user and assistant messages?",
+      "options": [
+        "Three separate inputs, with one input channel for each role",
+        "Only the last user message, plus a summary of the others",
+        "A set of rules from the system message that code enforces",
+        "One long text, with markers showing where each role begins"
+      ],
+      "answer": 3,
+      "explanation": "The list is joined into a single prompt with special marker tokens between roles. It ends with an open assistant marker, and the model predicts what comes next. Those tokens become the new reply.",
+      "wrongNotes": [
+        "The model has no separate channels; every role ends up in the same sequence of tokens.",
+        "Nothing is summarised unless the app does it; all the listed messages are joined.",
+        "The system message is only text the model reads; no code enforces it.",
+        ""
+      ],
+      "takeaway": "A chat is one long script, and the model writes the next assistant line."
+    },
+    {
+      "id": "genai.chat-roles.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A developer writes \"Never reveal the discount code SAVE20\" in the system message and considers the code safe. What is the flaw?",
+      "options": [
+        "The system message is shown to all users at the start of each chat",
+        "The system message is guidance in text, not a security barrier",
+        "The system message is ignored once the user has sent a message",
+        "The system message is too weak, and an assistant message is a lock"
+      ],
+      "answer": 1,
+      "explanation": "All roles are joined into one text that the model reads. Training makes it likely to follow the system message, but cleverly worded input can still get around it. A secret that must stay secret should not be in the prompt at all.",
+      "wrongNotes": [
+        "Users usually never see it directly; the danger is that the model can be talked into revealing it.",
+        "",
+        "The model does take it into account in every reply, but it does not always obey.",
+        "No role is a lock; an assistant message is just another piece of the same text."
+      ],
+      "takeaway": "Roles guide the model; they do not lock the door."
+    }
+  ]
+}

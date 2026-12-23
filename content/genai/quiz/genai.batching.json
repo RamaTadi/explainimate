@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.batching",
+  "questions": [
+    {
+      "id": "genai.batching.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why does running several requests in one decode pass raise a server's total tokens per second?",
+      "options": [
+        "One request's answer can be reused for all the others in the batch",
+        "One read of the model's weights serves every request in the batch",
+        "Each request is given a smaller and faster copy of the model",
+        "Each request needs fewer tokens when it is part of a batch"
+      ],
+      "answer": 1,
+      "explanation": "Most of a decode pass is spent reading the weights from memory. Reading them once and producing a token for four requests costs little more than for one. So total throughput rises with the batch.",
+      "wrongNotes": [
+        "Each request gets its own tokens; reusing answers is response caching, a different idea.",
+        "",
+        "All requests share the same model; nothing is shrunk.",
+        "Answer lengths do not change; what is shared is the cost of each pass."
+      ],
+      "takeaway": "Load the bus once, carry many passengers."
+    },
+    {
+      "id": "genai.batching.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "With static batching, four requests start together and need 3, 8, 2 and 5 steps. A fifth request arrives at step 3. When can it start?",
+      "options": [
+        "At step 3, when the first slot has become free",
+        "After step 5, when half the batch has finished",
+        "At step 4, once its prefill has been fitted in",
+        "After step 8, when the longest request is done"
+      ],
+      "answer": 3,
+      "explanation": "Static batching keeps the group together until its longest request finishes, here after 8 steps. Finished requests leave idle slots that nobody may use. New arrivals wait, so their time to first token grows.",
+      "wrongNotes": [
+        "Joining a free slot at once is continuous batching; static batching keeps the group fixed.",
+        "No halfway rule exists; the batch is held until its last member ends.",
+        "Fitting a prefill beside running requests is what a continuous scheduler does.",
+        ""
+      ],
+      "takeaway": "Static batching moves at the pace of its slowest member."
+    },
+    {
+      "id": "genai.batching.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What does continuous batching change compared with static batching?",
+      "options": [
+        "It refills free slots after every decode step",
+        "It makes every request the same length first",
+        "It gives each request a GPU of its own",
+        "It waits for a fuller batch before starting"
+      ],
+      "answer": 0,
+      "explanation": "After each step the scheduler removes finished requests and adds waiting ones. Slots are almost never idle, so more of the GPU's work is useful. New requests also start within a step or two.",
+      "wrongNotes": [
+        "",
+        "Requests keep their own lengths; the method copes with the differences instead of removing them.",
+        "Requests still share a GPU, and that sharing is the source of the gain.",
+        "Waiting longer would add delay; continuous batching lets requests join a running batch."
+      ],
+      "takeaway": "Do not wait for the table to empty; seat the next guest as a chair frees up."
+    },
+    {
+      "id": "genai.batching.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A server uses continuous batching. The team doubles the batch size, and users now complain that text appears more slowly. Total tokens per second went up. Why?",
+      "options": [
+        "Each step now does less, so the GPU is idle for much of the time",
+        "Continuous batching stops working once a batch is above a set size",
+        "Each step now takes longer, so each user's next token comes later",
+        "Users now wait for the longest request in the batch to be finished"
+      ],
+      "answer": 2,
+      "explanation": "Throughput counts tokens for all users together, while each user notices only their own stream. A bigger batch makes more tokens per step, but each step takes a bit longer. Servers therefore cap the batch to keep per-user speed acceptable.",
+      "wrongNotes": [
+        "Total throughput rose, which shows that the GPU is doing more useful work, not less.",
+        "It still refills slots; the slower text is the normal price of a larger batch.",
+        "",
+        "That is the static batching problem; here requests leave and join at every step."
+      ],
+      "takeaway": "Bigger batches help the server's total, not each user's speed."
+    }
+  ]
+}

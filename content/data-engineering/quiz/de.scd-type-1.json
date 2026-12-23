@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.scd-type-1",
+  "questions": [
+    {
+      "id": "de.scd-type-1.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Asha made 38.00 of purchases while living in Pune, then moved to Mumbai. The customer dimension is SCD Type 1. You rerun last quarter's revenue-by-city report. Where does her 38.00 appear?",
+      "options": [
+        "Under Pune",
+        "Under Mumbai",
+        "Split between Pune and Mumbai",
+        "Nowhere, as the old city was deleted"
+      ],
+      "answer": 1,
+      "explanation": "Fact rows store the customer's key, not the city. The report finds the city by joining to the dimension, and a Type 1 update has overwritten Pune with Mumbai. So old sales move to the new city even though no sale was edited.",
+      "wrongNotes": [
+        "This assumes the sale remembers the city, but the fact row only points at the customer.",
+        "",
+        "The dimension holds one city per customer, so there is nothing to split by.",
+        "The customer row still exists, so the join works; it just finds the new city."
+      ],
+      "takeaway": "Type 1 changes one dimension row and quietly rewrites the past."
+    },
+    {
+      "id": "de.scd-type-1.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A customer's city was typed as 'Puen' instead of 'Pune'. You want every old sale to show the correct spelling. Which approach fits?",
+      "options": [
+        "Type 2: close the row and add a new version",
+        "Type 3: keep the typo in a previous-value column",
+        "Leave the dimension and edit each sale instead",
+        "Type 1: overwrite the value in place"
+      ],
+      "answer": 3,
+      "explanation": "A correction is not a real-world change: the customer never lived in 'Puen'. Overwriting makes every sale, old and new, pick up the right value through the join. Here losing the old value is exactly what you want.",
+      "wrongNotes": [
+        "That would treat the typo as real history, so old sales would still show 'Puen'.",
+        "Nobody needs to compare results before and after a spelling mistake.",
+        "Sales do not store the city, so there is nothing in them to correct.",
+        ""
+      ],
+      "takeaway": "Fixing a mistake? Overwrite it. Recording a change? Keep history."
+    },
+    {
+      "id": "de.scd-type-1.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A customer dimension has `phone` and `city`. Nobody analyses phone numbers over time, but finance reports past sales by the city at the time. What is the best design?",
+      "options": [
+        "Type 1 for `phone`, Type 2 for `city`",
+        "Type 1 for both, since a table has one type",
+        "Type 2 for `phone`, Type 1 for `city`",
+        "Type 1 for both, and rerun the old reports"
+      ],
+      "answer": 0,
+      "explanation": "The choice depends on whether anyone will ask for the old value. Overwriting `phone` is simple and harms no report. `city` needs dated versions so each past sale keeps the city that was true then.",
+      "wrongNotes": [
+        "",
+        "The SCD type is chosen per attribute, and overwriting `city` would give finance wrong past totals.",
+        "This is backwards: it keeps history nobody reads and loses the history finance needs.",
+        "Rerunning cannot help, because the old city is no longer stored anywhere."
+      ],
+      "takeaway": "Pick the SCD type per attribute, by asking: will anyone need the old value?"
+    }
+  ]
+}

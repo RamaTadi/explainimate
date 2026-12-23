@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.paged-attention",
+  "questions": [
+    {
+      "id": "genai.paged-attention.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why does a simple LLM server waste much of its KV-cache memory?",
+      "options": [
+        "It stores the model's weights again for every request",
+        "It keeps the cache of finished requests for ever",
+        "It reserves room for the longest reply, and most are shorter",
+        "It saves each token's text as well as its vectors"
+      ],
+      "answer": 2,
+      "explanation": "The final length is unknown at the start, so a simple server reserves one unbroken region for the maximum. Most replies end early, and the rest of the reserved space sits empty.",
+      "wrongNotes": [
+        "Weights are loaded once and shared; the waste is in each request's own cache.",
+        "Finished requests do free their space; the problem is how it is reserved and the holes left.",
+        "",
+        "The text of tokens is tiny; the empty reserved space is the real waste."
+      ],
+      "takeaway": "Booking a hall for every dinner for two leaves most seats empty."
+    },
+    {
+      "id": "genai.paged-attention.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "With 16-token blocks, a request has cached 35 tokens. How many blocks does it hold, and what is wasted?",
+      "options": [
+        "2 blocks, with no waste at all",
+        "35 blocks, one for each cached token",
+        "Blocks for the maximum length, mostly empty",
+        "3 blocks, with 13 empty places in the last one"
+      ],
+      "answer": 3,
+      "explanation": "Two blocks hold 32 tokens, so a third was handed out for the remaining 3. It has 16 − 3 = 13 places left. Only the last block can be part empty, so waste always stays under one block.",
+      "wrongNotes": [
+        "Two blocks hold only 32 tokens, so 3 tokens would have no place.",
+        "A block holds 16 tokens, and is not handed out per token.",
+        "That is the simple reservation that paging replaces.",
+        ""
+      ],
+      "takeaway": "With pages, only the last block can have empty places."
+    },
+    {
+      "id": "genai.paged-attention.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A request's blocks are scattered all over GPU memory. How does attention still read its tokens in the right order?",
+      "options": [
+        "The blocks are moved next to each other before each token",
+        "A block table records where its 1st, 2nd and 3rd blocks are",
+        "The order does not matter for tokens in the KV cache",
+        "Each block is searched until the right text is found"
+      ],
+      "answer": 1,
+      "explanation": "Each request has a small table that maps its own block numbers to places in memory. Attention follows this table, so the blocks can sit anywhere. This is why any free block fits any request.",
+      "wrongNotes": [
+        "Moving data for each token would be slow, and the table makes it needless.",
+        "",
+        "Blocks hold tokens in sequence, and the request must find each in its proper place.",
+        "No search is needed, since the table gives the place directly."
+      ],
+      "takeaway": "The blocks may be anywhere, as long as the table knows the order."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.next-token-prediction",
+  "questions": [
+    {
+      "id": "genai.next-token-prediction.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "The prompt is \"The sky is\", and the model picks \"blue\". What does it do to get the next token?",
+      "options": [
+        "Reads only \"blue\", as the prompt was already used",
+        "Takes the next word of a sentence it has already planned",
+        "Reads \"The sky is blue\" and predicts again",
+        "Goes back to check whether \"blue\" was right"
+      ],
+      "answer": 2,
+      "explanation": "Each round the model reads all the text so far, including its own last token. It scores every possible next token, picks one, appends it and repeats until an end token or a limit.",
+      "wrongNotes": [
+        "The whole text so far is the input each time, not just the newest token.",
+        "The text is made one token at a time, with no finished sentence waiting.",
+        "",
+        "The model never edits what it has written; it only adds to it."
+      ],
+      "takeaway": "Read everything, pick one token, append, repeat."
+    },
+    {
+      "id": "genai.next-token-prediction.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "You send the same prompt twice and get two different answers. Nothing is broken. Why?",
+      "options": [
+        "Each token can be a random draw from the probabilities",
+        "The model learned from your first request",
+        "The model forgets part of its training between calls",
+        "The probabilities are made up afresh for each call"
+      ],
+      "answer": 0,
+      "explanation": "The model gives probabilities, and the app may draw from them instead of always taking the top one. One different early token changes the text that all later steps read, so the answers drift apart.",
+      "wrongNotes": [
+        "",
+        "Weights are frozen during use, so the first request changed nothing.",
+        "Its weights are the same for each call; the variation comes from the pick.",
+        "The same text gives the same probabilities; the draw from them varies."
+      ],
+      "takeaway": "One different early pick leads to a different story."
+    },
+    {
+      "id": "genai.next-token-prediction.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "\"An LLM is just autocomplete.\" Which reply is the fairest?",
+      "options": [
+        "Wrong, as an LLM plans the full answer and then types it out",
+        "Right, so it can only repeat sentences seen in its training text",
+        "Wrong, as an LLM checks each statement before it writes it",
+        "Right about the mechanism, but good prediction takes real knowledge"
+      ],
+      "answer": 3,
+      "explanation": "Like a phone keyboard, an LLM predicts the next piece of text. To do that well across books, code and conversations, it has to capture grammar, facts and patterns of reasoning. Still, its output is plausible text and not a checked fact.",
+      "wrongNotes": [
+        "It produces one token at a time from the text so far.",
+        "It scores tokens afresh at each step, so it can write sentences nobody wrote before.",
+        "No step in the loop checks the truth; it only scores what is likely to come next.",
+        ""
+      ],
+      "takeaway": "Autocomplete in method, far more in what the method had to learn."
+    }
+  ]
+}

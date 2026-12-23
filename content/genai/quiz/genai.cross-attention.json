@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.cross-attention",
+  "questions": [
+    {
+      "id": "genai.cross-attention.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In an encoder-decoder's cross-attention, where do the queries, keys and values come from?",
+      "options": [
+        "Queries from the decoder; keys and values from the encoder",
+        "Queries from the encoder; keys and values from the decoder",
+        "Queries, keys and values all from the decoder",
+        "Queries and keys from the encoder; values from the decoder"
+      ],
+      "answer": 0,
+      "explanation": "The token being written needs something from the source, so it supplies the query. The encoder's vectors offer keys to match on and values to pass over. The result is a blend of input information chosen for this step.",
+      "wrongNotes": [
+        "",
+        "This is reversed: the output being written asks the questions about the input.",
+        "That is self-attention over the output so far.",
+        "Keys and values belong together, since a key labels the value that is handed over."
+      ],
+      "takeaway": "The writer asks; the source text answers."
+    },
+    {
+      "id": "genai.cross-attention.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A translator has read \"le chat noir\" and written \"the black\". It must now write \"cat\". Where should most of its cross-attention weight go?",
+      "options": [
+        "To \"noir\"",
+        "To \"le\"",
+        "To \"chat\"",
+        "To \"black\""
+      ],
+      "answer": 2,
+      "explanation": "At each output step the decoder forms a new query. While writing \"cat\", it matches the key for \"chat\" best. The weights move with each step, even when the word order differs between the languages.",
+      "wrongNotes": [
+        "That word was the focus while writing \"black\"; the query has now changed.",
+        "That word matched the first output word, \"the\".",
+        "",
+        "\"black\" is an output word; cross-attention looks only at the source sentence."
+      ],
+      "takeaway": "For each new word, a fresh look at the source."
+    },
+    {
+      "id": "genai.cross-attention.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A decoder's self-attention needs a causal mask, but its cross-attention does not. Why?",
+      "options": [
+        "The source is always shorter, so there is no room for a mask",
+        "The whole source is already known, so nothing is hidden from it",
+        "The encoder has already removed the future words of the output",
+        "The softmax in cross-attention gives each word the same weight"
+      ],
+      "answer": 1,
+      "explanation": "The mask stops the model from seeing output words it has yet to predict. The source sentence is given in full before writing starts, so looking at any part of it is fair. Only the output has a future to hide.",
+      "wrongNotes": [
+        "Length does not matter; the source may be longer than the output.",
+        "",
+        "The encoder never sees the output; it only reads the source.",
+        "The weights differ strongly, which is how it focuses on the right word."
+      ],
+      "takeaway": "Hide the answer being written, not the question being read."
+    },
+    {
+      "id": "genai.cross-attention.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An image generator must follow a text prompt while it builds the picture. How can cross-attention do this?",
+      "options": [
+        "Parts of the prompt form queries, and the image gives keys and values",
+        "The prompt and image are averaged into one vector before it starts",
+        "The image attends only to itself, and the prompt is checked at the end",
+        "Parts of the image form queries, and the prompt gives keys and values"
+      ],
+      "answer": 3,
+      "explanation": "Cross-attention lets one kind of data look at another. Each region of the image asks which prompt words matter for it and receives a blend of their values. The same pattern works for a summary looking at a document.",
+      "wrongNotes": [
+        "The part being generated must do the asking, as it needs information from the prompt.",
+        "One average loses detail; attention lets each part pick the words it needs.",
+        "That is self-attention, and a check at the end could not steer the picture.",
+        ""
+      ],
+      "takeaway": "What is being made asks; what guides it answers."
+    }
+  ]
+}

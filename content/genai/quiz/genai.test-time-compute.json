@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.test-time-compute",
+  "questions": [
+    {
+      "id": "genai.test-time-compute.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does \"test-time compute\" mean?",
+      "options": [
+        "Extra work done in training, so the model passes more tests",
+        "Time spent by engineers on testing a model before release",
+        "The computing needed to run unit tests on the app's code",
+        "Extra work the model does while answering, to answer better"
+      ],
+      "answer": 3,
+      "explanation": "Instead of training a bigger model, you spend more when a question arrives. The model can think longer, or produce several answers and pick the best. Accuracy rises in exchange for cost and sometimes delay.",
+      "wrongNotes": [
+        "That is training compute; test time here means the moment the model answers.",
+        "The word \"test\" misleads here; it refers to using the model, not checking it.",
+        "Unit tests can serve as a verifier, but the term covers any extra work while answering.",
+        ""
+      ],
+      "takeaway": "Same model, more effort per question."
+    },
+    {
+      "id": "genai.test-time-compute.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You have reliable unit tests for a coding task and need low delay. Which form of test-time compute fits best?",
+      "options": [
+        "One very long chain of thought, as it needs no unit tests",
+        "Best-of-n, with samples run in parallel and checked by the tests",
+        "A majority vote over n programs that must match exactly",
+        "One quick answer, as more samples never improve the accuracy"
+      ],
+      "answer": 1,
+      "explanation": "Best-of-n generates its samples side by side, so delay stays low. The unit tests act as a verifier and choose the program that passes. You pay for all n samples, but you use the check you already trust.",
+      "wrongNotes": [
+        "Long thinking is sequential, so it adds delay, and it would leave your reliable tests unused.",
+        "",
+        "Correct programs can be written in many ways, so exact matching rarely works for code.",
+        "More samples do help when a trustworthy verifier can pick the right one."
+      ],
+      "takeaway": "Good checker? Sample many. No checker? Think longer."
+    },
+    {
+      "id": "genai.test-time-compute.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team raises n from 8 to 64 in best-of-n, and accuracy gets no better. Its scoring model tends to like confident wrong answers. What is limiting it?",
+      "options": [
+        "The temperature, as 64 samples need a value of exactly 0",
+        "The context window, as all 64 answers must fit in one prompt",
+        "The verifier, as the result is only as good as its judge",
+        "The hardware, as parallel samples lower each other's quality"
+      ],
+      "answer": 2,
+      "explanation": "A larger n gives more candidates, including more convincing wrong ones. If the scorer is fooled by those, it picks them. Improving the verifier will help more than adding samples.",
+      "wrongNotes": [
+        "At 0 all samples would be nearly the same, which makes best-of-n pointless.",
+        "Each answer is generated and scored separately, so they do not share one prompt.",
+        "",
+        "Parallel samples are independent and do not affect each other."
+      ],
+      "takeaway": "More candidates can't fix a bad judge."
+    },
+    {
+      "id": "genai.test-time-compute.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A team keeps doubling the number of samples per question. How do cost and accuracy usually behave?",
+      "options": [
+        "Cost doubles each time, while accuracy gains get smaller",
+        "Cost and accuracy both double each time",
+        "Cost stays flat, as the samples are generated in parallel",
+        "Cost doubles each time, while accuracy gains get larger"
+      ],
+      "answer": 0,
+      "explanation": "Every sample costs tokens, so cost grows in a straight line with n. Accuracy follows diminishing returns. That is why it makes sense to spend more only on hard or high-stakes questions.",
+      "wrongNotes": [
+        "",
+        "Accuracy cannot keep doubling, and each extra batch of samples helps less than the last.",
+        "Running in parallel saves time, but you still pay for every sample.",
+        "The easy wins come first; later samples mostly repeat what was already found."
+      ],
+      "takeaway": "Every extra sample costs the same and helps less."
+    }
+  ]
+}

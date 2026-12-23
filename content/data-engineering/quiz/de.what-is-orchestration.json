@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.what-is-orchestration",
+  "questions": [
+    {
+      "id": "de.what-is-orchestration.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Cron starts `extract` at 01:00 and `transform` at 02:00. Tonight `extract` fails at 01:20. What does `transform` do?",
+      "options": [
+        "It waits until `extract` has been repaired",
+        "It is skipped, and the team gets a message",
+        "It starts `extract` again before it runs",
+        "It runs at 02:00 on old or missing data"
+      ],
+      "answer": 3,
+      "explanation": "Cron starts commands at clock times and knows nothing else. It cannot tell that `transform` needs `extract` to succeed. So the step runs on yesterday's data, and the numbers are wrong with no warning.",
+      "wrongNotes": [
+        "Waiting needs knowledge of the dependency, which cron does not have.",
+        "Skipping and alerting are what an orchestrator adds.",
+        "Cron does not retry failed commands or run one for the sake of another.",
+        ""
+      ],
+      "takeaway": "Cron knows the time, not the plan."
+    },
+    {
+      "id": "de.what-is-orchestration.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In an orchestrator, what decides when a task in the middle of a pipeline starts?",
+      "options": [
+        "A fixed clock time set for that task",
+        "The tasks it depends on have succeeded",
+        "The order in which the files are named",
+        "A person who confirms the previous step"
+      ],
+      "answer": 1,
+      "explanation": "You declare which task depends on which. The orchestrator starts a task as soon as those before it succeed, whether that takes ten minutes or two hours. No time is wasted and nothing starts too early.",
+      "wrongNotes": [
+        "That is how cron works, and it is only a guess that earlier steps are done.",
+        "",
+        "File names do not matter; you declare the dependencies.",
+        "The point is to run the steps without someone watching."
+      ],
+      "takeaway": "Start when ready, not when the clock says so."
+    },
+    {
+      "id": "de.what-is-orchestration.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "The source system is often unreachable for two or three minutes at night. What is the simplest way to stop this from breaking the pipeline?",
+      "options": [
+        "Start every later task one hour later than before",
+        "Run the extract without a check so it cannot fail",
+        "Let the orchestrator retry the task after a few minutes",
+        "Have an engineer restart the task each time it fails"
+      ],
+      "answer": 2,
+      "explanation": "The outage is short, so a second try a few minutes later will usually succeed. An orchestrator can do this automatically, for example 3 tries, 5 minutes apart. Only if all tries fail does it alert the team.",
+      "wrongNotes": [
+        "A failed extract stays failed, however long the later tasks wait.",
+        "The data would still be missing, but now nobody would know.",
+        "",
+        "It works, but it wakes someone up for a problem that heals itself."
+      ],
+      "takeaway": "Short outage? Retry first, wake people second."
+    },
+    {
+      "id": "de.what-is-orchestration.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "For which job is plain cron still a sensible choice?",
+      "options": [
+        "One independent script where a missed run does little harm",
+        "Three steps where each one needs the previous one's output",
+        "A load that must be rerun for many past dates after a bug",
+        "A nightly report where the team must know about any failure"
+      ],
+      "answer": 0,
+      "explanation": "An orchestrator adds order, retries, alerts and history. A single script with no dependencies gains little from these. As soon as steps depend on each other, or failures matter, the extra tool pays for itself.",
+      "wrongNotes": [
+        "",
+        "Dependencies are what cron cannot see, so later steps may run on bad data.",
+        "Cron keeps no record of runs and has no way to rerun past dates.",
+        "Cron does not send the team a clear alert when a step goes wrong."
+      ],
+      "takeaway": "One lonely script: cron. A chain of steps: an orchestrator."
+    }
+  ]
+}

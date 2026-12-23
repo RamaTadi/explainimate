@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.transformations-vs-actions",
+  "questions": [
+    {
+      "id": "de.transformations-vs-actions.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which of these Spark calls makes Spark run the work straight away?",
+      "options": [
+        "`df.filter(df.amount > 100)`",
+        "`df.count()`",
+        "`df.select(\"city\")`",
+        "`df.join(other, \"id\")`"
+      ],
+      "answer": 1,
+      "explanation": "`count()` must return a number, so Spark has to run the plan to get it. That makes it an action. The other calls return a new DataFrame, which is only a description of work to do later.",
+      "wrongNotes": [
+        "A filter returns a new DataFrame and only adds a step to the plan.",
+        "",
+        "Choosing columns is also just a planned step until a result is needed.",
+        "A join is heavy when it runs, but calling it only adds it to the plan."
+      ],
+      "takeaway": "Get a DataFrame back? Just a plan. Get an answer back? Work was done."
+    },
+    {
+      "id": "de.transformations-vs-actions.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Nothing is cached. How many times does Spark read the `orders` files?\n```python\nbig = spark.read.parquet(\"orders\").filter(\"amount > 100\")\nbig.count()\nbig.show()\n```",
+      "options": [
+        "Once, as `big` keeps the filtered rows",
+        "Once, when `spark.read` is called",
+        "Three times, once for each line",
+        "Twice, once for each action"
+      ],
+      "answer": 3,
+      "explanation": "Each action runs the plan again from the source. The first run keeps nothing, so `show()` has to read and filter again. If you use a DataFrame in several actions, caching it avoids the repeat.",
+      "wrongNotes": [
+        "`big` is only a plan, so it holds no rows after `count()`.",
+        "That line only starts a plan; the rows are read when an action runs.",
+        "The first line has only planned steps, so it does not process the rows.",
+        ""
+      ],
+      "takeaway": "Two actions, two runs, unless you cache."
+    },
+    {
+      "id": "de.transformations-vs-actions.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A calculation in `withColumn` on line 5 fails for one bad row. The error appears only at `df.write` on line 40. Why?",
+      "options": [
+        "Line 40 is the first time the rows are processed",
+        "Spark collects errors and reports them at the end",
+        "`df.write` runs the same steps with stricter checks",
+        "Line 5 ran correctly, and `write` damaged the row"
+      ],
+      "answer": 0,
+      "explanation": "`withColumn` is a transformation, so line 5 only recorded a step. `write` is an action, and it makes Spark run every recorded step on the real rows. The bad row is met for the first time there.",
+      "wrongNotes": [
+        "",
+        "Spark does not save up errors; none had happened before line 40.",
+        "The steps are the same; they simply had not run before.",
+        "Line 5 had not run at all; it had only been added to the plan."
+      ],
+      "takeaway": "The error shows up at the action, but the cause may be far above."
+    },
+    {
+      "id": "de.transformations-vs-actions.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A line with several `filter` and `join` calls on a huge dataset returns in a blink. A colleague thinks Spark is amazingly fast. What is really going on?",
+      "options": [
+        "Spark has worked on a small sample first",
+        "Spark is running the steps in the background",
+        "Spark has only written down the steps",
+        "Spark has found the result of an earlier run"
+      ],
+      "answer": 2,
+      "explanation": "Transformations return at once because they only add to the plan, however big the data is. The real work begins with an action such as `count` or `write`. That line is where the time will be spent.",
+      "wrongNotes": [
+        "No rows have been processed at all, not even a sample.",
+        "Nothing has started; Spark waits for an action.",
+        "",
+        "Results are not kept from earlier runs unless you ask for it."
+      ],
+      "takeaway": "Planning a trip is quick; the action is the journey."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.staging-area",
+  "questions": [
+    {
+      "id": "de.staging-area.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is a staging area in a data pipeline?",
+      "options": [
+        "A place where finished reports are stored for the users",
+        "A place where data lands and is checked before the target",
+        "A place where old data is moved after it leaves the target",
+        "A place where a backup of the target is kept for emergencies"
+      ],
+      "answer": 1,
+      "explanation": "Extracted data is first copied, unchanged, into a holding place such as a folder or plain tables. Checks run there. Only data that passes moves on, so the target never sees a broken file.",
+      "wrongNotes": [
+        "Reports come from the target tables; staging holds data that is not trusted yet.",
+        "",
+        "That describes an archive, which comes at the end and not at the start.",
+        "A backup protects data already loaded; staging protects the target from bad input."
+      ],
+      "takeaway": "Staging is the airlock: nothing gets in unchecked."
+    },
+    {
+      "id": "de.staging-area.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Tonight's partner file has no `amount` column. The pipeline uses a staging area with checks. What state is the production `orders` table in tomorrow morning?",
+      "options": [
+        "Half filled, with empty amounts",
+        "Empty, as the load was cancelled",
+        "Complete, as staging adds the column",
+        "Unchanged since the last good load"
+      ],
+      "answer": 3,
+      "explanation": "The file was copied to staging, and the column check failed there. The file goes to quarantine and an alert is sent. The production table was never touched, so users still see correct, if older, data.",
+      "wrongNotes": [
+        "That is what happens when files are loaded directly, with no check first.",
+        "Stopping a load does not remove rows that were already there.",
+        "Staging checks data; it cannot invent the missing amounts.",
+        ""
+      ],
+      "takeaway": "Yesterday's correct data beats today's broken data."
+    },
+    {
+      "id": "de.staging-area.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "The step that loads from staging into the warehouse had a bug, and last night's rows are wrong. The partner's server is offline today. What can you do?",
+      "options": [
+        "Fix the bug and reload from the staged file",
+        "Wait until the partner's server is back",
+        "Rebuild the file from the wrong rows",
+        "Restore the file from quarantine"
+      ],
+      "answer": 0,
+      "explanation": "Staging separates fetching from loading. The data was fetched once and kept exactly as it arrived. So a failed or buggy load can be run again without asking the source.",
+      "wrongNotes": [
+        "",
+        "There is no need, because an unchanged copy of the file was kept.",
+        "The loaded rows are damaged, so they are a poor source for a repair.",
+        "Quarantine holds files that failed a check, and this one passed."
+      ],
+      "takeaway": "Fetch once, load as often as you need."
+    }
+  ]
+}

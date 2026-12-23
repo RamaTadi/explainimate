@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.beam-search",
+  "questions": [
+    {
+      "id": "genai.beam-search.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does beam search with width k = 3 keep at every step?",
+      "options": [
+        "The 3 most likely next tokens, and then picks one of them at random",
+        "The 3 partial sentences with the highest whole-sentence probability",
+        "The single best partial sentence, which is checked 3 times over",
+        "The 3 longest partial sentences that have been written so far"
+      ],
+      "answer": 1,
+      "explanation": "Beam search extends each kept sentence with likely next tokens and scores the full sentence so far. It then keeps only the top k and repeats. Holding several candidates lets a slower starter win later.",
+      "wrongNotes": [
+        "That is a kind of sampling; beam search is not random and keeps whole sentences.",
+        "",
+        "Keeping one candidate is greedy decoding, however often it is checked.",
+        "Candidates are ranked by probability, not by length."
+      ],
+      "takeaway": "Beam search keeps a shortlist, not a single bet."
+    },
+    {
+      "id": "genai.beam-search.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "After \"The\", the model gives \"cat\" 0.5 and \"dog\" 0.4. After \"The cat\" the best next word has 0.4. After \"The dog\" the best next word has 0.9. What does beam search with k = 2 return after two words?",
+      "options": [
+        "The \"cat\" sentence, since 0.5 is more than 0.4",
+        "The \"cat\" sentence, since 0.5 × 0.4 = 0.20",
+        "Both sentences, since k = 2 keeps two answers",
+        "The \"dog\" sentence, since 0.4 × 0.9 = 0.36"
+      ],
+      "answer": 3,
+      "explanation": "The score of a sentence is the product of its token probabilities. \"The dog\" starts lower, but its next word is very likely, giving 0.36 against 0.20. Greedy would have dropped \"dog\" at the first step.",
+      "wrongNotes": [
+        "This judges only the first word, which is the short-sighted choice greedy makes.",
+        "The product is right, but 0.20 is lower than the 0.36 of the other sentence.",
+        "The beam holds two while searching, but the best-scoring one is returned.",
+        ""
+      ],
+      "takeaway": "A slightly weaker start can lead to the stronger sentence."
+    },
+    {
+      "id": "genai.beam-search.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why do chat assistants usually sample instead of using beam search, though beam search finds more probable text?",
+      "options": [
+        "The most probable text is often generic, and it costs about k times more",
+        "The most probable text is often wrong, and sampling always fixes facts",
+        "Beam search gives a different answer each time, which confuses the users",
+        "Beam search can only translate, since it needs a source sentence to read"
+      ],
+      "answer": 0,
+      "explanation": "People write with some surprise, so the most probable sentence tends to sound bland and repetitive. Beam search also does about k times the work at each step. It fits translation, where one best answer is wanted, better than open conversation.",
+      "wrongNotes": [
+        "",
+        "Sampling adds variety, not truth; it can even pick an unlikely, wrong token.",
+        "Beam search returns the same answer every time; sampling is the one that varies.",
+        "It works with any next-token model; it simply suits tasks with one best output."
+      ],
+      "takeaway": "Most probable is not most interesting."
+    }
+  ]
+}

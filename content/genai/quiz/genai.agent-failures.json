@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.agent-failures",
+  "questions": [
+    {
+      "id": "genai.agent-failures.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "An agent calls `search(\"refund policy\")`, gets \"no results\", and repeats the same call for 40 turns. Which guard targets this failure most directly?",
+      "options": [
+        "A prompt line that tells the agent never to loop",
+        "A read-only account for the search tool",
+        "Code that detects the same tool and arguments repeating",
+        "Human approval before every search call"
+      ],
+      "answer": 2,
+      "explanation": "The agent repeats because nothing it sees changes, so it keeps making the same choice. Code that runs the tools can notice identical calls and stop, or tell the model to try something else. A step limit should back this up.",
+      "wrongNotes": [
+        "A prompt is a request the model may ignore; it cannot force the run to stop.",
+        "Read-only access limits damage from bad actions, but a harmless search can still repeat forever.",
+        "",
+        "Approval suits irreversible actions; asking a person about each search is slow and does not detect the loop."
+      ],
+      "takeaway": "Same tool, same arguments, same result: break the loop in code."
+    },
+    {
+      "id": "genai.agent-failures.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An agent's turns all add tool results of similar size. How does the token cost of turn 20 compare with turn 2?",
+      "options": [
+        "Higher, because the call resends the whole growing history",
+        "About the same, because each turn adds a similar result",
+        "Lower, because the model remembers the earlier turns",
+        "Higher, because tools charge more the more they are used"
+      ],
+      "answer": 0,
+      "explanation": "Every turn is a new model call, and the model remembers nothing between calls. So the app sends the full conversation each time, and it is longer at turn 20 than at turn 2. This is why a token or money budget matters as well as a step limit.",
+      "wrongNotes": [
+        "",
+        "The new part is similar, but each call also resends everything that came before.",
+        "The model keeps no memory between calls, so the app must send the earlier turns again.",
+        "The growth comes from the model reading a longer message list, not from tool prices."
+      ],
+      "takeaway": "Long agent runs do not just add cost; each step costs more than the last."
+    },
+    {
+      "id": "genai.agent-failures.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An agent tidies a customer database and may sometimes need to delete records. Which design is safest while still letting it do the job?",
+      "options": [
+        "It deletes freely, and the prompt tells it to be very careful with data",
+        "It deletes freely, and a step limit ends the run after twenty actions",
+        "It deletes freely, and reports \"done\" so a person can check afterwards",
+        "It proposes each delete, and the app runs it only once a person approves"
+      ],
+      "answer": 3,
+      "explanation": "Deleting is irreversible, so the guard must act before it happens. The app pauses, shows a person the exact action, and runs it only if approved. Least privilege and soft deletes make any remaining mistake smaller.",
+      "wrongNotes": [
+        "A careful tone is a hope, not a guard; a misread goal can still delete real data.",
+        "A step limit stops endless runs, but one wrong delete within the limit is already harmful.",
+        "Checking afterwards is too late for an action that cannot be undone.",
+        ""
+      ],
+      "takeaway": "If you cannot undo it, get a yes before you do it."
+    },
+    {
+      "id": "genai.agent-failures.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Which statement best separates least privilege from a check that verifies \"done\"?",
+      "options": [
+        "One catches false success; the other limits the harm of a mistake",
+        "One limits the harm of a mistake; the other catches false success",
+        "Both stop loops, but one counts steps and the other counts money",
+        "One is for the prompt, while the other is for the model's training"
+      ],
+      "answer": 1,
+      "explanation": "Least privilege gives the agent only the tools and data the task needs, so a wrong action can do little. Verifying \"done\" uses something real, such as running the tests, because the model may claim success wrongly. They cover different failures, so you want both.",
+      "wrongNotes": [
+        "The roles are swapped: least privilege restricts what tools can do, while the check tests the result.",
+        "",
+        "Those are step limits and budgets, which are different guards altogether.",
+        "Both are enforced by app code around the agent, not by prompt text or training."
+      ],
+      "takeaway": "Limit what it can break, and check what it claims."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.subword-bpe",
+  "questions": [
+    {
+      "id": "genai.subword-bpe.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "BPE has counted these neighbouring pairs in its training text: `e r` 9 times, `l o` 7 times, `w e` 8 times. What does it do next?",
+      "options": [
+        "It merges `e` and `r` into the new token `er`, then counts again",
+        "It merges all three pairs, as each occurs more than once",
+        "It merges `l` and `o`, as rare pairs need a token the most",
+        "It removes `e` and `r` from the vocabulary to make room"
+      ],
+      "answer": 0,
+      "explanation": "Each BPE round counts all neighbouring pairs, merges the most frequent one and adds it to the vocabulary. Here that is `er`. The next round counts again, now with `er` as a possible part of new pairs.",
+      "wrongNotes": [
+        "",
+        "Only one merge happens per round, and then the pairs are counted again.",
+        "BPE always picks the most frequent pair, since that shortens the text the most.",
+        "Merging adds a token, and the single characters stay for spelling other words."
+      ],
+      "takeaway": "BPE: count pairs, merge the winner, repeat."
+    },
+    {
+      "id": "genai.subword-bpe.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A subword tokenizer never saw the word \"lower\" in training, but it knows `low` and `er`. What happens to \"lower\"?",
+      "options": [
+        "It becomes a single unknown token",
+        "It is added to the vocabulary as a new token",
+        "It is split into two known tokens, `low` and `er`",
+        "It is replaced by the closest known word, \"low\""
+      ],
+      "answer": 2,
+      "explanation": "To split new text, the tokenizer starts from characters and applies the merges it learned, in order. That builds `low` and `er` from the letters. The model gets two familiar pieces and not an unknown marker.",
+      "wrongNotes": [
+        "That is what a whole-word vocabulary does; subwords avoid it by using known pieces.",
+        "The tokenizer is trained once and stays fixed afterwards.",
+        "",
+        "Tokenizing keeps the text intact; no letters are dropped or swapped."
+      ],
+      "takeaway": "New words are built from old pieces."
+    },
+    {
+      "id": "genai.subword-bpe.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why do LLMs use subwords instead of single characters, which could also spell any word?",
+      "options": [
+        "Characters cannot spell names or words from other languages",
+        "Characters make sequences much longer, which costs more compute",
+        "Characters need a vocabulary much larger than subwords do",
+        "Characters lose the order of the letters inside a word"
+      ],
+      "answer": 1,
+      "explanation": "Both characters and subwords can cover any text. But a sentence in characters is several times longer, and longer inputs cost more to process. Subwords keep common words in one token and split only the rare ones.",
+      "wrongNotes": [
+        "Characters can spell anything; coverage is their strength.",
+        "",
+        "A character vocabulary is tiny; the problem is the length of the text.",
+        "The sequence keeps the order, so nothing is lost there."
+      ],
+      "takeaway": "Words miss some text, letters make it long, subwords hit the middle."
+    }
+  ]
+}

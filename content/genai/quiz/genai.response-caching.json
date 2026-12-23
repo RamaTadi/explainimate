@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.response-caching",
+  "questions": [
+    {
+      "id": "genai.response-caching.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A semantic cache holds the answer to \"What is your refund policy?\". A user asks \"What is your shipping policy?\", which scores 0.86 against it. The threshold is 0.80. What happens?",
+      "options": [
+        "The LLM is called, because the words are not identical",
+        "The user is confidently given the stored refund answer",
+        "The user is given both answers so they can choose",
+        "The cache notices the topic differs and lowers the score"
+      ],
+      "answer": 1,
+      "explanation": "A semantic cache reuses an answer when the similarity passes the threshold, and 0.86 is above 0.80. The two questions are worded alike but ask different things. A higher threshold such as 0.90 would have sent this one to the LLM.",
+      "wrongNotes": [
+        "That is how an exact-match cache behaves; a semantic cache only needs a high enough score.",
+        "",
+        "The cache returns the stored answer of the best match and does not offer options.",
+        "The similarity score is the only signal, and it has no separate check of the topic."
+      ],
+      "takeaway": "Similar wording is not the same question, so set the threshold with care."
+    },
+    {
+      "id": "genai.response-caching.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which question is unsafe to serve from a cache shared by all users?",
+      "options": [
+        "\"What are your opening hours on weekdays?\"",
+        "\"How do I reset my password?\"",
+        "\"Which countries do you ship to?\"",
+        "\"What is my account balance?\""
+      ],
+      "answer": 3,
+      "explanation": "The balance depends on the person and on the moment. A shared cache would show one user's balance to the next user who asks. Put the user in the key or skip caching for such questions.",
+      "wrongNotes": [
+        "The answer is the same for everyone, so sharing it is fine until the hours change.",
+        "The instructions are general, so one stored answer suits all users.",
+        "This is public information that does not depend on who asks.",
+        ""
+      ],
+      "takeaway": "Never cache \"my\" questions in a shared cache."
+    },
+    {
+      "id": "genai.response-caching.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "How does response caching differ from prompt caching?",
+      "options": [
+        "Response caching skips the model call; prompt caching does not",
+        "Response caching stores vectors only; prompt caching stores exact text only",
+        "Response caching is for one user; prompt caching is shared by all users",
+        "Response caching reuses a prompt prefix; prompt caching reuses whole answers"
+      ],
+      "answer": 0,
+      "explanation": "A response cache returns an old answer, so the model never runs. Prompt caching still runs the model to write a new answer. It only saves the work of processing a prompt beginning it has seen before.",
+      "wrongNotes": [
+        "",
+        "A response cache can match on exact text or on embeddings, but it always stores answers.",
+        "Neither is defined by who shares it; the difference is which work gets reused.",
+        "This has the two swapped around."
+      ],
+      "takeaway": "Response cache: reuse the answer. Prompt cache: reuse the reading."
+    }
+  ]
+}
