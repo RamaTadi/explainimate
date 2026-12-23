@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "garbage-collection-basics",
+      "prompt": "How does a tracing garbage collector decide which objects to free, and why can it free a reference cycle that reference counting cannot?",
+      "answer": "A garbage collector frees heap objects that the program can no longer use. The test is reachability, not whether something still points at an object. The collector starts from the roots: the variables in every function call on the stack, global variables and CPU registers. In the mark phase it follows every reference from the roots, then every reference from those objects, and so on, marking each object it reaches. In the sweep phase every object that was never marked is unreachable, so the program has no way to use it again, and its memory is reclaimed for new objects. Reference counting works differently: each object keeps a count of how many references point at it and is freed the moment the count drops to zero. That is fast and immediate, but two objects that point at each other each keep a count of one even after the program drops every name for them, so they are never freed: a leak. A tracing collector never looks at counts. It only asks whether the roots can reach an object, and nothing from the roots reaches the cycle, so the cycle is collected. The cost of tracing is that it must periodically walk the live objects, which takes time and can pause the program. Python uses both: reference counting for most objects plus a cycle detector for cycles."
+    }
+  ]
+}
