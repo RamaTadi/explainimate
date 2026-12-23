@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "trigger-on-upload",
+      "prompt": "You need to create a thumbnail every time a user uploads a photo to S3. How do you trigger the code, what does the code receive, and what mistake can cause an endless loop?",
+      "answer": "Configure an S3 event notification on the bucket: event type \"object created\", an optional filter such as prefix uploads/ and suffix .jpg, and a destination. With a Lambda destination S3 invokes the function asynchronously (so Lambda retries failures); alternatively send events to an SQS queue to buffer work for workers, to an SNS topic so several systems react, or enable EventBridge for the bucket and route with rules. The destination's resource policy must allow S3 to send to it. The function receives a JSON event describing the change (bucket name, object key, size and so on), not the image itself, so it must fetch the object with GetObject, resize it and write the thumbnail. The trap: if the thumbnail is written back under the same prefix the notification matches (for example uploads/cat-thumb.jpg), that write is itself an object-created event, which triggers the function again, endlessly, running up cost. Avoid it by writing output to a different prefix the filter does not match (thumbnails/) or to a separate bucket. Also, notifications are delivered at least once and can very rarely repeat, so the handler should be idempotent, for example by deriving the thumbnail key from the source key so a repeat just overwrites the same file."
+    }
+  ]
+}
