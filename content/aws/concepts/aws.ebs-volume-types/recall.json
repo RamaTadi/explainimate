@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "pick-ebs-type",
+      "prompt": "gp3 vs io2 vs the HDD volume types: how do you choose an EBS volume type? Give the workload each one fits.",
+      "answer": "Start from the workload's access pattern, measured on two dials. IOPS (input/output operations per second) counts how many separate small reads and writes the disk can do each second; it matters for random access, such as a database jumping between rows. Throughput is how much data moves per second; it matters for long sequential reads and writes, such as scanning big log files. SSD volumes have no moving parts, so they are fast at random access; HDD volumes are spinning disks, cheap per gigabyte and good at long sequential runs but slow when jumping around. gp3, general purpose SSD, is the default: boot volumes, web and application servers, small and medium databases, development environments. It gives a solid baseline and lets you raise IOPS and throughput independently of the volume's size. io2, provisioned IOPS SSD, is for workloads that need consistently high IOPS and low latency and the highest durability, such as a large, busy production database; you pay for the performance you reserve. st1, throughput-optimised HDD, is for large sequential workloads like log processing, data pipelines and big scans, where throughput matters and IOPS does not. sc1, cold HDD, is the cheapest, for large data that is read rarely. HDD types cannot be boot volumes. A sensible approach is to start on gp3, watch the volume's metrics, and move to io2 only when you can show you need more consistent IOPS, or to HDD when the data is large and read sequentially."
+    }
+  ]
+}
