@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "srp-example",
+      "prompt": "Explain the single responsibility principle with an example. What does \"one reason to change\" mean, and what goes wrong when a class has several?",
+      "answer": "The single responsibility principle says a class should have one reason to change. A reason to change is a source of change requests, usually one job or one group of people: finance owns the billing rules, marketing owns the email wording, the operations team owns how data is stored. Example: an Invoice class with total(), send_email() and save() has three reasons to change. When marketing asks for new email wording, you edit a class that also holds the tax maths and the database code, so an email change can accidentally break billing, the whole class must be retested and redeployed, and two developers working on different concerns collide in the same file. The fix is to split by responsibility: InvoiceCalculator.total(invoice), InvoiceMailer.send(invoice, to) and InvoiceRepository.save(invoice), with the Invoice itself just holding the data. Now each change request touches exactly one small class, and each class is easy to test alone (the calculator needs no database or email server). One responsibility does not mean one method: a calculator can have several methods about calculating. And don't split so finely that a single idea is scattered across many tiny classes; split where the reasons to change actually differ."
+    }
+  ]
+}
