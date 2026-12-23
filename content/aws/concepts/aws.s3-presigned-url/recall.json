@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "share-private-object",
+      "prompt": "How do you let a user download a private S3 object for 5 minutes without making the bucket public? How does S3 know the link is genuine, and what happens after 5 minutes?",
+      "answer": "Generate a presigned URL on your server. The server, which has AWS credentials allowed to read the object, calls for example s3.generate_presigned_url('get_object', Params={'Bucket': 'reports', 'Key': 'q3.pdf'}, ExpiresIn=300). This is computed locally; no call to AWS is needed. The URL contains the bucket and key, the time it was created and how long it is valid, an identifier for the credentials that signed it, and a signature: a cryptographic value computed from all of those parts using the signer's secret key. The secret key itself is never in the URL. You hand the URL to the user, who can use it from any browser with no AWS account. On each request S3 recomputes the signature from the request and the signer's key; if anything was changed, such as the key name or the expiry, the signatures don't match and S3 returns 403. It also checks the clock: once the 300 seconds have passed, S3 returns 403 (request has expired). The URL carries the signer's permissions, so if those credentials lose access or (for temporary credentials) expire first, the link stops working too. Anyone who gets the URL can use it until it expires, so keep expiries short and send links only over HTTPS. The same idea with put_object lets a browser upload a file directly to S3 without passing through your servers."
+    }
+  ]
+}
