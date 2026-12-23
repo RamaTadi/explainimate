@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-a-metric",
+      "prompt": "What exactly is a CloudWatch metric, and why is memory usage of an EC2 instance not available by default? How would you get it?",
+      "answer": "A CloudWatch metric is a time series: a list of data points, each a timestamp and a value, identified by a namespace (a group such as AWS/EC2 or your own, e.g. Shop), a metric name (CPUUtilization) and dimensions, name-value pairs that say which thing it measures (InstanceId=i-0abc). Change any of those and it is a different metric. AWS services publish their own metrics automatically at a fixed interval; for EC2 that is every 5 minutes by default, or every minute with detailed monitoring. When you graph or alarm on a metric you choose a period and a statistic that summarises the points in each period, such as Average, Maximum, Minimum, Sum or a percentile; the choice matters, because an average can hide a short spike that the maximum or a high percentile shows. Memory is not a default EC2 metric because AWS measures the instance from outside, at the virtualisation layer: it sees CPU time, network and disk traffic, but how memory is used is known only to the operating system inside the instance. To get it you install the CloudWatch agent on the instance; it reads memory and disk-space usage from the OS and publishes them as custom metrics. Your application can also publish its own custom metrics, such as orders placed or queue length, with the PutMetricData API, and then graph and alarm on them like any built-in metric."
+    }
+  ]
+}
