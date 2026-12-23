@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-fd",
+      "prompt": "What is a file descriptor? What are 0, 1 and 2, what number does a newly opened file usually get, and how does shell redirection like 2> err.log use them?",
+      "answer": "A file descriptor is a small non-negative integer that the kernel hands a process to stand for something it has open: a file, a pipe, a network socket or a terminal. The kernel keeps a per-process table from each number to the open object; the process never touches the object directly, it just passes the number to system calls such as read(fd, ...), write(fd, ...) and close(fd). Every process starts with three already open: 0 is standard input (stdin, normally the keyboard), 1 is standard output (stdout, normally the terminal) and 2 is standard error (stderr, also the terminal, kept separate so error messages are not mixed into the normal output). open() returns the lowest free number, so the first file a fresh program opens usually gets 3; in Python, os.open(\"notes.txt\", os.O_RDONLY) returns 3, and print ultimately calls write on fd 1. Redirection works because the shell changes what the numbers point to before the program starts: > out.txt points fd 1 at out.txt and 2> err.log points fd 2 at err.log, and the program keeps writing to 1 and 2 without knowing. close(fd) frees the number for reuse. If a program keeps opening files or sockets without closing them, it leaks descriptors and eventually hits the per-process limit with a \"Too many open files\" error; with open(...) as f closes automatically."
+    }
+  ]
+}
