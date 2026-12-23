@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "find-the-slow-service",
+      "prompt": "A request goes through API Gateway, a Lambda function, DynamoDB and an external payments API, and some requests take over a second. How would you find which service is slow, and how does distributed tracing with X-Ray work?",
+      "answer": "Metrics tell you that latency is high and logs show what each service did, but each only sees its own piece; to see where the time goes inside one request you need distributed tracing. With AWS X-Ray, tracing is switched on at the entry point (for example active tracing on API Gateway and the Lambda function) and the X-Ray SDK or OpenTelemetry instrumentation is added to the code. When a request arrives it gets a trace ID, which is passed to every downstream call in a tracing header. Each service records a segment: when its work started and ended, plus details such as errors; calls it makes to other services, such as the DynamoDB query or the HTTP call to the payments API, are recorded as subsegments with their own timings. All of these are sent to X-Ray, which groups them by trace ID and shows the trace as a waterfall, one bar per segment on a shared timeline, and builds a service map of how services call each other with their latency and error rates. In the example, the waterfall might show the whole request taking 1,200 ms, of which the payments API call takes about 980 ms while DynamoDB takes 40 ms, so the fix belongs there: a timeout and retry policy, caching, or making that call asynchronous. X-Ray records only a sample of requests to limit cost and overhead, which is enough to find patterns but means a specific single request may not have been traced. The interview point: metrics tell you something is slow, logs tell you what happened, traces tell you where in the chain the time went."
+    }
+  ]
+}
