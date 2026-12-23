@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "trust-policy-cross-account",
+      "prompt": "What is a role's trust policy, and how does a user in account B get access to an S3 bucket in account A using a role?",
+      "answer": "A role carries two kinds of policy. Its permission policies say what the role may do once someone is using it (for example, read the reports bucket). Its trust policy is a resource-based policy on the role itself that says who may assume it: it names a Principal, such as another AWS account, a specific role, or a service like EC2, and allows the action sts:AssumeRole. For cross-account access: in account A you create a role (say auditor) with a permission policy that allows reading the bucket and a trust policy that trusts account B. In account B, the user (or role) is given an identity policy that allows sts:AssumeRole on that role's ARN, since both sides must agree. The user then calls STS (the Security Token Service) AssumeRole with the role's ARN. STS checks the trust policy and the caller's own permission, and if both allow it, returns temporary credentials (access key, secret key, session token, expiry). Requests signed with those credentials act as the role in account A, so the role's permission policy decides what they can do. An identity that is not trusted is refused at the STS step, and the credentials expire on their own, so there are no long-lived keys to share between accounts."
+    }
+  ]
+}
