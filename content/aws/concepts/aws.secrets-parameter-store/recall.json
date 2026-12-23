@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "where-to-store-db-password",
+      "prompt": "Where should an application on AWS keep its database password, and how would you choose between Secrets Manager and Systems Manager Parameter Store?",
+      "answer": "Not in the code, the repository, or a container image, because anyone with access can read it, it stays in history and changing it needs a release. Store it in a managed secret store and fetch it at runtime. The app runs with an IAM role whose policy allows reading only that secret, so no credential is needed to get the credential; the store keeps the value encrypted with a KMS key, and every read is logged in CloudTrail. The app usually caches the value for a while and re-fetches it, for example after an authentication failure. Choosing: AWS Secrets Manager is built for secrets. Its main feature is automatic rotation: on a schedule a rotation function creates a new password, sets it on the database and stores it as the new version of the secret, so a leaked password soon stops working. It can also share secrets across accounts and replicate them to other regions, and it is billed per secret per month. Systems Manager Parameter Store is a general hierarchical key-value store for configuration; values can be plain strings or SecureString values encrypted with KMS, the standard tier is free, but it has no built-in rotation. So: database credentials and anything that must rotate go in Secrets Manager; ordinary config and rarely changing simple secrets go in Parameter Store."
+    }
+  ]
+}
