@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "malloc-free-fragmentation",
+      "prompt": "Explain how malloc and free work at a high level, and how a malloc can fail even though the heap has more free bytes in total than were requested.",
+      "answer": "The allocator manages the heap as a sequence of blocks, each either in use or free, and keeps the free ones on a free list. malloc(n) searches that list for a free block of at least n bytes, for example with first fit (the first block big enough) or best fit (the smallest block big enough). If the block is larger than needed it is split: the front part is handed out and the remainder stays on the free list. Each block carries a small header recording its size, which is how free(p) knows how much to give back. free(p) marks the block free, puts it back on the free list and coalesces (merges) it with any free neighbours so small holes rejoin into larger ones. If no block is big enough, the allocator asks the operating system for more memory, and if that is impossible malloc returns NULL. Failure despite enough total space is external fragmentation: after many allocations and frees, free space is split into scattered holes separated by blocks still in use. For example 3 free bytes in one place and 6 in another make 9 free, but a request for 8 needs 8 contiguous bytes, so no hole fits. Blocks in use cannot be moved, because the program holds pointers to them, so the holes can only merge when the blocks between them are freed."
+    }
+  ]
+}
