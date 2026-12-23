@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "eventbridge-vs-sns",
+      "prompt": "How does EventBridge decide where an event goes, how would you run a nightly job with it, and when would you choose EventBridge over SNS?",
+      "answer": "Producers put JSON events (with fields such as source, detail-type and a detail object) on an event bus without knowing who consumes them. Each rule on the bus has an event pattern, a JSON shape of the values to match, which can test any field including nested ones in detail. Every rule whose pattern matches sends the event to its targets, such as Lambda, SQS, SNS or Step Functions; one event can match several rules, and an event that matches none is ignored. Besides your own apps, events arrive from AWS services (for example an EC2 instance changing state) and from SaaS partners. For a nightly job, create an EventBridge schedule with a cron expression such as every day at 02:00 (or a rate like every 5 minutes) whose target is the Lambda function or workflow. Choose EventBridge when you need content-based routing of different events to different targets, to react to AWS service or SaaS events, or archive and replay; choose SNS for simple, very high-throughput, low-latency fan-out of the same message to many subscribers. Neither stores events for consumers to pull later, so put an SQS queue behind a target when the consumer needs buffering."
+    }
+  ]
+}
