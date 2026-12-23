@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-fargate",
+      "prompt": "What is AWS Fargate, how is it billed, and what do you give up compared with running ECS tasks on EC2 instances?",
+      "answer": "Fargate is serverless compute for containers: it runs ECS tasks or EKS pods without any servers in your account to choose, patch or scale. In the task definition you specify the CPU and memory one task needs; when the task starts, AWS provides isolated capacity of that size, pulls the image and runs it. Each task runs in its own isolated environment, not sharing a kernel with other customers, and with the awsvpc network mode gets its own network interface, private IP and security group. Billing is per second for the vCPU and memory the task requests, from when it starts pulling its image until it stops, regardless of how much it actually uses. So over-sized tasks waste money, a task four times larger costs four times as much for the same duration, and a long-running service is billed even while idle; right-sizing is the main cost lever, and Fargate Spot is cheaper for interruptible work. Compared with the EC2 launch type you give up control of the host: no SSH to the server, no agents on every host, no special hardware such as GPUs. Tasks start slower because each launch pulls the image onto fresh capacity rather than reusing a warm server, and the price per unit of compute is usually higher than well-utilised EC2 instances. In return there is no patching, no cluster capacity planning and no idle half-empty servers, which suits small teams and spiky workloads."
+    }
+  ]
+}
