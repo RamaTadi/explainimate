@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "when-dax",
+      "prompt": "When would you put DAX in front of DynamoDB, and when would it not help?",
+      "answer": "DAX (DynamoDB Accelerator) is a managed in-memory cache cluster that sits between the app and a DynamoDB table and accepts the same API calls, so you replace the DynamoDB client with the DAX client and change no query code. On an eventually consistent read DAX answers from memory if it has the item (microseconds instead of the table's single-digit milliseconds); on a miss it reads the table, keeps a copy and returns it. Writes go through DAX to the table first and then update DAX's copy (write-through). Use it when the workload is read-heavy and reads repeat the same items: product pages in a flash sale, game state, a popular key being read far more often than written. It cuts latency to microseconds, reduces the read units you pay for, and soaks up hot-key reads that would otherwise pile onto one partition. It does not help, or is the wrong tool, when the workload is write-heavy (every write still goes to the table), when reads must be strongly consistent (those pass straight through to the table and are not cached), when reads rarely repeat, or when you need a cache for data that is not in DynamoDB (use ElastiCache). Also note cached query results can be slightly stale until they expire, and DAX is extra infrastructure in your VPC that you pay for by node."
+    }
+  ]
+}
