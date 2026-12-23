@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-traceroute-works",
+      "prompt": "How does traceroute discover the routers between you and a server? And how would you use ping and traceroute to narrow down a connection that does not work?",
+      "answer": "Every IP packet carries a TTL (time to live) counter. Each router that forwards it subtracts one; a router that brings it to zero drops the packet and sends an ICMP (Internet Control Message Protocol) \"time exceeded\" message back to the sender. The TTL exists so a packet caught in a routing loop dies instead of circling forever. traceroute exploits this: it sends a probe with TTL 1, so the first router drops it and reveals itself; then TTL 2 reveals the second router, TTL 3 the third, and so on, until a probe reaches the destination, which answers directly. The list of who replied, with each round-trip time, is the path. A line of stars means a router did not reply (many are configured not to), and a sudden jump in time shows where delay is added. ping sends an ICMP echo request and times the echo reply: it answers \"is it reachable and how long is the round trip?\". To debug, go outward step by step: ping your gateway (is my local network fine?), ping a public IP address (is the internet reachable?), resolve the name (is DNS working?), traceroute to the host (where does the path stop?), then try to connect to the actual port, for example with curl (is the service itself listening?). Note a ping can fail while the service works, because some hosts or firewalls drop ICMP."
+    }
+  ]
+}
