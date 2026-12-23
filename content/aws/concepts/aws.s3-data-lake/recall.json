@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "build-lake-oltp-olap",
+      "prompt": "How would you build a data lake on AWS, and which AWS services would you use for OLTP versus OLAP?",
+      "answer": "Store everything as files in S3, organised into zones by how processed they are. The raw zone keeps data exactly as it arrived (CSV exports, JSON events, database dumps) and is never edited, so anything can be reprocessed. The clean zone holds validated, de-duplicated data converted to a columnar format such as Parquet and partitioned, for example by date. The curated zone holds tables shaped for specific uses, such as daily sales. Because files have no schema of their own, table definitions (columns, types, format, S3 location) are kept in the Glue Data Catalog, which all engines share. S3 only stores data, so storage is separate from compute: Athena queries the files with SQL, Redshift can query or load them, Glue and EMR run Spark jobs over them, and SageMaker trains on them, each paid for only when used, with one copy of the data. For OLTP, the application's many small, fast reads and writes, use RDS, Aurora or DynamoDB. For OLAP, large scans and aggregations for analytics, use Athena on the lake or Redshift as a warehouse. Data flows from the OLTP databases into the lake's raw zone, so heavy analytics never load the production database."
+    }
+  ]
+}
