@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ipc-overview",
+      "prompt": "Why do processes need inter-process communication, and what are the main mechanisms? Compare a pipe, a message queue and shared memory: how does data move in each, and when would you pick each one?",
+      "answer": "Each process has its own private memory, so one process cannot read another's variables; to exchange data they need a channel provided by the operating system, which is inter-process communication (IPC). A pipe is a one-way stream of bytes: one process writes into one end and the other reads from the other end in order, with the kernel buffering the bytes in between; there are no message boundaries. The shell's | is a pipe (ls | grep py). A message queue is a queue of whole, separate messages kept by the kernel: senders add messages, receivers take them out one at a time in order, and several processes can share one queue. Shared memory maps the same region of memory into both processes, so a write by one is immediately visible to the other; nothing is copied through the kernel, which makes it the fastest, but the processes must coordinate access with a lock or semaphore or they get race conditions. Pipes and queues copy data into the kernel and back out, which is simpler and safer but slower for large data. Other mechanisms are sockets (like pipes but also across machines over a network), files, and signals (small notifications without data). Pick a pipe for a simple one-way stream between related processes, a message queue for discrete tasks or events, shared memory when large data must move fast, and sockets when processes may run on different machines."
+    }
+  ]
+}
