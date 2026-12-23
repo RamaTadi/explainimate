@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "monolithic-vs-micro",
+      "prompt": "What is the difference between a monolithic kernel and a microkernel? What happens in each when a device driver crashes, and which would you pick for a car's braking controller versus a general-purpose server?",
+      "answer": "The difference is how much of the operating system runs in kernel mode. In a monolithic kernel, all services (process scheduling, memory management, file systems, device drivers, networking) run in kernel mode as one large program sharing one memory space. A read request enters the kernel once and the file system calls the driver with an ordinary function call, so it is fast. The cost is safety: every line of that code has full power, so a bug in one driver can corrupt kernel memory and crash the whole machine. In a microkernel, the kernel keeps only the minimum: scheduling, basic memory management and message passing between processes. File systems, drivers and the network stack run as separate user-mode processes (servers). A read becomes several messages passed through the kernel (app to file server to driver and back), each with a mode switch, so it is slower. But when a driver crashes, only that process dies; the kernel can restart it and the rest keeps running, and the small kernel is easier to verify. For a car's braking controller, where staying up matters more than raw speed, a microkernel (such as QNX) fits. For a general-purpose server where throughput matters, a monolithic kernel like Linux is typical. Many desktop systems, such as Windows and macOS, are hybrids in between."
+    }
+  ]
+}
