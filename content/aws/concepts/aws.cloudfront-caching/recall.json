@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "update-a-cached-file",
+      "prompt": "You fixed a bug in `app.js` and uploaded it to the S3 origin, but users behind CloudFront still get the old file. Why, and what are your options? Which would you use for routine deploys, and what is a cache key mistake that would hurt the hit ratio?",
+      "answer": "Each edge keeps its copy for the object's TTL, which normally comes from the origin's Cache-Control max-age (bounded by the cache policy's minimum and maximum TTL, with a default TTL if the origin sends none). Until that TTL expires the edge does not go back to the origin, so it keeps serving the old app.js. Options: (1) create an invalidation for /app.js (or a wildcard path), which removes it from all edges so the next request fetches the new file; it takes seconds to minutes to propagate and is charged per path beyond a monthly free allowance, so it suits occasional urgent fixes. (2) Use versioned or fingerprinted file names such as app.v2.js and update the HTML to reference the new name: the new name is a new cache key, so it is fetched fresh immediately, while the HTML itself has a short TTL. This is the routine-deploy answer, and it lets the versioned assets have very long TTLs. (3) Wait for the TTL to expire, or use shorter TTLs, at the cost of more origin traffic. Cache key mistake: adding values that do not change the response, such as all cookies, a session header or tracking query strings, to the cache key. Each distinct value becomes a separate cached object, so the hit ratio collapses and most requests go to the origin."
+    }
+  ]
+}
