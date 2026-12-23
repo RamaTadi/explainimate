@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "pick-the-service",
+      "prompt": "For each case, pick SQS, SNS, EventBridge or Kinesis and justify it: (a) resizing every uploaded image, (b) an order event that billing, email and analytics all need, (c) alerting when an EC2 instance stops plus a nightly report job, (d) a high-volume clickstream read by analytics and fraud detection that may need reprocessing.",
+      "answer": "(a) SQS: each resize is a task that should be done once by one of many workers; the queue holds it until a worker receives and deletes it, absorbs bursts and retries failures via visibility timeout and a DLQ. (b) SNS with one SQS queue per consumer (fan-out): publish once to a topic, SNS pushes a copy to every subscriber; because SNS does not store messages, each consumer gets its own queue as a buffer so it can fail, retry and scale independently. (c) EventBridge: the EC2 state change is an AWS service event that lands on the default event bus, and a rule with an event pattern routes it to an SNS topic or Lambda for the alert; the nightly report is an EventBridge schedule with a cron expression targeting a Lambda function. EventBridge fits content-based routing, AWS/SaaS events and schedules; SNS fits plain high-volume fan-out. (d) Kinesis Data Streams: records are ordered per partition key within a shard, kept for the retention period rather than deleted on read, and each consumer tracks its own position, so analytics and fraud both read everything independently and can rewind to replay. General reasoning: replay or ordered stream for many readers means Kinesis; one worker per message means SQS; many receivers means EventBridge for routing or SNS for simple fan-out; and services are combined per hop."
+    }
+  ]
+}
