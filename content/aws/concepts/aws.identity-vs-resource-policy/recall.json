@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "bucket-policy-vs-iam-policy",
+      "prompt": "What is an S3 bucket policy and how does it differ from an IAM policy attached to a user? A user in another AWS account needs to read your bucket: what must be in place?",
+      "answer": "An IAM (identity-based) policy is attached to a user, group or role and lists what that identity may do; it has no Principal field because the principal is whoever it is attached to. A bucket policy is a resource-based policy: it is attached to the bucket itself and must name, in a Principal field, who it applies to (a user, a role, a whole account or a service), plus the actions and resources. Within one account, an Allow in either place is enough for most services, as long as no explicit Deny matches. Across accounts, both sides must agree: the bucket owner's bucket policy must allow the other account's user or role, and that user's own account must also allow the action through an identity-based policy. If only the bucket policy allows it, the request is still denied, because the user's account has not granted it. Resource-based policies are therefore the usual way to share a resource across accounts or with a service, and they are only available on resources that support them, such as S3 buckets, SQS queues, SNS topics, Lambda functions and KMS keys."
+    }
+  ]
+}
