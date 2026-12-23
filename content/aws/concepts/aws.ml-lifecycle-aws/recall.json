@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "data-to-production",
+      "prompt": "What are the steps to take a machine-learning model from raw data to production on AWS, and why is it described as a loop rather than a line?",
+      "answer": "1) Prepare data: raw data lands in S3 and is cleaned, turned into features and split into training and test sets, with SageMaker processing jobs (or Glue). 2) Train: a SageMaker training job runs the training code on managed machines and saves the model file to S3. 3) Evaluate: score the new model on test data it never saw and compare it with the model currently in production; only if it is better does it pass this gate and get registered as a new version in the SageMaker Model Registry, where it is approved. 4) Deploy: the approved version is put on an endpoint (or used by batch transform), ideally shifting traffic gradually so a bad model can be rolled back. 5) Monitor: SageMaker Model Monitor compares live inputs and predictions with the training data and raises an alarm when they drift apart; you also track the real outcomes when they arrive. It is a loop because the world changes: customer behaviour, prices or fraud patterns shift, so a model that was accurate at launch slowly gets worse (drift). When monitoring detects that, you retrain on fresh data and go round again. SageMaker Pipelines automates the steps as one repeatable workflow, triggered on a schedule or by the drift alarm, so retraining is routine and every version is traceable to its data and code."
+    }
+  ]
+}
