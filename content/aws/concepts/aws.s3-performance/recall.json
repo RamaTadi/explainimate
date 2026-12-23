@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "upload-50gb",
+      "prompt": "How do you upload a 50 GB file to S3 reliably and quickly, and how do you get high request throughput from S3 in general?",
+      "answer": "Use multipart upload. A single PUT is limited to 5 GB, and one long stream must restart from zero if it fails. With multipart, the client first calls CreateMultipartUpload and gets an upload ID; it then splits the file into numbered parts (5 MB to 5 GB each, at most 10,000 parts, so for 50 GB pick parts of at least about 5 MB, typically 100 MB) and uploads them in parallel over several connections, each returning an ETag. A failed part is retried on its own without touching the others. Finally CompleteMultipartUpload sends the part list and S3 assembles one object; until then the object does not exist. The SDK helpers (boto3 upload_file with TransferConfig, aws s3 cp) do all this automatically above a threshold. Parts of uploads that are never completed or aborted are billed, so add a lifecycle rule to abort incomplete multipart uploads. For throughput: download with parallel byte-range GETs; S3 supports at least 3,500 write and 5,500 read requests per second per prefix and scales automatically, returning 503 Slow Down while scaling, so clients retry with exponential backoff and very hot workloads spread keys across several prefixes. For distant clients, Transfer Acceleration routes uploads through a nearby edge location over the AWS network."
+    }
+  ]
+}
