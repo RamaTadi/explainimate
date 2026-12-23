@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "subnet-mask-cidr",
+      "prompt": "What is a subnet mask and what does /24 mean? For 192.168.1.130/26, find the network address, the broadcast address and the number of usable hosts, and say how a host decides whether to send to a destination directly or via the router.",
+      "answer": "An IPv4 address is 32 bits split into a network part (which subnet) and a host part (which device on it). The subnet mask is a 32-bit pattern with 1s over the network bits and 0s over the host bits; CIDR (Classless Inter-Domain Routing) notation writes it as the count of 1s after a slash. /24 means the first 24 bits are network, mask 255.255.255.0, leaving 8 host bits. ANDing an address with the mask (a bit is 1 only if both bits are 1) keeps the network bits and zeroes the host bits, giving the network address. With h host bits there are 2^h addresses; the all-zeros one names the network and the all-ones one is the broadcast address (to every host on the subnet), so 2^h − 2 are usable: /24 gives 256 addresses and 254 hosts. For 192.168.1.130/26 the mask is 255.255.255.192 (26 ones), leaving 6 host bits: 64 addresses, 62 usable hosts. 130 is 10000010; AND 11000000 gives 10000000 = 128, so the network is 192.168.1.128, the broadcast (host bits all 1) is 192.168.1.191, and usable hosts run .129 to .190. To send, a host ANDs the destination with its own mask: if the result equals its own network address the destination is on the same subnet and it delivers directly on the local link; otherwise it sends the packet to its default gateway, the router. For example, 192.168.1.150 gives .128 (same subnet, direct) while 192.168.1.77 gives .64 (different subnet, via the router)."
+    }
+  ]
+}
