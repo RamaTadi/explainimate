@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ecs-or-eks",
+      "prompt": "Your team must run a containerised web API on AWS. How do you decide between ECS and EKS? Map the main ECS objects to their Kubernetes equivalents as part of your answer.",
+      "answer": "Both are container orchestrators: they start containers, keep the right number running and replace failed ones. The concepts map one-to-one: an ECS task definition (image, CPU, memory, port) corresponds to a Kubernetes pod template; a running ECS task corresponds to a pod; an ECS service that keeps N tasks alive corresponds to a Kubernetes Deployment with N replicas (plus a Kubernetes Service object for a stable address). The difference is the API and its reach. ECS is AWS's own design: few moving parts, deep integration with IAM roles per task, load balancers and CloudWatch, and no extra control-plane fee, but it only works on AWS. EKS runs standard Kubernetes with AWS operating the control plane: the same manifests and tools (kubectl, Helm) work on any cloud or on-premises, and there is a huge ecosystem, but you pay a per-cluster fee and take on Kubernetes upgrades, add-ons and a steeper learning curve. Either can run on EC2 instances or on Fargate, so compute is a separate decision. I would choose ECS for a small team that is all-in on AWS and wants the least operational work, and EKS when the team already knows Kubernetes, needs portability across clouds or data centres, or depends on Kubernetes-specific tools."
+    }
+  ]
+}
