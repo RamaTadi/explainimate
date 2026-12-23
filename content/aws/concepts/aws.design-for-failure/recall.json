@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "everything-fails",
+      "prompt": "An interviewer says: \"In AWS, everything fails all the time.\" What does that mean for how you design a web app, and how would you show your design actually survives failures?",
+      "answer": "It means you treat failure of any single part as normal, not exceptional: at cloud scale some server, disk or network link is always failing, and occasionally a whole Availability Zone (AZ, a separate data centre inside a region) goes down. So the design must keep working when any one part disappears. Concretely: (1) remove single points of failure, the parts whose loss takes the whole system down, by running at least two copies of each tier spread across two or more AZs, such as servers behind a load balancer and a database with a standby copy in another AZ; (2) detect failure automatically with health checks, so the load balancer stops sending traffic to a broken server; (3) recover automatically, with Auto Scaling launching replacement servers and the database failing over to its standby, without a human in the loop; (4) keep servers stateless and parts loosely coupled, so a lost server loses no data and one slow part does not drag down the rest. To show it works, you test failure on purpose: stop a server or simulate an AZ outage in a test or staging environment (chaos engineering) and confirm users see no errors and recovery happens within your targets. A design that has never been tested failing is only a hope."
+    }
+  ]
+}
