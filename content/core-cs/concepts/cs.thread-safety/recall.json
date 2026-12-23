@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "thread-safe-vs-reentrant",
+      "prompt": "What does thread-safe mean, and what does reentrant mean? Give an example of a function that is neither, and two ways to fix it. Is every thread-safe function reentrant?",
+      "answer": "Thread-safe means code keeps working correctly when several threads call it at the same time: shared data is never left half-updated or mixed between callers. Reentrant means a function can be started again before an earlier call has finished (for example, interrupted midway on the same thread by an interrupt or signal handler that calls it again) and both calls still work, which in practice means it keeps all its state in local variables and arguments and touches no shared or global data. Example that is neither: a function that builds its result in a module-level list `buf`: it clears buf, appends the first name, appends the last name and joins. If thread 1 is paused after appending 'Ada' and thread 2 runs the whole function with 'Alan Turing', thread 1 resumes, appends 'Lovelace' and returns 'Alan Turing Lovelace'. Fix 1: wrap the body in a lock. That makes it thread-safe (threads take turns) but not reentrant: if the same thread re-enters it while holding the lock, the second call waits for a lock its own first call holds and hangs. Fix 2: build the result in a local list created on each call. Each call, and each thread, has its own copy, so it is reentrant and also thread-safe with no lock at all. So reentrant code is generally thread-safe, but thread-safe code (made safe with locks) is not necessarily reentrant."
+    }
+  ]
+}
