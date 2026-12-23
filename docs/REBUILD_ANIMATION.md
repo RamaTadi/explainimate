@@ -12,7 +12,7 @@ Find the domain from the ID prefix (`py.` → `python`, `sql.` → `sql`, …) o
 
 ## Workflow
 1. Read `item.json`, `explanation.md`, `recall.json`, `animation/index.tsx` and the target chapter(s).
-2. Reproduce: `npm run dev`, open `/concepts/<domain>/<id>` (or `/dsa/<id>`, `/think/<id>`), press `C` to jump to the chapter, step with `→`. For a batch, screenshot every step with Playwright (see `scripts/e2e/run.cjs` for patterns).
+2. Reproduce: `npm run dev`, open `/concepts/<domain>/<id>` (or `/think/<id>`; DSA is `/concepts/dsa/<id>`), press `C` to jump to the chapter, step with `→`. For a batch, screenshot every step with Playwright (see `scripts/e2e/run.cjs` for patterns).
 3. Fix following `docs/ANIMATION_STYLE.md` and `.claude/skills/fix-animation/SKILL.md`:
    - wrong facts → fix captions/visuals, add `notes` with the source/version;
    - layout → adjust coordinates (stage 1000×750), wrap long labels (`wrap`), hide what the step doesn't need;

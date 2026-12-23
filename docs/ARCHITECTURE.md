@@ -19,7 +19,7 @@ content/ (files, in git)            browser                                  ser
   - `src/generated/lessons.ts` — `{ id: () => import(lesson) }`; each lesson and each chapter is its own chunk, so 3,000 lessons cost nothing until opened,
   - `public/content/manifest.json` — slim manifest for the client queue builder,
   - `public/content/items/<id>.json` — per-item bodies (explanation HTML, recall prompts, answers) fetched by the review UI and cached by the service worker.
-- Pages under `/concepts`, `/questions`, `/think`, `/dsa` are **static (SSG)**. Everything user-specific (cards, settings, lesson position) is loaded client-side through the ProgressStore, so the same static page works for guests and accounts.
+- Pages under `/concepts`, `/questions`, `/think` are **static (SSG)**. Everything user-specific (cards, settings, lesson position) is loaded client-side through the ProgressStore, so the same static page works for guests and accounts.
 
 ## Modules
 

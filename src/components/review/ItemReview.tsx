@@ -16,7 +16,7 @@ export const THINKING_LABEL: Record<string, string> = {
 
 export function hrefFor(kind: ItemBody['kind'], section: Section, domain: string, id: string) {
   if (section === 'thinking') return `/think/${id}`;
-  if (section === 'dsa') return `/dsa/${id}`;
+  if (section === 'dsa') return `/concepts/dsa/${id}`;
   return kind === 'concept' ? `/concepts/${domain}/${id}` : `/questions/${domain}/${id}`;
 }
 

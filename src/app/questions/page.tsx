@@ -11,7 +11,7 @@ export default function QuestionsIndex() {
         <h1 className="h1">Conceptual interview questions</h1>
         <p className="lede">Attempt first, then compare with a model answer, what a strong answer covers, and the wrong answers interviewers hear every day.</p>
       </header>
-      <DomainGrid domains={domainsFor('domains')} base="/questions" kind="questions" />
+      <DomainGrid domains={domainsFor('domains').filter((d) => d.softTarget.questions > 0)} base="/questions" kind="questions" />
     </div>
   );
 }
