@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "when-opensearch",
+      "prompt": "Your product team wants a search box over millions of support tickets and application logs, with typo tolerance and the best matches first. Why not just use SQL LIKE on RDS, what does OpenSearch Service do instead, and how does it fit next to the database?",
+      "answer": "A query like WHERE message LIKE '%timeout%' cannot use a normal index because the word can be anywhere in the text, so the database checks every row; that gets slower as the table grows and gives no notion of 'best match' or typo tolerance. Amazon OpenSearch Service is a managed search engine: AWS runs the cluster of nodes, and you send it JSON documents. When a document arrives it is split into words (terms) and added to an inverted index, a map from each term to the list of documents that contain it. A search for 'timeout' is then a lookup of one entry instead of a scan, and the engine scores the matching documents by relevance so the best ones come first; it also supports fuzzy (typo-tolerant) matching, filters and aggregations, which is why it is popular for log analytics with OpenSearch Dashboards. It is not a replacement for the database: it has no multi-row transactions and new documents become searchable after a short refresh delay, so the usual design keeps RDS or DynamoDB as the source of truth and copies changes into OpenSearch for searching. If the copy is lost or wrong, you rebuild it from the database."
+    }
+  ]
+}
