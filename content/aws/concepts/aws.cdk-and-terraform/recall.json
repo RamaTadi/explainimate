@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cfn-cdk-terraform-drift",
+      "prompt": "Compare CloudFormation, CDK and Terraform. Then explain what drift is, how each tool notices it, and how you would prevent it.",
+      "answer": "CloudFormation is AWS's IaC service: you write a YAML or JSON template and CloudFormation creates the resources as a stack, handling order, change sets and rollback, with the stack's state kept by AWS. CDK (Cloud Development Kit) lets you write infrastructure in a general programming language such as Python or TypeScript; `cdk synth` compiles it into a normal CloudFormation template and `cdk deploy` hands that to CloudFormation. It adds loops, functions and reusable constructs with safe defaults, but is still AWS-only and still CloudFormation underneath. Terraform uses its own language (HCL) and its own engine: it calls cloud APIs directly through providers for AWS and many other clouds and services, and records what it manages in a state file that you must store safely, typically in S3 with locking so two applies cannot run at once. `terraform plan` shows the difference between code, state and reality; `apply` makes reality match the code. Drift is when a real resource no longer matches the code, usually because someone changed it by hand in the console, for example opening port 22 on a security group. Terraform refreshes real resources on every plan, so the drift appears as a change and apply reverts it. CloudFormation and CDK offer drift detection, which compares resources with the template and marks them as drifted; you then undo the manual edit or add it to the template. Prevention is a process rule: managed resources change only through code and the pipeline, production console access is read-only, and drift checks run on a schedule."
+    }
+  ]
+}
