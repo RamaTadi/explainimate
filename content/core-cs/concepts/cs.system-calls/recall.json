@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-a-syscall",
+      "prompt": "What is a system call? Walk through what happens when a program calls read() on a file, and give a few other examples of system calls.",
+      "answer": "A system call is the controlled way a program running in user mode asks the kernel, the core of the OS, to do something it is not allowed to do itself, such as touching a device or another program. For read(): (1) the program calls a library function (in Python, os.read; in C, read), which places the request (which system call it is, the file descriptor and the number of bytes) in CPU registers; (2) it runs a special trap instruction; the CPU switches to kernel mode and jumps to the kernel's system-call handler, an entry point the kernel chose; (3) the handler looks up which kernel function serves 'read' and checks the arguments, for example that the file descriptor belongs to this process; (4) the kernel gets the bytes, from its cache or from the disk through a driver, while the program waits; (5) it copies the data into the program's memory, puts the result (the number of bytes read) in a register, switches back to user mode and returns to the next instruction. Other examples: open, write and close for files; fork, exec, exit and wait for processes; requests for more memory; socket, send and receive for networking. Each call costs a mode switch, more than a normal function call, so libraries buffer: print() collects text in a buffer and makes one write() call per batch (for example per line) instead of one per character."
+    }
+  ]
+}
