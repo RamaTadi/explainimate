@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "concurrency-reserved-provisioned",
+      "prompt": "What is Lambda concurrency, how do you estimate it, what happens when you hit the limit, and how do reserved and provisioned concurrency differ?",
+      "answer": "Concurrency is the number of function runs in progress at the same moment; each needs its own execution environment. Estimate it as requests per second times average duration in seconds: 200 requests per second at 0.5 s each needs about 100. All functions in an account and Region share one concurrency limit (1,000 by default, which can be raised). Requests beyond it are throttled: a synchronous caller gets a 429 Too Many Requests error, while asynchronous events are retried by Lambda for a while. Because the pool is shared, one busy function can starve the others. Reserved concurrency sets aside a number of slots for one function: it guarantees that function can always run that many and also caps it at that many (useful to protect a database from too many connections); it costs nothing. Provisioned concurrency keeps a number of execution environments initialised in advance, so those requests have no cold start; you pay for it even when idle. Separately, each run has a timeout (up to 15 minutes, so long jobs belong elsewhere) and a memory setting from 128 MB up to about 10 GB, and CPU power grows in proportion to memory."
+    }
+  ]
+}
