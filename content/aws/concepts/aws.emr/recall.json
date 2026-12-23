@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "emr-cluster-and-glue",
+      "prompt": "Explain how an EMR cluster runs a nightly Spark job on S3 data, why task nodes are often Spot instances, and when you would choose EMR over Glue.",
+      "answer": "EMR provides a managed cluster of EC2 instances with big-data frameworks such as Spark preinstalled. The primary node coordinates: it accepts jobs and distributes work. Core nodes run work and also host the cluster's own distributed storage (HDFS). Task nodes only run work and store no data, so losing one loses nothing; that makes them a good fit for Spot instances, cheap spare capacity that AWS can reclaim at short notice, since Spark simply reruns their pieces elsewhere. For a nightly job the usual pattern is a transient cluster: EMR launches the cluster, the Spark job is submitted as a step, Spark reads input from S3 and processes it in parallel across core and task nodes, writes output back to S3, and the cluster terminates so you stop paying. This only works because storage is separate from compute: data lives in S3, while anything kept only on the cluster's own disks disappears with it. Long-running clusters suit shared, always-busy workloads. Choose Glue when you want serverless Spark for routine ETL with minimal upkeep and pay-per-worker-second billing. Choose EMR when you need full control over versions and configuration, other frameworks besides Spark, or lower cost for large, steady workloads through Spot task nodes and right-sizing, accepting more operational work."
+    }
+  ]
+}
