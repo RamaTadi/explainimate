@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.training-loop",
+  "questions": [
+    {
+      "id": "ml.training-loop.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A training set has 2,000 examples and the batch size is 50. How many weight updates happen in 3 epochs?",
+      "options": [
+        "40",
+        "3",
+        "120",
+        "6,000"
+      ],
+      "answer": 2,
+      "explanation": "One iteration is one weight update from one batch. An epoch covers all 2,000 examples, so it takes 2,000 ÷ 50 = 40 iterations. Three epochs repeat that three times, giving 120 updates.",
+      "wrongNotes": [
+        "This is the count for a single epoch; three full passes need three times as many updates.",
+        "This treats an epoch as one update, but the weights are updated after every batch, not once per pass.",
+        "",
+        "This assumes one update per example, but one update uses a whole batch of 50 examples."
+      ],
+      "takeaway": "Updates per epoch = examples ÷ batch size; then multiply by the number of epochs."
+    },
+    {
+      "id": "ml.training-loop.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "What does the backward pass produce in one training iteration?",
+      "options": [
+        "The gradient of the loss for every weight",
+        "The new, updated value of every weight",
+        "The predictions for the current batch",
+        "The loss averaged over the current batch"
+      ],
+      "answer": 0,
+      "explanation": "Backpropagation starts at the loss and works back through the network, computing how the loss would change if each weight changed. That is the gradient. It only gives directions; the separate update stage moves the weights a small step against it.",
+      "wrongNotes": [
+        "",
+        "This merges two stages: the backward pass finds the gradients, and the optimizer then changes the weights.",
+        "Predictions come from the forward pass, which runs before the loss is measured.",
+        "The loss is computed before the backward pass, which starts from it and works back through the network."
+      ],
+      "takeaway": "Forward predicts, loss scores, backward finds the direction, update takes the step."
+    },
+    {
+      "id": "ml.training-loop.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Training data is sorted by class: all cats, then all dogs. It is never shuffled, so batches arrive in the same order every epoch. Why is this a problem?",
+      "options": [
+        "Each pass skips the examples at the end of the list",
+        "Each pass needs more iterations to cover the data",
+        "Each pass computes its loss on the validation set",
+        "Each pass repeats the same biased sequence of weight updates"
+      ],
+      "answer": 3,
+      "explanation": "Each batch decides one weight update. With sorted data, many updates in a row see only cats and push the model towards cats, then many push towards dogs, and the same pattern repeats each epoch. Shuffling mixes the classes and makes the batches differ on every pass.",
+      "wrongNotes": [
+        "An epoch visits every example whatever the order; ordering changes the batches, not the coverage.",
+        "The iteration count is examples ÷ batch size, and order does not change either number.",
+        "Shuffling has nothing to do with which set is used; training loss still comes from training batches.",
+        ""
+      ],
+      "takeaway": "Shuffle each epoch, like a deck of cards, so no fixed order steers the updates."
+    },
+    {
+      "id": "ml.training-loop.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Over the last 5 epochs, training loss kept falling, but validation loss stopped improving and began to rise. What should you do?",
+      "options": [
+        "Keep training, since the falling training loss shows progress",
+        "Stop, and keep the weights from the best validation epoch",
+        "Stop, and keep the weights from the most recent epoch",
+        "Add the validation data to the training set and continue"
+      ],
+      "answer": 1,
+      "explanation": "The model does not train on the validation set, so its loss shows how well learning carries over to new data. When it rises while training loss falls, the model is fitting details of the training examples: it is overfitting. The best weights are the ones saved when validation loss was lowest.",
+      "wrongNotes": [
+        "Falling training loss can simply mean memorising; only validation loss shows progress on data the model does not train on.",
+        "",
+        "Stopping is right, but the latest weights already come after the model began to overfit.",
+        "The model would then train on its own check, so you could no longer see overfitting."
+      ],
+      "takeaway": "Training loss says how well it studied; validation loss says when to stop."
+    }
+  ]
+}

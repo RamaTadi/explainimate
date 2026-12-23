@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.airflow-architecture",
+  "questions": [
+    {
+      "id": "de.airflow-architecture.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In Airflow, which part decides that a task is ready to run because everything before it has succeeded?",
+      "options": [
+        "The worker",
+        "The web UI",
+        "The metadata database",
+        "The scheduler"
+      ],
+      "answer": 3,
+      "explanation": "The scheduler reads the DAG files, creates a run when a schedule is due, and keeps checking which tasks have all their upstream tasks succeeded. Those tasks are ready, so it marks them scheduled and the executor sends them on to workers.",
+      "wrongNotes": [
+        "Workers feel like the active part, but they only run the code of tasks they are given.",
+        "The UI shows task states, but it only reads them; it does not decide what is ready.",
+        "The database stores the states, but it is a passive record; something else must read it and decide.",
+        ""
+      ],
+      "takeaway": "The scheduler is the brain, workers are the hands, and the database is the shared notebook."
+    },
+    {
+      "id": "de.airflow-architecture.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A DAG has `extract >> transform`. A worker has just finished `extract` successfully. How does `transform` get started?",
+      "options": [
+        "The worker that ran `extract` calls `transform` directly on the same machine",
+        "The scheduler sees the success in the metadata database and queues `transform`",
+        "The web UI notices the green box and tells the next free worker to run it",
+        "The DAG file runs again from the top and reaches the `transform` line this time"
+      ],
+      "answer": 1,
+      "explanation": "The worker's only report is a state change written to the metadata database. On its next loop the scheduler reads that state, finds that `transform` now has no unfinished upstream task, and queues it. Any worker may then pick it up, even on another machine.",
+      "wrongNotes": [
+        "It is tempting to picture a chain of calls, but a worker only runs its own task and reports the state.",
+        "",
+        "The green box is only a display of the database; the UI does not trigger downstream tasks.",
+        "A DAG file describes tasks and arrows; it is not a script whose lines are the running tasks."
+      ],
+      "takeaway": "Airflow tasks never call each other; they leave a note in the database and the scheduler reads it."
+    },
+    {
+      "id": "de.airflow-architecture.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Every DAG in an Airflow setup has become slow: tasks start late and the web UI is sluggish, but the workers are mostly idle. What is the most likely cause?",
+      "options": [
+        "The metadata database is overloaded",
+        "The workers need much more memory",
+        "One task's Python code is too slow",
+        "The DAG files contain too few tasks"
+      ],
+      "answer": 0,
+      "explanation": "The scheduler reads the metadata database to decide what runs next, and the UI reads it to draw every screen. When that one shared database is slow, both slow down together, while workers sit idle waiting for tasks to be queued.",
+      "wrongNotes": [
+        "",
+        "The workers are idle, so they are waiting for work, not struggling to do it.",
+        "A slow task delays its own DAG; it would not make the UI and every other DAG sluggish.",
+        "Fewer tasks means less to coordinate, so this would not slow the whole system."
+      ],
+      "takeaway": "If all of Airflow is slow at once, suspect the thing every part shares: the metadata database."
+    },
+    {
+      "id": "de.airflow-architecture.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A worker machine loses power while running a task that has retries configured. What happens in Airflow?",
+      "options": [
+        "The task stays in the running state for good, since only its own worker can change the state",
+        "The whole DAG run is lost, because its progress was held in that worker's own memory",
+        "The task stops reporting, so the scheduler marks it failed and can retry it on another worker",
+        "The web UI restarts the worker and continues the task from the line where it stopped"
+      ],
+      "answer": 2,
+      "explanation": "Task states live in the metadata database, not on the worker, so the run survives the crash. The scheduler notices that the task has stopped reporting, marks it failed, and can queue another try, which any healthy worker can pick up.",
+      "wrongNotes": [
+        "If this were true a dead machine would freeze a DAG, but the scheduler watches for tasks that go silent.",
+        "Progress is not kept on the worker; the states are saved in the metadata database.",
+        "",
+        "The UI only displays state, and a retry runs the task again from its beginning."
+      ],
+      "takeaway": "Workers are replaceable because the state lives in the database, not in the worker."
+    }
+  ]
+}

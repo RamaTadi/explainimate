@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.database-ingestion",
+  "questions": [
+    {
+      "id": "de.database-ingestion.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "Every night at 01:00 a pipeline scans the whole `orders` table on the primary database, and the app becomes slow. Why?",
+      "options": [
+        "The scan deletes rows that the app is looking for",
+        "The scan competes with users for CPU, disk and memory",
+        "The app must wait for the warehouse to finish loading",
+        "The scan switches the app to a read-only copy"
+      ],
+      "answer": 1,
+      "explanation": "The primary is the database the app reads and writes. A full scan of millions of rows uses a lot of the same machine that serves the users. Their small queries then have to wait.",
+      "wrongNotes": [
+        "A `SELECT` only reads; it does not remove anything from the table.",
+        "",
+        "The app does not depend on the warehouse; it only shares the primary database with the extract.",
+        "Nothing moves the app to a replica; the trouble is that both use the same primary."
+      ],
+      "takeaway": "Never make your customers queue behind your report."
+    },
+    {
+      "id": "de.database-ingestion.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You need fresh order data every few minutes without slowing the app. Which source should the extract read from?",
+      "options": [
+        "The primary, but with a longer query timeout",
+        "A snapshot export written once a night",
+        "The warehouse table loaded by yesterday's run",
+        "A read replica that stays seconds behind"
+      ],
+      "answer": 3,
+      "explanation": "A read replica is a read-only copy that the database keeps in sync with the primary. The extract's load falls on the replica's machine, so users do not feel it. The data is usually only seconds old.",
+      "wrongNotes": [
+        "A longer timeout lets the heavy query run even longer on the machine that serves users.",
+        "It puts no load on the app, but data up to a day old is not fresh within minutes.",
+        "That is the pipeline's own old output, so it contains nothing new.",
+        ""
+      ],
+      "takeaway": "Need it fresh but gentle? Read the replica, not the primary."
+    },
+    {
+      "id": "de.database-ingestion.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`customers` is copied at 09:00 and `orders` at 09:30. A report that inner joins the two is missing a few recent orders. Why?",
+      "options": [
+        "Those orders belong to customers who signed up after 09:00",
+        "Those orders were placed after 09:30",
+        "An inner join keeps only the first order per customer",
+        "Copying a table removes its most recent rows"
+      ],
+      "answer": 0,
+      "explanation": "A customer who joined at 09:10 and ordered at 09:20 is in the `orders` copy but not in the `customers` copy. An inner join drops rows with no match, without any error. Copying both from one snapshot keeps them consistent.",
+      "wrongNotes": [
+        "",
+        "Orders placed after 09:30 are not in the copy at all, but these are in `orders` and vanish in the join.",
+        "An inner join keeps every matching pair, so repeat orders are not dropped.",
+        "A copy holds everything visible at that moment; the two copies are just from different moments."
+      ],
+      "takeaway": "Photograph related tables in the same instant, or someone will be missing from the picture."
+    }
+  ]
+}

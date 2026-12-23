@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.log-loss",
+  "questions": [
+    {
+      "id": "ml.log-loss.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "An email really is spam. Which predicted probability of spam gives the highest log loss?",
+      "options": [
+        "0.95",
+        "0.50",
+        "0.05",
+        "0.30"
+      ],
+      "answer": 2,
+      "explanation": "Log loss takes −log of the probability given to the true class. The smaller that probability, the bigger the cost: 0.05 gives about 3.0, compared with 0.05 for a prediction of 0.95. Confident mistakes are punished hardest.",
+      "wrongNotes": [
+        "This is confident and right, so −log(0.95) is almost zero.",
+        "Being unsure costs a moderate amount, but less than being confidently wrong.",
+        "",
+        "This leans the wrong way, but it still gives the truth more chance than 0.05 does."
+      ],
+      "takeaway": "Log loss forgives doubt but punishes confident mistakes."
+    },
+    {
+      "id": "ml.log-loss.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Why is accuracy a poor thing to minimise directly with gradient descent?",
+      "options": [
+        "It can only be computed on the test set, not on the training set",
+        "Small weight changes usually leave it unchanged, so there is no slope",
+        "It gives a higher number for better models, and losses must go down",
+        "It punishes confident mistakes so hard that the gradients explode"
+      ],
+      "answer": 1,
+      "explanation": "Accuracy only moves when a prediction crosses the threshold. Nudging a weight usually shifts probabilities a little without flipping anything, so accuracy stays flat and gives no direction. Log loss changes smoothly with every nudge.",
+      "wrongNotes": [
+        "Accuracy can be computed on any labelled data; the issue is its shape.",
+        "",
+        "You could simply flip the sign; that would not give it a useful slope.",
+        "Accuracy ignores confidence altogether: 0.55 and 0.95 are both just 'right'."
+      ],
+      "takeaway": "Accuracy is a staircase; gradient descent needs a slope."
+    },
+    {
+      "id": "ml.log-loss.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An email is not spam. The model says p(spam) = 0.9. Which probability goes into −log to get this example's log loss?",
+      "options": [
+        "0.1, the probability given to 'not spam'",
+        "0.9, the probability given to 'spam'",
+        "0.5, the threshold for deciding on spam",
+        "1.0, the probability of the true answer"
+      ],
+      "answer": 0,
+      "explanation": "Log loss always looks at the probability the model gave to the true class. The truth is 'not spam', and the model gave that 1 − 0.9 = 0.1. So the cost is −log(0.1), about 2.3, which is high because the model was confidently wrong.",
+      "wrongNotes": [
+        "",
+        "This would reward the mistake, since −log(0.9) is tiny although the model was wrong.",
+        "Log loss uses no threshold; it scores the probability itself.",
+        "The truth is certain to us, but the loss uses what the model believed."
+      ],
+      "takeaway": "First ask what was true, then ask how much the model believed it."
+    },
+    {
+      "id": "ml.log-loss.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "The true class gets a probability of 0.01. How do squared error and log loss treat this confident mistake?",
+      "options": [
+        "Log loss is capped near 1, while squared error keeps growing",
+        "Both are close to 1, since the prediction is nearly all wrong",
+        "Both are close to 0, since the probability itself is so small",
+        "Squared error is capped near 1, while log loss keeps growing"
+      ],
+      "answer": 3,
+      "explanation": "The gap between a probability and the truth can never exceed 1, so its square cannot either: here it is 0.98. Log loss is about 4.6 and rises without limit as the probability nears 0, so it keeps pushing hard on confident errors.",
+      "wrongNotes": [
+        "On probabilities the gap is at most 1, so it is squared error that has the cap.",
+        "Log loss gives −log(0.01), which is about 4.6, not 1.",
+        "A small probability on the true class is a big mistake, so both costs are high.",
+        ""
+      ],
+      "takeaway": "Squared error shrugs at 'very wrong'; log loss never stops complaining."
+    }
+  ]
+}

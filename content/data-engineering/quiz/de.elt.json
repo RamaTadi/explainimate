@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.elt",
+  "questions": [
+    {
+      "id": "de.elt.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In ELT, where does the transform step run?",
+      "options": [
+        "On a separate machine, before loading",
+        "Inside the source system, before extracting",
+        "On the analyst's computer, after a download",
+        "Inside the warehouse, after loading"
+      ],
+      "answer": 3,
+      "explanation": "ELT stands for extract, load, transform. The raw data lands in the warehouse first. Then SQL that the warehouse itself runs turns the raw tables into clean ones.",
+      "wrongNotes": [
+        "This describes ETL, where the warehouse only receives finished data.",
+        "That would put heavy work on the live application, which pipelines try to avoid.",
+        "The data stays in the warehouse, and the SQL runs there.",
+        ""
+      ],
+      "takeaway": "The letters are the order: in ELT, load comes before transform."
+    },
+    {
+      "id": "de.elt.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A pipeline drops rows whose amount is `\"N/A\"`. Later the team learns that `\"N/A\"` meant a free order. With ELT, what does the fix involve?",
+      "options": [
+        "Extracting all the old orders from the source again",
+        "Editing the SQL and rebuilding from the raw table",
+        "Asking the source to resend orders with a zero",
+        "Accepting the loss, as dropped rows are gone"
+      ],
+      "answer": 1,
+      "explanation": "ELT loads the data as it is, so `raw.orders` still holds the `\"N/A\"` rows. A changed rule means changing the query and running it again. Nothing has to be fetched twice.",
+      "wrongNotes": [
+        "That is ETL's problem, where the raw rows were never kept in the warehouse.",
+        "",
+        "The needed rows are already in the raw table, so the source is not involved.",
+        "They were left out of the clean table only; the raw table still has them."
+      ],
+      "takeaway": "Keep the raw data, and a new rule is just a re-run."
+    },
+    {
+      "id": "de.elt.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why did ELT become popular with cloud warehouses?",
+      "options": [
+        "They only accept raw data and refuse clean rows",
+        "They remove the need to clean data at all",
+        "They have strong, flexible compute and cheap storage",
+        "They extract data from the sources by themselves"
+      ],
+      "answer": 2,
+      "explanation": "A cloud warehouse can add compute for a big transform and release it afterwards. So a separate transform server is often not needed. Cheap storage makes it easy to keep the raw copy as well.",
+      "wrongNotes": [
+        "Warehouses accept both; ETL into a cloud warehouse works too.",
+        "The cleaning still happens in ELT; it has just moved to after the load.",
+        "",
+        "Something must still copy the data in, so the E and the L remain."
+      ],
+      "takeaway": "When the warehouse is your strongest machine, do the heavy work there."
+    },
+    {
+      "id": "de.elt.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A company uses ELT, but customers' card numbers must never be readable in the warehouse. What should it do?",
+      "options": [
+        "Mask the card numbers before loading",
+        "Load them raw and mask them with SQL later",
+        "Load them raw but leave them out of the clean table",
+        "Give up ELT, as it allows no work before loading"
+      ],
+      "answer": 0,
+      "explanation": "Everything loaded raw can be read in the raw tables. So sensitive fields must be hidden before they land. ELT means that the main transforms come after loading, not that nothing may happen before.",
+      "wrongNotes": [
+        "",
+        "Until that SQL runs, and in the raw table afterwards, the numbers are readable.",
+        "The clean table looks safe, while the raw table still shows every number.",
+        "ELT does allow light steps on the way in; the main transforms still run in the warehouse."
+      ],
+      "takeaway": "ELT loads raw data, not raw secrets."
+    }
+  ]
+}

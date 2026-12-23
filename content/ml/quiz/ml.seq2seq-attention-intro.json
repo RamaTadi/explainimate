@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.seq2seq-attention-intro",
+  "questions": [
+    {
+      "id": "ml.seq2seq-attention-intro.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a classic RNN encoder-decoder without attention, what does the decoder get to know about the input sentence?",
+      "options": [
+        "All the input words, which it can look up at any time",
+        "One fixed-size vector: the encoder's final hidden state",
+        "Only the first input word, which sets the topic",
+        "The correct translation, which it copies word by word"
+      ],
+      "answer": 1,
+      "explanation": "The encoder reads the whole input and its last hidden state becomes the context vector. The decoder starts from that single list of numbers. Whether the input had five words or fifty, it all has to fit in there.",
+      "wrongNotes": [
+        "Looking back at every position is what attention adds; the classic design cannot do it.",
+        "",
+        "The last hidden state summarises the whole input, though early words tend to fade.",
+        "The decoder must produce the output itself when translating new sentences."
+      ],
+      "takeaway": "Classic seq2seq: read the whole book, then write from one small note."
+    },
+    {
+      "id": "ml.seq2seq-attention-intro.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A seq2seq translator without attention does well on short sentences but gets worse as they grow longer. What is the cause?",
+      "options": [
+        "The decoder can only write as many words as the encoder read",
+        "Longer sentences need a new set of weights for each extra word",
+        "The softmax weights are spread too thinly over many words",
+        "Every sentence is squeezed into a vector of the same small size"
+      ],
+      "answer": 3,
+      "explanation": "The context vector does not grow with the input. A long sentence has more detail than it can hold, so some is lost, the earliest words most of all. This is known as the bottleneck.",
+      "wrongNotes": [
+        "Input and output lengths can differ; the decoder writes one word at a time until it is done.",
+        "The RNN uses the same weights at every step, whatever the length.",
+        "This model has no attention, so there are no such weights.",
+        ""
+      ],
+      "takeaway": "Any length in, same small box out: long sentences lose detail."
+    },
+    {
+      "id": "ml.seq2seq-attention-intro.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "With attention, a translator is about to write 'noir' (black) for 'the black cat sat down'. What happens just before it writes the word?",
+      "options": [
+        "It weighs all encoder states and leans mostly on 'black'",
+        "It picks the third encoder state, since 'noir' is the third word",
+        "It rereads the sentence from the start with the encoder RNN",
+        "It uses only the last encoder state, which knows the sentence"
+      ],
+      "answer": 0,
+      "explanation": "The decoder scores every encoder state for how relevant it is now, and softmax turns the scores into weights that sum to 1. The weighted mix is this step's own context. For 'noir', most of the weight lands on 'black'.",
+      "wrongNotes": [
+        "",
+        "Attention goes by relevance, not position, which is how it copes with changes in word order.",
+        "The encoder runs once and its states are kept, so nothing has to be read again.",
+        "That is the design without attention, and the source of the bottleneck."
+      ],
+      "takeaway": "Attention: before each word, look back and focus on what matters now."
+    },
+    {
+      "id": "ml.seq2seq-attention-intro.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "How does the attention model learn that 'noir' goes with 'black', and what do transformers change?",
+      "options": [
+        "It learns from labelled word pairs; transformers drop the attention",
+        "It uses a fixed dictionary; transformers add a second RNN",
+        "It learns from translation pairs alone; transformers drop the RNN",
+        "It matches words by position; transformers shuffle the words"
+      ],
+      "answer": 2,
+      "explanation": "Nobody marks which words match. The weights are learned because focusing on the right words gives better translations. Transformers keep this attention idea and remove the step-by-step RNN, so all words can be processed in parallel.",
+      "wrongNotes": [
+        "No word-by-word labels are needed, and attention is the part that transformers keep.",
+        "The weights are learned, not looked up, and transformers have no RNN at all.",
+        "",
+        "'black cat' becomes 'chat noir', so matching by position would fail; the weights follow relevance."
+      ],
+      "takeaway": "Attention finds the matches by itself, and transformers keep only the attention."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.change-data-capture",
+  "questions": [
+    {
+      "id": "de.change-data-capture.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A table has a million rows, and 3 change each hour. What does CDC do differently from an hourly full reload?",
+      "options": [
+        "It sends all the rows, but compressed to be smaller",
+        "It sends all the rows, but only once every day",
+        "It sends only a count of how many rows changed",
+        "It sends only the 3 changes, not the million rows"
+      ],
+      "answer": 3,
+      "explanation": "CDC records each insert, update and delete as a small event and applies those events to the copy. The work depends on how much changed, not on how big the table is. That is lighter for the source and keeps the copy fresher.",
+      "wrongNotes": [
+        "Compression shrinks a full copy; CDC avoids sending the unchanged rows at all.",
+        "Reloading less often is still a full reload, and the copy is even older.",
+        "A count could not update the copy; the changes themselves are needed.",
+        ""
+      ],
+      "takeaway": "Full reload copies the whole book; CDC sends just the corrections."
+    },
+    {
+      "id": "de.change-data-capture.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Customer 2's city is changed to Paris and then to Rome. The two change events are applied to the copy in the wrong order. What does the copy show?",
+      "options": [
+        "Rome, because the copy keeps the newest value",
+        "Paris, which is wrong",
+        "Both cities, one row for each event",
+        "The original city, because the two cancel out"
+      ],
+      "answer": 1,
+      "explanation": "Each update overwrites the city. If Rome is applied first and Paris second, Paris is left, although the source says Rome. This is why CDC delivers changes as an ordered log, where every change has a position.",
+      "wrongNotes": [
+        "The copy just applies what it is given; the last event applied wins.",
+        "",
+        "An update changes the existing row, so no second row appears.",
+        "Each update sets a value; they do not cancel each other."
+      ],
+      "takeaway": "Same changes, different order, different table."
+    },
+    {
+      "id": "de.change-data-capture.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You switch on CDC for a table that already holds years of data. What must happen first so that the copy is complete?",
+      "options": [
+        "Take a full snapshot at a known point in the log",
+        "Wait until every row has been changed at least once",
+        "Replay the changes twice, so that no row is missed",
+        "Delete the old rows, so that both sides start empty"
+      ],
+      "answer": 0,
+      "explanation": "CDC delivers only changes, so rows that were written before it began and never change would be missing. A snapshot gives a complete starting copy. Noting its place in the log means every later change can be applied after it, with no gap.",
+      "wrongNotes": [
+        "",
+        "Many old rows may never change again, so the copy would stay incomplete.",
+        "Replaying changes does not produce rows that had no changes.",
+        "That destroys the source's data, and there is no need for it."
+      ],
+      "takeaway": "Snapshot first, then changes: a full photo, then the film."
+    },
+    {
+      "id": "de.change-data-capture.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why can CDC give a more complete history than a full reload every night?",
+      "options": [
+        "It runs on faster machines, so it can read more rows",
+        "It keeps every old full copy of the table in storage",
+        "It records each change, even several to one row in a day",
+        "It asks users to write down why they changed a row"
+      ],
+      "answer": 2,
+      "explanation": "A nightly reload sees only how each row looks at that moment. If an order went from new to paid to cancelled during the day, the reload shows only cancelled. CDC has an event for each step, deletes included, so the steps can be kept.",
+      "wrongNotes": [
+        "Speed is not the point; a faster reload would still see only the final state.",
+        "CDC stores events, not a pile of full copies.",
+        "",
+        "CDC captures what changed in the database and knows nothing about reasons."
+      ],
+      "takeaway": "A reload is a nightly photo; CDC is the recording."
+    }
+  ]
+}

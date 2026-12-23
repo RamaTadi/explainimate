@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.idempotent-dags",
+  "questions": [
+    {
+      "id": "de.idempotent-dags.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "In Airflow, how should a task know which day of data to process?",
+      "options": [
+        "From the run's logical date, `{{ ds }}`",
+        "From the database, with `CURRENT_DATE - 1`",
+        "From the newest row in the source table",
+        "From the time the task started, with `now()`"
+      ],
+      "answer": 0,
+      "explanation": "Each DAG run has a logical date, the day of data it is for. Airflow fills it in for `{{ ds }}`, and it stays the same whenever the run is executed. So a rerun works on the same day as the original.",
+      "wrongNotes": [
+        "",
+        "This follows the clock, so a rerun next week would process a different day.",
+        "The newest row keeps changing, so the same run could pick a different day each time.",
+        "The start time differs between the first run and a rerun, so the result would too."
+      ],
+      "takeaway": "Ask the run which day it's for, not the clock what day it is."
+    },
+    {
+      "id": "de.idempotent-dags.mcq2",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A task runs `INSERT INTO sales SELECT * FROM raw_orders WHERE order_date = CURRENT_DATE - 1`. The run for 18 December is executed again on 21 December. What happens?",
+      "options": [
+        "18 December is doubled, and the 20th is unchanged",
+        "18 December is replaced with fresh rows",
+        "20 December is doubled, and the 18th is unchanged",
+        "Nothing changes, as Airflow skips repeated runs"
+      ],
+      "answer": 2,
+      "explanation": "On 21 December, `CURRENT_DATE - 1` is 20 December. The task reads that day and appends it a second time. So there are two bugs: it reads the clock, and it adds instead of replacing.",
+      "wrongNotes": [
+        "The task does not know it stands for the 18th; it takes its date from the clock.",
+        "That is what a good design would do, but this SQL neither targets the 18th nor replaces anything.",
+        "",
+        "A rerun really executes the SQL again; preventing duplicates is up to the task."
+      ],
+      "takeaway": "Clock plus append: the wrong day, twice."
+    },
+    {
+      "id": "de.idempotent-dags.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Each run of a daily DAG overwrites only its own day, chosen by its logical date. You must backfill the last 30 days. How can the 30 runs be executed?",
+      "options": [
+        "Strictly from the oldest day to the newest",
+        "In any order, even in parallel",
+        "Only one per night, on the usual schedule",
+        "Only after the whole table has been emptied"
+      ],
+      "answer": 1,
+      "explanation": "Every run reads and writes one day that no other run touches. So they cannot disturb each other. If one fails, you simply run that day again.",
+      "wrongNotes": [
+        "Order matters only if one day's run needs another day's output, and here each stands alone.",
+        "",
+        "The logical date is independent of the clock, so old days can run at any time.",
+        "Each run replaces its own day, so there is nothing to clear first."
+      ],
+      "takeaway": "One run, one day, no overlap: backfills become easy."
+    }
+  ]
+}

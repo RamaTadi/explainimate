@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.lime-pdp",
+  "questions": [
+    {
+      "id": "ml.lime-pdp.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A customer asks why their own loan was refused. The manager asks how income affects predictions overall. Which tool suits each?",
+      "options": [
+        "A partial dependence plot for the customer; LIME for the manager",
+        "LIME for both, as one explanation holds for every input",
+        "LIME for the customer; a partial dependence plot for the manager",
+        "A partial dependence plot for both, as averages apply to all"
+      ],
+      "answer": 2,
+      "explanation": "LIME zooms in on one prediction and explains what pushed it up or down. A partial dependence plot sweeps one feature across the whole dataset and shows the average effect. One is local, the other is a summary.",
+      "wrongNotes": [
+        "This swaps them: a PDP averages over everyone, so it cannot explain one person's result.",
+        "A LIME explanation is local, so another input can get a different or even opposite one.",
+        "",
+        "An average effect can differ greatly from what happened for one customer."
+      ],
+      "takeaway": "LIME is a magnifying glass on one case; a PDP is the view from above."
+    },
+    {
+      "id": "ml.lime-pdp.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "How does LIME explain a prediction from a model it cannot see inside?",
+      "options": [
+        "It fits a simple linear model to the predictions for similar inputs",
+        "It reads the model's own weights and ranks them by their size",
+        "It retrains the model without each feature and compares the scores",
+        "It finds the training example nearest to the input and shows it"
+      ],
+      "answer": 0,
+      "explanation": "LIME makes many slightly changed copies of the input, asks the model to predict each, and gives closer copies more weight. A simple linear model fitted to those points has slopes that say which features matter near this input.",
+      "wrongNotes": [
+        "",
+        "LIME treats the model as a black box and never reads its weights.",
+        "LIME does no retraining; it only asks the existing model for predictions.",
+        "It creates changed copies of the input rather than looking up training rows."
+      ],
+      "takeaway": "Poke the black box near one point, then draw a straight line through its answers."
+    },
+    {
+      "id": "ml.lime-pdp.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "The partial dependence plot for temperature is flat, yet the sales model relies on temperature heavily. How is this possible?",
+      "options": [
+        "The plot uses only one row, which happened not to change",
+        "The plot can show only features that are not used by the model",
+        "The plot measures the model's error, which stayed the same",
+        "It raises some rows and lowers others, so the average cancels"
+      ],
+      "answer": 3,
+      "explanation": "Warm weather might push ice cream sales up and hot soup sales down. Averaged over all rows, the two effects cancel and the curve looks flat. Drawing one line per row (ICE curves) reveals the split.",
+      "wrongNotes": [
+        "A PDP sets the value in every row and averages all the predictions.",
+        "It can show any feature; a flat line here comes from averaging, not from a limit on features.",
+        "A PDP plots average predictions, not errors.",
+        ""
+      ],
+      "takeaway": "A flat average can hide two strong opposite stories."
+    },
+    {
+      "id": "ml.lime-pdp.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Why can a partial dependence plot mislead when house size and number of rooms are strongly correlated?",
+      "options": [
+        "It shows only one feature, so it must drop the other from the model",
+        "It builds unrealistic rows, such as a huge house with one room",
+        "It averages the two features together into a single value",
+        "It needs features that are correlated, or the curve becomes flat"
+      ],
+      "answer": 1,
+      "explanation": "To test size = 300 m², a PDP sets that size in every row and leaves the rooms as they were. That creates combinations the model never saw in training, so its predictions there are guesses, and they enter the average.",
+      "wrongNotes": [
+        "The other feature stays in the model with its original values; that mismatch is the problem.",
+        "",
+        "Only the chosen feature is changed; nothing merges the two.",
+        "Correlation is what causes trouble here, not something the plot needs."
+      ],
+      "takeaway": "Change one feature alone, and you may be asking about houses that do not exist."
+    }
+  ]
+}

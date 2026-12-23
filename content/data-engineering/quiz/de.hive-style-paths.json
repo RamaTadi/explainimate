@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.hive-style-paths",
+  "questions": [
+    {
+      "id": "de.hive-style-paths.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A file with sales from 3 December is copied by mistake into `sales/dt=2026-12-01/`. The files do not store `dt`. What will a query show for these rows?",
+      "options": [
+        "`dt` is 3 December",
+        "`dt` is 1 December",
+        "`dt` is empty",
+        "An error about a wrong folder"
+      ],
+      "answer": 1,
+      "explanation": "Readers build the `dt` column from the folder name `dt=2026-12-01`. Every row in that folder gets that value. In this layout the folder name is the data, so a misplaced file quietly gets the wrong date.",
+      "wrongNotes": [
+        "The reader cannot know this, because the date is taken from the folder and not from the rows.",
+        "",
+        "The folder does supply a value, just the wrong one.",
+        "Nothing compares the rows with the folder name, so the mistake is silent."
+      ],
+      "takeaway": "The folder name isn't a label on the data; it is the data."
+    },
+    {
+      "id": "de.hive-style-paths.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A table is stored as `dt=.../region=...`. A query filters on `dt = '2026-12-02'` and `region = 'EU'`. What does the reader open?",
+      "options": [
+        "Every folder, then it drops the rows that don't match",
+        "All the region folders inside that one day",
+        "The EU folders of every day",
+        "Only the EU folder inside that one day"
+      ],
+      "answer": 3,
+      "explanation": "The names tell the reader what each folder can contain. Folders that cannot match are skipped without opening a file. This is called partition pruning, and it saves most of the reading.",
+      "wrongNotes": [
+        "This is what happens without partition folders; here the names reveal what cannot match.",
+        "The region is in the folder name too, so the other regions are skipped as well.",
+        "The date filter rules out all other days before any file is opened.",
+        ""
+      ],
+      "takeaway": "The fastest file to read is the one the folder name let you skip."
+    },
+    {
+      "id": "de.hive-style-paths.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "One job writes to `dt=2026-12-1/` and another writes to `dt=2026-12-01/`. A report for that day finds only half the sales. Why?",
+      "options": [
+        "They are two different partitions",
+        "The second job overwrote the first folder",
+        "Readers merge them but keep only unique rows",
+        "A partition folder can hold only one file"
+      ],
+      "answer": 0,
+      "explanation": "The text after `dt=` is the value, exactly as written. To the reader, `2026-12-1` and `2026-12-01` are not the same. Every writer must use one format, or a day is split in two.",
+      "wrongNotes": [
+        "",
+        "The names differ, so both folders exist side by side with their own files.",
+        "Readers do not merge folders that look alike; each name is its own value.",
+        "A folder may hold many files; the trouble is that there are two folders."
+      ],
+      "takeaway": "One missing zero makes a second day: pick one format and stick to it."
+    }
+  ]
+}

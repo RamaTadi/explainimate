@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.etl",
+  "questions": [
+    {
+      "id": "de.etl.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In ETL, what does the target warehouse receive?",
+      "options": [
+        "Only the finished, clean rows",
+        "The raw rows, which it cleans itself",
+        "Both the raw rows and the clean rows",
+        "The code that will clean the rows"
+      ],
+      "answer": 0,
+      "explanation": "In ETL the transform sits in the middle, on the pipeline's own machine. By the time data reaches the warehouse, types are fixed and bad rows are out. The tables can be queried as soon as they land.",
+      "wrongNotes": [
+        "",
+        "This is ELT, where the transform runs inside the warehouse after loading.",
+        "In ETL the raw data stays outside, because the transform happens before the load.",
+        "The transform code runs on the pipeline's own machine, and only data is loaded."
+      ],
+      "takeaway": "ETL washes the vegetables before they enter the kitchen."
+    },
+    {
+      "id": "de.etl.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which of these is work for the transform step?",
+      "options": [
+        "Copying yesterday's orders from the shop database",
+        "Inserting the finished rows into the warehouse",
+        "Turning `in`, `IN` and `In` into `IN`",
+        "Reading a partner's CSV export into memory"
+      ],
+      "answer": 2,
+      "explanation": "Transforming means cleaning and reshaping: fixing types, writing values one way, removing duplicates, joining in other data. Extract only copies out and load only writes in. The values change in between.",
+      "wrongNotes": [
+        "This is the extract step, which reads data out without changing it.",
+        "This is the load step, which writes the result to the target.",
+        "",
+        "Reading from a source is extracting, whatever its file format."
+      ],
+      "takeaway": "Extract copies, transform changes, load writes."
+    },
+    {
+      "id": "de.etl.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An ETL script contains `if r[\"amount\"] != \"N/A\"`, and rows that fail are simply skipped. One day the source sends `\"N/A\"` in half the rows. What is the weakness?",
+      "options": [
+        "The script crashes on the first `\"N/A\"`",
+        "Nobody notices that half the data is gone",
+        "The `\"N/A\"` rows land in the warehouse",
+        "The extract step should have changed them"
+      ],
+      "answer": 1,
+      "explanation": "The script finishes normally with half the orders missing. A good transform sets bad rows aside and counts them. Then a sudden jump is visible and someone can ask the source what changed.",
+      "wrongNotes": [
+        "The condition catches those rows, so there is no error, and that is the danger.",
+        "",
+        "The filter runs before the load, so they never get there.",
+        "Extract only copies data out; handling bad values belongs in the transform."
+      ],
+      "takeaway": "Don't just drop bad rows: set them aside and count them."
+    }
+  ]
+}

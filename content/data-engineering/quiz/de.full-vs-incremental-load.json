@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.full-vs-incremental-load",
+  "questions": [
+    {
+      "id": "de.full-vs-incremental-load.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A table has 1,000,000 rows and about 100 change each night. How many rows does an incremental load copy each night?",
+      "options": [
+        "1,000,000",
+        "About 1,000,100",
+        "0, unless the table is rebuilt",
+        "About 100"
+      ],
+      "answer": 3,
+      "explanation": "An incremental load copies only rows that are new or changed since the last run. Its work grows with the number of changes. A full load's work grows with the size of the table.",
+      "wrongNotes": [
+        "That is a full load, which copies every row whether or not it changed.",
+        "An incremental load reads only the changes, not the whole table plus the changes.",
+        "Changed rows are copied on every run; no rebuild is needed.",
+        ""
+      ],
+      "takeaway": "Full load pays for the table; incremental pays for the changes."
+    },
+    {
+      "id": "de.full-vs-incremental-load.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A nightly incremental load uses `updated_at`. An order was deleted in the source last week, but it is still in the warehouse. Why?",
+      "options": [
+        "A deleted row leaves nothing for the load to read",
+        "Deleted rows are copied but with an old date",
+        "The load runs before the delete each night",
+        "The warehouse blocks deletes on its tables"
+      ],
+      "answer": 0,
+      "explanation": "The load asks for rows whose `updated_at` is recent. A deleted row is not there to answer. So deletes need separate handling, for example an occasional full reload.",
+      "wrongNotes": [
+        "",
+        "Once deleted, the row does not exist in the source, so nothing can be copied.",
+        "A week of runs has passed since, so timing is not the cause.",
+        "Warehouse rows can be deleted; the load just never learns that it should."
+      ],
+      "takeaway": "Incremental loads see what changed, not what vanished."
+    },
+    {
+      "id": "de.full-vs-incremental-load.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which table is the best candidate for a simple full load every night?",
+      "options": [
+        "A billion-row click history",
+        "An orders table that doubles every year",
+        "A list of 200 countries",
+        "A large table with a reliable `updated_at`"
+      ],
+      "answer": 2,
+      "explanation": "A full load is simple and always correct, and with 200 rows the cost is tiny. There is no change marker to trust and no merge logic to write. The saving from incremental would not be worth the extra parts.",
+      "wrongNotes": [
+        "Copying a billion rows each night is slow and costly when only a few are new.",
+        "Full-load work grows with the table, so this job would take longer and longer.",
+        "",
+        "A trustworthy change marker is what makes an incremental load possible."
+      ],
+      "takeaway": "Small table? Copy it all and keep life simple."
+    }
+  ]
+}

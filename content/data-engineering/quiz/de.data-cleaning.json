@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.data-cleaning",
+  "questions": [
+    {
+      "id": "de.data-cleaning.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "In raw orders, `city` is optional and `customer` is required. Both have some nulls. What is the sensible handling?",
+      "options": [
+        "Fill both of them with `'unknown'` so that every row can be kept",
+        "Fill the missing cities with `'unknown'` and quarantine rows with no customer",
+        "Drop every row that has a null in either one of the two columns",
+        "Fill both of them with the most common value found in the column"
+      ],
+      "answer": 1,
+      "explanation": "A null rule is set per column, by asking whether the row is still useful without the value. An order without a city still counts, so a clear default works. An order without its customer cannot be guessed, so it goes to quarantine, where it can be fixed and reloaded.",
+      "wrongNotes": [
+        "A made-up customer hides a real defect in a column the business depends on.",
+        "",
+        "This throws away good orders just because an optional detail is missing.",
+        "This invents facts, and the orders would be credited to the wrong customer."
+      ],
+      "takeaway": "Optional gets a default, required gets a reject."
+    },
+    {
+      "id": "de.data-cleaning.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A cleaning step turns `amount` text into numbers. Text that cannot be converted, like `\"n/a\"`, becomes 0. Why is this a bad idea?",
+      "options": [
+        "The column can no longer be summed, as it holds mixed types",
+        "The zeros take up more storage space than the text once did",
+        "The totals look valid, but broken values are hidden as real zeros",
+        "The rows would be counted as duplicates of the other zero rows"
+      ],
+      "answer": 2,
+      "explanation": "A 0 says 'this order was free', which is a false fact. Averages and totals shift, and nobody can tell real zeros from failed conversions. Rejecting such rows with a reason keeps the defect visible, so it can be fixed.",
+      "wrongNotes": [
+        "It can be summed, and that is the trouble: the result looks fine.",
+        "Storage is not the issue here; the meaning of the data is.",
+        "",
+        "Rows with the same amount are not duplicates, as their other columns differ."
+      ],
+      "takeaway": "A failed conversion should shout, not whisper zero."
+    },
+    {
+      "id": "de.data-cleaning.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A cleaning run reads 100 rows and removes 4 duplicates. 90 rows end up in the clean table and 5 in quarantine. What should you conclude?",
+      "options": [
+        "All is well, as most of the rows were loaded",
+        "Ten rows were lost, so all must be reloaded",
+        "The quarantine is faulty, as it should be empty",
+        "One row is unaccounted for, so the run needs a look"
+      ],
+      "answer": 3,
+      "explanation": "Every input row should end in exactly one place: clean, quarantined or removed as a duplicate. 90 + 5 + 4 is 99, not 100. One row vanished without a reason, which points to a bug such as a filter that drops rows silently.",
+      "wrongNotes": [
+        "A high share can still hide lost rows; the counts have to match exactly.",
+        "Not every missing row is lost: duplicates and quarantined rows have a known reason.",
+        "Rows in quarantine show that the rules are working; they are not a fault.",
+        ""
+      ],
+      "takeaway": "Rows in = clean + quarantined + duplicates, or something leaked."
+    }
+  ]
+}

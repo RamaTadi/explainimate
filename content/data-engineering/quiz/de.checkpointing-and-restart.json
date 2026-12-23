@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.checkpointing-and-restart",
+  "questions": [
+    {
+      "id": "de.checkpointing-and-restart.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A pipeline has steps 1 to 5 and saves a checkpoint after each step. It crashes during step 3. What does the restarted run do?",
+      "options": [
+        "Starts again from step 1, to be on the safe side",
+        "Skips steps 1 and 2, then starts step 3 again",
+        "Skips steps 1 to 3, then starts with step 4",
+        "Continues step 3 from the exact line that failed"
+      ],
+      "answer": 1,
+      "explanation": "The checkpoint is a saved list of finished steps. The restarted run reads it, finds steps 1 and 2, and skips them because their outputs are already in storage. Step 3 was never marked done, so it runs again from its beginning.",
+      "wrongNotes": [
+        "This is what happens without checkpoints, and it wastes the finished work.",
+        "",
+        "Step 3 did not finish, so it was never marked done and its output is not complete.",
+        "The checkpoint records finished steps, not a position inside a step."
+      ],
+      "takeaway": "A checkpoint is a save point between levels, not in the middle of one."
+    },
+    {
+      "id": "de.checkpointing-and-restart.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A job runs `save_checkpoint(step)` before it writes the step's output. After a crash and a restart, some output is missing and no step reports an error. Why?",
+      "options": [
+        "The checkpoint was too small to hold all of the step's output",
+        "The restart ran the step twice, so the two outputs cancelled out",
+        "The step was marked done before its output existed, so it was skipped",
+        "The crash deleted the checkpoint, so the job started from nothing"
+      ],
+      "answer": 2,
+      "explanation": "The crash fell between the note and the write, so the note claimed work that never happened. The restarted run trusted it and skipped the step. Writing first and marking done afterwards means that the worst case is doing one step twice.",
+      "wrongNotes": [
+        "A checkpoint holds only the names of finished steps, never their output.",
+        "The step did not run a second time at all; that is the problem.",
+        "",
+        "If the checkpoint were lost, every step would run again and nothing would be missing."
+      ],
+      "takeaway": "Do the work, then tick the box, never the other way round."
+    },
+    {
+      "id": "de.checkpointing-and-restart.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Step 3 had written half its output when the job crashed. The restart runs step 3 again. What must step 3 do so that the result is right?",
+      "options": [
+        "Append to its earlier output",
+        "Read back its earlier output and skip those rows",
+        "Leave its earlier output and write nothing",
+        "Overwrite its earlier output"
+      ],
+      "answer": 3,
+      "explanation": "The failed try may have left any amount of output behind. If the rerun replaces all of it, the leftovers do not matter, and running the step twice gives the same result as running it once. That property is called idempotent.",
+      "wrongNotes": [
+        "The first half would then be in the output twice.",
+        "Half-written output cannot be trusted, and this adds a lot of fragile logic.",
+        "The output would stay incomplete, and later steps would use it.",
+        ""
+      ],
+      "takeaway": "A step that can be restarted wipes its own table clean before it serves again."
+    }
+  ]
+}

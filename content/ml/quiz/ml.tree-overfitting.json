@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.tree-overfitting",
+  "questions": [
+    {
+      "id": "ml.tree-overfitting.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You measure a decision tree at several depths:\n`depth 2: train 0.25, validation 0.27`\n`depth 5: train 0.12, validation 0.16`\n`depth 12: train 0.01, validation 0.24`\nThese are errors. Which depth should you choose?",
+      "options": [
+        "Depth 5, as its validation error is lowest",
+        "Depth 12, as its training error is lowest",
+        "Depth 2, as its two errors are the closest",
+        "Depth 12, as it asks the most questions about each row"
+      ],
+      "answer": 0,
+      "explanation": "Validation error estimates how the tree does on new data, so it should make the choice. It falls from 0.27 to 0.16 and then rises to 0.24. The near-zero training error at depth 12 is a sign that the tree has memorised its rows.",
+      "wrongNotes": [
+        "",
+        "Training error always prefers the deepest tree, because that tree can memorise its rows.",
+        "A small gap is not enough; here both errors are high, so the tree is too simple.",
+        "More questions are not always better; the deepest ones follow accidents of the training sample."
+      ],
+      "takeaway": "Let validation error pick the depth; training error always votes for the deepest tree."
+    },
+    {
+      "id": "ml.tree-overfitting.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why do the deepest splits in a fully grown decision tree tend to hurt predictions on new data?",
+      "options": [
+        "They rest on all the rows, so they are too general",
+        "They repeat the first question, so they add nothing",
+        "They rest on very few rows, so they follow noise",
+        "They raise training error, so the tree gets worse at everything"
+      ],
+      "answer": 2,
+      "explanation": "Every split divides the rows, so a deep node may hold only two or three of them. A question chosen from so few rows often fits an accident, such as a mislabelled house. New data has different accidents, so that question misleads.",
+      "wrongNotes": [
+        "Each split divides the rows, so only the root sees all of them; deep nodes see a handful.",
+        "Deep splits do separate the remaining training rows; the trouble is that what they separate is often chance.",
+        "",
+        "Training error only goes down as the tree grows, which is why the damage is easy to miss."
+      ],
+      "takeaway": "The deeper the question, the fewer rows behind it, and the more it trusts luck."
+    },
+    {
+      "id": "ml.tree-overfitting.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Which action is post-pruning rather than pre-pruning?",
+      "options": [
+        "Stop splitting once a leaf would hold fewer than 10 rows",
+        "Grow the full tree, then remove branches that do not help validation error",
+        "Set a maximum depth of 4 before the tree starts growing",
+        "Require each split to bring a minimum improvement while growing"
+      ],
+      "answer": 1,
+      "explanation": "The words pre and post refer to when you limit the tree. Pre-pruning stops it while it is growing, using limits such as depth or rows per leaf. Post-pruning lets it grow fully, then cuts back branches whose removal does not make validation error worse.",
+      "wrongNotes": [
+        "A minimum leaf size stops growth early, which is pre-pruning.",
+        "",
+        "A depth limit set in advance keeps branches from ever growing, so there is nothing to cut back.",
+        "This check runs during growth and blocks weak splits, so it is also a way to stop early."
+      ],
+      "takeaway": "Pre-pruning stops the growth; post-pruning grows first, then trims."
+    }
+  ]
+}

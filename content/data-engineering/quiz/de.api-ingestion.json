@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.api-ingestion",
+  "questions": [
+    {
+      "id": "de.api-ingestion.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "An API returns 100 rows and a `next_cursor` value. What should the ingestion job do with the cursor?",
+      "options": [
+        "Send it with the next request to get the following page",
+        "Use it as the unique ID for the 100 rows just received",
+        "Wait that number of seconds before calling again",
+        "Send it as a password so that the API accepts the call"
+      ],
+      "answer": 0,
+      "explanation": "The API returns its data one page at a time. The cursor is a bookmark for where the next page starts, so you send it back and repeat. When a response has no cursor, there are no more pages and the loop ends.",
+      "wrongNotes": [
+        "",
+        "A cursor marks a place in the result list; the rows have their own IDs.",
+        "That is the job of the `Retry-After` header, which comes with a 429 answer.",
+        "A cursor is a bookmark, not a credential; access is checked separately."
+      ],
+      "takeaway": "A cursor is a bookmark: hand it back to turn the page, stop when there isn't one."
+    },
+    {
+      "id": "de.api-ingestion.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An ingestion job makes four calls that fail with 429, 503, 401 and a timeout. Which one should NOT be retried?",
+      "options": [
+        "429 Too Many Requests",
+        "503, a server error",
+        "The timeout",
+        "401 Unauthorized"
+      ],
+      "answer": 3,
+      "explanation": "Retries help only when time can fix the problem. A 401 means the credentials are missing or wrong, and the same request will fail in the same way every time. The job should stop and alert a person instead.",
+      "wrongNotes": [
+        "The API is only asking you to slow down, so waiting and trying again works.",
+        "Server errors (5xx) are often temporary, so a later try may succeed.",
+        "A timeout often comes from a short network or load problem that passes.",
+        ""
+      ],
+      "takeaway": "Retry what time can heal; alert on what only a person can fix."
+    },
+    {
+      "id": "de.api-ingestion.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "When the API answers 429, a job immediately calls again in a tight loop. It keeps getting 429 and finally gives up. What is the best change?",
+      "options": [
+        "Ask for larger pages so that fewer rows are left to read",
+        "Skip that page and carry on with the one that follows it",
+        "Wait as `Retry-After` says, or double the wait each time",
+        "Raise the retry cap so that the loop runs for much longer"
+      ],
+      "answer": 2,
+      "explanation": "429 means too many calls in a period, so calling again at once adds to the problem. Honouring `Retry-After`, or using exponential backoff (1, 2, 4, 8 seconds), gives the limit time to reset. A cap on tries then stops the job if the problem does not pass.",
+      "wrongNotes": [
+        "It may cut the number of calls a little, but instant retries would still hit the limit.",
+        "Skipping loses rows for good, and you need this page's cursor to reach the next one.",
+        "",
+        "More instant calls only keep the job over the limit; the missing part is waiting."
+      ],
+      "takeaway": "429 means slow down: wait, wait longer, then give up loudly."
+    }
+  ]
+}

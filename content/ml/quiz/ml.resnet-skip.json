@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.resnet-skip",
+  "questions": [
+    {
+      "id": "ml.resnet-skip.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A residual block's layers turn input x into F(x). What does the block output (before its final ReLU)?",
+      "options": [
+        "F(x) only",
+        "F(x) + x",
+        "F(x) × x",
+        "F(F(x))"
+      ],
+      "answer": 1,
+      "explanation": "A skip connection carries x around the layers and adds it back to their result. The layers therefore only need to learn the change to make to x, called the residual.",
+      "wrongNotes": [
+        "This is a plain block; without adding x back there is no skip connection.",
+        "",
+        "The shortcut is added, not multiplied; adding is what keeps a clean path for the gradient.",
+        "This runs the layers twice, while a skip connection goes around them."
+      ],
+      "takeaway": "A residual block keeps the original and adds an edit."
+    },
+    {
+      "id": "ml.resnet-skip.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In a residual block, training pushes all the layers' weights to zero, so F(x) = 0. What does the block do?",
+      "options": [
+        "It outputs all zeros and blocks the signal",
+        "It doubles x before the next block",
+        "It stops the network from training any further",
+        "It passes x through unchanged"
+      ],
+      "answer": 3,
+      "explanation": "The output is F(x) + x, so with F(x) = 0 only x remains. A block that is not needed can do this easily and cause no harm. That is why adding more residual blocks should not make a network worse.",
+      "wrongNotes": [
+        "This would happen in a plain network, but here the shortcut still carries x.",
+        "x is added once to F(x), which is zero, so there is no second copy.",
+        "The shortcut still carries both the signal and the gradient, so training goes on.",
+        ""
+      ],
+      "takeaway": "A useless residual block politely steps aside."
+    },
+    {
+      "id": "ml.resnet-skip.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A plain 56-layer network has a higher training error than a 20-layer one. What does this tell you?",
+      "options": [
+        "The deeper network is hard to train, not overfitting",
+        "The deeper network is overfitting the training data",
+        "The deeper network has too few weights for the task",
+        "The deeper network needs a smaller training set"
+      ],
+      "answer": 0,
+      "explanation": "Overfitting means low training error and high test error. Here even the training error is worse, so the deeper network fails to learn well, partly because gradients vanish over many layers. Skip connections address exactly this.",
+      "wrongNotes": [
+        "",
+        "An overfit network would have a very low training error, and this one is higher.",
+        "It has more layers and weights than the shallow one; it just cannot make good use of them.",
+        "Less data does not help the signal reach the early layers, which is the real obstacle."
+      ],
+      "takeaway": "Worse on its own training data? That is a training problem, not overfitting."
+    },
+    {
+      "id": "ml.resnet-skip.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "How do skip connections help the early layers of a very deep network learn?",
+      "options": [
+        "The gradient is made larger at every layer it passes",
+        "The early layers are frozen and need no gradient",
+        "The gradient has a route back that no layer shrinks",
+        "The gradient skips the loss and starts at the input"
+      ],
+      "answer": 2,
+      "explanation": "In a plain network the gradient is multiplied by each layer's factor in turn, and ten factors of 0.5 leave about 0.001. Because the block adds x, a copy of the gradient also travels back along the shortcut multiplied by 1. So early layers still receive a useful signal.",
+      "wrongNotes": [
+        "The shortcut multiplies by 1, so it preserves the signal and does not amplify it.",
+        "All layers are trained; the point is that a usable gradient reaches the early ones.",
+        "",
+        "The gradient always starts at the loss and flows back toward the input."
+      ],
+      "takeaway": "Skip connections are an express lane for the gradient."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.ci-cd-for-data",
+  "questions": [
+    {
+      "id": "de.ci-cd-for-data.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A pull request changes a transform, and one of its unit tests fails in CI. What happens to production?",
+      "options": [
+        "It gets the new code, and the failure is listed in a report",
+        "It stops running until somebody has fixed the failing test",
+        "It keeps running the last good version, as the merge is blocked",
+        "It gets the new code for staging data and the old code for the rest"
+      ],
+      "answer": 2,
+      "explanation": "CI runs its checks on the branch, before the change joins `main`, the version that production runs. A failed check blocks the merge. The broken code waits on its branch, and once a fix is pushed the checks run again.",
+      "wrongNotes": [
+        "If failures were only reported, CI would not protect production at all.",
+        "The problem is held on the branch, so production is not affected.",
+        "",
+        "Nothing is deployed before the merge, not even to staging."
+      ],
+      "takeaway": "Red checks stay on the branch; only green reaches `main`."
+    },
+    {
+      "id": "de.ci-cd-for-data.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A bad transform ran in production for two days. The team reverts the commit, and the old code is deployed. The dashboard still shows wrong numbers for those two days. Why?",
+      "options": [
+        "A revert undoes the code, but not the rows it already wrote",
+        "A revert takes effect only on the next pull request",
+        "A revert removes the tests, so the checks no longer run",
+        "A revert restores the data, but dashboards need a restart"
+      ],
+      "answer": 0,
+      "explanation": "Git stores code, while the wrong rows sit in warehouse tables. Going back to the good version only makes future runs correct. The two affected days must be rerun with the good code, which is safe if the tasks do not duplicate data when rerun.",
+      "wrongNotes": [
+        "",
+        "The revert was deployed through the normal path, so the good code is already live.",
+        "Reverting one commit undoes that change; the CI checks stay in place.",
+        "This assumes git holds the data; it only tracks the code."
+      ],
+      "takeaway": "Rollback in data takes two steps: revert the code, then rerun the days."
+    },
+    {
+      "id": "de.ci-cd-for-data.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "CI should build the changed models and run data tests on them. Where should it write its tables?",
+      "options": [
+        "In production, as only real tables give a true test",
+        "In a separate, throwaway CI schema",
+        "Nowhere, as tests should only read the code",
+        "In the developer's own files on their laptop"
+      ],
+      "answer": 1,
+      "explanation": "The change has not been checked yet, so it must not touch anything that others rely on. A CI schema is a separate set of tables that can be built from sample data, tested and thrown away. Production tables stay untouched.",
+      "wrongNotes": [
+        "An untested change could then damage the tables that people are using.",
+        "",
+        "Linting reads code, but data tests need built tables to check.",
+        "CI runs automatically on each change and cannot depend on one person's computer."
+      ],
+      "takeaway": "Test in a sandbox you can throw away, never in production tables."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.data-transformation-basics",
+  "questions": [
+    {
+      "id": "de.data-transformation-basics.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A step takes each order's `amount` and adds a `size` column holding `'large'` or `'small'`. Which kind of transformation is this?",
+      "options": [
+        "Filter",
+        "Aggregate",
+        "Join",
+        "Enrich"
+      ],
+      "answer": 3,
+      "explanation": "Enriching adds a new column worked out from what is already there, such as a label or a converted currency. The number of rows does not change; each row just knows more about itself.",
+      "wrongNotes": [
+        "A filter removes rows that fail a condition, but here every row stays.",
+        "An aggregate squeezes many rows into one summary row, but here each order keeps its own row.",
+        "A join brings columns from another table by a shared key; this column is computed from data already in the row.",
+        ""
+      ],
+      "takeaway": "Filter drops rows, join borrows columns, enrich computes columns, aggregate squashes rows."
+    },
+    {
+      "id": "de.data-transformation-basics.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "You join 1,000 orders to a `customers` table on `customer_id`, expecting one customer per order. The result has 1,300 rows. What most likely happened?",
+      "options": [
+        "Some orders have no matching customer",
+        "Some customer ids appear more than once in `customers`",
+        "The join added new columns, which counts as rows",
+        "Some orders were cancelled before the join"
+      ],
+      "answer": 1,
+      "explanation": "A join outputs one row for every matching pair. If a customer id is listed twice, each of that customer's orders matches twice and appears twice. Revenue summed afterwards would be too high.",
+      "wrongNotes": [
+        "Missing matches would drop rows in an inner join or leave the count the same in a left join, not add rows.",
+        "",
+        "A join does widen the table, but extra columns never change the row count.",
+        "Cancelled orders would be fewer rows if filtered, and no change if not."
+      ],
+      "takeaway": "If a join grows your table, check whether the key you joined on is really unique."
+    },
+    {
+      "id": "de.data-transformation-basics.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A query joins 10 million orders to customers, then keeps only the 1 million paid ones. The output is right, but the job is slow. What is the best change?",
+      "options": [
+        "Group the orders by city before the join",
+        "Join first, then filter in a separate query",
+        "Filter to paid orders before the join",
+        "Add the labels and extra columns before the join"
+      ],
+      "answer": 2,
+      "explanation": "Joins are usually the most expensive step, and their cost depends on how many rows flow in. Filtering first gives the join 1 million rows instead of 10 million, with the same final result.",
+      "wrongNotes": [
+        "The city comes from the customers table, so it does not exist before the join.",
+        "Splitting the query still sends all 10 million rows through the expensive join.",
+        "",
+        "More columns make each row heavier, so the join has more data to carry, not less."
+      ],
+      "takeaway": "Filter early: don't carry rows through a join only to throw them away."
+    },
+    {
+      "id": "de.data-transformation-basics.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A pipeline first groups orders into revenue per city. A later step tries to keep only orders above 50. Why can that step not work?",
+      "options": [
+        "Single orders no longer exist after grouping",
+        "A filter may only be used once per pipeline",
+        "Grouping sorts the rows, which breaks filters",
+        "The city totals are always smaller than 50"
+      ],
+      "answer": 0,
+      "explanation": "Aggregating replaces many order rows with one summary row per city. The individual amounts are gone, so there is nothing left to test against 50. Work on single rows must come before the grouping.",
+      "wrongNotes": [
+        "",
+        "There is no such limit; you can filter at any point where the needed rows still exist.",
+        "Row order does not matter to a filter, which tests each row on its own.",
+        "Totals can be any size, and filtering totals would answer a different question anyway."
+      ],
+      "takeaway": "Aggregate last: once you have the total, you can't get the ingredients back."
+    }
+  ]
+}

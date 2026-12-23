@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.layer-norm",
+  "questions": [
+    {
+      "id": "ml.layer-norm.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Picture activations as a grid: rows are examples, columns are features. In which direction does each method normalize?",
+      "options": [
+        "Batch norm along each row; layer norm down each column",
+        "Layer norm along each row; batch norm down each column",
+        "Both down each column, but layer norm skips the learned scale",
+        "Both over the whole grid, but at different points in training"
+      ],
+      "answer": 1,
+      "explanation": "Layer norm takes one example and rescales that example's own feature values. Batch norm takes one feature and rescales it using all the examples in the mini-batch. The formula is the same; only the direction changes.",
+      "wrongNotes": [
+        "The names invite this swap, but batch norm needs the batch, which means going across examples.",
+        "",
+        "Both have a learned scale and shift; the direction is what differs.",
+        "Neither uses one mean for the whole grid; each works on one row or one column at a time."
+      ],
+      "takeaway": "Batch norm compares you with the batch; layer norm compares you with yourself."
+    },
+    {
+      "id": "ml.layer-norm.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A model must serve one request at a time and behave exactly as it did in training. Why does layer norm fit well?",
+      "options": [
+        "It saves running averages in training and reuses them when serving",
+        "It has no learned values, so nothing can differ when serving",
+        "It is switched off when serving, so nothing is normalized",
+        "It uses only the example itself, so batch size does not matter"
+      ],
+      "answer": 3,
+      "explanation": "Layer norm computes the mean and spread from the one example's own features. No other examples are involved, so a batch of 1 works and nothing has to change between training and inference. Batch norm would have to switch to stored averages.",
+      "wrongNotes": [
+        "That describes batch norm, which needs saved averages because a single request has no batch.",
+        "Layer norm does learn a scale and shift; what it avoids is depending on other examples.",
+        "It stays on and does the same computation in both phases.",
+        ""
+      ],
+      "takeaway": "Layer norm needs no neighbours, so one example is enough."
+    },
+    {
+      "id": "ml.layer-norm.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team trains a batch-norm network with only 2 examples per batch, and training is unstable. What is the likely cause?",
+      "options": [
+        "Each feature's mean and spread are estimated from just 2 values",
+        "Each example's mean and spread are estimated from just 2 features",
+        "The running averages are used in training, and they are out of date",
+        "The learned scale and shift need at least one value per class"
+      ],
+      "answer": 0,
+      "explanation": "Batch norm goes down each column, so with 2 examples every feature's statistics come from 2 numbers. Those estimates swing wildly from batch to batch. Layer norm avoids this because its statistics come from the example's own features.",
+      "wrongNotes": [
+        "",
+        "Batch norm does not average over an example's features; that is layer norm.",
+        "Running averages are for inference; training uses the current batch's own statistics.",
+        "The scale and shift are per feature and have nothing to do with classes."
+      ],
+      "takeaway": "Batch norm is only as steady as its batch is big."
+    }
+  ]
+}

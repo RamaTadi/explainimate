@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.dbt-what-and-why",
+  "questions": [
+    {
+      "id": "de.dbt-what-and-why.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which part of ELT (extract, load, transform) does dbt handle?",
+      "options": [
+        "Only the load",
+        "The extract and the load",
+        "All three steps",
+        "Only the transform"
+      ],
+      "answer": 3,
+      "explanation": "dbt starts where loading ends. The raw tables are already in the warehouse, and dbt turns them into clean ones using SQL. Separate tools or scripts bring the data in.",
+      "wrongNotes": [
+        "Loading raw data is done by ingestion tools before dbt starts.",
+        "These move data from the sources to the warehouse, and dbt never touches the source systems.",
+        "This is the common trap: dbt works only on data that is already in the warehouse.",
+        ""
+      ],
+      "takeaway": "dbt is the T: it cooks what others have already delivered."
+    },
+    {
+      "id": "de.dbt-what-and-why.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You run a dbt model that sums a billion rows, from a small laptop. Where are the rows processed?",
+      "options": [
+        "On the laptop, which downloads and sums them",
+        "In the warehouse, which runs the SQL dbt sends",
+        "On a dbt server, which holds a copy of the table",
+        "Half on the laptop and half in the warehouse"
+      ],
+      "answer": 1,
+      "explanation": "dbt compiles your `SELECT` into a full statement and sends it as text. The warehouse reads the table, computes the sum and stores the result. So the laptop's size does not matter.",
+      "wrongNotes": [
+        "Only SQL text leaves the laptop; the rows never pass through dbt.",
+        "",
+        "dbt keeps no copy of your data; it is closer to a compiler than to a processing engine.",
+        "The work is not shared; dbt writes and sends SQL, and the warehouse does all the computing."
+      ],
+      "takeaway": "dbt writes the orders; the warehouse does the heavy lifting."
+    },
+    {
+      "id": "de.dbt-what-and-why.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A model file `daily_revenue.sql` contains only a `SELECT`. After `dbt run`, a view called `daily_revenue` exists. Where did the `CREATE VIEW` come from?",
+      "options": [
+        "The warehouse creates a view for any `SELECT`",
+        "The developer must have run it by hand first",
+        "dbt wrapped the `SELECT` in it when compiling",
+        "The ingestion tool made it with the raw tables"
+      ],
+      "answer": 2,
+      "explanation": "In dbt you describe what the result should contain, not how to save it. dbt adds the saving statement and names the result after the file. This keeps each model a simple, readable query.",
+      "wrongNotes": [
+        "A plain `SELECT` just returns rows; something has to ask for the result to be saved.",
+        "No manual step is needed; saving the result is dbt's job.",
+        "",
+        "Ingestion loads raw data and knows nothing about your model files."
+      ],
+      "takeaway": "You write the SELECT; dbt writes the CREATE around it."
+    },
+    {
+      "id": "de.dbt-what-and-why.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A team already runs its transformations as SQL scripts by hand, and the warehouse is fast enough. What does moving them to dbt mainly add?",
+      "options": [
+        "Reviewed files, automatic run order, tests and docs",
+        "Faster queries, as dbt has its own engine",
+        "Direct connections to the source systems",
+        "A way to transform data without using SQL"
+      ],
+      "answer": 0,
+      "explanation": "dbt brings software habits to warehouse SQL. Models are files in version control, dependencies give the run order, and tests and descriptions live beside the code. The computing itself stays the same.",
+      "wrongNotes": [
+        "",
+        "The same warehouse runs the same kind of SQL, so dbt brings no extra computing power.",
+        "Extracting from sources is not part of dbt, so another tool is still needed.",
+        "dbt models are SQL; that is what the team would be writing."
+      ],
+      "takeaway": "dbt doesn't make SQL faster; it makes SQL manageable."
+    }
+  ]
+}

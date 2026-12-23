@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.file-format-comparison",
+  "questions": [
+    {
+      "id": "de.file-format-comparison.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Analysts query a table with billions of rows, using 3 of its 60 columns. Which file format fits best?",
+      "options": [
+        "CSV",
+        "JSON",
+        "Avro",
+        "Parquet"
+      ],
+      "answer": 3,
+      "explanation": "Parquet stores each column together. A query can read just the 3 columns it needs and skip the other 57. Similar values side by side also compress well.",
+      "wrongNotes": [
+        "It is plain text stored by rows, so every query must read and parse all 60 columns.",
+        "It repeats every key name in every record, which makes it even bigger to scan.",
+        "It is compact, but it stores whole records together, so each one must be decoded to get 3 columns.",
+        ""
+      ],
+      "takeaway": "Few columns, many rows: go columnar with Parquet."
+    },
+    {
+      "id": "de.file-format-comparison.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Events arrive one at a time from a message queue, and new fields are added now and then. Which format suits landing them?",
+      "options": [
+        "Parquet",
+        "Avro",
+        "CSV",
+        "JSON"
+      ],
+      "answer": 1,
+      "explanation": "Avro is a compact row format, so one record can be appended as soon as it arrives. It also carries its schema and has clear rules for changing it. Old and new records can then be read together.",
+      "wrongNotes": [
+        "It has to collect a large group of rows before writing, which does not fit records arriving one by one.",
+        "",
+        "It carries no schema, so an added field can silently shift or confuse the columns.",
+        "It can take single records, but it is large and enforces no schema as the fields change."
+      ],
+      "takeaway": "Avro for writing row by row, Parquet for reading column by column."
+    },
+    {
+      "id": "de.file-format-comparison.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "The same table takes about 10 MB as CSV and 33 MB as JSON Lines. What is the main reason for the difference?",
+      "options": [
+        "JSON writes numbers as text and CSV as binary",
+        "CSV compresses its data and JSON does not",
+        "JSON repeats every column name in every record",
+        "CSV drops the columns that are rarely used"
+      ],
+      "answer": 2,
+      "explanation": "In CSV the names appear once in the header. In JSON Lines, each record is self-describing, so `\"customer_id\":` is written again for every row. That is handy for nested API data but costly for large tables.",
+      "wrongNotes": [
+        "Both formats write numbers as text characters, so this does not explain the gap.",
+        "Neither is compressed by itself; CSV is just plain text with commas.",
+        "",
+        "CSV keeps every column; it just names each one only once, at the top."
+      ],
+      "takeaway": "JSON introduces itself in every row; CSV does it once."
+    },
+    {
+      "id": "de.file-format-comparison.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why can you easily append one record to an Avro file but not to a Parquet file?",
+      "options": [
+        "Parquet gathers many rows and writes them column by column",
+        "Parquet has no schema, so it cannot check a new record",
+        "Parquet is a text format, so new records must be parsed",
+        "Parquet compresses data, and Avro files are never compressed"
+      ],
+      "answer": 0,
+      "explanation": "Avro keeps each record whole, so a new one can go right after the last. Parquet places all values of a column together, which only works once it has collected a group of rows. That is the price of fast column reads.",
+      "wrongNotes": [
+        "",
+        "Parquet does carry a schema, in its footer.",
+        "Parquet is binary; CSV and JSON are the text formats.",
+        "Avro can be compressed too, so this is not what separates them."
+      ],
+      "takeaway": "Columns read fast because rows were made to wait and line up first."
+    }
+  ]
+}

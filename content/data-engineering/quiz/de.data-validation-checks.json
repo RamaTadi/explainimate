@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.data-validation-checks",
+  "questions": [
+    {
+      "id": "de.data-validation-checks.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A daily load of 1,000 orders has 3 rows with a missing `order_id`. All other checks pass. What should the pipeline do?",
+      "options": [
+        "Quarantine the 3 rows, publish the rest and alert",
+        "Fail the run so that nothing is published",
+        "Delete the 3 rows and publish the rest",
+        "Publish all 1,000 rows and fix them later"
+      ],
+      "answer": 0,
+      "explanation": "The response follows the scope of the problem. A few bad rows go to a quarantine table with the reason, so they can be fixed and replayed. The good rows are not held back, and the counts still add up.",
+      "wrongNotes": [
+        "",
+        "Stopping everything suits a batch that looks broken, but 3 bad rows in 1,000 is a row problem.",
+        "Silent deletion loses data nobody will ever know about or repair.",
+        "Known bad rows would reach the people who trust the table before anyone repairs them."
+      ],
+      "takeaway": "A few bad apples: set them aside with a label. A bad crate: refuse the delivery."
+    },
+    {
+      "id": "de.data-validation-checks.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A file that normally has 1,000 orders arrives with 4. All 4 rows are perfectly valid. The pipeline only has row checks. What happens?",
+      "options": [
+        "It fails, as row checks notice the missing rows",
+        "It quarantines the 4 rows as suspicious",
+        "It publishes an almost empty day with no warning",
+        "It fills in the missing rows from yesterday"
+      ],
+      "answer": 2,
+      "explanation": "Row checks test each row on its own, and all 4 pass. The problem only shows when you look at the load as a whole. That is why a batch check, such as a minimum row count, is needed too.",
+      "wrongNotes": [
+        "Row checks look at each row alone, and a row that never arrived cannot fail a check.",
+        "Rows go to quarantine only when they break a rule, and these 4 are valid.",
+        "",
+        "Checks only judge data; they never invent or copy rows."
+      ],
+      "takeaway": "A row check can't see a row that never arrived; count the batch too."
+    },
+    {
+      "id": "de.data-validation-checks.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team runs its data checks right after the dashboard table is refreshed each morning. The checks work and find real problems. What is wrong with this design?",
+      "options": [
+        "Checks cannot run on a table that was refreshed",
+        "Readers see the bad data before a check can stop it",
+        "The checks slow down the source application",
+        "Checks should run only on the raw source system"
+      ],
+      "answer": 1,
+      "explanation": "Checks belong in a staging area, before publishing. There, a failed batch can stop the run and yesterday's good table stays in place. After publishing, a check can only tell you how wrong the dashboard already is.",
+      "wrongNotes": [
+        "Checks are ordinary queries and run fine there; the trouble is that they run too late.",
+        "",
+        "They query the dashboard table, not the source application's database.",
+        "The source is not yours to gate; the useful spot is your staging area just before publishing."
+      ],
+      "takeaway": "Check, then publish: a guard behind the door only counts who got in."
+    }
+  ]
+}

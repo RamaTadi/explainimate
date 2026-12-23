@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.data-quality-basics",
+  "questions": [
+    {
+      "id": "de.data-quality-basics.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "An orders table contains order 101 twice, so revenue is counted twice. Which dimension of data quality is broken?",
+      "options": [
+        "Completeness",
+        "Timeliness",
+        "Uniqueness",
+        "Accuracy"
+      ],
+      "answer": 2,
+      "explanation": "Uniqueness asks whether each real thing appears exactly once. One real order has two rows, so every sum over the table counts it twice. The check is to count how often each `order_id` occurs.",
+      "wrongNotes": [
+        "This is about missing data; here there is too much of it.",
+        "This is about data being fresh enough; the age of the rows is not the issue.",
+        "",
+        "The values in the row are true; the row just appears once too often."
+      ],
+      "takeaway": "One real order, one row: that is uniqueness."
+    },
+    {
+      "id": "de.data-quality-basics.mcq2",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "An order is stored with amount 400, but the customer really paid 40. Why is this kind of defect the hardest to detect?",
+      "options": [
+        "The value looks normal, so you need a trusted source to compare with",
+        "The value is out of range, so the checks refuse to look at the row",
+        "The value is a duplicate, so it is hidden behind the other row",
+        "The value is missing, so there is nothing that could be checked"
+      ],
+      "answer": 0,
+      "explanation": "This is accuracy: does the value match reality? Nothing inside the table gives it away, since 400 is a plausible price. A range check catches only impossible values. Only a comparison, for example with the payment system, shows the difference.",
+      "wrongNotes": [
+        "",
+        "400 is a perfectly possible amount, so a range check lets it pass.",
+        "There is only one such row; it is simply wrong.",
+        "There is a value, and that is why a null check does not help."
+      ],
+      "takeaway": "Accuracy can't be judged from inside the table."
+    },
+    {
+      "id": "de.data-quality-basics.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Every row in a table is complete, unique and correct. The dashboard needs yesterday's orders by 06:00, but the last load was three days ago. Which dimension fails?",
+      "options": [
+        "Consistency",
+        "Timeliness",
+        "Accuracy",
+        "None, as every row is correct"
+      ],
+      "answer": 1,
+      "explanation": "Data quality means that the data is fit for its purpose. Perfect rows that arrive too late do not help the person who needs them at 06:00. The check is the time since the last successful load, compared with an agreed limit.",
+      "wrongNotes": [
+        "This asks whether the same fact is written the same way everywhere, which holds here.",
+        "",
+        "The rows that are there match reality; they are just old.",
+        "Quality means fit for use, and this data cannot answer today's question."
+      ],
+      "takeaway": "Right data at the wrong time is still bad data."
+    },
+    {
+      "id": "de.data-quality-basics.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Country is stored as `IN` in most rows but as `India` in some. A report grouped by country shows them as two countries. Which check would find this?",
+      "options": [
+        "Count the null values in the column",
+        "Count the duplicated `order_id` values",
+        "Measure the time since the last load",
+        "Compare each value with an allowed list"
+      ],
+      "answer": 3,
+      "explanation": "This is a consistency problem: the same fact is written in two ways, so a group-by sees two different texts. An allowed list such as `IN`, `US`, `UK` flags `India` at once, and it can then be mapped to the standard code.",
+      "wrongNotes": [
+        "None of these values is missing, so the null count stays at zero.",
+        "Each order appears once; the problem is how the country is written.",
+        "Fresh data can contain both spellings just as well.",
+        ""
+      ],
+      "takeaway": "One fact, one spelling: enforce it with an allowed list."
+    }
+  ]
+}

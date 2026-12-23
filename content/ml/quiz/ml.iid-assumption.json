@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.iid-assumption",
+  "questions": [
+    {
+      "id": "ml.iid-assumption.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A random train/test split assumes rows are 'i.i.d.'. What does the 'independent' part mean?",
+      "options": [
+        "One row tells you nothing about another",
+        "Every row comes from the same population",
+        "Every feature is unrelated to the others",
+        "The label does not depend on the features"
+      ],
+      "answer": 0,
+      "explanation": "Independent means knowing one row gives you no clue about another. Identically distributed means that all rows come from the same population. When both hold, any random slice looks like any other, and a shuffled split is a fair test.",
+      "wrongNotes": [
+        "",
+        "That is the 'identically distributed' part of the name.",
+        "It is about rows, not columns; features may well be related.",
+        "If that were true, there would be nothing for the model to learn."
+      ],
+      "takeaway": "i.i.d.: no row whispers about another, and all come from the same crowd."
+    },
+    {
+      "id": "ml.iid-assumption.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "You shuffle two years of daily sales and split at random. The test score is excellent, but live forecasts are poor. Why?",
+      "options": [
+        "Shuffling removed the dates from the training rows",
+        "The test set was too large for a daily forecast",
+        "Test days had training days on both sides of them",
+        "Daily sales are too random for any model to learn"
+      ],
+      "answer": 2,
+      "explanation": "Sales on one day are close to those of the days around it. With training days before and after, the model could almost read off the answer. In real use there is no day after, so the shuffled test measured an easier job.",
+      "wrongNotes": [
+        "The dates are still there; the trouble is which days ended up in which set.",
+        "The size is not the problem; its days were surrounded by days the model knew.",
+        "",
+        "The model did learn, but the test was easier than the real task."
+      ],
+      "takeaway": "Filling a gap is easy; predicting tomorrow is the real exam."
+    },
+    {
+      "id": "ml.iid-assumption.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You need training, validation and test sets for daily sales. How should you divide the time line?",
+      "options": [
+        "Newest days train, next validate, oldest test",
+        "Oldest days train, next validate, newest test",
+        "Split off the test by date, then shuffle the rest",
+        "Take every third day in turn for each of the sets"
+      ],
+      "answer": 1,
+      "explanation": "In production you learn from the past and predict what comes next. Cutting twice in time order copies this for tuning and for the final test. The scores will usually be lower than after shuffling, but they are honest.",
+      "wrongNotes": [
+        "The model would learn from the future and be tested on the past, the reverse of real use.",
+        "",
+        "The validation days would then sit among training days, so tuning gets a flattering score.",
+        "Each test day would then have neighbours in training, so the future leaks in."
+      ],
+      "takeaway": "Train on yesterday, tune on today, test on tomorrow."
+    }
+  ]
+}

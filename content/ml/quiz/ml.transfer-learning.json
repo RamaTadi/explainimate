@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.transfer-learning",
+  "questions": [
+    {
+      "id": "ml.transfer-learning.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In transfer learning, what does it mean to freeze a pretrained layer?",
+      "options": [
+        "Its weights are reset to random values",
+        "Its weights are not updated during training",
+        "Its outputs are ignored by the layers after it",
+        "Its weights are removed from the network"
+      ],
+      "answer": 1,
+      "explanation": "A frozen layer still takes part in the forward pass, turning images into useful features. Training simply does not change its weights. This keeps what was learned from the large dataset and leaves far fewer weights to learn from your small one.",
+      "wrongNotes": [
+        "That throws away the learned features; freezing exists to keep them.",
+        "",
+        "A frozen layer still processes every image and passes features on; only its learning is switched off.",
+        "Only the old head is removed; frozen layers stay and do most of the work."
+      ],
+      "takeaway": "Frozen means still working, but no longer learning."
+    },
+    {
+      "id": "ml.transfer-learning.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You have 400 labelled photos of 5 flower types and a CNN pretrained on a million everyday photos in 1,000 classes. What is the best first step?",
+      "options": [
+        "Keep the 1,000-class head and train only the early layers",
+        "Replace the head with 5 outputs and train every layer hard",
+        "Start from random weights and train only on your 400 photos",
+        "Replace the head with 5 outputs and train only that head"
+      ],
+      "answer": 3,
+      "explanation": "The pretrained layers already detect edges, colours and textures, which are useful for flowers too. Only the last layer, the head, is tied to the old 1,000 classes, so you swap it. Training just the head means learning few weights, which suits a small dataset.",
+      "wrongNotes": [
+        "The old head answers for the original classes, and the early layers hold general features that already transfer well.",
+        "Unfreezing everything means learning millions of weights from 400 photos, which invites overfitting.",
+        "This avoids unrelated classes, but a deep network would memorise 400 photos and overfit.",
+        ""
+      ],
+      "takeaway": "Little data, similar images: keep the body, swap the head."
+    },
+    {
+      "id": "ml.transfer-learning.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A frozen network with a new head works fairly well. You then unfreeze the later layers and use a large learning rate, and accuracy collapses. What most likely happened?",
+      "options": [
+        "Large updates destroyed the useful pretrained features",
+        "Large updates froze the later layers again",
+        "Large updates turned the new head back into the old one",
+        "Large updates were too small a change for the layers to learn"
+      ],
+      "answer": 0,
+      "explanation": "Pretrained weights already hold good features, so fine-tuning should only adjust them. A large learning rate moves the weights far at each step and overwrites those features. That is why fine-tuning uses a small learning rate.",
+      "wrongNotes": [
+        "",
+        "The learning rate sets the size of each step; it does not decide which layers are allowed to change.",
+        "The 1,000-class head was removed, and no update can bring it back.",
+        "This is backwards: a large learning rate changes the weights a lot at each step."
+      ],
+      "takeaway": "Fine-tuning is polishing, not demolition: use small steps."
+    },
+    {
+      "id": "ml.transfer-learning.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You have more data now and want to fine-tune some layers. Why unfreeze the later layers before the early ones?",
+      "options": [
+        "Early layers hold specific features, while later ones are more general",
+        "Early layers hold no weights, while later ones hold all of them",
+        "Early layers hold general features, while later ones are more specific",
+        "Early layers can never be trained again, while later ones can"
+      ],
+      "answer": 2,
+      "explanation": "A CNN builds up from simple to complex. Early layers detect edges, colours and textures that help with almost any photo, so they rarely need changing. Later layers detect parts closer to the original task, so they gain most from adjusting to yours.",
+      "wrongNotes": [
+        "This reverses the hierarchy: edges and textures come first, and task-specific parts come later.",
+        "Every one of these layers has learned weights; the difference is what they detect.",
+        "",
+        "Any layer can be unfrozen, and with plenty of very different images you may train them all."
+      ],
+      "takeaway": "Edges are the same everywhere; adapt the specific layers first."
+    }
+  ]
+}

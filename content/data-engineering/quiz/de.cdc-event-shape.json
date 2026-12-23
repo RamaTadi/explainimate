@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.cdc-event-shape",
+  "questions": [
+    {
+      "id": "de.cdc-event-shape.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In change data capture, how does a delete in the source appear in the event stream?",
+      "options": [
+        "As its own event, with nothing in `before` and the old row in `after`",
+        "As its own event, with the old row in `before` and nothing in `after`",
+        "As an update event whose `after` image has every column set to null",
+        "As no event at all, since the row is no longer there to be read"
+      ],
+      "answer": 1,
+      "explanation": "An event describes a change, not a row's current state. For a delete, the row existed before and does not exist after, so `before` is filled and `after` is empty. The loader takes the key from `before` to know which row to remove.",
+      "wrongNotes": [
+        "This is the shape of an insert, where a row exists only after the change.",
+        "",
+        "The event has its own operation type, and `after` is empty rather than a row of nulls.",
+        "That is true of timestamp polling, but CDC records the delete itself as a change."
+      ],
+      "takeaway": "Insert: only after. Delete: only before. Update: both."
+    },
+    {
+      "id": "de.cdc-event-shape.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "The target table has stored position 41 as the last one applied for customer 1. An event for customer 1 arrives with position 38. What should the loader do?",
+      "options": [
+        "Apply it, because events must never be thrown away",
+        "Apply it, because it arrived after the other event",
+        "Skip it, because a newer change has already been applied",
+        "Delete the row, because the positions do not match"
+      ],
+      "answer": 2,
+      "explanation": "The position only grows in the source's log, so 38 happened before 41. The event is a repeat or arrived late. Skipping anything not newer than the stored position keeps the target at its latest state, however often the pipeline retries.",
+      "wrongNotes": [
+        "Applying it would overwrite newer data with an older version of the row.",
+        "Arrival order can be wrong; the position in the source log gives the true order.",
+        "",
+        "A lower position only means an old event; it says nothing about deleting."
+      ],
+      "takeaway": "Trust the log position, not the time of arrival."
+    },
+    {
+      "id": "de.cdc-event-shape.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A loader applies every CDC event as an upsert of the `after` image. The target slowly gathers customers who no longer exist in the source. What is missing?",
+      "options": [
+        "A second upsert, using the row held in `before`",
+        "A larger batch, so that all the events arrive together",
+        "A check for duplicates, using the key in `after`",
+        "Handling for delete events, using the key in `before`"
+      ],
+      "answer": 3,
+      "explanation": "An upsert inserts or updates a row, but it can never remove one. A delete event has an empty `after`, so this loader has nothing to write and the old row stays. The loader needs a separate branch that removes, or marks as deleted, the row whose key is in `before`.",
+      "wrongNotes": [
+        "This would write the old version of the row back, which keeps the deleted customers.",
+        "Batch size does not matter if deletes are never turned into deletes.",
+        "The upsert already prevents duplicate rows; the extra ones are rows that should be gone.",
+        ""
+      ],
+      "takeaway": "Upserts only add and change; deletes need their own branch."
+    },
+    {
+      "id": "de.cdc-event-shape.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The target has customer 7 with city Pune. The loader applies the same update event twice: after image city Mumbai, position 50. It upserts by key and skips positions that are not newer. What is the result?",
+      "options": [
+        "One row for customer 7, with city Mumbai",
+        "Two rows for customer 7, both with city Mumbai",
+        "One row for customer 7, back to city Pune",
+        "Two rows for customer 7, one for each city"
+      ],
+      "answer": 0,
+      "explanation": "The first copy finds the key and changes the city to Mumbai, and stores position 50. The second copy has position 50, which is not newer, so it is skipped. Applying the event twice gives the same table as applying it once, so retries are safe.",
+      "wrongNotes": [
+        "",
+        "An upsert by key updates the existing row, so a second row is never added.",
+        "Replaying an update does not undo it; the second copy is skipped.",
+        "Keeping old versions is a separate design; this loader overwrites the row."
+      ],
+      "takeaway": "Key + position = replay an event as often as you like."
+    }
+  ]
+}

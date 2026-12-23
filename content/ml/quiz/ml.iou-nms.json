@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.iou-nms",
+  "questions": [
+    {
+      "id": "ml.iou-nms.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Two boxes each have an area of 10 and overlap in an area of 5. What is their IoU (intersection over union)?",
+      "options": [
+        "5 / 20, exactly 0.25",
+        "5 / 10, exactly 0.5",
+        "15 / 5, exactly 3",
+        "5 / 15, about 0.33"
+      ],
+      "answer": 3,
+      "explanation": "The overlap is 5. The union is 10 + 10 − 5 = 15, because adding both areas counts the overlap twice. So IoU is 5 / 15, about 0.33, which would miss the common 0.5 mark for a correct box.",
+      "wrongNotes": [
+        "The union counts the overlap once, so you subtract 5 from 20.",
+        "This divides by one box only; the union covers both.",
+        "This is upside down; IoU is never above 1.",
+        ""
+      ],
+      "takeaway": "Shared area over total area, with the overlap counted only once."
+    },
+    {
+      "id": "ml.iou-nms.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A detector gives three boxes on one cat (0.95, 0.88, 0.70) that overlap heavily, and one box on another cat (0.60) far away. What is left after non-max suppression?",
+      "options": [
+        "Only the 0.95 box",
+        "The 0.95 box and the 0.60 box",
+        "The 0.95 and 0.88 boxes",
+        "All four of the boxes"
+      ],
+      "answer": 1,
+      "explanation": "The method keeps the best box, 0.95, and removes the boxes that overlap it above the IoU threshold. The distant box barely overlaps it, so it stays. It is then the highest one left and is kept too.",
+      "wrongNotes": [
+        "The box on the other cat does not overlap it, so it survives and is kept in its turn.",
+        "",
+        "The 0.88 box overlaps the best one heavily, so it is removed as a duplicate.",
+        "The method exists to remove the near-copies on the first cat."
+      ],
+      "takeaway": "Keep the best, drop its near-copies, repeat."
+    },
+    {
+      "id": "ml.iou-nms.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "In crowd photos, a detector often finds one person where two people overlap. Which change to non-max suppression may help?",
+      "options": [
+        "Lower the IoU threshold for removing boxes",
+        "Sort the boxes from lowest to highest score",
+        "Raise the IoU threshold for removing boxes",
+        "Run the suppression step twice in a row"
+      ],
+      "answer": 2,
+      "explanation": "The second person's box overlaps the first one's, so it is removed as if it were a duplicate. A higher threshold removes only boxes that overlap even more, so it can survive. The price is that some true duplicates may survive as well.",
+      "wrongNotes": [
+        "This removes boxes even at small overlaps, so more real people would vanish.",
+        "Then weak boxes would be kept first and would remove the better ones.",
+        "",
+        "The boxes that survive already pass the rule, so a second run changes nothing."
+      ],
+      "takeaway": "Too low merges neighbours; too high keeps duplicates."
+    }
+  ]
+}

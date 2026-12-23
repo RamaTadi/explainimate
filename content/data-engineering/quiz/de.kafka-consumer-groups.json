@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.kafka-consumer-groups",
+  "questions": [
+    {
+      "id": "de.kafka-consumer-groups.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A topic has 4 partitions, and a consumer group has 5 members. What does the fifth member do?",
+      "options": [
+        "It shares a partition with another member",
+        "It sits idle as a standby",
+        "It gets a new fifth partition",
+        "It receives a copy of all the events"
+      ],
+      "answer": 1,
+      "explanation": "Kafka gives each partition to exactly one member of the group. With 4 partitions, only 4 members can have work. The fifth takes over if another member fails.",
+      "wrongNotes": [
+        "Within a group, a partition is read by exactly one member, which keeps its events in order.",
+        "",
+        "Joining a group does not create partitions; their number is set on the topic.",
+        "That happens for a separate group; members of one group split the events."
+      ],
+      "takeaway": "Four lanes, five drivers: one waits on the bench."
+    },
+    {
+      "id": "de.kafka-consumer-groups.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "The `analytics` team wants every event of a topic that the `billing` group already reads. What should it do?",
+      "options": [
+        "Join the `billing` group with more members",
+        "Ask the producers to send every event twice",
+        "Wait until `billing` has finished reading",
+        "Read the topic with its own group id"
+      ],
+      "answer": 3,
+      "explanation": "Kafka stores offsets per group, so each group has its own place in the topic. Within one group, events are split among the members. Across groups, every group gets every event.",
+      "wrongNotes": [
+        "The events would then be split between the two teams, so each would miss some.",
+        "Not needed; Kafka keeps events after reading, so any number of groups can read them.",
+        "Groups are independent, and each reads at its own pace.",
+        ""
+      ],
+      "takeaway": "Same group: share the work. Different group: get your own copy."
+    },
+    {
+      "id": "de.kafka-consumer-groups.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A group with 4 members reads a topic with 4 partitions and still cannot keep up. The team adds 4 more members, but nothing improves. What is needed?",
+      "options": [
+        "More partitions",
+        "A second group for the new members",
+        "A new group id for all the members",
+        "More brokers holding copies"
+      ],
+      "answer": 0,
+      "explanation": "Each partition has one reader in a group, so 4 partitions allow at most 4 working members. The new ones have nothing to read. With more partitions, there is work to hand out to them.",
+      "wrongNotes": [
+        "",
+        "It would process every event again instead of taking over part of the work.",
+        "This changes the group's name and its saved offsets, not how much can run in parallel.",
+        "Copies protect against failures; they do not let more members of a group read at once."
+      ],
+      "takeaway": "The partition count is the speed limit of a consumer group."
+    }
+  ]
+}

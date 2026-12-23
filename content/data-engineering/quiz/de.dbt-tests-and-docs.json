@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.dbt-tests-and-docs",
+  "questions": [
+    {
+      "id": "de.dbt-tests-and-docs.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "dbt compiles a `unique` test on `order_id` into a query and runs it. The query returns 3 rows. What does this mean?",
+      "options": [
+        "The test passed: 3 rows were checked",
+        "The test failed: 3 order ids are repeated",
+        "The test passed: 3 order ids are unique",
+        "The test failed: 3 order ids are missing"
+      ],
+      "answer": 1,
+      "explanation": "A dbt test is a query that returns the bad rows. For `unique`, it groups by the column and keeps groups with a count above 1. No rows means pass, and any row means fail.",
+      "wrongNotes": [
+        "The rows returned are not the rows checked; they are the ones that break the rule.",
+        "",
+        "The query looks for ids that appear more than once, so good ids are never returned.",
+        "Missing values are found by `not_null`; `unique` looks for repeats."
+      ],
+      "takeaway": "A dbt test hunts for bad rows: coming back empty-handed is good news."
+    },
+    {
+      "id": "de.dbt-tests-and-docs.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "During `dbt build`, a test on `stg_orders` fails. A dashboard model reads from `stg_orders`. What happens to the dashboard model?",
+      "options": [
+        "It is built, and the failure is only logged",
+        "It is built from the rows that passed the test",
+        "It is deleted until the test passes again",
+        "It is skipped in this run"
+      ],
+      "answer": 3,
+      "explanation": "`dbt build` runs each model and then its tests before moving on along the graph. A failure means everything downstream is skipped. The bad data stops where it was caught instead of spreading.",
+      "wrongNotes": [
+        "This happens when a rule is set to warn; a normal failure stops what comes after it.",
+        "Tests only report bad rows; they do not remove them from the table.",
+        "dbt does not remove it; the dashboard model simply is not rebuilt.",
+        ""
+      ],
+      "takeaway": "Test fails, downstream waits: bad data stops at the first door."
+    },
+    {
+      "id": "de.dbt-tests-and-docs.mcq3",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "The `orders` table is loaded into the warehouse by another tool. How should a dbt model refer to it?",
+      "options": [
+        "With `source()`",
+        "With `ref()`",
+        "With `accepted_values`",
+        "With `description`"
+      ],
+      "answer": 0,
+      "explanation": "Raw tables are declared once as sources and used with `source()`. This puts them in the dependency graph, just as `ref()` does for models. They can then be tested and shown in the docs too.",
+      "wrongNotes": [
+        "",
+        "`ref()` points at models that dbt builds, and dbt did not build this table.",
+        "That is a test on a column's values, not a way to point at a table.",
+        "That is text for the docs site and has no effect on which table is read."
+      ],
+      "takeaway": "ref() for what dbt builds, source() for what someone else delivered."
+    }
+  ]
+}

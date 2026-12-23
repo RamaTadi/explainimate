@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.model-serving-basics",
+  "questions": [
+    {
+      "id": "ml.model-serving-basics.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which statement describes inference?",
+      "options": [
+        "Finding the model's parameters from labelled examples",
+        "Checking on held-out data whether a model is good enough",
+        "Running a saved model on new inputs to get predictions",
+        "Saving the finished model to a file for later use"
+      ],
+      "answer": 2,
+      "explanation": "Training fits the parameters once, offline, on lots of labelled data. Inference applies the finished model to new cases, perhaps millions of times a day. No parameters change during inference.",
+      "wrongNotes": [
+        "That is training, which happens first and much less often.",
+        "That is evaluation; inference is the everyday use of the model.",
+        "",
+        "The file is the result of training; inference is what then runs it."
+      ],
+      "takeaway": "Training writes the book; inference looks up answers in it."
+    },
+    {
+      "id": "ml.model-serving-basics.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A sales team wants a list each morning of customers likely to cancel next month. Which way of serving fits best?",
+      "options": [
+        "Batch: score every customer overnight and store the results",
+        "Real-time: score each customer when the team opens the list",
+        "Real-time: score each customer again every few milliseconds",
+        "Batch: retrain the model for each customer overnight"
+      ],
+      "answer": 0,
+      "explanation": "All the customers are known in advance, and a score a few hours old is fine for a morning call list. A nightly job is simple and cheap, and the app only has to look up the stored scores.",
+      "wrongNotes": [
+        "",
+        "This would work, but it needs always-on servers for inputs already known the night before.",
+        "The team reads the list once a day, so constant scoring only wastes money.",
+        "Batch serving runs an already trained model; it does not train one per customer."
+      ],
+      "takeaway": "Known in advance and a few hours old is fine? Do it in a batch."
+    },
+    {
+      "id": "ml.model-serving-basics.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What do you give up by choosing batch serving over real-time serving?",
+      "options": [
+        "Simplicity: batch needs servers that are always on",
+        "Model size: batch can run only small, fast models",
+        "Low cost: batch runs the model for every page view",
+        "Freshness: scores are as old as the last run"
+      ],
+      "answer": 3,
+      "explanation": "A batch job stores its scores in a table, and the product reads them later. Anything that has happened since the last run is not reflected. In return, batch is simpler, cheaper and has plenty of time to compute.",
+      "wrongNotes": [
+        "It is real-time serving that needs always-on servers.",
+        "Batch has hours to run, so it can use heavy models easily.",
+        "Batch runs on a schedule; page views only look up stored scores.",
+        ""
+      ],
+      "takeaway": "Batch is yesterday's bread: cheap and ready, but not fresh."
+    },
+    {
+      "id": "ml.model-serving-basics.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A fraud model uses a feature that takes an hour to compute. The payment must be approved in 50 milliseconds. What is the problem?",
+      "options": [
+        "The feature must have been useless in training, as slow features carry no signal",
+        "The feature cannot be ready at request time, however good it was in training",
+        "The model must be retrained for every payment, which takes far too long",
+        "The model should run as a nightly batch job, so that the feature has time"
+      ],
+      "answer": 1,
+      "explanation": "Real-time serving has to compute every input quickly and in the same way as in training. A feature that needs an hour does not exist when the request arrives. It has to be replaced by something fast or worked out ahead of time.",
+      "wrongNotes": [
+        "Speed and usefulness are separate; it may have helped a lot in training.",
+        "",
+        "Serving only runs the saved model; no training happens during a request.",
+        "The payment does not exist until the customer pays, so it cannot be scored the night before."
+      ],
+      "takeaway": "A feature you cannot compute in time is a feature you do not have."
+    }
+  ]
+}

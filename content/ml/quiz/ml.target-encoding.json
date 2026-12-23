@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.target-encoding",
+  "questions": [
+    {
+      "id": "ml.target-encoding.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A `city` column has 5,000 different cities. What does target encoding replace each city with?",
+      "options": [
+        "A column of its own that holds 0 or 1",
+        "The average label of the training rows from that city",
+        "The number of training rows from that city",
+        "A number from 1 to 5,000 in alphabetical order"
+      ],
+      "answer": 1,
+      "explanation": "If half of the Paris customers bought, Paris becomes 0.50. That is a single informative column, however many cities there are. One-hot encoding would need 5,000 mostly empty columns.",
+      "wrongNotes": [
+        "That is one-hot encoding, which creates thousands of columns here.",
+        "",
+        "That is a count of how common the city is, not what its customers did.",
+        "Such numbers invent an order between cities that means nothing."
+      ],
+      "takeaway": "Target encoding: one city, one number, its average outcome."
+    },
+    {
+      "id": "ml.target-encoding.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Rome appears once in the training data, and that customer bought. Naive target encoding gives Rome 1.00. Why is this a problem?",
+      "options": [
+        "The value 1.00 is too large next to the other features",
+        "The city is rare, so its row has to be deleted first",
+        "The feature is just that row's own label, so the answer leaks",
+        "The model cannot use a feature that is exactly 1"
+      ],
+      "answer": 2,
+      "explanation": "An average over one row is that row's label. The model sees a feature that contains the answer and learns to trust it. Scores look excellent in training, but new customers' labels were never in the average, so the trust is misplaced.",
+      "wrongNotes": [
+        "The size is not the trouble, and scaling it would leave the leak in place.",
+        "Rare cities can stay; smoothing or out-of-fold encoding handles them.",
+        "",
+        "Models handle 0 and 1 easily; what matters is where this 1 came from."
+      ],
+      "takeaway": "An average of one is just the answer in disguise."
+    },
+    {
+      "id": "ml.target-encoding.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You use smoothing: `(n × city mean + m × overall mean) / (n + m)` with m = 20. How does it treat a city with 2 rows and one with 10,000 rows?",
+      "options": [
+        "The small one moves close to the overall mean; the large one barely moves",
+        "The large one moves close to the overall mean; the small one barely moves",
+        "Both move halfway toward the overall mean, whatever their size",
+        "The small one gets its own mean; the large one gets the overall mean"
+      ],
+      "answer": 0,
+      "explanation": "The city mean is weighted by n, its number of rows. With n = 2, the 20 'votes' for the overall mean dominate. With n = 10,000, they hardly count. So noisy averages from few rows are pulled toward a safe value.",
+      "wrongNotes": [
+        "",
+        "This is reversed: more rows give the city's own mean more weight.",
+        "The pull depends on n compared with m, and it is only half when n equals m.",
+        "A mean from 2 rows is the noisy one, and it is the one that needs help."
+      ],
+      "takeaway": "Few rows, little say: rare categories lean on the overall average."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.feature-importance",
+  "questions": [
+    {
+      "id": "ml.feature-importance.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does permutation importance measure one feature?",
+      "options": [
+        "Shuffle its column and see how far the score drops",
+        "Remove its column and train a whole new model",
+        "Add up the impurity its splits removed in training",
+        "Compare its average with that of the other columns"
+      ],
+      "answer": 0,
+      "explanation": "Shuffling breaks the link between the feature and each row, but keeps its values realistic. If the model relied on the feature, its score on validation data falls. The size of the drop is the importance.",
+      "wrongNotes": [
+        "",
+        "No retraining happens; the same trained model is scored again on the shuffled data.",
+        "That is impurity importance, the built-in measure from the training data.",
+        "The size of the values says nothing about how much the model relies on them."
+      ],
+      "takeaway": "Scramble a column: if the score cries out, the model needed it."
+    },
+    {
+      "id": "ml.feature-importance.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A random forest's built-in importance ranks a meaningless `house_id` column highly. Why?",
+      "options": [
+        "Its numbers are large, so each split carries more weight",
+        "It is truly useful, as every house has its own price",
+        "Its many distinct values allow splits that fit by accident",
+        "It was shuffled first, so its values became realistic"
+      ],
+      "answer": 2,
+      "explanation": "Impurity importance is measured on the training data. A column with a different value in every row offers many cut points, so some will separate the training rows by luck. Shuffling it in validation data would barely change the score.",
+      "wrongNotes": [
+        "Trees only care about the order of values, not about how large they are.",
+        "A unique number tells you nothing about a new house, so nothing carries over.",
+        "",
+        "Shuffling belongs to permutation importance, which would show this column to be useless."
+      ],
+      "takeaway": "Built-in importance can reward memorising; check it on unseen rows."
+    },
+    {
+      "id": "ml.feature-importance.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "`size` and `rooms` carry nearly the same information. What happens when you shuffle only `size` to measure its permutation importance?",
+      "options": [
+        "It looks more important than it really is",
+        "It looks less important than it really is",
+        "Its importance is exact, as only one is shuffled",
+        "The importance of both is lost for good"
+      ],
+      "answer": 1,
+      "explanation": "With `size` scrambled, the model can lean on `rooms` for much of the same information. The score drops only a little, so `size` seems unimportant. The same happens the other way round, so group or drop near-duplicates first.",
+      "wrongNotes": [
+        "The drop is made smaller, not larger, because the model still has a stand-in.",
+        "",
+        "The other column still carries the information, so the drop does not show its full value.",
+        "You can recover it by shuffling them as a group or dropping one of the two."
+      ],
+      "takeaway": "Twins cover for each other: test them together."
+    }
+  ]
+}

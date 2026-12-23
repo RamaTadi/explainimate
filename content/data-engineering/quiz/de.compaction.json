@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.compaction",
+  "questions": [
+    {
+      "id": "de.compaction.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does compaction do to a table with 500 small data files?",
+      "options": [
+        "Rewrites them into fewer, larger files with the same rows",
+        "Deletes the oldest files so that fewer are left to read",
+        "Compresses each file, so there are 500 smaller files",
+        "Merges rows that share a key, so that fewer rows are left"
+      ],
+      "answer": 0,
+      "explanation": "Every file has a fixed cost to list, open and read its footer. Compaction groups small files into bins near a target size and writes one new file per bin. The rows are identical, but queries have far fewer files to open.",
+      "wrongNotes": [
+        "",
+        "This would lose data; compaction never removes a row.",
+        "Compression reduces bytes per file, but the number of files is the problem here.",
+        "That is removing duplicates; compaction does not change any row."
+      ],
+      "takeaway": "Compaction repacks the same things into fewer, bigger boxes."
+    },
+    {
+      "id": "de.compaction.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A long query starts on a lake table. While it is running, a compaction job commits. What does the query see?",
+      "options": [
+        "Some old files and some new ones",
+        "The new large files, from that moment on",
+        "An error, as its files were removed",
+        "The old small files, right to the end"
+      ],
+      "answer": 3,
+      "explanation": "A snapshot is the list of files that make up the table. The query took the current snapshot when it started, and compaction adds a new one rather than changing the old. The small files are still on disk, so the query finishes undisturbed.",
+      "wrongNotes": [
+        "This half state is what the atomic snapshot commit prevents.",
+        "A running query keeps the snapshot it started with; only new queries use the new one.",
+        "The old files stay on disk until a later cleanup, so they can still be read.",
+        ""
+      ],
+      "takeaway": "A query keeps the file list it started with; compaction only publishes a new list."
+    },
+    {
+      "id": "de.compaction.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A compaction job reaches its commit, but another job has meanwhile updated rows in the same small files. What happens?",
+      "options": [
+        "The compaction commit wins, and the updates are lost",
+        "Both commits go through, and the rows appear twice",
+        "The compaction commit is rejected, and that part is retried",
+        "The update is undone, and it has to be run once more"
+      ],
+      "answer": 2,
+      "explanation": "The new large file was built from old versions of the rows. At commit time the job checks that the files it replaces are still in the latest snapshot. They are not, so committing would bring back old data. The commit is refused and redone from the current files.",
+      "wrongNotes": [
+        "Losing committed updates would be data corruption; the commit check exists to stop it.",
+        "The check at commit time ensures that replaced files are still current, so this cannot happen.",
+        "",
+        "The update was committed first, so it stands; the compaction has to adapt."
+      ],
+      "takeaway": "Compaction checks before it swaps: if its source files changed, it starts over."
+    }
+  ]
+}

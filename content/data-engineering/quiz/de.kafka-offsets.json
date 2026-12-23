@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.kafka-offsets",
+  "questions": [
+    {
+      "id": "de.kafka-offsets.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A consumer processes events 0, 1 and 2 and commits offset 3. It then processes 3 and 4 and crashes before committing. After the restart, which event does it read first?",
+      "options": [
+        "Event 3",
+        "Event 5",
+        "Event 4",
+        "Event 0"
+      ],
+      "answer": 0,
+      "explanation": "The committed offset is the next one to read, and it is stored in Kafka. The restart asks for it and gets 3. So 3 and 4 are processed a second time.",
+      "wrongNotes": [
+        "",
+        "It did process 3 and 4, but that note was only in memory and was lost in the crash.",
+        "The committed number is itself the next offset to read, so there is nothing to add to it.",
+        "The commit saved its place, so it does not start from the beginning."
+      ],
+      "takeaway": "After a crash you're only as far as your last commit."
+    },
+    {
+      "id": "de.kafka-offsets.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A pipeline must never lose an order, but handling one twice is harmless. When should the consumer commit its offset?",
+      "options": [
+        "Before processing the order",
+        "On a timer, whatever has been processed",
+        "After processing the order",
+        "Never, so that no order is skipped"
+      ],
+      "answer": 2,
+      "explanation": "If the crash comes before the commit, the order is simply read again. Duplicates are possible, but loss is not. Writing with an upsert keyed on the order id makes the repeat harmless.",
+      "wrongNotes": [
+        "A crash right after the commit would skip the order for good.",
+        "The timer may commit an order that is not finished yet, and a crash would then lose it.",
+        "",
+        "Without a commit, a restart has no saved place to resume from."
+      ],
+      "takeaway": "Say \"done\" only when it is done."
+    },
+    {
+      "id": "de.kafka-offsets.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Where is a consumer group's committed offset stored?",
+      "options": [
+        "In each event, as a \"read\" mark",
+        "In Kafka itself, under the group's name",
+        "In the producer that sent the events",
+        "Only in the consumer's memory"
+      ],
+      "answer": 1,
+      "explanation": "The consumer tells Kafka which offset it wants to read next, and Kafka stores that number for the group. After a restart, or when another member takes over, reading goes on from there.",
+      "wrongNotes": [
+        "Kafka does not change events when they are read, so there is no such mark.",
+        "",
+        "Producers do not know who reads their events or how far they have got.",
+        "Memory is lost in a crash; committing exists to save the place somewhere safe."
+      ],
+      "takeaway": "Kafka keeps your bookmark, one per group."
+    }
+  ]
+}

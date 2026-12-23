@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.idempotency",
+  "questions": [
+    {
+      "id": "de.idempotency.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does it mean that a pipeline job is idempotent?",
+      "options": [
+        "Running it again is blocked after the first success",
+        "Running it again is faster than the first time",
+        "Running it can never fail",
+        "Running it again for the same input gives the same result"
+      ],
+      "answer": 3,
+      "explanation": "Jobs are often run twice: after a timeout, a crash, or a manual rerun. If the job is idempotent, the second run leaves no duplicate rows or doubled totals. Recovery is then simply to run it again.",
+      "wrongNotes": [
+        "Blocking is not needed; an idempotent job may be repeated safely.",
+        "Speed is not part of it; the promise is about the output.",
+        "It may well fail, and idempotency is what makes the retry safe.",
+        ""
+      ],
+      "takeaway": "Press the lift button once or ten times: the lift still comes once."
+    },
+    {
+      "id": "de.idempotency.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A job runs `INSERT INTO daily_sales SELECT dt, SUM(amount) FROM orders WHERE dt = '2025-01-01' GROUP BY dt`. The day's total is 500. The job runs twice. What does a dashboard that sums `daily_sales` show for that day?",
+      "options": [
+        "500",
+        "1,000",
+        "0",
+        "An error"
+      ],
+      "answer": 1,
+      "explanation": "A plain `INSERT` appends without looking at what is there. After two runs there are two rows of 500 for the same day. Deleting the day first, in the same transaction, would leave a single row.",
+      "wrongNotes": [
+        "This would need the second run to replace the first row, but a plain `INSERT` only adds.",
+        "",
+        "Nothing is deleted or cancelled out; both rows stay in the table.",
+        "Without a unique key on the table, a second identical row is accepted."
+      ],
+      "takeaway": "Blind append: every rerun is a second helping."
+    },
+    {
+      "id": "de.idempotency.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which change makes a daily load safe to rerun?",
+      "options": [
+        "Insert the day's rows and trust that retries are rare",
+        "Insert the day's rows with a random id on each one",
+        "Delete the day's rows and insert them again, in one transaction",
+        "Empty the whole table and insert only that day"
+      ],
+      "answer": 2,
+      "explanation": "The run owns one slice, its day, and replaces it. However often it runs, the day holds one correct set of rows. The transaction means that readers never see the day missing in between.",
+      "wrongNotes": [
+        "Retries, crashes and backfills are normal, so the double count will come sooner or later.",
+        "Fresh ids make every copy look new, so duplicates cannot even be recognised.",
+        "",
+        "Repeating it gives the same result, but it wipes out all the other days."
+      ],
+      "takeaway": "Replace the slice you own, and only the slice you own."
+    },
+    {
+      "id": "de.idempotency.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A job deletes and inserts one day's rows, where the day is \"yesterday\" according to the clock. Monday's run failed, and it is rerun on Thursday. What goes wrong?",
+      "options": [
+        "It processes Wednesday, not the day that failed",
+        "It doubles the rows of the day that failed",
+        "It fails again, as old days cannot be rerun",
+        "It processes every day since the failure"
+      ],
+      "answer": 0,
+      "explanation": "On Thursday, \"yesterday\" is Wednesday. The day that failed stays missing even though the rerun succeeds. The date should be passed in as a parameter, so a rerun has the same input as the first attempt.",
+      "wrongNotes": [
+        "",
+        "The delete step prevents doubles, and that day is not even touched.",
+        "Old days can be rerun well, provided the job is told which day to use.",
+        "\"Yesterday\" is a single day, so nothing else is included."
+      ],
+      "takeaway": "Tell the job which day it is; don't let it look at the clock."
+    }
+  ]
+}

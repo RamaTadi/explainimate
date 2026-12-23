@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.data-engineer-toolbox",
+  "questions": [
+    {
+      "id": "de.data-engineer-toolbox.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A nightly pipeline must run a SQL transform after an ingest step has finished, and retry it if it fails. Which tool is meant for that job?",
+      "options": [
+        "Kafka",
+        "Spark",
+        "A data warehouse",
+        "Airflow"
+      ],
+      "answer": 3,
+      "explanation": "Deciding when each step runs, in what order, and what to do on failure is called orchestration. Airflow does that job. The SQL itself still runs in the warehouse; Airflow only starts it and checks how it went.",
+      "wrongNotes": [
+        "It stores streams of events in order, but it does not schedule or retry pipeline steps.",
+        "It does heavy processing on many machines, but it does not run the other steps in order.",
+        "It can run the SQL itself, but it does not watch over the ingest step before it.",
+        ""
+      ],
+      "takeaway": "Airflow is the conductor: it leads the orchestra but plays no instrument."
+    },
+    {
+      "id": "de.data-engineer-toolbox.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A colleague says: \"Our transforms are slow, so let's give Airflow a bigger machine.\" The transforms are SQL queries in the warehouse, started by Airflow. What is wrong with this plan?",
+      "options": [
+        "Airflow cannot be moved to a bigger machine at all",
+        "The heavy work happens in the warehouse, not in Airflow",
+        "SQL queries always take the same time on any machine",
+        "Airflow should first be replaced by Kafka for transforms"
+      ],
+      "answer": 1,
+      "explanation": "Airflow sends the query to the warehouse and waits for the answer. While it waits it does almost nothing, so more power there is wasted. To speed up the transform, improve the query or the warehouse that runs it.",
+      "wrongNotes": [
+        "It can run on any machine; it just would not make these queries faster.",
+        "",
+        "Their speed does depend on resources, namely those of the warehouse.",
+        "Kafka moves events and does not run SQL transforms on warehouse tables."
+      ],
+      "takeaway": "To speed up the work, find who does it; Airflow only gives the orders."
+    },
+    {
+      "id": "de.data-engineer-toolbox.mcq3",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Clicks from an app must be collected as a steady stream that several pipelines can read as events arrive. Which tool fits this job?",
+      "options": [
+        "Kafka",
+        "SQL",
+        "Airflow",
+        "Spark"
+      ],
+      "answer": 0,
+      "explanation": "Kafka is an event log. Apps write events into it, it keeps them in order and on disk, and many pipelines can each read them at their own pace. That makes it an ingestion tool.",
+      "wrongNotes": [
+        "",
+        "It asks questions of tables that already exist; it does not collect a stream of events.",
+        "It starts steps on a schedule, but it does not carry the events themselves.",
+        "It processes large data on many machines, but it is not the log that holds the events."
+      ],
+      "takeaway": "Kafka is the conveyor belt that many pipelines can pick from."
+    }
+  ]
+}

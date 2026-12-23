@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.policy-gradient",
+  "questions": [
+    {
+      "id": "ml.policy-gradient.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "How does a policy gradient method differ from a value-based method like Q-learning?",
+      "options": [
+        "It learns from labelled correct actions instead of rewards",
+        "It fills a table of states instead of using a neural network",
+        "It always takes the best action instead of exploring",
+        "It learns action probabilities, not action scores"
+      ],
+      "answer": 3,
+      "explanation": "Q-learning learns how good each action is and then picks the best score. A policy network skips the scores: it takes the state and outputs a probability for each action. Training shifts those probabilities toward actions that led to good results.",
+      "wrongNotes": [
+        "That would be supervised learning; policy gradients still learn only from rewards.",
+        "This is backwards: the table belongs to basic Q-learning, while the policy is usually a network.",
+        "The agent samples from its probabilities, so it keeps trying different actions.",
+        ""
+      ],
+      "takeaway": "Value-based: score, then choose. Policy-based: learn the choosing itself."
+    },
+    {
+      "id": "ml.policy-gradient.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The baseline (average return so far) is 6. In one episode the agent takes 'stay' and the return is 2. What does the policy gradient update do?",
+      "options": [
+        "Makes 'stay' more likely, since 2 is a positive reward",
+        "Makes 'stay' less likely, since 2 is below the baseline",
+        "Leaves 'stay' unchanged, since no reward was lost",
+        "Sets the probability of 'stay' to zero right away"
+      ],
+      "answer": 1,
+      "explanation": "The size and direction of the push come from return minus baseline, here 2 − 6 = −4. A negative number pushes the taken action's probability down. The episode paid something, but less than usual, so it counts as a disappointment.",
+      "wrongNotes": [
+        "That is what happens without a baseline; with one, only results above 6 push up.",
+        "",
+        "Being 4 below the average is a clear signal, and only a return equal to the baseline gives no push.",
+        "Each update is a small step in the weights, so the probability shrinks rather than vanishes."
+      ],
+      "takeaway": "Beat the average and the action goes up; fall short and it goes down."
+    },
+    {
+      "id": "ml.policy-gradient.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Every return in a game is between 50 and 60. Training without a baseline learns very slowly and jumps around. What is the cause?",
+      "options": [
+        "No action is ever pushed, because the returns are too similar",
+        "The learning is biased, so it heads for the wrong policy on average",
+        "Every action taken is pushed up, even in bad runs",
+        "The rewards are too large for a network to give probabilities"
+      ],
+      "answer": 2,
+      "explanation": "With all returns positive, even poor episodes raise the probability of their actions. Only the size of the push differs, so which actions win depends on which happened to be sampled. Subtracting a baseline of about 55 makes weaker episodes push down, and the updates become far less noisy.",
+      "wrongNotes": [
+        "The pushes are large, since each uses a return of 50 to 60; they just carry little useful contrast.",
+        "The expected direction is the same with or without a baseline; the trouble is noise, not bias.",
+        "",
+        "The network's outputs are always turned into probabilities; reward size affects the step, not that."
+      ],
+      "takeaway": "If everything gets applause, applause teaches nothing. A baseline fixes that."
+    },
+    {
+      "id": "ml.policy-gradient.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A robot must choose how far to turn its wheel, any angle from −30.0° to 30.0°. Why is a policy-based method a natural fit?",
+      "options": [
+        "It can output a spread of likely angles without scoring each one",
+        "It needs no rewards when the actions are continuous",
+        "It turns the angles into a table with one column for each",
+        "It always gives the same angle in the same state"
+      ],
+      "answer": 0,
+      "explanation": "A value-based method picks an action by comparing the scores of all of them, which is awkward when there are endless possible angles. A policy network outputs the odds themselves, so it can describe a range of likely angles and sample one.",
+      "wrongNotes": [
+        "",
+        "Rewards are still the only teaching signal, whatever kind of action is used.",
+        "A table needs a fixed list of actions, which is exactly what continuous angles do not have.",
+        "Policies here are random by design: the action is sampled from the odds."
+      ],
+      "takeaway": "Endless actions? Learn where to aim, not a score for every spot."
+    }
+  ]
+}

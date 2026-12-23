@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.gradient-clipping",
+  "questions": [
+    {
+      "id": "ml.gradient-clipping.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "The clipping threshold is 5 and the gradient is `(1.8, 2.4)`, with length 3. What does clipping by norm do to it?",
+      "options": [
+        "It leaves it unchanged",
+        "It stretches it to length 5",
+        "It shrinks it to length 1",
+        "It sets both values to 5"
+      ],
+      "answer": 0,
+      "explanation": "Clipping by norm acts only when the gradient is longer than the threshold. A length of 3 is below 5, so the update goes ahead as normal. Only rare, oversized gradients are changed.",
+      "wrongNotes": [
+        "",
+        "Clipping is a cap, not a target; short gradients are not made longer.",
+        "The cap is 5, and nothing is rescaled unless it is longer than that.",
+        "Clipping never raises values, and it does not make the components equal."
+      ],
+      "takeaway": "Clipping is a speed limit, not cruise control."
+    },
+    {
+      "id": "ml.gradient-clipping.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "The gradient is `(30, 40)` and the threshold is 5. Why is clipping by norm usually preferred to clipping each value?",
+      "options": [
+        "`(5, 5)` keeps the direction, but `(3, 4)` does not",
+        "`(3, 4)` is a smaller step, and that is always safer",
+        "`(3, 4)` keeps the direction, but `(5, 5)` does not",
+        "`(30, 40)` is left as it is, so no information is lost"
+      ],
+      "answer": 2,
+      "explanation": "Clipping by norm multiplies the whole gradient by 5/50, giving `(3, 4)`, which points the same way. Clipping by value cuts each number separately and gives `(5, 5)`, a different direction. The direction tells the weights which way lowers the loss.",
+      "wrongNotes": [
+        "The original ratio is 3 to 4; `(5, 5)` changes it to 1 to 1.",
+        "Smaller is not always better; what matters is a safe length in the right direction.",
+        "",
+        "Its length is 50, far above the threshold, so it is rescaled."
+      ],
+      "takeaway": "Clip the length, keep the direction."
+    },
+    {
+      "id": "ml.gradient-clipping.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "The early layers of a deep network barely learn, because their gradients are almost zero. Someone suggests gradient clipping. Will it help?",
+      "options": [
+        "Yes, it raises every small gradient to the threshold",
+        "No, it only shrinks gradients that are too large",
+        "Yes, it keeps all the layers at the same gradient size",
+        "No, it works only for networks that have one layer"
+      ],
+      "answer": 1,
+      "explanation": "These gradients are vanishing, not exploding. Clipping rescales a gradient only when it is longer than the threshold, so tiny ones stay tiny. It protects against sudden huge updates, not against missing ones.",
+      "wrongNotes": [
+        "The threshold is an upper limit; gradients below it pass through as they are.",
+        "",
+        "It applies a cap when the gradient is too long; it does not even out the layers.",
+        "It is most useful in deep and recurrent networks, but for the opposite problem."
+      ],
+      "takeaway": "Clipping tames explosions; it cannot wake up a gradient that has vanished."
+    }
+  ]
+}

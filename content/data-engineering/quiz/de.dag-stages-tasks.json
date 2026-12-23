@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.dag-stages-tasks",
+  "questions": [
+    {
+      "id": "de.dag-stages-tasks.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Where does Spark cut a job into separate stages?",
+      "options": [
+        "After every line of code that creates a DataFrame",
+        "Where one partition of the data ends and the next begins",
+        "Whenever one of the executors has run out of memory",
+        "Where rows must be regrouped across machines (a shuffle)"
+      ],
+      "answer": 3,
+      "explanation": "Steps such as read and filter can work on each chunk of rows alone, so they are chained in one stage. A `groupBy` needs all rows with the same key in one place, so rows must move between machines. That shuffle is the stage boundary.",
+      "wrongNotes": [
+        "Steps such as filter and select are chained together inside one stage.",
+        "Partitions decide how many tasks a stage has, not where stages start.",
+        "Stages are planned from the steps of the job, before memory is an issue.",
+        ""
+      ],
+      "takeaway": "Every shuffle draws a line: one stage ends, the next begins."
+    },
+    {
+      "id": "de.dag-stages-tasks.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A job reads a table as 4 partitions, filters it, runs `groupBy(\"city\")`, and writes the result. After the shuffle there are 3 partitions. How many stages and tasks are there?",
+      "options": [
+        "1 stage, with 7 tasks that all run at once",
+        "2 stages, with 4 tasks and then 3 tasks",
+        "4 stages, with one task for each of the steps",
+        "2 stages, with 4 tasks and then 4 tasks"
+      ],
+      "answer": 1,
+      "explanation": "The `groupBy` causes the only shuffle, so there are two stages. Each stage runs one task per partition: 4 for the read-and-filter stage, then 3 for the sum-and-write stage.",
+      "wrongNotes": [
+        "The shuffle splits the job, and the second part must wait for the first.",
+        "",
+        "Read and filter share a stage, and tasks come from partitions, not steps.",
+        "The partition count can change at the shuffle, and here it becomes 3."
+      ],
+      "takeaway": "Stages = shuffles + 1; tasks per stage = partitions."
+    },
+    {
+      "id": "de.dag-stages-tasks.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "In a Spark job, 99 of the 100 tasks in stage 1 are done and one is still running. Stage 2 depends on stage 1. What is stage 2 doing?",
+      "options": [
+        "Waiting, as the last task may hold rows it needs",
+        "Running at 99 percent, on the rows that are ready",
+        "Running fully, as each task works independently",
+        "Failing, as stage 1 has gone over its time limit"
+      ],
+      "answer": 0,
+      "explanation": "Stage 2 collects rows by key, and any task of stage 1 may produce rows for any key. Until the last one has finished, no group is known to be complete. One slow task therefore delays everything after it.",
+      "wrongNotes": [
+        "",
+        "Its tasks need complete groups, and a missing piece would make the totals wrong.",
+        "Tasks in one stage are independent, but a stage depends on the one before.",
+        "A slow task is not an error; the next stage simply starts later."
+      ],
+      "takeaway": "A stage starts only when the slowest task of the one before has finished."
+    },
+    {
+      "id": "de.dag-stages-tasks.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "This code runs in Spark. How many jobs start?\n`df = spark.read.parquet(\"sales\")`\n`clean = df.filter(df.amount > 0)`\n`clean.write.parquet(\"out\")`",
+      "options": [
+        "3, one for each line",
+        "2, one to read and one to write",
+        "1, started by the `write`",
+        "0, as Spark is lazy"
+      ],
+      "answer": 2,
+      "explanation": "Spark only builds a plan until an action needs a result. Here `write` is the action, and it starts one job that includes reading, filtering and writing. There is no shuffle, so the job has a single stage.",
+      "wrongNotes": [
+        "Lines are not jobs; the filter only adds a step to the plan.",
+        "Reading and writing are steps of the same job, triggered by the one action.",
+        "",
+        "Lazy means waiting for an action, and `write` is an action."
+      ],
+      "takeaway": "One action, one job; everything before it is just the plan."
+    }
+  ]
+}

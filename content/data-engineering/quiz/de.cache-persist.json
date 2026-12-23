@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.cache-persist",
+  "questions": [
+    {
+      "id": "de.cache-persist.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A Spark DataFrame `clean` reads a file and does a big join. The code then calls `clean.count()` and later `clean.show()`, with no caching. How many times does the join run?",
+      "options": [
+        "Once, because `clean` stores its rows",
+        "Never, because Spark is lazy",
+        "Twice, once for each action",
+        "Once, because Spark spots the reuse"
+      ],
+      "answer": 2,
+      "explanation": "A DataFrame is a recipe, not stored rows. Each action, a call that needs a result, runs the recipe again from the source. Two actions mean two reads and two joins, and nothing warns you about it.",
+      "wrongNotes": [
+        "The variable looks like data, but it holds only a recipe for making the rows.",
+        "Lazy means waiting until a result is needed, and both actions need one.",
+        "",
+        "Spark does not keep the rows for you unless you ask it to with `cache()`."
+      ],
+      "takeaway": "A DataFrame is a recipe: every action cooks the meal again unless you cache it."
+    },
+    {
+      "id": "de.cache-persist.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What has Spark stored right after the line `clean.cache()`, before anything else runs?",
+      "options": [
+        "Nothing yet; it is only marked for storing",
+        "All of its rows, in the executors' memory",
+        "All of its rows, in the driver's memory",
+        "A copy of the source file, on local disk"
+      ],
+      "answer": 0,
+      "explanation": "`cache()` is lazy, like other Spark steps. It marks the DataFrame, and the first action that computes it also keeps the results on the executors. That first action is therefore not faster; the later ones are.",
+      "wrongNotes": [
+        "",
+        "The name suggests it acts at once, but storing waits for the first action.",
+        "Cached rows live on the executors, and at this moment they do not exist yet.",
+        "Caching keeps computed rows, not the raw input file."
+      ],
+      "takeaway": "`cache()` is a note saying 'keep this once it is made'; the first action makes it."
+    },
+    {
+      "id": "de.cache-persist.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "How do `cache()` and `persist()` differ in Spark?",
+      "options": [
+        "`persist()` keeps the rows for good; `cache()` drops them after one use",
+        "`persist()` lets you choose where rows are kept; `cache()` uses the default",
+        "`persist()` stores the rows at once; `cache()` waits for the first action",
+        "`persist()` writes a table that others can read; `cache()` stays private"
+      ],
+      "answer": 1,
+      "explanation": "Both keep computed partitions for reuse. `persist(level)` takes a storage level, such as memory only, memory and disk, or disk only. `cache()` is just `persist()` with the default level, which for DataFrames is memory and disk.",
+      "wrongNotes": [
+        "The name suggests this, but both keep rows until they are freed or pushed out.",
+        "",
+        "Both are lazy, and an action has to run before anything is stored.",
+        "Neither creates a table; saving one is a separate write step."
+      ],
+      "takeaway": "`cache()` is `persist()` with the default setting."
+    },
+    {
+      "id": "de.cache-persist.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "In which case is caching a DataFrame the best idea?",
+      "options": [
+        "It has an expensive join and one action uses it",
+        "It is a plain file read and three actions use it",
+        "It is far bigger than memory and three actions use it",
+        "It has an expensive join and three actions use it"
+      ],
+      "answer": 3,
+      "explanation": "Caching pays off when the work you skip costs more than storing the rows. That needs both an expensive computation and more than one use, and the result has to fit reasonably well. If one of these is missing, caching is mostly overhead.",
+      "wrongNotes": [
+        "The high cost is tempting, but with no second use the stored rows are never read.",
+        "It is reused, but reading it again is cheap, so there is little to save.",
+        "It would push out other data or spill to disk, and may be slower than recomputing.",
+        ""
+      ],
+      "takeaway": "Cache only what is expensive and reused, then `unpersist()` it."
+    }
+  ]
+}

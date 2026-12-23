@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.error-analysis",
+  "questions": [
+    {
+      "id": "ml.error-analysis.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Your model performs worse than hoped. What does error analysis tell you to do first?",
+      "options": [
+        "Switch to a larger and more modern model",
+        "Compare the training and validation errors",
+        "Collect as much new training data as you can",
+        "Tune the settings until the score goes up"
+      ],
+      "answer": 1,
+      "explanation": "The two errors tell you which kind of problem you have. Both high and close together means the model is too simple. A low training error with a much higher validation error means it is overfitting. The right fixes for the two are different.",
+      "wrongNotes": [
+        "A bigger model helps only if the current one is too simple, and you do not know that yet.",
+        "",
+        "More data does not help a model that is too simple, so check which problem you have.",
+        "Tuning without a diagnosis is guessing, and it hides why the model fails."
+      ],
+      "takeaway": "Diagnose before you treat: two numbers come before any trick."
+    },
+    {
+      "id": "ml.error-analysis.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Validation error is 10%. You tag the mistakes: 30% come from blurry images. If you fixed every blurry case, how low could the error go?",
+      "options": [
+        "3%",
+        "0%",
+        "9.7%",
+        "7%"
+      ],
+      "answer": 3,
+      "explanation": "Blurry images cause 30% of a 10% error, which is 3 points. Fixing all of them leaves 7%. The share of a bucket is a ceiling on what the fix can gain, so it tells you whether the work is worth it.",
+      "wrongNotes": [
+        "3 points is the size of the gain, not the error that is left.",
+        "Only the blurry mistakes disappear; the other 70% of the mistakes remain.",
+        "This removes 0.3 points, but 30% of a 10% error is 3 points.",
+        ""
+      ],
+      "takeaway": "A bucket's share is the most you can win by fixing it."
+    },
+    {
+      "id": "ml.error-analysis.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Training error is 15% and validation error is 16%, but the goal is 5%. Which step is most likely to help?",
+      "options": [
+        "Better features or a more flexible model",
+        "More training examples of the same kind",
+        "Stronger regularization of the weights",
+        "A simpler model with fewer parameters"
+      ],
+      "answer": 0,
+      "explanation": "Both errors are high and close together, which means high bias: the model cannot capture the pattern even in the data it has seen. It needs more power or better inputs. More rows would only confirm the same limits.",
+      "wrongNotes": [
+        "",
+        "The errors are already close together, so the model is not short of data; it is too simple.",
+        "This makes the model even simpler, so both errors would likely rise.",
+        "Simpler models fight overfitting, but there is almost no gap here to close."
+      ],
+      "takeaway": "High and close: the model is too simple. Low and far apart: it is overfitting."
+    },
+    {
+      "id": "ml.error-analysis.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Offline, few errors came from foreign payments. In production they are the biggest bucket. What does this suggest?",
+      "options": [
+        "The model is too simple to learn any pattern",
+        "The offline sample had too many wrong labels",
+        "Live data differs from the data used offline",
+        "The smaller buckets should be fixed first"
+      ],
+      "answer": 2,
+      "explanation": "The same model behaves differently, so look at what changed around it. The world may have drifted, a feature may be computed differently when serving, or leakage may have flattered the offline score. Comparing the two lists of errors shows where to look.",
+      "wrongNotes": [
+        "A model that is too simple would also have made many errors offline.",
+        "Wrong labels would show up as their own bucket, not as a rise in foreign payments.",
+        "",
+        "The largest bucket limits the possible gain, so it still deserves attention first."
+      ],
+      "takeaway": "A bucket that appears only in production points to a gap between lab and life."
+    }
+  ]
+}

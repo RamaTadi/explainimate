@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.data-serving-layer",
+  "questions": [
+    {
+      "id": "de.data-serving-layer.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A mobile app looks up one customer's value directly in the data warehouse, thousands of times a second. The app is slow and the warehouse is overloaded. What is the best fix?",
+      "options": [
+        "Give the app a longer timeout, so that each answer has time to arrive",
+        "Export the whole table to files and let the app read it on each request",
+        "Turn the table into a dashboard, which is made for very many users",
+        "Copy the table into a fast lookup store and put an API in front of it"
+      ],
+      "answer": 3,
+      "explanation": "A warehouse is built for a few large scans, not for floods of tiny lookups. A lookup store fetches one row by its key almost instantly. The pipeline refreshes that copy after each run, and the API answers the app from it.",
+      "wrongNotes": [
+        "Users would just wait longer, and the warehouse would still be overloaded.",
+        "Reading everything to find a single row is even more work per request.",
+        "A dashboard asks a few big questions; the app needs one row in milliseconds.",
+        ""
+      ],
+      "takeaway": "Big scans go to the warehouse; tiny lookups go to a key store."
+    },
+    {
+      "id": "de.data-serving-layer.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which reader is best served by letting it run SQL directly on the warehouse?",
+      "options": [
+        "An app screen that shows one customer's value",
+        "A dashboard that shows total value per city",
+        "A website that checks one user on every click",
+        "A support tool that agents keep open all day"
+      ],
+      "answer": 1,
+      "explanation": "A dashboard asks a few big questions that scan many rows and add them up, which is exactly the work a warehouse is made for. The other readers want one row at a time, quickly and often.",
+      "wrongNotes": [
+        "This needs one row in a few milliseconds, which suits a lookup store.",
+        "",
+        "Many tiny lookups would overload a warehouse built for scans.",
+        "Values are written back into that tool, so agents do not need to query the warehouse."
+      ],
+      "takeaway": "Many rows, few questions: that is warehouse territory."
+    },
+    {
+      "id": "de.data-serving-layer.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "One finished table is needed by dashboards, a model training job and an app. What is the right way to think about serving it?",
+      "options": [
+        "Keep one table and deliver it in the way each reader needs",
+        "Build a separate pipeline for each reader, from the sources",
+        "Pick the fastest store and make all three readers use it",
+        "Give all of them the warehouse, as the data is the same"
+      ],
+      "answer": 0,
+      "explanation": "Readers differ in how many rows they read, how often, and how fast they need an answer. The facts should be worked out once, in one table. Then dashboards query it with SQL, training reads it in bulk, and the app uses a fast copy.",
+      "wrongNotes": [
+        "",
+        "Three pipelines would repeat the logic, and their numbers would drift apart.",
+        "No store suits all: a lookup store is poor at the large scans dashboards need.",
+        "The data is the same, but the app's many tiny lookups would overload it."
+      ],
+      "takeaway": "Cook once, then plate it differently for each guest."
+    }
+  ]
+}

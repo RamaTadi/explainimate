@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.kafka-connect-schema-registry",
+  "questions": [
+    {
+      "id": "de.kafka-connect-schema-registry.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A team wants new rows of a database table to appear in a Kafka topic, without writing its own program. What should it use?",
+      "options": [
+        "A Kafka Connect sink connector",
+        "A Schema Registry",
+        "A Kafka Connect source connector",
+        "A second Kafka topic"
+      ],
+      "answer": 2,
+      "explanation": "Kafka Connect runs ready-made connectors that you configure rather than code. A source connector reads from a system and writes to a topic. It also handles retries and remembers its position after a restart.",
+      "wrongNotes": [
+        "A sink connector goes the other way: it reads a topic and writes to another system.",
+        "It keeps track of the shape of messages; it does not move any data.",
+        "",
+        "A topic only stores events, and something still has to read the table and write to it."
+      ],
+      "takeaway": "Source brings data into Kafka, sink takes data out."
+    },
+    {
+      "id": "de.kafka-connect-schema-registry.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "With a Schema Registry, what does each message carry so that a consumer can decode it?",
+      "options": [
+        "A small schema id",
+        "The full schema",
+        "The name of the producer",
+        "Nothing, as binary data explains itself"
+      ],
+      "answer": 0,
+      "explanation": "The producer registers the schema once and gets an id. The consumer looks that id up in the registry, once, and can then read every message that carries it. Messages stay small but can always be decoded.",
+      "wrongNotes": [
+        "",
+        "That would work, but repeating all fields and types in every message wastes a lot of space.",
+        "Who sent it does not say which fields it holds or what their types are.",
+        "Compact binary records such as Avro cannot be read without their schema."
+      ],
+      "takeaway": "Don't mail the dictionary with every letter; just write which dictionary to use."
+    },
+    {
+      "id": "de.kafka-connect-schema-registry.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A topic's rule says new readers must be able to read old data. A producer tries to register a schema where `amount` changes from a number to text. What happens?",
+      "options": [
+        "The registry accepts it, and consumers fail later",
+        "The registry converts the old amounts to text",
+        "The registry removes `amount` from the new messages",
+        "The registry rejects it, and those messages are not written"
+      ],
+      "answer": 3,
+      "explanation": "The registry compares each new version with the earlier ones. A changed type breaks the rule, so the producer gets an error. One producer is stopped instead of every consumer crashing.",
+      "wrongNotes": [
+        "Preventing this is the purpose of the compatibility check.",
+        "It only stores and compares schemas; it never rewrites messages.",
+        "It does not edit schemas either; it only says yes or no.",
+        ""
+      ],
+      "takeaway": "Better one producer hears no than every consumer breaks."
+    },
+    {
+      "id": "de.kafka-connect-schema-registry.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A producer needs a new `coupon` field in its messages. The rule is that new readers must still be able to read old data. What should it do?",
+      "options": [
+        "Add `coupon` without a default value",
+        "Add `coupon` with a default value",
+        "Rename an old field to `coupon`",
+        "Send `coupon` without telling the registry"
+      ],
+      "answer": 1,
+      "explanation": "Old messages have no `coupon`. The default tells a new reader what to use when the field is missing. So old and new messages can both be read, and the registry accepts the change.",
+      "wrongNotes": [
+        "A new reader would find no coupon in old messages and have nothing to use instead.",
+        "",
+        "Old messages do not have a field by that name, so a new reader cannot find it.",
+        "Messages must match a registered schema, or consumers cannot decode them correctly."
+      ],
+      "takeaway": "Adding a field? Give it a default, so old messages still make sense."
+    }
+  ]
+}

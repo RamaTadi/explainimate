@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.pooling",
+  "questions": [
+    {
+      "id": "ml.pooling.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Max pooling with a 2 × 2 window and stride 2 is applied to this 4 × 4 map. What is the top row of the output?\n`1 3 2 0`\n`5 6 1 2`\n`0 2 8 4`\n`1 1 3 7`",
+      "options": [
+        "6 and 2",
+        "3 and 2",
+        "3.75 and 1.25",
+        "6 and 8"
+      ],
+      "answer": 0,
+      "explanation": "The top two rows split into two 2 × 2 patches: {1, 3, 5, 6} and {2, 0, 1, 2}. Max pooling keeps only the largest number in each patch, so 6 and 2.",
+      "wrongNotes": [
+        "",
+        "These are the largest values in the first row only, but each window covers two rows.",
+        "These are the patch averages, which is what average pooling would give.",
+        "The 8 belongs to a patch in the lower half, so it appears in the second output row."
+      ],
+      "takeaway": "Max pooling: one patch in, its biggest number out."
+    },
+    {
+      "id": "ml.pooling.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "How many weights does a max pooling layer learn for a map with 16 channels and a 2 × 2 window?",
+      "options": [
+        "4, one for each cell of the window",
+        "64, one per window cell for each channel",
+        "0, because taking the maximum is a fixed rule",
+        "16, one for each channel it pools"
+      ],
+      "answer": 2,
+      "explanation": "Pooling simply reports the largest value in each patch. There is nothing to adjust, so training has nothing to learn here. Contrast this with a convolution layer, whose filter values are learned weights.",
+      "wrongNotes": [
+        "A filter has a weight per cell, but a pooling window only compares values and multiplies nothing.",
+        "This counts pooling as if it were a convolution; each channel is pooled, but with no weights.",
+        "",
+        "Each channel is pooled separately, yet by the same fixed rule, so there is nothing to store."
+      ],
+      "takeaway": "Convolution learns; pooling just summarises."
+    },
+    {
+      "id": "ml.pooling.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A cat in a photo moves by one pixel. Its strong ear signal stays inside the same 2 × 2 pooling patch. What happens to the max pooled output for that patch?",
+      "options": [
+        "It drops to zero, since the signal left its old cell",
+        "It stays the same, since the patch's maximum has not changed",
+        "It halves, since the signal is shared between two cells",
+        "It moves by one pixel too, matching the cat's shift"
+      ],
+      "answer": 1,
+      "explanation": "Max pooling reports the biggest value found somewhere in the patch and forgets where it was. As long as the strong value stays inside, the answer is identical. This is how pooling makes a network tolerant to small shifts.",
+      "wrongNotes": [
+        "The window looks at all four cells, so moving between them does not lose the signal.",
+        "",
+        "Max pooling keeps the largest value whole; it does not split or average it.",
+        "A patch becomes one output number, so there is no room inside it to show the shift."
+      ],
+      "takeaway": "Max pooling says 'found it around here' and forgets exactly where."
+    },
+    {
+      "id": "ml.pooling.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Some modern networks replace pooling with a stride-2 convolution. What does the convolution offer that max pooling does not?",
+      "options": [
+        "It shrinks the map without adding any parameters",
+        "It keeps the map at full size, so no detail is lost",
+        "It keeps the largest value exactly, with less noise",
+        "It learns how to summarise each area"
+      ],
+      "answer": 3,
+      "explanation": "Both make the map about half as wide and high. Pooling always applies the same fixed rule. A stride-2 convolution has weights, so training can decide what is worth keeping, at the cost of extra parameters.",
+      "wrongNotes": [
+        "This describes pooling; the convolution's filter values are extra parameters.",
+        "Stride 2 makes the filter jump two pixels, which halves the size just as pooling does.",
+        "Keeping the largest value is the max pooling rule; a convolution computes weighted sums.",
+        ""
+      ],
+      "takeaway": "Both shrink the map: pooling by a fixed rule, a strided convolution by a learned one."
+    }
+  ]
+}

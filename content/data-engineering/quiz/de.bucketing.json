@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.bucketing",
+  "questions": [
+    {
+      "id": "de.bucketing.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a table bucketed into 4 buckets by `customer_id`, how is the bucket for a row chosen?",
+      "options": [
+        "By filling bucket 1 first, then moving on to the next one",
+        "By hashing `customer_id` and taking the result modulo 4",
+        "By creating a new bucket for each new `customer_id`",
+        "By picking one of the 4 buckets at random to balance them"
+      ],
+      "answer": 1,
+      "explanation": "A hash function turns the key into a number, and the remainder after dividing by 4 is the bucket. The same key always gives the same number, so all of a customer's rows land together, and there are always 4 buckets however many customers there are.",
+      "wrongNotes": [
+        "This would scatter one customer over several buckets, depending on arrival order.",
+        "",
+        "That is like partitioning by value; the number of buckets stays fixed at 4.",
+        "Random choice spreads the rows, but you could not say where a customer is."
+      ],
+      "takeaway": "Same key, same hash, same bucket, every time."
+    },
+    {
+      "id": "de.bucketing.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A table with 2 million customers is often joined on `customer_id`. Why bucket by this column rather than partition by it?",
+      "options": [
+        "Partitioning cannot be used on a column of numbers",
+        "Partitioning would put one customer in many folders",
+        "Partitioning would make about 2 million tiny folders",
+        "Partitioning works only for tables that never change"
+      ],
+      "answer": 2,
+      "explanation": "Partitioning creates one folder per distinct value, which is fine for dates but not for millions of customers. Bucketing hashes the values into a fixed number of files, so the file count stays under control and each customer's rows are still together.",
+      "wrongNotes": [
+        "Numbers work fine as partition values; how many different ones there are is the issue.",
+        "A partition folder holds all rows of one value, so a customer would stay together.",
+        "",
+        "Partitioned tables grow all the time, for example with a new folder each day."
+      ],
+      "takeaway": "Few values: partition. Millions of values: bucket."
+    },
+    {
+      "id": "de.bucketing.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`orders` is bucketed by `customer_id` into 8 buckets and `customers` by `customer_id` into 6. The plan for joining them still shows a shuffle. Why?",
+      "options": [
+        "The tables hold different numbers of rows, so files differ in size",
+        "Joins always shuffle, and bucketing only makes the files smaller",
+        "The key is a number, and bucketing works only on text columns",
+        "The bucket counts differ, so bucket numbers do not match up"
+      ],
+      "answer": 3,
+      "explanation": "The bucket is the hash modulo the bucket count, so the same customer can be in bucket 7 of 8 in one table and bucket 1 of 6 in the other. Bucket i no longer pairs with bucket i, so rows must move again. Both tables need the same key and the same count.",
+      "wrongNotes": [
+        "Row counts may differ freely; matching depends on the key and the bucket count.",
+        "Skipping the shuffle is the main reason to bucket, when both sides match.",
+        "A hash function works on numbers and on text alike.",
+        ""
+      ],
+      "takeaway": "Shuffle-free joins need twins: same key, same number of buckets."
+    }
+  ]
+}

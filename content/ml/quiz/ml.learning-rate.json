@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.learning-rate",
+  "questions": [
+    {
+      "id": "ml.learning-rate.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "During training the loss goes 7.5, 10.6, 15.1, and then keeps climbing. What is the most likely cause?",
+      "options": [
+        "The learning rate is too low, so steps cannot reach the bottom",
+        "The loss has reached its minimum and is bouncing around it",
+        "The model is overfitting, so the training loss is going up",
+        "The learning rate is too high, so steps overshoot the bottom"
+      ],
+      "answer": 3,
+      "explanation": "Each step is learning rate times slope. If that is too long, the weight jumps past the bottom and lands higher on the other side, where the slope is steeper, so the next jump is bigger still. The loss grows and can end as NaN.",
+      "wrongNotes": [
+        "Tiny steps make the loss fall slowly; they do not make it rise.",
+        "Bouncing near a minimum keeps the loss roughly level, not doubling.",
+        "Overfitting pushes the validation error up while the training loss still falls.",
+        ""
+      ],
+      "takeaway": "Loss climbing step after step? You are leaping over the valley."
+    },
+    {
+      "id": "ml.learning-rate.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "With a fixed learning rate on a bowl-shaped loss, what happens to the step size as the weight nears the bottom?",
+      "options": [
+        "It stays the same, because the learning rate is fixed",
+        "It shrinks, because the slope gets smaller",
+        "It grows, because the updates build up speed",
+        "It drops to zero as soon as the loss is low enough"
+      ],
+      "answer": 1,
+      "explanation": "The update is `w ← w − learning_rate × slope`. Near the bottom of a bowl the curve flattens, so the slope and therefore the step get smaller on their own. That is why a well-chosen fixed rate can settle smoothly.",
+      "wrongNotes": [
+        "The learning rate is only one factor; the step is learning rate times slope.",
+        "",
+        "Plain gradient descent keeps no speed; each step depends only on the current slope.",
+        "There is no loss cut-off; the step reaches zero only where the slope is zero."
+      ],
+      "takeaway": "Step = rate × slope, so flat ground means small steps."
+    },
+    {
+      "id": "ml.learning-rate.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You try learning rates 0.001, 0.01 and 0.1. The loss falls slowly, falls smoothly and fast, and turns into NaN, in that order. Which do you keep?",
+      "options": [
+        "0.001, because the smallest rate is always the safest",
+        "0.1, because the largest rate learns the fastest",
+        "0.01, the largest rate that falls smoothly",
+        "The average of the three, to balance out the risks"
+      ],
+      "answer": 2,
+      "explanation": "A larger rate covers ground faster, right up to the point where steps overshoot. So the practical choice is the largest rate whose loss still falls smoothly. Trying values a factor of 10 apart finds that region cheaply.",
+      "wrongNotes": [
+        "It is stable, but it wastes time and may run out of steps far from the bottom.",
+        "NaN means the steps blew up, so nothing useful was learned.",
+        "",
+        "The average is still pulled up to a large rate, and the runs already show which one works."
+      ],
+      "takeaway": "Go as fast as you can without leaving the road."
+    },
+    {
+      "id": "ml.learning-rate.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Training drops quickly, then the loss jitters around the same level and will not settle. The gradients come from small batches. What is a good fix?",
+      "options": [
+        "Shrink the learning rate as training goes on",
+        "Raise the learning rate to break out of the jitter",
+        "Keep the rate and simply train for much longer",
+        "Restart from different weights with the same rate"
+      ],
+      "answer": 0,
+      "explanation": "Small batches give noisy slopes, so even near the bottom each step points in a slightly wrong direction. A rate good for early progress is then too big to settle. A schedule keeps early steps large and makes late ones small.",
+      "wrongNotes": [
+        "",
+        "Bigger steps make each noisy move larger, so the jitter gets worse.",
+        "With a constant rate the noisy steps keep the same size, so the jitter does not fade.",
+        "Any start ends in the same jitter, since it comes from step size and noise."
+      ],
+      "takeaway": "Stride to the valley, then tiptoe to the lowest point."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.deduplication",
+  "questions": [
+    {
+      "id": "de.deduplication.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A table has two rows for order 101: `placed` at 09:00 and `paid` at 09:05. What does `SELECT DISTINCT *` return for order 101?",
+      "options": [
+        "Only the `paid` row",
+        "Both rows",
+        "Only the `placed` row",
+        "One row with both statuses"
+      ],
+      "answer": 1,
+      "explanation": "`DISTINCT` removes a row only if every column matches another row. These two differ in status and time, so both stay. To keep one, you need a rule for which version wins.",
+      "wrongNotes": [
+        "`DISTINCT` has no idea of 'latest'; it only compares whole rows.",
+        "",
+        "It does not keep the first row per key either; it does not know which column is the key.",
+        "`DISTINCT` never merges values from different rows."
+      ],
+      "takeaway": "DISTINCT removes twins, not older versions of the same thing."
+    },
+    {
+      "id": "de.deduplication.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You want only the latest row per `order_id`. Which window goes with `ROW_NUMBER()` before keeping `rn = 1`?",
+      "options": [
+        "`PARTITION BY order_id ORDER BY updated_at`",
+        "`PARTITION BY updated_at ORDER BY order_id`",
+        "`PARTITION BY order_id ORDER BY updated_at DESC`",
+        "`ORDER BY updated_at DESC`"
+      ],
+      "answer": 2,
+      "explanation": "`PARTITION BY` makes one group per order, and `ORDER BY ... DESC` puts the newest row first in each. The numbering restarts in every group. So number 1 is always the latest version of that order.",
+      "wrongNotes": [
+        "Without `DESC` the oldest row comes first, so number 1 is the earliest version.",
+        "This makes one group per timestamp, so it does not pick one row per order.",
+        "",
+        "Without `PARTITION BY` the whole table is one group, so only a single row gets number 1."
+      ],
+      "takeaway": "Group by who it is, sort newest first, keep number one."
+    },
+    {
+      "id": "de.deduplication.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A dedup query uses `ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC)`. Sometimes a rerun on the same data keeps a different row for order 7. Why?",
+      "options": [
+        "Two different rows for order 7 share the same `updated_at`",
+        "`ROW_NUMBER()` gives random numbers on each run",
+        "`PARTITION BY` splits order 7 into two groups",
+        "The two rows for order 7 are exact copies"
+      ],
+      "answer": 0,
+      "explanation": "When two rows tie, the database may put either one first. If their values differ, the winner can change between runs. Adding a tie-breaker to `ORDER BY`, such as the load time, makes the choice the same every time.",
+      "wrongNotes": [
+        "",
+        "The numbers follow the sort order, so they change only where that order is not fully decided.",
+        "All rows with the same `order_id` always fall in the same group.",
+        "If they were identical, it would not matter which one was kept, and you would see no difference."
+      ],
+      "takeaway": "A tie with no tie-breaker is a coin toss on every run."
+    },
+    {
+      "id": "de.deduplication.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "In Spark, a job uses `dropDuplicates([\"order_id\"])` to keep the latest status of each order. Some orders show an old status. Why?",
+      "options": [
+        "It compares all columns, so old rows stay",
+        "It always keeps the oldest row per key",
+        "It works on only one machine's rows",
+        "It keeps any one row per key, not the latest"
+      ],
+      "answer": 3,
+      "explanation": "`dropDuplicates` on a key promises one row per key but not which one. That is fine for exact copies. To keep the latest version, use the `ROW_NUMBER()` window sorted by `updated_at`.",
+      "wrongNotes": [
+        "Given a list of columns, it compares only those, so one row per order does remain.",
+        "It makes no promise about age; the result may be old or new.",
+        "Spark compares keys across the whole table, so each order still ends with one row.",
+        ""
+      ],
+      "takeaway": "dropDuplicates promises one row, not the right row."
+    }
+  ]
+}

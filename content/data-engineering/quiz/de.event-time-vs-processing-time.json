@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.event-time-vs-processing-time",
+  "questions": [
+    {
+      "id": "de.event-time-vs-processing-time.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A phone is offline. A click made at 10:00:30 reaches the stream job at 10:03:10. In a count by event time, which minute gets the click?",
+      "options": [
+        "10:03",
+        "Both 10:00 and 10:03",
+        "Neither, as it arrived too late",
+        "10:00"
+      ],
+      "answer": 3,
+      "explanation": "Event time is when the thing happened, stamped on the event at its source. The click happened during 10:00, so it belongs there however long it travelled. Processing time would put it in 10:03.",
+      "wrongNotes": [
+        "That is when the job saw it, so this is the answer for processing time.",
+        "An event is counted once, using whichever clock the job groups by.",
+        "Being late does not remove an event by itself; the job decides how long it waits.",
+        ""
+      ],
+      "takeaway": "Event time is the postmark; processing time is the day it hit your mailbox."
+    },
+    {
+      "id": "de.event-time-vs-processing-time.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A team replays last week's click events through its job. The clicks-per-minute numbers come out completely different from last week's. What is the likely reason?",
+      "options": [
+        "The job groups by processing time",
+        "The job groups by event time",
+        "The phones sent new timestamps in the replay",
+        "The clicks were made in a different order"
+      ],
+      "answer": 0,
+      "explanation": "Processing time is read from the job's own clock. During the replay, last week's events are all seen today, so they fall into today's minutes. Results that depend on when the job ran cannot be repeated.",
+      "wrongNotes": [
+        "",
+        "Event time travels with each event, so a replay would give the same counts.",
+        "A replay reads stored events, whose stamps were set when they were created.",
+        "The clicks are the same as before; only the moment of processing them changed."
+      ],
+      "takeaway": "If replaying changes the answer, you're counting by the wrong clock."
+    },
+    {
+      "id": "de.event-time-vs-processing-time.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "What does a stream job give up when it groups by event time instead of processing time?",
+      "options": [
+        "Getting the same result on a replay",
+        "Placing late events in the right minute",
+        "Knowing for sure when a minute is complete",
+        "Handling events that arrive out of order"
+      ],
+      "answer": 2,
+      "explanation": "With event time, one more event for 10:00 might still be on its way. So the job must choose how long to wait before calling the count final. With processing time, the minute ends when the clock says so.",
+      "wrongNotes": [
+        "Repeatable results are what event time provides, not what it costs.",
+        "That is the main benefit of event time, as the stamp shows when it happened.",
+        "",
+        "Event time copes with this well, because the order of arrival does not decide the minute."
+      ],
+      "takeaway": "Event time is right but must wait; processing time is quick but can be wrong."
+    }
+  ]
+}

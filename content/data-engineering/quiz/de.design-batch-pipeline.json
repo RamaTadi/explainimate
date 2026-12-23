@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.design-batch-pipeline",
+  "questions": [
+    {
+      "id": "de.design-batch-pipeline.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a bronze, silver, gold pipeline, which layer should a finance dashboard read?",
+      "options": [
+        "Bronze, the unchanged raw data",
+        "Silver, the cleaned order rows",
+        "Gold, the business-ready totals",
+        "The source, the app's own table"
+      ],
+      "answer": 2,
+      "explanation": "Each layer has one job: bronze keeps the raw extract, silver cleans and deduplicates it, and gold holds the totals people ask for. The dashboard reads finished numbers such as sales per store per day.",
+      "wrongNotes": [
+        "Bronze exists for replaying later steps and still holds bad rows and old versions.",
+        "Silver is correct row by row, but the dashboard would have to redo the totals itself.",
+        "",
+        "Reading the live table puts load on the app and skips all the cleaning and checks."
+      ],
+      "takeaway": "Bronze is the ingredients, silver is washed and cut, gold is served."
+    },
+    {
+      "id": "de.design-batch-pipeline.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A bug in the silver step produced wrong rows for the past two weeks. Meanwhile the source app has overwritten many orders. What makes a correct rebuild possible?",
+      "options": [
+        "The raw extracts kept in bronze",
+        "The daily totals kept in gold",
+        "The watermark of the last run",
+        "The current rows in the source app"
+      ],
+      "answer": 0,
+      "explanation": "Bronze holds each extract unchanged and append-only. After fixing the code, you replay silver and gold from it. No other place still has the data as it looked on those days.",
+      "wrongNotes": [
+        "",
+        "Gold was built from the wrong silver rows, and totals cannot be turned back into orders.",
+        "It only says where to continue reading; it holds no old data.",
+        "Many have been overwritten, so the state of earlier days is no longer there."
+      ],
+      "takeaway": "Keep the raw copy: you can fix code later, but you can't re-ask the past."
+    },
+    {
+      "id": "de.design-batch-pipeline.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Quality checks run before gold is written. This morning the row count is a tenth of normal. What should the pipeline do?",
+      "options": [
+        "Write the gold table and add a warning",
+        "Empty the gold table so nobody is misled",
+        "Retry the checks until the count looks normal",
+        "Stop, keep yesterday's gold and alert the owner"
+      ],
+      "answer": 3,
+      "explanation": "A tiny row count suggests a problem in the source or the extract. Stopping before gold means the last good version stays visible. The alert brings in someone who can find the cause.",
+      "wrongNotes": [
+        "People would see and use wrong numbers, and a wrong number is worse than a late one.",
+        "That destroys good data; yesterday's numbers are still right for yesterday.",
+        "Checking the same data again gives the same answer; the cause is upstream and needs a person.",
+        ""
+      ],
+      "takeaway": "Wrong numbers are worse than late ones."
+    },
+    {
+      "id": "de.design-batch-pipeline.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A refund can change an order up to 3 days after it was placed. How should the daily run keep the gold sales table right?",
+      "options": [
+        "Rebuild only yesterday, as older days are final",
+        "Rebuild the last few days of gold on each run",
+        "Append a new total for the changed days",
+        "Wait 3 days before publishing any sales"
+      ],
+      "answer": 1,
+      "explanation": "Rebuilding a few recent days is called a lookback window. Each run overwrites those days with fresh totals, so late refunds are included. A longer window catches more changes but costs more compute.",
+      "wrongNotes": [
+        "Refunds arrive later, so days that looked finished would keep outdated totals.",
+        "",
+        "The same day would then have two rows, and the dashboard would add them up.",
+        "The totals would be right, but the finance team needs yesterday's numbers every morning."
+      ],
+      "takeaway": "If the past can still change, rebuild the recent past every day."
+    }
+  ]
+}

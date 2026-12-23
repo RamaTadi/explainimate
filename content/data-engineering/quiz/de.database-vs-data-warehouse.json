@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.database-vs-data-warehouse",
+  "questions": [
+    {
+      "id": "de.database-vs-data-warehouse.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which of these jobs belongs on the operational database?",
+      "options": [
+        "Totalling three years of sales by month",
+        "Comparing this year's revenue with last year's",
+        "Combining web visits, payments and support calls",
+        "Fetching order 90412 for a customer's screen"
+      ],
+      "answer": 3,
+      "explanation": "An operational database handles many tiny reads and writes on current rows. Finding one order by its id takes milliseconds because an index jumps straight to it. The other jobs read huge numbers of rows or many sources.",
+      "wrongNotes": [
+        "This scans millions of rows, which is the warehouse's job and would slow the app.",
+        "It needs history and a big scan, which a warehouse is built for.",
+        "Data from many sources only sits together in the warehouse.",
+        ""
+      ],
+      "takeaway": "One row, right now: database. Millions of rows, looking back: warehouse."
+    },
+    {
+      "id": "de.database-vs-data-warehouse.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "At noon, an analyst runs a three-year sales report directly on the shop's production database. What is the main risk?",
+      "options": [
+        "The report returns yesterday's data",
+        "Checkouts slow down or fail while it runs",
+        "The report overwrites the orders it reads",
+        "The report is refused, as apps don't use SQL"
+      ],
+      "answer": 1,
+      "explanation": "The report has to read every order, which takes a lot of CPU, memory and disk. Checkouts share that same machine, so queries that took milliseconds begin to wait. Real customers feel it.",
+      "wrongNotes": [
+        "Stale data is the trade-off of a warehouse; the production database has the newest rows.",
+        "",
+        "A reporting query only reads; the harm comes from the resources it uses.",
+        "Both kinds of system speak SQL, so the query runs, and that is the problem."
+      ],
+      "takeaway": "The report doesn't break production by being wrong, but by being hungry."
+    },
+    {
+      "id": "de.database-vs-data-warehouse.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why can a warehouse total one `amount` column over millions of orders so quickly?",
+      "options": [
+        "It keeps an index that jumps straight to each order",
+        "It keeps only the current orders, so there is less to read",
+        "It stores each column together, so it reads only `amount`",
+        "It stores each order's fields together, so rows load faster"
+      ],
+      "answer": 2,
+      "explanation": "In a column layout, all the amounts sit next to each other. A `SUM(amount)` skips names, dates and addresses completely. The warehouse can also split the scan across many machines.",
+      "wrongNotes": [
+        "An index helps to find a single row; a total needs every row, so jumping to them one by one is wasteful.",
+        "It is the other way round: warehouses keep years of history.",
+        "",
+        "That row layout is the operational database's, and it forces the scan to read fields it does not need."
+      ],
+      "takeaway": "Rows together for looking one up; columns together for adding them up."
+    },
+    {
+      "id": "de.database-vs-data-warehouse.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Reports now run on a warehouse that is loaded every hour. A manager complains that an order placed 20 minutes ago is not in the report. What is the best explanation?",
+      "options": [
+        "The order will appear after the next load",
+        "The order was rejected as too small for a warehouse",
+        "The report must have read the shop's database",
+        "The warehouse only shows orders once they are a year old"
+      ],
+      "answer": 0,
+      "explanation": "The warehouse is a copy, so it is behind the app by up to the time between loads. That delay, called freshness, is the price of keeping heavy reports away from the app. Loading more often shrinks it.",
+      "wrongNotes": [
+        "",
+        "A warehouse takes rows of any size; this one has simply not been copied yet.",
+        "If it had, the order would be there, since the shop's database is always current.",
+        "Warehouses keep history, but new rows are visible as soon as they are loaded."
+      ],
+      "takeaway": "A warehouse trades a little freshness for an app that never slows down."
+    }
+  ]
+}

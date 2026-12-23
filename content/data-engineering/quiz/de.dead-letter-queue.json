@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.dead-letter-queue",
+  "questions": [
+    {
+      "id": "de.dead-letter-queue.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "One message has `\"amount\": \"abc\"`. The consumer retries it forever. What is the main harm?",
+      "options": [
+        "All the good messages behind it are stuck",
+        "The bad message is copied into the good ones",
+        "The producer can no longer send messages",
+        "The amount is saved as zero after many tries"
+      ],
+      "answer": 0,
+      "explanation": "A consumer handles messages in order. If it never gives up on a broken one, it never reaches the next. This is called head-of-line blocking: the front of the line holds up everyone.",
+      "wrongNotes": [
+        "",
+        "Retrying does not change other messages; they simply wait.",
+        "New messages still arrive and pile up; it is the reading side that has stopped.",
+        "Processing fails each time, so nothing at all is saved."
+      ],
+      "takeaway": "One jammed car can close the whole road."
+    },
+    {
+      "id": "de.dead-letter-queue.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Processing fails for two messages. One hit a database that was briefly busy; the other has text in a number field. What should happen?",
+      "options": [
+        "Both go to the dead-letter queue at once, with no retries",
+        "Both are retried until they succeed, however long it takes",
+        "Retries fix the first; the second ends in the dead-letter queue",
+        "The first is dropped, and the second is retried"
+      ],
+      "answer": 2,
+      "explanation": "A busy database is a transient failure, so a few retries with growing waits are likely to work. Bad data fails the same way every time. After the retry limit, it is moved aside with its error.",
+      "wrongNotes": [
+        "A short-lived problem usually passes, so parking the first message creates needless repair work.",
+        "The second can never succeed, as its data is broken, and it would block the line.",
+        "",
+        "This is the wrong way round and loses a perfectly good message."
+      ],
+      "takeaway": "Retry what may heal; park what never will."
+    },
+    {
+      "id": "de.dead-letter-queue.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A team adds a dead-letter queue and the consumer never stalls again. Months later, they find 5,000 orders missing from their reports. What did they forget?",
+      "options": [
+        "To retry the messages many more times first",
+        "To alert on the queue, fix the cause and replay",
+        "To delete the queue's messages every night",
+        "To send good messages to the queue as well"
+      ],
+      "answer": 1,
+      "explanation": "A dead-letter queue parks messages; it does not repair them. Someone must be told when messages land there, find the cause from the stored error, and send the fixed messages back. Otherwise it is a silent way to lose data.",
+      "wrongNotes": [
+        "Broken data still fails after more retries, so they would end in the same place.",
+        "",
+        "Deleting would make the loss permanent; the messages are still waiting to be repaired.",
+        "The queue is for failures only; good messages belong in the main flow."
+      ],
+      "takeaway": "A dead-letter queue nobody watches is just a polite trash can."
+    }
+  ]
+}

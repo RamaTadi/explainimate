@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.multiclass-metrics",
+  "questions": [
+    {
+      "id": "ml.multiclass-metrics.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How is macro F1 calculated?",
+      "options": [
+        "The mean F1 of the classes, weighted by their size",
+        "The plain mean of the F1 score of every class",
+        "One F1 from the pooled counts of all the classes",
+        "The F1 score of the largest class in the data"
+      ],
+      "answer": 1,
+      "explanation": "Each class is first scored on its own, treating it as positive and all the others as negative. Macro then takes the simple average, so a class with 5 examples counts exactly as much as one with 5,000.",
+      "wrongNotes": [
+        "That is weighted F1, where large classes count more.",
+        "",
+        "That is micro F1, which pools TP, FP and FN first.",
+        "No standard average uses just one class; macro uses all of them equally."
+      ],
+      "takeaway": "Macro gives one class, one vote."
+    },
+    {
+      "id": "ml.multiclass-metrics.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A ticket router has 70 billing, 25 tech and 5 fraud tickets. Weighted F1 is 0.84, but macro F1 is 0.63. What is going on?",
+      "options": [
+        "It fails on the largest class, and the macro score hides it",
+        "The macro score is wrong, as averages should always agree",
+        "It does equally well on all classes, but the sizes differ",
+        "It fails on the rare class, and the weighted score hides it"
+      ],
+      "answer": 3,
+      "explanation": "Weighted F1 lets each class count by its size, so 5 fraud tickets hardly matter. Macro treats every class equally, so a poor fraud score drags it down. A macro score well below the weighted one points to a struggling small class.",
+      "wrongNotes": [
+        "If billing failed, the weighted score would fall most, since billing is 70% of the data.",
+        "They answer different questions, so they differ whenever classes score unequally.",
+        "Equal per-class scores would make macro and weighted the same.",
+        ""
+      ],
+      "takeaway": "Macro much lower than weighted? A small class is suffering."
+    },
+    {
+      "id": "ml.multiclass-metrics.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Every ticket gets exactly one label. The model's accuracy is 84%. What is its micro F1?",
+      "options": [
+        "0.84",
+        "It cannot be known without the per-class table",
+        "Lower than 0.84, because F1 punishes rare classes",
+        "Higher than 0.84, because it ignores true negatives"
+      ],
+      "answer": 0,
+      "explanation": "With one label per ticket, each mistake is a false positive for the class predicted and a false negative for the true class. So the pooled counts of FP and FN are equal, and micro precision, recall and F1 all equal accuracy.",
+      "wrongNotes": [
+        "",
+        "For single-label problems the pooled counts always lead to accuracy.",
+        "Micro pools all the counts, so rare classes get no special attention.",
+        "Leaving out true negatives does not raise it; it works out equal to accuracy here."
+      ],
+      "takeaway": "One label each? Then micro F1 is just accuracy in disguise."
+    }
+  ]
+}

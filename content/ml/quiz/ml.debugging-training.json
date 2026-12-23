@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.debugging-training",
+  "questions": [
+    {
+      "id": "ml.debugging-training.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Your new network's loss will not go down. What is the best first check?",
+      "options": [
+        "Train on far more data to give it a better chance",
+        "Add dropout and a weight penalty to steady the training",
+        "Try to overfit one small batch of about 10 examples",
+        "Try many random settings until one of them works"
+      ],
+      "answer": 2,
+      "explanation": "A working network can easily memorise 10 examples, so its loss should fall close to zero. If it cannot do even that, the bug is in the code, not in the data size or the tuning. The check takes minutes and rules out many causes at once.",
+      "wrongNotes": [
+        "More data costs hours and cannot fix a bug such as a wrong loss or a disconnected layer.",
+        "Those fight overfitting, but this network has not even managed to learn the training data.",
+        "",
+        "Random changes do not tell you the cause; a fixed order of checks rules out whole classes of bugs."
+      ],
+      "takeaway": "If it can't memorise ten examples, it can't learn ten million."
+    },
+    {
+      "id": "ml.debugging-training.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "During training the loss jumps up and down and slowly rises. What is the most likely cause?",
+      "options": [
+        "The learning rate is too high",
+        "The learning rate is too low",
+        "The model has too few examples",
+        "The gradients are all zero"
+      ],
+      "answer": 0,
+      "explanation": "Each update moves the weights by the learning rate times the gradient. When the rate is too high, a step jumps past the minimum and lands on the other side, sometimes even higher. Lowering the rate, often by 10 times, lets the steps settle.",
+      "wrongNotes": [
+        "",
+        "A rate that is too low gives a nearly flat curve, because each step barely moves the weights.",
+        "Little data leads to overfitting, but training loss would still fall smoothly.",
+        "With zero gradients the weights never move, so the loss would stay flat."
+      ],
+      "takeaway": "Flat: steps too small. Bouncing: steps too big."
+    },
+    {
+      "id": "ml.debugging-training.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "After a few hundred steps the loss suddenly shows `NaN`. Which fix fits the usual cause?",
+      "options": [
+        "Raise the learning rate to jump past the bad spot",
+        "Restart and train for more epochs than before",
+        "Switch to a bigger model that can store more",
+        "Lower the learning rate and clip the gradients"
+      ],
+      "answer": 3,
+      "explanation": "`NaN` means 'not a number', the result of an invalid calculation. It usually comes from values that grew out of control, so smaller steps and a cap on gradient size stop the growth. You should also look for log of zero, division by zero and bad input values.",
+      "wrongNotes": [
+        "Bigger steps make the numbers explode faster, which is what produced the `NaN`.",
+        "More training repeats the same explosion; the cause has to be removed first.",
+        "Model size is not the issue; a single value became too large or an operation was invalid.",
+        ""
+      ],
+      "takeaway": "`NaN` means something blew up: slow down, clip, then look for bad values."
+    },
+    {
+      "id": "ml.debugging-training.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A classifier with 10 balanced classes starts training with a loss of about 2.3 and stays there. What does this tell you?",
+      "options": [
+        "It has converged, so the training can stop early",
+        "It is still guessing evenly, so it has learned nothing",
+        "It is overfitting, so it needs regularization",
+        "It is exploding, so the gradients need clipping"
+      ],
+      "answer": 1,
+      "explanation": "With 10 classes and even guesses, cross-entropy loss is the natural log of 10, about 2.3. That is the right place to start but not to stay. A loss stuck there points to a learning rate that is too small, zero gradients, or a broken loss or labels.",
+      "wrongNotes": [
+        "A flat curve can mean finished learning, but this one is flat at its starting value.",
+        "",
+        "Overfitting shows a low training loss; here the training loss never fell.",
+        "Exploding values make the loss spike or turn into `NaN`, not sit still."
+      ],
+      "takeaway": "Know your guessing loss: stuck there means nothing has been learned."
+    }
+  ]
+}

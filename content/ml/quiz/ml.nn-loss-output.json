@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.nn-loss-output",
+  "questions": [
+    {
+      "id": "ml.nn-loss-output.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A network must predict a house price. What should its output layer be?",
+      "options": [
+        "One unit with a sigmoid, trained with squared error",
+        "Many units with softmax, trained with cross-entropy",
+        "One unit with no activation, trained with squared error",
+        "One unit with a sigmoid, trained with log loss"
+      ],
+      "answer": 2,
+      "explanation": "A price can be any number, so the raw score is used directly as the prediction. Mean squared error then measures how far it is from the true price. Adding a squashing activation would only limit the values it can give.",
+      "wrongNotes": [
+        "A sigmoid caps the output between 0 and 1, which no house price fits.",
+        "Softmax picks among classes, but a price is a number on a continuous scale.",
+        "",
+        "This is the head for a yes/no question, not for a number."
+      ],
+      "takeaway": "Predicting a number? Let the number out unsquashed."
+    },
+    {
+      "id": "ml.nn-loss-output.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A photo model should tag any number of 'dog', 'outdoor' and 'night'. It uses softmax and never scores two tags highly. What is the fix?",
+      "options": [
+        "Use a separate sigmoid for each tag",
+        "Use more hidden layers before the softmax",
+        "Use a single sigmoid for all three tags",
+        "Use softmax twice so that the scores spread out"
+      ],
+      "answer": 0,
+      "explanation": "Softmax makes classes compete, so a photo cannot be both 90% dog and 90% outdoor. Several tags can be true at once, so each needs its own independent probability. That means K sigmoid units with binary cross-entropy for each.",
+      "wrongNotes": [
+        "",
+        "The body is not the problem; softmax still forces the tags to share a total of 1.",
+        "One unit gives one probability, but you need one answer per tag.",
+        "Applying it twice distorts the probabilities, and they still sum to 1."
+      ],
+      "takeaway": "One winner: softmax. Many winners: a sigmoid each."
+    },
+    {
+      "id": "ml.nn-loss-output.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "For three classes where exactly one is right, how do softmax outputs differ from three separate sigmoids?",
+      "options": [
+        "Softmax outputs can be negative; sigmoid outputs cannot",
+        "Softmax gives one output in total; sigmoids give three",
+        "Softmax outputs are independent; sigmoid outputs compete",
+        "Softmax outputs sum to 1; sigmoid outputs need not"
+      ],
+      "answer": 3,
+      "explanation": "Softmax turns the raw scores into shares of a total of 1, so raising one class lowers the others. That fits 'exactly one of these'. Separate sigmoids answer separate yes/no questions, which fits 'any of these'.",
+      "wrongNotes": [
+        "Both give values between 0 and 1; it is the raw scores that can be negative.",
+        "Softmax also gives one probability per class, so there are three.",
+        "It is the other way round: the shared total makes softmax classes compete.",
+        ""
+      ],
+      "takeaway": "Softmax asks 'which one?'; sigmoids ask 'this one?' again and again."
+    },
+    {
+      "id": "ml.nn-loss-output.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A classifier trains poorly. The network ends in softmax, and the library's cross-entropy loss expects raw scores. What is wrong?",
+      "options": [
+        "Softmax is applied too late, as it should come before the hidden layers",
+        "Softmax is applied twice, once in the network and once in the loss",
+        "Cross-entropy cannot be used with softmax, so the pair must be changed",
+        "Raw scores are never valid inputs to a loss, so the library has a bug"
+      ],
+      "answer": 1,
+      "explanation": "Many cross-entropy functions take logits, which are raw scores, and apply softmax themselves. Feeding them probabilities squashes the values a second time, which flattens them and weakens the learning signal. Remove the softmax from the network's training output.",
+      "wrongNotes": [
+        "Softmax belongs on the final scores; the trouble is that it happens twice.",
+        "",
+        "They are the standard pair for multi-class problems; it only needs to be applied once.",
+        "Many libraries take raw scores on purpose and apply softmax inside."
+      ],
+      "takeaway": "Check what your loss expects: logits in, or probabilities in."
+    }
+  ]
+}

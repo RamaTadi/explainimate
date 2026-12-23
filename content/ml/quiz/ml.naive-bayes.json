@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.naive-bayes",
+  "questions": [
+    {
+      "id": "ml.naive-bayes.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the 'naive' assumption in Naive Bayes?",
+      "options": [
+        "Every class is equally common in the training data",
+        "Every feature is equally useful for each class",
+        "Word order in the text decides which class it is",
+        "Features are independent once you know the class"
+      ],
+      "answer": 3,
+      "explanation": "The model treats each word as if it appeared independently of the others within spam, and likewise within normal mail. That lets it multiply simple per-word likelihoods. It is called naive because words such as 'free' and 'money' really do appear together.",
+      "wrongNotes": [
+        "It does not assume this; each class's prior is counted from the data.",
+        "Each feature has its own likelihood per class, so some matter much more.",
+        "The model ignores word order altogether.",
+        ""
+      ],
+      "takeaway": "Naive means pretending the clues never talk to each other."
+    },
+    {
+      "id": "ml.naive-bayes.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Spam has prior 0.4, and P(free | spam) = 0.2. Not-spam has prior 0.6, and P(free | not spam) = 0.02. An email contains just the word 'free'. What is predicted?",
+      "options": [
+        "Not spam, as 0.6 beats 0.4",
+        "Spam, as 0.08 beats 0.012",
+        "Not spam, as 0.62 beats 0.6",
+        "Neither, as the products do not sum to 1"
+      ],
+      "answer": 1,
+      "explanation": "For each class, multiply the prior by the word's likelihood: 0.4 × 0.2 = 0.08 for spam, and 0.6 × 0.02 = 0.012 for not spam. The bigger product wins. Dividing by their sum gives about 87% for spam.",
+      "wrongNotes": [
+        "This uses only the priors and ignores what the word tells you.",
+        "",
+        "This adds the prior and the likelihood, but Bayes' rule multiplies them.",
+        "They do not need to; the larger product wins, and dividing by the sum gives probabilities."
+      ],
+      "takeaway": "Start with how common the class is, then multiply in each clue."
+    },
+    {
+      "id": "ml.naive-bayes.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why does Naive Bayes multiply per-word likelihoods, and not count how often the whole email appeared in spam?",
+      "options": [
+        "Counting whole emails would ignore the order of the words",
+        "Counting whole emails would need the words to be independent",
+        "That exact email has almost surely never appeared before",
+        "Multiplying gives probabilities that are exactly correct"
+      ],
+      "answer": 2,
+      "explanation": "Most emails are unique, so the count for a whole email would be zero and tell you nothing. Single words appear many times and are easy to count. Assuming the words are independent within a class lets the model combine those counts by multiplying.",
+      "wrongNotes": [
+        "A whole-email count would keep the order; it is the per-word version that ignores it.",
+        "It is the per-word product that needs the independence assumption.",
+        "",
+        "The products are often too extreme, though the winning class is often right."
+      ],
+      "takeaway": "You have never seen this email, but you have seen its words."
+    },
+    {
+      "id": "ml.naive-bayes.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An email is full of typical spam words plus one word never seen in spam during training. The model gives spam a score of exactly 0. What is the fix?",
+      "options": [
+        "Smoothing: add a small count to every word",
+        "Logs: add the log-probabilities together instead",
+        "Priors: raise the starting share of the spam class",
+        "Order: place the unseen word last in the product"
+      ],
+      "answer": 0,
+      "explanation": "The unseen word has likelihood 0, and one zero wipes out the whole product however strong the other clues are. Adding a small count, often 1, to every word gives unseen words a small but non-zero likelihood.",
+      "wrongNotes": [
+        "",
+        "Logs prevent tiny products underflowing, but the log of a true zero is still a problem.",
+        "A larger prior multiplied by 0 is still 0.",
+        "Multiplication gives the same result in any order, so the zero still wins."
+      ],
+      "takeaway": "One zero kills the whole product, so never let a count be zero."
+    }
+  ]
+}

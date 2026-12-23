@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.weight-decay-dl",
+  "questions": [
+    {
+      "id": "ml.weight-decay-dl.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does weight decay do at each training update?",
+      "options": [
+        "It sets a random group of weights to exactly zero",
+        "It multiplies every weight by slightly less than 1",
+        "It lowers the learning rate by a small amount",
+        "It removes the training examples that look noisy"
+      ],
+      "answer": 1,
+      "explanation": "The update becomes `w ← (1 − lr · λ) · w − lr · gradient`. The first part shrinks each weight slightly, and the gradient then pushes it as usual. Only weights that the data keeps pushing stay large.",
+      "wrongNotes": [
+        "Switching off random parts sounds like dropout; weight decay shrinks all weights a little.",
+        "",
+        "The word decay misleads: the weights shrink here, not the learning rate.",
+        "Weight decay acts on the weights and never touches the data."
+      ],
+      "takeaway": "Weight decay is a small tax on every weight at every step."
+    },
+    {
+      "id": "ml.weight-decay-dl.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A weight grew only because it helped fit a few noisy examples. With weight decay on, what happens to it as training goes on?",
+      "options": [
+        "It stays large, as decay affects only weights that are still growing",
+        "It grows further, as decay rewards weights that fit rare examples",
+        "It drops to zero at once, as decay deletes any unhelpful weight",
+        "It drifts toward zero, as no steady push replaces what it loses"
+      ],
+      "answer": 3,
+      "explanation": "Every update shrinks each weight a little. A weight tied to a real pattern gets pushed back up by many examples. One tied to a few noisy examples gets no steady push, so the shrinking wins and it fades.",
+      "wrongNotes": [
+        "Decay shrinks every weight at every update, whether or not it is growing.",
+        "Decay rewards nothing; it always pulls toward zero.",
+        "Decay cannot tell which weights help; it takes a small slice each step, so the change is gradual.",
+        ""
+      ],
+      "takeaway": "Use it or lose it: weights survive only if the data keeps pushing them."
+    },
+    {
+      "id": "ml.weight-decay-dl.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You are training a model to read handwritten digits, such as 6 and 9. Which augmentation is a mistake?",
+      "options": [
+        "Rotating images by 180 degrees",
+        "Shifting images by a few pixels",
+        "Making images slightly brighter",
+        "Cropping a thin strip off the edges"
+      ],
+      "answer": 0,
+      "explanation": "Augmentation works only if the label stays true after the change. A 6 turned upside down looks like a 9 but would still be labelled 6, so the model learns from wrong answers. Small shifts, brightness changes and thin crops keep the digit the same.",
+      "wrongNotes": [
+        "",
+        "A slightly moved 6 is still a 6, so the label stays true.",
+        "Brightness does not change which digit is written, so this is safe.",
+        "A thin crop usually leaves the whole digit visible, so its label still holds."
+      ],
+      "takeaway": "Augment only in ways that keep the label true."
+    },
+    {
+      "id": "ml.weight-decay-dl.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A teammate applies random flips and crops to the training, validation and test images. What should change?",
+      "options": [
+        "Augment the test images only",
+        "Augment all three sets, but more gently",
+        "Augment the training images only",
+        "Augment none of them, and rely on weight decay"
+      ],
+      "answer": 2,
+      "explanation": "Augmentation exists to stop the network memorising exact pixels, which happens only during training. Validation and test sets are for measuring. Changing them at random means you no longer score the model on the real images you care about.",
+      "wrongNotes": [
+        "The test set should look like real inputs, and it is training that needs the extra variety.",
+        "Gentler changes still alter the images you measure on; those sets should be left alone.",
+        "",
+        "Augmentation and weight decay work in different ways and are usually combined."
+      ],
+      "takeaway": "Vary the practice, not the exam."
+    }
+  ]
+}

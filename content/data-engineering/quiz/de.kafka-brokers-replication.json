@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.kafka-brokers-replication",
+  "questions": [
+    {
+      "id": "de.kafka-brokers-replication.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A partition has a replication factor of 3. What does that mean?",
+      "options": [
+        "Its topic is split into three partitions",
+        "Its events are read by three consumers",
+        "Its events are kept for three days",
+        "Its events are stored on three brokers"
+      ],
+      "answer": 3,
+      "explanation": "A broker is one Kafka server. With three copies on three different brokers, the partition survives the loss of a server. One copy is the leader and the others follow it.",
+      "wrongNotes": [
+        "The number of partitions is a separate setting; replication is about copies of each one.",
+        "Copies are for safety; how many consumers read them is not decided here.",
+        "How long events are kept is called retention.",
+        ""
+      ],
+      "takeaway": "Partitions split the data; replicas copy it."
+    },
+    {
+      "id": "de.kafka-brokers-replication.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Broker 1 leads a partition and holds events e0 to e3. Broker 2 is a follower with e0 to e3. Broker 3 has fallen behind with e0 and e1. Broker 1 dies. Who becomes the leader?",
+      "options": [
+        "Broker 2, as it is in sync",
+        "Broker 3, as it has the least work",
+        "Brokers 2 and 3, sharing the work",
+        "None, until broker 1 comes back"
+      ],
+      "answer": 0,
+      "explanation": "Kafka picks the new leader from the ISR, the in-sync replicas. Those copies hold all the confirmed events. A follower that is behind is not chosen, because its missing events would vanish.",
+      "wrongNotes": [
+        "",
+        "Load does not decide this; broker 3 lacks e2 and e3, so they would be lost.",
+        "A partition has exactly one leader at a time.",
+        "Replicas exist so that another broker can take over when the leader fails."
+      ],
+      "takeaway": "Only someone who has read all the notes may take over the class."
+    },
+    {
+      "id": "de.kafka-brokers-replication.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A producer uses `acks=1`. The leader confirms an event and then dies before any follower copies it. What happened to the event?",
+      "options": [
+        "It is safe, as a confirmed event is always on all replicas",
+        "It is safe, as the producer resends confirmed events",
+        "It is lost, though the producer was told it was stored",
+        "It is safe, as the followers read it from the consumers"
+      ],
+      "answer": 2,
+      "explanation": "With `acks=1` the leader replies as soon as it has the event itself. If it fails before the followers fetch it, no other copy exists. With `acks=all`, it replies only when every in-sync replica has the event.",
+      "wrongNotes": [
+        "This holds for in-sync replicas with `acks=all`; with `acks=1` only the leader has it.",
+        "A producer resends only when it gets no confirmation, and here it got one.",
+        "",
+        "Followers copy only from the leader, which is now gone."
+      ],
+      "takeaway": "acks=1 trusts one server's word; acks=all waits for its backups too."
+    }
+  ]
+}

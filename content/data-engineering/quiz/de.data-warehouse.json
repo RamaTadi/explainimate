@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.data-warehouse",
+  "questions": [
+    {
+      "id": "de.data-warehouse.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is a data warehouse mainly for?",
+      "options": [
+        "Running the company's live applications",
+        "Backing up each application's database",
+        "Analysing combined data from many systems",
+        "Storing raw files of any format cheaply"
+      ],
+      "answer": 2,
+      "explanation": "Pipelines copy data from many source systems, clean it, combine it and load it into the warehouse. Analysts then have one trusted place to ask questions that no single application could answer.",
+      "wrongNotes": [
+        "Live apps use their own operational databases, built for many tiny reads and writes.",
+        "A warehouse cleans, combines and reorganises data, while a backup is an exact copy kept for recovery.",
+        "",
+        "That describes a data lake; a warehouse holds cleaned tables ready to query."
+      ],
+      "takeaway": "Apps run the business; the warehouse explains it."
+    },
+    {
+      "id": "de.data-warehouse.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The shop database deletes orders older than one year to stay fast. The warehouse has been loading new orders nightly for five years. An analyst asks it for revenue three years ago. What happens?",
+      "options": [
+        "It answers, as it keeps its own history",
+        "It fails, as deleted source rows are gone everywhere",
+        "It answers by reading the shop database live",
+        "It answers only if a data mart for that year exists"
+      ],
+      "answer": 0,
+      "explanation": "A warehouse is historical: it keeps years of data even after the source deletes or overwrites rows. The pipeline copied those orders when they were new, so they are still there to be summed.",
+      "wrongNotes": [
+        "",
+        "The warehouse holds copies, so a delete in the shop does not reach back and erase them.",
+        "Queries run on the warehouse's own tables, not on the source systems.",
+        "A mart is just a smaller slice for one team; the full history is in the warehouse itself."
+      ],
+      "takeaway": "The app may forget; the warehouse remembers."
+    },
+    {
+      "id": "de.data-warehouse.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "The shop writes a customer as `C-7` and the payment system writes the same person as `007`. After both are loaded, revenue per customer is wrong. Which warehouse property was not achieved?",
+      "options": [
+        "Historical",
+        "Read-optimised",
+        "Organised by subject",
+        "Integrated"
+      ],
+      "answer": 3,
+      "explanation": "Integrated means data from many sources has been made consistent. The pipeline's cleaning step should give each customer one id and one format. Without it, the same person counts as two.",
+      "wrongNotes": [
+        "History is about keeping old data, and here the trouble is that two current ids do not match.",
+        "That is about how fast big scans run; a fast query on mismatched ids still gives a wrong answer.",
+        "Tables grouped by topics like customers can still contain two ids for one person.",
+        ""
+      ],
+      "takeaway": "Loading two systems side by side isn't integration; agreeing on one id is."
+    },
+    {
+      "id": "de.data-warehouse.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "The finance team uses 6 of the warehouse's 400 tables and finds the rest confusing. What fits best?",
+      "options": [
+        "A second warehouse that finance loads itself",
+        "A finance data mart holding just those tables",
+        "Direct access to the source applications",
+        "Deleting the 394 tables finance does not use"
+      ],
+      "answer": 1,
+      "explanation": "A data mart is one team's or subject's slice of the warehouse. Finance sees only what it needs, and because the data comes from the warehouse, its numbers still agree with everyone else's.",
+      "wrongNotes": [
+        "Two separately loaded warehouses soon disagree, which destroys the one trusted place.",
+        "",
+        "That brings back inconsistent formats and puts heavy reports on live systems.",
+        "Other teams depend on them; the need is a smaller view, not a smaller warehouse."
+      ],
+      "takeaway": "Warehouse: the whole supermarket. Data mart: your team's aisle."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.data-leakage",
+  "questions": [
+    {
+      "id": "ml.data-leakage.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is data leakage?",
+      "options": [
+        "The model memorises noise in its own training rows",
+        "Private customer data is exposed to people outside",
+        "Some rows are lost when the data is being split",
+        "Training uses information that is missing at prediction time"
+      ],
+      "answer": 3,
+      "explanation": "A model is only useful if it works with what is known when it makes a prediction. Leakage gives it extra facts during training, such as test-set statistics or things recorded later. The test score then looks great, but real use falls short because those facts are gone.",
+      "wrongNotes": [
+        "That is overfitting; leakage is about information the model should never have had at all.",
+        "The everyday word 'leak' suggests this, but in ML it means test or future facts slipping into training.",
+        "Losing rows only shrinks the data; leakage adds information that should not be there.",
+        ""
+      ],
+      "takeaway": "Leakage is seeing the exam answers early: great test score, poor real performance."
+    },
+    {
+      "id": "ml.data-leakage.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A model that predicts which customers will cancel scores 0.99 after the column `cancellation_reason` is added. Why does it fail in production?",
+      "options": [
+        "The column holds text, which models can never learn from",
+        "The column is empty until a customer has already cancelled",
+        "The score of 0.99 shows that the training set was too small",
+        "The column was not scaled together with the other features"
+      ],
+      "answer": 1,
+      "explanation": "The reason is written down only after the customer cancels, so in the training data it practically contains the answer. In production you predict before that moment, when the column is still blank. This is target leakage.",
+      "wrongNotes": [
+        "Text can be turned into numbers; the trouble is when the value becomes known, not its type.",
+        "",
+        "Size is not the clue here; one column that practically contains the answer explains the score.",
+        "Scaling changes the range of a column but cannot make a future fact available early."
+      ],
+      "takeaway": "Ask of every column: would I have this value at the moment I predict?"
+    },
+    {
+      "id": "ml.data-leakage.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You need to scale the features and split the data into train and test. Which order avoids leakage?",
+      "options": [
+        "Scale all the rows first, then split them into train and test",
+        "Split first, then compute the mean and spread on each part",
+        "Split first, then compute the mean and spread on train only",
+        "Split first, then compute the mean and spread on test only"
+      ],
+      "answer": 2,
+      "explanation": "The test set stands in for data nobody has seen. Any number computed from it, even a plain average, lets it shape training. So you split first, learn the scaling numbers from training rows, and reuse those stored numbers on the test rows.",
+      "wrongNotes": [
+        "The mean and spread would then include the test rows, so the test set is no longer unseen.",
+        "The model learned numbers scaled one way; test rows must use the same stored training values.",
+        "",
+        "This makes test-set facts shape training, which is exactly the seal you must not break."
+      ],
+      "takeaway": "Split first, fit on train, apply everywhere."
+    },
+    {
+      "id": "ml.data-leakage.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A hospital has many scans per patient. Rows are split at random, all scaling is fitted on train only, yet the test score is far above real use. What is the likely leak?",
+      "options": [
+        "Scans of the same patient sit in both train and test",
+        "The scaling numbers should have come from all the scans",
+        "A random split always places too few scans in the test set",
+        "The scans were taken before the outcome was recorded"
+      ],
+      "answer": 0,
+      "explanation": "A random split works on rows, so one patient's scans land on both sides. The model can then recognise the patient instead of the illness, which inflates the test score. Splitting by patient keeps everyone in the test set truly new.",
+      "wrongNotes": [
+        "",
+        "Using all scans would add a leak, not remove one; fitting on train only was correct.",
+        "A random split can be any size; the problem is which rows are related, not how many there are.",
+        "That is how it should be: features must exist before the outcome they predict."
+      ],
+      "takeaway": "Split by who, not by row, when one person owns many rows."
+    }
+  ]
+}

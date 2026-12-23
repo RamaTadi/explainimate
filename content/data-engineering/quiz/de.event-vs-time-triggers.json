@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.event-vs-time-triggers",
+  "questions": [
+    {
+      "id": "de.event-vs-time-triggers.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A load is scheduled for 02:00, but tonight the partner's file lands at 02:40. The run reports success, yet the dashboard shows zero sales. What happened?",
+      "options": [
+        "The run waited until 02:40 and then read the file",
+        "The run was started by the file's arrival",
+        "The run found no file and loaded an empty day",
+        "The run failed, so the dashboard was cleared"
+      ],
+      "answer": 2,
+      "explanation": "A time trigger starts at a fixed time whether or not the input is ready. The 02:00 schedule was a guess about when the file would come. When the guess is wrong, the job may load nothing and still finish normally.",
+      "wrongNotes": [
+        "A plain time trigger does not wait; with a sensor the sales would be there.",
+        "That is an event trigger, and it would have loaded the real data.",
+        "",
+        "It reported success, which is what makes this case so hard to notice."
+      ],
+      "takeaway": "The clock doesn't know if your data has arrived."
+    },
+    {
+      "id": "de.event-vs-time-triggers.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a sensor do in a scheduled pipeline?",
+      "options": [
+        "It checks for a condition repeatedly, then lets the next task run",
+        "It starts the pipeline the moment a file is written",
+        "It measures how long each task takes",
+        "It creates the missing file so that the load can go on"
+      ],
+      "answer": 0,
+      "explanation": "A sensor is a task that asks \"is it there yet?\" every few minutes. When the answer is yes, it succeeds and the load begins. If a timeout passes first, it fails and someone is alerted.",
+      "wrongNotes": [
+        "",
+        "That is an event trigger; a sensor is a task in a run that the clock already started.",
+        "That is monitoring; a sensor is about waiting for something to be ready.",
+        "A sensor only looks; it never produces the input."
+      ],
+      "takeaway": "A sensor is a doorman: nobody goes in until the guest has arrived."
+    },
+    {
+      "id": "de.event-vs-time-triggers.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A pipeline starts only when a file lands in storage. One day the partner's system breaks and no file comes. With no other safeguards, what happens?",
+      "options": [
+        "The run starts and fails with a missing file",
+        "The run starts late, at the end of the day",
+        "The sensor times out and sends an alert",
+        "No run starts, and nobody is told"
+      ],
+      "answer": 3,
+      "explanation": "An event trigger reacts to something happening, so it cannot react to nothing happening. There is no run, so there is no failure to report. A deadline check, such as \"alert if no fresh data by 06:00\", covers this gap.",
+      "wrongNotes": [
+        "A run needs a trigger, and without a file there is no event to start one.",
+        "Only a clock could start it at a set time, and this pipeline has none.",
+        "A sensor belongs to a scheduled run; here nothing is running to time out.",
+        ""
+      ],
+      "takeaway": "Events can't announce their own absence: add a deadline alert."
+    },
+    {
+      "id": "de.event-vs-time-triggers.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Files arrive at unpredictable times during the day, and results should be ready as soon as possible after each one. Which trigger fits best?",
+      "options": [
+        "A time trigger once a night",
+        "An event trigger on file arrival",
+        "A sensor in a run that starts at midnight",
+        "A time trigger every minute, without checks"
+      ],
+      "answer": 1,
+      "explanation": "The storage service can send a notification when a file is written, and that starts the run at once. There is no guessing and no waiting. Schedules suit inputs that are ready at a known time.",
+      "wrongNotes": [
+        "A file that lands in the morning would wait until night to be processed.",
+        "",
+        "It would sit waiting for hours, and it only checks now and then.",
+        "Most runs would find nothing, and it is still guessing instead of being told."
+      ],
+      "takeaway": "Predictable input: use the clock. Unpredictable input: let the data ring the bell."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.lstm-gru",
+  "questions": [
+    {
+      "id": "ml.lstm-gru.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which gate in an LSTM decides how much of the old memory is kept?",
+      "options": [
+        "The input gate",
+        "The output gate",
+        "The forget gate",
+        "The reset gate"
+      ],
+      "answer": 2,
+      "explanation": "The forget gate outputs numbers between 0 and 1 and multiplies the old cell state by them. Despite its name, a value near 1 means keep, and a value near 0 means erase.",
+      "wrongNotes": [
+        "This gate controls how much new content is added, not how much old memory stays.",
+        "This gate decides how much of the memory to reveal at this step.",
+        "",
+        "This one belongs to the GRU, where it controls how much past is used when making new content."
+      ],
+      "takeaway": "Forget gate near 1 means remember; near 0 means erase."
+    },
+    {
+      "id": "ml.lstm-gru.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In 'The cat, which chased the mice all day, was tired', an LSTM stored 'singular' at 'cat'. What keeps it until 'was'?",
+      "options": [
+        "A forget gate that stays near 1 during the words in between",
+        "An input gate that writes 'singular' again at every single word",
+        "An output gate that stays near 1 and reveals it all the way through",
+        "A forget gate that stays near 0 so that nothing can be changed"
+      ],
+      "answer": 0,
+      "explanation": "At each step the old memory is multiplied by the forget gate. While that stays near 1, 'singular' passes through almost unchanged. At 'was', the output gate reveals it so the network can pick the right verb.",
+      "wrongNotes": [
+        "",
+        "The memory does not need rewriting; it persists if it is not erased.",
+        "The output gate controls what is shown, not whether the memory survives.",
+        "Near 0 would wipe the memory; keeping it needs a value near 1."
+      ],
+      "takeaway": "Keep the forget gate open and the memory rides through."
+    },
+    {
+      "id": "ml.lstm-gru.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "How does a GRU differ from an LSTM?",
+      "options": [
+        "It has four gates and two separate cell states",
+        "It has no gates and simply adds up all the inputs",
+        "It has the same gates but reads the text backwards",
+        "It has two gates and no separate cell state"
+      ],
+      "answer": 3,
+      "explanation": "A GRU keeps everything in one state. Its update gate blends old state with new content, and its reset gate decides how much of the past to use when making that content. With fewer parameters it trains faster, and its accuracy is usually similar.",
+      "wrongNotes": [
+        "A GRU is the slimmer design, not a larger one.",
+        "Gates are what let it keep or replace memory, so it still has them.",
+        "Reading direction is a separate choice and is not what defines a GRU.",
+        ""
+      ],
+      "takeaway": "A GRU is an LSTM packed light: two gates, one state."
+    },
+    {
+      "id": "ml.lstm-gru.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why do gradients survive many steps in an LSTM better than in a plain RNN?",
+      "options": [
+        "The LSTM uses larger weights, which make every gradient bigger at each step",
+        "The cell state changes by gating and adding, without repeated squashing",
+        "The LSTM reads the whole sentence at once, so there are no steps to cross",
+        "The LSTM has no weights to learn, so there are no gradients that can shrink"
+      ],
+      "answer": 1,
+      "explanation": "A plain RNN squashes its whole state at every step, so the backward signal is multiplied by many small factors. Along the LSTM's cell state it is only multiplied by the forget gates. With those near 1, little is lost.",
+      "wrongNotes": [
+        "Bigger weights could make gradients explode; the fix is the additive path, not size.",
+        "",
+        "It still reads one word at a time; its memory path is what differs.",
+        "It has more weights than a plain RNN, as each gate has its own."
+      ],
+      "takeaway": "The cell state is a conveyor belt: light edits, so the signal gets through."
+    }
+  ]
+}

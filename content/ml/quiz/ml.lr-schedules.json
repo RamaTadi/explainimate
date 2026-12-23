@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.lr-schedules",
+  "questions": [
+    {
+      "id": "ml.lr-schedules.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the main idea of a decaying learning-rate schedule?",
+      "options": [
+        "Small steps early for safety, large steps late to finish fast",
+        "Large steps for big weights, small steps for tiny weights",
+        "The same steps throughout, but fewer of them near the end",
+        "Large steps early for progress, small steps late to settle"
+      ],
+      "answer": 3,
+      "explanation": "Early on, the weights are far from good values, so big steps save time. Near the minimum, noisy big steps keep overshooting and the loss bounces. Shrinking the rate lets the weights settle lower.",
+      "wrongNotes": [
+        "Large steps near the minimum overshoot it; the short warmup at the start is a separate idea.",
+        "A schedule changes the rate over time, not from one weight to another.",
+        "The point is to change the step size, not only the number of steps.",
+        ""
+      ],
+      "takeaway": "Run towards the target, then slow down to land on it."
+    },
+    {
+      "id": "ml.lr-schedules.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A transformer's loss spikes to NaN within the first few steps, though the same peak rate works well later on. What should you add?",
+      "options": [
+        "Warmup: ramp the rate up from near zero",
+        "Step decay: cut the rate at later epochs",
+        "Cosine decay: slide smoothly from the peak",
+        "A higher peak: get past the bad region quickly"
+      ],
+      "answer": 0,
+      "explanation": "At the first steps the weights are random, so gradients are large and erratic, and Adam's running averages rest on very few values. A full-size step then can throw the weights somewhere bad. Warmup keeps steps tiny until things are stable.",
+      "wrongNotes": [
+        "",
+        "The failure happens at the very start, long before a later cut would help.",
+        "Cosine alone starts at the full peak rate, which is exactly when it fails.",
+        "Bigger steps while gradients are erratic make a blow-up more likely."
+      ],
+      "takeaway": "Warm up before you sprint: early gradients cannot be trusted."
+    },
+    {
+      "id": "ml.lr-schedules.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "How do step decay and cosine decay differ in practice?",
+      "options": [
+        "Step decay lowers the rate; cosine decay raises it again near the end of training",
+        "Step decay needs a peak rate to be chosen; cosine decay finds the peak by itself",
+        "Step decay needs chosen cut points; cosine decay slides smoothly without them",
+        "Step decay is used with warmup; cosine decay replaces the need for a warmup"
+      ],
+      "answer": 2,
+      "explanation": "Step decay holds the rate and then cuts it, for example by 10× at two set epochs, so you must pick those epochs. Cosine decay lowers the rate a little at every step along a smooth curve. In both cases the peak rate still matters most.",
+      "wrongNotes": [
+        "Cosine decay follows half a cosine, from the peak down to near zero.",
+        "Both start from a peak you must tune; the schedule only shapes it over time.",
+        "",
+        "Warmup followed by cosine decay is a very common recipe."
+      ],
+      "takeaway": "Step decay is a staircase you design; cosine is a ready-made slide."
+    }
+  ]
+}

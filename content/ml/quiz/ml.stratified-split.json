@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.stratified-split",
+  "questions": [
+    {
+      "id": "ml.stratified-split.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "You have 100 rows, 5 of them fraud. You make a stratified split with 20% for testing. How many fraud rows are in the test set?",
+      "options": [
+        "Exactly 1",
+        "Anywhere from 0 to 5, by luck",
+        "Exactly 5, so that all fraud is tested",
+        "Exactly 10, so that the classes are equal"
+      ],
+      "answer": 0,
+      "explanation": "A stratified split cuts each class separately in the same proportion. So 20% of the 5 fraud rows, which is 1, and 20% of the 95 normal rows, which is 19, go to the test set. Both parts are then 5% fraud.",
+      "wrongNotes": [
+        "",
+        "That is true of a plain random split, and avoiding it is the purpose of stratifying.",
+        "Then training would have no fraud to learn from; each class is shared out.",
+        "Stratifying keeps the original mix, and there are only 5 fraud rows to begin with."
+      ],
+      "takeaway": "Stratify: cut each class separately so every part has the same mix."
+    },
+    {
+      "id": "ml.stratified-split.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "With 5 fraud cases in 100 rows, a plain random split gives a 20-row test set. The report says 'recall on fraud: undefined'. What most likely happened?",
+      "options": [
+        "The model flagged no fraud rows in the test set",
+        "The test set had more fraud than the training set",
+        "The model was trained on rows from the test set",
+        "By chance, no fraud row landed in the test set"
+      ],
+      "answer": 3,
+      "explanation": "With so few fraud rows, a random 20-row test set has none about one time in three. Recall is the share of real frauds caught, and with zero frauds there is nothing to divide by. Stratifying guarantees that some are present.",
+      "wrongNotes": [
+        "If real frauds were there and none was flagged, recall would be 0, not undefined.",
+        "Recall can still be computed then; it only breaks when there are no frauds at all.",
+        "That is leakage, which makes scores too high, not impossible to compute.",
+        ""
+      ],
+      "takeaway": "You cannot measure catching fraud on a test set with no fraud in it."
+    },
+    {
+      "id": "ml.stratified-split.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You stratified your split, and both parts now have 5% fraud. The model still ignores the fraud class. Why did stratifying not help with that?",
+      "options": [
+        "It should have made the training set half fraud, half normal",
+        "It makes the evaluation fair but leaves training just as imbalanced",
+        "It only works for data that is ordered in time",
+        "It moved all of the fraud rows into the test set"
+      ],
+      "answer": 1,
+      "explanation": "Stratifying keeps the class mix the same in each part, so the training set is still only 5% fraud. The model can still do well by mostly predicting 'normal'. That needs its own fix, such as giving rare rows more weight.",
+      "wrongNotes": [
+        "Stratifying keeps the original proportions; changing them is called resampling.",
+        "",
+        "It is the other way round: time-ordered data should be split by date instead.",
+        "Each class is shared in proportion, so most of the fraud rows stay in training."
+      ],
+      "takeaway": "Stratifying fixes the measuring, not the learning."
+    }
+  ]
+}

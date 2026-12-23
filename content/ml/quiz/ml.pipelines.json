@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.pipelines",
+  "questions": [
+    {
+      "id": "ml.pipelines.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In preprocessing, what is the difference between `fit` and `transform` for a standard scaler?",
+      "options": [
+        "`fit` scales training rows; `transform` learns new numbers for test rows",
+        "`fit` trains the final model; `transform` makes its predictions",
+        "`fit` removes bad rows; `transform` puts the rest in order",
+        "`fit` learns the mean and spread; `transform` applies them to rows"
+      ],
+      "answer": 3,
+      "explanation": "A scaler must first learn each column's mean and standard deviation, which is `fit`. `transform` then uses those stored numbers to subtract and divide. Keeping the two apart lets you learn from training rows and reuse the same numbers on every other row.",
+      "wrongNotes": [
+        "Learning new numbers from test rows is the leak the rule prevents; `transform` learns nothing.",
+        "A scaler has its own `fit`, which only learns scaling numbers and involves no predictions.",
+        "Neither step drops or reorders rows; a scaler only changes the values.",
+        ""
+      ],
+      "takeaway": "Fit learns the numbers; transform only uses them."
+    },
+    {
+      "id": "ml.pipelines.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Training ages are 20, 30, 40 and 50. A pipeline with a standard scaler is fitted on them. A test row with age 60 arrives at `pipe.predict`. Which mean does the scaler subtract?",
+      "options": [
+        "35, the mean of the four training ages",
+        "40, the mean of all five ages",
+        "60, the mean of the row being predicted",
+        "0, because scaled data always has mean 0"
+      ],
+      "answer": 0,
+      "explanation": "`pipe.predict` only transforms: it uses the numbers stored during `fit`. Those came from the training rows, whose mean is 35. The test row is measured with the training ruler and does not change it.",
+      "wrongNotes": [
+        "",
+        "This includes the test row, so it would shape its own preprocessing: data leakage.",
+        "The scaler is not refitted at prediction time, and doing so would turn every single row into 0.",
+        "Zero is the mean after scaling the training rows, not the number that is subtracted."
+      ],
+      "takeaway": "New rows are measured with the training ruler; they never reshape it."
+    },
+    {
+      "id": "ml.pipelines.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team scales the full training table once, then runs 5-fold cross-validation on the model alone. How should they change this?",
+      "options": [
+        "Scale the held-out rows separately, using their own mean",
+        "Nothing, since the test set was not part of that table",
+        "Pass the whole pipeline, so scaling is refitted in each fold",
+        "Skip scaling, since it always leaks in cross-validation"
+      ],
+      "answer": 2,
+      "explanation": "Scaling the whole table first means each round's held-out rows already influenced the mean and spread. When the pipeline itself is cross-validated, every round learns the scaling from its own training part only. The held-out rows then stay truly unseen.",
+      "wrongNotes": [
+        "Then the same raw value would mean different things in training and scoring, and the held-out rows would still be used for fitting.",
+        "The final test set is safe, but each fold's held-out rows still leaked into the scaling.",
+        "",
+        "Scaling is safe when it is learned inside each fold, which a pipeline does for you."
+      ],
+      "takeaway": "Cross-validate the whole recipe, not just the last step."
+    }
+  ]
+}

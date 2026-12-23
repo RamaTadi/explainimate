@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.missing-values",
+  "questions": [
+    {
+      "id": "ml.missing-values.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "An age column has a few blanks and one customer aged 98, while most are about 30. Which simple fill is the safer default?",
+      "options": [
+        "The mean age",
+        "The median age",
+        "The value zero",
+        "The highest age"
+      ],
+      "answer": 1,
+      "explanation": "The median is the middle value when sorted, so one very old customer barely moves it. The mean adds up every value, so that customer drags it upwards. The median therefore gives a more typical fill.",
+      "wrongNotes": [
+        "The one extreme value pulls the average above what is typical.",
+        "",
+        "Zero is a made-up age that the model would treat as a real newborn.",
+        "This would give the blanks the least typical value of all."
+      ],
+      "takeaway": "With an extreme value around, fill from the middle."
+    },
+    {
+      "id": "ml.missing-values.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "People with high incomes often leave the income field blank. What is the risk of dropping every row with a blank?",
+      "options": [
+        "The remaining rows will have more noise in their labels",
+        "The model will treat the dropped rows as zero income",
+        "The model will not run, as rows must stay in order",
+        "The remaining rows no longer represent everyone"
+      ],
+      "answer": 3,
+      "explanation": "Here the blanks are not random: they come mostly from one kind of person. Dropping them removes that group, so the model learns from a skewed sample and may do badly on high earners. You also lose data.",
+      "wrongNotes": [
+        "Dropping rows does not change the labels that are left.",
+        "Dropped rows are gone completely, so the model never sees them in any form.",
+        "Models generally do not mind missing rows; the harm is quieter than an error.",
+        ""
+      ],
+      "takeaway": "Ask why it is blank before you delete the row."
+    },
+    {
+      "id": "ml.missing-values.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team fills blanks using the median of the full dataset, then splits into training and test sets. What is wrong?",
+      "options": [
+        "Test rows helped to choose the fill value, so information leaked",
+        "The median should have been the mean, as the set is now complete",
+        "Training rows and test rows should each use their own median",
+        "Blanks should be filled only in the training set, never in the test set"
+      ],
+      "answer": 0,
+      "explanation": "The test set should act as data the model has never met. If its rows influence the fill value, a bit of the test set has slipped into training, and scores can look better than they are. Compute the value on training rows, store it and reuse it.",
+      "wrongNotes": [
+        "",
+        "The choice between median and mean depends on outliers, and it is not the flaw here.",
+        "The test set must be treated as new data, so it reuses the value from training.",
+        "The model needs complete inputs at test time too; it is the source of the value that matters."
+      ],
+      "takeaway": "Learn the fill from training data, then apply it everywhere."
+    }
+  ]
+}

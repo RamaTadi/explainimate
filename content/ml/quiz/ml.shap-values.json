@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.shap-values",
+  "questions": [
+    {
+      "id": "ml.shap-values.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A house-price model's average prediction is 230. For one house the SHAP values are size +60, location +40 and age −20. What did the model predict for this house?",
+      "options": [
+        "80",
+        "350",
+        "230",
+        "310"
+      ],
+      "answer": 3,
+      "explanation": "SHAP values are additive: start from the average and add each feature's push. So 230 + 60 + 40 − 20 = 310. The contributions always add up exactly to the gap between this prediction and the average.",
+      "wrongNotes": [
+        "This is the total push away from the average; the base value of 230 still has to be added.",
+        "This adds 20 for age instead of subtracting it; a negative value pulls the price down.",
+        "This is the average over many houses, before this house's own features are considered.",
+        ""
+      ],
+      "takeaway": "Start at the average, add every push, and land exactly on the prediction."
+    },
+    {
+      "id": "ml.shap-values.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A loan applicant asks: 'Why was I turned down?' Why are SHAP values a better answer than global feature importance?",
+      "options": [
+        "They show which features cause people to repay loans",
+        "They show how each feature pushed this one decision",
+        "They show which features matter most over all applicants",
+        "They show how accurate the model is for this applicant"
+      ],
+      "answer": 1,
+      "explanation": "Global importance says what the model relies on over all applicants. The person wants to know about one case. SHAP splits this single prediction into signed pushes from each of their own features.",
+      "wrongNotes": [
+        "SHAP explains what the model used, not what causes things in the real world.",
+        "",
+        "That is what global importance gives, and it may not fit this person's case.",
+        "SHAP explains where a prediction came from, not whether it is right."
+      ],
+      "takeaway": "Global importance describes the model's habits; SHAP explains one decision."
+    },
+    {
+      "id": "ml.shap-values.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Adding size to a model first moves the prediction by +63, but adding it after location moves it by +72. How does SHAP handle this?",
+      "options": [
+        "It uses the larger effect, since that is size at full strength",
+        "It uses the order in which the columns appear in the table",
+        "It averages size's effect over every order of adding features",
+        "It reports both numbers, since there is no single answer"
+      ],
+      "answer": 2,
+      "explanation": "Size and location interact, so size's effect depends on what is already known. Picking one order would be unfair to some feature. The Shapley value averages over all possible orders, so the interaction is shared fairly.",
+      "wrongNotes": [
+        "Taking the maximum would give size all of the interaction, and the values would no longer add up.",
+        "The result would then change just by moving columns around.",
+        "",
+        "SHAP gives exactly one value per feature for each prediction."
+      ],
+      "takeaway": "When the order matters, a Shapley value averages over every order."
+    },
+    {
+      "id": "ml.shap-values.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "In a hospital model, 'has a private room' has a large positive SHAP value for recovery. A manager wants to give everyone a private room to improve recovery. What should you say?",
+      "options": [
+        "The model relies on it, but that does not show it causes recovery",
+        "Good plan, since a large SHAP value measures a real effect",
+        "The value must be wrong, since rooms cannot affect a model",
+        "Good plan, but only if the values are averaged over patients"
+      ],
+      "answer": 0,
+      "explanation": "SHAP explains the model, not the world. Private rooms may simply go to patients who were healthier or wealthier to begin with. To know whether rooms help, you need an experiment or a causal study.",
+      "wrongNotes": [
+        "",
+        "The value measures the effect on the prediction, not on the patient.",
+        "Any input can affect a prediction, and the value may well be correct for the model.",
+        "Averaging gives global importance, which still describes the model and not causes."
+      ],
+      "takeaway": "SHAP says what the model used, not what makes things happen."
+    }
+  ]
+}

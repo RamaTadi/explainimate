@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.dbt-incremental-and-snapshots",
+  "questions": [
+    {
+      "id": "de.dbt-incremental-and-snapshots.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Customers' cities get overwritten in the source table. You need to know which city each customer had last March. Which dbt tool fits?",
+      "options": [
+        "An incremental model",
+        "A snapshot",
+        "A full refresh",
+        "A view"
+      ],
+      "answer": 1,
+      "explanation": "A snapshot compares the source with its last copy on each run. When a row changed, it closes the old version and adds a new one. The old city stays, with the dates between which it was valid.",
+      "wrongNotes": [
+        "With a `unique_key` it updates the row in place, so it only knows the latest city.",
+        "",
+        "It rebuilds the table from the source, which no longer holds the old city.",
+        "It re-runs a query on the source each time, so it also sees only today's value."
+      ],
+      "takeaway": "Incremental saves time; snapshot saves history."
+    },
+    {
+      "id": "de.dbt-incremental-and-snapshots.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An incremental model has `unique_key='order_id'` and already holds order 2 as `paid`. Tonight's new rows include order 2 as `refunded`. What does the table hold afterwards?",
+      "options": [
+        "Two rows for order 2, `paid` and `refunded`",
+        "One row for order 2, still `paid`",
+        "One row for order 2, `refunded`",
+        "No row for order 2, as the versions conflict"
+      ],
+      "answer": 2,
+      "explanation": "The `unique_key` tells dbt how to recognise a row it already has. Matching keys are updated and the rest are inserted. So the table holds the latest state, and the old status is gone.",
+      "wrongNotes": [
+        "Without a `unique_key` rows would be added like this, but the key makes dbt update the match.",
+        "dbt does not skip known keys; a match means the row is updated with the new values.",
+        "",
+        "A repeated key is the normal case for an update, not a conflict."
+      ],
+      "takeaway": "With a unique key, a repeat visitor gets updated, not duplicated."
+    },
+    {
+      "id": "de.dbt-incremental-and-snapshots.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A dbt snapshot runs and finds that customer 7's `updated_at` has changed. What does it do?",
+      "options": [
+        "Sets `dbt_valid_to` on the old version and adds a new one",
+        "Replaces the old version with the new values",
+        "Adds the new version and leaves the old one open",
+        "Rebuilds the whole snapshot table from the source"
+      ],
+      "answer": 0,
+      "explanation": "Closing the old version records when it stopped being true. The new version has an empty `dbt_valid_to`, which marks it as current. This pattern is called SCD Type 2 (slowly changing dimension, Type 2).",
+      "wrongNotes": [
+        "",
+        "That would lose the history, which is the only reason to use a snapshot.",
+        "Two rows with an empty `dbt_valid_to` would both claim to be the current version.",
+        "The source has only current values, so a rebuild would erase all the earlier versions."
+      ],
+      "takeaway": "Close the old version, open a new one: history is a chain of dated rows."
+    },
+    {
+      "id": "de.dbt-incremental-and-snapshots.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A snapshot runs once a night. During one day a customer moves from Pune to Delhi and then to Goa. What will the history show?",
+      "options": [
+        "Pune, then Delhi, then Goa",
+        "Goa only",
+        "Pune, then Delhi",
+        "Pune, then Goa"
+      ],
+      "answer": 3,
+      "explanation": "A snapshot sees only the state at the moment it runs. Last night it saw Pune, tonight it sees Goa. Delhi came and went in between, so it was never captured and cannot be rebuilt later.",
+      "wrongNotes": [
+        "The snapshot does not watch the table all day; it only compares what it sees at each run.",
+        "Pune was captured by an earlier run, so that version is kept and closed.",
+        "By the time of the run Delhi is already overwritten, and Goa is the value found.",
+        ""
+      ],
+      "takeaway": "A snapshot is a photo, not a film: what happens between photos is lost."
+    }
+  ]
+}

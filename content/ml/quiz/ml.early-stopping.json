@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.early-stopping",
+  "questions": [
+    {
+      "id": "ml.early-stopping.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which signal does early stopping watch to decide when to end training?",
+      "options": [
+        "The loss on the training set",
+        "The loss on the test set",
+        "The time spent on each epoch",
+        "The loss on the validation set"
+      ],
+      "answer": 3,
+      "explanation": "The validation set is held back from training, so its loss shows how the model does on new data. When it stops improving, further training is mostly fitting noise. Training loss cannot show this, because it keeps going down.",
+      "wrongNotes": [
+        "Training loss usually keeps falling while the model overfits, so it never signals when to stop.",
+        "Using the test set to steer training would spoil it as a final, honest check.",
+        "Time says nothing about whether the model is still getting better on new data.",
+        ""
+      ],
+      "takeaway": "Training loss flatters; validation loss tells you when to stop."
+    },
+    {
+      "id": "ml.early-stopping.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Validation loss is best at epoch 15. The patience is 5, and no later epoch beats it. When does training stop, and which weights are kept?",
+      "options": [
+        "It stops at epoch 20 and keeps those of epoch 20",
+        "It stops at epoch 20 and keeps those of epoch 15",
+        "It stops at epoch 15 and keeps those of epoch 15",
+        "It stops at epoch 16 and keeps those of epoch 15"
+      ],
+      "answer": 1,
+      "explanation": "Patience is the number of epochs without improvement that you accept. After epoch 15, five epochs pass with no better result, so training ends at 20. The weights saved at epoch 15 are then restored, because they did best on new data.",
+      "wrongNotes": [
+        "By epoch 20 the model has begun to overfit, which is why the best checkpoint is restored.",
+        "",
+        "At epoch 15 nobody knows yet that it is the best; that takes 5 more epochs to confirm.",
+        "One worse epoch can be noise; a patience of 5 waits longer before giving up."
+      ],
+      "takeaway": "Wait a little, then go back to your best save point."
+    },
+    {
+      "id": "ml.early-stopping.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A team sets the patience to 1. Training often ends after a few epochs with a weak model. Why?",
+      "options": [
+        "The model memorises the training data too soon",
+        "The best weights are never saved to disk",
+        "One bad epoch by chance is enough to stop it",
+        "The validation set is used to train the model"
+      ],
+      "answer": 2,
+      "explanation": "Validation loss is noisy, so it can go up for one epoch and then improve again. A patience of 1 treats this wobble as the end of progress. A larger patience lets training continue past small bumps.",
+      "wrongNotes": [
+        "Stopping this early leaves too little time to memorise; the model is undertrained.",
+        "Checkpoints are saved whenever the loss improves, whatever the patience is.",
+        "",
+        "Early stopping only measures on that set; it does not update weights from it."
+      ],
+      "takeaway": "Patience exists because one bad day is not a trend."
+    },
+    {
+      "id": "ml.early-stopping.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Early stopping picked the epoch with the lowest validation loss. Why report the final score on a separate test set?",
+      "options": [
+        "The validation score is a bit too optimistic by now",
+        "The validation set was used to update the weights",
+        "The test set always gives a higher final score",
+        "The validation set is too small to compute a score"
+      ],
+      "answer": 0,
+      "explanation": "You looked at many epochs and picked the one that did best on the validation set. Part of that win is luck on those particular rows, so the score is slightly flattering. A test set that played no part in the choice gives a fair result.",
+      "wrongNotes": [
+        "",
+        "The weights learn only from training data; validation data was used to choose the epoch.",
+        "It often gives a slightly lower one, and the aim is honesty, not a higher number.",
+        "It was large enough to guide training; the problem is that it was used to choose."
+      ],
+      "takeaway": "Data that made the choice cannot also be the neutral judge."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.forward-pass",
+  "questions": [
+    {
+      "id": "ml.forward-pass.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A layer has 3 inputs and 4 neurons, with examples stored as rows. What is the shape of its weight matrix?",
+      "options": [
+        "4 × 3",
+        "1 × 4",
+        "3 × 1",
+        "3 × 4"
+      ],
+      "answer": 3,
+      "explanation": "With examples as rows, the weight matrix is (neurons in the previous layer) × (neurons in this layer). Each column holds one neuron's three weights. Multiplying 1 × 3 by 3 × 4 gives 1 × 4, one value per neuron.",
+      "wrongNotes": [
+        "This is the reversed layout some libraries use; with rows times weights, inputs come first.",
+        "This is the shape of the layer's output for one example.",
+        "This holds the weights of just one neuron, and the layer has four.",
+        ""
+      ],
+      "takeaway": "Weights are shaped from × to: what comes in, then what goes out."
+    },
+    {
+      "id": "ml.forward-pass.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The same layer (3 inputs, 4 neurons) now gets a batch of 32 examples instead of 1. What changes?",
+      "options": [
+        "The weight matrix gets 32 times as many numbers",
+        "The output has 32 rows; the weights stay the same",
+        "The layer needs 32 biases rather than just four",
+        "The output keeps one row, the mean of the batch"
+      ],
+      "answer": 1,
+      "explanation": "The input is now 32 × 3. Multiplying it by the 3 × 4 weights gives 32 × 4, one row of outputs for each example. The batch size never appears in the shape of the weights, so they work for any number of examples.",
+      "wrongNotes": [
+        "The weights belong to the neurons, not to the examples, so none are added.",
+        "",
+        "There is one bias per neuron, whatever the number of examples.",
+        "Each example gets its own row; nothing is averaged in the forward pass."
+      ],
+      "takeaway": "Batch size changes the rows you feed in, never the weights."
+    },
+    {
+      "id": "ml.forward-pass.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Layer 1 outputs 4 values per example. Layer 2 has a weight matrix of shape 3 × 2, and the code fails with a shape error. What is the fix?",
+      "options": [
+        "Make layer 2's weights 3 × 4",
+        "Add one more bias to layer 2",
+        "Make layer 2's weights 4 × 2",
+        "Use a batch of 3 examples"
+      ],
+      "answer": 2,
+      "explanation": "In a matrix multiplication the inner sizes must be equal. Layer 1 hands over B × 4, so layer 2's weights must start with 4. With 4 × 2 the result is B × 2, two outputs per example.",
+      "wrongNotes": [
+        "The first size must match the 4 values coming in, and here it is still 3.",
+        "Biases are added after the multiplication, which is the step that fails.",
+        "",
+        "The batch size does not have to match any size in the weights."
+      ],
+      "takeaway": "Neighbouring shapes must hold hands: the inner sizes have to match."
+    }
+  ]
+}

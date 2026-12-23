@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.gradient-boosting",
+  "questions": [
+    {
+      "id": "ml.gradient-boosting.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In gradient boosting with squared error, what is each new tree trained to predict?",
+      "options": [
+        "The original target, from a new random sample",
+        "The original target, with more splits than before",
+        "The average prediction of all the earlier trees",
+        "The errors that the current model still makes"
+      ],
+      "answer": 3,
+      "explanation": "After each round, you compute the residuals: actual value minus current prediction. The next small tree learns to predict them, and its output is added to the model. Each tree corrects what the earlier ones got wrong.",
+      "wrongNotes": [
+        "That is how a random forest trains its trees, each one independent of the others.",
+        "Each new tree stays small and learns only what is left over, not the target.",
+        "The average is where boosting starts; later trees learn how far off the model is.",
+        ""
+      ],
+      "takeaway": "Boosting: each new tree cleans up what the last ones left behind."
+    },
+    {
+      "id": "ml.gradient-boosting.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The model predicts 300k for a house worth 400k. The next tree predicts a residual of 80k, and the learning rate is 0.5. What is the new prediction?",
+      "options": [
+        "380k",
+        "340k",
+        "350k",
+        "80k"
+      ],
+      "answer": 1,
+      "explanation": "The new prediction is the old one plus the learning rate times the tree's output: 300k + 0.5 × 80k = 340k. The remaining gap of 60k is left for later trees. Small steps keep any single tree from dominating.",
+      "wrongNotes": [
+        "This adds the whole tree; the learning rate lets in only half of it.",
+        "",
+        "This adds half of the true gap of 100k, but the model adds the tree's guess, which is 80k.",
+        "The tree predicts a correction to add, not the price itself."
+      ],
+      "takeaway": "New guess = old guess + a fraction of the correction."
+    },
+    {
+      "id": "ml.gradient-boosting.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "With more boosting rounds, training error keeps falling but validation error has begun to rise. What should you do?",
+      "options": [
+        "Add more trees until the validation error falls again",
+        "Raise the learning rate so that each tree adds more",
+        "Stop adding trees where validation error was lowest",
+        "Use deeper trees so that each one can explain more"
+      ],
+      "answer": 2,
+      "explanation": "Every tree lowers the training error, so with enough of them the model starts to fit noise. Validation error shows when that begins. Early stopping picks the number of trees at its lowest point.",
+      "wrongNotes": [
+        "The model is already fitting noise, and more trees would fit even more of it.",
+        "Bigger steps fit the training data even faster, which makes overfitting worse.",
+        "",
+        "Deeper trees can memorise more detail, which widens the gap further."
+      ],
+      "takeaway": "In boosting, more trees are not free: let validation data say when."
+    },
+    {
+      "id": "ml.gradient-boosting.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why is this method called 'gradient' boosting?",
+      "options": [
+        "Each tree is a step down the loss, taken on predictions",
+        "Each tree updates its weights by backpropagation",
+        "Each tree is given a smaller part of the training data",
+        "Each tree is a gradually larger copy of the last one"
+      ],
+      "answer": 0,
+      "explanation": "For squared error, the residual is exactly the negative gradient of the loss with respect to the prediction. It points the way the prediction should move. Adding a tree that fits it is one gradient-descent step, made on predictions instead of weights.",
+      "wrongNotes": [
+        "",
+        "Trees have no such weights; they are fitted to the residuals by choosing splits.",
+        "That describes sampling; nothing about it involves a gradient.",
+        "The trees stay small, and 'gradient' refers to the slope of the loss."
+      ],
+      "takeaway": "Gradient descent moves weights; gradient boosting moves predictions, one tree per step."
+    }
+  ]
+}

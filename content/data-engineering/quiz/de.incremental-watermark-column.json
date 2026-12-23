@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.incremental-watermark-column",
+  "questions": [
+    {
+      "id": "de.incremental-watermark-column.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In an incremental load, what is the high-water mark?",
+      "options": [
+        "The number of rows loaded so far",
+        "The largest `updated_at` loaded so far",
+        "The time at which the next run will start",
+        "The largest number of rows a run may load"
+      ],
+      "answer": 1,
+      "explanation": "The mark is a bookmark. Each run asks for rows with a later `updated_at`, loads them, and moves the mark forward. That is how it reads only what changed since last time.",
+      "wrongNotes": [
+        "A count does not tell the next run which rows are new or changed.",
+        "",
+        "That is the schedule; the mark is about data already loaded.",
+        "That would be a size limit, not a bookmark."
+      ],
+      "takeaway": "The high-water mark is a bookmark: start reading after it."
+    },
+    {
+      "id": "de.incremental-watermark-column.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A run loads its rows and merges them by id, but crashes before saving the new high-water mark. What does the next run do?",
+      "options": [
+        "Skips those rows, so they are lost",
+        "Loads those rows a second time as duplicates",
+        "Reads the same rows again, which does no harm",
+        "Starts again from the first row of the table"
+      ],
+      "answer": 2,
+      "explanation": "The old mark is still there, so the next run starts from the same place. The merge finds those ids already present and just updates them. This is why the mark is saved only after the load succeeds.",
+      "wrongNotes": [
+        "Skipping happens if the mark is saved before the load; here the old mark is still in place.",
+        "A merge by id updates rows that already exist, so no second copy appears.",
+        "",
+        "The old mark is still stored, so only rows after it are read."
+      ],
+      "takeaway": "Load first, then move the bookmark: a crash only means rereading a page."
+    },
+    {
+      "id": "de.incremental-watermark-column.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Order 5 is written with `updated_at` 09:22, but its transaction only commits at 09:31. The 09:30 run moved the mark to 09:25. What happens to order 5?",
+      "options": [
+        "It is never loaded, and there is no error",
+        "It is loaded by the next run, as it is new",
+        "It is loaded with 09:31 as its new time",
+        "It makes the next run fail with a conflict"
+      ],
+      "answer": 0,
+      "explanation": "At 09:30 the row was not yet visible, and afterwards it sits behind the mark. No later run will ask for it. This is why loads need protection against late commits.",
+      "wrongNotes": [
+        "",
+        "The next run asks for rows after 09:25, and this one says 09:22.",
+        "Committing makes the row visible but does not change the stored timestamp.",
+        "The row simply does not match the filter, so the run looks perfectly normal."
+      ],
+      "takeaway": "A row that commits late can slip behind the bookmark and never be read."
+    },
+    {
+      "id": "de.incremental-watermark-column.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An incremental load now and then misses rows that commit a few minutes late. Which fix is simplest?",
+      "options": [
+        "Read from the mark, but run the load twice as often",
+        "Read from 15 minutes before the mark and append",
+        "Move the mark 15 minutes ahead after each run",
+        "Read from 15 minutes before the mark and merge by id"
+      ],
+      "answer": 3,
+      "explanation": "This overlap is called a lookback window. Each run reads a few recent rows again, so late ones are caught. Merging by id turns the repeated rows into harmless updates.",
+      "wrongNotes": [
+        "Running more often does not help, as the late row is still behind the mark.",
+        "It finds the late rows, but the rows read again would be stored twice.",
+        "This skips even more rows, because the next run would start later.",
+        ""
+      ],
+      "takeaway": "Step back a little, then merge: late rows are caught, repeats don't hurt."
+    }
+  ]
+}

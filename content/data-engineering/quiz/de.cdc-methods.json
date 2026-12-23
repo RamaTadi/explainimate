@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.cdc-methods",
+  "questions": [
+    {
+      "id": "de.cdc-methods.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A pipeline polls a table every 5 minutes with `WHERE updated_at > :last_run`. A row is deleted between two polls. What does the pipeline see?",
+      "options": [
+        "Nothing, because the deleted row can no longer be selected",
+        "The deleted row, with its `updated_at` set to the time of deletion",
+        "An error, because a row it copied earlier is now missing",
+        "The deleted row one last time, and then never again"
+      ],
+      "answer": 0,
+      "explanation": "Polling asks the table for rows that exist now. A deleted row does not exist, so no query on the table can return it, and the copy keeps it for good. Methods that record the change itself, such as triggers or the log, do see the delete.",
+      "wrongNotes": [
+        "",
+        "A deleted row is gone from the table, together with its timestamp.",
+        "The query simply returns the rows that match; it does not know what used to be there.",
+        "There is no farewell copy; the query reads only rows that exist now."
+      ],
+      "takeaway": "You cannot select a row that isn't there: polling is blind to deletes."
+    },
+    {
+      "id": "de.cdc-methods.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why does log-based CDC put little extra load on the source database?",
+      "options": [
+        "It runs only at night, when the database is quiet",
+        "It makes the application write each change twice",
+        "It queries only the rows with a recent `updated_at`",
+        "It reads a log that the database already writes anyway"
+      ],
+      "answer": 3,
+      "explanation": "Databases record every committed change in a transaction log, so they can recover after a crash and feed their replicas. A CDC reader follows that log. No extra writes and no repeated table queries are needed, and it sees all changes in commit order.",
+      "wrongNotes": [
+        "Log-based CDC usually follows the log all the time, not on a nightly schedule.",
+        "That is how triggers work, and it is the reason they slow down writes.",
+        "That is timestamp polling, which keeps sending queries to the source.",
+        ""
+      ],
+      "takeaway": "Log-based CDC reads the diary the database keeps anyway."
+    },
+    {
+      "id": "de.cdc-methods.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A small reference table never has rows deleted, always updates `updated_at`, and only its latest state matters. The team has no access to the database's log. Which method is the sensible choice?",
+      "options": [
+        "Log-based CDC",
+        "Triggers",
+        "Timestamp polling",
+        "No method works without the log"
+      ],
+      "answer": 2,
+      "explanation": "Polling has three weak points: it misses deletes, misses changes between polls, and trusts `updated_at`. None of them matters for this table. What remains is its strength: one simple query that needs only read access.",
+      "wrongNotes": [
+        "It is the usual choice for production, but it needs log access and setup that this case does not justify.",
+        "They would catch every change, but they slow each write to collect history nobody needs.",
+        "",
+        "Polling and triggers both work without the log; it is just one of three sources."
+      ],
+      "takeaway": "Polling's flaws are fine when rows never die and only the latest state counts."
+    }
+  ]
+}

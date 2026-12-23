@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.data-governance",
+  "questions": [
+    {
+      "id": "de.data-governance.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which question does data governance answer?",
+      "options": [
+        "How can this query be made to run faster on big tables?",
+        "Who owns this data, and who may use it for what?",
+        "Which machines should the nightly pipeline be run on?",
+        "How many copies of this file should be kept on disk?"
+      ],
+      "answer": 1,
+      "explanation": "Governance is the set of rules and responsibilities around data. It names an owner for each dataset, labels how sensitive it is, says which roles may use it, and records each access. Without it nobody can say who is allowed to see customer emails.",
+      "wrongNotes": [
+        "That is performance tuning; governance is about rules and responsibility.",
+        "",
+        "That is about running infrastructure, not about how data may be used.",
+        "That is a storage decision about safety from loss, not about rights and owners."
+      ],
+      "takeaway": "Governance: who owns it, how sensitive it is, who may use it, who did."
+    },
+    {
+      "id": "de.data-governance.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A policy says that analysts may read internal columns, and support may read internal and PII columns. An analyst asks for `email` from `customers`. What should happen?",
+      "options": [
+        "The request is denied, and nothing is logged",
+        "The request is allowed, as analysts work in the company",
+        "The request is denied, and the denial is logged",
+        "The request is allowed, but it is logged as an exception"
+      ],
+      "answer": 2,
+      "explanation": "An email address is PII: it can identify a person. The analyst role covers only internal columns, so the policy says no. The audit log records who asked, for what, when, and whether it was allowed, which includes refusals.",
+      "wrongNotes": [
+        "A refused try is useful to know about, so the audit covers every request.",
+        "Working there is not enough; access follows what the role needs.",
+        "",
+        "The policy gives analysts no right to PII, and logging does not create one."
+      ],
+      "takeaway": "Every request leaves a trace, allowed or not."
+    },
+    {
+      "id": "de.data-governance.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A new role needs to count signups per country. Following least privilege, what access should it get?",
+      "options": [
+        "All columns, in case more are needed later",
+        "All columns except `email`",
+        "No access, as the table contains PII",
+        "Only `country` and `signup_date`"
+      ],
+      "answer": 3,
+      "explanation": "Least privilege means that each role gets what its job requires and no more. Counting signups needs a country and a date. If this account is misused, emails and phone numbers cannot leak through it.",
+      "wrongNotes": [
+        "'Just in case' access is what least privilege avoids; it can be added when there is a need.",
+        "This sounds careful, but `phone` and others are still open without a reason.",
+        "The role has a real need, and the columns it needs are not sensitive.",
+        ""
+      ],
+      "takeaway": "Give the key to the one room they need, not to the building."
+    },
+    {
+      "id": "de.data-governance.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "How do data governance and security controls such as encryption relate?",
+      "options": [
+        "Governance sets the rules; security controls enforce them",
+        "They are two names for the same thing",
+        "Encryption makes governance rules unnecessary",
+        "Governance is for lakes; security is for warehouses"
+      ],
+      "answer": 0,
+      "explanation": "A rule such as 'analysts may not read emails' is a decision and stops nobody by itself. Access controls apply it when a query runs, and encryption keeps the data unreadable to anyone who gets around them. Tools without rules would not know what to protect.",
+      "wrongNotes": [
+        "",
+        "They work together, but deciding who may see data is different from blocking the rest.",
+        "Encryption cannot say who should hold the key; someone must decide that.",
+        "Both apply wherever the data is kept."
+      ],
+      "takeaway": "Governance writes the law; security is the lock and the guard."
+    }
+  ]
+}

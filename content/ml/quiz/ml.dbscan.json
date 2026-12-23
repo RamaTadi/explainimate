@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.dbscan",
+  "questions": [
+    {
+      "id": "ml.dbscan.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does DBSCAN decide what a cluster is?",
+      "options": [
+        "It is a dense region of points, whatever its shape",
+        "It is the set of points nearest to one shared centre",
+        "It is one of k equal groups that you asked for",
+        "It is a branch cut from a tree of merged groups"
+      ],
+      "answer": 0,
+      "explanation": "DBSCAN grows clusters through crowded areas. A point with enough neighbours nearby is a core point, and core points pass the cluster on to their neighbours. The cluster stops where the density ends, so it can take any shape.",
+      "wrongNotes": [
+        "",
+        "That is k-means, which uses centroids; DBSCAN has no centres.",
+        "You never give DBSCAN a number of clusters; the count comes from the data.",
+        "That is hierarchical clustering, which records merges in a tree."
+      ],
+      "takeaway": "DBSCAN follows the crowd: a cluster ends where the crowd thins out."
+    },
+    {
+      "id": "ml.dbscan.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "With `minPts` = 4, a point has 2 points in its `eps` circle, counting itself. The other one is a core point. What does DBSCAN call this point?",
+      "options": [
+        "A noise point, since its circle holds too few points",
+        "A core point, since it is in reach of another core point",
+        "A border point, which joins the core point's cluster",
+        "A new cluster of its own, since it is not dense"
+      ],
+      "answer": 2,
+      "explanation": "The point's own circle holds only 2 points, so it is not dense and not core. But it lies within `eps` of a core point, so it joins that cluster as its edge. A point is noise only when it is neither core nor near a core point.",
+      "wrongNotes": [
+        "Too few points only rules out core; being in reach of a core point saves it from being noise.",
+        "Core status depends on its own circle, which needs at least 4 points here.",
+        "",
+        "A cluster can only start at a core point, and this point is not one."
+      ],
+      "takeaway": "Core is crowded, border knows someone crowded, noise knows nobody."
+    },
+    {
+      "id": "ml.dbscan.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "One group of points is packed very tightly, another is spread out loosely. Why does DBSCAN struggle with this data?",
+      "options": [
+        "It can only find round clusters of a similar size",
+        "A single `eps` cannot suit both densities at once",
+        "It must be told how many clusters there are first",
+        "It forces every loose point into the tight group"
+      ],
+      "answer": 1,
+      "explanation": "DBSCAN uses the same radius everywhere. A radius small enough for the tight group makes the loose one look like noise, and a radius large enough for the loose group may merge things that should stay apart. Uneven density is its main weakness.",
+      "wrongNotes": [
+        "That limit belongs to k-means; DBSCAN handles odd shapes well.",
+        "",
+        "DBSCAN needs `eps` and `minPts`, not the number of clusters.",
+        "DBSCAN never forces points into a group; points in sparse areas become noise."
+      ],
+      "takeaway": "One `eps` is one idea of 'crowded', used for the whole map."
+    }
+  ]
+}
