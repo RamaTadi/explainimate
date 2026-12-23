@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "virtual-memory",
+      "prompt": "What is virtual memory, why do operating systems use it, and how can a program larger than RAM still run?",
+      "answer": "Virtual memory means every process gets its own private range of addresses, its virtual address space, and the operating system decides page by page what really backs each address. Programs only ever use virtual (logical) addresses. The MMU (memory management unit) translates each one through the process's page table, and every page-table entry says either 'this page is in RAM, in frame N' or 'this page is not in RAM' (it is on disk, or not used yet). Only the pages the program is actually using need to be in RAM. When the program touches a page that is not in RAM, the hardware stops and hands control to the OS, which loads the page from disk into a free frame (first moving some page that has not been used lately out to disk if RAM is full), updates the page table and lets the program continue. That is how a program bigger than physical RAM can run: at any moment only its working part needs to be resident. The reasons to use virtual memory are: isolation (each process has its own page table, so it cannot even name another process's memory), more memory than RAM (unused pages wait on disk), simple programs (every process sees the same tidy layout starting at 0 wherever it really lives), and sharing (two page tables can point at the same frame, for example a shared library). Virtual memory is not the same as swap space: swap is just the disk area that holds pages not in RAM, one thing virtual memory makes possible. The cost is that touching a page on disk is very slow, so a program that constantly needs more pages than fit in RAM slows to a crawl."
+    }
+  ]
+}
