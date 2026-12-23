@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-arp",
+      "prompt": "What is ARP and how does it work? Your laptop at 192.168.1.20/24 sends a packet to 192.168.1.30, and then to a web server at 203.0.113.50: whose MAC address does it ARP for in each case?",
+      "answer": "ARP, the Address Resolution Protocol, maps an IPv4 address to a MAC address on the local network. It is needed because a packet is addressed by IP, but to cross the local link it must be put in a frame addressed to the next device's MAC (hardware) address. The laptop first checks its ARP cache, a table of recently learned IP-to-MAC pairs. If the entry is missing, it broadcasts an ARP request to every device on the local network (destination MAC ff:ff:ff:ff:ff:ff): \"Who has 192.168.1.30? Tell 192.168.1.20\", including its own MAC. Every device receives it, but only the one that owns 192.168.1.30 answers, with a unicast ARP reply sent straight back: \"192.168.1.30 is at <its MAC>\". The laptop stores the pair in its cache, so later packets need no new request, and sends its frame; cache entries expire after a while so stale pairs are refreshed. For 192.168.1.30 (same /24 subnet) it ARPs for that device itself. For 203.0.113.50, which is outside its subnet, it never ARPs for the server, since ARP broadcasts do not cross routers; it ARPs for its default gateway's IP (for example 192.168.1.1) and sends the frame to the router's MAC with the server's IP inside. ARP has no authentication: any device can send a reply claiming an IP, so an attacker can claim to be the gateway and intercept traffic (ARP spoofing or poisoning)."
+    }
+  ]
+}
