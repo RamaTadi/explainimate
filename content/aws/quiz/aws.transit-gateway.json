@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.transit-gateway",
+  "questions": [
+    {
+      "id": "aws.transit-gateway.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A company has 20 VPCs that must all reach each other. Why is a Transit Gateway easier than peering?",
+      "options": [
+        "Each VPC may then use the same address range as others",
+        "Each packet travels directly, with no hop in between",
+        "Each gigabyte is free, while peering bills for hub use",
+        "Each VPC attaches once instead of to every other VPC"
+      ],
+      "answer": 3,
+      "explanation": "Peering joins exactly two VPCs, so 20 of them need 190 links. A Transit Gateway is a hub that passes traffic between everything attached to it. Twenty attachments are enough.",
+      "wrongNotes": [
+        "Overlapping ranges are a problem for a Transit Gateway too.",
+        "It is the other way round: the hub adds a hop.",
+        "The hub charges a processing fee per gigabyte, and peering has no such fee.",
+        ""
+      ],
+      "takeaway": "A hub needs one spoke each; a mesh needs a road between every pair."
+    },
+    {
+      "id": "aws.transit-gateway.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Production and development VPCs are attached to one Transit Gateway. Development must never reach production. What do you set up?",
+      "options": [
+        "Separate route tables on the Transit Gateway",
+        "A peering link between the two environments",
+        "Overlapping address ranges for the two groups",
+        "Nothing, as attached VPCs cannot reach others"
+      ],
+      "answer": 0,
+      "explanation": "The Transit Gateway has its own route tables, and you choose which attachments use which. If the development table has no route to production, those packets are dropped. Both can still reach a shared-services VPC.",
+      "wrongNotes": [
+        "",
+        "Peering would create a path between them, which is the opposite of the goal.",
+        "Overlap breaks routing in unclear ways and is not a way to separate networks.",
+        "A hub can route between its attachments, so separation must be designed."
+      ],
+      "takeaway": "One hub, separate maps: no route on the map means no way there."
+    },
+    {
+      "id": "aws.transit-gateway.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Just two VPCs exchange huge amounts of data every day, and no more VPCs are planned. Which connection makes most sense?",
+      "options": [
+        "A Transit Gateway, as heavy traffic always needs a hub",
+        "VPC peering, with no processing fee for each gigabyte",
+        "A Transit Gateway, as peering cannot use private addresses",
+        "Two VPN tunnels, as peering cannot carry large volumes"
+      ],
+      "answer": 1,
+      "explanation": "A Transit Gateway charges per attachment and for each gigabyte it processes. With only two VPCs there is no mesh to simplify, so you would pay for nothing. One direct peering is simpler and cheaper.",
+      "wrongNotes": [
+        "A hub solves the problem of many VPCs, not of heavy traffic between two.",
+        "",
+        "Peering does use private addresses, on AWS's own network.",
+        "Peering handles large volumes well, and VPNs would add needless work."
+      ],
+      "takeaway": "Two friends need a phone line, not a switchboard."
+    },
+    {
+      "id": "aws.transit-gateway.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "VPC A is peered with B, and B is peered with C. There is no Transit Gateway. A server in A tries to reach a server in C. What happens?",
+      "options": [
+        "It works, as B forwards the traffic from A to C",
+        "It works, if B adds routes for both A and for C",
+        "It fails, as peering doesn't pass traffic onward",
+        "It fails, as a VPC can have only a single peering"
+      ],
+      "answer": 2,
+      "explanation": "Peering is not transitive: each link carries traffic only between its own two VPCs. A would need its own peering with C. A Transit Gateway removes this limit by routing between everything attached to it.",
+      "wrongNotes": [
+        "B never passes on packets that came from another peering.",
+        "Routes cannot change this rule; a peering carries only its own two VPCs' traffic.",
+        "",
+        "A VPC can have many peerings, and B already has two here."
+      ],
+      "takeaway": "A friend of a friend isn't a peer, unless there's a hub."
+    }
+  ]
+}

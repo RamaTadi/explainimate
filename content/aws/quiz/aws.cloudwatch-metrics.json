@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.cloudwatch-metrics",
+  "questions": [
+    {
+      "id": "aws.cloudwatch-metrics.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "An EC2 instance runs out of memory, yet no memory metric exists in CloudWatch. Why?",
+      "options": [
+        "Memory metrics exist only when detailed monitoring is turned on",
+        "AWS sees the instance from outside, and memory use is known inside",
+        "Memory metrics appear only after an alarm is created for them",
+        "AWS hides memory use, since it is private data of the customer"
+      ],
+      "answer": 1,
+      "explanation": "AWS measures CPU, network and disk traffic from outside the virtual machine. How much memory is in use is known only to the operating system inside it. The CloudWatch agent runs inside, reads the number and sends it in.",
+      "wrongNotes": [
+        "Detailed monitoring sends the same outside-view metrics more often; it does not add memory.",
+        "",
+        "An alarm watches an existing metric; it cannot make AWS start measuring something.",
+        "It is not a privacy rule; AWS simply cannot see how the system inside uses its memory."
+      ],
+      "takeaway": "AWS sees the outside of the box; the agent reports from the inside."
+    },
+    {
+      "id": "aws.cloudwatch-metrics.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In one period the CPU values are 20, 25, 95, 30 and 30. You graph the Average statistic. What do you see?",
+      "options": [
+        "A point at 95, as the graph shows the worst value",
+        "Five points, one for each value in the period",
+        "A point at 200, as the values are added together",
+        "A point at 40, with the spike to 95 hidden"
+      ],
+      "answer": 3,
+      "explanation": "A statistic squeezes every value in a period into one number. The average is 200 divided by 5, or 40, which looks calm even though the CPU briefly hit 95. Choosing Maximum would reveal the spike.",
+      "wrongNotes": [
+        "That is what the Maximum statistic would show.",
+        "A statistic reduces all values in a period to a single number.",
+        "Adding the values is the Sum statistic, which makes little sense for a percentage.",
+        ""
+      ],
+      "takeaway": "Averages hide spikes; look at the maximum when the worst moment matters."
+    },
+    {
+      "id": "aws.cloudwatch-metrics.mcq3",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Two instances both report `CPUUtilization` in the namespace `AWS/EC2`. What keeps their data apart?",
+      "options": [
+        "The dimension, such as the instance ID",
+        "The statistic, such as Average or Sum",
+        "The period, such as 1 or 5 minutes",
+        "The timestamp stored with each value"
+      ],
+      "answer": 0,
+      "explanation": "A metric is identified by its namespace, its name and its dimensions. The dimension says which thing is being measured, here `InstanceId`. A different instance ID makes it a different metric with its own line.",
+      "wrongNotes": [
+        "",
+        "A statistic is how you summarise a metric when viewing it, not part of its identity.",
+        "The period is the time slice used for summarising, and both instances can use the same one.",
+        "Both instances can report at the same moment, so time cannot tell them apart."
+      ],
+      "takeaway": "Namespace is the family, name is what is measured, dimension is whose."
+    },
+    {
+      "id": "aws.cloudwatch-metrics.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Your team wants to graph and alarm on orders placed per minute. AWS has no such metric. What should you do?",
+      "options": [
+        "Install the CloudWatch agent, as it can detect orders",
+        "Turn on detailed monitoring, as it covers app activity",
+        "Have the app publish a custom metric for each order",
+        "Give up, as only AWS services can create metrics"
+      ],
+      "answer": 2,
+      "explanation": "AWS can measure machines, but only your app knows when an order is placed. The app can send that number to CloudWatch itself. A custom metric then behaves like any other: you can graph it and alarm on it.",
+      "wrongNotes": [
+        "The agent reads system facts such as memory; it has no idea what an order is in your app.",
+        "Detailed monitoring only makes the standard EC2 metrics arrive more often.",
+        "",
+        "Any program with permission can publish its own numbers as metrics."
+      ],
+      "takeaway": "If your code can count it, CloudWatch can graph it."
+    }
+  ]
+}

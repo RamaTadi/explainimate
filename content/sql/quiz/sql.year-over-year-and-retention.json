@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.year-over-year-and-retention",
+  "questions": [
+    {
+      "id": "sql.year-over-year-and-retention.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A shop always sells far more in December. Which comparison best shows whether this December was really a good one?",
+      "options": [
+        "With November of this year",
+        "With December of last year",
+        "With the average of this year",
+        "With January of next year"
+      ],
+      "answer": 1,
+      "explanation": "Year over year compares the same month in two years. Both have the same seasonal boost, so it cancels out. What remains is real growth or decline.",
+      "wrongNotes": [
+        "December always beats November here, so this mostly shows the season.",
+        "",
+        "December would look great every year, because the average includes quiet months.",
+        "That compares a peak with a quiet month, so the season hides the real change."
+      ],
+      "takeaway": "Compare December with December, and the season cancels out."
+    },
+    {
+      "id": "sql.year-over-year-and-retention.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Month-over-month growth uses `LAG(revenue) OVER (ORDER BY month)`. March has no row in the table. What does April get compared with?",
+      "options": [
+        "March, counted as zero",
+        "Nothing, so it returns NULL",
+        "April of the previous year",
+        "February, without any warning"
+      ],
+      "answer": 3,
+      "explanation": "`LAG` reads the previous row, whatever month it holds. With March missing, the row before April is February. Fill the gaps with a full list of months first, so that \"previous row\" really means \"previous month\".",
+      "wrongNotes": [
+        "`LAG` does not invent missing rows, so there is no zero for March.",
+        "NULL appears only when there is no previous row at all, and February's row is there.",
+        "That needs the rows to be partitioned by calendar month.",
+        ""
+      ],
+      "takeaway": "`LAG` means previous row, not previous month."
+    },
+    {
+      "id": "sql.year-over-year-and-retention.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "3 customers first ordered in January. In February, only one of them orders again, and places 2 orders. What is the January cohort's retention for month 1?",
+      "options": [
+        "33%, as 1 of 3 customers came back",
+        "67%, as 2 orders came from 3 customers",
+        "100%, as the cohort placed orders again",
+        "50%, as 1 customer placed the 2 orders"
+      ],
+      "answer": 0,
+      "explanation": "A cohort is the group of customers who started in the same month, here 3 people. For each later month, you count the distinct customers who are active and divide by the cohort size. One out of three is 33%.",
+      "wrongNotes": [
+        "",
+        "Retention counts distinct customers, so two orders by one person count once.",
+        "One active member does not make the whole cohort active; it is a share.",
+        "The divisor is the size of the cohort, not the number of orders."
+      ],
+      "takeaway": "Retention counts people who return, not orders they place."
+    }
+  ]
+}

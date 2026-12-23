@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.global-vs-regional",
+  "questions": [
+    {
+      "id": "aws.global-vs-regional.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which of these belongs to one single Availability Zone?",
+      "options": [
+        "An S3 bucket",
+        "An IAM user",
+        "An SQS queue",
+        "An EC2 instance"
+      ],
+      "answer": 3,
+      "explanation": "EC2 instances and EBS volumes live in exactly one AZ. If that AZ fails, they go down with it. Regional services are spread over several AZs by AWS, and global ones exist once per account.",
+      "wrongNotes": [
+        "A bucket is regional, and AWS spreads its data over several AZs.",
+        "IAM is global, so a user is the same in every Region.",
+        "A queue is regional and keeps working when one AZ fails.",
+        ""
+      ],
+      "takeaway": "Servers and their disks live in one zone; spreading them is your job."
+    },
+    {
+      "id": "aws.global-vs-regional.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "One AZ goes dark. You have an S3 bucket and a single EC2 instance in that region, and the instance was in that AZ. What still works?",
+      "options": [
+        "The instance, as AWS moves it to another AZ",
+        "The bucket, as AWS spreads it over several AZs",
+        "Both, as they are in a region with more than one AZ",
+        "Neither, as one failed AZ stops the entire region"
+      ],
+      "answer": 1,
+      "explanation": "S3 is a regional service, so its data is kept across several AZs without any work from you. The instance is AZ-scoped and fails with its zone. To survive, you would run servers in at least two AZs.",
+      "wrongNotes": [
+        "An instance is tied to its AZ and is not moved for you.",
+        "",
+        "Other AZs help an instance only if you ran a second one there.",
+        "AZs are isolated from each other, so the rest of the region carries on."
+      ],
+      "takeaway": "Regional: AWS has a spare. AZ-scoped: you must bring your own."
+    },
+    {
+      "id": "aws.global-vs-regional.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A colleague says S3 is a global service, because the console lists buckets from all Regions together. What is wrong?",
+      "options": [
+        "Buckets are global, but each object in them is in a single AZ",
+        "The list is only a cache; buckets live in edge locations",
+        "Only names are unique worldwide; each bucket is in one Region",
+        "Each bucket is copied to all Regions, so it is multi-regional"
+      ],
+      "answer": 2,
+      "explanation": "The shared list and the worldwide unique names make S3 look global. But you choose a Region when you create a bucket, and its data stays there. If that whole Region fails, the bucket is not available from another one.",
+      "wrongNotes": [
+        "Objects are kept across several AZs within the bucket's Region.",
+        "Buckets live in Regions, while edges may hold cached copies through CloudFront.",
+        "",
+        "Data stays in the Region that you chose, unless you set up copying yourself."
+      ],
+      "takeaway": "Global name, regional home."
+    }
+  ]
+}

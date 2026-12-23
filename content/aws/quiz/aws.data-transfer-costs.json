@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.data-transfer-costs",
+  "questions": [
+    {
+      "id": "aws.data-transfer-costs.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Private servers download terabytes from S3 in the same Region, and the NAT gateway bill explodes. What is the best fix?",
+      "options": [
+        "Add a second NAT gateway, so each handles half the traffic",
+        "Give the servers bigger instance sizes, so downloads finish faster",
+        "Add an S3 gateway endpoint, so the traffic skips the NAT",
+        "Move the bucket to another Region, so the traffic avoids the NAT"
+      ],
+      "answer": 2,
+      "explanation": "A NAT gateway charges for every GB it processes, even when S3 is in the same Region. A gateway endpoint is a route that sends S3 traffic straight to the service with no per-GB charge. The same downloads then never touch the NAT.",
+      "wrongNotes": [
+        "Every GB is still processed by some NAT, so the per-GB fee is the same in total.",
+        "Speed does not matter; the fee is per GB moved, not per hour of downloading.",
+        "",
+        "The servers would still go out through the NAT, now with cross-Region transfer on top."
+      ],
+      "takeaway": "Don't pay a toll road to visit your neighbour: give S3 its own route."
+    },
+    {
+      "id": "aws.data-transfer-costs.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which of these data paths is normally free?",
+      "options": [
+        "Data coming from the internet into AWS",
+        "Data going from AWS to internet users",
+        "Data passing through a NAT gateway",
+        "Data copied between two different AZs"
+      ],
+      "answer": 0,
+      "explanation": "AWS does not charge for data sent into it from the internet. Traffic within one AZ over private addresses is free as well. Crossing AZs, using a NAT and sending data out to users all cost money.",
+      "wrongNotes": [
+        "",
+        "Outbound internet traffic is usually the most expensive path per GB.",
+        "A NAT gateway charges a processing fee for each GB.",
+        "Traffic between AZs is charged, and in each direction."
+      ],
+      "takeaway": "Checking in is free; moving around and checking out costs you."
+    },
+    {
+      "id": "aws.data-transfer-costs.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Servers in AZ-a and AZ-b share one NAT gateway in AZ-a. Which extra cost can you remove by adding a NAT gateway in AZ-b?",
+      "options": [
+        "The per-GB processing fee on all of the NAT traffic",
+        "The internet egress charge on data sent to users",
+        "The charge for data arriving from the internet",
+        "The cross-AZ charge on AZ-b's traffic to the NAT"
+      ],
+      "answer": 3,
+      "explanation": "Traffic from AZ-b must cross to AZ-a to reach the only NAT, and crossing AZs is charged per GB. A NAT in each AZ keeps that hop local. The processing fee itself remains.",
+      "wrongNotes": [
+        "Each NAT still charges for every GB it handles.",
+        "Data leaving AWS costs the same whichever NAT it uses.",
+        "Inbound internet data is already free, so there is nothing to save.",
+        ""
+      ],
+      "takeaway": "One NAT per AZ: keep traffic from paying to cross the street first."
+    },
+    {
+      "id": "aws.data-transfer-costs.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A data transfer bill doubled. Which pair of steps finds the cause?",
+      "options": [
+        "Group Cost Explorer by usage type, then add more NAT gateways",
+        "Group Cost Explorer by usage type, then check VPC Flow Logs",
+        "Search CloudTrail for transfers, then check the IAM policies",
+        "Check CPU metrics on each server, then check the disk sizes"
+      ],
+      "answer": 1,
+      "explanation": "Grouping by usage type shows which category of transfer grew, such as NAT processing or cross-AZ traffic. VPC Flow Logs then show who sent traffic to whom. Together they lead from the bill to the exact source.",
+      "wrongNotes": [
+        "Adding gateways is a change made before knowing which traffic is to blame.",
+        "",
+        "CloudTrail records API calls and does not measure traffic between servers.",
+        "Processor load and disk size do not show who sent how much data to whom."
+      ],
+      "takeaway": "The bill says what kind of traffic; Flow Logs say whose."
+    }
+  ]
+}

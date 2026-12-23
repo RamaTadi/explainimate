@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.cloudwatch-logs",
+  "questions": [
+    {
+      "id": "aws.cloudwatch-logs.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "An Auto Scaling group removed a faulty instance, and its log files vanished with it. What would have prevented the loss?",
+      "options": [
+        "Writing the logs to a second folder on the same disk",
+        "Shipping the logs to CloudWatch Logs with the agent",
+        "Setting a longer retention on the instance's own files",
+        "Turning on detailed monitoring for the instance"
+      ],
+      "answer": 1,
+      "explanation": "Servers in a group are disposable, so anything kept only on their disks is disposable too. The CloudWatch agent reads the chosen log files and sends each new line to a central log group. The lines then outlive the server that wrote them.",
+      "wrongNotes": [
+        "Both folders disappear together when the instance and its disk are removed.",
+        "",
+        "Retention is a log group setting; local files are lost with the disk whatever their age.",
+        "Detailed monitoring sends metrics more often; it does not collect log lines."
+      ],
+      "takeaway": "Servers die; send their diary somewhere safe while they are still writing it."
+    },
+    {
+      "id": "aws.cloudwatch-logs.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What is the difference between a log stream and a log group?",
+      "options": [
+        "A stream holds one app's groups; a group is lines from one source",
+        "A stream is live lines; a group is lines older than the retention",
+        "A stream is for Lambda lines; a group is for lines from EC2",
+        "A stream is lines from one source; a group holds one app's streams"
+      ],
+      "answer": 3,
+      "explanation": "Log events are single lines with timestamps. Events from one source, such as one instance, form a stream. All the streams of one app sit in a log group, which is where retention and access are set.",
+      "wrongNotes": [
+        "This swaps the two: the group is the bigger container.",
+        "Both hold the same events; age decides only when events are deleted.",
+        "Both services use both levels, whatever the source of the lines is.",
+        ""
+      ],
+      "takeaway": "Line, source, app: event, stream, group."
+    },
+    {
+      "id": "aws.cloudwatch-logs.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want to be paged when the log contains more than 5 `ERROR` lines in 5 minutes. What do you set up?",
+      "options": [
+        "A metric filter that counts `ERROR`, with an alarm on that metric",
+        "A retention rule that keeps `ERROR` lines, with an alarm on its size",
+        "A Logs Insights query for `ERROR`, run by hand every 5 minutes",
+        "A log stream named `ERROR`, with an alarm on the stream itself"
+      ],
+      "answer": 0,
+      "explanation": "Alarms watch numbers, but logs are text. A metric filter bridges the gap: it counts lines that match a pattern and publishes the count as a metric. An ordinary alarm can then fire when that number passes 5.",
+      "wrongNotes": [
+        "",
+        "Retention only decides how long logs are kept; it does not count patterns.",
+        "Insights is for investigating; relying on a person to run it is not an alert.",
+        "A stream groups lines by source, not by content, and alarms watch metrics."
+      ],
+      "takeaway": "Alarms can't read, but they can count: a metric filter turns text into a number."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.segmentation",
+  "questions": [
+    {
+      "id": "cs.segmentation.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A segment table says the stack segment has base 4000 and limit 500. A program accesses `(stack, 620)`. What happens?",
+      "options": [
+        "The hardware reads physical address 4620",
+        "The hardware traps to the OS, as 620 is past the limit",
+        "The OS grows the segment so the access fits",
+        "The hardware wraps round and reads address 4120"
+      ],
+      "answer": 1,
+      "explanation": "Translation has two steps: check, then add. The offset must be smaller than the limit, and 620 is not smaller than 500. The hardware therefore jumps into the OS, which usually ends the program with a segmentation fault.",
+      "wrongNotes": [
+        "That skips the check: base is added only after the offset has passed the limit test.",
+        "",
+        "The limit exists to stop such accesses, and the usual result is a segmentation fault.",
+        "Offsets do not wrap; one that is too large is simply refused."
+      ],
+      "takeaway": "Segmentation: check the limit first, add the base second."
+    },
+    {
+      "id": "cs.segmentation.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Lots of RAM is free in total, yet a new program cannot be placed because the free space is split into small gaps. Which scheme suffers from this, and why?",
+      "options": [
+        "Segmentation, since each segment needs one unbroken block",
+        "Paging, since each page needs one unbroken block per program",
+        "Paging, since the last page is often only partly used",
+        "Segmentation, since all segments must be the same size"
+      ],
+      "answer": 0,
+      "explanation": "Segments have different sizes and each must sit in one continuous block. As they come and go, the free RAM breaks into gaps that may each be too small, which is external fragmentation. Pages avoid this because any free frame fits any page.",
+      "wrongNotes": [
+        "",
+        "A program's pages can go in any free frames, scattered anywhere in RAM.",
+        "That is real, but it is internal fragmentation: waste inside a page, not gaps between blocks.",
+        "Segments vary in size, and that variety is what leaves odd-sized gaps."
+      ],
+      "takeaway": "Variable-size blocks leave gaps outside; fixed-size pages waste a little inside."
+    },
+    {
+      "id": "cs.segmentation.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In segmentation, what does the address `(heap, 40)` mean?",
+      "options": [
+        "The byte at physical RAM address 40, owned by the heap",
+        "The heap segment, which is 40 bytes long",
+        "The 40th segment of the program, used as its heap",
+        "The location 40 bytes from the start of the heap segment"
+      ],
+      "answer": 3,
+      "explanation": "A segmented address is a pair: which segment, and the offset, meaning the distance from that segment's start. The hardware finds the heap's base in the segment table and adds 40 to it.",
+      "wrongNotes": [
+        "The 40 is a distance within the segment; the physical address needs the base added.",
+        "The length is stored as the limit in the segment table, not in the address.",
+        "The first part of the pair picks the segment; 40 is the offset inside it.",
+        ""
+      ],
+      "takeaway": "A segmented address says which part, and how far into it."
+    },
+    {
+      "id": "cs.segmentation.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "An OS wants a program's instructions protected from being overwritten by the program's own bugs. Why is this especially natural with segmentation?",
+      "options": [
+        "The code is moved to disk, so stray writes cannot reach it",
+        "The code has no offset, so no address can point into it",
+        "The code is one segment, so one row of rights covers all of it",
+        "The code is split into equal chunks, so each can be checked"
+      ],
+      "answer": 2,
+      "explanation": "Segments follow the program's own structure, so all the code sits in one segment with one table row. Marking that row as read and run only makes the hardware refuse any write to it. Fixed-size pages do not follow such boundaries.",
+      "wrongNotes": [
+        "Code must be in RAM to run; the protection comes from access rights.",
+        "Code is reached by offset like every segment, otherwise it could not be run.",
+        "",
+        "Equal chunks describe paging, which ignores where the code begins and ends."
+      ],
+      "takeaway": "Segments match the program's parts, so one rule protects one whole part."
+    }
+  ]
+}

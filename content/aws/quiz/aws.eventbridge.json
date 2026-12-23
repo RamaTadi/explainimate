@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.eventbridge",
+  "questions": [
+    {
+      "id": "aws.eventbridge.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Only orders from Germany should reach the tax function, chosen by a field deep inside the event. Which service is made for this?",
+      "options": [
+        "SQS, as its consumers get only the messages they want",
+        "Kinesis, as its readers can filter by reading backwards",
+        "CloudWatch, as its alarms fire on the chosen country",
+        "EventBridge, as its rules match on event content"
+      ],
+      "answer": 3,
+      "explanation": "An EventBridge rule holds an event pattern, a JSON shape listing the values to match. It can look at any field, including nested ones such as `detail.country`. Only matching events are sent to the target.",
+      "wrongNotes": [
+        "A queue hands out whatever is next and does not route by content.",
+        "A reader sees all the records; replaying does not choose among them.",
+        "Alarms watch numbers over time and do not route events.",
+        ""
+      ],
+      "takeaway": "EventBridge reads the letter and decides where it goes."
+    },
+    {
+      "id": "aws.eventbridge.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An event arrives on the bus. It matches two rules, each with one target. What happens?",
+      "options": [
+        "Only the first rule's target gets it",
+        "Both targets receive the event",
+        "The event is refused as ambiguous",
+        "Each target gets half of the fields"
+      ],
+      "answer": 1,
+      "explanation": "Every rule compares the event with its own pattern, independently of the others. Each one that matches sends the event to its targets. An event that matches no rule is simply ignored.",
+      "wrongNotes": [
+        "Rules are checked independently, and there is no first match that wins.",
+        "",
+        "Matching several rules is normal and is how fan-out works.",
+        "Each target receives the event itself rather than a share of it."
+      ],
+      "takeaway": "Every rule reads every event and decides for itself."
+    },
+    {
+      "id": "aws.eventbridge.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A Lambda function should clean up old files every day at 02:00. What is the usual serverless solution?",
+      "options": [
+        "A Lambda function that loops and waits until 02:00",
+        "An EC2 server that runs only to start the function",
+        "An EventBridge schedule that invokes the function",
+        "An SQS queue that releases its message at 02:00"
+      ],
+      "answer": 2,
+      "explanation": "EventBridge can fire on a timetable as well as on events. A cron expression describes \"every day at 02:00\", and the target is the Lambda function. Nothing runs or costs money between the runs.",
+      "wrongNotes": [
+        "Lambda functions have a limited run time, and waiting would cost money.",
+        "It works, but you would pay for and patch a server just to act as a clock.",
+        "",
+        "A queue holds messages for consumers; it is not a daily timetable."
+      ],
+      "takeaway": "EventBridge is also the alarm clock of serverless."
+    },
+    {
+      "id": "aws.eventbridge.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A consumer behind an EventBridge rule can't keep up in busy hours and wants to read events at its own speed. What should you add?",
+      "options": [
+        "An SQS queue as the rule's target, read by the consumer",
+        "A second rule with the same pattern, so events come twice",
+        "An SNS topic as the target, which keeps events until asked",
+        "A stricter event pattern, so the bus keeps the rest for later"
+      ],
+      "answer": 0,
+      "explanation": "EventBridge pushes events to targets and does not hold them for a consumer to pull later. A queue does exactly that. Events collect there in busy hours, and the consumer works through them at its own pace.",
+      "wrongNotes": [
+        "",
+        "Sending more copies adds load and gives no buffer.",
+        "SNS pushes messages out and does not store them for later pulling.",
+        "Events that match no rule are ignored, not saved for the consumer."
+      ],
+      "takeaway": "A router is not a buffer: put a queue where someone needs time."
+    }
+  ]
+}

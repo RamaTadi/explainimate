@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.kinesis-streams",
+  "questions": [
+    {
+      "id": "aws.kinesis-streams.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Billing and analytics both read the same Kinesis data stream. Billing reads a record first. Can analytics still read it?",
+      "options": [
+        "Yes, but only if billing puts it back first",
+        "No, each record goes to only one consumer",
+        "No, unless analytics reads from another shard",
+        "Yes, reading does not remove a record"
+      ],
+      "answer": 3,
+      "explanation": "A stream is a log. Records stay for the retention period, and each consumer remembers its own position in each shard. So several systems can read everything at their own speed.",
+      "wrongNotes": [
+        "Nothing was taken out, so there is nothing to put back.",
+        "That is how an SQS queue works; a stream lets every consumer read everything.",
+        "A record sits in one shard, and any number of consumers can read that shard.",
+        ""
+      ],
+      "takeaway": "A queue hands out tasks; a stream is a book many people can read."
+    },
+    {
+      "id": "aws.kinesis-streams.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Each user's clicks must be processed in the order they happened. How do you set this up in Kinesis Data Streams?",
+      "options": [
+        "Use a random partition key per record",
+        "Use the user ID as the partition key",
+        "Use one consumer for each shard and user",
+        "Use any key, as the stream keeps global order"
+      ],
+      "answer": 1,
+      "explanation": "Kinesis hashes the partition key to choose a shard, so the same key always goes to the same shard. Inside a shard, records stay in order. That gives each user their own correct order.",
+      "wrongNotes": [
+        "Random keys scatter one user's records over many shards, so their order is lost.",
+        "",
+        "Order comes from where records are written, not from having more consumers.",
+        "Order holds only inside a shard, not across the whole stream."
+      ],
+      "takeaway": "Same key, same shard, same order."
+    },
+    {
+      "id": "aws.kinesis-streams.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A stream has 10 shards, but one is overloaded while the others are nearly idle. Which cause fits best?",
+      "options": [
+        "Too many consumers are reading from the stream at once",
+        "The retention period is too long, so one shard filled up",
+        "One very popular partition key gets most of the records",
+        "The records have different keys that are spread evenly"
+      ],
+      "answer": 2,
+      "explanation": "All records with one key go to one shard, whatever the number of shards. If one key is far more common than the rest, its shard gets hot. Adding shards does not split a single key, so choose keys that spread evenly.",
+      "wrongNotes": [
+        "That would add read load, but it would not push writes onto one shard.",
+        "Retention applies to every shard and does not concentrate traffic.",
+        "",
+        "Evenly spread keys would balance the shards, not overload one."
+      ],
+      "takeaway": "More lanes don't help if every car wants the same one."
+    },
+    {
+      "id": "aws.kinesis-streams.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A thumbnail job must be done once by any one free worker, and then forgotten. Kinesis or SQS?",
+      "options": [
+        "SQS, as it gives each message to one worker and deletes it",
+        "SQS, as it lets every worker read each message many times",
+        "Kinesis, as it deletes a record as soon as it has been read",
+        "Kinesis, as workers always need to replay finished jobs"
+      ],
+      "answer": 0,
+      "explanation": "Handing out tasks to workers is what a queue does: one message, one worker, deleted when finished. Kinesis suits high-volume event streams that several systems must read in order or replay.",
+      "wrongNotes": [
+        "",
+        "SQS aims to give a message to one worker; reading by everyone describes a stream.",
+        "Kinesis keeps records for the retention period whether or not they were read.",
+        "Nothing here needs replay; the job is simply done and forgotten."
+      ],
+      "takeaway": "Tasks go in a queue; events that many systems read go in a stream."
+    }
+  ]
+}

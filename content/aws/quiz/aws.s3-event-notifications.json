@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.s3-event-notifications",
+  "questions": [
+    {
+      "id": "aws.s3-event-notifications.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A Lambda function runs on every new object under `uploads/`. It saves its thumbnail as `uploads/cat-thumb.jpg`. What happens?",
+      "options": [
+        "One thumbnail is made, as S3 ignores a function's writes",
+        "The write fails, as the prefix is locked during the event",
+        "The function runs twice, then S3 detects and stops it",
+        "The thumbnail triggers the function again, endlessly"
+      ],
+      "answer": 3,
+      "explanation": "The trigger watches for any new object under `uploads/`, and the thumbnail is one. Each run therefore creates the event that starts the next run, and you pay for all of them. Write the output to a different prefix or bucket that the trigger does not watch.",
+      "wrongNotes": [
+        "S3 does not care who wrote the object; every matching write creates an event.",
+        "Notifications do not lock anything, so the write succeeds and fires a new event.",
+        "Do not count on S3 to end the loop; the fix is to change where the output goes.",
+        ""
+      ],
+      "takeaway": "Never write your output where your own trigger is watching."
+    },
+    {
+      "id": "aws.s3-event-notifications.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "An S3 upload triggers a Lambda function. What does the event it receives contain?",
+      "options": [
+        "Details of the change, such as the bucket and key",
+        "The full contents of the file that was uploaded",
+        "A temporary link that opens the file for an hour",
+        "The object's old and new contents, side by side"
+      ],
+      "answer": 0,
+      "explanation": "The event is a small JSON message saying what happened and to which object. The function reads the bucket and key from it, then calls `get_object` to download the file.",
+      "wrongNotes": [
+        "",
+        "The event is only a small message, so the function must fetch the file itself.",
+        "Links like that are presigned URLs, which your own code creates separately.",
+        "The event says what happened to which object, and carries no contents at all."
+      ],
+      "takeaway": "The event is a delivery note, not the parcel."
+    },
+    {
+      "id": "aws.s3-event-notifications.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Uploads arrive in huge bursts. A fixed pool of workers should process them steadily at its own pace. Which destination should the S3 notification use?",
+      "options": [
+        "An SNS topic",
+        "An SQS queue",
+        "A Lambda function",
+        "A second bucket"
+      ],
+      "answer": 1,
+      "explanation": "A queue holds the events until a worker is ready to take one. The burst makes the queue longer instead of overloading the workers. Lambda suits running code immediately, and SNS suits several systems reacting to the same upload.",
+      "wrongNotes": [
+        "SNS pushes copies to many subscribers at once and does not hold work for later.",
+        "",
+        "Lambda starts work right away for each event, rather than letting a fixed pool pull at its own pace.",
+        "A bucket is not a notification destination, and it would not hand out work to workers."
+      ],
+      "takeaway": "Bursty work and steady workers? Put a queue in between."
+    },
+    {
+      "id": "aws.s3-event-notifications.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A function runs on each upload and adds 1 to a \"photos\" counter. Occasionally the counter ends up too high, although no one uploaded twice. What explains it?",
+      "options": [
+        "S3 sends one event for each zone it writes to",
+        "The prefix filter lets some events through twice",
+        "The same event can be delivered more than once",
+        "Reading the file in the function counts as an upload"
+      ],
+      "answer": 2,
+      "explanation": "S3 delivers events at least once, so in rare cases an event arrives twice. A handler that adds 1 each time then counts the photo twice. Make it idempotent, meaning safe to repeat, for example by recording each photo under its key.",
+      "wrongNotes": [
+        "Copies across zones are internal to S3 and do not create extra events.",
+        "A filter only decides whether an event matches; it does not duplicate events.",
+        "",
+        "Fetching an object does not create it, so it does not fire a \"created\" event."
+      ],
+      "takeaway": "At-least-once means \"maybe twice\", so make repeats harmless."
+    }
+  ]
+}

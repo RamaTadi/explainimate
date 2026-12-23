@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.lambda-cold-start",
+  "questions": [
+    {
+      "id": "aws.lambda-cold-start.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What makes a Lambda cold start slower than a warm start?",
+      "options": [
+        "The handler code runs more slowly on its first request",
+        "A new environment must be set up before the handler runs",
+        "The function must wait for a server you own to boot",
+        "The caller has to sign in again after a quiet period"
+      ],
+      "answer": 1,
+      "explanation": "When no idle environment exists, Lambda creates one: it downloads the code, starts the runtime and runs everything outside the handler. This setup is called INIT. A warm start reuses the environment and runs only the handler.",
+      "wrongNotes": [
+        "The handler itself is the same; the extra time is the setup before it.",
+        "",
+        "Lambda has no server of yours; it prepares its own small environment.",
+        "Signing in is not part of it; the delay is inside Lambda."
+      ],
+      "takeaway": "Cold start = building the kitchen; warm start = just cooking."
+    },
+    {
+      "id": "aws.lambda-cold-start.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "One warm Lambda environment exists. Three requests arrive at the same instant. How many of them have a cold start?",
+      "options": [
+        "None",
+        "One",
+        "Two",
+        "Three"
+      ],
+      "answer": 2,
+      "explanation": "Each environment handles one request at a time. The warm one takes the first request, and Lambda creates two new environments for the others. Both of those pay the setup cost.",
+      "wrongNotes": [
+        "One environment handles one request at a time, so it cannot absorb all three.",
+        "The warm one serves a single request; both of the others need new environments.",
+        "",
+        "The existing warm environment is reused for one of the requests."
+      ],
+      "takeaway": "One environment, one request at a time: a burst always meets cold ones."
+    },
+    {
+      "id": "aws.lambda-cold-start.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A handler creates a database client inside the handler function on every request. How can warm requests be made faster?",
+      "options": [
+        "Create the client outside the handler, so it is reused",
+        "Create the client twice, so that one is always spare",
+        "Create the client in a scheduled ping every minute",
+        "Create the client later, at the end of the handler"
+      ],
+      "answer": 0,
+      "explanation": "Code outside the handler runs once, when the environment is created. Code inside runs on every request. A client created outside already exists when a warm request arrives, so nothing is repeated.",
+      "wrongNotes": [
+        "",
+        "Doing the slow work twice adds delay and still repeats on every request.",
+        "A client made in one run is only reused if it lives outside the handler.",
+        "Moving it inside the handler does not stop it from running on each request."
+      ],
+      "takeaway": "Set up once outside; do the work inside."
+    },
+    {
+      "id": "aws.lambda-cold-start.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team pings its Lambda function every five minutes to avoid cold starts, but users still see slow requests during traffic spikes. Why?",
+      "options": [
+        "The ping makes Lambda delete the environments that it has created",
+        "The ping counts as a request, so it uses up all the concurrency",
+        "The ping must run every second, and then no cold start can happen",
+        "The ping keeps about one environment warm, not enough for a burst"
+      ],
+      "answer": 3,
+      "explanation": "A single ping touches one environment. When many requests arrive together, Lambda needs many environments and most must be created. Provisioned concurrency keeps a chosen number ready in advance, for a fee.",
+      "wrongNotes": [
+        "Calls keep an environment in use; they do not remove others.",
+        "One short request uses a single slot for a moment, not all of them.",
+        "Even constant single pings keep only about one environment warm.",
+        ""
+      ],
+      "takeaway": "One pilot light doesn't heat ten rooms; provision the number you need."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.msk-and-mq",
+  "questions": [
+    {
+      "id": "aws.msk-and-mq.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A company has many apps built on Apache Kafka and wants a managed service on AWS without rewriting them. What fits?",
+      "options": [
+        "Kinesis Data Streams",
+        "Amazon MSK",
+        "Amazon MQ",
+        "Amazon SQS"
+      ],
+      "answer": 1,
+      "explanation": "MSK runs real Apache Kafka, so existing producers, consumers and tools work unchanged. Kinesis is a similar idea with a different API. It suits new apps that want the least operational work on AWS.",
+      "wrongNotes": [
+        "It is the same kind of log, but it uses AWS's own API, so the Kafka code would need rewriting.",
+        "",
+        "It runs ActiveMQ or RabbitMQ brokers, which do not speak Kafka's API.",
+        "It is a queue with its own API and cannot replay messages as Kafka does."
+      ],
+      "takeaway": "Already speak Kafka? MSK. Starting fresh on AWS? Kinesis."
+    },
+    {
+      "id": "aws.msk-and-mq.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which pair matches the same idea in Kinesis and in Kafka?",
+      "options": [
+        "A shard and an offset",
+        "A stream and a partition",
+        "A partition key and a topic",
+        "A shard and a partition"
+      ],
+      "answer": 3,
+      "explanation": "Both services split a log into parallel, ordered parts: shards in Kinesis, partitions in Kafka. A record's key chooses the part, so records with the same key stay in order.",
+      "wrongNotes": [
+        "An offset is a position in a partition; its Kinesis partner is the sequence number.",
+        "A stream is the whole log, so it matches a topic, not one part of it.",
+        "A partition key matches a message key; both choose where a record goes.",
+        ""
+      ],
+      "takeaway": "Stream is to topic as shard is to partition."
+    },
+    {
+      "id": "aws.msk-and-mq.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team picks Amazon MQ for new events and plans to replay last week's messages after fixing a bug. What is wrong with the plan?",
+      "options": [
+        "A broker removes a message once it has been consumed",
+        "A broker keeps messages but only in a random order",
+        "A broker can replay, but only for one consumer each time",
+        "A broker accepts only messages from AWS's own services"
+      ],
+      "answer": 0,
+      "explanation": "Amazon MQ runs classic brokers, ActiveMQ or RabbitMQ, where a consumed message is gone. Replay needs a log that keeps records after they are read, such as Kinesis or MSK. MQ's purpose is moving older apps without rewriting their messaging code.",
+      "wrongNotes": [
+        "",
+        "The issue is not order; consumed messages are no longer there to read.",
+        "Replay is a feature of stream logs, not of a classic queue broker.",
+        "MQ exists to serve ordinary apps that use standard messaging protocols."
+      ],
+      "takeaway": "A broker hands over the letter; a stream keeps the diary."
+    }
+  ]
+}

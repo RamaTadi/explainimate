@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.union-vs-union-all",
+  "questions": [
+    {
+      "id": "sql.union-vs-union-all.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Query A returns ids 1 and 3. Query B returns ids 1 and 2. How many rows does `A UNION ALL B` return?",
+      "options": [
+        "4 rows",
+        "3 rows",
+        "2 rows",
+        "1 row"
+      ],
+      "answer": 0,
+      "explanation": "`UNION ALL` stacks the second result under the first and keeps everything: 1, 3, 1, 2. No rows are compared. Plain `UNION` would remove the second 1 and give three rows.",
+      "wrongNotes": [
+        "",
+        "This is the answer for `UNION`, which drops the repeated 1.",
+        "`UNION ALL` adds the second result below the first, so rows from both count.",
+        "Only id 1 is in both lists, but finding shared rows is not what `UNION ALL` does."
+      ],
+      "takeaway": "`UNION ALL` means all: even the repeats stay."
+    },
+    {
+      "id": "sql.union-vs-union-all.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You combine January's orders with February's orders. No order can be in both. Which should you use, and why?",
+      "options": [
+        "`UNION`, as it runs faster on large tables",
+        "`UNION`, as `UNION ALL` may lose some rows",
+        "`UNION ALL`, as it skips a search for duplicates",
+        "`UNION ALL`, as it sorts rows by their month"
+      ],
+      "answer": 2,
+      "explanation": "`UNION` does everything `UNION ALL` does, then sorts or hashes every row to remove duplicates. Here there are none to remove, so that work is wasted. Default to `UNION ALL` unless you really need duplicates gone.",
+      "wrongNotes": [
+        "`UNION` is slower, since it must compare all rows to find duplicates.",
+        "`UNION ALL` never loses rows; it is `UNION` that removes some.",
+        "",
+        "Neither one promises an order; only an `ORDER BY` at the end does."
+      ],
+      "takeaway": "Don't pay for duplicate removal when there are no duplicates."
+    },
+    {
+      "id": "sql.union-vs-union-all.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "The first query selects `name, city` and the second selects `city, name`. All columns are text. What does `UNION ALL` do?",
+      "options": [
+        "It runs, and matches the columns by their names",
+        "It runs, but puts cities under `name` in the second part",
+        "It fails, as the column names are in a different order",
+        "It runs, and gives a result with four separate columns"
+      ],
+      "answer": 1,
+      "explanation": "The queries return the same number of columns with matching types, so there is no error. Columns are lined up by position, and the result takes its names from the first query. So the second query's cities silently land in the `name` column.",
+      "wrongNotes": [
+        "Columns are matched by position, so names in the second query are ignored.",
+        "",
+        "Only the number and types of the columns are checked, and both are fine here.",
+        "Stacking adds rows, not columns; adding columns side by side is what a join does."
+      ],
+      "takeaway": "`UNION` matches columns by position, never by name."
+    }
+  ]
+}

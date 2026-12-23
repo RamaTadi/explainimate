@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.organizations-accounts",
+  "questions": [
+    {
+      "id": "aws.organizations-accounts.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A cleanup script run by a developer deleted a production database. Which change best prevents this kind of accident?",
+      "options": [
+        "Put production and development on separate bills",
+        "Put production and development in separate accounts",
+        "Put all of the developers in one larger IAM group",
+        "Put both databases in the same account and Region"
+      ],
+      "answer": 1,
+      "explanation": "An account is the strongest boundary for permissions. An identity in the development account cannot touch production unless someone grants it on purpose. This shrinks the blast radius, the damage one mistake can do.",
+      "wrongNotes": [
+        "Seeing costs apart does not stop a script from reaching both.",
+        "",
+        "A group shares permissions; it does not separate the two environments.",
+        "Keeping everything in one room is what let the script reach production."
+      ],
+      "takeaway": "Separate accounts are separate rooms: a fire in one stays there."
+    },
+    {
+      "id": "aws.organizations-accounts.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An SCP on the `Prod` organizational unit denies turning off audit logging. A full administrator in a prod member account tries to do it. What happens?",
+      "options": [
+        "It works, as full administrators override any SCP",
+        "It works, as SCPs affect only the management account",
+        "It is refused, as an SCP caps even administrators",
+        "It is refused, but the admin can remove the SCP and retry"
+      ],
+      "answer": 2,
+      "explanation": "An SCP (service control policy) sets the most anyone in the accounts beneath it can do. It flows down from the organizational unit to every account. No permission inside the account can go past it.",
+      "wrongNotes": [
+        "An admin's permissions still sit under the ceiling set by the SCP.",
+        "This is reversed: SCPs apply to member accounts and not to the management account.",
+        "",
+        "The SCP is managed from the organization, not from inside a member account."
+      ],
+      "takeaway": "IAM decides within the room; the SCP decides how big the room is."
+    },
+    {
+      "id": "aws.organizations-accounts.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An SCP allows all S3 actions on an account. A new user there has no IAM policies and cannot read a bucket. Why?",
+      "options": [
+        "An SCP never grants; the user still needs an IAM permission",
+        "An SCP needs a day to reach the new users in an account",
+        "An SCP applies only to roles, so users are left out of it",
+        "An SCP that allows S3 also blocks users with no policies"
+      ],
+      "answer": 0,
+      "explanation": "An SCP is a ceiling: it says what may be allowed at most. Something inside the account must still grant the action, such as an IAM policy. With no grant, the request is denied by default.",
+      "wrongNotes": [
+        "",
+        "The delay is not the issue; the user has simply been granted nothing.",
+        "SCPs cap users and roles alike in member accounts.",
+        "It blocks nothing here; the user lacks a grant of their own."
+      ],
+      "takeaway": "A high ceiling doesn't lift you; you still need a ladder."
+    },
+    {
+      "id": "aws.organizations-accounts.mcq4",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Why should you avoid running workloads in an organization's management account?",
+      "options": [
+        "It cannot be billed, so its costs would never be shown",
+        "It can hold only users, so no servers can be created there",
+        "It is shared with other companies, so data would be exposed",
+        "SCPs do not restrict it, so guardrails are missing there"
+      ],
+      "answer": 3,
+      "explanation": "The management account creates member accounts and controls the organization. SCPs do not limit it, so a mistake there has no guardrail. Keep it nearly empty and use it for administration only.",
+      "wrongNotes": [
+        "It pays the combined bill, and its costs are visible like any other.",
+        "It is a normal account that can hold resources; doing so is just unwise.",
+        "Your management account belongs to your organization alone.",
+        ""
+      ],
+      "takeaway": "Keep the control room empty: no guardrails reach it."
+    }
+  ]
+}

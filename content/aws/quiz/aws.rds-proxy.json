@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.rds-proxy",
+  "questions": [
+    {
+      "id": "aws.rds-proxy.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A traffic spike makes a Lambda function run 500 copies at once, and the database reports \"too many connections\". Why?",
+      "options": [
+        "Each query opens a new table in the database",
+        "Lambda shares one connection among all copies",
+        "The database allows one connection per user",
+        "Each running copy opens its own connection"
+      ],
+      "answer": 3,
+      "explanation": "Each Lambda environment handles one request at a time and keeps its own database connection. A database spends memory on every open connection and has a maximum. Hundreds of copies pass that maximum quickly.",
+      "wrongNotes": [
+        "Queries use existing tables; the limit reached is on open connections.",
+        "If it did, there would be one connection and no problem.",
+        "The limit is a total number, and the spike simply went past it.",
+        ""
+      ],
+      "takeaway": "500 copies means 500 phone lines, and the database has only so many."
+    },
+    {
+      "id": "aws.rds-proxy.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "How can 500 function copies work through RDS Proxy with only about 20 real database connections?",
+      "options": [
+        "Each borrows a connection only while its query runs",
+        "Each gets a connection to one of 20 database copies",
+        "The proxy answers most queries from its own memory",
+        "The proxy joins the 500 queries into 20 large ones"
+      ],
+      "answer": 0,
+      "explanation": "Most connections sit idle between queries. The proxy keeps a small pool open and lends one for each query or transaction, then takes it back. If all are busy, requests wait briefly instead of crashing the database.",
+      "wrongNotes": [
+        "",
+        "The proxy adds no databases; it shares connections to the same one.",
+        "It is a pool of connections, not a cache of results.",
+        "Queries are passed on as they are, one after another on shared connections."
+      ],
+      "takeaway": "Twenty library books can serve 500 readers if each returns them quickly."
+    },
+    {
+      "id": "aws.rds-proxy.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You cannot add RDS Proxy, but you must stop a Lambda function from exhausting the database's connections. Which change helps?",
+      "options": [
+        "Set provisioned concurrency to keep more copies warm",
+        "Open the connection inside the handler on each request",
+        "Set reserved concurrency to cap the running copies",
+        "Raise the function's timeout so that queries can wait"
+      ],
+      "answer": 2,
+      "explanation": "The number of connections follows the number of running copies. Reserved concurrency sets a hard maximum on copies, so connections cannot go past it. A queue such as SQS in front can also smooth out the spike.",
+      "wrongNotes": [
+        "More ready environments can mean more open connections, not fewer.",
+        "This adds a slow connect to every request and does not limit how many are open at once.",
+        "",
+        "Longer runs overlap more, which keeps even more connections open."
+      ],
+      "takeaway": "Cap the callers and you cap the calls."
+    }
+  ]
+}

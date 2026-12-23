@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.memory-allocation",
+  "questions": [
+    {
+      "id": "cs.memory-allocation.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A heap has a free hole of 3 units and another of 6. Why does `malloc(8)` fail, even though 9 units are free?",
+      "options": [
+        "A block needs a header of at least 2 units",
+        "The free list may only hold one hole at a time",
+        "A block must be one unbroken run of addresses",
+        "The allocator only searches the first free hole"
+      ],
+      "answer": 2,
+      "explanation": "`malloc` must return contiguous memory, and the biggest hole has only 6 units. The total is enough, but it is split into pieces that are too small. This is called external fragmentation.",
+      "wrongNotes": [
+        "Headers do take some space, but the real problem is that neither hole could hold 8 units.",
+        "The free list holds many free blocks; none of them is big enough here.",
+        "",
+        "First fit takes the first hole that fits and keeps looking past those that are too small."
+      ],
+      "takeaway": "Two half-size parking spaces don't fit one bus."
+    },
+    {
+      "id": "cs.memory-allocation.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "The free holes, in list order, have sizes 10, 4 and 6. A program calls `malloc(4)`. Which holes do first fit and best fit choose?",
+      "options": [
+        "Both take 4, as it matches exactly",
+        "First fit takes 10; best fit takes 4",
+        "First fit takes 10; best fit takes 6",
+        "First fit takes 4; best fit takes 10"
+      ],
+      "answer": 1,
+      "explanation": "First fit walks the list and stops at the first hole that is big enough, which is 10. It then splits it and keeps 6 units free. Best fit looks for the smallest hole that still fits, which is 4.",
+      "wrongNotes": [
+        "First fit does not compare holes; it stops at 10 because that is already big enough.",
+        "",
+        "Best fit wants the tightest hole that works, and an exact match of 4 is tighter than 6.",
+        "This swaps the rules: best fit wants the smallest hole that fits, and first fit just takes the earliest."
+      ],
+      "takeaway": "First fit: first that works. Best fit: tightest that works."
+    },
+    {
+      "id": "cs.memory-allocation.mcq3",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "`free(p)` is given only an address. How does the allocator know how many bytes to give back?",
+      "options": [
+        "It reads the size from a header before the block",
+        "It frees from `p` up to the next free block",
+        "It scans the block until it finds an empty byte",
+        "It asks the compiler for the type `p` points to"
+      ],
+      "answer": 0,
+      "explanation": "When `malloc` hands out a block, it writes a small header just before it that records the size. `free` looks there, marks that much memory as free and puts it back on the free list.",
+      "wrongNotes": [
+        "",
+        "That could release blocks that are still in use and sit in between.",
+        "The contents belong to the program and may hold any value, so they cannot mark the end.",
+        "One pointer type may point at a block of any length, and sizes are decided while running."
+      ],
+      "takeaway": "Every block wears a size label just in front of it."
+    },
+    {
+      "id": "cs.memory-allocation.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Three blocks sit side by side: a free one of 3 units, a used one of 4 and a free one of 6. The used block is freed. What is on the free list now?",
+      "options": [
+        "Three blocks of 3, 4 and 6 units",
+        "Two blocks of 7 and 6 units",
+        "Two blocks of 9 and 4 units",
+        "One block of 13 units"
+      ],
+      "answer": 3,
+      "explanation": "When a block is freed, the allocator checks its neighbours. Both are free, so all three are coalesced, or merged, into one block of 3 + 4 + 6 = 13 units. A larger request that failed earlier may now succeed.",
+      "wrongNotes": [
+        "This forgets coalescing: neighbouring free blocks are joined when one is freed.",
+        "Merging happens on both sides, not only with the neighbour before it.",
+        "The 3 and 6 do not touch each other; they can only join through the block between them.",
+        ""
+      ],
+      "takeaway": "Freeing the wall between two holes makes one big hole."
+    }
+  ]
+}

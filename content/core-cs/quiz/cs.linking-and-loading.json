@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.linking-and-loading",
+  "questions": [
+    {
+      "id": "cs.linking-and-loading.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A build stops with ``undefined reference to `helper'``. What went wrong?",
+      "options": [
+        "The loader could not find `helper` when the program started",
+        "The linker found no piece that defines `helper`",
+        "The compiler found a typing mistake inside `helper`",
+        "The program called `helper` before it was put in memory"
+      ],
+      "answer": 1,
+      "explanation": "Each object file lists the names it needs but does not define. The linker must match each one to a piece that defines it, so it can fill in the address. If no object file or library defines `helper`, the hole cannot be filled and no executable is written.",
+      "wrongNotes": [
+        "That would be a start-up error, but here no executable was ever produced.",
+        "",
+        "A mistake in the code would be a compile error; this message is about a name with no definition.",
+        "This imagines a failure while running, but the build stopped before anything could run."
+      ],
+      "takeaway": "\"Undefined reference\" means the linker has a hole and nothing to fill it."
+    },
+    {
+      "id": "cs.linking-and-loading.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A bug is fixed in a library that 50 programs use. You want all 50 to get the fix without rebuilding them. How should they have been linked?",
+      "options": [
+        "Dynamically, so each one uses the shared copy",
+        "Statically, so the loader can swap the code later",
+        "Either way, since the linker runs at each start",
+        "Statically, so each one carries its own copy"
+      ],
+      "answer": 0,
+      "explanation": "Dynamic linking only records that the program needs the library. The one shared copy is joined in at start-up, so replacing that copy updates every program the next time it starts. Static linking copies the old code into each executable.",
+      "wrongNotes": [
+        "",
+        "With static linking the library code is already baked into the file, so the loader has nothing to swap.",
+        "The linker runs at build time; it is the loader that runs at start-up.",
+        "Private copies are the problem here: each program would keep the old code until it was rebuilt."
+      ],
+      "takeaway": "Static packs a copy; dynamic leaves a note saying \"fetch it at start-up\"."
+    },
+    {
+      "id": "cs.linking-and-loading.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A dynamically linked program builds fine on your laptop. You copy only the executable to a server that lacks one of its shared libraries. What happens?",
+      "options": [
+        "It runs until the first library call, then rebuilds",
+        "It fails to link, with an \"undefined reference\" error",
+        "It runs, as the executable holds the library's code",
+        "It fails to start, as the loader cannot find the library"
+      ],
+      "answer": 3,
+      "explanation": "The executable contains only a note that it needs the library. When you run it, the loader tries to map that library into the process's memory and fails. A statically linked version would work, because it carries its own copy.",
+      "wrongNotes": [
+        "Running a program never rebuilds it, and the missing library is noticed when it starts.",
+        "Linking already succeeded on the laptop; the server only loads the finished file.",
+        "That is static linking; a dynamically linked file only names the library it needs.",
+        ""
+      ],
+      "takeaway": "Missing at build time: linker error. Missing at start-up: loader error."
+    }
+  ]
+}

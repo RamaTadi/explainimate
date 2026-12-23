@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.identity-vs-resource-policy",
+  "questions": [
+    {
+      "id": "aws.identity-vs-resource-policy.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "You see a policy with a `Principal` field naming a user. What kind of policy is it?",
+      "options": [
+        "An identity-based policy attached to that user",
+        "An identity-based policy attached to a group",
+        "A resource-based policy, such as a bucket policy",
+        "A sign-in policy that checks the user's password"
+      ],
+      "answer": 2,
+      "explanation": "A principal is whoever makes the request. An identity policy leaves it out, because the principal is whoever it is attached to. A policy attached to a resource must spell out who it is talking about.",
+      "wrongNotes": [
+        "Attached to the user, it would not need to say who it applies to.",
+        "A group policy applies to its members and has no Principal field.",
+        "",
+        "Principal names who may make the request; it has nothing to do with passwords."
+      ],
+      "takeaway": "See a `Principal`? The policy is sitting on the thing, not the person."
+    },
+    {
+      "id": "aws.identity-vs-resource-policy.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Anna and the `photos` bucket are in the same account. Anna has no S3 permissions, but the bucket policy allows her to read. No Deny applies. Can she read?",
+      "options": [
+        "Yes, within one account an Allow in either place is enough",
+        "Yes, but only after she also gets a matching identity policy",
+        "No, a bucket policy can only restrict, never grant",
+        "No, her missing identity permission counts as a Deny"
+      ],
+      "answer": 0,
+      "explanation": "Inside one account, AWS looks for an Allow in either the identity policy or the resource policy. The bucket policy supplies it, and no explicit Deny blocks it.",
+      "wrongNotes": [
+        "",
+        "Both sides are needed only across accounts, not inside one.",
+        "Bucket policies can grant: an Allow in one is a real grant.",
+        "A missing Allow is only an implicit deny, which another policy's Allow can lift."
+      ],
+      "takeaway": "Same account: one yes is enough."
+    },
+    {
+      "id": "aws.identity-vs-resource-policy.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Bob is in another AWS account. Your bucket policy allows him to read, but he gets access denied. What is the likely cause?",
+      "options": [
+        "Bucket policies cannot name users from another account",
+        "The bucket must first be copied into Bob's account",
+        "Your account must attach an identity policy to Bob",
+        "Bob's own account has not allowed him to read the bucket"
+      ],
+      "answer": 3,
+      "explanation": "Across accounts, both sides must agree. Your bucket policy says Bob may come in, but his account controls what he may reach out to. He also needs an identity-based Allow from his own account.",
+      "wrongNotes": [
+        "Naming outside principals is one of the main uses of a bucket policy.",
+        "Cross-account access works on the original bucket; no copy is needed.",
+        "You cannot manage identities in someone else's account; his account's admin does that.",
+        ""
+      ],
+      "takeaway": "Across accounts, both sides must say yes: the host invites, and home gives permission."
+    },
+    {
+      "id": "aws.identity-vs-resource-policy.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want one place that shows every identity that a certain S3 bucket lets in, including a partner's account. What do you use?",
+      "options": [
+        "An IAM policy on each of your users",
+        "A bucket policy on that bucket",
+        "An IAM group holding your users",
+        "An access key shared with the partner"
+      ],
+      "answer": 1,
+      "explanation": "A resource-based policy is attached to the what and names the who. That makes it the natural way to share with another account and to answer \"who can reach this bucket?\" in one document.",
+      "wrongNotes": [
+        "These answer 'what can this user do?' and cannot be attached to a partner's users by you.",
+        "",
+        "A group manages your own users only and does not describe who may enter a bucket.",
+        "Sharing a long-lived secret gives access but shows nothing and is easy to leak."
+      ],
+      "takeaway": "\"What can Anna do?\" is an identity policy; \"who can touch this bucket?\" is a resource policy."
+    }
+  ]
+}

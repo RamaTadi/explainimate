@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.instance-store",
+  "questions": [
+    {
+      "id": "aws.instance-store.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A database keeps its only copy of data on an EC2 instance store. Someone stops the instance and starts it again. What happens to the data?",
+      "options": [
+        "It is kept, as only termination deletes the data",
+        "It is kept, as stop and start is the same as a reboot",
+        "It is lost, as the instance store does not survive a stop",
+        "It is moved over the network to the new host's disk"
+      ],
+      "answer": 2,
+      "explanation": "An instance store is a disk inside the physical host, so its data belongs to that host. After a stop, the instance usually starts on another host with an empty disk. EBS survives because it lives on separate storage servers.",
+      "wrongNotes": [
+        "Stopping is enough: the instance usually comes back on a different host with an empty disk.",
+        "A reboot stays on the same host, but stop and start usually moves to another one.",
+        "",
+        "Nothing copies it; the old host's disk is wiped for the next customer."
+      ],
+      "takeaway": "Leave the host, lose the disk."
+    },
+    {
+      "id": "aws.instance-store.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why is an instance store faster than an EBS volume?",
+      "options": [
+        "It keeps everything in memory rather than on disk",
+        "It sits in the same machine, with no network hop",
+        "It skips saving data until the instance is stopped",
+        "It has several copies that share the read traffic"
+      ],
+      "answer": 1,
+      "explanation": "An EBS volume lives on separate storage servers, so every read and write crosses the network. An instance store is physically inside the host, so delay is very low. The same closeness is why its data disappears with the host.",
+      "wrongNotes": [
+        "It is a real disk; its speed comes from where it is located.",
+        "",
+        "Writes go to the disk normally; stopping is exactly when the data is lost.",
+        "An instance store has no built-in copies, which is why it is risky for sole data."
+      ],
+      "takeaway": "Closeness gives instance store its speed and its risk."
+    },
+    {
+      "id": "aws.instance-store.mcq3",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Which of these is a good use of an instance store?",
+      "options": [
+        "Customer uploads that exist nowhere else",
+        "The files of a company's single database",
+        "Audit logs that must be kept for years",
+        "A cache that can be rebuilt from a database"
+      ],
+      "answer": 3,
+      "explanation": "Instance store is ephemeral, meaning temporary. That is fine for caches, scratch files and data replicated elsewhere, because losing it costs only a rebuild. Anything you must keep goes on EBS or S3.",
+      "wrongNotes": [
+        "These cannot be recreated, so a stopped or failed host would lose them for good.",
+        "A sole copy needs storage that outlives the host, such as EBS.",
+        "Long-term records belong on durable storage such as S3.",
+        ""
+      ],
+      "takeaway": "Ask: \"could I rebuild this tomorrow?\" If not, keep it off the instance store."
+    }
+  ]
+}

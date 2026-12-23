@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.process-states",
+  "questions": [
+    {
+      "id": "cs.process-states.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A running process starts reading a big file from disk and can't continue without the data. Which state does it move to?",
+      "options": [
+        "Ready",
+        "Running",
+        "Waiting",
+        "Terminated"
+      ],
+      "answer": 2,
+      "explanation": "A process in the waiting state is blocked until something happens, here the end of a disk read. Meanwhile, the CPU runs other processes. When the data arrives, the process becomes ready.",
+      "wrongNotes": [
+        "Ready means it could run right now, but this process has nothing to work on until the data arrives.",
+        "It can't use the CPU while it lacks the data, so the core is given to another process.",
+        "",
+        "It has not finished; it will go on once the disk has answered."
+      ],
+      "takeaway": "Waiting: can't run yet. Ready: can run, just needs a core."
+    },
+    {
+      "id": "cs.process-states.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A waiting process's disk read has just finished. What happens to it next?",
+      "options": [
+        "It becomes new and is set up again",
+        "It becomes ready and waits to be picked",
+        "It stays waiting until its next time slice",
+        "It goes straight back to running"
+      ],
+      "answer": 1,
+      "explanation": "The finished read only means that the process could run again. It joins the ready line, and the scheduler decides when it gets a core. The only way into running is from ready.",
+      "wrongNotes": [
+        "Its record already exists; new is only for a process that is being created.",
+        "",
+        "Its reason to wait is gone, so it joins the line of processes that can run.",
+        "Another process may be on the CPU, and only the scheduler hands out the CPU."
+      ],
+      "takeaway": "Only ready leads to running."
+    },
+    {
+      "id": "cs.process-states.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Process A leaves the CPU because its time slice ended. Process B leaves because it asked for keyboard input. Which states do they move to?",
+      "options": [
+        "A to ready, B to waiting",
+        "Both to waiting",
+        "A to waiting, B to ready",
+        "Both to ready"
+      ],
+      "answer": 0,
+      "explanation": "The question is whether the process could run right now. A still has work to do and was only interrupted by the timer, so it is ready. B depends on an event from outside, so it is waiting.",
+      "wrongNotes": [
+        "",
+        "A isn't waiting for any event; it only has to wait for another turn.",
+        "This is reversed: A could go on right away, while B needs a key press first.",
+        "B can't do anything until a key is pressed, so putting it in line for the CPU would be pointless."
+      ],
+      "takeaway": "Lost your turn: ready. Need something: waiting."
+    },
+    {
+      "id": "cs.process-states.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "On a machine with one core, a tool shows 40 processes in the ready state for a long time. What does this suggest?",
+      "options": [
+        "The disk is overloaded: many wait for their data",
+        "The processes are stuck: they wait for each other",
+        "The processes are done: the OS is cleaning them up",
+        "The CPU is overloaded: many could run, but one can"
+      ],
+      "answer": 3,
+      "explanation": "Ready means that a process has everything it needs except a CPU core. A long ready line shows more work than the core can handle. A slow disk would show up as many waiting processes instead.",
+      "wrongNotes": [
+        "Processes that wait for a disk would be in the waiting state, not in ready.",
+        "Waiting for each other would show as waiting; ready ones have all they need.",
+        "Finished processes are terminated; ready ones still have work to do.",
+        ""
+      ],
+      "takeaway": "A long ready line points at the CPU; a long waiting line points elsewhere."
+    }
+  ]
+}

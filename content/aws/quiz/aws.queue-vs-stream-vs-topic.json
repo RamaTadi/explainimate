@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.queue-vs-stream-vs-topic",
+  "questions": [
+    {
+      "id": "aws.queue-vs-stream-vs-topic.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Every uploaded image must be resized once, by any free worker. Which service fits?",
+      "options": [
+        "SNS",
+        "SQS",
+        "Kinesis Data Streams",
+        "EventBridge"
+      ],
+      "answer": 1,
+      "explanation": "Each task belongs to exactly one worker. SQS holds the message until a worker receives it, does the job and deletes it. If a worker fails, the message comes back for another.",
+      "wrongNotes": [
+        "It pushes a copy to every subscriber, so the same image would be resized several times.",
+        "",
+        "It suits ordered, replayable streams for many readers, which this task does not need.",
+        "It routes events to targets by rules and does not hold tasks for workers to pull."
+      ],
+      "takeaway": "One task, one worker: that's a queue."
+    },
+    {
+      "id": "aws.queue-vs-stream-vs-topic.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "An \"order placed\" event must reach billing, email and analytics, and each must be able to fail and catch up by itself. What is the usual design?",
+      "options": [
+        "One SQS queue that all three services read from",
+        "SNS alone, as it keeps messages for slow readers",
+        "Three SQS queues, with the producer sending to one",
+        "SNS, with one SQS queue for each of the three"
+      ],
+      "answer": 3,
+      "explanation": "SNS copies the event to every subscriber, and a queue behind each one stores it until that service is ready. So the producer publishes once, and one slow service does not affect the others.",
+      "wrongNotes": [
+        "Each message would go to only one of them, so the others would miss it.",
+        "SNS pushes and does not store, so a consumer that is down could miss events.",
+        "Two of the services would never receive the event.",
+        ""
+      ],
+      "takeaway": "SNS copies, SQS keeps: fan out, then buffer."
+    },
+    {
+      "id": "aws.queue-vs-stream-vs-topic.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Analytics and fraud detection both read a busy clickstream from one shared SQS queue. Each sees only part of the clicks. What is the right fix?",
+      "options": [
+        "Use Kinesis, where every consumer reads all the records",
+        "Add more workers, so that each service reads faster",
+        "Use a FIFO queue, so that messages arrive in order",
+        "Raise the queue's storage, so that no click is dropped"
+      ],
+      "answer": 0,
+      "explanation": "A queue hands each message to one consumer, so two services on one queue divide the stream. In Kinesis, records stay after being read and each consumer keeps its own position. Both see everything and can replay it.",
+      "wrongNotes": [
+        "",
+        "Faster reading still splits the messages between the two services.",
+        "Order does not change that each message goes to only one consumer.",
+        "No clicks were dropped; they were shared out between the readers."
+      ],
+      "takeaway": "Two readers on one queue share the pages; on a stream each reads the whole book."
+    }
+  ]
+}

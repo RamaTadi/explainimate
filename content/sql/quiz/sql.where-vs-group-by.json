@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.where-vs-group-by",
+  "questions": [
+    {
+      "id": "sql.where-vs-group-by.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In which order do these steps run in a query?",
+      "options": [
+        "`WHERE`, then `GROUP BY`, then `HAVING`",
+        "`GROUP BY`, then `WHERE`, then `HAVING`",
+        "`HAVING`, then `WHERE`, then `GROUP BY`",
+        "`WHERE`, then `HAVING`, then `GROUP BY`"
+      ],
+      "answer": 0,
+      "explanation": "First, single rows are filtered. Then the remaining rows are put into groups. Last, whole groups are kept or dropped by looking at their totals or counts.",
+      "wrongNotes": [
+        "",
+        "If grouping came first, `WHERE` could not remove single rows before they are counted.",
+        "`HAVING` tests groups, so it must wait until the groups exist.",
+        "`HAVING` needs finished groups, so it cannot come before `GROUP BY`."
+      ],
+      "takeaway": "Filter rows, form groups, filter groups."
+    },
+    {
+      "id": "sql.where-vs-group-by.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Sales has three people, earning 3000, 4000 and 2000. What count does Sales get?\n`SELECT dept, COUNT(*) FROM employees`\n`WHERE salary >= 3000 GROUP BY dept;`",
+      "options": [
+        "3",
+        "1",
+        "2",
+        "0"
+      ],
+      "answer": 2,
+      "explanation": "`WHERE` runs first and removes the row with 2000. `GROUP BY` then forms the Sales group from the two rows that are left. Rows removed by `WHERE` are never counted.",
+      "wrongNotes": [
+        "The person earning 2000 is removed by `WHERE` before any counting starts.",
+        "The condition is `>=`, so the person earning exactly 3000 is kept too.",
+        "",
+        "One failing row does not drop the group; only that row is removed."
+      ],
+      "takeaway": "What `WHERE` removes, `COUNT` never sees."
+    },
+    {
+      "id": "sql.where-vs-group-by.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`SELECT dept FROM employees WHERE COUNT(*) >= 2 GROUP BY dept;` gives an error. What is the cause and the fix?",
+      "options": [
+        "`COUNT(*)` is not in the `SELECT` list; add it there",
+        "No groups exist yet at `WHERE`; move the test to `HAVING`",
+        "`GROUP BY` is written too late; put it before `WHERE`",
+        "`COUNT(*)` needs a column; use `COUNT(dept)` instead"
+      ],
+      "answer": 1,
+      "explanation": "`WHERE` looks at single rows before any grouping, so there is no count to test. `HAVING` runs after the groups are formed and tests their aggregates. So the condition belongs there: `HAVING COUNT(*) >= 2`.",
+      "wrongNotes": [
+        "Showing the count is optional; the aggregate is still not allowed in `WHERE`.",
+        "",
+        "The written order is correct; swapping the clauses is a syntax error.",
+        "Any aggregate in `WHERE` is refused, whatever is inside its brackets."
+      ],
+      "takeaway": "About one row? `WHERE`. About a group? `HAVING`."
+    }
+  ]
+}

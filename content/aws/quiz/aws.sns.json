@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.sns",
+  "questions": [
+    {
+      "id": "aws.sns.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "How does SNS differ from SQS?",
+      "options": [
+        "SNS pushes a copy to every subscriber at once",
+        "SNS keeps messages until one consumer pulls them",
+        "SNS sends each message to one random subscriber",
+        "SNS stores messages for later, and SQS does not"
+      ],
+      "answer": 0,
+      "explanation": "SNS is a topic: one message goes in, and a copy is pushed to each subscriber right away. SQS is a queue: a message waits until one consumer pulls it, does the work and deletes it.",
+      "wrongNotes": [
+        "",
+        "That describes SQS, where each message waits for one consumer.",
+        "Every subscriber gets a copy, apart from any whose filter excludes the message.",
+        "It is the other way round: the queue stores and the topic does not."
+      ],
+      "takeaway": "SNS is a loudspeaker; SQS is a to-do list."
+    },
+    {
+      "id": "aws.sns.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An HTTP endpoint subscribed to an SNS topic is down for a whole day. No dead-letter queue is attached to the subscription. What happens to that day's messages for it?",
+      "options": [
+        "They wait in the topic until the endpoint returns",
+        "They go to another subscriber instead of this one",
+        "They return to the publisher, which sends again",
+        "They are lost to it once SNS gives up retrying"
+      ],
+      "answer": 3,
+      "explanation": "SNS retries delivery for a while, then drops the copy. Nothing is stored for the endpoint to read later. That is why important consumers subscribe an SQS queue, which holds the copy until they are ready.",
+      "wrongNotes": [
+        "A topic has no inbox; SNS pushes messages and does not keep them.",
+        "Each subscriber has its own copy, and copies are not passed around.",
+        "The publisher has moved on and does not even know who is listening.",
+        ""
+      ],
+      "takeaway": "SNS shouts; if you're away and have no queue, you miss it."
+    },
+    {
+      "id": "aws.sns.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "An online shop already publishes \"order placed\" to an SNS topic. The new German warehouse should hear only about German orders. What is the cleanest change?",
+      "options": [
+        "Publish German orders to the warehouse directly",
+        "Send all orders and let the topic pick a reader",
+        "Subscribe the warehouse with a filter policy",
+        "Change the publisher to skip all non-German orders"
+      ],
+      "answer": 2,
+      "explanation": "A filter policy belongs to one subscription and lets through only matching messages, for example those where `country` is `\"DE\"`. The publisher's code and the other subscribers stay exactly as they were.",
+      "wrongNotes": [
+        "The publisher would then have to know its consumers, which the topic was meant to avoid.",
+        "A topic does not pick one reader; it copies each message to all matching subscribers.",
+        "",
+        "The other subscribers would then stop hearing about their orders."
+      ],
+      "takeaway": "To add or narrow a listener, change the subscription, not the speaker."
+    }
+  ]
+}

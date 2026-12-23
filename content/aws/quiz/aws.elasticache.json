@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.elasticache",
+  "questions": [
+    {
+      "id": "aws.elasticache.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "With cache-aside, the app asks the cache for a product and it is not there. What happens next?",
+      "options": [
+        "The cache reads the database itself and returns the row",
+        "The app reads the database and stores a copy in the cache",
+        "The app returns an error, as the cache is the only source",
+        "The app waits until another user has filled the cache"
+      ],
+      "answer": 1,
+      "explanation": "In cache-aside, the app checks the cache first and handles a miss itself. It reads the row from the database, saves a copy with an expiry time, and returns it. The next request for the same product is a hit.",
+      "wrongNotes": [
+        "In cache-aside, the app does this work; the cache only stores and returns keys.",
+        "",
+        "The database is the source of truth, so a miss is normal and not an error.",
+        "There is no waiting; the request that misses fills the cache itself."
+      ],
+      "takeaway": "Look aside, fetch if missing, leave a copy for the next one."
+    },
+    {
+      "id": "aws.elasticache.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An admin changes a product's price, but shoppers see the old price for five minutes. The cache uses a TTL of 5 minutes. What is the best fix?",
+      "options": [
+        "Raise the TTL, so the cache has more time to notice the change",
+        "Store prices only in the cache, so there is just a single copy",
+        "Add more cache nodes, so that the new price spreads more quickly",
+        "Delete the product's key from the cache when the price changes"
+      ],
+      "answer": 3,
+      "explanation": "The cache holds a copy and does not know that the database has changed. Until the TTL runs out, hits return the old value. Deleting the key on every update forces the next read to fetch the new price.",
+      "wrongNotes": [
+        "A cache does not notice changes; a longer TTL keeps the old price for longer.",
+        "The cache can lose its data and must not be the source of truth.",
+        "More nodes add capacity, but the stored copy is still the old one.",
+        ""
+      ],
+      "takeaway": "Change the original, then throw away the photocopy."
+    },
+    {
+      "id": "aws.elasticache.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You need a leaderboard and want the cache to survive the loss of a node. Redis or Memcached?",
+      "options": [
+        "Redis, as it has sorted sets and replicas with failover",
+        "Redis, as it is the only one of the two held in memory",
+        "Memcached, as it keeps replicas in several other AZs",
+        "Memcached, as plain keys and values sort themselves"
+      ],
+      "answer": 0,
+      "explanation": "Redis offers richer data types, and a sorted set keeps scores in order for you. It also keeps replicas in other AZs and fails over automatically. Memcached is a simple key-value cache whose data is gone if a node dies.",
+      "wrongNotes": [
+        "",
+        "Both keep data in memory; the difference is in features.",
+        "Memcached has no replicas, so a lost node means lost data.",
+        "Plain key-value pairs have no order; a sorted set does."
+      ],
+      "takeaway": "Memcached stores sticky notes; Redis stores organised, backed-up lists."
+    },
+    {
+      "id": "aws.elasticache.mcq4",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Why can a cache let you avoid paying for a bigger database?",
+      "options": [
+        "Hits make the database run its queries more efficiently",
+        "The cache takes over the writes, so the database is idle",
+        "Hits are answered from memory and never reach the database",
+        "The cache compresses the tables, so they need less space"
+      ],
+      "answer": 2,
+      "explanation": "When most reads are hits, only the few misses run a query. The database then handles a small part of the original traffic. That can save a larger instance or extra read replicas.",
+      "wrongNotes": [
+        "The queries are not improved; the database simply gets far fewer of them.",
+        "Writes still go to the database, which is the source of truth.",
+        "",
+        "A cache holds copies of popular data and does not change the tables."
+      ],
+      "takeaway": "The fastest query is the one the database never sees."
+    }
+  ]
+}

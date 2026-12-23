@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.unique-and-composite-indexes",
+  "questions": [
+    {
+      "id": "sql.unique-and-composite-indexes.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does a database check a UNIQUE rule quickly on each insert?",
+      "options": [
+        "It reads every stored row and compares the key",
+        "It keeps the most recent keys in memory to compare",
+        "It looks the new key up in a sorted unique index",
+        "It accepts the row and removes duplicates later"
+      ],
+      "answer": 2,
+      "explanation": "A unique index keeps all keys in sorted order. Searching it takes a few steps, even with millions of rows. If the key is found, the insert fails; if not, the row is stored and its key joins the index.",
+      "wrongNotes": [
+        "That is what it would have to do without an index, and it would get slower as the table grows.",
+        "A duplicate could be of any age, so checking only recent keys would miss some.",
+        "",
+        "The check happens during the insert; a duplicate is never stored."
+      ],
+      "takeaway": "The constraint is the rule; the unique index is the guard who checks it."
+    },
+    {
+      "id": "sql.unique-and-composite-indexes.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`reviews` has `UNIQUE (customer_id, product_id)` and holds the pairs (1, 10), (1, 11) and (2, 10). You insert the pair (2, 11). What happens?",
+      "options": [
+        "It is accepted, as this pair is new",
+        "It is rejected, as customer 2 already exists",
+        "It is rejected, as product 11 already exists",
+        "It is accepted, but replaces the pair (2, 10)"
+      ],
+      "answer": 0,
+      "explanation": "The rule applies to the two columns together. The index holds (1, 11) and (2, 10), but not (2, 11), so there is no duplicate. Each column alone may repeat freely.",
+      "wrongNotes": [
+        "",
+        "Customer 2 may appear many times; only the pair has to be unique.",
+        "Product 11 may be reviewed by many customers; the rule covers the combination.",
+        "An insert only adds a row; it never overwrites another one."
+      ],
+      "takeaway": "Composite unique means the pair is unique, not each half."
+    },
+    {
+      "id": "sql.unique-and-composite-indexes.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`reviews` has `UNIQUE (customer_id, product_id)`, yet it contains two rows with the pair (3, NULL). How is this possible?",
+      "options": [
+        "The index covers only the first column when one is NULL",
+        "The index was built after both of the rows were inserted",
+        "NULL is stored as zero, and zeros are not checked at all",
+        "NULL never equals NULL, so the pairs are not duplicates"
+      ],
+      "answer": 3,
+      "explanation": "NULL means unknown, and one unknown is not considered equal to another. So a pair that contains NULL never matches an existing pair. Add `NOT NULL` to the columns if every pair must be complete.",
+      "wrongNotes": [
+        "If only the first column counted, the second 3 would have been rejected.",
+        "Building a unique index checks the existing rows too, so timing is not the reason.",
+        "NULL is not zero; it means the value is unknown.",
+        ""
+      ],
+      "takeaway": "Two unknowns are never \"the same\", so NULLs slip past UNIQUE."
+    },
+    {
+      "id": "sql.unique-and-composite-indexes.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A shop's rule is \"each customer may review each product once\". Which design enforces it?",
+      "options": [
+        "One UNIQUE rule on customer, another on product",
+        "One UNIQUE rule on customer and product together",
+        "One UNIQUE rule on customer, product and stars",
+        "One UNIQUE rule on the review's own `id` column"
+      ],
+      "answer": 1,
+      "explanation": "The rule is about a combination, so the unique key must be that combination. The same customer may review other products, and the same product may have other reviewers. Only the repeated pair is refused.",
+      "wrongNotes": [
+        "That allows only one review per customer in total, and one per product in total.",
+        "",
+        "The same customer could then review a product again by giving different stars.",
+        "Every review would get a new id, so repeated reviews would pass."
+      ],
+      "takeaway": "Put in the unique key exactly the words that follow \"one per\"."
+    }
+  ]
+}

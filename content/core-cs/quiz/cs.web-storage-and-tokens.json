@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.web-storage-and-tokens",
+  "questions": [
+    {
+      "id": "cs.web-storage-and-tokens.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A page has saved a theme in `localStorage`, and the site has set a cookie `sid`. The page requests `/cart` from the same site. What does the browser send along by itself?",
+      "options": [
+        "Only the theme",
+        "Both the cookie and the theme",
+        "Neither, unless a script adds them",
+        "Only the cookie"
+      ],
+      "answer": 3,
+      "explanation": "Cookies are made for the server: the browser adds matching ones to every request. `localStorage` and `sessionStorage` stay in the browser. If the server needs a value from them, JavaScript has to read it and put it in the request.",
+      "wrongNotes": [
+        "`localStorage` is never attached to requests; the page's code would have to add it.",
+        "The two are stored in the same browser, but only cookies travel automatically.",
+        "That is right for `localStorage`, but cookies go along without any script.",
+        ""
+      ],
+      "takeaway": "Cookies travel by themselves; web storage stays at home."
+    },
+    {
+      "id": "cs.web-storage-and-tokens.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A site keeps its login token in `localStorage`. An attacker manages to run a script in the page. Why is that so harmful?",
+      "options": [
+        "The script can read the token and send it away",
+        "The script can guess the token, as it is stored in part",
+        "The script can extend the token's life, as storage expires",
+        "The script can block the token from being sent by the browser"
+      ],
+      "answer": 0,
+      "explanation": "Any script running on the page can read `localStorage`, including an injected one. Whoever holds the token is treated as the user. A cookie marked `HttpOnly` cannot be read by scripts at all, so the token could not be copied this way.",
+      "wrongNotes": [
+        "",
+        "No guessing is needed: the whole token is there to be read.",
+        "`localStorage` has no expiry, and the danger is theft rather than its lifetime.",
+        "The browser does not send it automatically, and the attacker wants to copy it."
+      ],
+      "takeaway": "If a page script can read the token, so can an attacker's script."
+    },
+    {
+      "id": "cs.web-storage-and-tokens.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A form should keep a half-written message if the page is reloaded, but forget it when the tab is closed. Which storage fits?",
+      "options": [
+        "`localStorage`",
+        "`sessionStorage`",
+        "A cookie with a long expiry time",
+        "An `HttpOnly` cookie"
+      ],
+      "answer": 1,
+      "explanation": "`sessionStorage` belongs to one tab and is gone when that tab closes. It survives a reload, which is what a draft needs. It is also never sent to the server on its own.",
+      "wrongNotes": [
+        "It would keep the message after the tab is closed, until something clears it.",
+        "",
+        "It would outlive the tab, and it would be sent to the server with each request.",
+        "Page scripts cannot read it, so the form could not restore the message."
+      ],
+      "takeaway": "Session storage lives and dies with its tab."
+    },
+    {
+      "id": "cs.web-storage-and-tokens.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A login token is moved into an `HttpOnly` cookie. Which new risk comes from the cookie travelling automatically, and what reduces it?",
+      "options": [
+        "Page scripts can now read it more easily; use `Secure`",
+        "Other tabs of the site can now use it; use `sessionStorage`",
+        "Other sites can trigger requests that carry it; use `SameSite`",
+        "The token now never expires; use `localStorage`"
+      ],
+      "answer": 2,
+      "explanation": "The browser attaches a cookie to requests for its site, even when another site started the request. That could make the user do something they did not intend. `SameSite` tells the browser not to send the cookie with such requests.",
+      "wrongNotes": [
+        "`HttpOnly` blocks scripts from reading it, and `Secure` only keeps it on HTTPS.",
+        "Sharing the login between tabs is wanted, and scripts can read `sessionStorage`.",
+        "",
+        "Cookies can have an expiry time, while `localStorage` lasts until it is cleared."
+      ],
+      "takeaway": "HttpOnly stops scripts reading it; SameSite stops other sites using it."
+    }
+  ]
+}

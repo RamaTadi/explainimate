@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.user-vs-kernel-threads",
+  "questions": [
+    {
+      "id": "cs.user-vs-kernel-threads.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Ten user-level threads run on one kernel thread. One of them makes a blocking call to read from a slow disk. What happens to the other nine?",
+      "options": [
+        "They carry on, as only the caller has to wait",
+        "They carry on, as the kernel moves them to another core",
+        "They all stop until the read finishes",
+        "They stop for good, as the process is ended"
+      ],
+      "answer": 2,
+      "explanation": "A blocking call puts the calling kernel thread to sleep until the data arrives. In this model it is the only one, and all ten user threads need it to run. The kernel sees one thread, so it does not know there is other work.",
+      "wrongNotes": [
+        "That is true in a one-to-one model; here all ten depend on the same kernel thread.",
+        "The kernel does not know that they exist, so it cannot move them.",
+        "",
+        "The program only pauses; it continues when the data arrives."
+      ],
+      "takeaway": "Ten riders on one horse: when it stops, everyone stops."
+    },
+    {
+      "id": "cs.user-vs-kernel-threads.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the key difference between a user-level and a kernel-level thread?",
+      "options": [
+        "Whether the thread runs user code or OS code",
+        "Whether the thread shares memory with others",
+        "Whether the thread was started by a person",
+        "Whether the kernel knows about the thread"
+      ],
+      "answer": 3,
+      "explanation": "A kernel-level thread is created and scheduled by the operating system's kernel. A user-level thread is created and switched by a library inside the process, and the kernel never sees it. Blocking and use of several cores both follow from that.",
+      "wrongNotes": [
+        "Both kinds run your program's code; the names describe who manages them.",
+        "Threads of one process share memory in both cases.",
+        "\"User\" here means a library in user space, not a human user.",
+        ""
+      ],
+      "takeaway": "The kernel can schedule only the threads it knows."
+    },
+    {
+      "id": "cs.user-vs-kernel-threads.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why is switching between two user-level threads on one kernel thread so cheap?",
+      "options": [
+        "The library switches them without a trip into the kernel",
+        "The kernel switches them faster, as they share a core",
+        "The threads run on two cores, so no switch is needed",
+        "The threads share one stack, so there is nothing to save"
+      ],
+      "answer": 0,
+      "explanation": "Switching kernel threads means entering the kernel, which has a cost. A library inside the process can save one thread's position and load another's with ordinary code. The price is that the kernel cannot help when one of them blocks.",
+      "wrongNotes": [
+        "",
+        "The kernel is not involved at all, and that is where the saving comes from.",
+        "Threads on one kernel thread share one core, so switches are needed.",
+        "Each thread still needs its own stack and position; saving them is just done by the library."
+      ],
+      "takeaway": "User-level switch: change seats at home, with no trip to the office."
+    },
+    {
+      "id": "cs.user-vs-kernel-threads.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A program has heavy computing to spread over 4 CPU cores at once. Which thread model lets it do that?",
+      "options": [
+        "Many-to-one, as cheap switching keeps all cores busy",
+        "One-to-one, as the kernel can place each thread on a core",
+        "Many-to-one, as the library assigns threads to cores",
+        "One-to-one, as it makes switching free of any cost"
+      ],
+      "answer": 1,
+      "explanation": "Only the kernel can put a thread on a core, and only if it knows about it. In one-to-one, each thread is a kernel thread, so four can run on four cores. In many-to-one there is just one thread to place.",
+      "wrongNotes": [
+        "Cheap switching happens on one core; the kernel sees a single thread to place.",
+        "",
+        "Only the kernel puts threads on cores, and it sees just one here.",
+        "The model is right but not the reason: its switches cost more, not less."
+      ],
+      "takeaway": "One kernel thread can fill only one core."
+    }
+  ]
+}

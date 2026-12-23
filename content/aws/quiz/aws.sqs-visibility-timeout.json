@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.sqs-visibility-timeout",
+  "questions": [
+    {
+      "id": "aws.sqs-visibility-timeout.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A queue has a visibility timeout of 30 seconds. A worker receives a message and crashes after 10 seconds. What happens to the message?",
+      "options": [
+        "It reappears right away, at the moment of the crash",
+        "It reappears after 30 seconds for another worker",
+        "It is lost, as the worker had already received it",
+        "It stays hidden until the same worker has restarted"
+      ],
+      "answer": 1,
+      "explanation": "A received message is hidden, not removed. SQS waits for a delete until the timer ends. When none arrives, it assumes failure and makes the message visible again, so the work is retried automatically.",
+      "wrongNotes": [
+        "SQS cannot see the crash; it only knows that no delete arrived in time.",
+        "",
+        "Receiving only hides the message, so it is still in the queue.",
+        "The message is not tied to one worker; any worker can take it next."
+      ],
+      "takeaway": "No delete before the timer rings? Someone else gets the job."
+    },
+    {
+      "id": "aws.sqs-visibility-timeout.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Workers need about 45 seconds for each message, and the visibility timeout is 30 seconds. Many jobs run twice. What is the best fix?",
+      "options": [
+        "Set the timeout well above 45 seconds",
+        "Set the timeout well below 30 seconds",
+        "Add more workers to empty the queue",
+        "Turn on long polling for the workers"
+      ],
+      "answer": 0,
+      "explanation": "At 30 seconds the message becomes visible although the first worker is still busy. A second worker takes it, and the job runs twice. The timeout must be comfortably longer than the slowest normal job.",
+      "wrongNotes": [
+        "",
+        "Messages would reappear even sooner, causing more repeats.",
+        "Extra workers would pick up the reappearing messages even faster.",
+        "Long polling cuts empty replies; it does not change how long a message is hidden."
+      ],
+      "takeaway": "Set the timer longer than the job, or two cooks will make the same dish."
+    },
+    {
+      "id": "aws.sqs-visibility-timeout.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A worker polls a queue that is usually empty, and the bill shows a huge number of requests. How does long polling help?",
+      "options": [
+        "Each call hides its messages for longer than it did before",
+        "SQS calls the worker, so the worker can stop asking",
+        "Each call is delayed, so messages are picked up later",
+        "Each call waits for a message instead of returning empty"
+      ],
+      "answer": 3,
+      "explanation": "With short polling, a call returns at once, often with nothing, and the worker asks again. With long polling, the call stays open for up to 20 seconds and returns when a message arrives. Fewer empty calls mean lower cost.",
+      "wrongNotes": [
+        "That is the visibility timeout, a different setting with a similar feel.",
+        "Consumers still pull; long polling only makes each request more patient.",
+        "The call returns as soon as a message lands, so nothing is slowed down.",
+        ""
+      ],
+      "takeaway": "Short polling keeps asking \"Now? Now?\"; long polling waits by the door."
+    }
+  ]
+}

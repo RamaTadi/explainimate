@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.ebs",
+  "questions": [
+    {
+      "id": "aws.ebs.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "You try to attach a volume from `us-east-1a` to an instance in `us-east-1b`, and it fails. What is the right way to get the data there?",
+      "options": [
+        "Stop the instance first, then attach the volume across the AZs",
+        "Change the volume's type to a faster one, then attach it again",
+        "Detach the volume and wait until AWS moves it to the other AZ",
+        "Take a snapshot and create a new volume from it in `us-east-1b`"
+      ],
+      "answer": 3,
+      "explanation": "A volume and its copies live inside one Availability Zone. A snapshot is a backup stored across the region, so it is not tied to that AZ. From it you can create a new volume in any AZ.",
+      "wrongNotes": [
+        "Stopping does not help; a volume attaches only to instances in its own AZ.",
+        "The volume type sets speed, not which AZ the volume belongs to.",
+        "A detached volume stays in its AZ; nothing moves it by itself.",
+        ""
+      ],
+      "takeaway": "Volumes are stuck in their AZ; snapshots can travel."
+    },
+    {
+      "id": "aws.ebs.mcq2",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "An instance with an extra EBS data volume is terminated, with default settings. What happens to that extra volume?",
+      "options": [
+        "It is deleted, as its instance no longer exists",
+        "It is kept, and can be attached to another instance",
+        "It is kept, but its data is wiped clean by AWS",
+        "It is turned into a snapshot and then removed"
+      ],
+      "answer": 1,
+      "explanation": "An EBS volume is a separate disk reached over the network, not a part inside the server. Extra volumes survive termination by default, data and all. The root volume, which holds the operating system, is the one deleted by default.",
+      "wrongNotes": [
+        "Only the root volume is deleted by default; extra volumes are kept.",
+        "",
+        "The data remains; the volume has a life of its own.",
+        "AWS does not make snapshots on termination by default."
+      ],
+      "takeaway": "The disk is not in the server, so it need not die with the server."
+    },
+    {
+      "id": "aws.ebs.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What is the main difference between EBS and an instance store?",
+      "options": [
+        "EBS is inside the host; an instance store is on the network",
+        "EBS can hold only backups; an instance store holds live data",
+        "EBS persists when the instance stops; an instance store does not",
+        "EBS is shared by all instances; an instance store by just one"
+      ],
+      "answer": 2,
+      "explanation": "An instance store is a disk physically in the host computer, so it is very fast but tied to that host. When the instance stops, its data is lost. EBS lives on separate storage servers, so its data stays.",
+      "wrongNotes": [
+        "This is swapped: EBS is on the network, the instance store is in the host.",
+        "EBS is the normal live disk that most instances boot from.",
+        "",
+        "An EBS volume is normally attached to one instance at a time."
+      ],
+      "takeaway": "Instance store: fast scratch paper. EBS: the notebook you keep."
+    },
+    {
+      "id": "aws.ebs.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team relies on EBS keeping several copies of each volume and takes no snapshots. What failure are they not protected against?",
+      "options": [
+        "The loss of the whole Availability Zone",
+        "The failure of a single storage device",
+        "The stop and later start of the instance",
+        "The termination of an unrelated instance"
+      ],
+      "answer": 0,
+      "explanation": "EBS stores copies on several devices, but all of them are in one AZ. If the whole AZ goes down, the volume is unavailable with it. Snapshots are stored across the region, so a new volume can be created elsewhere.",
+      "wrongNotes": [
+        "",
+        "This is what the copies on several devices protect against.",
+        "A volume keeps its data when its instance stops.",
+        "Another instance's end has no effect on this volume."
+      ],
+      "takeaway": "Several copies in one building do not survive the building."
+    }
+  ]
+}

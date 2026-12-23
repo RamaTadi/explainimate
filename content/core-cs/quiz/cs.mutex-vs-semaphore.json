@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.mutex-vs-semaphore",
+  "questions": [
+    {
+      "id": "cs.mutex-vs-semaphore.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "At most 3 threads may use a pool of 3 database connections at the same time. Which tool fits best?",
+      "options": [
+        "A semaphore starting at 0",
+        "A semaphore starting at 3",
+        "A mutex around the pool",
+        "Three mutexes taken together"
+      ],
+      "answer": 1,
+      "explanation": "A semaphore counts permits. Starting at 3, it lets three threads take a permit, and the fourth waits until one is given back. A mutex can only say \"one at a time\".",
+      "wrongNotes": [
+        "With no permits at the start, the first threads would all wait; that setup is for signalling.",
+        "",
+        "One thread would hold it at a time, so two of the three connections would sit unused.",
+        "Taking all three locks lets one thread in at a time, the same as a single mutex."
+      ],
+      "takeaway": "Mutex: one key. Semaphore: a bowl of N tickets."
+    },
+    {
+      "id": "cs.mutex-vs-semaphore.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Thread A must wait until thread B says \"data is ready\". Why does a semaphore suit this and a mutex does not?",
+      "options": [
+        "It protects the data, but a mutex only counts",
+        "It works across threads, but a mutex works in one",
+        "Any thread may signal it, but a mutex has an owner",
+        "It lets A check without waiting, but a mutex can't"
+      ],
+      "answer": 2,
+      "explanation": "The semaphore starts at 0, so A sleeps when it asks for a permit. B, a different thread, signals and wakes it. A mutex should be unlocked only by the thread that locked it, so using it this way would be a bug.",
+      "wrongNotes": [
+        "This is reversed: the mutex protects data, and the semaphore counts permits.",
+        "Both are used between threads; what differs is the rule about who may release.",
+        "",
+        "A does wait here, by sleeping at zero; the difference is who is allowed to wake it."
+      ],
+      "takeaway": "Mutex: the locker unlocks. Semaphore: anyone may ring the bell."
+    },
+    {
+      "id": "cs.mutex-vs-semaphore.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team uses a binary semaphore as a lock. A buggy thread calls signal without having waited first, while another thread is inside. What can happen?",
+      "options": [
+        "All the threads get stuck, as the count drops below 0",
+        "The signal is refused, as that thread isn't the owner",
+        "The thread that is inside gets thrown out early",
+        "Two threads get in together, with no complaint"
+      ],
+      "answer": 3,
+      "explanation": "The extra signal adds a permit while one thread is still inside, so a second thread can enter. A mutex that checks its owner would report the mistake. That safety check is what you lose with a binary semaphore.",
+      "wrongNotes": [
+        "Signalling raises the count, so the danger is too many threads entering, not too few.",
+        "A semaphore has no owner, so nothing checks who is signalling; a mutex type may do so.",
+        "Signalling adds a permit; it does not affect the thread already in the critical section.",
+        ""
+      ],
+      "takeaway": "A semaphore never asks who you are, not even when you're wrong."
+    }
+  ]
+}

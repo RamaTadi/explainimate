@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.sqs",
+  "questions": [
+    {
+      "id": "aws.sqs.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A worker receives a message from an SQS queue, finishes the work, but never calls `delete_message`. What happens next?",
+      "options": [
+        "The message is gone, as receiving it removes it",
+        "The message stays hidden from all workers for good",
+        "SQS sees that the work is done and deletes it",
+        "The message becomes visible and is processed again"
+      ],
+      "answer": 3,
+      "explanation": "Receiving a message only hides it from others for a time. SQS waits for a delete as proof that the work succeeded. Without it, SQS assumes the worker failed and makes the message available again.",
+      "wrongNotes": [
+        "Receiving only hides a message for a while; removing it takes a separate delete.",
+        "The hiding is temporary, so that crashed work can be retried.",
+        "SQS cannot see your work; the delete call is how you tell it.",
+        ""
+      ],
+      "takeaway": "In SQS, \"delete\" is how you say \"done\"."
+    },
+    {
+      "id": "aws.sqs.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A bank processes the steps of one account, and they must be handled in exactly the order sent. Which queue type fits?",
+      "options": [
+        "FIFO, which keeps strict order",
+        "Standard, which keeps strict order",
+        "FIFO, which has the highest throughput",
+        "Standard, which never sends duplicates"
+      ],
+      "answer": 0,
+      "explanation": "FIFO means first in, first out: messages leave in the order they entered, and duplicates sent within a short window are dropped. The cost is lower throughput. Standard is the usual choice when order does not matter.",
+      "wrongNotes": [
+        "",
+        "Standard queues only try to keep order, so messages may arrive out of order.",
+        "FIFO is the right type, but its price is lower throughput, not higher.",
+        "Standard delivers at least once, so a repeat can happen."
+      ],
+      "takeaway": "Order matters: FIFO. Otherwise: Standard."
+    },
+    {
+      "id": "aws.sqs.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A standard SQS queue feeds a worker that charges credit cards. Now and then a customer is charged twice for one order. What is the right fix?",
+      "options": [
+        "Delete each message before charging, so it can't repeat",
+        "Make the worker check if the order was already charged",
+        "Run only one worker, so that no message is shared",
+        "Have SQS push messages instead of being polled"
+      ],
+      "answer": 1,
+      "explanation": "Standard queues deliver at least once, so a message can occasionally arrive again. The worker must be safe to repeat: it looks up the order and skips the charge if it is already done. This property is called idempotency.",
+      "wrongNotes": [
+        "If the worker then crashes, the order is never charged at all.",
+        "",
+        "Even a single worker can receive the same message twice.",
+        "SQS never pushes, and repeats come from at-least-once delivery, not from polling."
+      ],
+      "takeaway": "Expect every message twice, and make the second time do nothing."
+    }
+  ]
+}

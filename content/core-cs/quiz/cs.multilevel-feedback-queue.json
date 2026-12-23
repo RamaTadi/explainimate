@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.multilevel-feedback-queue",
+  "questions": [
+    {
+      "id": "cs.multilevel-feedback-queue.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "In a multilevel feedback queue, a job uses up its entire time slice. What happens to it?",
+      "options": [
+        "It moves up to a higher-priority queue",
+        "It stays, as it did not finish its work",
+        "It is stopped, as it exceeded its limit",
+        "It moves down to a lower-priority queue"
+      ],
+      "answer": 3,
+      "explanation": "Using a whole slice suggests the job is CPU-heavy, so the scheduler lowers its priority by one level. There it gets longer slices but runs only when the higher queues are empty. Jobs that wait often stay near the top.",
+      "wrongNotes": [
+        "That would reward CPU-heavy jobs and push the interactive ones aside.",
+        "Staying is for jobs that give up the CPU early, for example to wait for a key press.",
+        "A slice is a turn, not a budget; the job continues later from a lower queue.",
+        ""
+      ],
+      "takeaway": "Use your whole turn and you sink; give it back early and you float."
+    },
+    {
+      "id": "cs.multilevel-feedback-queue.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Shortest job first needs to know each job's length in advance. How does a multilevel feedback queue avoid that?",
+      "options": [
+        "It watches how each job behaves and adjusts",
+        "It gives each job the same slice in one queue",
+        "It runs new jobs last, once their type is known",
+        "It asks each program to state its length first"
+      ],
+      "answer": 0,
+      "explanation": "Every job starts at the top and is moved according to what it does. Short, interactive jobs give up the CPU early and stay high, while long ones sink. The result resembles shortest job first without needing any predictions.",
+      "wrongNotes": [
+        "",
+        "That is plain round robin, which treats short and long jobs alike.",
+        "New jobs start in the top queue, so short ones can finish quickly.",
+        "No program declares anything; the point is that lengths are not known in advance."
+      ],
+      "takeaway": "Don't ask how long a job is; watch it and learn."
+    },
+    {
+      "id": "cs.multilevel-feedback-queue.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "On a busy machine, a video export sinks to the bottom queue and then stops making progress, because interactive jobs always fill the top. What is the standard fix?",
+      "options": [
+        "Let the export give up the CPU early in each slice",
+        "Every so often, move all jobs back to the top queue",
+        "Every so often, move the interactive jobs to the bottom",
+        "Give the bottom queue the longest time slices of all"
+      ],
+      "answer": 1,
+      "explanation": "The scheduler always picks from the highest non-empty queue, so a job at the bottom can starve. A periodic boost lifts every job to the top queue, which guarantees the export a turn. It also lets a job whose behaviour has changed prove itself again.",
+      "wrongNotes": [
+        "It gets no slices at all now, so how it uses them would make no difference.",
+        "",
+        "This would make the interactive jobs slow, which is what the design tries to avoid.",
+        "Longer slices only help once it runs, and it never runs while higher queues are busy."
+      ],
+      "takeaway": "The periodic boost gives every sunk job a fresh start."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.virtual-machines-vs-containers",
+  "questions": [
+    {
+      "id": "cs.virtual-machines-vs-containers.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Why does a container usually start much faster than a virtual machine?",
+      "options": [
+        "It is given more CPU and memory than a virtual machine",
+        "It is a process on a running kernel, so no OS has to boot",
+        "It is loaded from an image, while a VM is installed each time",
+        "It is run by a hypervisor, which starts it in the background"
+      ],
+      "answer": 1,
+      "explanation": "A virtual machine contains a whole guest operating system, which must boot before the app can start. A container is a group of ordinary processes that the host's kernel fences off. That kernel is already running, so starting one is about as quick as starting a program.",
+      "wrongNotes": [
+        "Containers are often given less; the time saved is the skipped boot.",
+        "",
+        "VMs can start from images as well; they still have to boot an OS.",
+        "Hypervisors run virtual machines; containers run on the host's kernel."
+      ],
+      "takeaway": "A VM boots a computer; a container starts a process."
+    },
+    {
+      "id": "cs.virtual-machines-vs-containers.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A team must run a Windows app and a Linux app on one physical server, well isolated from each other. Which fits best, and why?",
+      "options": [
+        "Containers, as each image includes its own OS kernel",
+        "Containers, as namespaces can make Linux look like Windows",
+        "Virtual machines, as they share one kernel to save memory",
+        "Virtual machines, as each can run its own OS"
+      ],
+      "answer": 3,
+      "explanation": "Each virtual machine boots its own guest operating system with its own kernel, so Windows and Linux can sit side by side. Containers all use the host's kernel, so they must match it. Separate kernels also give stronger isolation.",
+      "wrongNotes": [
+        "Images hold the app and its libraries but no kernel; the host's kernel is used.",
+        "Namespaces limit what a process can see; they do not turn one kernel into another.",
+        "The choice is right but not the reason: each VM has its own kernel and uses more memory.",
+        ""
+      ],
+      "takeaway": "Need a different OS? You need a different kernel, so use a VM."
+    },
+    {
+      "id": "cs.virtual-machines-vs-containers.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "One container on a shared host exploits a bug in the kernel. Why is this more serious than the same bug inside one virtual machine?",
+      "options": [
+        "All the containers on the host share one set of namespaces",
+        "A virtual machine has no kernel, so it cannot have the bug",
+        "All the containers on the host depend on that same kernel",
+        "A container has no limits, so it can use all the memory"
+      ],
+      "answer": 2,
+      "explanation": "Containers are isolated by the host kernel itself. If that kernel is broken into, the fence around every container is gone. In a virtual machine the attacker controls only that guest's kernel and still has the hypervisor to get past.",
+      "wrongNotes": [
+        "Each container has its own namespaces; the kernel that provides them is what is shared.",
+        "Each VM has its own full kernel, and the bug would stay inside that one.",
+        "",
+        "cgroups can cap CPU and memory, and the danger here is control, not usage."
+      ],
+      "takeaway": "Containers share the wall that separates them."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.ec2-lifecycle",
+  "questions": [
+    {
+      "id": "aws.ec2-lifecycle.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "You stop an instance and start it again later. Which of these is still there?",
+      "options": [
+        "The files on its EBS root volume",
+        "The data on its instance store",
+        "The variables held in its memory",
+        "Its automatically given public IP"
+      ],
+      "answer": 0,
+      "explanation": "A stopped instance usually starts again on a different host. Whatever lived on the old host, such as memory and the instance store, is gone. EBS is a network disk apart from the host, so its files remain.",
+      "wrongNotes": [
+        "",
+        "An instance store is inside the old host computer, and its data is lost on stop.",
+        "Memory is lost on a normal stop; only hibernate saves it.",
+        "That address is released on stop, and a new one is given at start."
+      ],
+      "takeaway": "Ask where it lived: on the host, it is gone; on EBS, it stays."
+    },
+    {
+      "id": "aws.ec2-lifecycle.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "What extra step does hibernate do compared with a normal stop?",
+      "options": [
+        "It keeps the instance on its host, so memory stays powered",
+        "It copies the instance store to S3, so no disk data is lost",
+        "It saves memory to the EBS root volume, then reads it back",
+        "It keeps the compute running at low cost, so starts are quick"
+      ],
+      "answer": 2,
+      "explanation": "Memory normally disappears when an instance stops. Hibernate first writes it to the root volume and loads it again at start. Programs then carry on exactly where they were instead of booting fresh.",
+      "wrongNotes": [
+        "Staying on the same host describes a reboot; hibernate shuts the instance down.",
+        "Hibernate is about memory and does not back up the instance store.",
+        "",
+        "The instance is stopped, so no compute runs in the meantime."
+      ],
+      "takeaway": "Stop closes the book; hibernate leaves a bookmark."
+    },
+    {
+      "id": "aws.ec2-lifecycle.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A developer terminated an instance, planning to start it again next week. What is the problem?",
+      "options": [
+        "It can start again, but only with a new private IP address",
+        "It is deleted for good, and its root volume by default too",
+        "It keeps charging for compute until someone starts it again",
+        "It can start again, but only from the same host computer"
+      ],
+      "answer": 1,
+      "explanation": "Terminate means delete, while stop means pause. The root volume, with the operating system and files on it, is deleted by default as well. To pause for a week, the instance should have been stopped.",
+      "wrongNotes": [
+        "A terminated instance cannot be started at all, whatever its address.",
+        "",
+        "Compute charges end; the trouble is that the instance is gone.",
+        "No host can bring it back, as the instance no longer exists."
+      ],
+      "takeaway": "Stop is a pause button; terminate is the bin."
+    },
+    {
+      "id": "aws.ec2-lifecycle.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "An instance will be stopped for a month. What do you still pay for?",
+      "options": [
+        "The compute, at the normal rate",
+        "The compute, at a reduced rate",
+        "Nothing at all while it is stopped",
+        "The storage of its EBS volumes"
+      ],
+      "answer": 3,
+      "explanation": "Stopping ends the use of the server, so compute is no longer billed. The EBS volumes stay reserved for you with all their data, and storage is charged whether the instance runs or not. If you no longer need the data, delete the volumes.",
+      "wrongNotes": [
+        "Compute charges end when the instance is stopped.",
+        "There is no cheaper compute rate for a stopped instance; it is simply not charged.",
+        "The volumes still exist and hold your data, so their storage is billed.",
+        ""
+      ],
+      "takeaway": "The engine is off, but you still rent the garage."
+    }
+  ]
+}

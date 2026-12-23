@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.round-robin",
+  "questions": [
+    {
+      "id": "cs.round-robin.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Under round robin, a job's time quantum runs out before it has finished. What happens?",
+      "options": [
+        "It goes to the back of the queue with its remaining work",
+        "It keeps the CPU, as it is already close to finishing",
+        "It goes to the front of the queue so it can finish next",
+        "It starts again from the beginning at its next turn"
+      ],
+      "answer": 0,
+      "explanation": "A timer interrupts the job, which is called preemption. The job's state is saved and it joins the back of the ready queue. The job at the front gets the next slice, so everyone gets a turn.",
+      "wrongNotes": [
+        "",
+        "The timer takes the CPU away whatever is left, and the scheduler doesn't know how much that is.",
+        "Then the others would never get a turn, and the rotation would be lost.",
+        "Its state is saved, so it continues from where it stopped."
+      ],
+      "takeaway": "Time's up: back of the line, bookmark in hand."
+    },
+    {
+      "id": "cs.round-robin.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Jobs A (4 ms), B (2 ms) and C (2 ms) arrive together, in that order. Round robin uses a quantum of 2 ms, and switching takes no time. When does A finish?",
+      "options": [
+        "At 6 ms",
+        "At 8 ms",
+        "At 10 ms",
+        "At 4 ms"
+      ],
+      "answer": 1,
+      "explanation": "The order is A from 0 to 2, B from 2 to 4, C from 4 to 6, and A again from 6 to 8. After its first slice, A goes to the back and waits for B and C. It then finishes its last 2 ms at 8.",
+      "wrongNotes": [
+        "That is when C finishes; A still has 2 ms of work left then.",
+        "",
+        "The total work is only 4 + 2 + 2 = 8 ms, so nothing can finish later than that.",
+        "This runs A without a break, but it is preempted after its first 2 ms."
+      ],
+      "takeaway": "To trace round robin, keep a queue and always put leftovers at the back."
+    },
+    {
+      "id": "cs.round-robin.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What happens to round robin if the quantum is longer than every job?",
+      "options": [
+        "It gives the best response time to short jobs",
+        "It behaves like shortest job first",
+        "It behaves like first come, first served",
+        "It spends most of its time on switching"
+      ],
+      "answer": 2,
+      "explanation": "If no slice ever runs out, no job is ever preempted. Each one finishes in its first turn, in the order of arrival. That is exactly first come, first served, with its long waits behind big jobs.",
+      "wrongNotes": [
+        "Short jobs would be stuck behind long ones again, so their response gets worse.",
+        "Jobs still run in arrival order; their length isn't considered at all.",
+        "",
+        "That is the effect of a quantum that is too small, not too large."
+      ],
+      "takeaway": "A quantum that never ends is just a plain queue."
+    },
+    {
+      "id": "cs.round-robin.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "To make a system feel faster, someone sets the quantum to about the same length as one context switch. The total work done drops sharply. Why?",
+      "options": [
+        "Each job now loses the work that it did in its last slice",
+        "Jobs now wait longer before they get their first turn",
+        "The scheduler now runs only the shortest jobs in the queue",
+        "About half of the CPU's time now goes into switching"
+      ],
+      "answer": 3,
+      "explanation": "Every slice ends with a context switch, which does no useful work for any job. If a slice is as long as the switch, half of the time is overhead. The quantum should be much longer than a switch, yet short enough for quick turns.",
+      "wrongNotes": [
+        "The job's state is saved at each switch, so no finished work is lost.",
+        "Shorter slices bring the first turn sooner; it is the overhead that hurts.",
+        "Round robin still goes through every job in turn, whatever the quantum.",
+        ""
+      ],
+      "takeaway": "Slice too thin and you spend your time cutting, not eating."
+    }
+  ]
+}

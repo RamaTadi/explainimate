@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.imds",
+  "questions": [
+    {
+      "id": "aws.imds.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does the EC2 instance metadata service give to code running on the instance?",
+      "options": [
+        "A list of all other instances in the same AWS account",
+        "Facts about the instance and its role's temporary keys",
+        "The private SSH key that was used to launch the instance",
+        "Permanent access keys that belong to the account's owner"
+      ],
+      "answer": 1,
+      "explanation": "Code on the instance can ask the special local address `169.254.169.254` about itself. The answers include its ID, network settings and, if a role is attached, temporary credentials. This is where the AWS SDK gets its keys.",
+      "wrongNotes": [
+        "The service only describes the instance that asks, not its neighbours.",
+        "",
+        "AWS keeps no copy of the private key, so nothing on the instance can return it.",
+        "The credentials it returns are temporary ones for the attached role."
+      ],
+      "takeaway": "IMDS is the instance's mirror: it tells the instance about itself, keys included."
+    },
+    {
+      "id": "aws.imds.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An app fetches any image URL a user types in. An attacker types the metadata address and receives the server's role keys. Why did this work?",
+      "options": [
+        "The attacker's laptop can reach the address over the internet",
+        "The role had too few permissions, so AWS returned its keys",
+        "The security group was open to the attacker's IP address",
+        "The server itself made the request, from inside the instance"
+      ],
+      "answer": 3,
+      "explanation": "This is SSRF (server-side request forgery): tricking a server into making a request the attacker chooses. The metadata address only answers code on the instance, and the app is exactly that. With IMDSv1, a plain GET is enough to get the keys.",
+      "wrongNotes": [
+        "The address is link-local: only code on that instance can reach it.",
+        "Permission size does not trigger a leak; it only decides how much damage follows.",
+        "The attacker never connects to the metadata service; the app does it for them.",
+        ""
+      ],
+      "takeaway": "In SSRF the attacker doesn't break in; they get your server to fetch it for them."
+    },
+    {
+      "id": "aws.imds.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Why does requiring IMDSv2 stop a typical SSRF bug where the attacker controls only the URL?",
+      "options": [
+        "They cannot send the PUT and header needed for a token",
+        "They cannot guess the new metadata address",
+        "The credentials are returned in encrypted form",
+        "The service now checks the user's IAM password"
+      ],
+      "answer": 0,
+      "explanation": "IMDSv2 first needs a PUT request that returns a session token, and then that token in a header on every request. An attacker who controls only the URL of a simple GET can do neither. IMDSv1 must be switched off, or the old plain GET still works.",
+      "wrongNotes": [
+        "",
+        "The address stays the same well-known one; what changes is how you must ask.",
+        "The credentials come back readable; the protection is in who can get an answer.",
+        "No password is involved; the check is a session token obtained first."
+      ],
+      "takeaway": "IMDSv2 asks for a handshake first, and a forged GET has no hands."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.static-site-design",
+  "questions": [
+    {
+      "id": "aws.static-site-design.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In the design Route 53 + CloudFront + S3, what does Route 53 do?",
+      "options": [
+        "It points the domain name at CloudFront",
+        "It keeps copies of the pages near users",
+        "It stores the original files of the site",
+        "It encrypts the pages sent to visitors"
+      ],
+      "answer": 0,
+      "explanation": "Route 53 is AWS's DNS service, which turns names into addresses. An alias record sends `example.com` to CloudFront. The browser then talks to a nearby CloudFront edge, not to Route 53.",
+      "wrongNotes": [
+        "",
+        "Caching copies near users is CloudFront's job.",
+        "The files live in the S3 bucket.",
+        "HTTPS is handled by CloudFront, where the certificate is attached."
+      ],
+      "takeaway": "Route 53 gives directions, CloudFront delivers, S3 stores."
+    },
+    {
+      "id": "aws.static-site-design.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "You upload a new `index.html` to S3, but visitors to the CloudFront site still see the old page. What is the most likely cause?",
+      "options": [
+        "The bucket is private, so new files are hidden",
+        "The edges are still serving their cached copy",
+        "The DNS record still points to the old page",
+        "S3 takes hours before it shows a new version"
+      ],
+      "answer": 1,
+      "explanation": "CloudFront edges keep copies so that they do not ask S3 every time. Until a copy expires, visitors get the old one. Invalidate the changed paths, or give changed files new names.",
+      "wrongNotes": [
+        "CloudFront is allowed to read the private bucket, so new files are available to it.",
+        "",
+        "DNS points to CloudFront as a whole, not to a version of a page.",
+        "S3 returns the new object right after a successful upload."
+      ],
+      "takeaway": "New file in S3, old copy at the edge: invalidate or rename."
+    },
+    {
+      "id": "aws.static-site-design.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A site uses CloudFront with origin access control, and the bucket blocks public access. Someone finds the bucket's own URL and opens a file directly. What do they get?",
+      "options": [
+        "The file, as it is already public on the website",
+        "A redirect that sends them on to the website",
+        "Access Denied, as only CloudFront may read it",
+        "The file, but over HTTP and without a cache"
+      ],
+      "answer": 2,
+      "explanation": "With origin access control, CloudFront signs its requests to S3. The bucket policy allows reads only from that distribution. A direct visitor has no such signature, so S3 answers 403.",
+      "wrongNotes": [
+        "The website is public through CloudFront, but the bucket itself is not.",
+        "S3 simply refuses the request and does not know about the website address.",
+        "",
+        "The problem is permission; the bucket policy rejects the visitor."
+      ],
+      "takeaway": "The shop is open to all; the stockroom only to staff."
+    }
+  ]
+}

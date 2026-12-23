@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.ping-and-traceroute",
+  "questions": [
+    {
+      "id": "cs.ping-and-traceroute.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does `ping` tell you?",
+      "options": [
+        "Whether a machine answers, and how long the round trip takes",
+        "Which routers your traffic passes on its way to the machine",
+        "Whether a web server on the machine is working properly",
+        "How much data per second you can download from the machine"
+      ],
+      "answer": 0,
+      "explanation": "`ping` sends an echo request, and the target sends an echo reply. The time between them is the round-trip time. It says nothing about the route or about programs on the machine.",
+      "wrongNotes": [
+        "",
+        "That is `traceroute`; `ping` only shows the reply from the far end.",
+        "`ping` tests the machine itself; a service needs a connection to its port.",
+        "`ping` measures delay with tiny messages, not download speed."
+      ],
+      "takeaway": "`ping` shouts \"hello?\" and times the echo."
+    },
+    {
+      "id": "cs.ping-and-traceroute.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A `traceroute` probe is sent with TTL 2. Which device normally reports back \"time exceeded\"?",
+      "options": [
+        "The third router on the path",
+        "The destination, after 2 seconds",
+        "The first router on the path",
+        "The second router on the path"
+      ],
+      "answer": 3,
+      "explanation": "Every router that forwards a packet subtracts one from its TTL. The first makes it 1, and the second makes it 0, drops the packet and reports back. By raising the TTL one at a time, `traceroute` makes each router reveal itself.",
+      "wrongNotes": [
+        "The probe never gets that far, as it is dropped when the TTL reaches zero.",
+        "TTL counts routers here, not seconds, and the probe is dropped on the way.",
+        "It lowers the TTL from 2 to 1 and forwards the probe, because it isn't zero yet.",
+        ""
+      ],
+      "takeaway": "TTL 1 exposes the first router, TTL 2 the second, and so on."
+    },
+    {
+      "id": "cs.ping-and-traceroute.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A `ping` to a server gets no reply, yet its website opens fine in the browser. What is the most likely reason?",
+      "options": [
+        "The TTL ran out for ping, as it has no route there",
+        "The server is down, and the browser shows an old page",
+        "A firewall drops ping messages but allows web traffic",
+        "The DNS lookup failed, so the name has no address"
+      ],
+      "answer": 2,
+      "explanation": "`ping` uses ICMP, a separate type of control message. Some firewalls block ICMP on purpose while letting web connections through. So no reply to a ping doesn't prove that a machine is unreachable.",
+      "wrongNotes": [
+        "Web packets take the same kind of path, so a missing route would stop both.",
+        "A failed ping alone doesn't prove a host is down, because many are set not to answer.",
+        "",
+        "The browser needs the same lookup, so the website would fail as well."
+      ],
+      "takeaway": "No echo doesn't mean nobody's home."
+    },
+    {
+      "id": "cs.ping-and-traceroute.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Your laptop can ping a public IP address, but opening `example.com` fails. What should you check next?",
+      "options": [
+        "Whether the gateway answers a ping",
+        "Whether the name lookup (DNS) works",
+        "Whether the Wi-Fi is switched on",
+        "Whether the internet provider is down"
+      ],
+      "answer": 1,
+      "explanation": "Debug outward, one step at a time. A reply from a public IP shows that the local network, the gateway and the internet all work. The next step is turning the name into an address, which is DNS.",
+      "wrongNotes": [
+        "The packets to the public IP already passed through the gateway, so it works.",
+        "",
+        "Reaching a public IP proves that the local network is fine.",
+        "The public IP answered, so the connection to the internet works."
+      ],
+      "takeaway": "Climb the ladder: gateway, public IP, DNS, path, port."
+    }
+  ]
+}

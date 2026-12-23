@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.strategy-pattern",
+  "questions": [
+    {
+      "id": "cs.strategy-pattern.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In the strategy pattern, what does the context object, such as a `Checkout`, do?",
+      "options": [
+        "It holds every rule and picks one with an `if` chain",
+        "It holds one strategy and passes the work to it",
+        "It creates a new subclass for each rule it needs",
+        "It runs every strategy and returns the best result"
+      ],
+      "answer": 1,
+      "explanation": "The context knows that it has something that turns a total into a price, but not how. It calls whatever strategy it holds. That is why strategies can be swapped or added without changing the context.",
+      "wrongNotes": [
+        "That is the design the pattern replaces, as the context would again know all the rules.",
+        "",
+        "The rules are separate pieces plugged into the context, not subclasses of it.",
+        "Only the strategy it holds right now is used for a call."
+      ],
+      "takeaway": "The context knows what to ask for, not how it gets done."
+    },
+    {
+      "id": "cs.strategy-pattern.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`sale` takes 20% off and `member` takes 10 off. What does this print?\n```python\nc = Checkout(sale)\nprint(c.pay(100))\nc.pricing = member\nprint(c.pay(100))\n```",
+      "options": [
+        "`80.0`, then `90`",
+        "`80.0`, then `70.0`",
+        "`80.0`, then `80.0`",
+        "`100`, then `100`"
+      ],
+      "answer": 0,
+      "explanation": "`pay` hands the total to the strategy that is held at that moment. First that is `sale`: 100 × 0.8 = 80.0. After the swap it is `member`: 100 − 10 = 90. The same call runs different code.",
+      "wrongNotes": [
+        "",
+        "This applies both discounts, but a new strategy replaces the old one rather than adding to it.",
+        "This assumes the first rule is fixed for good, but `Checkout` uses whichever strategy it holds at the time of the call.",
+        "`pay` hands the total to its strategy, so the discount is applied."
+      ],
+      "takeaway": "Swap the strategy, and the same call does something different."
+    },
+    {
+      "id": "cs.strategy-pattern.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "An order object changes what `cancel()` does as it moves from paid to shipped, and each stage decides which comes next. Is this strategy or state?",
+      "options": [
+        "Strategy, as the behaviour is a replaceable object",
+        "Strategy, as the caller picks the stage from outside",
+        "State, as strategies cannot be changed at run time",
+        "State, as the object switches its own behaviour"
+      ],
+      "answer": 3,
+      "explanation": "Both patterns keep a replaceable behaviour object inside a context. In strategy, the caller chooses an algorithm, and the algorithms are independent. Here behaviour changes because the order's own situation changed, and each state leads to the next.",
+      "wrongNotes": [
+        "Both patterns hold a replaceable behaviour object, so that cannot tell them apart.",
+        "Here nobody picks from outside; the stages themselves decide what follows.",
+        "Strategies can be swapped at run time; the difference is who does the swapping.",
+        ""
+      ],
+      "takeaway": "Strategy: the caller chooses. State: the object changes itself."
+    },
+    {
+      "id": "cs.strategy-pattern.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A shop using the strategy pattern wants to add a holiday discount. What has to be written or changed?",
+      "options": [
+        "One new branch inside `Checkout.pay()`",
+        "One new subclass of `Checkout` for holidays",
+        "One new strategy; `Checkout` stays as it is",
+        "One new parameter on every existing strategy"
+      ],
+      "answer": 2,
+      "explanation": "Every strategy has the same interface: a total goes in and a price comes out. A holiday rule only needs to follow it. `Checkout` calls whatever it holds, so tested code is not edited and cannot be broken.",
+      "wrongNotes": [
+        "That is the old `if`/`elif` design, where each rule edits shared code.",
+        "The checkout process is the same; only the pricing piece it holds differs.",
+        "",
+        "The existing rules share one interface already, and the new rule simply follows it."
+      ],
+      "takeaway": "New rule, new piece; the context never notices."
+    }
+  ]
+}

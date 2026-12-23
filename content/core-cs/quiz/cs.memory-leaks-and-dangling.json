@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.memory-leaks-and-dangling",
+  "questions": [
+    {
+      "id": "cs.memory-leaks-and-dangling.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What bug does this C code contain?\n```c\nchar *p = malloc(100);\np = malloc(100);\n```",
+      "options": [
+        "A memory leak: the first block can't be freed",
+        "A dangling pointer: `p` points at freed memory",
+        "A null pointer: `p` no longer points at anything",
+        "No bug: the first block is freed on reassignment"
+      ],
+      "answer": 0,
+      "explanation": "`p` held the only address of the first block, and the second line overwrote it. The block is still allocated, but nobody knows where it is, so it can never be freed.",
+      "wrongNotes": [
+        "",
+        "Nothing has been freed here; `p` points at the second block, which is valid.",
+        "`p` was given a new address, not `NULL`, so it still points at a real block.",
+        "C does not free memory for you when a pointer changes; only a call to `free` does."
+      ],
+      "takeaway": "Lose the last address and you lose the block."
+    },
+    {
+      "id": "cs.memory-leaks-and-dangling.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why is using a dangling pointer often harder to track down than using a null pointer?",
+      "options": [
+        "It points at nothing, while a null one points at data",
+        "Its effects vary, while a null one fails at once",
+        "It only appears in Python, not in C-like code",
+        "It is caught sooner, while a null one runs on"
+      ],
+      "answer": 1,
+      "explanation": "A dangling pointer still holds an address that looks real, but the block may now belong to someone else. The program may read garbage, damage another object or crash much later. A null pointer fails immediately, right where the mistake is.",
+      "wrongNotes": [
+        "A null pointer is the one that points at nothing; a dangling one holds an old, freed address.",
+        "",
+        "Dangling pointers come from freeing by hand, which is typical of C, not Python.",
+        "This is reversed: a null pointer stops the program at once, and a dangling one may carry on silently."
+      ],
+      "takeaway": "Null fails loudly now; dangling fails strangely later."
+    },
+    {
+      "id": "cs.memory-leaks-and-dangling.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A Python server handles requests with the code below, and its memory use climbs for days. Python has a garbage collector, so why?\n```python\nseen = []\ndef handle(request):\n    seen.append(request)\n```",
+      "options": [
+        "The list needs a call to `free` after each request",
+        "The collector only frees memory when the program ends",
+        "The list still refers to each request, so none is freed",
+        "The requests are dangling, so the collector skips them"
+      ],
+      "answer": 2,
+      "explanation": "A garbage collector frees only objects that nothing refers to. `seen` keeps a reference to every request, so each one counts as in use, even if the program will never look at it again. That is a leak.",
+      "wrongNotes": [
+        "Python has no manual `free`; the cure is to remove items or limit the list's size.",
+        "It works while the program runs, but it only frees objects that nothing refers to.",
+        "",
+        "Nothing was freed too early; the objects are alive because the list still holds them."
+      ],
+      "takeaway": "A garbage collector can't throw away what you are still holding."
+    },
+    {
+      "id": "cs.memory-leaks-and-dangling.mcq4",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "What does a segmentation fault tell you?",
+      "options": [
+        "The process used up the heap and got no more",
+        "The process forgot to free memory it had used",
+        "The process was warned and may now carry on",
+        "The process touched memory it may not use"
+      ],
+      "answer": 3,
+      "explanation": "The operating system guards which memory each process may use. Touching address 0, memory that was never given to it, or its own read-only code breaks the rules. The OS then stops the process.",
+      "wrongNotes": [
+        "When the heap runs out, an allocation fails; that is a different event from a forbidden access.",
+        "That is a leak, which causes slow growth and not an instant crash.",
+        "It is not a warning; the operating system stops the process.",
+        ""
+      ],
+      "takeaway": "Segfault: you stepped where you're not allowed, and the OS showed you out."
+    }
+  ]
+}

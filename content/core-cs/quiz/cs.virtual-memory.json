@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.virtual-memory",
+  "questions": [
+    {
+      "id": "cs.virtual-memory.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A colleague says, \"Virtual memory just means using the disk as extra RAM.\" What does this miss?",
+      "options": [
+        "The core idea is making the RAM work at a higher speed",
+        "The core idea is translating each process's own addresses",
+        "The core idea is giving every process an equal share of RAM",
+        "The core idea is storing finished programs for later use"
+      ],
+      "answer": 1,
+      "explanation": "Programs use virtual addresses, and the operating system controls what is really behind each page. Because of that layer, a page can be in RAM or on disk. Using the disk is one result, along with isolation and sharing.",
+      "wrongNotes": [
+        "Translation does not speed up RAM, and pages on disk are far slower.",
+        "",
+        "Processes get as many frames as they need or as the OS decides, not equal shares.",
+        "Keeping programs is what files are for; this is about the memory of running ones."
+      ],
+      "takeaway": "Virtual memory is the map; the disk is only one place it can point to."
+    },
+    {
+      "id": "cs.virtual-memory.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Process A and process B both store a value at address 1000. What does A read back from address 1000?",
+      "options": [
+        "B's value, if B was the last to write there",
+        "An error, as two processes cannot use one address",
+        "A mix of both, unless the two use a lock",
+        "Its own value, as each process has its own page table"
+      ],
+      "answer": 3,
+      "explanation": "The addresses that a program uses are virtual. Each process's page table translates them to its own frames in RAM. So address 1000 means different memory in A and in B, and neither can reach the other's.",
+      "wrongNotes": [
+        "Address 1000 is a virtual address, and for each process it leads to a different place.",
+        "Every process has its full private range, so equal addresses are normal.",
+        "The two values sit in different frames, so there is nothing to protect.",
+        ""
+      ],
+      "takeaway": "Same address, different maps, different memory."
+    },
+    {
+      "id": "cs.virtual-memory.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "How can a program that needs 12 GB run on a machine with 8 GB of RAM?",
+      "options": [
+        "Only the pages it is using now need to be in RAM",
+        "Its memory is compressed until it fits into 8 GB",
+        "Its extra 4 GB is refused, but the program carries on",
+        "Its memory is split across two processes of 6 GB each"
+      ],
+      "answer": 0,
+      "explanation": "A program rarely uses all its memory at once. The pages in use sit in RAM, and the rest wait on disk. When it touches one of those, the OS loads it into a frame, moving out another page if RAM is full.",
+      "wrongNotes": [
+        "",
+        "The usual mechanism is moving unused pages to disk, not squeezing them all in.",
+        "Nothing is refused; those pages exist, only stored on disk for now.",
+        "It stays one process, and two halves would still need 12 GB in total."
+      ],
+      "takeaway": "Keep the open pages on the desk and the rest on the shelf."
+    },
+    {
+      "id": "cs.virtual-memory.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Ten programs use the same library. How can virtual memory avoid keeping ten copies of it in RAM?",
+      "options": [
+        "Their page tables are merged into one shared table",
+        "Their copies are kept on disk and read from there",
+        "Their page tables can all point at the same frames",
+        "Their addresses for the library must all be identical"
+      ],
+      "answer": 2,
+      "explanation": "A page table entry just says which frame holds a page. Nothing prevents entries in ten tables from naming the same frame. The library is then in RAM once, while each program sees it in its own address space.",
+      "wrongNotes": [
+        "Each process keeps its own table; only some entries lead to the same frame.",
+        "Code has to be in RAM to run, and one shared copy there is enough.",
+        "",
+        "Sharing is about the frame behind the address; the addresses may differ."
+      ],
+      "takeaway": "Many maps can lead to one place: isolate by default, share on purpose."
+    }
+  ]
+}

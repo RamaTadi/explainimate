@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.s3-static-website",
+  "questions": [
+    {
+      "id": "aws.s3-static-website.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Which site can S3 static website hosting serve on its own?",
+      "options": [
+        "A Python site that builds each page on request",
+        "A documentation site made of HTML and images",
+        "A blog that reads its posts from a database",
+        "A shop whose server checks each login itself"
+      ],
+      "answer": 1,
+      "explanation": "Static means that S3 returns files exactly as stored. Documentation made of HTML and images needs nothing else. JavaScript can add dynamic behaviour, but it runs in the browser and calls APIs hosted elsewhere.",
+      "wrongNotes": [
+        "S3 only hands back stored files; it never runs server-side code.",
+        "",
+        "A static site has no server-side database behind it.",
+        "That needs server code, which would have to live in a separate API."
+      ],
+      "takeaway": "Static hosting is a filing cabinet, not a cook."
+    },
+    {
+      "id": "aws.s3-static-website.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You turn on website hosting for a new bucket and upload `index.html`. Every visitor gets `403 Forbidden`. What is missing?",
+      "options": [
+        "Permission for the public to read the objects",
+        "An error document set to `404.html`",
+        "A running server to send out the pages",
+        "An index document set to `index.html`"
+      ],
+      "answer": 0,
+      "explanation": "Buckets are private by default, and website visitors are anonymous. For direct website hosting, you must turn off Block Public Access for the bucket and add a policy that allows `s3:GetObject` for everyone. With CloudFront in front, the bucket can stay private instead.",
+      "wrongNotes": [
+        "",
+        "That page is for missing files; a 403 means the visitor is not allowed in.",
+        "S3 serves the files itself, which is the point of static hosting.",
+        "That setting only picks which file answers `/`; it does not grant access."
+      ],
+      "takeaway": "403 means not allowed; 404 means not found."
+    },
+    {
+      "id": "aws.s3-static-website.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A company wants its S3-hosted site on `https://www.example.com`, loading fast worldwide. What should it add?",
+      "options": [
+        "A larger bucket in the same Region",
+        "A second bucket holding an SSL file",
+        "An EC2 server that copies the bucket",
+        "CloudFront in front of the bucket"
+      ],
+      "answer": 3,
+      "explanation": "The S3 website endpoint speaks only HTTP and has a long AWS name. CloudFront adds HTTPS, a custom domain and caching on servers near the visitors. It can also read from a private bucket, so the files need not be public.",
+      "wrongNotes": [
+        "Buckets have no size to pick, and this would not add HTTPS or nearby copies.",
+        "The website endpoint speaks only HTTP, whatever files you store beside it.",
+        "This brings back a server to patch and scale, and it sits in just one place.",
+        ""
+      ],
+      "takeaway": "S3 stores the site; CloudFront gives it HTTPS, a name and speed."
+    }
+  ]
+}

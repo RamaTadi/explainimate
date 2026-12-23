@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.lambda-limits-concurrency",
+  "questions": [
+    {
+      "id": "aws.lambda-limits-concurrency.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A Lambda function gets 50 requests per second, and each takes 2 seconds. About how many runs are in progress at once?",
+      "options": [
+        "25",
+        "50",
+        "100",
+        "52"
+      ],
+      "answer": 2,
+      "explanation": "Concurrency is the number of runs in progress at the same moment. Each second starts 50 runs and each lasts 2 seconds, so two seconds' worth overlap: 50 × 2 = 100. Making the function faster lowers it.",
+      "wrongNotes": [
+        "This divides the rate by the time, but longer runs overlap more, not less.",
+        "This ignores that each run is still busy when the next second's requests arrive.",
+        "",
+        "Adding a rate and a duration has no meaning; the two are multiplied."
+      ],
+      "takeaway": "Concurrency = requests per second × seconds per request."
+    },
+    {
+      "id": "aws.lambda-limits-concurrency.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A nightly report function runs at huge scale, and at the same time the checkout function starts returning `429`. The two share no code. Why?",
+      "options": [
+        "They share one concurrency limit in the account and Region",
+        "They share one execution environment that can hold only one",
+        "The report function deleted the checkout function's memory",
+        "The checkout function reached its fifteen-minute time limit"
+      ],
+      "answer": 0,
+      "explanation": "All functions in an account and Region draw from one pool of concurrency. When the report takes every slot, extra checkout requests are throttled. Reserving some concurrency for checkout protects it.",
+      "wrongNotes": [
+        "",
+        "Each run gets its own environment; the shared thing is the total number allowed.",
+        "Environments are isolated, so one function cannot touch another's memory.",
+        "A timeout stops one long run; `429` means new requests were refused."
+      ],
+      "takeaway": "Concurrency is a shared pool: one greedy swimmer can fill it."
+    },
+    {
+      "id": "aws.lambda-limits-concurrency.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "You must limit a function to 20 runs at once so it does not overload a database. Cold starts are not a concern. Which setting?",
+      "options": [
+        "Provisioned concurrency, which keeps environments warm",
+        "A bigger memory size, which slows the function down",
+        "A longer timeout, which lets each run finish safely",
+        "Reserved concurrency, which guarantees and also caps"
+      ],
+      "answer": 3,
+      "explanation": "Reserved concurrency sets aside slots for one function: it can always have that many, and never more. The cap limits database connections, and it is free. Provisioned concurrency is about having environments ready early.",
+      "wrongNotes": [
+        "This removes cold starts and costs money, but protecting the database needs a cap.",
+        "More memory brings more CPU and does not limit how many runs happen.",
+        "Longer runs overlap more, which would raise the number of connections.",
+        ""
+      ],
+      "takeaway": "Reserve to protect; provision to be fast."
+    },
+    {
+      "id": "aws.lambda-limits-concurrency.mcq4",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A Lambda job needs 40 minutes of non-stop processing. What happens if you run it as a single function call?",
+      "options": [
+        "It finishes, but later calls are throttled for a while",
+        "It is stopped at its timeout, before it can finish",
+        "It finishes if you give the function enough memory",
+        "It is paused and continued in a new environment"
+      ],
+      "answer": 1,
+      "explanation": "A single run can last at most 15 minutes. Longer work belongs in a container, or in a workflow split into shorter steps.",
+      "wrongNotes": [
+        "The run never gets to the end, because a single run is capped at 15 minutes.",
+        "",
+        "Memory adds CPU power but does not lift the limit on run time as such.",
+        "Lambda does not pause and resume a run; it simply stops it."
+      ],
+      "takeaway": "Lambda is for short jobs: over 15 minutes, use a container or split the work."
+    }
+  ]
+}

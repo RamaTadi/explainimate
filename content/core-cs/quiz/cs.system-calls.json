@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.system-calls",
+  "questions": [
+    {
+      "id": "cs.system-calls.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why does a program use a system call to read a file, rather than reading the disk itself?",
+      "options": [
+        "In user mode it is not allowed to touch the disk",
+        "In user mode the disk would answer too slowly",
+        "In kernel mode programs run much faster than usual",
+        "In kernel mode the whole file is already in memory"
+      ],
+      "answer": 0,
+      "explanation": "Programs run in user mode, where touching devices directly is blocked. The kernel, the core of the operating system, is allowed to. A system call is the controlled way to ask it, so each request can be checked first.",
+      "wrongNotes": [
+        "",
+        "The disk's speed is the same either way; the point is permission, not speed.",
+        "The program's own code does not run in kernel mode, and the switch adds cost.",
+        "The kernel may still have to fetch the bytes from the disk."
+      ],
+      "takeaway": "A system call is a request at the counter: you ask, the kernel checks and does it."
+    },
+    {
+      "id": "cs.system-calls.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "One version of a program writes a file with a million one-byte system calls. Another collects the bytes and writes them in large batches. Why is the second far faster?",
+      "options": [
+        "Each system call starts a new process to do the write",
+        "Each system call closes the file and opens it again",
+        "Each system call is run in user mode, which is slower",
+        "Each system call costs a mode switch and checks"
+      ],
+      "answer": 3,
+      "explanation": "Every system call switches the CPU to kernel mode, checks the arguments, and switches back. That overhead is paid per call, however little data is moved. Batching pays it a few times instead of a million.",
+      "wrongNotes": [
+        "The same program continues in kernel mode; no process is created.",
+        "The file stays open between writes, identified by its file descriptor.",
+        "The kernel's part runs in kernel mode, and neither mode is slow by itself.",
+        ""
+      ],
+      "takeaway": "The trip to the kernel costs the same for one byte or many, so batch."
+    },
+    {
+      "id": "cs.system-calls.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A program runs the trap instruction for `read` with a file descriptor it never opened. What happens?",
+      "options": [
+        "The CPU refuses to enter kernel mode at all",
+        "The kernel checks the descriptor and returns an error",
+        "The kernel reads whichever file last used that number",
+        "The program itself runs in kernel mode and reads the disk"
+      ],
+      "answer": 1,
+      "explanation": "The trap instruction switches to kernel mode and jumps to an entry point the kernel chose. There the handler checks the arguments, including whether the descriptor is a file this program opened. It is not, so the request is refused with an error.",
+      "wrongNotes": [
+        "The switch does happen, because the check is made by kernel code afterwards.",
+        "",
+        "The descriptor is checked against this program's own open files before anything is read.",
+        "The CPU jumps to the kernel's own handler, never to the program's code."
+      ],
+      "takeaway": "The program picks the request; the kernel picks the entrance and checks the ticket."
+    }
+  ]
+}

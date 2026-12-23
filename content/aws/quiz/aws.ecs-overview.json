@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.ecs-overview",
+  "questions": [
+    {
+      "id": "aws.ecs-overview.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "In ECS, what is the difference between a task definition and a task?",
+      "options": [
+        "The definition is a running copy; a task is the blueprint",
+        "The definition holds the image itself; a task holds its logs",
+        "The definition is the blueprint; a task is a running copy",
+        "The definition keeps N copies alive; a task is one of them"
+      ],
+      "answer": 2,
+      "explanation": "A task definition is a document that names the image, CPU, memory, ports and roles. A task is what you get when ECS runs it. Many identical tasks can be started from one definition.",
+      "wrongNotes": [
+        "This swaps the two: a definition is a document and does not run.",
+        "The image is stored in ECR, and the definition only names it.",
+        "",
+        "Keeping N copies alive is the job of a service."
+      ],
+      "takeaway": "Definition, task, service: recipe, dish, and the waiter who keeps the table full."
+    },
+    {
+      "id": "aws.ecs-overview.mcq2",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A service is set to run 3 tasks. One task crashes. What does ECS do?",
+      "options": [
+        "It starts a new task to get back to 3",
+        "It runs on with 2 until you add one",
+        "It stops the other 2 and restarts all 3",
+        "It lowers the wanted number to 2 instead"
+      ],
+      "answer": 0,
+      "explanation": "A service constantly compares the number of running tasks with the number you asked for. When a task dies, there is a gap, and the service fills it with a new one. Traffic goes only to healthy tasks meanwhile.",
+      "wrongNotes": [
+        "",
+        "Keeping the wanted number alive is exactly what a service does for you.",
+        "Healthy tasks are left running; only the missing one is replaced.",
+        "The wanted number is your setting and does not change because of a crash."
+      ],
+      "takeaway": "A service is a promise: \"always three\", and it keeps counting."
+    },
+    {
+      "id": "aws.ecs-overview.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A container starts fine, but its code gets \"access denied\" when reading from S3. Which role needs the permission?",
+      "options": [
+        "The task execution role, which ECS uses at start",
+        "The build pipeline's role, which pushed the image",
+        "The developer's own user, which made the service",
+        "The task role, which the code in the container uses"
+      ],
+      "answer": 3,
+      "explanation": "ECS has two roles. The execution role lets ECS itself pull the image and send logs, and that clearly worked. Calls made by your code use the task role, so S3 access belongs there.",
+      "wrongNotes": [
+        "That role pulls the image and sends logs; the code does not use it for its own calls.",
+        "Rights used to upload the image are not passed on to running containers.",
+        "The container does not act as the person who created it.",
+        ""
+      ],
+      "takeaway": "Execution role: gets you on stage. Task role: what you may do there."
+    },
+    {
+      "id": "aws.ecs-overview.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A nightly report should run in a container, finish and exit. How should you run it in ECS?",
+      "options": [
+        "As a service with 1 task",
+        "As a standalone task",
+        "As a service with 0 tasks",
+        "As a new cluster per night"
+      ],
+      "answer": 1,
+      "explanation": "A service is meant for things that must stay up, such as a web API, and replaces tasks that end. A report is supposed to end. A standalone task runs once and exits.",
+      "wrongNotes": [
+        "A service would restart the job every time it finished.",
+        "",
+        "With zero wanted tasks, nothing would run at all.",
+        "A cluster is a group of capacity, not a way of running a job once."
+      ],
+      "takeaway": "Work that finishes is a task; work that must not finish is a service."
+    }
+  ]
+}

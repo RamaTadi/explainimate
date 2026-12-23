@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.dynamodb-indexes",
+  "questions": [
+    {
+      "id": "aws.dynamodb-indexes.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "An `orders` table is keyed by `customer_id`. The app often asks \"which orders contain product p9?\" What should you add?",
+      "options": [
+        "An LSI with `product_id` as its partition key",
+        "A filter on `product_id` applied to a Scan",
+        "A sort key condition on `product_id` in a Query",
+        "A GSI with `product_id` as its partition key"
+      ],
+      "answer": 3,
+      "explanation": "A Query needs a partition key value, and the question starts from the product. A global secondary index is a copy of the items arranged under a new key. With `product_id` as that key, the question becomes a cheap Query.",
+      "wrongNotes": [
+        "An LSI must keep the table's partition key, so it cannot be keyed by product.",
+        "A filter runs after reading, so every order in the table is still read and paid for.",
+        "A Query still needs a `customer_id`, and `product_id` is not the table's sort key.",
+        ""
+      ],
+      "takeaway": "New question, new key: a GSI rearranges the same items by a different label."
+    },
+    {
+      "id": "aws.dynamodb-indexes.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An app writes an order and immediately queries a GSI for it. What may happen?",
+      "options": [
+        "The new order always appears, as writes wait for the GSI",
+        "The new order may be missing for a short moment",
+        "The query fails until the index is rebuilt by hand",
+        "The query returns the order twice, once per copy"
+      ],
+      "answer": 1,
+      "explanation": "DynamoDB copies each table change into a GSI asynchronously, a moment after the write. Reads from it are therefore eventually consistent. Code that must see its own write at once should read the table by its key.",
+      "wrongNotes": [
+        "The table write does not wait; the index is updated just afterwards.",
+        "",
+        "DynamoDB keeps the index up to date automatically.",
+        "A query on the index reads only the index, so there is one result."
+      ],
+      "takeaway": "A GSI is a fast follower, always half a step behind."
+    },
+    {
+      "id": "aws.dynamodb-indexes.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You need one customer's orders sorted by price, with strongly consistent reads. The table is not created yet. Which index fits?",
+      "options": [
+        "An LSI, with `total` as partition key and no sort key",
+        "A GSI, as only a GSI can have a different sort key",
+        "An LSI, with `customer_id` kept and `total` as sort key",
+        "A GSI, as its reads always include the latest write"
+      ],
+      "answer": 2,
+      "explanation": "A local secondary index keeps the same partition key and offers a second sort order. It is stored with the table's own items, so strongly consistent reads are possible. It must be created together with the table, which is still possible here.",
+      "wrongNotes": [
+        "An LSI always keeps the table's partition key; only the sort key changes.",
+        "Both kinds can use a different sort key, but a GSI cannot give strongly consistent reads.",
+        "",
+        "GSIs are updated a moment later, so their reads are eventually consistent."
+      ],
+      "takeaway": "Same customer, different order, always fresh: that is an LSI, decided at birth."
+    },
+    {
+      "id": "aws.dynamodb-indexes.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "After a team adds five GSIs that copy all attributes, write costs jump. Why?",
+      "options": [
+        "Each table write is also written to the indexes it touches",
+        "Each table write now has to scan all five of the indexes",
+        "Each index doubles the size limit that a single item has",
+        "Each index forces the table to use strongly consistent reads"
+      ],
+      "answer": 0,
+      "explanation": "An index is a real copy of the data, kept up to date by DynamoDB. One write to the table therefore causes extra writes in each affected index, plus storage. Copying fewer attributes and dropping unneeded indexes reduces the cost.",
+      "wrongNotes": [
+        "",
+        "Updating an index uses its key directly; nothing is scanned.",
+        "Indexes do not change how large an item may be.",
+        "Indexes do not change how the table is read, and this is about writes."
+      ],
+      "takeaway": "Every index is another copy to keep in step, and you pay for each step."
+    }
+  ]
+}

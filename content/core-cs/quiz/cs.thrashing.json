@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.thrashing",
+  "questions": [
+    {
+      "id": "cs.thrashing.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A server's disk is busy all the time, its CPU is nearly idle, and every program crawls. It started when more programs were launched. What is the likely cause?",
+      "options": [
+        "The programs need more computing than the CPU can do",
+        "The programs are waiting for a lock held by one another",
+        "The programs' active pages no longer fit in RAM",
+        "The programs have filled the disk with their files"
+      ],
+      "answer": 2,
+      "explanation": "Each program has a working set, the pages it is actively using. When these sets no longer fit in RAM together, programs keep causing page faults and evicting each other's pages. Everyone waits for the disk, so the CPU has nothing to run.",
+      "wrongNotes": [
+        "Then the CPU would be fully busy, but here it is nearly idle.",
+        "Waiting on locks would leave the disk quiet, not constantly busy.",
+        "",
+        "A full disk makes writes fail; it does not cause constant reading and writing."
+      ],
+      "takeaway": "Busy disk, idle CPU, crawling programs: suspect thrashing."
+    },
+    {
+      "id": "cs.thrashing.mcq2",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "An OS sees an idle CPU during thrashing and admits two more processes to use it. What happens?",
+      "options": [
+        "CPU use falls further, as each gets even fewer frames",
+        "CPU use rises, as there are more processes to run",
+        "CPU use rises, as the new processes bring their own RAM",
+        "CPU use stays the same, as the disk was already busy"
+      ],
+      "answer": 0,
+      "explanation": "The CPU is idle because processes are waiting for pages, not because there are too few of them. Extra processes take frames from the rest. Fault rates climb, and even less work gets done.",
+      "wrongNotes": [
+        "",
+        "That works when memory is plentiful, but here every process is waiting for pages.",
+        "The RAM is fixed; new processes must share the frames that are there.",
+        "More processes shrink everyone's share and raise the fault rate, so it gets worse."
+      ],
+      "takeaway": "An idle CPU during thrashing asks for fewer processes, not more."
+    },
+    {
+      "id": "cs.thrashing.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "RAM has 12 frames, and four processes each need 4 pages at once. What is the quickest effective fix?",
+      "options": [
+        "Give each process a longer turn on the CPU",
+        "Give each process 3 frames, so the split is fair",
+        "Make the disk area that holds the pages larger",
+        "Suspend one process, so the other three fit"
+      ],
+      "answer": 3,
+      "explanation": "Four processes want 16 pages, but there are 12 frames. Moving one process entirely to disk leaves three that need exactly 12. Their working sets fit, faults drop, and the suspended one can return later.",
+      "wrongNotes": [
+        "Longer turns do not add frames, so a process still faults for its missing page.",
+        "That is the thrashing state itself: each lacks one page and keeps faulting.",
+        "The shortage is in RAM; more disk space only gives pages more room to wait.",
+        ""
+      ],
+      "takeaway": "Three that run beat four that crawl."
+    }
+  ]
+}

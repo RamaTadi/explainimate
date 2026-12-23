@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.s3-lifecycle",
+  "questions": [
+    {
+      "id": "aws.s3-lifecycle.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A lifecycle rule moves objects under `logs/` to Standard-IA after 30 days. The rule is added on day 1, and a new log is written on day 20. When does that log move?",
+      "options": [
+        "Around day 30",
+        "Around day 50",
+        "Around day 20",
+        "It never moves"
+      ],
+      "answer": 1,
+      "explanation": "Each object's age is counted from its own creation. The log is created on day 20 and becomes 30 days old on day 50. S3 checks rules in the background about once a day, so the move may happen slightly later.",
+      "wrongNotes": [
+        "This counts from when the rule was added, but age is counted for each object.",
+        "",
+        "An object is brand new on the day it is written, so it is not yet 30 days old.",
+        "Rules cover new objects that match the filter, not only those present when the rule was made."
+      ],
+      "takeaway": "Lifecycle rules celebrate each object's own birthday."
+    },
+    {
+      "id": "aws.s3-lifecycle.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a lifecycle rule, what is the difference between a transition and an expiration?",
+      "options": [
+        "A transition moves objects; an expiration deletes them",
+        "A transition copies objects; an expiration locks them",
+        "A transition renames objects; an expiration hides them",
+        "A transition deletes objects; an expiration archives them"
+      ],
+      "answer": 0,
+      "explanation": "A transition changes an object's storage class to a colder, cheaper one once it reaches a certain age. An expiration removes the object when it is older still. One rule can hold both, such as archive at 90 days and delete at 365.",
+      "wrongNotes": [
+        "",
+        "Neither happens: transitions change the storage class, and expirations remove the object.",
+        "Keys stay the same in a transition, and an expiration is about deleting.",
+        "This swaps the two; think of food that has expired and gets thrown away."
+      ],
+      "takeaway": "Transition: to the attic. Expiration: to the bin."
+    },
+    {
+      "id": "aws.s3-lifecycle.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "To save money, a team moves month-old reports to a colder storage class. Staff still open these reports many times a day, and the bill goes up. Why?",
+      "options": [
+        "Lifecycle rules charge a fee for each day they run",
+        "Colder classes charge more to store each GB of data",
+        "Moved objects are kept in both classes at full price",
+        "Colder classes charge a fee for each GB that is read"
+      ],
+      "answer": 3,
+      "explanation": "Colder classes swap a lower storage price for a retrieval fee on every GB read. If data is read often, those fees outweigh the storage saving. Archive by how often data is used, not only by its age.",
+      "wrongNotes": [
+        "S3 runs the rules in the background; the cost here comes from reading cold data.",
+        "Storage is the part that gets cheaper; reading is the part that gets dearer.",
+        "A transition moves the object, so it is not billed in both places.",
+        ""
+      ],
+      "takeaway": "Cold storage is cheap to keep and costly to open."
+    },
+    {
+      "id": "aws.s3-lifecycle.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Your app sends many large files in parts, and some uploads never finish. You are paying for storage you cannot see as objects. What is the simplest lasting fix?",
+      "options": [
+        "A lifecycle rule that moves all objects to Glacier",
+        "A nightly cron job that lists and deletes objects",
+        "A lifecycle rule that aborts incomplete uploads",
+        "Turning on versioning, so the parts get replaced"
+      ],
+      "answer": 2,
+      "explanation": "Parts of an upload that never completes stay stored and billed until someone removes them. A lifecycle rule can abort such uploads after a few days, automatically. You write no code and run no servers.",
+      "wrongNotes": [
+        "Unfinished parts are not complete objects, and moving good files does not remove them.",
+        "The leftover parts are not objects in the list, and a home-made job is more fragile than a rule.",
+        "",
+        "Versioning keeps more data; it does not clean up unfinished uploads."
+      ],
+      "takeaway": "Unfinished uploads still pay rent; let a lifecycle rule evict them."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.page-replacement",
+  "questions": [
+    {
+      "id": "cs.page-replacement.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Memory holds pages 2, 3 and 5. Page 2 was loaded first but was used just now, page 5 was used shortly before, and page 3 has not been used for a while. Which page does LRU evict?",
+      "options": [
+        "Page 3",
+        "Page 2",
+        "Page 5",
+        "None, as all three were used"
+      ],
+      "answer": 0,
+      "explanation": "LRU stands for least recently used. It ignores when a page was loaded and evicts the one whose last use is longest ago, here page 3. The bet is that recently used pages will be needed again soon.",
+      "wrongNotes": [
+        "",
+        "That is FIFO's choice, by loading time; LRU looks at the last use, and 2 was used just now.",
+        "Page 5 was used more recently than page 3, so it is not the least recently used.",
+        "Memory is full, so one page must go, and the rule only decides which one."
+      ],
+      "takeaway": "LRU asks \"when did you last help?\", not \"when did you arrive?\""
+    },
+    {
+      "id": "cs.page-replacement.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why do real operating systems not use the optimal page replacement rule?",
+      "options": [
+        "It needs far more frames than the machine has",
+        "It needs to know which pages will be used later",
+        "It only evicts a page after the program has ended",
+        "It causes more page faults than LRU or FIFO"
+      ],
+      "answer": 1,
+      "explanation": "The optimal rule evicts the page whose next use is furthest in the future. A running system cannot see future accesses, so it can't apply the rule. It is still useful for judging how close other rules come.",
+      "wrongNotes": [
+        "It works with any number of frames; what it lacks is knowledge of the future.",
+        "",
+        "It evicts at each fault like the others, choosing the page needed furthest ahead.",
+        "It gives the fewest possible faults, which is why it is used as a yardstick."
+      ],
+      "takeaway": "Optimal is the answer key, not a student in the exam."
+    },
+    {
+      "id": "cs.page-replacement.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A system uses FIFO page replacement. After it gets one more frame, the same program has more page faults. Is that possible?",
+      "options": [
+        "No, FIFO's faults depend only on the program",
+        "No, more frames can only reduce the faults",
+        "Yes, FIFO can get worse with more frames",
+        "Yes, any rule can get worse with more frames"
+      ],
+      "answer": 2,
+      "explanation": "This is Belady's anomaly. FIFO evicts by loading order, without looking at which pages are useful. With an extra frame the order of evictions shifts, and for some programs useful pages are thrown out at worse moments.",
+      "wrongNotes": [
+        "The number of frames matters too, just not always in the direction you expect.",
+        "This is true for LRU and optimal, but FIFO ignores use and can behave oddly.",
+        "",
+        "LRU and optimal never do, so the effect belongs to rules such as FIFO."
+      ],
+      "takeaway": "FIFO only watches the door, so more room can still make things worse."
+    },
+    {
+      "id": "cs.page-replacement.mcq4",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Why do real systems approximate LRU instead of tracking it exactly?",
+      "options": [
+        "Exact LRU needs to know the program's future",
+        "Exact LRU evicts pages that are still in use often",
+        "Exact LRU works only when memory has free frames",
+        "Exact LRU needs a record at each memory access"
+      ],
+      "answer": 3,
+      "explanation": "To know the exact order of use, the OS would have to note a time on every single memory access, which is far too costly. Instead, the hardware sets one \"recently used\" bit per page. The clock algorithm sweeps those bits and evicts a page whose bit is clear.",
+      "wrongNotes": [
+        "That is the optimal rule; LRU only looks back at past use.",
+        "Evicting pages without regard to their use is FIFO's weakness, not LRU's.",
+        "Replacement matters exactly when no frame is free, and LRU handles that fine.",
+        ""
+      ],
+      "takeaway": "The clock trades a perfect diary for a quick \"used lately?\" tick."
+    }
+  ]
+}

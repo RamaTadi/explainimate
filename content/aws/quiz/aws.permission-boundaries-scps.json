@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.permission-boundaries-scps",
+  "questions": [
+    {
+      "id": "aws.permission-boundaries-scps.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A role's identity policy allows S3 and SQS. Its boundary allows S3 and DynamoDB. The account's SCP allows S3, SQS and DynamoDB. What can the role use?",
+      "options": [
+        "S3 and SQS",
+        "S3 and DynamoDB",
+        "S3, SQS and DynamoDB",
+        "Only S3"
+      ],
+      "answer": 3,
+      "explanation": "The identity policy grants, while the boundary and SCP only cap. An action works only if all three allow it. S3 is the only one in every list.",
+      "wrongNotes": [
+        "SQS is granted, but it is missing from the boundary, so it is blocked.",
+        "DynamoDB fits under both ceilings, but no identity policy grants it.",
+        "The lists are not added together; an action must appear in all three.",
+        ""
+      ],
+      "takeaway": "Three gates in a row: you must pass every one."
+    },
+    {
+      "id": "aws.permission-boundaries-scps.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Developers should create roles for their own functions, but never one more powerful than you intend. What do you do?",
+      "options": [
+        "Let them create any role, and review them each month",
+        "Let them create roles only with a boundary you wrote",
+        "Let them create roles in an account that has no SCP",
+        "Let them attach a boundary only if they think it helps"
+      ],
+      "answer": 1,
+      "explanation": "A permission boundary is a ceiling on one role. If every new role must carry yours, then whatever policy the developer attaches, the role cannot go beyond it. They can work freely without being able to raise their own power.",
+      "wrongNotes": [
+        "A too-powerful role could be used long before the review.",
+        "",
+        "Removing a guardrail gives them more freedom, not less.",
+        "If it is optional, a developer can simply leave it out."
+      ],
+      "takeaway": "Hand out the pen, but keep the edges of the page."
+    },
+    {
+      "id": "aws.permission-boundaries-scps.mcq3",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the main difference in reach between an SCP and a permission boundary?",
+      "options": [
+        "An SCP caps one user or role; a boundary caps whole accounts",
+        "An SCP grants permissions to accounts; a boundary removes them",
+        "An SCP caps whole accounts; a boundary caps one user or role",
+        "An SCP caps only the root user; a boundary caps all the others"
+      ],
+      "answer": 2,
+      "explanation": "SCPs are set in AWS Organizations on an account or a folder of accounts, and cover everyone inside. A boundary is attached to a single identity. Both limit and neither grants.",
+      "wrongNotes": [
+        "This swaps the two: SCPs live in Organizations and apply to accounts.",
+        "Neither one grants anything; both are ceilings.",
+        "",
+        "An SCP caps every user and role in the member account, root included."
+      ],
+      "takeaway": "SCP is the building's rule; a boundary is one person's leash."
+    },
+    {
+      "id": "aws.permission-boundaries-scps.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A role has full admin rights and no matching Deny in its own policies, yet `ec2:RunInstances` returns AccessDenied. Which cause fits?",
+      "options": [
+        "An SCP or boundary does not include that action",
+        "Admin policies do not cover the EC2 service",
+        "The role must be granted the action twice",
+        "Admin roles may only be used by the root user"
+      ],
+      "answer": 0,
+      "explanation": "A grant only counts below the ceilings. If the account's SCP or the role's boundary leaves out an action, it is denied, even for a full administrator. So when \"my policy allows it\", look at the ceilings.",
+      "wrongNotes": [
+        "",
+        "Full admin rights cover every service; something above is limiting them.",
+        "One Allow is enough to grant; the problem is a ceiling.",
+        "Roles are assumed by trusted identities and have no such restriction."
+      ],
+      "takeaway": "My policy allows it, but I'm denied? Look up at the ceiling."
+    }
+  ]
+}

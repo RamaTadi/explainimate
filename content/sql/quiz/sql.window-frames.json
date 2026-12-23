@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.window-frames",
+  "questions": [
+    {
+      "id": "sql.window-frames.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Daily totals are 30, 60, 90 and 30. What is the average on the 4th day?\n`AVG(total) OVER (ORDER BY day`\n`ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)`",
+      "options": [
+        "52.5, from all four days",
+        "60, from 60, 90 and 30",
+        "75, from 60 and 90",
+        "45, from 30 and 60"
+      ],
+      "answer": 1,
+      "explanation": "The frame is the two rows before the current one, plus the current one. On day 4 that is 60, 90 and 30, which add up to 180. Divided by 3, this gives 60.",
+      "wrongNotes": [
+        "That is the average from the start; this frame holds only three rows.",
+        "",
+        "The frame ends at the current row, so the 4th day's 30 is included too.",
+        "Those are the first two days; `2 PRECEDING` counts back from the current row."
+      ],
+      "takeaway": "`2 PRECEDING AND CURRENT ROW` is three rows: two back, plus me."
+    },
+    {
+      "id": "sql.window-frames.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "You write `SUM(amount) OVER (ORDER BY day)` with no frame clause, and each day has one row. What do you get on each row?",
+      "options": [
+        "The grand total of all rows, repeated on every row",
+        "The amount of this row only, as there is no frame",
+        "The total of this row and the one just before it",
+        "A running total from the first row up to this one"
+      ],
+      "answer": 3,
+      "explanation": "With `ORDER BY` and no frame clause, the default frame starts at the first row and ends at the current row. So the sum grows by one row at a time. That is a running total.",
+      "wrongNotes": [
+        "That happens without `ORDER BY`, when the frame is the whole partition.",
+        "There is always a frame; when you do not write one, a default is used.",
+        "That needs an explicit frame, such as `1 PRECEDING` to the current row.",
+        ""
+      ],
+      "takeaway": "Add `ORDER BY` to a window sum, and it starts running."
+    },
+    {
+      "id": "sql.window-frames.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A 7-day moving average uses `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`. The shop is closed on some days, and those days have no row. What goes wrong?",
+      "options": [
+        "The 7 rows reach back over more than 7 days",
+        "The query fails on the first missing day",
+        "The missing days are counted as zero sales",
+        "The frame skips a row for each missing day"
+      ],
+      "answer": 0,
+      "explanation": "`ROWS` counts rows and knows nothing about dates. If days are missing, the six previous rows stretch further back in time. Fill the gaps first, or use a `RANGE` frame that measures by date.",
+      "wrongNotes": [
+        "",
+        "No error is raised, and that is what makes this mistake easy to miss.",
+        "A day without a row is simply not there, so nothing counts it as zero.",
+        "The frame always takes the 6 rows before, so it holds the same number of rows, not fewer."
+      ],
+      "takeaway": "`ROWS` counts rows, not days: gaps stretch your window."
+    }
+  ]
+}

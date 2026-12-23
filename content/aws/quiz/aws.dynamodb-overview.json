@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.dynamodb-overview",
+  "questions": [
+    {
+      "id": "aws.dynamodb-overview.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A `users` table holds one item with a `plan` attribute and another with a `phone` attribute instead. Is this allowed?",
+      "options": [
+        "Yes, but DynamoDB fills in the missing attributes",
+        "Yes, as items only have to share the primary key",
+        "No, as all items must have the same attributes",
+        "No, unless a `phone` column is added to the table"
+      ],
+      "answer": 1,
+      "explanation": "The primary key is the only thing every item must have, because it is how items are found. All other attributes are up to each item. There is no fixed list of columns, unlike in a relational table.",
+      "wrongNotes": [
+        "Nothing is filled in; an item simply has the attributes it was given.",
+        "",
+        "That is how fixed columns in a relational table work.",
+        "DynamoDB has no list of columns that you must extend first."
+      ],
+      "takeaway": "The key is compulsory; everything else is up to the item."
+    },
+    {
+      "id": "aws.dynamodb-overview.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Why does a lookup by key stay fast even with billions of items?",
+      "options": [
+        "All of the items are kept in memory on one machine",
+        "DynamoDB checks all machines at the same moment",
+        "AWS moves you to a bigger server as the table grows",
+        "The key tells DynamoDB which machine holds the item"
+      ],
+      "answer": 3,
+      "explanation": "DynamoDB works out from the key exactly where the item is stored and goes straight there. The amount of work does not depend on how many other items exist. When data grows, AWS adds machines, but a lookup still visits only the right one.",
+      "wrongNotes": [
+        "Items are spread across many machines, and speed comes from going to the right one.",
+        "It does not search everywhere; it goes straight to one place.",
+        "AWS adds more machines, and you never pick a server size.",
+        ""
+      ],
+      "takeaway": "Knowing the address beats searching the city, however big the city gets."
+    },
+    {
+      "id": "aws.dynamodb-overview.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which project suits RDS better than DynamoDB?",
+      "options": [
+        "An order system with joins and new report questions each week",
+        "A cart service with huge spikes that looks up carts by user",
+        "A session store that fetches each session by its session ID",
+        "A profile service that reads millions of profiles by user ID"
+      ],
+      "answer": 0,
+      "explanation": "RDS runs a relational database, where SQL can join tables and answer questions nobody planned. DynamoDB has no joins, and efficient reads go through the key. Changing report questions would fight against that design.",
+      "wrongNotes": [
+        "",
+        "Known key lookups with spiky traffic are DynamoDB's strength.",
+        "One simple lookup by key at scale is a classic DynamoDB fit.",
+        "Again the access pattern is a single key lookup, so DynamoDB fits."
+      ],
+      "takeaway": "DynamoDB: know your questions first. RDS: ask what you like later."
+    },
+    {
+      "id": "aws.dynamodb-overview.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team built a table keyed by `user_id` and now finds that \"all users on the pro plan\" is slow. What did they skip?",
+      "options": [
+        "Choosing a larger server size before creating the table",
+        "Defining all of the columns before inserting the items",
+        "Listing the access patterns before designing the table",
+        "Writing a join between the plans and the users tables"
+      ],
+      "answer": 2,
+      "explanation": "An efficient read in DynamoDB must go through a key, and `plan` is not one. With DynamoDB you first list the exact questions the app will ask. Then you shape the table and its keys around them.",
+      "wrongNotes": [
+        "You never choose a server size in DynamoDB, and size would not help here.",
+        "DynamoDB needs no column list, and one would not make this question fast.",
+        "",
+        "DynamoDB has no joins, so this was never an available step."
+      ],
+      "takeaway": "In DynamoDB, the questions come first and the table comes second."
+    }
+  ]
+}

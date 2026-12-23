@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.route53-routing",
+  "questions": [
+    {
+      "id": "aws.route53-routing.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "By law, users in Europe must be served from a European region, even if another is faster for them. Which routing policy?",
+      "options": [
+        "Latency",
+        "Geolocation",
+        "Weighted",
+        "Failover"
+      ],
+      "answer": 1,
+      "explanation": "Geolocation answers by where the user is, such as a country or continent. Latency answers by which region is fastest. For law, licensing or language, the place matters more than the speed.",
+      "wrongNotes": [
+        "It picks the fastest region for each user, which might not be in Europe.",
+        "",
+        "It splits users by percentage and takes no notice of where they are.",
+        "It switches to a standby when a health check fails and ignores location."
+      ],
+      "takeaway": "Latency asks \"who's fastest?\"; geolocation asks \"where are you?\""
+    },
+    {
+      "id": "aws.route53-routing.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want about 10% of users to try a new version of your site first. Which routing policy fits?",
+      "options": [
+        "Simple, with two addresses",
+        "Failover, with the new site as secondary",
+        "Weighted, with 90 and 10",
+        "Latency, with the new site in a far region"
+      ],
+      "answer": 2,
+      "explanation": "Weighted routing returns each target in proportion to its weight. Starting with a small share is called a canary release. If all goes well you raise the weight, and if not you set it to zero.",
+      "wrongNotes": [
+        "Simple routing gives everyone the same answer, with no percentages.",
+        "Users would see the secondary only when the primary is unhealthy.",
+        "",
+        "Users would be sent by speed, so you could not choose the share."
+      ],
+      "takeaway": "Weights are a dial: turn the new version up slowly."
+    },
+    {
+      "id": "aws.route53-routing.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "The primary fails and Route 53 switches to the secondary within a minute. The record's TTL is one hour. What do many users experience?",
+      "options": [
+        "They keep trying the failed site until the answer expires",
+        "They all move to the secondary site in the same minute",
+        "They get a page from Route 53 that explains the failure",
+        "They are sent to both of the sites until the hour is over"
+      ],
+      "answer": 0,
+      "explanation": "The TTL (time to live) says how long an answer may be reused. Users who looked up the name just before the failure keep the old address for up to an hour. Short TTLs on such records make failover quicker, at the cost of more lookups.",
+      "wrongNotes": [
+        "",
+        "Clients with a saved answer do not ask Route 53 again yet.",
+        "Route 53 only answers name lookups and does not serve pages.",
+        "Each lookup gives one answer; the old one is simply reused."
+      ],
+      "takeaway": "Your failover is only as fast as your TTL."
+    },
+    {
+      "id": "aws.route53-routing.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You set geolocation rules for Europe and Asia only. What is missing for a user in South America?",
+      "options": [
+        "A health check, as South America has no servers",
+        "A weight, as the user must be split between both",
+        "Nothing, as Route 53 sends them to the nearest rule",
+        "A default record, as no rule matches their location"
+      ],
+      "answer": 3,
+      "explanation": "Geolocation answers only for the places you list. A user from anywhere else matches no rule and gets no useful answer. A default record catches everyone who is left.",
+      "wrongNotes": [
+        "Health checks test your endpoints and do not cover missing locations.",
+        "Weights belong to the weighted policy, not to geolocation.",
+        "Geolocation matches places; it does not look for the nearest or fastest one.",
+        ""
+      ],
+      "takeaway": "Listed places need a rule; everyone else needs a default."
+    }
+  ]
+}

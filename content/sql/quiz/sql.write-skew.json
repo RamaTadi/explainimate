@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.write-skew",
+  "questions": [
+    {
+      "id": "sql.write-skew.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which pattern describes write skew?",
+      "options": [
+        "Two transactions read different data, then write the same row",
+        "One transaction reads the uncommitted changes of another one",
+        "Two transactions read the same data, then write different rows",
+        "One transaction waits for another, which is waiting for it too"
+      ],
+      "answer": 2,
+      "explanation": "Each transaction checks a rule by reading, then acts on what it saw. Each write alone is fine, but the other one's write has made the check untrue. Together they break the rule.",
+      "wrongNotes": [
+        "Writing the same row is a direct conflict, which repeatable read does catch.",
+        "That is a dirty read; in write skew, both read only committed data.",
+        "",
+        "That is a deadlock; in write skew nobody waits, and that is the trouble."
+      ],
+      "takeaway": "Same read, different writes, broken rule: that is write skew."
+    },
+    {
+      "id": "sql.write-skew.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "At least one doctor must be on call. Asha and Ben both are. At the same time, two REPEATABLE READ transactions each count 2 on call, then each takes a different doctor off call and commits. What is the result?",
+      "options": [
+        "Both commit, and nobody is on call",
+        "One fails, and one doctor stays on call",
+        "Both fail, and both doctors stay on call",
+        "One waits, then counts 1 and changes nothing"
+      ],
+      "answer": 0,
+      "explanation": "Each transaction saw two doctors and decided that someone else was covering. They changed different rows, so the database found no collision. Both checks were true when made, but not after both commits.",
+      "wrongNotes": [
+        "",
+        "Repeatable read stops two updates to the same row, but these write different rows.",
+        "Neither transaction hits a conflict, so neither one fails.",
+        "A plain `SELECT` takes no lock that makes the other wait; both keep their count of 2."
+      ],
+      "takeaway": "Two safe decisions, made at the same moment, can add up to an unsafe one."
+    },
+    {
+      "id": "sql.write-skew.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You stay at the default isolation level and want to stop the on-call bug. What should each transaction do when it checks who is on call?",
+      "options": [
+        "Read the on-call rows twice, and go ahead if the counts are equal",
+        "Lock only the row of the doctor who is leaving, then update it",
+        "Count the on-call rows after the update, and then always commit",
+        "Read the on-call rows with `FOR UPDATE`, so the other must wait"
+      ],
+      "answer": 3,
+      "explanation": "`SELECT ... FOR UPDATE` locks every row that the check depends on until commit. The second transaction must wait at its own check. When it goes on, it sees one doctor left and does not remove them.",
+      "wrongNotes": [
+        "Both transactions can read twice and still act before the other one commits.",
+        "Each locks a different row, so they never meet and the bug remains.",
+        "Each sees only its own change and counts 1, so both would still commit.",
+        ""
+      ],
+      "takeaway": "Lock what you checked, not just what you change."
+    },
+    {
+      "id": "sql.write-skew.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "You switch to SERIALIZABLE to prevent write skew. Now a transaction sometimes fails with \"could not serialize access\". What should the application do?",
+      "options": [
+        "Run only the last statement of it once more",
+        "Run the whole transaction again from its start",
+        "Ignore the error, since the data was saved",
+        "Go back to a lower level, since it is a bug"
+      ],
+      "answer": 1,
+      "explanation": "Serializable promises a result as if transactions ran one at a time. When it cannot keep that promise, it fails one of them. On a retry, the check reads fresh data, so the doctor sees a count of 1 and stays on call.",
+      "wrongNotes": [
+        "The earlier check is out of date, so the decision itself must be made again.",
+        "",
+        "The failed transaction was undone, so nothing from it was saved.",
+        "The error is the protection at work: it stopped a change that could break the rule."
+      ],
+      "takeaway": "Serializable plus retry: the failure is the safety net, not the bug."
+    }
+  ]
+}

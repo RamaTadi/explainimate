@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.update",
+  "questions": [
+    {
+      "id": "sql.update.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`customers` has 4 rows. You run `UPDATE customers SET city = 'Mumbai';`. What happens?",
+      "options": [
+        "No row changes, as `WHERE` is missing",
+        "Only the first row gets the city Mumbai",
+        "The database asks you to confirm it first",
+        "All 4 rows get the city Mumbai"
+      ],
+      "answer": 3,
+      "explanation": "`WHERE` is what narrows down the rows. Without it, there is no test to fail, so every row matches. The old cities are overwritten without any warning.",
+      "wrongNotes": [
+        "A missing `WHERE` means no filter, not no rows.",
+        "SQL has no notion of a \"current\" first row; every matching row is changed.",
+        "There is no \"are you sure?\"; the statement simply runs.",
+        ""
+      ],
+      "takeaway": "No `WHERE` means everywhere."
+    },
+    {
+      "id": "sql.update.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Before running `UPDATE customers SET city = 'Mumbai' WHERE id = 3;` on real data, what is the safest check?",
+      "options": [
+        "Run the `UPDATE` twice and compare both of the row counts",
+        "Run a `SELECT` with the same `WHERE` and look at the rows",
+        "Run the `UPDATE` without `WHERE` first to see the full effect",
+        "Run a `SELECT` without `WHERE` and count all of the rows"
+      ],
+      "answer": 1,
+      "explanation": "`UPDATE` picks rows with `WHERE` exactly as `SELECT` does. So the `SELECT` shows precisely which rows would change, without changing them. Afterwards, check that the reported count matches what you saw.",
+      "wrongNotes": [
+        "The first run already changes the data, so this checks nothing in advance.",
+        "",
+        "That would overwrite every row, which is the very accident to avoid.",
+        "This shows the table's size, not which rows your condition will pick."
+      ],
+      "takeaway": "Look with `SELECT` before you leap with `UPDATE`."
+    },
+    {
+      "id": "sql.update.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Customer 1 has orders of 30 and 8. What do the amounts become after this?\n`UPDATE orders SET amount = amount + 5 WHERE customer_id = 1;`",
+      "options": [
+        "5 and 5",
+        "43 and 43",
+        "35 and 13",
+        "35 and 8"
+      ],
+      "answer": 2,
+      "explanation": "The database handles each matching row separately. The `amount` on the right of `=` is that row's value before the change. So 30 becomes 35 and 8 becomes 13.",
+      "wrongNotes": [
+        "The `amount` on the right side is the row's current value, so 5 is added to it.",
+        "Each row uses only its own amount; the two are not summed together.",
+        "",
+        "Every row that matches the `WHERE` is updated, not just the first one."
+      ],
+      "takeaway": "In `SET x = x + 5`, the right side reads the old value of that same row."
+    },
+    {
+      "id": "sql.update.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You expected to change one customer, but the database reports `UPDATE 4`. What does this tell you?",
+      "options": [
+        "Your `WHERE` matched 4 rows, so stop and investigate",
+        "Your `UPDATE` took 4 steps to change the one row",
+        "Your row has the value 4 in the column you updated",
+        "Your statement failed 4 times before it finally worked"
+      ],
+      "answer": 0,
+      "explanation": "After an update, the database reports how many rows it changed. A count above what you expected means the filter was too wide or missing. If you are in an uncommitted transaction, you can still roll it back.",
+      "wrongNotes": [
+        "",
+        "The number counts changed rows, not internal steps.",
+        "The number is not data; it is how many rows were changed.",
+        "Failures are reported as errors, and the database does not retry quietly."
+      ],
+      "takeaway": "The row count is your receipt: read it before you walk away."
+    }
+  ]
+}

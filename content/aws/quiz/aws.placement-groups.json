@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.placement-groups",
+  "questions": [
+    {
+      "id": "aws.placement-groups.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Two critical servers, a primary and its standby, must not fail together. Which placement group fits?",
+      "options": [
+        "Spread",
+        "Cluster",
+        "Partition",
+        "None, as EC2 always separates them"
+      ],
+      "answer": 0,
+      "explanation": "Spread puts each instance on a different rack with its own power and network. One hardware failure then hits at most one of them. The price is that only a small number of instances per zone is allowed.",
+      "wrongNotes": [
+        "",
+        "Cluster packs them close together, so one rack failure could take both.",
+        "Partitions isolate groups of racks for large fleets; two servers just need separate racks.",
+        "By default EC2 places instances wherever it has room, so they could share hardware."
+      ],
+      "takeaway": "A few that must not fall together? Spread them."
+    },
+    {
+      "id": "aws.placement-groups.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A scientific job runs on 20 machines that exchange data constantly, and network delay is what slows it down. Which choice fits, and what is its risk?",
+      "options": [
+        "Cluster; its machines are placed in several different zones",
+        "Spread; its machines get the fastest network of all types",
+        "Cluster; one rack failure can hit many machines at once",
+        "Partition; it allows no more than a handful of machines"
+      ],
+      "answer": 2,
+      "explanation": "Cluster places instances on nearby hardware in one zone, which gives the lowest delay and highest bandwidth between them. The same closeness means shared hardware, so one failure can take out many. A job like this can usually be restarted.",
+      "wrongNotes": [
+        "A cluster group stays inside one zone, because closeness is what makes it fast.",
+        "Spread puts machines on separate racks for safety, not for speed.",
+        "",
+        "Partition is made for large fleets, and its aim is isolation, not low delay."
+      ],
+      "takeaway": "Close together is fast together and fails together."
+    },
+    {
+      "id": "aws.placement-groups.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A Cassandra fleet uses a partition placement group, yet one rack failure lost every copy of some data. What was set up wrongly?",
+      "options": [
+        "The copies were placed in different partitions",
+        "All copies of that data were in the same partition",
+        "The fleet was too large for a partition group",
+        "The partitions did not all share the same racks"
+      ],
+      "answer": 1,
+      "explanation": "Each partition has its own racks, so a failure stays inside one partition. That only helps if the database puts each copy in a different partition. With all copies in one, a single failure can reach them all.",
+      "wrongNotes": [
+        "That is the correct setup, and it would have saved the data.",
+        "",
+        "Large fleets are what partition groups are made for.",
+        "Separate racks per partition is how the group isolates failures."
+      ],
+      "takeaway": "Partitions are separate baskets; you still have to spread the eggs."
+    }
+  ]
+}

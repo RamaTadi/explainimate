@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.smtp-and-ftp",
+  "questions": [
+    {
+      "id": "cs.smtp-and-ftp.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Alice emails Bob while Bob's laptop is switched off. Where is the message until Bob opens his mail app?",
+      "options": [
+        "In a queue on Alice's laptop, which keeps retrying",
+        "In his mailbox on his provider's mail server",
+        "In the DNS record that names his mail server",
+        "In the network's routers, until his laptop connects"
+      ],
+      "answer": 1,
+      "explanation": "SMTP pushes the message from server to server and stops at the recipient's mail server, which stores it in a mailbox. That server is always on, so the laptop need not be. Bob's app later pulls the message with IMAP.",
+      "wrongNotes": [
+        "Her app handed the message to her provider's server, so her laptop is no longer involved.",
+        "",
+        "DNS only says which server takes the mail; it never stores messages.",
+        "Routers pass packets on straight away; they do not hold emails for people."
+      ],
+      "takeaway": "Email is pushed to a mailbox, then pulled when the reader is ready."
+    },
+    {
+      "id": "cs.smtp-and-ftp.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which description of SMTP and IMAP is right?",
+      "options": [
+        "SMTP fetches mail for the reader; IMAP pushes it to servers",
+        "SMTP carries the text; IMAP carries the attachments",
+        "SMTP is used within one provider; IMAP is used between them",
+        "SMTP pushes mail to servers; IMAP lets the reader fetch it"
+      ],
+      "answer": 3,
+      "explanation": "SMTP is used by the sender's app and between mail servers, each time pushing the message towards the recipient. It ends at the mailbox. IMAP works from the other end: the reader's app connects when it wants and pulls the mail.",
+      "wrongNotes": [
+        "The roles are swapped: the S in SMTP can remind you of sending.",
+        "Both move whole messages; they differ in direction, not in content.",
+        "Mail moves between providers with SMTP, while IMAP links a reader to their own server.",
+        ""
+      ],
+      "takeaway": "SMTP sends towards the mailbox; IMAP reads from it."
+    },
+    {
+      "id": "cs.smtp-and-ftp.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Alice's mail server is ready to send to `bob@b-mail.example`. How does it find the machine to deliver to?",
+      "options": [
+        "It asks DNS for the MX record of `b-mail.example`",
+        "It asks DNS for the IP address of Bob's laptop",
+        "It asks its own IMAP server for Bob's mailbox",
+        "It asks each mail server in turn whether it knows Bob"
+      ],
+      "answer": 0,
+      "explanation": "The part after the `@` is a domain. Its MX (mail exchanger) record in DNS names the server that accepts mail for it. Alice's server looks that up and pushes the message there with SMTP.",
+      "wrongNotes": [
+        "",
+        "Mail goes to a server, not a laptop, and DNS does not track people's devices.",
+        "IMAP is for a reader fetching their own mail, and Bob's mailbox is with another provider.",
+        "No search is needed, because the domain after the `@` already leads to the answer."
+      ],
+      "takeaway": "The MX record answers: \"which server takes mail for this domain?\""
+    },
+    {
+      "id": "cs.smtp-and-ftp.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A company uploads files with plain FTP over a public network. Why is this risky, and what fixes it?",
+      "options": [
+        "The files may arrive out of order; use UDP",
+        "The two connections may mix up files; use SMTP",
+        "The password and files travel as readable text; use SFTP",
+        "The files are encrypted but the password is not; use HTTP"
+      ],
+      "answer": 2,
+      "explanation": "FTP sends everything in plain text, so anyone on the network path can read the password and the contents. SFTP does the same job inside one encrypted SSH connection. FTPS, which is FTP over TLS, also works.",
+      "wrongNotes": [
+        "FTP runs over TCP, which keeps order; UDP would remove that guarantee.",
+        "Having separate command and data connections is normal, and SMTP is for email.",
+        "",
+        "FTP encrypts nothing at all, and plain HTTP is readable text as well."
+      ],
+      "takeaway": "FTP is a postcard; SFTP is a sealed envelope."
+    }
+  ]
+}

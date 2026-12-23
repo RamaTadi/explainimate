@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.ebs-snapshot",
+  "questions": [
+    {
+      "id": "aws.ebs-snapshot.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A 100 GB volume has one snapshot. You change 2 GB of data and take a second snapshot. What does the second one copy?",
+      "options": [
+        "All 100 GB, so it can be restored without the first",
+        "Only the changed blocks, with pointers to the rest",
+        "Only the changed blocks, so it restores just 2 GB",
+        "Nothing, until the first snapshot has been deleted"
+      ],
+      "answer": 1,
+      "explanation": "Snapshots are incremental: each later one copies only blocks changed since the previous one. For unchanged blocks it points to copies that are already stored. You pay for little, yet can restore everything.",
+      "wrongNotes": [
+        "It can be restored in full, but through pointers to stored blocks, not through a fresh full copy.",
+        "",
+        "The pointers to unchanged blocks mean that it still describes the whole volume.",
+        "Snapshots do not wait for each other; each captures the changes since the last."
+      ],
+      "takeaway": "Stores the changes, remembers the whole."
+    },
+    {
+      "id": "aws.ebs-snapshot.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A colleague refuses to delete the oldest snapshot, fearing that newer ones will break. What really happens?",
+      "options": [
+        "Newer ones break, as they contain only the changes",
+        "Newer ones survive, as each holds a full copy",
+        "The volume itself loses the blocks of that snapshot",
+        "Newer ones stay complete, as shared blocks are kept"
+      ],
+      "answer": 3,
+      "explanation": "Deleting a snapshot frees only the blocks that no other snapshot points to. Blocks still needed by newer ones remain stored. Every remaining snapshot can still restore its full volume.",
+      "wrongNotes": [
+        "They also point to shared blocks, and those are not removed while something points to them.",
+        "Later snapshots do not hold full copies; shared blocks are what keep them complete.",
+        "Snapshots are stored apart from the volume, so deleting one does not touch the disk.",
+        ""
+      ],
+      "takeaway": "A block is thrown away only when the last snapshot lets go of it."
+    },
+    {
+      "id": "aws.ebs-snapshot.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want a consistent backup of a busy database that runs on an EBS volume. What should you do before taking a snapshot?",
+      "options": [
+        "Flush or pause writes, so all data is on the disk",
+        "Detach the volume and move it to another AZ first",
+        "Delete the older snapshots, so a full copy is made",
+        "Nothing, as a snapshot also captures the app's memory"
+      ],
+      "answer": 0,
+      "explanation": "A snapshot captures what is on the disk at that moment. A busy database may hold recent writes in memory that have not reached the disk yet. Flushing or pausing writes, or using the database's own backup feature, avoids that gap.",
+      "wrongNotes": [
+        "",
+        "A volume cannot be moved between AZs, and that would not write out memory anyway.",
+        "A full copy would still miss data that is only in the app's memory.",
+        "A snapshot sees only the disk, not what programs still hold in memory."
+      ],
+      "takeaway": "A snapshot photographs the disk, not the program's thoughts."
+    }
+  ]
+}

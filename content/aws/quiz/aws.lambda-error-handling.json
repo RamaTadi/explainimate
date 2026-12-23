@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.lambda-error-handling",
+  "questions": [
+    {
+      "id": "aws.lambda-error-handling.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "S3 triggers a Lambda function, which fails every time. No dead-letter queue or failure destination is set. What happens to the event?",
+      "options": [
+        "It is sent back to S3, which tries again later",
+        "It is kept by Lambda until the code is fixed",
+        "It is retried twice by default, then dropped",
+        "It is dropped at once, without any new attempt"
+      ],
+      "answer": 2,
+      "explanation": "S3 calls Lambda asynchronously, so Lambda holds the event in its own queue and retries after a failure. When all attempts fail, the event goes to a configured dead-letter queue or destination. With none set, it is lost.",
+      "wrongNotes": [
+        "S3 got \"accepted\" at once and is finished; Lambda does the retrying.",
+        "Lambda gives up after its retries; it does not hold events forever.",
+        "",
+        "Asynchronous failures are retried by default before the event is given up."
+      ],
+      "takeaway": "No dead-letter queue means failed events vanish without a trace."
+    },
+    {
+      "id": "aws.lambda-error-handling.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A handler charges a card, then sends an email. The email step crashes, and the customer is charged twice. What is the cause?",
+      "options": [
+        "A retry continues from the line that crashed before",
+        "A retry reruns the whole handler, including the charge",
+        "The crash made the payment service undo the payment",
+        "The email service charged the card when it was called"
+      ],
+      "answer": 1,
+      "explanation": "Lambda does not know which steps finished, so a retry runs everything again. The fix is an idempotent handler: pass a unique key such as the order ID to the payment service, so a repeated charge is ignored.",
+      "wrongNotes": [
+        "Lambda does not remember progress inside a run; each attempt starts at the top.",
+        "",
+        "Undoing would reduce the charges, not add a second one.",
+        "The email step only sends a message; the repeat charge comes from the rerun."
+      ],
+      "takeaway": "A retry starts from the top, so make every step safe to repeat."
+    },
+    {
+      "id": "aws.lambda-error-handling.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A Lambda function behind API Gateway throws an error. Who retries?",
+      "options": [
+        "Lambda retries twice, as it does for S3 events",
+        "API Gateway stores the request in a dead-letter queue",
+        "SQS picks up the request and shows it again later",
+        "Nobody in AWS; the caller gets the error and decides"
+      ],
+      "answer": 3,
+      "explanation": "API Gateway calls Lambda synchronously: a client is waiting for the answer. The error goes back to that client, which can choose to try again. Lambda retries by itself only when it accepted the event asynchronously.",
+      "wrongNotes": [
+        "Automatic retries like that apply to asynchronous calls, where nobody is waiting.",
+        "A synchronous error goes straight back to the caller instead.",
+        "No queue is involved unless you put one there yourself.",
+        ""
+      ],
+      "takeaway": "If someone is waiting, they decide; if nobody is waiting, Lambda retries."
+    }
+  ]
+}

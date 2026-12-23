@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.proxy-vs-reverse-proxy",
+  "questions": [
+    {
+      "id": "cs.proxy-vs-reverse-proxy.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A shop's domain name points at a server that receives all requests and passes them to hidden app servers. What is that server?",
+      "options": [
+        "A forward proxy",
+        "A VPN server",
+        "A reverse proxy",
+        "A DNS server"
+      ],
+      "answer": 2,
+      "explanation": "The server works for the shop, not for the visitors. Clients think it is the website, while it picks an app server behind it and forwards the request. That is a reverse proxy.",
+      "wrongNotes": [
+        "A forward proxy works for the clients and is set up on their side, not by the website.",
+        "A VPN carries all of one device's traffic through a tunnel; it doesn't front a website.",
+        "",
+        "DNS only tells the browser which address to use; it doesn't pass requests on."
+      ],
+      "takeaway": "Forward works for the clients; reverse works for the servers."
+    },
+    {
+      "id": "cs.proxy-vs-reverse-proxy.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Who is hidden by each kind of proxy?",
+      "options": [
+        "Both hide the clients from the websites they visit",
+        "Both hide the servers from the people who visit them",
+        "Forward hides the servers; reverse hides the clients",
+        "Forward hides the clients; reverse hides the servers"
+      ],
+      "answer": 3,
+      "explanation": "A proxy stands in front of the side it works for. With a forward proxy, the website only sees the proxy's address. With a reverse proxy, the client only sees the proxy and not the app servers behind it.",
+      "wrongNotes": [
+        "A reverse proxy usually passes on the client's address to its own servers in a header.",
+        "With a forward proxy the client knows exactly which website it wants.",
+        "This is reversed: each proxy stands in front of the side it works for.",
+        ""
+      ],
+      "takeaway": "A proxy hides whoever it works for."
+    },
+    {
+      "id": "cs.proxy-vs-reverse-proxy.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An app behind a reverse proxy logs the same IP address for every visitor. What is the cause, and what helps?",
+      "options": [
+        "It sees the proxy's IP; read `X-Forwarded-For` instead",
+        "The proxy sends one request for all; turn it off",
+        "It sees the DNS server's IP; clear the DNS cache instead",
+        "All visitors use one VPN; ask them to turn it off"
+      ],
+      "answer": 0,
+      "explanation": "The app server's connection comes from the proxy, so that is the address it sees. The proxy knows the real client and adds its address in the `X-Forwarded-For` header. The app should log that value.",
+      "wrongNotes": [
+        "",
+        "Each request is forwarded separately; only the sender's address becomes the proxy's.",
+        "DNS isn't part of the request's path, so its address never shows up as the sender.",
+        "That could happen for a few, but with a reverse proxy every request arrives from the proxy."
+      ],
+      "takeaway": "Behind a proxy, the caller's real address travels in a header."
+    },
+    {
+      "id": "cs.proxy-vs-reverse-proxy.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "An office laptop opens an HTTPS site through the company's forward proxy, using `CONNECT` and a plain tunnel. What can the proxy see?",
+      "options": [
+        "The pages, but not the site's host name",
+        "The site's host name, but not the pages",
+        "The full URL and the contents of the pages",
+        "Nothing, as the laptop connects directly"
+      ],
+      "answer": 1,
+      "explanation": "With `CONNECT`, the laptop asks the proxy to open a tunnel to a host and port. After that, the proxy moves encrypted bytes in both directions without reading them. So it knows where you went, but not what you read.",
+      "wrongNotes": [
+        "The host name is what the laptop has to give to the proxy, so it knows where to connect.",
+        "",
+        "That is true of plain HTTP; with HTTPS the proxy only passes encrypted bytes.",
+        "The traffic does go through the proxy, which opens the connection for the laptop."
+      ],
+      "takeaway": "`CONNECT` tells the driver the address, not what's in the bag."
+    }
+  ]
+}

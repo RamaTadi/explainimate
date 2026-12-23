@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.elb-overview",
+  "questions": [
+    {
+      "id": "aws.elb-overview.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What does scaling out give you that scaling up does not?",
+      "options": [
+        "The site needs no changes to handle state",
+        "Each machine gets more CPU and memory",
+        "The site survives when one machine fails",
+        "Users connect to the servers directly"
+      ],
+      "answer": 2,
+      "explanation": "Scaling up still leaves one machine, only bigger, so its failure takes the site down. Scaling out shares the work among several machines. Losing one removes only part of the capacity.",
+      "wrongNotes": [
+        "It is the reverse: scaling out needs stateless servers, while one big server does not.",
+        "Making one machine bigger is scaling up.",
+        "",
+        "With several servers, users connect to the load balancer in front of them."
+      ],
+      "takeaway": "One giant can trip; a team keeps walking."
+    },
+    {
+      "id": "aws.elb-overview.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "After adding a second server behind a load balancer, users are randomly logged out. What is the cause?",
+      "options": [
+        "Sessions are kept in each server's own memory",
+        "The load balancer's health check is failing",
+        "The servers are placed in two different AZs",
+        "The load balancer's DNS name keeps changing"
+      ],
+      "answer": 0,
+      "explanation": "The next request may go to a different server, which knows nothing about the login stored on the first. The fix is to make the servers stateless. Keep sessions in a shared database or cache that every server can read.",
+      "wrongNotes": [
+        "",
+        "A failing check would remove a server from use, not log users out at random.",
+        "Spreading over AZs is recommended and does not affect logins by itself.",
+        "Users always see the same DNS name, whichever server answers."
+      ],
+      "takeaway": "If a server remembers you, the others won't: put memory in a shared place."
+    },
+    {
+      "id": "aws.elb-overview.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A target stops answering `GET /health`, then recovers ten minutes later. What does the load balancer do?",
+      "options": [
+        "It stops sending traffic, and deletes the server at once",
+        "It keeps sending traffic, as other requests may succeed",
+        "It stops sending traffic, and needs a manual restart",
+        "It stops sending traffic, and resumes when checks pass"
+      ],
+      "answer": 3,
+      "explanation": "Health checks are test requests sent regularly to every target. A failing target gets no more traffic while the others share the load. The checks go on, so a recovered target rejoins by itself.",
+      "wrongNotes": [
+        "A load balancer only directs traffic; replacing servers is for an Auto Scaling group.",
+        "Avoiding failing targets is exactly why it runs health checks.",
+        "Checks continue, so the target is put back in use automatically.",
+        ""
+      ],
+      "takeaway": "Fail the check, leave the rotation; pass again, come back."
+    }
+  ]
+}

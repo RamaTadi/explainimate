@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.ml-lifecycle-aws",
+  "questions": [
+    {
+      "id": "aws.ml-lifecycle-aws.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why is the machine-learning lifecycle drawn as a loop rather than a line?",
+      "options": [
+        "Training always has to be repeated until there are no errors",
+        "Each deployed model deletes the data that it was trained on",
+        "Models get worse as the world changes, so they are retrained",
+        "SageMaker requires a new training run for each prediction"
+      ],
+      "answer": 2,
+      "explanation": "A model learns from past data. When customer habits, prices or fraud tricks change, live data stops looking like the training data, which is called drift. Monitoring detects it and you retrain on fresh data.",
+      "wrongNotes": [
+        "Models are never perfect; the loop is about change after launch.",
+        "The data is kept; what changes is how well it matches the present.",
+        "",
+        "A deployed model makes many predictions without training again."
+      ],
+      "takeaway": "A model is a snapshot of yesterday; the world keeps moving."
+    },
+    {
+      "id": "aws.ml-lifecycle-aws.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A newly trained model scores well on its test data. What should happen before it replaces the production model?",
+      "options": [
+        "It must score better than the current production model",
+        "It must be tested again on the data it was trained on",
+        "It must run in production for all users for some time",
+        "It must be retrained until live data starts to drift"
+      ],
+      "answer": 0,
+      "explanation": "The evaluation step is a gate: the new model is compared with the one already serving users, on data the new model has never seen. \"Good\" is not enough if the old one is better. Then it is registered and approved.",
+      "wrongNotes": [
+        "",
+        "A model does well on data it has already seen, so that proves little.",
+        "Sending everyone to an unproven model is the risk the gate exists to avoid.",
+        "Drift is a reason to retrain later, not a condition for release."
+      ],
+      "takeaway": "Beat the current champion on unseen data, or stay out of production."
+    },
+    {
+      "id": "aws.ml-lifecycle-aws.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A fraud model was 95% accurate at launch and is much worse six months later. The code has not changed. What is the most likely cause, and the fix?",
+      "options": [
+        "A bug: code wears out with time, so deploy it again",
+        "Overload: too many requests, so add more endpoints",
+        "Leakage: test data was reused, so delete the test set",
+        "Drift: live data changed, so retrain on fresh data"
+      ],
+      "answer": 3,
+      "explanation": "Fraudsters change their tricks, so live inputs no longer look like the training data. The model is the same, but the world is not. Model Monitor can compare live data with training data and raise an alarm that starts retraining.",
+      "wrongNotes": [
+        "Code does not wear out; deploying the same model gives the same old knowledge.",
+        "Extra traffic makes answers slower, not less accurate.",
+        "That would have made the launch score misleading, not cause a slow decline.",
+        ""
+      ],
+      "takeaway": "Same model, new world: that's drift, and fresh data is the cure."
+    },
+    {
+      "id": "aws.ml-lifecycle-aws.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A team runs data preparation, training and evaluation by hand each month. What does SageMaker Pipelines add?",
+      "options": [
+        "A better algorithm that makes evaluation unnecessary",
+        "One repeatable workflow that runs on a schedule or alarm",
+        "A place that stores each approved version of a model",
+        "A live address where apps send data for predictions"
+      ],
+      "answer": 1,
+      "explanation": "Pipelines connects the lifecycle steps into one automated run. It can start on a schedule or when drift is detected. Each model version can then be traced to the data and code that made it.",
+      "wrongNotes": [
+        "Pipelines automates your steps; it does not replace checking the model.",
+        "",
+        "That is the Model Registry, which is one stop in the workflow.",
+        "That is an endpoint, which serves the model after deployment."
+      ],
+      "takeaway": "Pipelines turns \"remember to retrain\" into \"it retrains itself\"."
+    }
+  ]
+}

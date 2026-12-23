@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.linux-process-commands",
+  "questions": [
+    {
+      "id": "cs.linux-process-commands.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A server is slow. Which command shows a list of processes that keeps refreshing, with the busiest on top?",
+      "options": [
+        "`ps aux`",
+        "`pgrep`",
+        "`kill`",
+        "`top`"
+      ],
+      "answer": 3,
+      "explanation": "`top` refreshes its list every few seconds and sorts it by CPU use, so a runaway process rises to the top. `ps aux` shows similar details but is a single snapshot. Both show the PID, the number you need to act on the process.",
+      "wrongNotes": [
+        "It lists every process, but only once, as a snapshot that does not update.",
+        "It prints only the process IDs that match a name, not how busy each one is.",
+        "It sends a signal to a process you already found; it does not list anything.",
+        ""
+      ],
+      "takeaway": "`ps` is a photo; `top` is live video."
+    },
+    {
+      "id": "cs.linux-process-commands.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What does a program lose when you stop it with `kill -9` instead of plain `kill`?",
+      "options": [
+        "The chance to clean up before it exits",
+        "Its PID, which stays blocked until a reboot",
+        "Its output, which is deleted along with it",
+        "The chance to be started again later"
+      ],
+      "answer": 0,
+      "explanation": "Plain `kill` sends SIGTERM, a request the program can catch, so it can finish writing data and close connections. `kill -9` sends SIGKILL, which the program never gets to handle: the kernel simply removes it. Half-written files and leftover temporary files can remain.",
+      "wrongNotes": [
+        "",
+        "The process is gone, and its number is not kept reserved until a restart.",
+        "Files it already wrote are not deleted; the risk is that they are left half-written.",
+        "Either way the program file stays on disk and can be run again."
+      ],
+      "takeaway": "SIGTERM says \"please finish up\"; SIGKILL pulls the plug."
+    },
+    {
+      "id": "cs.linux-process-commands.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You ran `kill 4210`, but a few seconds later process 4210 is still running. What is the most likely explanation?",
+      "options": [
+        "`kill` only works on processes that are sleeping",
+        "It caught or ignored SIGTERM, or is too stuck to react",
+        "It ignored SIGKILL, which plain `kill` sends by default",
+        "`kill` only pauses a process until you confirm with `-9`"
+      ],
+      "answer": 1,
+      "explanation": "Despite its name, `kill` only sends a signal, SIGTERM by default. The program decides how to react, so it may ignore the request or be stuck. After waiting and checking, `kill -9` is the next step, because the kernel acts on it directly.",
+      "wrongNotes": [
+        "Signals can be sent to running processes too; the state is not the limit here.",
+        "",
+        "Plain `kill` sends SIGTERM, and SIGKILL is the one that cannot be ignored.",
+        "`-9` is not a confirmation; it sends a different and stronger signal."
+      ],
+      "takeaway": "`kill` sends a message, and SIGTERM is one a program may ignore."
+    }
+  ]
+}

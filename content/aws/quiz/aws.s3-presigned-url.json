@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.s3-presigned-url",
+  "questions": [
+    {
+      "id": "aws.s3-presigned-url.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A user receives a presigned URL for `q3.pdf`. They edit the link to say `q4.pdf` and open it. What does S3 do?",
+      "options": [
+        "Returns `q4.pdf`, as the link has not expired",
+        "Returns `q3.pdf`, as the signature is for that file",
+        "Returns `q4.pdf`, if that file is in the same bucket",
+        "Returns 403, as the signature no longer matches"
+      ],
+      "answer": 3,
+      "explanation": "The signature is computed from all the parts of the link, including the key and the expiry. S3 recomputes it for the request it receives. Changing the key gives a different result, so S3 refuses.",
+      "wrongNotes": [
+        "Being in time is only one check; the link must also be unchanged.",
+        "S3 does not fall back to the original file; it rejects the altered request.",
+        "The link covers exactly one object, not everything in its bucket.",
+        ""
+      ],
+      "takeaway": "Change one letter of a presigned URL and its seal breaks."
+    },
+    {
+      "id": "aws.s3-presigned-url.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A customer needs to download one private invoice, and the link should stop working after five minutes. What should your server do?",
+      "options": [
+        "Generate a presigned URL with a short expiry",
+        "Make the bucket public, then private again later",
+        "Send the customer the server's AWS secret key",
+        "Create an AWS account for the customer to use"
+      ],
+      "answer": 0,
+      "explanation": "A presigned URL grants access to one object until a set time. Your server signs it with its own credentials, and the bucket stays private throughout. The customer only opens a normal HTTPS link.",
+      "wrongNotes": [
+        "",
+        "For those minutes, anyone could read every object the policy opened up.",
+        "That key would give away all of the server's access, not one invoice for five minutes.",
+        "A presigned URL works in any browser, so the customer needs no AWS identity."
+      ],
+      "takeaway": "A presigned URL is a day pass for one file, not a key to the building."
+    },
+    {
+      "id": "aws.s3-presigned-url.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A presigned URL was made with a one-hour expiry and has not been edited. After ten minutes it returns 403. Which cause fits?",
+      "options": [
+        "The link was already used once by someone else",
+        "The signer's temporary credentials have run out",
+        "The person opening it has no AWS account",
+        "The bucket is private, so the link is refused"
+      ],
+      "answer": 1,
+      "explanation": "The link acts with the permissions of whoever signed it. If those credentials expire or lose access first, S3 stops accepting the link even though its own time is not up. A presigned URL is never stronger than its signer.",
+      "wrongNotes": [
+        "A presigned URL is not single-use; it works for any holder until it expires.",
+        "",
+        "The link carries the signer's authority, so the visitor needs no account.",
+        "Working with private buckets is the whole purpose of a presigned URL."
+      ],
+      "takeaway": "A presigned URL lives only as long as its signer's credentials do."
+    }
+  ]
+}

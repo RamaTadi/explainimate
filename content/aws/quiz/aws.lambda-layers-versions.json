@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.lambda-layers-versions",
+  "questions": [
+    {
+      "id": "aws.lambda-layers-versions.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Callers use the alias `my-fn:prod`, which points at version 2. Version 2 has a bug. What is the quickest rollback?",
+      "options": [
+        "Point `prod` back at version 1",
+        "Edit the code inside version 2",
+        "Tell all callers to use version 1",
+        "Rebuild version 1 and publish it"
+      ],
+      "answer": 0,
+      "explanation": "An alias is a named pointer to a version. Moving the pointer changes what callers get at once, and they keep using the same name. Version 1 is still there because versions never change.",
+      "wrongNotes": [
+        "",
+        "A published version is frozen and can never be changed.",
+        "The alias exists so that callers never have to change anything.",
+        "Version 1 still exists unchanged, so nothing needs rebuilding."
+      ],
+      "takeaway": "Release and rollback are the same move: slide the pointer."
+    },
+    {
+      "id": "aws.lambda-layers-versions.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "After publishing version 3 you edit the function's code again and save it. What does version 3 contain now?",
+      "options": [
+        "The new code, as it is the latest version",
+        "Both copies, split by traffic weight",
+        "The code from when it was published",
+        "Nothing, until an alias points at it"
+      ],
+      "answer": 2,
+      "explanation": "Publishing freezes the code and settings into a numbered snapshot. Later edits change only the working copy, called `$LATEST`. To release the new code you publish another version.",
+      "wrongNotes": [
+        "Your edits go to the working copy, `$LATEST`, not to a published version.",
+        "Splitting traffic is something an alias does between two versions.",
+        "",
+        "A version is a full snapshot on its own, with or without an alias."
+      ],
+      "takeaway": "A version is a photograph; `$LATEST` is the live scene."
+    },
+    {
+      "id": "aws.lambda-layers-versions.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "You want 10% of real traffic on a new version first, and you also want ten functions to share one library. Which tools fit, in that order?",
+      "options": [
+        "A layer, then a weighted alias",
+        "A weighted alias, then a layer",
+        "A new version, then a second alias",
+        "`$LATEST`, then a published version"
+      ],
+      "answer": 1,
+      "explanation": "An alias can split traffic by weight between two versions, which is a canary release. A layer is a package of shared libraries that several functions attach. They solve different problems: releasing and sharing.",
+      "wrongNotes": [
+        "This swaps them: layers share code, while aliases direct traffic.",
+        "",
+        "A version alone receives no traffic share, and an alias does not hold libraries.",
+        "The working copy cannot split traffic, and a version belongs to a single function."
+      ],
+      "takeaway": "Aliases steer traffic; layers share libraries."
+    }
+  ]
+}

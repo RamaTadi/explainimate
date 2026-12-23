@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.process-vs-thread",
+  "questions": [
+    {
+      "id": "cs.process-vs-thread.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Two threads of the same process use a shared variable `x`, which is 1. Thread T1 sets `x = 5`, and afterwards T2 reads it. What does T2 see?",
+      "options": [
+        "1, as each thread has its own copy",
+        "1, until T1 sends it the new value",
+        "An error, as `x` belongs to T1",
+        "5, as threads share one memory"
+      ],
+      "answer": 3,
+      "explanation": "All threads of a process live in the same memory, so there is only one `x`. T1's change is there for T2 to read. This makes sharing easy, and it is also why shared data needs locks.",
+      "wrongNotes": [
+        "That is how two processes behave; threads of one process share the same data.",
+        "Passing data through the operating system is needed between processes, not between these threads.",
+        "Shared data belongs to the process, so any of its threads can use it.",
+        ""
+      ],
+      "takeaway": "Processes have separate houses; threads share one kitchen."
+    },
+    {
+      "id": "cs.process-vs-thread.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A browser wants one crashing tab not to take down the others. What should it use for its tabs?",
+      "options": [
+        "Processes, as each has its own memory",
+        "Threads, as they are quicker to create",
+        "Processes, as they share data directly",
+        "Threads, as each has its own stack"
+      ],
+      "answer": 0,
+      "explanation": "If a process crashes, the operating system cleans it up and the others keep running. A fatal error in a thread, such as touching invalid memory, ends the whole process with all its threads. For isolation, the higher cost of processes is worth it.",
+      "wrongNotes": [
+        "",
+        "That is true, but the goal here is isolation, and threads don't provide it.",
+        "Processes don't share data directly; their separation is the reason to choose them.",
+        "A separate stack doesn't isolate a thread; a fatal crash still ends the whole process."
+      ],
+      "takeaway": "Need a firewall between tasks? Use processes."
+    },
+    {
+      "id": "cs.process-vs-thread.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why is it cheaper to create a new thread than a new process?",
+      "options": [
+        "It gets a full copy of the memory, which is a quick job",
+        "It reuses the process's memory and needs only its own stack",
+        "It has no stack or registers, only a function to run",
+        "It runs without the operating system knowing about it"
+      ],
+      "answer": 1,
+      "explanation": "A new process needs a whole memory space of its own. A thread moves into the one that already exists and only gets its own stack and registers. Switching between threads of one process is cheaper for the same reason.",
+      "wrongNotes": [
+        "Threads don't copy the memory at all; they use the same one.",
+        "",
+        "Each thread does need its own stack and registers; it just doesn't need a new memory space.",
+        "The cost difference comes from the memory setup, not from hiding the thread from the OS."
+      ],
+      "takeaway": "A process builds a new house; a thread just gets a desk."
+    }
+  ]
+}

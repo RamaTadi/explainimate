@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.internet-gateway",
+  "questions": [
+    {
+      "id": "aws.internet-gateway.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What makes a subnet in a VPC public?",
+      "options": [
+        "Its \"public\" setting is switched on in the subnet's options",
+        "Its VPC has an internet gateway attached, even if unused",
+        "Its servers have security groups that allow all traffic",
+        "Its route table sends `0.0.0.0/0` to an internet gateway"
+      ],
+      "answer": 3,
+      "explanation": "`0.0.0.0/0` matches every address without a more specific route, so the route means \"everything else goes to the internet gateway\". That one route is the whole difference between a public and a private subnet.",
+      "wrongNotes": [
+        "There is no such switch that does it; being public is the effect of a route.",
+        "Attaching the gateway alone changes nothing until a route points at it.",
+        "Firewall rules filter traffic; they do not create a path to the internet.",
+        ""
+      ],
+      "takeaway": "Public is not a setting; it's a route."
+    },
+    {
+      "id": "aws.internet-gateway.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "The VPC has an internet gateway and the subnet routes `0.0.0.0/0` to it. A new server there still cannot reach the internet. What is the likely cause?",
+      "options": [
+        "The server has no public IP address",
+        "The server needs its own internet gateway",
+        "The gateway only allows incoming traffic",
+        "The `local` route blocks outgoing packets"
+      ],
+      "answer": 0,
+      "explanation": "The gateway swaps a server's private address for its public IP on the way out, and swaps it back on replies. With no public IP there is nothing to swap in, so the server cannot talk to the internet.",
+      "wrongNotes": [
+        "",
+        "One gateway serves the whole VPC and scales by itself.",
+        "The internet gateway works in both directions.",
+        "The local route only handles addresses inside the VPC."
+      ],
+      "takeaway": "Three things: gateway attached, route in place, public IP on the server."
+    },
+    {
+      "id": "aws.internet-gateway.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Users must reach your website, but nobody outside should be able to start a connection to the app servers. How do you place things?",
+      "options": [
+        "App servers in a public subnet, load balancer in a private one",
+        "Everything in public subnets, as the gateway blocks incoming calls",
+        "Load balancer in a public subnet, app servers in private ones",
+        "Everything in private subnets, with the gateway attached to the VPC"
+      ],
+      "answer": 2,
+      "explanation": "An internet gateway lets anyone start a connection to a server that has a public IP, limited only by firewall rules. So only the internet-facing part, the load balancer, goes in the public subnet. The app servers stay where no internet route reaches them.",
+      "wrongNotes": [
+        "This is backwards: users could not reach the load balancer, and the servers would be exposed.",
+        "An internet gateway is a two-way door; it does not block incoming connections.",
+        "",
+        "Without a route to the gateway, users could not reach the site at all."
+      ],
+      "takeaway": "Put the front desk in public and the back office in private."
+    }
+  ]
+}

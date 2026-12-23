@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.sticky-sessions",
+  "questions": [
+    {
+      "id": "aws.sticky-sessions.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does a load balancer with sticky sessions know which server a returning user belongs to?",
+      "options": [
+        "The user's password is linked to a server",
+        "Each server asks the others who has them",
+        "A cookie in the browser names the server",
+        "The balancer stores every user's session"
+      ],
+      "answer": 2,
+      "explanation": "On the first response, the load balancer adds a cookie that names the chosen server. The browser sends the cookie back with every request, so the balancer forwards the user to the same place until it expires.",
+      "wrongNotes": [
+        "The balancer does not look at logins; it only reads its cookie.",
+        "The servers are not involved in the choice; the balancer makes it.",
+        "",
+        "Session data stays on the server; the balancer only needs to know where to send requests."
+      ],
+      "takeaway": "The cookie is a cloakroom ticket for one particular server."
+    },
+    {
+      "id": "aws.sticky-sessions.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An app keeps shopping carts in each server's memory and uses sticky sessions. Server A crashes. What happens to its users?",
+      "options": [
+        "They reach another server with their carts intact",
+        "They reach another server, but their carts are gone",
+        "They get errors until server A has been repaired",
+        "They keep their carts, as the cookie contains them"
+      ],
+      "answer": 1,
+      "explanation": "Stickiness pins users to a server, but does not copy their data. The carts lived only in A's memory, so they vanished in the crash. A shared store such as ElastiCache would have kept them safe.",
+      "wrongNotes": [
+        "The cookie remembers a server, not the cart, which existed only in A's memory.",
+        "",
+        "The balancer sends them to a working server, so the site still answers.",
+        "The cookie only names the server and holds none of the cart's items."
+      ],
+      "takeaway": "Sticky sessions tie users to one server's fate."
+    },
+    {
+      "id": "aws.sticky-sessions.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "During a traffic spike, two new servers are added. The old servers stay overloaded while the new ones sit nearly idle. The app uses sticky sessions. What explains this?",
+      "options": [
+        "Existing users stay pinned to the old servers",
+        "New servers must copy all old sessions first",
+        "The balancer sends new users to old servers only",
+        "New servers refuse users who carry a cookie"
+      ],
+      "answer": 0,
+      "explanation": "Each existing user's cookie names an old server, so their requests keep going there. Only new users can be placed on the new machines. With sessions in a shared store, any server can take any request and the load spreads freely.",
+      "wrongNotes": [
+        "",
+        "Sessions are never copied between servers in this setup.",
+        "New users can be sent to the new servers; it is the existing ones who cannot move.",
+        "The servers don't refuse anyone; the balancer never sends those users to them."
+      ],
+      "takeaway": "You can add lanes, but pinned cars won't change lane."
+    }
+  ]
+}

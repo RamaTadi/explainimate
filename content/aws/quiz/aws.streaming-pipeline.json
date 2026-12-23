@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.streaming-pipeline",
+  "questions": [
+    {
+      "id": "aws.streaming-pipeline.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Clicks flow through Kinesis and Firehose into S3, and a dashboard queries the files with Athena. How fresh is the dashboard?",
+      "options": [
+        "Instant, because Kinesis handles each event as it comes",
+        "A day behind, because the files are split up by date",
+        "Minutes behind, mainly because Firehose buffers events",
+        "Hours behind, because Athena has to load the data first"
+      ],
+      "answer": 2,
+      "explanation": "Firehose collects events until a size or time limit is reached, and only then writes a file. The dashboard also waits for its next refresh. The stream itself adds less than a second.",
+      "wrongNotes": [
+        "The stream is fast, but the dashboard reads files that are written later in batches.",
+        "Date prefixes only organise the files; new files keep arriving throughout the day.",
+        "",
+        "Athena queries files where they are, and each query takes seconds."
+      ],
+      "takeaway": "The stream runs, the buffer waits, so the dashboard is minutes fresh."
+    },
+    {
+      "id": "aws.streaming-pipeline.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "The same pipeline must now raise an alert within seconds when checkout errors jump. What is the best addition?",
+      "options": [
+        "A dashboard that refreshes itself every second",
+        "A nightly job that counts the errors held in S3",
+        "A second bucket that holds nothing but the errors",
+        "A second reader on the stream that counts errors"
+      ],
+      "answer": 3,
+      "explanation": "A Kinesis stream lets several independent readers consume the same events. A stream-processing app can count errors as they pass, without waiting for files. The path to S3 stays exactly as it was.",
+      "wrongNotes": [
+        "It would still query files that arrive a minute or more late.",
+        "That would find the problem hours after customers did.",
+        "Files must still pass through the buffer first, so this is no faster.",
+        ""
+      ],
+      "takeaway": "Need seconds? Read the stream. Need history? Read the files."
+    },
+    {
+      "id": "aws.streaming-pipeline.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "To get fresher data, a team cuts the Firehose buffer to a very short time. Data arrives sooner, but Athena queries become slow. Why?",
+      "options": [
+        "S3 now holds a great many tiny files",
+        "Athena must wait until the buffer is full",
+        "Kinesis now sends each event twice to S3",
+        "Short buffers turn off the date prefixes"
+      ],
+      "answer": 0,
+      "explanation": "A short buffer closes a file after only a few events. Opening and reading thousands of small files takes Athena longer than reading a few large ones. Buffer length is therefore a trade between freshness and query speed.",
+      "wrongNotes": [
+        "",
+        "Athena reads finished files from S3 and does not know about the buffer.",
+        "Buffer length does not duplicate events; it changes how many go into each file.",
+        "Files are still written under date prefixes, only more often."
+      ],
+      "takeaway": "Shorter buffer: fresher data, more crumbs to sweep up."
+    },
+    {
+      "id": "aws.streaming-pipeline.mcq4",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In this pipeline, why are events stored in S3 as Parquet files split by date?",
+      "options": [
+        "So each event can be edited in place after it is stored",
+        "So each query reads only the columns and days it needs",
+        "So Kinesis can read the events back into the stream",
+        "So the files can be opened without any table definition"
+      ],
+      "answer": 1,
+      "explanation": "Parquet stores data by column, so a query can skip the columns it does not use. Date prefixes let it skip whole days. Athena bills by data scanned, so reading less is both faster and cheaper.",
+      "wrongNotes": [
+        "S3 objects cannot be edited in place, and stored events are not meant to change.",
+        "",
+        "The flow goes from the stream to S3, not back again.",
+        "Athena still uses a Glue table that describes the columns and partitions."
+      ],
+      "takeaway": "Column files plus date folders: read less, wait less, pay less."
+    }
+  ]
+}

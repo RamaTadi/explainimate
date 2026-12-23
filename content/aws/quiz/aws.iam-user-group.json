@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.iam-user-group",
+  "questions": [
+    {
+      "id": "aws.iam-user-group.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Carol is in two IAM groups. `developers` may manage dev servers and `auditors` may read audit logs. What can she do?",
+      "options": [
+        "Both: manage dev servers and read audit logs",
+        "Only what both groups have in common",
+        "Only what the first group she joined allows",
+        "Nothing until she picks one group at sign-in"
+      ],
+      "answer": 0,
+      "explanation": "A user inherits the policies of every group they belong to, and the results are combined. So Carol gets the union of both sets of permissions.",
+      "wrongNotes": [
+        "",
+        "Group permissions are added together, not reduced to their overlap.",
+        "Joining order does not matter; every group's policies apply.",
+        "Groups are not something you switch between; membership applies all the time."
+      ],
+      "takeaway": "More groups, more permissions: a user gets the union."
+    },
+    {
+      "id": "aws.iam-user-group.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Bob moves from the developers team to the auditors team. Permissions are managed through IAM groups. What is the cleanest change?",
+      "options": [
+        "Edit the developers group's policy to allow audits",
+        "Attach audit policies directly to Bob's user",
+        "Move Bob's user from one group to the other",
+        "Give Bob the password of the auditors group"
+      ],
+      "answer": 2,
+      "explanation": "Policies live on the group and members inherit them. Changing Bob's membership removes the old permissions and adds the new ones in one step, without touching anyone else.",
+      "wrongNotes": [
+        "That would change the access of everyone still in the developers group.",
+        "He would keep his developer access, and one-off user policies soon become messy.",
+        "",
+        "A group is only a container; it has no password and nobody signs in as one."
+      ],
+      "takeaway": "Permissions live on the group; people just move between groups."
+    },
+    {
+      "id": "aws.iam-user-group.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A user's access key was pushed to a public repository a year ago. The user has changed their password since. Is the account safe?",
+      "options": [
+        "No, but only if the user has no MFA on sign-in",
+        "No, the access key still works until it is deleted",
+        "Yes, changing the password also resets the keys",
+        "Yes, access keys expire on their own in a year"
+      ],
+      "answer": 1,
+      "explanation": "A user can have two separate long-term credentials: a password for the Console website, and access keys for code and the command line. Neither expires on its own here, so the leaked key must be deleted or rotated.",
+      "wrongNotes": [
+        "MFA protects the Console sign-in; the leaked key signs API requests without that prompt.",
+        "",
+        "The password and the access keys are separate credentials; changing one leaves the other alone.",
+        "Access keys never expire by themselves, which is why leaked ones are so dangerous."
+      ],
+      "takeaway": "Password and access key are two separate doors; locking one leaves the other open."
+    }
+  ]
+}

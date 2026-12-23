@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.page-table",
+  "questions": [
+    {
+      "id": "cs.page-table.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Pages are 1000 units big. The page table says page 3 is in frame 6. Which physical address does virtual address 3725 map to?",
+      "options": [
+        "3725",
+        "6725",
+        "6000",
+        "9725"
+      ],
+      "answer": 1,
+      "explanation": "Split the address: 3725 is page 3, offset 725. The table says page 3 is in frame 6, so the 3 becomes a 6. The offset stays the same, because pages and frames have the same size.",
+      "wrongNotes": [
+        "This skips translation; the page number must be replaced by the frame number.",
+        "",
+        "This drops the offset, but byte 725 of the page is byte 725 of the frame.",
+        "This adds 3 and 6, but the frame number replaces the page number."
+      ],
+      "takeaway": "Swap the page for the frame; keep the offset."
+    },
+    {
+      "id": "cs.page-table.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A program uses an address whose page-table entry has its valid bit set to 0. What does the MMU do?",
+      "options": [
+        "It traps into the OS, which decides what to do",
+        "It loads the missing page from disk by itself",
+        "It picks a free frame and marks the entry valid",
+        "It uses the frame number that is left in the entry"
+      ],
+      "answer": 0,
+      "explanation": "The valid bit says whether the page is in RAM right now. With 0, the MMU can't produce an address, so it makes a forced jump into the OS. The OS either loads the missing page or ends the program.",
+      "wrongNotes": [
+        "",
+        "The MMU only translates; fetching a page from disk is the OS's job.",
+        "Handing out frames is a decision for the OS, and the page's contents must be loaded too.",
+        "Valid 0 means the page is not in RAM now, so that number can't be trusted."
+      ],
+      "takeaway": "The MMU translates; when it can't, it calls the OS."
+    },
+    {
+      "id": "cs.page-table.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "The OS wants to evict a page and can skip writing it to disk if its contents were not changed. Which part of the page-table entry tells it that?",
+      "options": [
+        "The permission bits",
+        "The accessed bit",
+        "The valid bit",
+        "The dirty bit"
+      ],
+      "answer": 3,
+      "explanation": "The dirty bit is set when a page has been written since it was loaded. If it is clear, the copy in RAM is unchanged, so it doesn't need to be saved. If it is set, the new contents must be written out first.",
+      "wrongNotes": [
+        "These say whether the page may be written, not whether anyone did so.",
+        "This records whether the page was used recently, and reading alone sets it too.",
+        "This says whether the page is in RAM, not whether it was changed there.",
+        ""
+      ],
+      "takeaway": "Dirty means \"written on\", so save it before you throw it out."
+    }
+  ]
+}

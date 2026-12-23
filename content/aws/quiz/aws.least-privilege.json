@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.least-privilege",
+  "questions": [
+    {
+      "id": "aws.least-privilege.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "An app only reads files from the `reports` bucket. Which permission follows least privilege?",
+      "options": [
+        "`s3:*` on `reports/*`",
+        "`s3:GetObject` on `*`",
+        "`s3:GetObject` on `reports/*`",
+        "`s3:*` on `*`"
+      ],
+      "answer": 2,
+      "explanation": "Least privilege narrows both parts: only the needed action and only the needed resource. Reading files needs `GetObject`, and only on `reports`. Everything else stays denied by default.",
+      "wrongNotes": [
+        "The bucket is right, but the app could also delete and overwrite files it only reads.",
+        "The action is right, but the app could read every other bucket too.",
+        "",
+        "This works, but it lets a leak or bug destroy every file in every bucket."
+      ],
+      "takeaway": "Shrink both halves: which action, and on which thing."
+    },
+    {
+      "id": "aws.least-privilege.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You replace an app's `s3:*` on everything with exactly the calls it really makes. What changes?",
+      "options": [
+        "The app runs faster, since AWS checks fewer rules",
+        "The app works as before, but a leak does less damage",
+        "The app can no longer leak its credentials",
+        "The app breaks, since AWS needs the wider access"
+      ],
+      "answer": 1,
+      "explanation": "The removed permissions were never used, so the app notices nothing. But an attacker or a bug can only do what the identity is allowed to do. That limit on damage is called the blast radius.",
+      "wrongNotes": [
+        "Speed is not the point; the gain is a smaller blast radius.",
+        "",
+        "Credentials can still leak; what shrinks is what a thief can do with them.",
+        "Permissions the app never used are not missed when they are gone."
+      ],
+      "takeaway": "Unused permissions help only the attacker."
+    },
+    {
+      "id": "aws.least-privilege.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "After tightening a role, one real feature fails with \"access denied\" on `s3:PutObject`. What is the right response?",
+      "options": [
+        "Restore the old `s3:*` policy to be safe",
+        "Attach an admin policy until it is reviewed",
+        "Remove the feature, as it breaks the principle",
+        "Add that one action on the bucket it needs"
+      ],
+      "answer": 3,
+      "explanation": "Least privilege means exactly what is needed: no more, but also no less. The error names the missing action, so grant just that, on just that resource. This is a normal step when tightening permissions.",
+      "wrongNotes": [
+        "This brings back all the risk to fix one missing permission.",
+        "Temporary wide access is often forgotten and gives far more than needed.",
+        "Least privilege includes everything the job needs; this action is needed.",
+        ""
+      ],
+      "takeaway": "Access denied on a real need? Add one brick, don't knock down the wall."
+    }
+  ]
+}

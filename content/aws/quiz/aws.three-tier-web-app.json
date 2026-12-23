@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.three-tier-web-app",
+  "questions": [
+    {
+      "id": "aws.three-tier-web-app.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a three-tier web app, what are the three tiers?",
+      "options": [
+        "Public, private and VPN",
+        "Cache, queue and backup",
+        "Dev, test and production",
+        "Web, app logic and data"
+      ],
+      "answer": 3,
+      "explanation": "The web tier serves pages, the app tier runs the business logic, and the data tier is the database. Splitting them lets each one be scaled and protected separately. On AWS, each tier is spread over two Availability Zones.",
+      "wrongNotes": [
+        "These describe kinds of network access, not the parts of an app.",
+        "These may be added to a design, but they are not its three tiers.",
+        "Those are environments, and each could hold all three tiers.",
+        ""
+      ],
+      "takeaway": "Show it, think about it, store it: web, app, data."
+    },
+    {
+      "id": "aws.three-tier-web-app.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You chain security groups in a three-tier app. Which source should the database's group allow?",
+      "options": [
+        "Only the web servers' group",
+        "The public load balancer's group",
+        "Only the app servers' group",
+        "Every address inside the VPC"
+      ],
+      "answer": 2,
+      "explanation": "Each tier accepts traffic only from the tier directly in front of it. The app servers are the only ones that query the database. An attacker who gets into a web server still cannot connect to the database directly.",
+      "wrongNotes": [
+        "Web servers talk to the app tier, not directly to the database.",
+        "It passes visitors to web servers and never needs the database.",
+        "",
+        "It works, but any compromised machine in the network could then reach the data."
+      ],
+      "takeaway": "Each tier opens its door only to the neighbour in front."
+    },
+    {
+      "id": "aws.three-tier-web-app.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A web tier runs on two servers behind a load balancer. Users upload photos, but each photo then appears only on some page loads. What is the design mistake?",
+      "options": [
+        "The load balancer needs to be a private one",
+        "Photos are saved on one server's own disk",
+        "The database is missing a standby copy",
+        "The servers sit in two different zones"
+      ],
+      "answer": 1,
+      "explanation": "The photo exists only on the server that received it. When the balancer picks the other server, the photo is missing. Servers should be stateless: uploads go to a shared store such as S3, so any server can answer any request.",
+      "wrongNotes": [
+        "The public balancer is right for visitors, and it does not affect where files are kept.",
+        "",
+        "A standby helps when the primary fails; it does not make photos come and go.",
+        "Two zones are what you want; the servers just need to share their files."
+      ],
+      "takeaway": "Keep nothing on a server that you'd miss if another one answered."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.views",
+  "questions": [
+    {
+      "id": "sql.views.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does an ordinary view store?",
+      "options": [
+        "A copy of the result rows",
+        "The rows changed since last time",
+        "Only the text of its query",
+        "An index on the base table"
+      ],
+      "answer": 2,
+      "explanation": "A view is a saved query with a name. When you select from it, the database runs that query on the real tables. It has no rows of its own.",
+      "wrongNotes": [
+        "That describes a materialized view, which keeps a snapshot on disk.",
+        "A view tracks nothing; it reruns its query on every read.",
+        "",
+        "An index is a separate structure for speed; a view is just a named query."
+      ],
+      "takeaway": "A view is a saved question, not a saved answer."
+    },
+    {
+      "id": "sql.views.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`big_orders` is a view and `big_orders_snap` is a materialized view of the same query. A matching order is added to `orders`. Which one shows it on the next read, with no other step?",
+      "options": [
+        "Only the view",
+        "Only the materialized view",
+        "Both, straight away",
+        "Neither, until a refresh"
+      ],
+      "answer": 0,
+      "explanation": "The view reruns its query, so it reads `orders` as it is now. The materialized view returns rows that were stored earlier. It shows the new order only after `REFRESH MATERIALIZED VIEW`.",
+      "wrongNotes": [
+        "",
+        "This is reversed: the materialized one shows stored rows from its last refresh.",
+        "The materialized view does not follow new data until it is refreshed.",
+        "A plain view has nothing to refresh; it reads the live table each time."
+      ],
+      "takeaway": "A view is a window; a materialized view is a photo."
+    },
+    {
+      "id": "sql.views.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A dashboard of daily totals runs a query that takes minutes. Many people open it, and numbers up to an hour old are fine. What suits it best?",
+      "options": [
+        "An ordinary view, read by each person",
+        "A materialized view, never refreshed",
+        "An ordinary view, refreshed every hour",
+        "A materialized view, refreshed every hour"
+      ],
+      "answer": 3,
+      "explanation": "A materialized view does the slow work once and stores the result, so reads are fast. The price is that the data is as old as the last refresh. An hourly refresh fits what this dashboard can tolerate.",
+      "wrongNotes": [
+        "A view reruns the slow query on every read, so everyone would wait for minutes.",
+        "Its rows would stay frozen, so the totals would soon be far more than an hour old.",
+        "There is nothing to refresh: an ordinary view stores no rows.",
+        ""
+      ],
+      "takeaway": "Slow query, slightly old data is fine: store the answer and refresh it."
+    },
+    {
+      "id": "sql.views.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A slow report query is wrapped in an ordinary view to make it faster. Reading the view is just as slow. Why?",
+      "options": [
+        "Each read of the view first refreshes its rows",
+        "Each read of the view runs the full query again",
+        "The view gets faster only after several reads",
+        "The view copies the whole table before it filters"
+      ],
+      "answer": 1,
+      "explanation": "A view gives a query a short name; it does not save its result. The same joins and filters run every time. To skip that work you need stored results, which is what a materialized view gives.",
+      "wrongNotes": [
+        "An ordinary view stores no rows, so there is nothing to refresh.",
+        "",
+        "A view does not save results between reads, so repeating does not help.",
+        "No copy is made; the saved query simply runs on the base table."
+      ],
+      "takeaway": "A view shortens what you type, not what the database does."
+    }
+  ]
+}

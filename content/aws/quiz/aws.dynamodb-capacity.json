@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.dynamodb-capacity",
+  "questions": [
+    {
+      "id": "aws.dynamodb-capacity.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A provisioned table is set to 100 write units and has no unused capacity. A sudden spike needs 300. What happens to the extra writes?",
+      "options": [
+        "They are accepted, and the bill grows to match",
+        "They are queued by the table and written later",
+        "They are throttled, meaning refused with an error",
+        "They are accepted, but each write takes longer"
+      ],
+      "answer": 2,
+      "explanation": "Provisioned mode reserves a fixed amount of work per second. Requests beyond it are refused, and the AWS library in your code retries after a pause. Users may see delays or failures.",
+      "wrongNotes": [
+        "Paying per request and absorbing spikes is what on-demand mode does.",
+        "DynamoDB does not hold them; the SDK in your app may retry after a pause.",
+        "",
+        "The table does not stretch its capacity; requests over the limit are refused."
+      ],
+      "takeaway": "Provisioned is a fixed number of seats: when they are full, you wait outside."
+    },
+    {
+      "id": "aws.dynamodb-capacity.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A provisioned table has auto scaling on, yet a sudden spike still causes throttling. Why?",
+      "options": [
+        "Auto scaling reacts to metrics over minutes, so it lags",
+        "Auto scaling only works in on-demand mode, so it is idle",
+        "Auto scaling raises only storage, so writes stay limited",
+        "Auto scaling needs an engineer to approve each increase"
+      ],
+      "answer": 0,
+      "explanation": "Auto scaling watches usage over some minutes before raising the setting. A spike that arrives in seconds hits the old limit first. It suits gradual changes, such as a daily rise and fall, not sudden bursts.",
+      "wrongNotes": [
+        "",
+        "Auto scaling belongs to provisioned mode; on-demand has no setting to raise.",
+        "It adjusts read and write capacity, not storage size.",
+        "It changes capacity on its own; the issue is how quickly it notices."
+      ],
+      "takeaway": "Auto scaling climbs stairs; a spike takes the lift."
+    },
+    {
+      "id": "aws.dynamodb-capacity.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A new app has unpredictable traffic and is often idle. Which capacity mode fits, and why?",
+      "options": [
+        "On-demand, as each request costs less than when provisioned",
+        "Provisioned, as you pay nothing in hours without traffic",
+        "Provisioned, as it follows the traffic with no setting at all",
+        "On-demand, as you pay per request and spikes are absorbed"
+      ],
+      "answer": 3,
+      "explanation": "On-demand reserves nothing, so an idle table costs almost nothing for requests, and a spike does not hit a set limit. Its higher price per request matters only when traffic is steady and heavy. Then provisioned becomes cheaper.",
+      "wrongNotes": [
+        "Each request costs more in on-demand; it wins here because there is no idle capacity to pay for.",
+        "Provisioned capacity is billed every hour, used or not.",
+        "That describes on-demand; provisioned needs a capacity setting.",
+        ""
+      ],
+      "takeaway": "Taxi for rare, unpredictable trips; your own car for the daily commute."
+    },
+    {
+      "id": "aws.dynamodb-capacity.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A 1 RCU read covers up to 4 KB, strongly consistent. What does reading one 6 KB item cost, strongly and then eventually consistent?",
+      "options": [
+        "1 RCU, then 2 RCU",
+        "2 RCU, then 1 RCU",
+        "1.5 RCU, then 1.5 RCU",
+        "6 RCU, then 3 RCU"
+      ],
+      "answer": 1,
+      "explanation": "A 6 KB item needs two 4 KB pieces, so a strongly consistent read costs 2 units. An eventually consistent read, which may be a moment behind, costs half of that. Accepting slightly old data makes reads cheaper.",
+      "wrongNotes": [
+        "Eventually consistent reads are the cheaper kind, and 6 KB does not fit in a single unit.",
+        "",
+        "Units are rounded up per 4 KB, and the two kinds of read do not cost the same.",
+        "One read unit covers up to 4 KB, not 1 KB."
+      ],
+      "takeaway": "Round up to 4 KB pieces; accept a slightly old answer and pay half."
+    }
+  ]
+}

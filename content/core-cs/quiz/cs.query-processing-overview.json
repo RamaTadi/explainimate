@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.query-processing-overview",
+  "questions": [
+    {
+      "id": "cs.query-processing-overview.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which part of the database decides whether to use an index or read the whole table?",
+      "options": [
+        "The parser",
+        "The executor",
+        "The catalog",
+        "The optimiser"
+      ],
+      "answer": 3,
+      "explanation": "SQL says what you want, not how to get it. The optimiser lists possible plans, estimates the cost of each from table statistics and picks the cheapest. The executor then carries it out.",
+      "wrongNotes": [
+        "The parser checks the grammar and builds a tree; it doesn't choose how to fetch the data.",
+        "The executor runs the plan it is given; the choice was made before.",
+        "The catalog is a record of tables, columns and indexes, not something that makes decisions.",
+        ""
+      ],
+      "takeaway": "Parser reads, optimiser chooses, executor does."
+    },
+    {
+      "id": "cs.query-processing-overview.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A table has an index on `status`, and 95% of its rows have `status = 'done'`. For `SELECT * FROM jobs WHERE status = 'done'`, why might the optimiser skip the index?",
+      "options": [
+        "Reading most rows via the index costs more than a scan",
+        "An index can't be used when all columns are selected",
+        "The parser removes the index when the query is simple",
+        "Indexes can only be used on columns with unique values"
+      ],
+      "answer": 0,
+      "explanation": "The optimiser compares estimated costs, mostly the number of pages to read. An index saves work when few rows match. When nearly every row matches, going through the index and fetching each row adds effort, so a plain scan is cheaper.",
+      "wrongNotes": [
+        "",
+        "The rows can still be fetched through the index; the cost is what matters.",
+        "The parser doesn't deal with indexes, and simple queries use them all the time.",
+        "An index works on repeated values too; it just helps less when many rows match."
+      ],
+      "takeaway": "An index finds a needle; for the whole haystack, just scan."
+    },
+    {
+      "id": "cs.query-processing-overview.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A query suddenly gets slow after a table has grown from 100 rows to millions. `EXPLAIN ANALYZE` shows an estimate of 100 rows but millions of actual rows. What is the likely cause?",
+      "options": [
+        "The catalog lost the table, so it was searched for",
+        "Stale statistics led the optimiser to a bad plan",
+        "A typing error made the parser build the wrong tree",
+        "The executor ignored the plan and scanned the table"
+      ],
+      "answer": 1,
+      "explanation": "The optimiser doesn't count the rows for each query; it relies on stored statistics. If they still describe the small table, its cost estimates are far off. A plan that suits 100 rows can be terrible for millions.",
+      "wrongNotes": [
+        "If the table were missing from the catalog, the query would give an error.",
+        "",
+        "A typo would make the query fail at the start, not run slowly.",
+        "The executor follows the chosen plan; it was the plan itself that was poor."
+      ],
+      "takeaway": "Old statistics, wrong estimate, bad plan."
+    }
+  ]
+}

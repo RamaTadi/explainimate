@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.tls-handshake",
+  "questions": [
+    {
+      "id": "cs.tls-handshake.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Someone on a café Wi-Fi records all the traffic between a browser and an `https` site, including the handshake. Why can they not read the pages?",
+      "options": [
+        "They cannot compute the shared secret from the recorded key shares",
+        "They cannot record the key shares, as these are sent encrypted",
+        "They cannot see any packets, as TLS hides them from the network",
+        "They cannot open the server's certificate, which holds the key"
+      ],
+      "answer": 0,
+      "explanation": "Each side sends its half of a key exchange and combines it with a secret part it never sends. Both reach the same shared secret, but the two visible halves are not enough to compute it. All later traffic is encrypted with keys made from that secret.",
+      "wrongNotes": [
+        "",
+        "The shares do travel in the open; what matters is that they are not enough.",
+        "The packets are visible; it is their contents that are encrypted.",
+        "The certificate is public and holds a public key, not the secret used for the traffic."
+      ],
+      "takeaway": "Both key shares can be seen; the secret they produce cannot."
+    },
+    {
+      "id": "cs.tls-handshake.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An attacker sits between a browser and `bank.example` and sends the browser the bank's real certificate. Why does the attack still fail?",
+      "options": [
+        "They cannot get the bank's certificate, which is kept secret",
+        "They cannot sign the handshake without the bank's private key",
+        "They cannot copy a certificate without changing its signature",
+        "They cannot send a certificate, as the browser has it stored"
+      ],
+      "answer": 1,
+      "explanation": "A certificate only says that a certain public key belongs to `bank.example`. The server must also sign the handshake with the matching private key, and only the bank has that. The browser checks the signature and stops with a warning if it fails.",
+      "wrongNotes": [
+        "Certificates are public and are sent to every visitor.",
+        "",
+        "A copy is identical, signature included; copying is not what stops them.",
+        "The server sends its certificate in the handshake; browsers store trusted authorities."
+      ],
+      "takeaway": "The certificate is the ID card; the signature proves the card is yours."
+    },
+    {
+      "id": "cs.tls-handshake.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "After the handshake, why does TLS switch from public-key maths to symmetric keys?",
+      "options": [
+        "Symmetric encryption needs no secret, so nothing can leak",
+        "Public-key maths can be used only once per certificate",
+        "Symmetric encryption is far faster for large amounts of data",
+        "Public-key maths cannot protect data sent by the client"
+      ],
+      "answer": 2,
+      "explanation": "Public-key methods let two strangers agree on a secret and prove identity, but they are slow. Once both sides share a secret, symmetric encryption can protect the data much faster. TLS uses each for what it does best.",
+      "wrongNotes": [
+        "Symmetric keys are secret, and the handshake exists to agree on them safely.",
+        "The same key pair serves many handshakes; the limit is speed.",
+        "",
+        "It can work for both sides, but it is too slow for bulk traffic."
+      ],
+      "takeaway": "Public-key maths to meet, symmetric keys to talk."
+    },
+    {
+      "id": "cs.tls-handshake.mcq4",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "A browser receives a certificate for `shop.example`. What does it check before trusting it?",
+      "options": [
+        "The server that sent it is close by, fast, and has been visited before",
+        "The key inside it is secret, unused, and known only to the browser",
+        "The page it came with contains no scripts, forms or outside images",
+        "A trusted authority signed it, the name matches, and it is in date"
+      ],
+      "answer": 3,
+      "explanation": "The certificate says \"this public key belongs to `shop.example`\". That claim is worth something only if a trusted authority signed it, it names the site you asked for, and it has not expired. The browser then uses that key to verify the handshake signature.",
+      "wrongNotes": [
+        "None of these prove identity; a first visit to a distant site can be perfectly safe.",
+        "The key in a certificate is public; only its private partner is secret.",
+        "TLS proves who the server is and says nothing about what the page contains.",
+        ""
+      ],
+      "takeaway": "Check a certificate like an ID: who issued it, whose name, still valid?"
+    }
+  ]
+}

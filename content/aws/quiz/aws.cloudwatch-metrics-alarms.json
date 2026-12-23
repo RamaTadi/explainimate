@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.cloudwatch-metrics-alarms",
+  "questions": [
+    {
+      "id": "aws.cloudwatch-metrics-alarms.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An alarm fires when average CPU is above 80% for 3 periods of 5 minutes in a row. CPU averages 95% for one period, then 40%. What happens?",
+      "options": [
+        "The alarm fires, as 95% is far above the limit",
+        "The alarm fires only once the CPU drops to 40%",
+        "The alarm stays OK, as the breach did not last",
+        "The alarm moves to INSUFFICIENT_DATA for a while"
+      ],
+      "answer": 2,
+      "explanation": "The rule needs three breaching periods in a row, and only one breached. Short CPU spikes are normal, so requiring them to last filters out noise. The price is that a real problem takes longer to raise the alarm.",
+      "wrongNotes": [
+        "How far the value goes over does not matter; the rule asks for three breaches in a row.",
+        "Dropping below the limit is what ends a breach, not what triggers the alarm.",
+        "",
+        "That state means data points are missing, and here every period has data."
+      ],
+      "takeaway": "One spike is noise; several in a row is news."
+    },
+    {
+      "id": "aws.cloudwatch-metrics-alarms.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An alarm on a stopped instance's CPU shows INSUFFICIENT_DATA. What does this mean?",
+      "options": [
+        "There are too few data points to decide on a state",
+        "The alarm rule is invalid and has to be rewritten",
+        "The CPU is so low that it is counted as a failure",
+        "The account has reached its limit on stored metrics"
+      ],
+      "answer": 0,
+      "explanation": "An alarm compares data points against a condition. A stopped instance sends no CPU data, so the alarm cannot say whether the condition is met. It reports that honestly rather than guessing OK or ALARM.",
+      "wrongNotes": [
+        "",
+        "The rule can be perfectly fine; it just has nothing to evaluate.",
+        "A low but reported value would simply be OK for a high-CPU alarm.",
+        "This state describes one alarm's missing data points, not an account limit."
+      ],
+      "takeaway": "No data is not good news: it is its own state."
+    },
+    {
+      "id": "aws.cloudwatch-metrics-alarms.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does a CloudWatch alarm usually get an email to the on-call engineer?",
+      "options": [
+        "It writes to a dashboard, which emails viewers",
+        "It asks the CloudWatch agent to send the email",
+        "It adds an event to CloudTrail, which emails it",
+        "It publishes to an SNS topic they subscribe to"
+      ],
+      "answer": 3,
+      "explanation": "When an alarm changes state it can run actions. The common one is to publish to an SNS topic, a service that passes messages on to all subscribers by email, SMS or pager. Other actions can scale a group or recover an instance.",
+      "wrongNotes": [
+        "Dashboards show graphs to people who look at them; they do not send messages.",
+        "The agent sends metrics and logs from an instance into CloudWatch; it does not notify people.",
+        "CloudTrail records API calls for auditing and does not deliver alerts.",
+        ""
+      ],
+      "takeaway": "The alarm detects; SNS shouts."
+    }
+  ]
+}

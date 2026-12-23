@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.swapping-and-mmap",
+  "questions": [
+    {
+      "id": "cs.swapping-and-mmap.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A program calls `mmap` on a 10 GB file. How much of the file has been read from disk when the call returns?",
+      "options": [
+        "None of the file's contents yet",
+        "All 10 GB, copied into a buffer",
+        "As much as fits in the free RAM",
+        "The first half, ready for reading in order"
+      ],
+      "answer": 0,
+      "explanation": "`mmap` only makes a range of addresses stand for the file. The first touch of a byte whose page is not in RAM causes a page fault, and the OS then loads that one page. This is why huge files can be opened so quickly.",
+      "wrongNotes": [
+        "",
+        "Copying into your own buffer is how `read()` works; mapping only sets up addresses.",
+        "The OS does not fill RAM ahead; pages come in when they are touched.",
+        "Nothing is split or preloaded by the mapping itself."
+      ],
+      "takeaway": "mmap promises the file now and fetches pages only when touched."
+    },
+    {
+      "id": "cs.swapping-and-mmap.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "How does classic swapping differ from paging?",
+      "options": [
+        "Swapping moves data to disk; paging moves data only within RAM",
+        "Swapping moves a whole process; paging moves small pieces",
+        "Swapping moves small pieces; paging moves a whole process",
+        "Swapping is done by programs; paging is done by the OS"
+      ],
+      "answer": 1,
+      "explanation": "Both free RAM by using the disk. Classic swapping copies out an entire idle process and must bring it back before it can run. Paging moves single fixed-size pages, and only those needed, which is why modern systems prefer it.",
+      "wrongNotes": [
+        "Paging also uses the disk; what differs is the size of what is moved.",
+        "",
+        "The two are switched round: a page is the small, fixed-size piece.",
+        "The OS does both, and programs do not normally notice either."
+      ],
+      "takeaway": "Swapping moves the whole house; paging moves one box at a time."
+    },
+    {
+      "id": "cs.swapping-and-mmap.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An app untouched for an hour freezes for a moment when you click it, then runs normally. What is the likely cause?",
+      "options": [
+        "Its idle memory was deleted, so the app is starting afresh",
+        "Its files were memory-mapped, so each click rereads them all",
+        "Its process was given a new address space when you clicked",
+        "Its idle memory was moved to disk and is being copied back"
+      ],
+      "answer": 3,
+      "explanation": "When RAM was needed elsewhere, the OS copied the app's idle memory to swap space, a reserved area on disk. Your click needs that memory again, so it must be read back. Disk is far slower than RAM, and you feel that as a stall.",
+      "wrongNotes": [
+        "Swapped memory is saved, not deleted, so the app continues where it was.",
+        "Mapped pages stay in RAM after the first touch, and only touched pages are read.",
+        "The address space is unchanged; only where its pages are stored had changed.",
+        ""
+      ],
+      "takeaway": "Idle memory can be parked on disk, and you pay when you come back."
+    },
+    {
+      "id": "cs.swapping-and-mmap.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Two processes map the same large file with `mmap` and both read it. How many copies of a page they both use are in RAM?",
+      "options": [
+        "Two, as each process has a private address space",
+        "Two, as the second fault reads the page from disk again",
+        "One, as both map to the same RAM page",
+        "None, as mapped files are read straight from disk"
+      ],
+      "answer": 2,
+      "explanation": "Mapping connects addresses in each process to pages of the file. When both use the same page, the OS lets both point at the single copy in RAM. With `read()`, each process would have its own extra copy in a buffer.",
+      "wrongNotes": [
+        "The addresses are private, but two of them can lead to the same page in RAM.",
+        "The page is already in RAM, so the OS just points the second process at it.",
+        "",
+        "A touched page is loaded into RAM, and further reads come from there."
+      ],
+      "takeaway": "Private addresses, shared page: two maps can point at one place."
+    }
+  ]
+}

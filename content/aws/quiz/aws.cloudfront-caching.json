@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.cloudfront-caching",
+  "questions": [
+    {
+      "id": "aws.cloudfront-caching.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "You upload a fixed `app.js` to your S3 origin, but users behind CloudFront still get the old file. What is the most likely reason?",
+      "options": [
+        "S3 refuses to replace a file that a CDN is reading",
+        "CloudFront pushes changes from the origin only at night",
+        "Edges are serving their stored copy until its TTL ends",
+        "The users' requests bypass the edge and go to S3"
+      ],
+      "answer": 2,
+      "explanation": "An edge keeps serving its copy for a set time, the TTL (time to live), without asking the origin. Changing the file at the origin does not notify the edges. Only when the TTL runs out does an edge ask whether the file changed.",
+      "wrongNotes": [
+        "S3 replaced the file fine; the old version lives on in the edge caches, not in the bucket.",
+        "CloudFront is not told about origin changes at all; it checks again only when its copy expires.",
+        "",
+        "Going straight to S3 would give them the new file; it is the edge copy that is stale."
+      ],
+      "takeaway": "The edge trusts its copy until the timer runs out; nobody tells it that the origin changed."
+    },
+    {
+      "id": "aws.cloudfront-caching.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A team deploys new JavaScript several times a day and wants users to get it at once. Which routine approach fits best?",
+      "options": [
+        "Give each build a new file name, with a short TTL on the HTML",
+        "Keep one file name and invalidate `/*` after every deploy",
+        "Keep one file name and give it a TTL of a whole year",
+        "Give each build a new file name, with a long TTL on the HTML"
+      ],
+      "answer": 0,
+      "explanation": "A new name such as `app.v2.js` is a brand-new object to the cache, so the edge must fetch it fresh. The HTML that points to it needs a short TTL so it picks up the new name quickly. The versioned files themselves never change, so they can be cached for very long.",
+      "wrongNotes": [
+        "",
+        "Invalidation works, but it takes time to spread and can cost money, so it suits occasional urgent fixes.",
+        "A long TTL on an unchanging name makes the stale period much worse.",
+        "If the HTML is cached for long, users keep loading the page that points to the old file name."
+      ],
+      "takeaway": "New content, new name: a cache cannot serve a stale copy of a file it has never seen."
+    },
+    {
+      "id": "aws.cloudfront-caching.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A cache policy is changed so the session cookie becomes part of the cache key. Every user has a different session cookie. What happens to a shared image?",
+      "options": [
+        "All users still share one copy, as the URL path is the same",
+        "The image is cached for longer, since the key is more precise",
+        "The image is served faster, since CloudFront knows each user",
+        "Each user gets a separate cached copy, so the hit ratio drops"
+      ],
+      "answer": 3,
+      "explanation": "The cache key is how an edge decides whether two requests want the same object. Adding a value that differs per user makes identical images look like different objects. Almost every request then misses and goes to the origin.",
+      "wrongNotes": [
+        "The path alone is only the default key; once the cookie is added, different cookies mean different objects.",
+        "How long a copy is kept comes from the TTL, not from what is in the cache key.",
+        "Knowing the user does not help; it forces a new trip to the origin for each of them.",
+        ""
+      ],
+      "takeaway": "Every extra value in the cache key splits the cache; include only what truly changes the response."
+    },
+    {
+      "id": "aws.cloudfront-caching.mcq4",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Where does CloudFront normally learn how long it may reuse a file?",
+      "options": [
+        "From the size of the file, with larger files kept longer",
+        "From the `Cache-Control` header that the origin sends",
+        "From how many users have asked the edge for the file",
+        "From the date on which the distribution was created"
+      ],
+      "answer": 1,
+      "explanation": "The origin sends a header such as `Cache-Control: max-age=86400`, meaning \"reuse this for one day\". CloudFront follows it within the minimum and maximum set in the cache policy. If the origin sends no header, a default TTL applies.",
+      "wrongNotes": [
+        "File size does not set the lifetime; the origin states it in a header.",
+        "",
+        "Popularity does not set the TTL; it only affects how many requests benefit from the copy.",
+        "The distribution's age is irrelevant; its cache policy only sets minimum, maximum and default limits."
+      ],
+      "takeaway": "The origin writes the best-before date; the edge respects it."
+    }
+  ]
+}

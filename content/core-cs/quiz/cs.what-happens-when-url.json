@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.what-happens-when-url",
+  "questions": [
+    {
+      "id": "cs.what-happens-when-url.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A browser opens `https://example.com/news`, with nothing cached. In what order do these steps happen?",
+      "options": [
+        "DNS, TCP, TLS, HTTP",
+        "TCP, DNS, TLS, HTTP",
+        "DNS, TLS, TCP, HTTP",
+        "DNS, TCP, HTTP, TLS"
+      ],
+      "answer": 0,
+      "explanation": "Each step needs the one before it. DNS turns the name into an address, and TCP connects to that address. TLS secures the connection, and only then is the HTTP request sent through it.",
+      "wrongNotes": [
+        "",
+        "TCP needs an IP address to connect to, and DNS is what provides it.",
+        "TLS runs inside a TCP connection, so TCP has to come first.",
+        "The request would then be sent unencrypted; TLS must be ready before it."
+      ],
+      "takeaway": "Find it, connect, secure it, ask."
+    },
+    {
+      "id": "cs.what-happens-when-url.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A page fails to load with the error that the certificate names a different site. Which steps had already worked?",
+      "options": [
+        "DNS only",
+        "DNS, TCP and HTTP",
+        "DNS and TCP",
+        "None, as the certificate is checked first"
+      ],
+      "answer": 2,
+      "explanation": "The server sends its certificate during the TLS handshake. That handshake runs inside a TCP connection, which was made to an address found through DNS. So both of those steps succeeded, and the HTTP request was never sent.",
+      "wrongNotes": [
+        "The certificate arrives over an open connection, so TCP must have worked too.",
+        "The browser stops during TLS, before it sends any HTTP request.",
+        "",
+        "The browser cannot get a certificate before it has found and reached the server."
+      ],
+      "takeaway": "The error tells you the step; every step before it worked."
+    },
+    {
+      "id": "cs.what-happens-when-url.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Users far from the server find a site slow, even for tiny pages. Why does distance matter so much?",
+      "options": [
+        "Each byte of the page is confirmed before the next is sent",
+        "Each setup step needs at least one round trip",
+        "Each router on the way must decrypt and encrypt the page",
+        "Each distant user is given a slower type of connection"
+      ],
+      "answer": 1,
+      "explanation": "DNS, TCP, TLS and HTTP each send a message and wait for the answer. A long distance makes every one of those waits longer, however small the page is. Caching, reusing connections and closer servers all cut the number or the length of these trips.",
+      "wrongNotes": [
+        "Many bytes travel together; the cost comes from the back-and-forth steps.",
+        "",
+        "Only the browser and the server hold the keys; routers just pass packets on.",
+        "The protocol is the same; a message simply takes longer to travel."
+      ],
+      "takeaway": "Slow pages are often about trips, not about size."
+    },
+    {
+      "id": "cs.what-happens-when-url.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The browser has received the HTML of a page. What does it still have to do before the page looks complete?",
+      "options": [
+        "Ask DNS for the address of the server that sent the HTML",
+        "Wait for the server to draw the page and send a picture",
+        "Decrypt the HTML with the keys from the site's certificate",
+        "Fetch the CSS, scripts and images, then lay out and paint"
+      ],
+      "answer": 3,
+      "explanation": "HTML is a description, not a picture. The browser turns it into the DOM, a tree of the page's elements, and finds which other files the page needs. After fetching those, it works out the layout and paints the pixels.",
+      "wrongNotes": [
+        "That was done at the start; without it there would be no HTML.",
+        "The browser does the drawing; the server sends only files.",
+        "Decryption has already happened, using shared keys and not the certificate.",
+        ""
+      ],
+      "takeaway": "The HTML is the recipe; the browser still has to shop and cook."
+    }
+  ]
+}

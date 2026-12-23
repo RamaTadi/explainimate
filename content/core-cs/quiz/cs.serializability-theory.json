@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.serializability-theory",
+  "questions": [
+    {
+      "id": "cs.serializability-theory.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What makes a schedule of interleaved transactions serializable?",
+      "options": [
+        "It actually runs each of them one after another",
+        "It lets each of them read only data nobody else reads",
+        "It finishes them in the order in which they started",
+        "It has the same effect as running them one after another"
+      ],
+      "answer": 3,
+      "explanation": "Interleaving gives speed, while serial order gives easy correctness. A serializable schedule gets both: its steps are mixed, but the result equals some serial order. If each transaction is correct alone, the mixed run is then correct too.",
+      "wrongNotes": [
+        "That is a serial schedule; a serializable one may interleave and only needs the same effect.",
+        "Shared reads are harmless, since two reads never conflict.",
+        "Any serial order will do; start order plays no special role.",
+        ""
+      ],
+      "takeaway": "Serializable means interleaved in steps, but serial in effect."
+    },
+    {
+      "id": "cs.serializability-theory.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`R1(A)` means transaction T1 reads item A, and `W2(A)` means T2 writes it. In this schedule, what does the precedence graph say?\n```\nW1(A)  R2(A)  W2(B)  R1(B)\n```",
+      "options": [
+        "There is a cycle, so it is not conflict-serializable",
+        "There is one edge, T1 → T2, so it equals T1 then T2",
+        "There is one edge, T2 → T1, so it equals T2 then T1",
+        "There are no edges, as each item is written only once"
+      ],
+      "answer": 0,
+      "explanation": "On A, T1's write comes before T2's read, giving T1 → T2. On B, T2's write comes before T1's read, giving T2 → T1. Each transaction would have to come first, so no serial order fits.",
+      "wrongNotes": [
+        "",
+        "This sees the conflict on A but misses the one on B, which points the other way.",
+        "This sees the conflict on B but misses that T1 wrote A before T2 read it.",
+        "A single write is enough for a conflict if another transaction reads the same item."
+      ],
+      "takeaway": "Arrows both ways make a cycle, and a cycle means no serial order."
+    },
+    {
+      "id": "cs.serializability-theory.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which pair of operations conflicts?",
+      "options": [
+        "`R1(A)` and `R2(A)`",
+        "`R1(A)` and `W2(A)`",
+        "`W1(A)` and `W2(B)`",
+        "`R1(A)` and `W1(A)`"
+      ],
+      "answer": 1,
+      "explanation": "A conflict needs three things: different transactions, the same item, and at least one write. Only then can swapping the two operations change the result. Here T1 would read a different value if T2 wrote first.",
+      "wrongNotes": [
+        "Same item, but two reads give the same values in either order, so no write means no conflict.",
+        "",
+        "Both are writes, but on different items, so swapping them changes nothing.",
+        "Same item and one write, but both belong to T1, and conflicts are between different transactions."
+      ],
+      "takeaway": "Conflict = two transactions, one item, at least one write."
+    },
+    {
+      "id": "cs.serializability-theory.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "How does view serializability relate to conflict serializability?",
+      "options": [
+        "It accepts fewer schedules, so databases use it for safety",
+        "It accepts the same schedules but uses a different graph",
+        "It accepts a few more schedules but is far costlier to check",
+        "It accepts any schedule in which all of the reads come first"
+      ],
+      "answer": 2,
+      "explanation": "View serializability asks only that reads see the same writers and the final writes match some serial order. That admits a few extra schedules with blind writes, meaning writes with no read first. Checking it is so expensive that real databases enforce conflict serializability instead.",
+      "wrongNotes": [
+        "It is the looser test, and every conflict-serializable schedule also passes it.",
+        "Some schedules with blind writes pass the view test and fail the conflict one.",
+        "",
+        "The test is about who reads whose value and who writes last, not about reads coming first."
+      ],
+      "takeaway": "View is looser but too slow to check; databases settle for conflict."
+    }
+  ]
+}

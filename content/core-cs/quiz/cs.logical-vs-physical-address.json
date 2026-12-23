@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.logical-vs-physical-address",
+  "questions": [
+    {
+      "id": "cs.logical-vs-physical-address.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "The MMU holds base = 4000 and limit = 1000 for the running process. The program uses logical address 250. Which physical address is used?",
+      "options": [
+        "4250",
+        "250",
+        "5250",
+        "3750"
+      ],
+      "answer": 0,
+      "explanation": "The MMU first checks that 250 is below the limit of 1000. Then it adds the base, 4000 + 250 = 4250. The program itself only ever sees 250.",
+      "wrongNotes": [
+        "",
+        "This is the address the program sees; the MMU still has to add where the process starts.",
+        "This adds the limit as well, but the limit is only used for checking.",
+        "The base is where the process starts, so it is added, not used to subtract from."
+      ],
+      "takeaway": "Check against the limit, then add the base."
+    },
+    {
+      "id": "cs.logical-vs-physical-address.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "With base = 4000 and limit = 1000, the program uses logical address 1200. What happens?",
+      "options": [
+        "The MMU wraps it round to address 200",
+        "The MMU refuses and traps into the OS",
+        "The MMU raises the limit to make room",
+        "The MMU translates it to 5200 as usual"
+      ],
+      "answer": 1,
+      "explanation": "The limit says how big the process's memory is, so valid logical addresses run from 0 to 999. 1200 fails the check, and the MMU makes a trap, a forced jump into the OS. The OS usually ends the program.",
+      "wrongNotes": [
+        "Addresses are not wrapped to fit; an access out of range is treated as an error.",
+        "",
+        "The MMU only applies the limit; growing a process's memory is the OS's decision.",
+        "The sum is right, but the check comes first, and 1200 is outside the process's 1000 units."
+      ],
+      "takeaway": "The limit is the fence: step past it and the OS is called."
+    },
+    {
+      "id": "cs.logical-vs-physical-address.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Two running programs both use \"address 100\", yet they never overwrite each other. Why?",
+      "options": [
+        "The compiler gave each program its own real address",
+        "They take turns, saving address 100 to disk each time",
+        "Each one's 100 maps to a different place in RAM",
+        "The OS checks each access and delays the second one"
+      ],
+      "answer": 2,
+      "explanation": "100 is a logical address, counted from the start of each program's own memory. The MMU uses the running process's own base (or page table), so the same number becomes different physical addresses. Neither program can even name the other's memory.",
+      "wrongNotes": [
+        "Programs are built before anyone knows where they will land, so they all count from 0.",
+        "Both can stay in RAM together; translation, not copying to disk, keeps them apart.",
+        "",
+        "The hardware translates every access; no delay is needed, as the real locations differ."
+      ],
+      "takeaway": "Same room number, different buildings."
+    },
+    {
+      "id": "cs.logical-vs-physical-address.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "The OS moves a running process to another place in RAM, in the base-and-limit scheme. What must change for it to keep working?",
+      "options": [
+        "Each address written in the program's code",
+        "Both the base and the limit for the process",
+        "The logical addresses held in its variables",
+        "Only the base value for that process"
+      ],
+      "answer": 3,
+      "explanation": "The program only uses logical addresses, which do not depend on its real position. The base is the one place that records where the process starts, so updating it redirects every access. This is called relocation.",
+      "wrongNotes": [
+        "Those are logical addresses counted from 0, so they stay valid wherever the process sits.",
+        "The limit is the size of the process, and moving it does not change its size.",
+        "Pointers hold logical addresses too, so they stay correct after the move.",
+        ""
+      ],
+      "takeaway": "Move the house, update one signpost."
+    }
+  ]
+}

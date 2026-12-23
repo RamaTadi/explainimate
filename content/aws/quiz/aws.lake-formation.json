@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.lake-formation",
+  "questions": [
+    {
+      "id": "aws.lake-formation.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Orders sit as Parquet files in S3. Analysts may query them but must not see the `email` column. Why can't an S3 bucket policy do this?",
+      "options": [
+        "It applies only to users in other accounts",
+        "It cannot be used on Parquet files at all",
+        "It can hide columns, but only for one user",
+        "It decides access per file, not per column"
+      ],
+      "answer": 3,
+      "explanation": "S3 sees a file as one object: you may read all of it or none. Columns and rows exist only to the engine that reads the table. Lake Formation adds permissions at that level.",
+      "wrongNotes": [
+        "Bucket policies can apply to your own users too.",
+        "Bucket policies ignore the file format; they control the whole object.",
+        "S3 has no idea what a column is, for any number of users.",
+        ""
+      ],
+      "takeaway": "S3 guards files; Lake Formation guards columns and rows."
+    },
+    {
+      "id": "aws.lake-formation.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Finance may see all of `orders`. An EU analyst is granted three columns and only EU rows. Both run `SELECT * FROM orders` in Athena. What happens?",
+      "options": [
+        "Each gets a different result from the same query",
+        "The analyst gets an error for using `SELECT *`",
+        "Both get all rows, as Athena ignores the grants",
+        "Each needs a separate copy of the orders table"
+      ],
+      "answer": 0,
+      "explanation": "Athena asks Lake Formation what the user may see and gets temporary credentials to read the files. It then returns only the allowed columns and rows. The table and the query are the same; the grants differ.",
+      "wrongNotes": [
+        "",
+        "The query is allowed; the engine simply returns the granted part.",
+        "Athena asks Lake Formation what each user may see before returning data.",
+        "One table is enough, since the filtering happens at query time."
+      ],
+      "takeaway": "Same query, same table, different view: the grant decides what you see."
+    },
+    {
+      "id": "aws.lake-formation.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Lake Formation hides the `email` column from an analyst, yet they manage to get customer emails. What is the most likely gap?",
+      "options": [
+        "They ran the query twice, which clears the column filter",
+        "They used Athena, which Lake Formation cannot control",
+        "They still have direct S3 read access to the raw files",
+        "They belong to finance, whose grants apply to everyone"
+      ],
+      "answer": 2,
+      "explanation": "Lake Formation works only when it is the only door. A user with `s3:GetObject` on the bucket can download the files and read every column. Remove direct S3 access and let people query only through supported engines.",
+      "wrongNotes": [
+        "The filter is checked on every query and does not wear off.",
+        "Athena is one of the engines that enforces Lake Formation grants.",
+        "",
+        "Grants apply only to the identities they were given to."
+      ],
+      "takeaway": "A guarded front door is useless if the back door to S3 stays open."
+    }
+  ]
+}

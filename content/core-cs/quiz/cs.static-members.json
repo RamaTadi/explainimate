@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.static-members",
+  "questions": [
+    {
+      "id": "cs.static-members.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What does the last line print?\n```python\nclass Dog:\n    count = 0\n    def __init__(self):\n        Dog.count += 1\na = Dog(); b = Dog(); c = Dog()\nprint(Dog.count)\n```",
+      "options": [
+        "`1`",
+        "`3`",
+        "`0`",
+        "An error, as `Dog` is not an object of the class"
+      ],
+      "answer": 1,
+      "explanation": "`count` is written in the class body, so there is exactly one copy, stored on the class. Each of the three constructor calls adds 1 to it. The total is therefore 3, whichever dog you think of.",
+      "wrongNotes": [
+        "This gives each dog its own counter, but `count` belongs to the class and is shared.",
+        "",
+        "The class body sets 0 once; each constructor call then changes that same value.",
+        "Static members are reached through the class, so no `Dog` object is needed."
+      ],
+      "takeaway": "Instance: one per object. Static: one for all."
+    },
+    {
+      "id": "cs.static-members.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A static method `Dog.kind()` tries to use `self.name` and fails. Why can it not work?",
+      "options": [
+        "It runs before the class exists, so there are no fields",
+        "It can read only fields that never change their value",
+        "It runs without an object, so there is no `self`",
+        "It is shared, so it would read every dog's name at once"
+      ],
+      "answer": 2,
+      "explanation": "A static method belongs to the class and can be called with no object in sight. `name` is an instance field, a separate value in each dog. Without `self` there is no way to say which dog's name is meant.",
+      "wrongNotes": [
+        "The class exists when the method is called; what is missing is a particular dog.",
+        "Constancy is not the rule; what matters is whether the field belongs to the class or an object.",
+        "",
+        "It has no link to any dog, so it reads no names at all."
+      ],
+      "takeaway": "No object, no `self`: a static method cannot ask \"whose name?\""
+    },
+    {
+      "id": "cs.static-members.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A developer stores the current user's shopping cart in a static field of the `Cart` class on a web server. What goes wrong?",
+      "options": [
+        "Each user gets a cart, but it is lost on every request",
+        "The cart cannot be changed, as static fields are constant",
+        "The cart uses more memory, with one copy for each object",
+        "All users share one cart, so they see each other's items"
+      ],
+      "answer": 3,
+      "explanation": "A static field has one copy for the whole class, used by every object and every thread. Carts differ per user, so one shared copy mixes them together. Data that differs per object belongs in an instance field.",
+      "wrongNotes": [
+        "A static field gives users no separate carts, so there is nothing per user to lose.",
+        "Static means one shared copy; it does not mean the value is fixed.",
+        "That describes instance fields; a static field has a single copy.",
+        ""
+      ],
+      "takeaway": "If the value differs per object, it must not be static."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.iam-policy-evaluation",
+  "questions": [
+    {
+      "id": "aws.iam-policy-evaluation.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A role's identity policy allows `s3:*` and `ec2:*`. Its permissions boundary allows only `s3:*` and `dynamodb:*`. Which calls can succeed?",
+      "options": [
+        "S3 and EC2 calls",
+        "S3, EC2 and DynamoDB calls",
+        "Only S3 calls",
+        "S3 and DynamoDB calls"
+      ],
+      "answer": 2,
+      "explanation": "A boundary sets the maximum a role can do but grants nothing. An action must be both granted by the identity policy and allowed by the boundary. Only S3 is in both lists.",
+      "wrongNotes": [
+        "EC2 is granted, but the boundary is a ceiling that does not include it, so it is denied.",
+        "This adds the two lists together, but a boundary only limits; it never adds permissions.",
+        "",
+        "The boundary allowing DynamoDB grants nothing; no policy actually gives that permission."
+      ],
+      "takeaway": "Effective permissions are the overlap of grant and ceiling, not the sum."
+    },
+    {
+      "id": "aws.iam-policy-evaluation.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A role gets \"access denied\". You confirm its identity policy allows the action, and no policy contains a matching Deny. What should you check next?",
+      "options": [
+        "Whether the Allow was added after the Deny",
+        "Whether a boundary or SCP leaves the action out",
+        "Whether a second Allow is needed to confirm it",
+        "Whether the Allow is listed first in the policy"
+      ],
+      "answer": 1,
+      "explanation": "AWS checks for an explicit Deny, then whether every ceiling (permissions boundary, SCP) allows the action, then whether something grants it. The Deny and the grant are already cleared, so a ceiling is the remaining suspect.",
+      "wrongNotes": [
+        "Order in time never matters, and there is no Deny here anyway.",
+        "",
+        "One Allow is enough to grant; repeating it changes nothing.",
+        "Statement order inside a policy has no effect on the result."
+      ],
+      "takeaway": "Debug access denied in order: a Deny, then a ceiling, then a missing Allow."
+    },
+    {
+      "id": "aws.iam-policy-evaluation.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "AWS is checking a request. One policy has a matching explicit Deny and three others have a matching Allow. What is the result?",
+      "options": [
+        "Allowed, as most policies say Allow",
+        "Allowed, as Allow is checked before Deny",
+        "Denied, but only if the Deny is in an SCP",
+        "Denied, as an explicit Deny always wins"
+      ],
+      "answer": 3,
+      "explanation": "After starting from deny, AWS looks through every applicable policy for a matching Deny. If it finds one, the request is refused immediately and the Allows no longer matter.",
+      "wrongNotes": [
+        "Policies are not counted as votes; a single matching Deny decides.",
+        "It is the reverse: AWS looks for an explicit Deny before it looks for a grant.",
+        "A matching Deny wins in any applicable policy, not only in an SCP.",
+        ""
+      ],
+      "takeaway": "AWS asks \"does anything forbid it?\" before \"does anything permit it?\""
+    }
+  ]
+}

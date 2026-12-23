@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.route53",
+  "questions": [
+    {
+      "id": "aws.route53.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You want the bare domain `example.com` to point at a load balancer whose IP addresses change. Which record fits?",
+      "options": [
+        "A CNAME record",
+        "An A record with today's IP",
+        "An NS record",
+        "An alias record"
+      ],
+      "answer": 3,
+      "explanation": "An alias points a name at an AWS resource. Route 53 looks up the resource's current addresses and answers with them, so changes are followed automatically. It also works at the bare domain, the zone apex.",
+      "wrongNotes": [
+        "A CNAME is not allowed at the bare domain, because other records must live there.",
+        "It works until the load balancer's addresses change, and then the site breaks.",
+        "NS records list the name servers of the zone; they do not point at a website.",
+        ""
+      ],
+      "takeaway": "Bare domain to an AWS resource: alias."
+    },
+    {
+      "id": "aws.route53.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a CNAME record do?",
+      "options": [
+        "It points a name at another name",
+        "It points a name at an IP address",
+        "It points an IP address at a name",
+        "It points a domain at its registrar"
+      ],
+      "answer": 0,
+      "explanation": "For example, `www.example.com → example.com`. The resolver, which looks up names for you, gets a second name and must look that up too. It cannot be used on the bare domain itself.",
+      "wrongNotes": [
+        "",
+        "That is an A record; a CNAME holds a name, which is then looked up in turn.",
+        "This turns the direction around; a CNAME starts from a name.",
+        "The registrar is where you bought the name, not the target of this record."
+      ],
+      "takeaway": "A gives a number; CNAME says \"ask for this other name\"."
+    },
+    {
+      "id": "aws.route53.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You buy a domain elsewhere and add correct records to a new Route 53 hosted zone. The site still cannot be found by name. What is the likely missing step?",
+      "options": [
+        "Waiting for Route 53 to buy the domain a second time",
+        "Changing every record in the zone into a CNAME record",
+        "Telling the registrar to use the zone's name servers",
+        "Making the hosted zone private so that users can find it"
+      ],
+      "answer": 2,
+      "explanation": "A hosted zone is only used if lookups are sent to it. The registrar, the company that sold you the name, tells the world which name servers to ask. Until it lists Route 53's, nobody reads your records.",
+      "wrongNotes": [
+        "The domain is already yours; Route 53 only has to answer for it.",
+        "Record types are not the problem if the world never asks this zone.",
+        "",
+        "A private zone answers only inside your own AWS networks."
+      ],
+      "takeaway": "Perfect records are useless if nobody is told where to look."
+    }
+  ]
+}

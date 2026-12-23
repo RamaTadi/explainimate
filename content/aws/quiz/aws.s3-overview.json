@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.s3-overview",
+  "questions": [
+    {
+      "id": "aws.s3-overview.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "You need to change one line in a 200 MB log file stored in S3. What must your program do?",
+      "options": [
+        "Upload the whole file again with the change made",
+        "Send only the changed line, and S3 patches the file",
+        "Open the file on S3, edit the line and save it there",
+        "Upload the line as a new object with the same key"
+      ],
+      "answer": 0,
+      "explanation": "S3 works with whole objects: PUT stores one and GET reads it. There is no call that changes a few bytes in the middle. The newly uploaded object replaces the old one under the same key.",
+      "wrongNotes": [
+        "",
+        "This is how a disk works, but S3 has no in-place edit.",
+        "S3 stores and returns objects; it does not open them for editing.",
+        "That would replace the 200 MB log with an object holding a single line."
+      ],
+      "takeaway": "S3 swaps the whole book; it never edits a page."
+    },
+    {
+      "id": "aws.s3-overview.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which of these is the poorest fit for S3?",
+      "options": [
+        "Videos uploaded once and watched many times",
+        "Nightly backups that are kept for a year",
+        "Images that a website loads by name",
+        "The live data files of a running database"
+      ],
+      "answer": 3,
+      "explanation": "A running database constantly changes small pieces in the middle of its files. S3 can only replace whole objects, so every tiny change would mean uploading everything again. Databases need a disk that allows in-place updates.",
+      "wrongNotes": [
+        "Whole files written once and read often are exactly what S3 is made for.",
+        "Backups are whole files that are rarely read, which suits S3 well.",
+        "Fetching whole files by key over HTTP is a standard use of S3.",
+        ""
+      ],
+      "takeaway": "Write once, read many: S3. Change a few bytes all day: a disk."
+    },
+    {
+      "id": "aws.s3-overview.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Two teams each store a file with the key `data/report.csv`. When can both files exist without one replacing the other?",
+      "options": [
+        "When the files are uploaded by two different users",
+        "When the files have different sizes and contents",
+        "When the files are in two different buckets",
+        "When the files are uploaded on two different days"
+      ],
+      "answer": 2,
+      "explanation": "An object is identified by its bucket plus its key. The same key in two buckets gives two separate objects. The same key in the same bucket points to one place, so the later upload replaces the earlier one.",
+      "wrongNotes": [
+        "S3 does not separate objects by uploader, so the second upload replaces the first.",
+        "The address is only bucket plus key, so contents do not make an object separate.",
+        "",
+        "A later upload to the same bucket and key simply replaces the earlier one."
+      ],
+      "takeaway": "Bucket plus key is the full address: same address, same object."
+    }
+  ]
+}

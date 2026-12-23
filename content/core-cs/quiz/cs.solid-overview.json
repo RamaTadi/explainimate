@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.solid-overview",
+  "questions": [
+    {
+      "id": "cs.solid-overview.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A function has a long `if`/`elif` chain over shape types, and each new shape means editing it. Which SOLID principle does it break most directly?",
+      "options": [
+        "Open/closed",
+        "Liskov substitution",
+        "Interface segregation",
+        "Dependency inversion"
+      ],
+      "answer": 0,
+      "explanation": "Open/closed says new behaviour should be added with new code, not by editing working code. If each shape class has its own `area()`, a new shape is just a new class. The old code stays untouched and cannot be broken.",
+      "wrongNotes": [
+        "",
+        "That is about subclasses that break their parent's promises, and no subclass is involved here.",
+        "That is about being forced to provide methods you do not need, not about growing `if` chains.",
+        "That is about depending on a concrete class rather than an abstraction; the clue here is editing for each new case."
+      ],
+      "takeaway": "Open/closed: grow by adding, not by editing."
+    },
+    {
+      "id": "cs.solid-overview.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A simple printer class must provide fake `scan` and `fax` methods because the `Machine` interface demands them. Which principle offers the cure?",
+      "options": [
+        "Single responsibility: move `scan` and `fax` to one new class",
+        "Liskov substitution: make `Machine` a subclass of the printer",
+        "Dependency inversion: pass a scanner object to the printer",
+        "Interface segregation: split `Machine` into small interfaces"
+      ],
+      "answer": 3,
+      "explanation": "An interface is a list of methods a class promises to provide. When the list is too broad, simple classes must fake parts of it. Splitting it into `Printer`, `Scanner` and `Fax` lets each class promise only what it can do.",
+      "wrongNotes": [
+        "The printer has only one real job; the trouble is the interface that demands too much.",
+        "Reversing the inheritance does not remove the methods the printer cannot support.",
+        "A plain printer has no need of a scanner; it should not have to promise scanning at all.",
+        ""
+      ],
+      "takeaway": "Faking methods to satisfy an interface? The interface is too fat."
+    },
+    {
+      "id": "cs.solid-overview.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`Square` inherits from `Rectangle` and changes its width whenever the height is set. Code sets width 5 and height 4 and gets an area of 16. Which principle is broken, and how?",
+      "options": [
+        "Single responsibility: the subclass handles both width and height in one class",
+        "Open/closed: the parent had to be edited to add the subclass",
+        "Liskov substitution: the subclass breaks what callers of the parent rely on",
+        "Dependency inversion: the code depends on the subclass and not on the parent"
+      ],
+      "answer": 2,
+      "explanation": "Callers of `Rectangle` expect width and height to be independent, so 5 by 4 should give 20. `Square` quietly breaks that promise. Liskov substitution says a subclass must work anywhere its parent is expected.",
+      "wrongNotes": [
+        "Width and height belong to the same job; the failure is the surprising behaviour.",
+        "The parent was not edited; the subclass was added but behaves differently.",
+        "",
+        "The code expects a `Rectangle`, and that expectation is what the subclass lets down."
+      ],
+      "takeaway": "A subclass must keep its parent's promises, not just its method names."
+    }
+  ]
+}

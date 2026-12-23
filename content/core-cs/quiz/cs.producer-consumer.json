@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.producer-consumer",
+  "questions": [
+    {
+      "id": "cs.producer-consumer.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A bounded buffer is full, and a producer wants to add another item. What should happen?",
+      "options": [
+        "The producer waits until a consumer takes one",
+        "The producer overwrites the oldest item in it",
+        "The consumer waits until the producer is done",
+        "The buffer grows by one slot to fit the item"
+      ],
+      "answer": 0,
+      "explanation": "The buffer has a fixed number of slots. When none is free, the producer sleeps, and a consumer wakes it after removing an item. In the same way, a consumer sleeps when the buffer is empty.",
+      "wrongNotes": [
+        "",
+        "That would silently lose work; the fixed size is there to make producers wait.",
+        "Consumers wait when the buffer is empty; when it is full, they are needed to make room.",
+        "A bounded buffer has a fixed size, which is what \"bounded\" means."
+      ],
+      "takeaway": "Full: producers wait. Empty: consumers wait."
+    },
+    {
+      "id": "cs.producer-consumer.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "In the classic solution for a buffer of size 3, what are the starting values of the semaphores `empty` (free slots) and `full` (filled slots)?",
+      "options": [
+        "`empty` = 3 and `full` = 3",
+        "`empty` = 3 and `full` = 0",
+        "`empty` = 0 and `full` = 0",
+        "`empty` = 0 and `full` = 3"
+      ],
+      "answer": 1,
+      "explanation": "`empty` counts free slots and `full` counts items. At the start all three slots are free and there are no items. So producers can go ahead, and consumers sleep until something arrives.",
+      "wrongNotes": [
+        "The two counts together make up the buffer size, so they can't both be 3.",
+        "",
+        "Everyone would sleep at once, as there would be no permit for anybody.",
+        "This describes a buffer that is already full, so producers would block at the start."
+      ],
+      "takeaway": "`empty` counts gaps, `full` counts goods, and together they make the size."
+    },
+    {
+      "id": "cs.producer-consumer.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A producer uses the code below. When the buffer is full, the whole program freezes. Why?\n```python\nwith mutex:\n    empty.acquire()\n    buf.append(x)\nfull.release()\n```",
+      "options": [
+        "It takes `empty` when it should be taking `full`",
+        "It releases `full` too late for the consumer to see",
+        "It sleeps holding the mutex that consumers need",
+        "It appends to the buffer without any protection"
+      ],
+      "answer": 2,
+      "explanation": "With a full buffer, `empty` is 0, so the producer goes to sleep while still holding the mutex. A consumer needs that mutex to remove an item and free a slot. Each waits for the other, which is a deadlock.",
+      "wrongNotes": [
+        "Producers do wait for free slots, which is `empty`; only the order is wrong.",
+        "The item isn't in the buffer before that point, so signalling after adding it is right.",
+        "",
+        "The append is inside the mutex, so it is protected; the trouble is the waiting."
+      ],
+      "takeaway": "Wait for the slot first, then take the key."
+    },
+    {
+      "id": "cs.producer-consumer.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "The solution already has the semaphores `empty` and `full`. Why does it also need a mutex?",
+      "options": [
+        "To make producers wait when the buffer is full",
+        "To keep `empty` and `full` from getting mixed up",
+        "To let the consumers go ahead of the producers",
+        "To stop two threads changing the buffer at once"
+      ],
+      "answer": 3,
+      "explanation": "The semaphores only count slots and items. With two free slots, two producers may both pass `empty` and touch the list at the same moment. The mutex makes sure that only one of them changes it at a time.",
+      "wrongNotes": [
+        "The `empty` semaphore already does this by reaching 0.",
+        "Semaphores update their own counts safely and need no extra lock.",
+        "The mutex gives nobody priority; it just lets one thread in at a time.",
+        ""
+      ],
+      "takeaway": "Semaphores count the seats; the mutex guards the door."
+    }
+  ]
+}

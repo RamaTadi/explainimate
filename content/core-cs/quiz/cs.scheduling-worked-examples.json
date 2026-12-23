@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.scheduling-worked-examples",
+  "questions": [
+    {
+      "id": "cs.scheduling-worked-examples.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "From a Gantt chart you read that a job with a 4 ms burst arrived at time 3 and finished at time 12. What are its turnaround and waiting times?",
+      "options": [
+        "Turnaround 9 ms, waiting 5 ms",
+        "Turnaround 12 ms, waiting 8 ms",
+        "Turnaround 9 ms, waiting 9 ms",
+        "Turnaround 5 ms, waiting 9 ms"
+      ],
+      "answer": 0,
+      "explanation": "Turnaround is finish minus arrival: 12 − 3 = 9 ms. Waiting is the part of that when the job was not running: 9 − 4 = 5 ms. Doing them in this order means you never have to count gaps on the chart.",
+      "wrongNotes": [
+        "",
+        "This forgets to subtract the arrival time, so it counts 3 ms before the job even existed.",
+        "The waiting time must exclude the 4 ms the job spent running.",
+        "The two are swapped: turnaround includes the burst, so it can never be shorter than waiting."
+      ],
+      "takeaway": "Finish − arrival = turnaround; turnaround − burst = waiting."
+    },
+    {
+      "id": "cs.scheduling-worked-examples.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Jobs: X arrives at 0 needing 6 ms, Y at 1 needing 2 ms, Z at 2 needing 1 ms. In what order does non-preemptive shortest job first run them?",
+      "options": [
+        "Z, Y, X",
+        "X, Y, Z",
+        "X, Z, Y",
+        "Y, Z, X"
+      ],
+      "answer": 2,
+      "explanation": "The scheduler can only pick from jobs that have arrived. At time 0 only X is ready, and non-preemptive means it runs to its end at 6. By then Y and Z are both ready, so the shorter one, Z, goes first.",
+      "wrongNotes": [
+        "This sorts by burst only, but at time 0 neither Z nor Y has arrived.",
+        "That is arrival order; when X ends, both others are ready and Z is shorter.",
+        "",
+        "Y is not there at time 0, and once both are ready Z's 1 ms beats Y's 2 ms."
+      ],
+      "takeaway": "Shortest job first means shortest among those already here."
+    },
+    {
+      "id": "cs.scheduling-worked-examples.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Four jobs with bursts 5, 3, 1 and 4 run on one CPU that is never idle, starting at time 0. A student's Gantt chart ends at time 15. What does that tell you?",
+      "options": [
+        "The chart is fine if the jobs arrived at different times",
+        "The chart is wrong, as it should end at 13",
+        "The chart is fine if round robin was used",
+        "The chart is wrong, as it should end at 5"
+      ],
+      "answer": 1,
+      "explanation": "If the CPU is never idle, every moment of the chart belongs to some job's burst. So the last finish time must equal the sum of the bursts: 5 + 3 + 1 + 4 = 13. This holds for any algorithm when switching cost is ignored, which makes it a quick check.",
+      "wrongNotes": [
+        "Arrival times could add idle gaps, but the question says the CPU was never idle.",
+        "",
+        "Round robin cuts the bursts into slices, but the slices still add up to the same total.",
+        "The longest burst would only set the end if the jobs ran in parallel; one CPU runs them one after another."
+      ],
+      "takeaway": "No idle time? The chart must end at the sum of the bursts."
+    }
+  ]
+}

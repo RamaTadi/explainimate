@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.subnets-and-cidr",
+  "questions": [
+    {
+      "id": "cs.subnets-and-cidr.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "How many usable device addresses does a `/27` subnet have?",
+      "options": [
+        "32",
+        "27",
+        "30",
+        "126"
+      ],
+      "answer": 2,
+      "explanation": "An IPv4 address has 32 bits, and `/27` gives 27 of them to the network. That leaves 5 host bits, or 2^5 = 32 addresses. Two are reserved, one for the network itself and one for broadcast, leaving 30.",
+      "wrongNotes": [
+        "That counts all addresses from 5 host bits, but the network and broadcast addresses are reserved.",
+        "The 27 is the number of network bits, not a number of devices.",
+        "",
+        "That comes from using 7 host bits, but 32 − 27 leaves 5."
+      ],
+      "takeaway": "Hosts = 2^(32 − prefix) − 2."
+    },
+    {
+      "id": "cs.subnets-and-cidr.mcq2",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A laptop has address `10.0.0.70/26`. Which destination does it deliver to directly, without using the router?",
+      "options": [
+        "`10.0.0.100`",
+        "`10.0.0.50`",
+        "`10.0.0.130`",
+        "`10.0.1.70`"
+      ],
+      "answer": 0,
+      "explanation": "A `/26` leaves 6 host bits, so subnets come in blocks of 64: 0, 64, 128 and 192. Address `.70` is in the block 64 to 127, whose network address is `.64`. Only `.100` gives the same network address, so only it is local.",
+      "wrongNotes": [
+        "",
+        "It is close in number, but it falls in the block 0 to 63, a different subnet.",
+        "This treats the subnet as a /24; with a /26, 130 lies in the block 128 to 191.",
+        "The matching last number means nothing here, because the network part differs."
+      ],
+      "takeaway": "Same network address after the mask: deliver directly. Different: go to the router."
+    },
+    {
+      "id": "cs.subnets-and-cidr.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Network A is a `/24` and network B is a `/28`. Which has room for more devices, and why?",
+      "options": [
+        "B, as a larger number after the slash means more devices",
+        "B, as more network bits give each device more addresses",
+        "They are equal, as all IPv4 addresses are 32 bits long",
+        "A, as a shorter prefix leaves more host bits"
+      ],
+      "answer": 3,
+      "explanation": "The number after the slash counts the bits used for the network. The remaining bits number the devices: 8 for `/24` and only 4 for `/28`. That gives 254 usable hosts against 14.",
+      "wrongNotes": [
+        "The number counts network bits, so a larger one leaves fewer bits for devices.",
+        "Network bits identify the subnet; devices are numbered with the host bits.",
+        "The total length is the same, but the split between network and host differs.",
+        ""
+      ],
+      "takeaway": "Bigger slash number, smaller subnet."
+    }
+  ]
+}

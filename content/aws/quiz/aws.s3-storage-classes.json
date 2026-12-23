@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.s3-storage-classes",
+  "questions": [
+    {
+      "id": "aws.s3-storage-classes.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What do you give up when you move data from S3 Standard to a colder storage class?",
+      "options": [
+        "Storage becomes more expensive for each GB kept",
+        "Reads become more expensive, and sometimes slower",
+        "Objects must be uploaded again after each read",
+        "Objects can no longer be stored under their key"
+      ],
+      "answer": 1,
+      "explanation": "A storage class is a price plan. Colder classes charge less to keep data and more to read it, through retrieval fees. The coldest ones also make you wait for a restore.",
+      "wrongNotes": [
+        "It is the reverse: lower storage cost is the reason to move.",
+        "",
+        "Reading never removes an object, in any class.",
+        "The key stays the same; only the price plan changes."
+      ],
+      "takeaway": "Colder: cheaper to keep, dearer to touch."
+    },
+    {
+      "id": "aws.s3-storage-classes.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Old medical scans are opened a few times a year, but when a doctor asks, the scan must appear at once. Which class is the cheapest good fit?",
+      "options": [
+        "Glacier Deep Archive",
+        "S3 Standard",
+        "Glacier Instant Retrieval",
+        "Glacier Flexible Retrieval"
+      ],
+      "answer": 2,
+      "explanation": "The scans need two things: cheap long-term storage and reads in milliseconds. Glacier Instant Retrieval offers both, with a higher fee for each read. The other Glacier classes require a restore first.",
+      "wrongNotes": [
+        "It is cheaper to store, but a restore takes hours while the doctor waits.",
+        "It is fast, but you would pay the highest storage price for data almost nobody reads.",
+        "",
+        "The object must first be restored, which takes minutes to hours."
+      ],
+      "takeaway": "Not every Glacier is slow: \"Instant\" means milliseconds."
+    },
+    {
+      "id": "aws.s3-storage-classes.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A program calls GET on an object stored in Glacier Deep Archive that nobody has restored. What happens?",
+      "options": [
+        "It succeeds, but takes several hours to reply",
+        "It succeeds, but moves the object to Standard",
+        "It fails, as archived objects can only be deleted",
+        "It fails, as the object must be restored first"
+      ],
+      "answer": 3,
+      "explanation": "Objects in Deep Archive cannot be read directly. You first ask S3 to restore a temporary copy, which takes hours, and then you can GET it. This wait is the price of the cheapest storage.",
+      "wrongNotes": [
+        "The GET does not wait; you request a restore separately and come back later.",
+        "Reading does not change the class, and no direct read is possible here.",
+        "Archived data can be read after S3 restores a temporary copy.",
+        ""
+      ],
+      "takeaway": "Deep Archive is a vault across town: order it up before you can read it."
+    },
+    {
+      "id": "aws.s3-storage-classes.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Some objects in a bucket are read daily for months, others never, and nobody can predict which. What is the best choice?",
+      "options": [
+        "Intelligent-Tiering, for a small monitoring fee",
+        "Standard-IA, as most of the objects are quiet",
+        "Deep Archive, as it has the lowest storage price",
+        "One Zone-IA, as it is cheaper than Standard-IA"
+      ],
+      "answer": 0,
+      "explanation": "Intelligent-Tiering watches each object and moves it between tiers according to how it is really used. You pay a small fee per object for the watching. It suits exactly the case where you cannot choose a class yourself.",
+      "wrongNotes": [
+        "",
+        "The objects that turn out to be busy would run up retrieval fees.",
+        "Objects needed daily would each need a restore that takes hours.",
+        "It only lowers safety by using one zone, and does nothing about unknown access."
+      ],
+      "takeaway": "Can't predict access? Pay a little to let S3 watch and decide."
+    }
+  ]
+}

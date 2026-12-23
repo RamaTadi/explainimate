@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.zombie-and-orphan",
+  "questions": [
+    {
+      "id": "cs.zombie-and-orphan.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the difference between a zombie process and an orphan process?",
+      "options": [
+        "A zombie has finished; an orphan is still running",
+        "A zombie is still running; an orphan has finished",
+        "A zombie has lost its parent; an orphan has lost its children",
+        "A zombie uses too much CPU; an orphan uses too much memory"
+      ],
+      "answer": 0,
+      "explanation": "A zombie is a child that has ended, but whose parent has not yet collected its exit status. Only its entry in the process table remains. An orphan is a running child whose parent has ended, and it is adopted by init.",
+      "wrongNotes": [
+        "",
+        "The two are swapped: a zombie is already dead, but its entry remains.",
+        "An orphan is the one whose parent has gone; a zombie's parent is still alive.",
+        "A zombie uses no CPU, and an orphan is an ordinary process."
+      ],
+      "takeaway": "Zombie: child dead, parent not looking. Orphan: child alive, parent gone."
+    },
+    {
+      "id": "cs.zombie-and-orphan.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An admin runs `kill -9` on a zombie process, and it is still listed. Why?",
+      "options": [
+        "It has a handler that catches the signal",
+        "It is protected, as init has adopted it",
+        "It is already dead; only its table entry is left",
+        "It needs several signals before it will stop"
+      ],
+      "answer": 2,
+      "explanation": "A zombie has already exited, so no signal can end it again. Its entry waits for the parent to read the exit status with `wait()`. Fix the parent so that it does this, or end the parent so that init takes over and collects it.",
+      "wrongNotes": [
+        "That signal cannot be caught, and a zombie runs no code in any case.",
+        "Init would collect it at once; it lingers because its own parent has not.",
+        "",
+        "There is nothing left to stop, so more signals make no difference."
+      ],
+      "takeaway": "You cannot kill the dead; get the parent to collect them."
+    },
+    {
+      "id": "cs.zombie-and-orphan.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A parent process exits while its child is still working. What happens to the child?",
+      "options": [
+        "It is ended together with its parent",
+        "It keeps running and is adopted by init",
+        "It becomes a zombie until it is killed",
+        "It is paused until a new parent starts it"
+      ],
+      "answer": 1,
+      "explanation": "A running child whose parent has exited is an orphan. Init, the first process the OS starts, becomes its new parent. Init keeps calling `wait()`, so when the child finishes later, its exit status is collected straight away.",
+      "wrongNotes": [
+        "The kernel does not end children because their parent has gone.",
+        "",
+        "A zombie is a child that has finished, and this one is still running.",
+        "It needs no permission to go on; adoption happens without stopping it."
+      ],
+      "takeaway": "Orphans are adopted by init and carry on."
+    },
+    {
+      "id": "cs.zombie-and-orphan.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A server forks a child for each request and never calls `wait()`. After weeks, no new process can be started. What ran out?",
+      "options": [
+        "Memory held by the finished children",
+        "CPU time used by the finished children",
+        "Files that the finished children left open",
+        "Entries in the process table"
+      ],
+      "answer": 3,
+      "explanation": "Every finished child keeps a small entry with its process ID and exit status until its parent collects it. This parent never does, so the entries pile up. Once the table is full, the system cannot create another process.",
+      "wrongNotes": [
+        "The kernel frees a child's memory as soon as it exits; only a small entry stays.",
+        "Finished children run no code, so they use no CPU.",
+        "Files are closed when a process exits, so they do not pile up.",
+        ""
+      ],
+      "takeaway": "One zombie is harmless; a parent that never waits fills the table."
+    }
+  ]
+}

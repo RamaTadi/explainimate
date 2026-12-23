@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.statistics-and-planner",
+  "questions": [
+    {
+      "id": "sql.statistics-and-planner.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does the query planner guess how many rows a step will return?",
+      "options": [
+        "It counts the matching rows just before running",
+        "It uses a stored summary of each table's data",
+        "It remembers the row count from the last run",
+        "It assumes every filter keeps half the rows"
+      ],
+      "answer": 1,
+      "explanation": "The database keeps statistics: the number of rows, the most common values, and how values are spread. The planner reads this small summary to estimate row counts cheaply. The estimates can therefore be wrong when the summary is out of date.",
+      "wrongNotes": [
+        "Counting would mean reading the table first, which is the very work the planner is trying to avoid.",
+        "",
+        "The estimate comes from collected statistics about the data, not from memories of earlier runs of the query.",
+        "The planner is better informed than that: it knows common values and how values are spread."
+      ],
+      "takeaway": "The planner reads a map of the data, not the data itself, and maps can be old."
+    },
+    {
+      "id": "sql.statistics-and-planner.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A query took milliseconds yesterday and takes seconds today. A bulk load ran overnight. `EXPLAIN ANALYZE` shows an index scan with estimated `rows=1` and actual `rows=300000`. What went wrong?",
+      "options": [
+        "The bulk load removed the index, so lookups became slow",
+        "The index scan returned wrong rows and had to start again",
+        "The query text must be changed to match the larger table",
+        "Stale statistics made the planner expect almost no rows"
+      ],
+      "answer": 3,
+      "explanation": "The planner believed about one row matched, so it chose an index scan, which is perfect for a few rows. In reality it had to jump to 300,000 rows one by one. A large gap between estimated and actual rows is the signature of stale statistics.",
+      "wrongNotes": [
+        "The plan shows an index scan, so the index exists; the trouble is how many rows it has to fetch.",
+        "An index scan returns correct rows; it is just a slow way to fetch a very large number of them.",
+        "The query is still correct; only the planner's picture of the data is out of date.",
+        ""
+      ],
+      "takeaway": "Estimated far from actual? Suspect stale statistics before blaming the query."
+    },
+    {
+      "id": "sql.statistics-and-planner.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "After a big load, you run `ANALYZE orders;`. The same query switches from an index scan to a full table scan and gets faster. Why?",
+      "options": [
+        "The planner now knows many rows match, and one full read is cheaper",
+        "`ANALYZE` sorted the table, so a full scan can stop at the first match",
+        "`ANALYZE` dropped the slow index, so a full scan was the only choice",
+        "The planner saves the last result, so it no longer reads the index"
+      ],
+      "answer": 0,
+      "explanation": "Fresh statistics tell the planner that 300,000 rows match, a big share of the table. Jumping to each one through an index costs more than reading every page once. A full scan is not always bad: it is the better plan when much of the table is needed.",
+      "wrongNotes": [
+        "",
+        "`ANALYZE` only collects statistics; it does not reorder or change the stored rows.",
+        "The index is still there; the planner chose not to use it because of its new estimate.",
+        "Statistics are a summary for estimating, not a saved copy of query results."
+      ],
+      "takeaway": "Few rows: use the index. Large share of the table: just read it all."
+    }
+  ]
+}

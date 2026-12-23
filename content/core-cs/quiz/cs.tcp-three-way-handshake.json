@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.tcp-three-way-handshake",
+  "questions": [
+    {
+      "id": "cs.tcp-three-way-handshake.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A client sends `SYN, seq=500`. The server replies with a SYN-ACK whose own number is 900. What acknowledgement number does that reply carry?",
+      "options": [
+        "500",
+        "501",
+        "901",
+        "900"
+      ],
+      "answer": 1,
+      "explanation": "An acknowledgement names what is expected next. The server received the client's starting number 500, so it answers with `ack=501`. In the same message it sends its own number, `seq=900`, which the client will confirm with `ack=901`.",
+      "wrongNotes": [
+        "The ack names the next byte expected, so it is one past the number received.",
+        "",
+        "That is what the client will send in the third message, to confirm the server's number.",
+        "That is the server's own starting number, carried as `seq` and not as `ack`."
+      ],
+      "takeaway": "Ack = the number I got, plus one: \"next, please\"."
+    },
+    {
+      "id": "cs.tcp-three-way-handshake.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Suppose TCP opened connections with only SYN and SYN-ACK. What would be missing?",
+      "options": [
+        "The client would not know that the server exists",
+        "The client would not know the server's starting number",
+        "The server would not know the client's starting number",
+        "The server would not know that its number had arrived"
+      ],
+      "answer": 3,
+      "explanation": "Both sides must send a starting number and have it confirmed. The SYN-ACK confirms the client's number and carries the server's. Without the third message nobody confirms the server's number, and an old, delayed SYN could open a connection that nobody wants.",
+      "wrongNotes": [
+        "The SYN-ACK already shows that the server is there and has answered.",
+        "That number is in the SYN-ACK, so the client does learn it.",
+        "That number came in the very first message, the SYN.",
+        ""
+      ],
+      "takeaway": "Two numbers, each sent and confirmed: four jobs packed into three messages."
+    },
+    {
+      "id": "cs.tcp-three-way-handshake.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "After closing a connection, the side that closed first stays in TIME_WAIT for a while. What does this protect against?",
+      "options": [
+        "Its final ACK getting lost, or stray old packets",
+        "New clients connecting before the server is ready",
+        "The other side having more data left to send",
+        "The two sides choosing the same starting numbers"
+      ],
+      "answer": 0,
+      "explanation": "If the last ACK is lost, the other side resends its FIN, and someone must still be there to answer. Waiting also lets delayed packets die out. Otherwise they could turn up in a new connection that uses the same address and port pair.",
+      "wrongNotes": [
+        "",
+        "The wait concerns the old connection, not whether the server accepts new ones.",
+        "That was settled earlier: the other side sends its FIN only once it is done.",
+        "Each side picks its own number at opening, and matching values would do no harm."
+      ],
+      "takeaway": "TIME_WAIT: stay by the phone in case the goodbye was not heard."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.step-functions",
+  "questions": [
+    {
+      "id": "aws.step-functions.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "An order process has five steps with retries and branches. What is the main gain from Step Functions over Lambda functions that call each other?",
+      "options": [
+        "Each of the functions runs on faster hardware",
+        "The five steps are merged into one function",
+        "The functions no longer need any permissions",
+        "The flow lives in one place and is recorded"
+      ],
+      "answer": 3,
+      "explanation": "Step Functions keeps the order of steps, branches and retries in a state machine. It records each step's input and output, so you can see where a run stopped. The functions only do their own small job.",
+      "wrongNotes": [
+        "Step Functions coordinates the steps; it does not speed up your code.",
+        "The steps stay separate, and each function becomes smaller.",
+        "Every call to a service still needs permission.",
+        ""
+      ],
+      "takeaway": "Let the conductor lead; the players just play their part."
+    },
+    {
+      "id": "aws.step-functions.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "In an order workflow, `ChargeCard` succeeded, but `CheckStock` finds the item sold out. How should the state machine handle this?",
+      "options": [
+        "Use a Retry rule until the item is back in stock",
+        "Use a Parallel state to charge and refund at once",
+        "Use a Choice state that leads to a refund step",
+        "Stop the run, which automatically undoes the charge"
+      ],
+      "answer": 2,
+      "explanation": "A Choice state looks at the data and picks a branch. If the item is in stock, the order ships; if not, the run goes to a refund step. Step Functions does not reverse earlier steps unless you add a step that does so.",
+      "wrongNotes": [
+        "Retries are for brief faults; being sold out is a valid answer, not a glitch.",
+        "The refund should happen only when the item is out of stock.",
+        "",
+        "Nothing is undone by itself; the workflow must include a refund step."
+      ],
+      "takeaway": "Workflows don't rewind; you must add the step that makes it right."
+    },
+    {
+      "id": "aws.step-functions.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "You are choosing between Standard and Express workflows. Which job clearly needs a **Standard** workflow?",
+      "options": [
+        "A stream of a million small sensor events every hour",
+        "An order that waits two days for a manager's approval",
+        "A clean-up task that takes ten seconds and can repeat",
+        "A quick lookup that runs on each click on a web page"
+      ],
+      "answer": 1,
+      "explanation": "Standard workflows can run for up to a year, and each step runs once with a full history. Express workflows last minutes at most, and a step may run more than once. Waiting for a person can take days, so only Standard fits.",
+      "wrongNotes": [
+        "High volume and short runs are exactly what Express is made for.",
+        "",
+        "It is short and safe to repeat, so Express would do.",
+        "Many short runs suit Express, which is built for high volume."
+      ],
+      "takeaway": "Long and careful: Standard. Short and plentiful: Express."
+    },
+    {
+      "id": "aws.step-functions.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A Task state has a Retry rule (3 attempts with backoff) and a Catch that leads to `NotifyFailure`. The service it calls is down for two seconds, then recovers. What most likely happens?",
+      "options": [
+        "A retry succeeds, and the workflow carries on",
+        "The first error goes straight to `NotifyFailure`",
+        "The workflow stops and must be restarted by hand",
+        "All three retries fire at once and overload it"
+      ],
+      "answer": 0,
+      "explanation": "Retry comes first, waiting longer before each new attempt. That gives a brief outage time to pass. Catch is the plan for errors that are still there when the retries run out.",
+      "wrongNotes": [
+        "",
+        "Catch handles only errors that remain after the retries are used up.",
+        "The Retry rule deals with the error automatically.",
+        "Backoff spaces the attempts out, waiting longer each time."
+      ],
+      "takeaway": "Retry for hiccups, Catch for real failures."
+    }
+  ]
+}

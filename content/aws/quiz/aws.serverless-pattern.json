@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.serverless-pattern",
+  "questions": [
+    {
+      "id": "aws.serverless-pattern.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In the S3 → Lambda → DynamoDB photo design, what is DynamoDB used for?",
+      "options": [
+        "Storing the original photo files that users upload",
+        "Making the smaller thumbnail from each uploaded file",
+        "Storing details of each photo, such as owner and size",
+        "Starting the function whenever a new photo has arrived"
+      ],
+      "answer": 2,
+      "explanation": "Each service does one job. S3 holds the image files, Lambda makes the thumbnails, and DynamoDB holds a small item of metadata per photo. The app can then list a user's photos with one quick query.",
+      "wrongNotes": [
+        "Large files belong in S3, which is built to hold whole objects cheaply.",
+        "Lambda does that work; a database only stores data.",
+        "",
+        "The S3 event notification starts the function in this design."
+      ],
+      "takeaway": "Files in S3, facts in DynamoDB, work in Lambda."
+    },
+    {
+      "id": "aws.serverless-pattern.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In this photo design, the same upload event reaches the function twice. The function writes the thumbnail and the item using keys taken from the photo's own key. What is the result?",
+      "options": [
+        "Two thumbnails appear, and one must be cleaned up",
+        "The second run fails, since the item exists already",
+        "DynamoDB ends up with two items for the same photo",
+        "The second run overwrites with identical results"
+      ],
+      "answer": 3,
+      "explanation": "Events can arrive more than once, so the function should be idempotent: running it twice leaves the same result as running it once. Using the photo's key for both outputs achieves this without extra code.",
+      "wrongNotes": [
+        "Both runs use the same key, so the second one replaces the first.",
+        "A plain write to an existing key replaces it instead of failing.",
+        "The key identifies an item, so the same key means the same item.",
+        ""
+      ],
+      "takeaway": "Same input, same keys, same result: repeats become harmless."
+    },
+    {
+      "id": "aws.serverless-pattern.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Marketing runs a campaign, and thousands of photos arrive in a few seconds. Too many functions start at once and strain other systems. What change smooths this out?",
+      "options": [
+        "Put an SQS queue between S3 and Lambda",
+        "Write the thumbnails back to the upload bucket",
+        "Have the browser upload through a web server",
+        "Give the function a longer timeout and more memory"
+      ],
+      "answer": 0,
+      "explanation": "The queue holds the events, and Lambda works through them at a limited rate. The burst becomes a longer queue instead of a wave of functions. Capping the function's concurrency is another way to limit the load.",
+      "wrongNotes": [
+        "",
+        "That creates an endless trigger loop, which makes the load far worse.",
+        "This adds a server to run and does not control how many functions start.",
+        "Those help with large single images, not with too many running at once."
+      ],
+      "takeaway": "When a flood comes, let it wait in a queue."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.shallow-vs-deep-copy",
+  "questions": [
+    {
+      "id": "cs.shallow-vs-deep-copy.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What does this print?\n```python\nimport copy\na = {\"tags\": [\"x\"]}\nb = copy.copy(a)\nb[\"tags\"].append(\"y\")\nprint(a[\"tags\"])\n```",
+      "options": [
+        "`['x']`",
+        "`['x', 'y']`",
+        "`['y']`",
+        "`[]`"
+      ],
+      "answer": 1,
+      "explanation": "`copy.copy` builds a new outer dictionary but copies the reference to the inner list. Both dictionaries therefore point to one list. Appending through `b` changes the list that `a` also sees.",
+      "wrongNotes": [
+        "This expects the copy to be fully independent, but a shallow copy still shares the inner list.",
+        "",
+        "Append adds to the shared list; it does not replace what was there.",
+        "Nothing empties the list; copying leaves the original's contents alone."
+      ],
+      "takeaway": "Shallow copy: new box, same things inside."
+    },
+    {
+      "id": "cs.shallow-vs-deep-copy.mcq2",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "`p1.songs` is `[\"intro\"]`. What is `p1.songs` after these lines?\n```python\np2 = copy.copy(p1)\np2.songs = [\"new\"]\n```",
+      "options": [
+        "`[\"new\"]`, as a shallow copy shares its fields",
+        "`[\"intro\", \"new\"]`, as both lists are merged",
+        "`[\"new\"]`, as `p2` is a second name for `p1`",
+        "`[\"intro\"]`, as only the link in `p2` was changed"
+      ],
+      "answer": 3,
+      "explanation": "The shallow copy is a separate object with its own `songs` field, which at first points to the same list. Assigning to `p2.songs` re-points that one field to a new list. The shared list was never modified, so `p1` is unaffected. Appending would have been different.",
+      "wrongNotes": [
+        "The list is shared, but each object has its own `songs` field, and this line re-points only one.",
+        "Assignment replaces a reference; it never adds items to the old list.",
+        "That would be true of `p2 = p1`, but `copy.copy` creates a separate outer object.",
+        ""
+      ],
+      "takeaway": "Changing a shared object shows in both; re-pointing a field shows in one."
+    },
+    {
+      "id": "cs.shallow-vs-deep-copy.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A game copies its board, a list of row lists, so that a computer player can try moves without touching the real board. Which copy does it need, and at what cost?",
+      "options": [
+        "A shallow copy, which is cheaper and just as safe",
+        "A second name for the board, which costs nothing",
+        "A deep copy, which costs more time and memory",
+        "A deep copy, which costs the same as a shallow one"
+      ],
+      "answer": 2,
+      "explanation": "Moves change the inner rows, so those rows must not be shared. A deep copy duplicates the outer list and every row in it, making the trial board independent. The price is the time and memory to copy it all.",
+      "wrongNotes": [
+        "The rows would be shared, so trial moves would appear on the real board.",
+        "Plain assignment copies nothing, so every trial move changes the real board.",
+        "",
+        "The choice is right, but duplicating every nested row is extra work."
+      ],
+      "takeaway": "Will you edit the nested parts? Then copy all the way down."
+    }
+  ]
+}

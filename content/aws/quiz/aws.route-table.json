@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.route-table",
+  "questions": [
+    {
+      "id": "aws.route-table.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A route table has `10.0.0.0/16 → local` and `0.0.0.0/0 → internet gateway`. Where does a packet to `10.0.11.5` go?",
+      "options": [
+        "To `local`, as the more specific route wins",
+        "To the internet gateway, as `0.0.0.0/0` matches all",
+        "To `local`, as it is the first row in the table",
+        "To both targets, as both of the routes match"
+      ],
+      "answer": 0,
+      "explanation": "The address matches both routes. The VPC picks the most specific one, meaning the longest prefix, and `/16` is longer than `/0`. So the packet stays inside the VPC.",
+      "wrongNotes": [
+        "",
+        "Both routes match, but the one with the longer prefix is chosen.",
+        "The order of rows does not matter; only how specific each route is.",
+        "Exactly one route is chosen for each packet."
+      ],
+      "takeaway": "Longest prefix wins, wherever it sits in the list."
+    },
+    {
+      "id": "aws.route-table.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A server cannot reach the internet. Its subnet's route table contains only `10.0.0.0/16 → local`. What happens to its internet packets?",
+      "options": [
+        "They go to `local`, which passes them to the internet",
+        "They wait until an internet gateway has been attached",
+        "They use the main route table of the VPC as a backup",
+        "They are dropped, as no route matches them"
+      ],
+      "answer": 3,
+      "explanation": "The router compares the destination with every route. An internet address is outside `10.0.0.0/16`, so nothing matches and the packet is dropped. A subnet with no `0.0.0.0/0` route is exactly what a private subnet is.",
+      "wrongNotes": [
+        "The local route covers only the VPC's own addresses.",
+        "Packets are not stored, and a gateway alone would not add a route.",
+        "A subnet uses exactly one table; there is no second lookup.",
+        ""
+      ],
+      "takeaway": "No matching route, no journey: the packet is dropped."
+    },
+    {
+      "id": "aws.route-table.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why can servers in two different subnets of the same VPC always find a route to each other?",
+      "options": [
+        "Every subnet sends its traffic through the internet",
+        "Every route table has a `local` route for the VPC",
+        "Every subnet has two route tables that are linked",
+        "Every server knows the addresses of all the others"
+      ],
+      "answer": 1,
+      "explanation": "The `local` route covers the VPC's whole address range and cannot be removed. So any address inside the VPC has a matching route in every subnet. Firewalls may still block traffic, but the path exists.",
+      "wrongNotes": [
+        "Traffic inside the VPC never leaves it.",
+        "",
+        "Each subnet uses exactly one route table.",
+        "Servers just send packets; the route table decides where they go."
+      ],
+      "takeaway": "`local` is the built-in hallway that connects every room in the VPC."
+    },
+    {
+      "id": "aws.route-table.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You add the route `203.0.113.0/24 → office VPN` to a table that already has `0.0.0.0/0 → internet gateway`. What happens to other internet traffic?",
+      "options": [
+        "It also goes to the VPN, as the newest route",
+        "It is dropped, as two routes now conflict",
+        "It still goes to the internet gateway",
+        "It is split between the VPN and the gateway"
+      ],
+      "answer": 2,
+      "explanation": "The `/24` route is more specific, so it wins for addresses in that range. Every other address matches only `0.0.0.0/0`, the \"everything else\" route. So you can carve out exceptions without breaking the default.",
+      "wrongNotes": [
+        "Age does not matter; the new route matches only its own small range.",
+        "Overlapping routes are normal; the most specific match settles it.",
+        "",
+        "A packet follows one route, and only packets to that range match the VPN."
+      ],
+      "takeaway": "Specific routes are exceptions; `0.0.0.0/0` is everything else."
+    }
+  ]
+}

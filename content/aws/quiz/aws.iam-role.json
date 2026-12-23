@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.iam-role",
+  "questions": [
+    {
+      "id": "aws.iam-role.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "An app on an EC2 server must read files from S3. What is the safest way to give it access?",
+      "options": [
+        "Paste a user's access keys into the config",
+        "Encrypt a user's access keys in the code",
+        "Share one admin login among all servers",
+        "Attach an IAM role to the server"
+      ],
+      "answer": 3,
+      "explanation": "With a role attached, the server gets temporary credentials and the SDK finds and refreshes them by itself. The code holds no secret, so there is nothing permanent to leak.",
+      "wrongNotes": [
+        "This works but leaves a permanent secret in a file that can leak through git or a server copy.",
+        "The keys still never expire, and the app must hold a way to unlock them.",
+        "This adds too much power and one long-lived secret that is hard to trace or change.",
+        ""
+      ],
+      "takeaway": "Servers wear roles; they don't carry keys."
+    },
+    {
+      "id": "aws.iam-role.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What is the key difference between an IAM user and an IAM role?",
+      "options": [
+        "A user can have policies; a role cannot have any policies",
+        "A user has long-lived credentials; a role gives temporary ones",
+        "A user is for people; a role is for AWS services only",
+        "A user's keys expire daily; a role's keys last until deleted"
+      ],
+      "answer": 1,
+      "explanation": "A user is one person or program with a password or access keys that stay valid until someone removes them. A role has no permanent credentials of its own; whoever is trusted to assume it receives keys that expire.",
+      "wrongNotes": [
+        "Both carry permissions through policies; what differs is the credentials.",
+        "",
+        "People also assume roles, for example to switch into an admin role or to enter another account.",
+        "This is reversed: user access keys last until deleted, and role credentials expire."
+      ],
+      "takeaway": "A user is who you are; a role is a hat you wear for a while."
+    },
+    {
+      "id": "aws.iam-role.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An attacker copies the temporary credentials an EC2 server got from its role. What happens if nobody notices?",
+      "options": [
+        "They work forever, like any other stolen access key",
+        "They never work, since the thief is not the server",
+        "They work for a while, then stop working by themselves",
+        "They work until an admin deletes and recreates the role"
+      ],
+      "answer": 2,
+      "explanation": "Assuming a role returns a key, a secret and a session token with an expiry time. The real server keeps getting fresh ones, but the stolen copy is not renewed and dies soon after. The leak still matters, but its window is short.",
+      "wrongNotes": [
+        "Only a user's long-lived access keys behave this way; role credentials carry an expiry time.",
+        "Whoever holds valid temporary credentials can use them until they expire.",
+        "",
+        "No manual clean-up is needed for expiry; the credentials have a built-in end time."
+      ],
+      "takeaway": "A stolen temporary key melts; a stolen permanent key lasts."
+    },
+    {
+      "id": "aws.iam-role.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A server has a role attached that may read the bucket, yet the code still creates its S3 client with `aws_access_key_id=\"AKIA...\"`. What is the problem?",
+      "options": [
+        "A permanent secret is still in the code, so the role adds no safety",
+        "The role is ignored for S3, which only accepts permanent keys",
+        "The two sets of permissions are merged, so access is now too broad",
+        "The role will refresh the hardcoded key, so the config goes out of date"
+      ],
+      "answer": 0,
+      "explanation": "Keys written in code are what the client uses, so the app acts as that user and the secret can leak and never expires. Calling `boto3.client(\"s3\")` with no keys lets the SDK find the role's temporary credentials.",
+      "wrongNotes": [
+        "",
+        "S3 accepts temporary role credentials perfectly well; that is the normal setup.",
+        "A request is signed by one identity; the role and the user are not combined.",
+        "Roles issue their own temporary credentials and never touch a user's access key."
+      ],
+      "takeaway": "With a role, the right number of keys in your code is zero."
+    }
+  ]
+}

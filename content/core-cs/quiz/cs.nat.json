@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.nat",
+  "questions": [
+    {
+      "id": "cs.nat.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A laptop at `192.168.1.10` opens a website through a home router that does NAT. Which source address does the website see?",
+      "options": [
+        "The laptop's private address",
+        "The laptop's MAC address",
+        "The router's public address",
+        "The router's private address"
+      ],
+      "answer": 2,
+      "explanation": "As the packet leaves, the router rewrites the source to its own public IP and a free port. It notes the pair in its NAT table. The website replies to that public address, and the router passes the reply on.",
+      "wrongNotes": [
+        "Private addresses are reused in every home, so they are not carried across the internet.",
+        "A MAC address only matters on the local link and never reaches the website.",
+        "",
+        "`192.168.1.1` is only used inside the home; the router uses its public side for the internet."
+      ],
+      "takeaway": "To the internet, the whole house looks like one address."
+    },
+    {
+      "id": "cs.nat.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Laptops A and B both open a connection from port 50000 to the same website. How does the router know which laptop a reply is for?",
+      "options": [
+        "It sends each reply to both, and one ignores it",
+        "It makes B wait until A has closed port 50000",
+        "It reads the laptop's private IP in the reply",
+        "It gave each connection its own outside port"
+      ],
+      "answer": 3,
+      "explanation": "The router picks a different public port for each connection, such as 40001 and 40002, and records it in the NAT table. A reply to port 40002 matches B's row, so the router rewrites the destination to B and forwards it.",
+      "wrongNotes": [
+        "The router does not guess or broadcast; its table names exactly one device.",
+        "Both work at once, because each laptop's port 50000 maps to a different outside port.",
+        "The website never saw a private IP, so its reply only names the router's public address.",
+        ""
+      ],
+      "takeaway": "One public IP, many ports: the port says who the reply is for."
+    },
+    {
+      "id": "cs.nat.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You run a game server on a home PC behind NAT. Friends on the internet can't connect to it. What do you need?",
+      "options": [
+        "Port forwarding: a fixed entry for that PC",
+        "A second router: one for each direction",
+        "Port swapping: a new private IP for that PC",
+        "Nothing: the first friend creates the entry"
+      ],
+      "answer": 0,
+      "explanation": "The router only knows where to send a packet that matches a row in its NAT table. A friend's first packet matches nothing, so it is dropped. Port forwarding adds a row by hand: traffic for this public port goes to this PC.",
+      "wrongNotes": [
+        "",
+        "One router handles both directions; what is missing is a rule for new incoming packets.",
+        "Any private IP has the same problem, as outside packets still match no table entry.",
+        "Entries are created by outgoing connections; an unexpected incoming packet is dropped."
+      ],
+      "takeaway": "NAT lets you call out; port forwarding lets others call in."
+    },
+    {
+      "id": "cs.nat.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A colleague says, \"NAT was made to protect us from attackers.\" What is the more accurate view?",
+      "options": [
+        "It exists to encrypt traffic; the address change is a bonus",
+        "It exists to save public IPs; the dropping is a side effect",
+        "It exists to check senders; unknown IPs are refused entry",
+        "It exists to hide MACs; the IPs are left as they were"
+      ],
+      "answer": 1,
+      "explanation": "NAT lets many private devices share one scarce public address. Unmatched incoming packets are dropped simply because the router has no idea which device they are for. That feels like a firewall, but it is not designed as security.",
+      "wrongNotes": [
+        "NAT only rewrites addresses and ports; it does not encrypt what is inside the packets.",
+        "",
+        "It does not judge who the sender is; it only looks for a matching table entry.",
+        "Any router replaces the MACs; what NAT adds is rewriting the IP address and port."
+      ],
+      "takeaway": "NAT drops strangers because it's lost, not because it's on guard."
+    }
+  ]
+}

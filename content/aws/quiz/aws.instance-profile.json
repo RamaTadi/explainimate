@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.instance-profile",
+  "questions": [
+    {
+      "id": "aws.instance-profile.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is an instance profile?",
+      "options": [
+        "A file on the instance that stores its permanent access keys",
+        "A container that attaches one IAM role to an EC2 instance",
+        "A record of the instance's CPU and memory size settings",
+        "A second IAM role that the first role must assume"
+      ],
+      "answer": 1,
+      "explanation": "EC2 cannot attach a role directly, so the role is placed in a small container, the instance profile, and that is attached. The console creates one with the same name automatically, which is why many people never notice it.",
+      "wrongNotes": [
+        "The point of a profile is that no permanent keys are stored on the instance.",
+        "",
+        "That is the instance type; a profile is about permissions.",
+        "It is a wrapper around a role, not another role."
+      ],
+      "takeaway": "Role = the permissions; instance profile = the clip that fastens them to the server."
+    },
+    {
+      "id": "aws.instance-profile.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An app on EC2 runs `boto3.client(\"s3\")` with no keys. The instance has a profile with a suitable role. What happens?",
+      "options": [
+        "The call fails, because the client was given no keys",
+        "The SDK calls S3 with no identity, and S3 allows it",
+        "The SDK gets temporary keys from the metadata service",
+        "The SDK asks the developer to sign in to the Console"
+      ],
+      "answer": 2,
+      "explanation": "The SDK looks for credentials in a fixed order. On EC2 it asks the instance metadata service, a local address only that instance can reach, and gets short-lived keys for the role. It signs the S3 call with them.",
+      "wrongNotes": [
+        "The SDK searches for credentials by itself, and on EC2 the metadata service provides them.",
+        "Requests are signed with the role's credentials; an unsigned one would normally be refused.",
+        "",
+        "Nobody signs in; the credentials come from the role automatically."
+      ],
+      "takeaway": "No keys in the code isn't a mistake; it's the design."
+    },
+    {
+      "id": "aws.instance-profile.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "The app has run for weeks on role credentials that expire after a few hours, yet it never fails. Why?",
+      "options": [
+        "Fresh credentials are issued and the SDK picks them up",
+        "The first credentials become permanent once used",
+        "S3 checks credentials only on the first request",
+        "The app restarts itself whenever the keys expire"
+      ],
+      "answer": 0,
+      "explanation": "AWS issues new temporary credentials before the old ones expire, and the SDK fetches them from the metadata service. The app never handles a key, and a stolen copy stops working because it is not renewed.",
+      "wrongNotes": [
+        "",
+        "Using them changes nothing; temporary credentials always keep their expiry time.",
+        "Every request is signed and checked, so expired keys would fail at once.",
+        "No restart is needed; the SDK refreshes while the app keeps running."
+      ],
+      "takeaway": "Rotation you never have to remember is rotation that actually happens."
+    },
+    {
+      "id": "aws.instance-profile.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You must stop an EC2 app from reading a bucket. It uses an instance profile. What do you do?",
+      "options": [
+        "Hunt down and delete every copy of its key",
+        "Rebuild the app with the keys removed",
+        "Change the SSH key pair on the instance",
+        "Edit or detach the role"
+      ],
+      "answer": 3,
+      "explanation": "The permissions live on the role, not in the app. Changing the role's policy, or detaching the role, changes what the app may do without touching the code.",
+      "wrongNotes": [
+        "That is the chore of long-lived keys; with a role no copies are spread around.",
+        "The code contains no keys, so there is nothing to remove or rebuild.",
+        "SSH keys control who can log in to the server, not what the app may do in AWS.",
+        ""
+      ],
+      "takeaway": "Access lives in one place, the role, so you change it in one place."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.surrogate-keys-in-warehouses",
+  "questions": [
+    {
+      "id": "sql.surrogate-keys-in-warehouses.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is a surrogate key in a warehouse dimension table?",
+      "options": [
+        "The original id copied from the source system",
+        "A meaningless integer that the warehouse assigns itself",
+        "A code built from the customer's name and city",
+        "The date on which the row was last loaded"
+      ],
+      "answer": 1,
+      "explanation": "The warehouse gives each dimension row its own number, such as 1001. It has no business meaning, so nothing in the outside world can force it to change. Fact rows point at this number.",
+      "wrongNotes": [
+        "That id is kept too, but only as an ordinary column, because it can clash or repeat.",
+        "",
+        "A key made from real data breaks when the data changes; a surrogate carries no meaning.",
+        "Many rows share a load date, so it could not identify one row."
+      ],
+      "takeaway": "A surrogate key means nothing, and that is why it never has to change."
+    },
+    {
+      "id": "sql.surrogate-keys-in-warehouses.mcq2",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Asha's Pune row has key 1001. She moves to Mumbai, and the warehouse adds a new row with key 1006. Her January sale stored key 1001. In a revenue-by-city report, where does the January sale count?",
+      "options": [
+        "Mumbai, as her newest row replaces the old one",
+        "Both cities, as both rows share her source id",
+        "Neither city, as key 1001 is no longer valid",
+        "Pune, as the sale still points to row 1001"
+      ],
+      "answer": 3,
+      "explanation": "Each version of Asha has its own surrogate key. The January sale stored 1001, which means \"Asha in Pune\", and that link never changes. Sales after the move get 1006, so history stays correct.",
+      "wrongNotes": [
+        "Both rows are kept; the new one is added beside the old one, not over it.",
+        "The join uses the surrogate key, so the sale matches one row only.",
+        "Warehouse keys stay valid, so old sales keep their link.",
+        ""
+      ],
+      "takeaway": "Each version gets its own key, so old sales remember the old city."
+    },
+    {
+      "id": "sql.surrogate-keys-in-warehouses.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A company buys another shop. Both systems have a customer with id 1, but they are different people. The warehouse uses the source id as its key. What goes wrong, and what fixes it?",
+      "options": [
+        "Two people share one key; the warehouse should assign its own",
+        "One person has two keys; the warehouse should merge the two rows",
+        "The ids are too small; the warehouse should store them as text",
+        "The rows are out of order; the warehouse should sort by source"
+      ],
+      "answer": 0,
+      "explanation": "An id is only unique inside the system that created it. Once data from several systems meets, the same id can mean different people. A warehouse-assigned key gives each its own number, with source and source id kept as columns for tracing.",
+      "wrongNotes": [
+        "",
+        "They are two different people, so merging them would mix their sales.",
+        "Changing the type does not help: two customers would still both have the value 1.",
+        "Order does not matter for a key; being unique does."
+      ],
+      "takeaway": "A source id is unique only at home; the warehouse needs its own numbering."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.signals",
+  "questions": [
+    {
+      "id": "cs.signals.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A program has a SIGTERM handler that saves its work and exits. Someone runs `kill -9` on it. What happens?",
+      "options": [
+        "It ends at once, and the handler never runs",
+        "It runs the handler, then ends normally",
+        "It ignores the signal and keeps running",
+        "It runs the handler, then the kernel ends it"
+      ],
+      "answer": 0,
+      "explanation": "`kill -9` sends SIGKILL, which cannot be caught, blocked or ignored. The kernel ends the process directly, without running any of its code. Unsaved work is lost, which is why it should be the last resort.",
+      "wrongNotes": [
+        "",
+        "That is what plain `kill` causes, because it sends SIGTERM; `-9` sends SIGKILL.",
+        "A process can ignore many signals, but SIGKILL is never one of them.",
+        "SIGKILL gives the process no last turn, so no handler of any kind is run."
+      ],
+      "takeaway": "SIGTERM asks the process; SIGKILL never does."
+    },
+    {
+      "id": "cs.signals.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A deployment tool must stop a server that may be in the middle of saving data. What is the best sequence?",
+      "options": [
+        "Send SIGKILL, wait a few seconds, then SIGTERM if needed",
+        "Send SIGKILL alone, since it always works",
+        "Send SIGTERM alone and wait as long as it takes",
+        "Send SIGTERM, wait a few seconds, then SIGKILL if needed"
+      ],
+      "answer": 3,
+      "explanation": "SIGTERM is a request that a handler can catch, so the server can finish its write and close files. If the server is stuck, that request may go unanswered. SIGKILL after a delay guarantees that it ends.",
+      "wrongNotes": [
+        "After SIGKILL the process is already gone, with its save cut off half way.",
+        "It always works, but at the price of leaving the server no chance to finish the write.",
+        "A stuck process may never respond, so the tool could wait forever.",
+        ""
+      ],
+      "takeaway": "Knock first with SIGTERM, then break the door with SIGKILL."
+    },
+    {
+      "id": "cs.signals.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A process has installed a handler for a signal, and the handler simply prints a message and returns. The signal arrives in the middle of a loop. What happens to the loop?",
+      "options": [
+        "It finishes first, and then the handler runs",
+        "It ends, since a signal always stops the process",
+        "It is paused for the handler, then carries on",
+        "It restarts from the beginning after the handler"
+      ],
+      "answer": 2,
+      "explanation": "When the signal arrives, the kernel interrupts whatever the process is doing and runs its handler. This handler just returns, so the process carries on from where it was. It would end only if the handler itself chose to exit, or if there were no handler and the default were to terminate.",
+      "wrongNotes": [
+        "The kernel interrupts the process where it is; it does not wait for the current work to end.",
+        "Ending is only the default action, and an installed handler replaces it.",
+        "",
+        "The process resumes at the point where it was interrupted, keeping its progress."
+      ],
+      "takeaway": "A handler is a tap on the shoulder: look up, deal with it, go back to work."
+    }
+  ]
+}

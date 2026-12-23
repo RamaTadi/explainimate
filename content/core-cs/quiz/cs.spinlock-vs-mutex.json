@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.spinlock-vs-mutex",
+  "questions": [
+    {
+      "id": "cs.spinlock-vs-mutex.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A thread finds a lock taken. What does it do with a spinlock, and what with a regular mutex?",
+      "options": [
+        "Spinlock: goes to sleep. Mutex: keeps checking in a loop",
+        "Spinlock: keeps checking in a loop. Mutex: goes to sleep",
+        "Spinlock: gives up with an error. Mutex: waits its turn",
+        "Spinlock: takes the lock anyway. Mutex: waits its turn"
+      ],
+      "answer": 1,
+      "explanation": "Both locks let one thread in at a time. A spinlock waiter stays on its CPU core asking \"is it free yet?\". A mutex waiter is parked by the operating system, which frees the core and wakes it later.",
+      "wrongNotes": [
+        "The names are swapped: spinning is the looping.",
+        "",
+        "Both wait until they get the lock; they differ only in how they wait.",
+        "Then two threads would be inside at once, and both locks exist to prevent that."
+      ],
+      "takeaway": "Spin = stand at the door trying the handle; sleep = ask to be called."
+    },
+    {
+      "id": "cs.spinlock-vs-mutex.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "On a multi-core machine, a lock is held for a time much shorter than putting a thread to sleep and waking it. Which wait is better, and why?",
+      "options": [
+        "Spinning, as a spinning thread uses no CPU while it waits",
+        "Sleeping, as it lets the waiter start sooner after the release",
+        "Sleeping, as two context switches are always cheaper than a loop",
+        "Spinning, as the wait costs less than two context switches"
+      ],
+      "answer": 3,
+      "explanation": "Sleeping costs two context switches: one to park the thread and one to wake it. If the lock is released before that much time has passed, a short spin wastes less and gets the lock sooner. This is why OS kernels spin around very short critical sections.",
+      "wrongNotes": [
+        "Spinning does use the CPU fully; it wins here only because the wait is so brief.",
+        "A sleeper starts later, since it must first be woken by the OS.",
+        "A context switch has a real cost, and here the lock is free before it would pay off.",
+        ""
+      ],
+      "takeaway": "Short hold: spin. Long hold: sleep."
+    },
+    {
+      "id": "cs.spinlock-vs-mutex.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "On a machine with a single CPU core, a thread spins on a lock held by another thread. Why is this a bad idea?",
+      "options": [
+        "The spinner occupies the core that the holder needs",
+        "The spinner releases the lock by checking it so often",
+        "The spinner makes the holder's critical section longer in code",
+        "The spinner is put to sleep, so it misses the release"
+      ],
+      "answer": 0,
+      "explanation": "Spinning pays off only when the holder is running at that moment on another core. With one core, the holder cannot run while the spinner does, so the lock cannot be released. The loop is wasted until the OS switches threads.",
+      "wrongNotes": [
+        "",
+        "Checking a lock never releases it; only the holder does that.",
+        "The amount of code is unchanged; the holder just cannot get the CPU to run it.",
+        "A spinner does not sleep, and that is exactly the problem here."
+      ],
+      "takeaway": "Spinning helps only if the lock holder is running on another core."
+    },
+    {
+      "id": "cs.spinlock-vs-mutex.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Many real mutexes spin for a short moment and then go to sleep. What does this achieve?",
+      "options": [
+        "Two threads inside the lock during the short spin",
+        "A guarantee that the waiter never needs a context switch",
+        "Quick access after short holds, without burning a core on long ones",
+        "Fair turns, since the thread that spins longest goes first"
+      ],
+      "answer": 2,
+      "explanation": "The mutex cannot know how long the lock will be held. A brief spin catches the common short holds with no switch at all. If the lock is still taken after that, sleeping limits the wasted CPU.",
+      "wrongNotes": [
+        "The lock still admits one thread; only the way of waiting changes.",
+        "If the hold is long the waiter does sleep, so context switches still happen.",
+        "",
+        "The mix is about the cost of waiting, not about the order of the waiters."
+      ],
+      "takeaway": "Hybrid lock: wait a moment at the door, then go and lie down."
+    }
+  ]
+}

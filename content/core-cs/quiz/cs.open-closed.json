@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.open-closed",
+  "questions": [
+    {
+      "id": "cs.open-closed.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does \"open for extension, closed for modification\" mean in practice?",
+      "options": [
+        "Let anyone read the code, but only its author change it",
+        "Finish a class once, and never fix bugs inside it again",
+        "Add new behaviour by adding code, not editing old code",
+        "Make each class extendable, in case it is ever needed"
+      ],
+      "answer": 2,
+      "explanation": "Code that works and is tested is risky to edit, because a slip can break it. If the design lets a new case plug in as new code, the old code stays untouched. Polymorphism is the usual way to get there.",
+      "wrongNotes": [
+        "\"Open\" and \"closed\" here are about how the design grows, not about who has access.",
+        "Fixing bugs is still fine; the aim is that new features should not require reopening it.",
+        "",
+        "Doing this everywhere \"just in case\" is a known misuse; apply it where change is real."
+      ],
+      "takeaway": "Plug in a new part; don't rewire the machine."
+    },
+    {
+      "id": "cs.open-closed.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Why does this function break the open/closed principle?\n```python\ndef area(shape):\n    if shape.kind == \"circle\":\n        return 3.14 * shape.r ** 2\n    elif shape.kind == \"square\":\n        return shape.side ** 2\n```",
+      "options": [
+        "It has two branches, and one is the limit",
+        "Each new shape means editing this function",
+        "It uses a fixed value for pi in its code",
+        "It returns numbers and not shape objects"
+      ],
+      "answer": 1,
+      "explanation": "The function lists every shape it knows. Adding a triangle means opening it again and adding a branch, next to code that already worked. Similar chains elsewhere, such as in drawing or saving, need the same edit.",
+      "wrongNotes": [
+        "There is no limit on branches as such; the trouble is that the list of types keeps growing.",
+        "",
+        "That affects precision, not how the function copes with new shapes.",
+        "The return type is fine; the principle is about what must change when cases are added."
+      ],
+      "takeaway": "A growing `if` chain on types is a door that never stays closed."
+    },
+    {
+      "id": "cs.open-closed.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Each shape class now has its own `area()`, and `total_area` calls `s.area()` for each shape. What do you do to support triangles?",
+      "options": [
+        "Write a `Triangle` class with its own `area()`",
+        "Edit `Square` so that it handles triangles",
+        "Add a triangle case inside `total_area`",
+        "Add a triangle formula to `Shape.area()`"
+      ],
+      "answer": 0,
+      "explanation": "`total_area` never asks which shape it has. The call runs the version that belongs to the object's class, so a new class with an `area()` method simply works. No existing line has to change.",
+      "wrongNotes": [
+        "",
+        "This changes working code and mixes two shapes in one class.",
+        "`total_area` only calls `s.area()`, so it has no cases to add to.",
+        "The parent would then know about one particular child; the formula belongs in the new class."
+      ],
+      "takeaway": "One new case, one new class, zero old edits."
+    },
+    {
+      "id": "cs.open-closed.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A teammate wants to add a class hierarchy to a function whose two cases have never changed. What is the best advice?",
+      "options": [
+        "Do it: code should be closed against each possible change",
+        "Do it: any `if` statement breaks the principle",
+        "Skip it: the principle only applies to shape classes",
+        "Wait: apply it where variation is real and repeated"
+      ],
+      "answer": 3,
+      "explanation": "The principle saves effort when new cases keep arriving, such as new payment methods. If the cases are stable, extra classes only make the code harder to follow. You can restructure when real variation appears.",
+      "wrongNotes": [
+        "No design can be closed against everything, and guessing adds complexity for nothing.",
+        "Plain conditions are fine; the warning sign is a chain on types that keeps growing.",
+        "Shapes are just the example; payment methods or file formats fit equally well.",
+        ""
+      ],
+      "takeaway": "Build the plug socket when plugs start arriving."
+    }
+  ]
+}

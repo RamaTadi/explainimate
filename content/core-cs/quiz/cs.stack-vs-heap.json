@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.stack-vs-heap",
+  "questions": [
+    {
+      "id": "cs.stack-vs-heap.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What happens to the list `items` refers to when this function returns to `a = make_list(3)`?\n```python\ndef make_list(n):\n    items = [0] * n\n    return items\n```",
+      "options": [
+        "It survives on the heap, and `a` refers to it",
+        "It is removed along with the function's frame",
+        "It is copied from the stack into `main`'s frame",
+        "It survives on the stack until the program ends"
+      ],
+      "answer": 0,
+      "explanation": "Returning pops the frame, so the local name `items` disappears. The list object was created on the heap, where it stays as long as something refers to it. After the return, `a` refers to it.",
+      "wrongNotes": [
+        "",
+        "The frame holds only the name `items`; the list object itself is on the heap.",
+        "Nothing is copied: the caller just receives a reference to the same list.",
+        "Frames are popped on return, so data that must live on cannot stay on the stack."
+      ],
+      "takeaway": "The name dies with the frame; the object lives on the heap."
+    },
+    {
+      "id": "cs.stack-vs-heap.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Why is allocating on the stack faster than on the heap?",
+      "options": [
+        "It uses a faster kind of memory chip than the heap does",
+        "It skips freeing, since stack memory is never reused",
+        "It is done once, when the program starts, for all calls",
+        "It only moves the stack pointer, with no search for space"
+      ],
+      "answer": 3,
+      "explanation": "A new frame goes right on top, so allocating means moving one marker by the frame's size. Freeing moves it back. The heap must find a free block that is big enough, record it, and free it later.",
+      "wrongNotes": [
+        "Both regions are in the same RAM; the difference is how space is handed out.",
+        "Stack memory is freed on every return and reused by the next call.",
+        "Frames are pushed and popped during the run, one for each call.",
+        ""
+      ],
+      "takeaway": "Stack: slide a marker. Heap: search for a gap."
+    },
+    {
+      "id": "cs.stack-vs-heap.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A function reads a file whose size is known only at run time, and its contents must be used after the function returns. Where should the contents live?",
+      "options": [
+        "On the stack, as they are created inside a function",
+        "On the heap, as they must outlive the call",
+        "On the stack, as large data needs the faster region",
+        "On the heap, as heap data is freed on return"
+      ],
+      "answer": 1,
+      "explanation": "Stack data disappears with the frame when the function returns. The heap holds data that must live longer or whose size is known only while running. It stays until it is freed or a garbage collector reclaims it.",
+      "wrongNotes": [
+        "Where the code runs does not decide it; the frame is gone once the function returns.",
+        "",
+        "The stack is small and fixed, so large data is what it handles worst.",
+        "The place is right but the reason is wrong: freeing on return describes the stack."
+      ],
+      "takeaway": "Needs to outlive the call? Put it on the heap."
+    },
+    {
+      "id": "cs.stack-vs-heap.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A program with many threads crashes with a stack overflow in one of them, though the heap has plenty of free space. Why did the free heap not help?",
+      "options": [
+        "The heap can lend space only to the main thread's stack",
+        "The other threads' stacks had already used up the space",
+        "Each thread's stack is a separate region with a fixed size",
+        "The heap is freed only after the overflow has happened"
+      ],
+      "answer": 2,
+      "explanation": "Every thread gets its own small, fixed-size stack. When one thread nests calls too deeply, it hits that limit no matter how much heap is free. The cure is less deep recursion, not more heap.",
+      "wrongNotes": [
+        "The heap does not lend space to any stack, the main one included.",
+        "Each thread has its own stack, so the others' calls do not fill this one.",
+        "",
+        "The timing of freeing is irrelevant, as heap space cannot become stack space."
+      ],
+      "takeaway": "Free heap cannot rescue a full stack: separate regions, separate limits."
+    }
+  ]
+}

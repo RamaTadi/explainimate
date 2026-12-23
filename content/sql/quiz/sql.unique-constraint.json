@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.unique-constraint",
+  "questions": [
+    {
+      "id": "sql.unique-constraint.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`email` is UNIQUE, and Chen's email is NULL. You insert Dana with a NULL email too. What happens in PostgreSQL?",
+      "options": [
+        "It is rejected, as NULL is already used",
+        "It is accepted, as NULLs are not equal",
+        "It is rejected, as UNIQUE bans NULL",
+        "It is accepted, as Chen's row is replaced"
+      ],
+      "answer": 1,
+      "explanation": "UNIQUE refuses two equal values. NULL means unknown, and one unknown is never equal to another. So the column may hold many NULLs unless you also add `NOT NULL`.",
+      "wrongNotes": [
+        "NULL is not a value that can be used up; it means unknown.",
+        "",
+        "UNIQUE does not require a value; that needs a separate `NOT NULL` rule.",
+        "An insert never replaces a row; both customers are kept."
+      ],
+      "takeaway": "UNIQUE stops twins, not blanks."
+    },
+    {
+      "id": "sql.unique-constraint.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "How does a UNIQUE column differ from a primary key?",
+      "options": [
+        "A UNIQUE column only gives a warning when a value repeats",
+        "A UNIQUE column is checked on insert, but never on update",
+        "A table can have several primary keys, but one UNIQUE column",
+        "A table can have several UNIQUE columns, and they allow NULL"
+      ],
+      "answer": 3,
+      "explanation": "A primary key is the row's main identity: unique, never NULL, and only one per table. UNIQUE is for other columns that must not repeat, such as email or phone. You can add as many as you need.",
+      "wrongNotes": [
+        "Both reject a duplicate with an error, and the row is not stored.",
+        "Both are checked on every insert and update that touches the value.",
+        "This is the wrong way round: there is one primary key and any number of UNIQUE rules.",
+        ""
+      ],
+      "takeaway": "Primary key: the one identity. UNIQUE: any other value that must not repeat."
+    },
+    {
+      "id": "sql.unique-constraint.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Every account must have an email, and no two accounts may share one. `id` is already the primary key. What should the `email` column have?",
+      "options": [
+        "`UNIQUE` and `NOT NULL`",
+        "`UNIQUE` and nothing else",
+        "`NOT NULL` and nothing else",
+        "A second `PRIMARY KEY`"
+      ],
+      "answer": 0,
+      "explanation": "There are two separate rules here. `UNIQUE` stops repeated emails, but it lets NULLs through. `NOT NULL` closes that gap by requiring a value.",
+      "wrongNotes": [
+        "",
+        "This stops shared emails but still allows accounts with no email at all.",
+        "This requires an email but lets two accounts use the same one.",
+        "A table can have only one primary key, and `id` already is it."
+      ],
+      "takeaway": "UNIQUE says \"not twice\"; NOT NULL says \"not missing\"."
+    }
+  ]
+}

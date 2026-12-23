@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.dynamodb-dax",
+  "questions": [
+    {
+      "id": "aws.dynamodb-dax.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Which workload gains most from putting DAX in front of a DynamoDB table?",
+      "options": [
+        "A flash sale where the same few products are read constantly",
+        "A sensor system that writes new readings every millisecond",
+        "An archive job that reads every old order exactly once",
+        "A bank balance check that must always see the latest write"
+      ],
+      "answer": 0,
+      "explanation": "DAX keeps items in memory, so it helps when the same items are asked for again and again. Repeated reads are answered in microseconds and never reach the table. That also takes pressure off a hot partition.",
+      "wrongNotes": [
+        "",
+        "Writes still go to the table, so a cache gives little to a write-heavy workload.",
+        "Items read only once are always misses, so the cache never pays off.",
+        "Strongly consistent reads go straight to the table without being cached."
+      ],
+      "takeaway": "A cache pays off on the second read, so you need second reads."
+    },
+    {
+      "id": "aws.dynamodb-dax.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An app writes an item through DAX. What happens first?",
+      "options": [
+        "DAX updates its copy, then writes to the table much later",
+        "The write goes to the table, and DAX is never told of it",
+        "The write goes to the table, then DAX updates its copy",
+        "DAX deletes its copies of all items, then writes the table"
+      ],
+      "answer": 2,
+      "explanation": "DAX is write-through: each write passes through it to the table before the cached copy changes. The table stays the source of truth. If DAX lost its memory, no data would be lost.",
+      "wrongNotes": [
+        "That order could lose data if the cache failed; DAX is write-through, table first.",
+        "The write passes through DAX, so it can refresh its own copy.",
+        "",
+        "Only the written item is concerned; there is no reason to empty the cache."
+      ],
+      "takeaway": "Write-through: table first, cache second, truth stays in the table."
+    },
+    {
+      "id": "aws.dynamodb-dax.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "An app calls DynamoDB directly. The team wants a cache without writing any check-fill-delete logic. DAX or ElastiCache?",
+      "options": [
+        "DAX, as it can cache data from any database the team uses",
+        "DAX, as it accepts the same calls and only the client changes",
+        "ElastiCache, as it fills itself from DynamoDB automatically",
+        "ElastiCache, as DAX makes the app rewrite all its requests"
+      ],
+      "answer": 1,
+      "explanation": "DAX speaks the DynamoDB API, so `get_item` stays `get_item` and hits or misses are handled inside. ElastiCache is a general cache that your app has to manage itself. It is the choice when the data does not come from DynamoDB.",
+      "wrongNotes": [
+        "DAX works only with DynamoDB; caching anything is the strength of ElastiCache.",
+        "",
+        "With ElastiCache your own code must check, fill and delete entries.",
+        "DAX accepts the same API calls, so only the client is swapped."
+      ],
+      "takeaway": "DAX: swap the client. ElastiCache: write the cache code."
+    }
+  ]
+}

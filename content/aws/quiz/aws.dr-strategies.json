@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.dr-strategies",
+  "questions": [
+    {
+      "id": "aws.dr-strategies.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What is the key difference between pilot light and warm standby?",
+      "options": [
+        "In pilot light only backups exist; in warm standby data is live",
+        "In pilot light both regions serve users; in warm standby just one",
+        "In pilot light the servers are off; in warm standby they run small",
+        "In pilot light the servers run small; in warm standby they are off"
+      ],
+      "answer": 2,
+      "explanation": "Both keep a live copy of the data in the second region. With pilot light the servers must be started before anything can be served. With warm standby a small working copy already runs, so you only scale it up and move the traffic.",
+      "wrongNotes": [
+        "Pilot light already keeps a live database copy; backups alone is the cheaper strategy below it.",
+        "Both regions serving users is multi-site active/active.",
+        "",
+        "This is the two swapped: the warm one is already running."
+      ],
+      "takeaway": "Pilot light: just the flame. Warm standby: the heater is already on low."
+    },
+    {
+      "id": "aws.dr-strategies.mcq2",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A system may be down for at most 1 hour and may lose at most 5 minutes of data. Typical recovery is hours for backups, tens of minutes for pilot light, minutes for warm standby. What do you choose?",
+      "options": [
+        "Pilot light, the cheapest strategy that meets both targets",
+        "Backup and restore, the cheapest strategy available",
+        "Warm standby, as a faster recovery is always worth it",
+        "Multi-site, as only two live regions can meet the targets"
+      ],
+      "answer": 0,
+      "explanation": "Pilot light copies data live, so only minutes are lost, and its servers can be started within tens of minutes. That meets both numbers. Climbing higher buys speed that the business did not ask for.",
+      "wrongNotes": [
+        "",
+        "It typically takes hours and can lose hours of data, so it misses both targets.",
+        "It meets the targets, but you pay for constantly running servers you do not need.",
+        "It gives near-zero downtime at the highest cost, far beyond what is asked."
+      ],
+      "takeaway": "Start from the targets and stop at the first rung that reaches them."
+    },
+    {
+      "id": "aws.dr-strategies.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "RTO and RPO are the two targets that guide a recovery plan. What do they describe?",
+      "options": [
+        "RTO: how much data you may lose. RPO: how long you may be down",
+        "RTO: how often you back up. RPO: how often you test a failover",
+        "RTO: how much recovery costs. RPO: how many regions you need",
+        "RTO: how long you may be down. RPO: how much data you may lose"
+      ],
+      "answer": 3,
+      "explanation": "RTO is the recovery time objective: how long the system may be unavailable. RPO is the recovery point objective: how far back in time your data may jump. Together they tell you how much must be kept ready in the other region.",
+      "wrongNotes": [
+        "These are swapped: the T is about time to recover, the P about the point you recover to.",
+        "Backup and test schedules help reach the targets but are not the targets.",
+        "Cost and region count follow from the strategy chosen to meet the targets.",
+        ""
+      ],
+      "takeaway": "T for time offline, P for the point your data goes back to."
+    }
+  ]
+}

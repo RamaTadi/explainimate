@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.mutex",
+  "questions": [
+    {
+      "id": "cs.mutex.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Thread T1 holds a mutex. Thread T2 tries to acquire the same mutex. What happens to T2?",
+      "options": [
+        "It waits until T1 releases the mutex",
+        "It takes the mutex, and T1 has to wait",
+        "It gets an error, and must stop its work",
+        "It enters too, as long as it only reads"
+      ],
+      "answer": 0,
+      "explanation": "Only one thread can hold a mutex at a time. T2 is blocked, usually asleep so it does not use the CPU, until T1 releases the lock. Then T2 gets it and enters the critical section.",
+      "wrongNotes": [
+        "",
+        "A mutex cannot be taken away from its holder; the newcomer is the one that waits.",
+        "A held mutex is a normal situation; the thread is paused, not failed.",
+        "A plain mutex lets in one thread at a time and does not ask what it plans to do."
+      ],
+      "takeaway": "One key, one room: wait outside until the key comes back."
+    },
+    {
+      "id": "cs.mutex.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A program sometimes hangs with no error message. What is wrong with this code?\n```python\nlock.acquire()\ncount += 1\nrisky()        # sometimes raises\nlock.release()\n```",
+      "options": [
+        "`lock.release()` lets two waiting threads in at once",
+        "`lock.acquire()` fails when another thread holds it",
+        "`count += 1` is unsafe even while the lock is held",
+        "If `risky()` raises, the lock is never released"
+      ],
+      "answer": 3,
+      "explanation": "An error skips the rest of the lines, including the release. The lock stays held forever, so every other thread that needs it waits forever. `with lock:` releases the lock when the block ends, even after an error.",
+      "wrongNotes": [
+        "Releasing lets one waiting thread take the lock, not two.",
+        "It does not fail; it waits, which is why the program hangs instead of reporting an error.",
+        "Holding the lock makes it safe, as long as every thread uses the same lock.",
+        ""
+      ],
+      "takeaway": "Let `with lock:` close the door for you, even when you leave in a hurry."
+    },
+    {
+      "id": "cs.mutex.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Threads update a shared counter and also download a file each time. Where should the lock be held?",
+      "options": [
+        "Around the whole thread function",
+        "Around the download and the update",
+        "Only around the counter update",
+        "Only around the download itself"
+      ],
+      "answer": 2,
+      "explanation": "The critical section is only the code that touches shared data, which here is the counter. Other threads wait for as long as the lock is held, so slow work should happen outside it.",
+      "wrongNotes": [
+        "Threads would then run one after another, which removes the benefit of having them.",
+        "This is safe, but every other thread waits through a slow download that touches nothing shared.",
+        "",
+        "The download is not shared, and the counter would be left unprotected."
+      ],
+      "takeaway": "Lock the shared part, do it quickly, and get out."
+    },
+    {
+      "id": "cs.mutex.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Thread A wraps `count += 1` in `with lock:`. Thread B runs `count += 1` without the lock. Is the counter safe?",
+      "options": [
+        "Yes, A's lock blocks each thread that touches `count`",
+        "No, B can still slip in between A's read and write",
+        "Yes, one of the two threads being locked is enough",
+        "No, as B will wait forever for a lock it never took"
+      ],
+      "answer": 1,
+      "explanation": "A mutex works only between threads that acquire it. B never asks for the lock, so nothing stops it from running in the middle of A's read, add and write. An update can still be lost.",
+      "wrongNotes": [
+        "A lock does not guard the variable itself; it only stops threads that try to acquire it.",
+        "",
+        "Both sides must take the lock, or B simply walks past it.",
+        "B does not wait at all, because it never asks for the lock, and that is the problem."
+      ],
+      "takeaway": "A lock only stops those who try the handle."
+    }
+  ]
+}

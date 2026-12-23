@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.waf-shield",
+  "questions": [
+    {
+      "id": "aws.waf-shield.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the basic difference between AWS WAF and AWS Shield?",
+      "options": [
+        "WAF absorbs floods; Shield filters bad requests",
+        "WAF filters bad requests; Shield absorbs floods",
+        "WAF protects servers; Shield protects databases",
+        "WAF is always free; Shield is always a paid plan"
+      ],
+      "answer": 1,
+      "explanation": "WAF reads the content of each HTTP request and checks it against rules. Shield deals with sheer volume, such as network floods from thousands of machines. Most public apps use both.",
+      "wrongNotes": [
+        "This swaps them, which is the most common interview slip.",
+        "",
+        "Both protect the public entry to your app, not one kind of machine.",
+        "Shield Standard is free and automatic for every customer."
+      ],
+      "takeaway": "WAF reads the letters; Shield holds back the avalanche."
+    },
+    {
+      "id": "aws.waf-shield.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Attackers put text like `1' OR '1'='1` into your site's search field. Which protection should block these requests?",
+      "options": [
+        "Shield Standard, which is already switched on",
+        "Shield Advanced, with its response team",
+        "A WAF managed rule group for SQL injection",
+        "A WAF rule that limits requests from each IP"
+      ],
+      "answer": 2,
+      "explanation": "This is SQL injection: sneaking database commands into an input. The danger is in the content of the request, and WAF is the tool that reads content. AWS maintains ready-made rule groups for well-known attacks like this.",
+      "wrongNotes": [
+        "Shield handles network floods and does not judge what a request says.",
+        "It is for large attacks by volume, not for one crafted request.",
+        "",
+        "One slow, careful request is enough here, so a rate limit would miss it."
+      ],
+      "takeaway": "Dangerous words need a reader, and WAF is the reader."
+    },
+    {
+      "id": "aws.waf-shield.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A flood of normal-looking HTTP requests overwhelms your app, although Shield Standard is on. What should you add first, and why?",
+      "options": [
+        "A WAF SQL-injection rule, as a flood hides bad input",
+        "Nothing, as Shield Standard stops every sort of flood",
+        "A network ACL, as it counts requests from each address",
+        "A WAF rate-based rule, as this flood is at HTTP level"
+      ],
+      "answer": 3,
+      "explanation": "Shield Standard absorbs common floods at the network level, such as half-opened connections. These requests are complete and valid, so they reach the HTTP level. A rate-based rule blocks any address that sends too many.",
+      "wrongNotes": [
+        "The requests look normal, so a rule about their content finds nothing.",
+        "Shield Standard is aimed at common network-level floods, below HTTP.",
+        "Network ACLs allow or deny traffic, but do not count HTTP requests.",
+        ""
+      ],
+      "takeaway": "Network flood: Shield. Flood of valid requests: WAF rate limit."
+    },
+    {
+      "id": "aws.waf-shield.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "WAF is attached to CloudFront, and a request matches a block rule. Where is the request stopped?",
+      "options": [
+        "At the edge, before it gets to your servers",
+        "At your server, which asks WAF for a verdict",
+        "At the database, just as the query is running",
+        "Nowhere, as WAF only writes requests to a log"
+      ],
+      "answer": 0,
+      "explanation": "With CloudFront, WAF rules run at the edge locations near the user. A blocked request ends there, so it uses none of your servers' capacity. WAF can also be attached to a load balancer or API Gateway.",
+      "wrongNotes": [
+        "",
+        "The server is never involved; the decision is made in front of it.",
+        "WAF inspects HTTP requests long before any query is made.",
+        "Logging only is the \"count\" action; a block rule really blocks."
+      ],
+      "takeaway": "Stop trouble at the city gate, not at your front door."
+    }
+  ]
+}

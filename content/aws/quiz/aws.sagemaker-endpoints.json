@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.sagemaker-endpoints",
+  "questions": [
+    {
+      "id": "aws.sagemaker-endpoints.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A bank must score each card payment for fraud while the customer waits, and payments arrive all day long. Which way of serving the model fits?",
+      "options": [
+        "A batch transform job",
+        "Asynchronous inference",
+        "A new training job",
+        "A real-time endpoint"
+      ],
+      "answer": 3,
+      "explanation": "A real-time endpoint keeps machines running with the model loaded, so answers come back in milliseconds. You pay even when it is idle, but steady traffic keeps it busy. Someone waiting is the key clue.",
+      "wrongNotes": [
+        "It scores a whole dataset when nobody is waiting, so the customer would get no quick answer.",
+        "Requests wait in a queue and may take minutes, which is too slow at a checkout.",
+        "Training teaches a model; it does not serve predictions to customers.",
+        ""
+      ],
+      "takeaway": "Someone waiting, all day long? Keep the model awake."
+    },
+    {
+      "id": "aws.sagemaker-endpoints.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Every night a company scores all of its customers for tomorrow's marketing email. What is the most sensible option?",
+      "options": [
+        "A real-time endpoint, called once per customer",
+        "Serverless inference, called once per customer",
+        "Batch transform, which stops when it is done",
+        "An endpoint started by each email when it opens"
+      ],
+      "answer": 2,
+      "explanation": "Batch transform reads the whole dataset from S3, runs the model on every record, writes the results to S3 and shuts down. Nobody is waiting for one answer, so you pay only while the job runs.",
+      "wrongNotes": [
+        "It works, but the machines would be billed all day for one nightly job.",
+        "It is meant for separate requests with someone waiting, not for a whole dataset in S3.",
+        "",
+        "The scores decide who gets an email, so they are needed before sending."
+      ],
+      "takeaway": "Whole dataset, nobody waiting: run a batch and switch off."
+    },
+    {
+      "id": "aws.sagemaker-endpoints.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An internal tool uses serverless inference. The first request each morning is slow, and the rest are fast. What is the reason?",
+      "options": [
+        "The model retrains itself overnight and starts out slow",
+        "It had scaled to zero and must load the model again",
+        "The morning requests are queued behind the batch jobs",
+        "The S3 bucket goes to sleep when no one reads from it"
+      ],
+      "answer": 1,
+      "explanation": "Serverless inference runs machines only when requests arrive. After a quiet night nothing is running, so the first request waits while the model loads. This is called a cold start, and it is the price of paying nothing while idle.",
+      "wrongNotes": [
+        "Serving a model does not train it, so nothing is relearned overnight.",
+        "",
+        "Serverless inference handles its own requests, and no batch job is involved.",
+        "S3 has no sleep mode; it is the model's compute that was switched off."
+      ],
+      "takeaway": "Scale to zero saves money at night and costs a yawn in the morning."
+    },
+    {
+      "id": "aws.sagemaker-endpoints.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Users upload hour-long videos for a model to analyse. Each takes several minutes, and results can arrive later. Uploads are irregular. Which option fits best?",
+      "options": [
+        "Asynchronous inference",
+        "A real-time endpoint",
+        "Serverless inference",
+        "Batch transform"
+      ],
+      "answer": 0,
+      "explanation": "Asynchronous inference puts each request in a queue, copes with large inputs and long processing, and writes the result to S3 with a notification. It can also scale to zero when the queue is empty. Those properties match every part of this case.",
+      "wrongNotes": [
+        "",
+        "It is built for quick answers and is billed all day, even with irregular uploads.",
+        "Scaling to zero is appealing, but it suits short requests, not large inputs that take minutes.",
+        "It scores a prepared dataset in one job, not single requests arriving at odd times."
+      ],
+      "takeaway": "Big, slow and no hurry: queue it and get a message later."
+    }
+  ]
+}

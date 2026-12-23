@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.udp-use-cases",
+  "questions": [
+    {
+      "id": "cs.udp-use-cases.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A live video call runs over UDP, and one frame is lost. What does the viewer notice?",
+      "options": [
+        "A freeze until the lost frame has been resent",
+        "A disconnect, as UDP needs every packet",
+        "A brief glitch, and then the call carries on",
+        "A growing delay, as each later frame waits longer"
+      ],
+      "answer": 2,
+      "explanation": "UDP hands over each packet as it arrives and ignores gaps. The frames after the lost one are shown on time. For live video that is the better trade, because an old frame is useless once its moment has passed.",
+      "wrongNotes": [
+        "That is what TCP would cause; UDP does not wait or resend.",
+        "UDP makes no promise about delivery, so a loss is not an error.",
+        "",
+        "Later frames do not wait for the lost one, so they are on time."
+      ],
+      "takeaway": "In a live call, a glitch now beats a perfect picture later."
+    },
+    {
+      "id": "cs.udp-use-cases.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An online game resends every lost position update. Why is this wasted work?",
+      "options": [
+        "The next update already replaces the lost one",
+        "The lost update will arrive by itself a little later",
+        "The server can work out the position from the ACKs",
+        "The players do not notice where the others are"
+      ],
+      "answer": 0,
+      "explanation": "The game sends each position many times a second. By the time an old position could be resent, a newer one has arrived. Resending would spend network capacity on data that nobody needs.",
+      "wrongNotes": [
+        "",
+        "A lost packet is gone; nothing brings it back unless it is resent.",
+        "UDP has no ACKs, and an ACK would not contain a position anyway.",
+        "Positions matter a lot, but only the latest ones do."
+      ],
+      "takeaway": "If newer data replaces older data, never resend the old."
+    },
+    {
+      "id": "cs.udp-use-cases.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A team builds a voice app on UDP. Which job does the app now have to do that TCP would have done for it?",
+      "options": [
+        "Find the IP address of the other person",
+        "Record the sound from the microphone",
+        "Choose which program gets the data by port",
+        "Slow down when the network is busy"
+      ],
+      "answer": 3,
+      "explanation": "UDP has no built-in slowing down, no ordering and no guaranteed delivery. If the app keeps sending at full speed into a busy network, it makes the losses worse. So it needs its own rate control, plus sequence numbers to spot gaps.",
+      "wrongNotes": [
+        "That is a job for DNS or a server, whichever protocol carries the voice.",
+        "The app does this in any case; it has nothing to do with transport.",
+        "UDP has ports too, so this still works without extra effort.",
+        ""
+      ],
+      "takeaway": "UDP hands you freedom, and the jobs TCP used to do."
+    },
+    {
+      "id": "cs.udp-use-cases.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which of these is the best fit for UDP?",
+      "options": [
+        "Sending a contract where every page must arrive",
+        "Sending live sensor readings where only the newest matters",
+        "Sending a database backup to another building",
+        "Sending an order from a web shop to its server"
+      ],
+      "answer": 1,
+      "explanation": "UDP fits when late data is worthless, or when the exchange is one tiny message. A newer reading replaces a lost one, so waiting for a resend gains nothing. The other three need every byte, which is TCP's strength.",
+      "wrongNotes": [
+        "A missing page ruins the document, so TCP's resending is worth its cost.",
+        "",
+        "A backup with gaps is useless, and a small delay does no harm.",
+        "The order must arrive whole; late is acceptable but lost is not."
+      ],
+      "takeaway": "Ask: is late data worthless? Then consider UDP."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.cloudfront-oac",
+  "questions": [
+    {
+      "id": "aws.cloudfront-oac.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does an OAC (origin access control) make CloudFront do?",
+      "options": [
+        "Sign its requests to S3, so the bucket can tell who is asking",
+        "Copy the bucket to every edge, so S3 is no longer needed",
+        "Make the bucket public, but hide its address from the users",
+        "Ask each user to log in to AWS before they download a file"
+      ],
+      "answer": 0,
+      "explanation": "The bucket is private, so S3 needs proof that a request really comes from CloudFront. OAC makes CloudFront sign each request to S3. The bucket policy can then allow those signed requests and refuse everything else.",
+      "wrongNotes": [
+        "",
+        "Edges cache files on request, but S3 remains the origin; OAC is about identity, not copying.",
+        "The bucket stays private; hiding an address would not stop someone who finds it.",
+        "OAC proves CloudFront's identity to S3; it does not check the end users."
+      ],
+      "takeaway": "OAC is CloudFront's ID badge at the door of a private bucket."
+    },
+    {
+      "id": "aws.cloudfront-oac.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A bucket policy lets the CloudFront service read objects, but has no condition naming a distribution. What is the risk?",
+      "options": [
+        "Any user could download files directly from the S3 address",
+        "CloudFront could delete or overwrite the files in the bucket",
+        "A distribution in someone else's account could read the bucket",
+        "Requests from your own distribution would now be refused"
+      ],
+      "answer": 2,
+      "explanation": "The principal `cloudfront.amazonaws.com` means the whole CloudFront service, used by every AWS customer. The `AWS:SourceArn` condition narrows that to your one distribution. Without it, another customer could point their own distribution at your bucket.",
+      "wrongNotes": [
+        "Direct users are not the CloudFront service, so a private bucket still denies them.",
+        "The policy grants only reading, so a missing condition does not add write or delete rights.",
+        "",
+        "Your distribution still matches the CloudFront service, so its requests are allowed."
+      ],
+      "takeaway": "\"CloudFront\" is everyone's CloudFront; the condition makes it yours."
+    },
+    {
+      "id": "aws.cloudfront-oac.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A bucket has Block Public Access on and is served through CloudFront with OAC. A user finds the direct S3 address of an image and opens it. What happens?",
+      "options": [
+        "S3 redirects them to CloudFront",
+        "S3 answers `403 Access Denied`",
+        "S3 serves the image as normal",
+        "S3 serves it, but over HTTP"
+      ],
+      "answer": 1,
+      "explanation": "Block Public Access keeps the bucket private, and its policy allows only signed requests from your distribution. A direct visitor's request carries no such signature, so S3 denies it. This stops people from bypassing the cache, HTTPS rules and filtering.",
+      "wrongNotes": [
+        "S3 does not know to send users to CloudFront; it simply refuses the unsigned request.",
+        "",
+        "That would be the case for a public bucket, but here only the distribution is allowed.",
+        "The protocol is not the issue; the request has no permission at all."
+      ],
+      "takeaway": "One front door: through CloudFront you get in, around the back you get a 403."
+    }
+  ]
+}

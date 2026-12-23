@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.single-responsibility",
+  "questions": [
+    {
+      "id": "cs.single-responsibility.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In the single responsibility principle, what is \"one reason to change\"?",
+      "options": [
+        "One method, so that each class can do only one action",
+        "One edit, so that a class is never changed twice",
+        "One source of change requests, such as one team's job",
+        "One caller, so that only a single class depends on it"
+      ],
+      "answer": 2,
+      "explanation": "A reason to change is where the change requests come from, usually one job owned by one group of people. If finance, marketing and operations can all ask for edits to one class, it has three reasons to change. Splitting it means each request touches one class.",
+      "wrongNotes": [
+        "A common misreading: many methods are fine if they all serve the same job.",
+        "Classes may change many times, as long as it is for the same kind of reason.",
+        "",
+        "The principle is about why a class changes, not how many others use it."
+      ],
+      "takeaway": "Ask who could request a change; more than one answer means more than one job."
+    },
+    {
+      "id": "cs.single-responsibility.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A `Report` class has `calculate()`, `to_pdf()` and `upload_to_server()`. What does the single responsibility principle suggest?",
+      "options": [
+        "Keep it whole, as all three methods are about reports",
+        "Split it into a calculator, a PDF writer and an uploader",
+        "Merge the three methods into one bigger `process()`",
+        "Make a subclass of `Report` for each of the methods"
+      ],
+      "answer": 1,
+      "explanation": "The calculation rules, the page layout and the upload each change for a different reason. Apart, a layout change touches only the PDF writer, and the calculation can be tested without any server. Together, each change risks breaking the others.",
+      "wrongNotes": [
+        "They share a topic, but the maths, the layout and the upload change for different reasons.",
+        "",
+        "This hides the three jobs in one place and makes them harder to change apart.",
+        "Subclasses would still inherit all three jobs, so they would stay tied together."
+      ],
+      "takeaway": "Same topic is not same reason: split where the reasons to change differ."
+    },
+    {
+      "id": "cs.single-responsibility.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "An `EmailFormatter` class has eight methods, all about building email text, and changes only when marketing wants new wording. Is it a violation of single responsibility?",
+      "options": [
+        "No, as all eight methods serve the same job",
+        "Yes, as eight methods mean eight responsibilities",
+        "Yes, as each class should be as small as possible",
+        "No, as the principle applies only to database classes"
+      ],
+      "answer": 0,
+      "explanation": "The test is the number of reasons to change, not the number of methods. All eight methods change together, for the same people. That is high cohesion, meaning the class holds things that belong together.",
+      "wrongNotes": [
+        "",
+        "This counts methods, but the principle counts reasons to change.",
+        "Splitting further would scatter one idea over many classes that must change together.",
+        "It applies to any class; this one passes because it is focused on one job."
+      ],
+      "takeaway": "Count reasons to change, not methods."
+    },
+    {
+      "id": "cs.single-responsibility.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Testing the tax maths in `Invoice.total()` requires setting up an email server and a database. What is the design problem?",
+      "options": [
+        "The tax maths should be a static method on the class",
+        "The tests should use a real server to be accurate",
+        "The class has too few methods to be tested alone",
+        "The class mixes the maths with sending and saving"
+      ],
+      "answer": 3,
+      "explanation": "The class does three jobs, so testing one pulls in what the other two need. Moving the maths into its own `InvoiceCalculator` removes those dependencies. It can then be tested with plain values.",
+      "wrongNotes": [
+        "The class would still contain the email and database work, so the jobs stay mixed.",
+        "The maths does not depend on email at all, so no server should be involved.",
+        "The count of methods is not the issue; what they depend on is.",
+        ""
+      ],
+      "takeaway": "If testing A drags in B and C, then A, B and C do not belong together."
+    }
+  ]
+}

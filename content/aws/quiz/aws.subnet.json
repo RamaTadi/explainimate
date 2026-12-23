@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.subnet",
+  "questions": [
+    {
+      "id": "aws.subnet.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What makes a subnet **public**?",
+      "options": [
+        "A \"public\" box was ticked when it was first created",
+        "Its route table has a route to an internet gateway",
+        "Its servers have a security group that is wide open",
+        "It uses addresses that belong to the public internet"
+      ],
+      "answer": 1,
+      "explanation": "A subnet is public when its internet traffic can go through the internet gateway, the VPC's door to the internet. Without that route the subnet is private, and nothing outside can start a connection to it.",
+      "wrongNotes": [
+        "It is not a label you tick; it follows from where the traffic can go.",
+        "",
+        "A firewall rule cannot help if there is no route to the internet at all.",
+        "Public subnets also use addresses from the VPC's own range."
+      ],
+      "takeaway": "Public or private is decided by the route, not by the name."
+    },
+    {
+      "id": "aws.subnet.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "All of an app's servers are in one subnet. The Availability Zone of that subnet loses power. What happens to the app?",
+      "options": [
+        "It stays up, as the subnet stretches to other zones",
+        "It stays up, as AWS moves the subnet to a new zone",
+        "It goes down, as a subnet lives in just one zone",
+        "It slows down, as half of its servers are elsewhere"
+      ],
+      "answer": 2,
+      "explanation": "Each zone is a separate physical site, and a subnet belongs to exactly one. When the zone fails, everything in its subnets stops. That is why you create matching subnets in at least two zones and run copies in both.",
+      "wrongNotes": [
+        "The VPC spans all zones, but each subnet is fixed to one.",
+        "A subnet's zone never changes; you must have copies elsewhere beforehand.",
+        "",
+        "Every server in one subnet is in the same zone, so all of them stop."
+      ],
+      "takeaway": "One subnet, one zone, one power cut away from silence."
+    },
+    {
+      "id": "aws.subnet.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You are placing a load balancer and a database for a website used by the public. Which layout is right?",
+      "options": [
+        "Both of them in public subnets, so they can talk",
+        "Both of them in private subnets, so they are safe",
+        "Database in public subnets, load balancer in private",
+        "Load balancer in public subnets, database in private"
+      ],
+      "answer": 3,
+      "explanation": "Only what must be reached from the internet belongs in a public subnet, and that is the load balancer. The database is used only by internal servers. In a private subnet, nothing on the internet can connect to it.",
+      "wrongNotes": [
+        "Subnets in one VPC can reach each other, so the database need not be exposed.",
+        "Visitors on the internet could then not reach the load balancer.",
+        "This exposes the data and hides the very part that visitors need.",
+        ""
+      ],
+      "takeaway": "Put the front desk by the street and the safe in the back room."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.db-choice-map",
+  "questions": [
+    {
+      "id": "aws.db-choice-map.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "An app must answer \"who is connected to this account within three hops?\" to spot fraud rings. Which database type fits best?",
+      "options": [
+        "A graph database, such as Neptune",
+        "A key-value store, such as DynamoDB",
+        "A data warehouse, such as Redshift",
+        "A time-series database, such as Timestream"
+      ],
+      "answer": 0,
+      "explanation": "A graph database stores things and the links between them directly. Following links step by step is its natural operation, so multi-hop questions are fast. Other stores must piece the links together with repeated lookups or joins.",
+      "wrongNotes": [
+        "",
+        "Key lookups fetch single items quickly, but following links many hops means many separate reads.",
+        "A warehouse is built to scan huge history for reports, not to walk links between things.",
+        "Time-series stores suit readings over time, while this question is about relationships."
+      ],
+      "takeaway": "If the question is about the lines between the dots, choose a graph."
+    },
+    {
+      "id": "aws.db-choice-map.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A new product's questions are still changing, and it needs joins and reports. DynamoDB or Aurora?",
+      "options": [
+        "Aurora, as it is the only one that can store large tables",
+        "DynamoDB, as its flexible items allow any question later",
+        "Aurora, as SQL can answer questions you did not plan for",
+        "DynamoDB, as a new product always needs a serverless store"
+      ],
+      "answer": 2,
+      "explanation": "DynamoDB is shaped around access patterns that you know in advance. When the questions keep changing or need joins, a relational database lets you write new SQL without redesigning the data. That is why relational is the default when unsure.",
+      "wrongNotes": [
+        "DynamoDB handles huge tables well; the deciding factor is flexible queries.",
+        "Flexible attributes are not flexible queries; efficient reads must go through a key.",
+        "",
+        "Being new does not decide it; changing questions and joins point the other way."
+      ],
+      "takeaway": "Known questions at huge scale: DynamoDB. Questions still changing: relational."
+    },
+    {
+      "id": "aws.db-choice-map.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Analysts run reports over years of orders directly on the database that serves the shop, and checkout becomes slow. What is the best change?",
+      "options": [
+        "Move the shop's orders into ElastiCache for faster checkout",
+        "Send the history to a warehouse like Redshift for reports",
+        "Replace the shop's database with Redshift for all queries",
+        "Convert all the orders to a graph in Neptune for reports"
+      ],
+      "answer": 1,
+      "explanation": "Reports scan huge numbers of rows and compete with checkout for the same machine. A data warehouse is built for such scans and runs them separately. Using two stores for two different jobs is normal.",
+      "wrongNotes": [
+        "A cache holds temporary copies and is not the home for orders; the heavy scans would remain.",
+        "",
+        "A warehouse is built for large scans, not for many small transactions during checkout.",
+        "Summing years of sales is a scan, not a question about following relationships."
+      ],
+      "takeaway": "Don't count the whole warehouse at the checkout counter."
+    }
+  ]
+}

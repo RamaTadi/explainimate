@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.event-driven-architecture",
+  "questions": [
+    {
+      "id": "aws.event-driven-architecture.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "At checkout, the order service calls billing, stock and email in turn and waits for each. Email goes down and checkout fails. What does an event-driven design change?",
+      "options": [
+        "The order service calls email first, so that a failure is found sooner",
+        "The order service calls all three at once and waits for all the answers",
+        "The order service sends the email itself, so there is one service fewer",
+        "The order service publishes one event, and the others react on their own"
+      ],
+      "answer": 3,
+      "explanation": "The order service only announces that an order was placed, then answers the customer. Billing, stock and email each receive a copy and work independently. If email is down, its messages wait while the rest carries on.",
+      "wrongNotes": [
+        "The order of the calls does not matter; checkout would still depend on email.",
+        "Waiting for all of them still means that one failure breaks checkout.",
+        "Checkout would still depend on sending email successfully.",
+        ""
+      ],
+      "takeaway": "Announce the fact and move on; don't phone everyone and wait."
+    },
+    {
+      "id": "aws.event-driven-architecture.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Many teams must each read the same high-volume ordered stream of clicks at their own pace, and replay it. Which pipe fits?",
+      "options": [
+        "SQS, a queue in which every message goes to one consumer",
+        "Kinesis, an ordered log with many independent readers",
+        "SNS, a topic that pushes a copy to every one of its subscribers",
+        "Step Functions, a workflow that runs its steps in a set order"
+      ],
+      "answer": 1,
+      "explanation": "Kinesis keeps records in an ordered log for a time. Each reader tracks its own position, so readers do not disturb each other and can go back. SQS shares out work instead, and SNS pushes each message once to all.",
+      "wrongNotes": [
+        "Once a consumer has processed a message it is gone, so other teams would miss it.",
+        "",
+        "SNS pushes copies at once; subscribers cannot replay or read at their own pace.",
+        "That directs a process step by step and is not a data stream."
+      ],
+      "takeaway": "SQS shares tasks, SNS shouts copies, Kinesis keeps a tape you can rewind."
+    },
+    {
+      "id": "aws.event-driven-architecture.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The system publishes `OrderPlaced` events. You want to add an analytics service. What has to change in the order service?",
+      "options": [
+        "It needs one extra call to the new analytics service",
+        "It must publish a second event made just for analytics",
+        "Nothing, as you only add a rule that sends it the events",
+        "It must wait for analytics before it answers customers"
+      ],
+      "answer": 2,
+      "explanation": "The producer publishes a fact without knowing who listens. Rules on the event bus decide who receives a copy. Adding a consumer means adding a rule and a target, while the producer stays untouched.",
+      "wrongNotes": [
+        "Direct calls are what events avoid; the producer does not know its consumers.",
+        "The same event can match several rules and go to several targets.",
+        "",
+        "Consumers work on their own, so the customer's answer never waits for them."
+      ],
+      "takeaway": "New listener, same announcement."
+    }
+  ]
+}

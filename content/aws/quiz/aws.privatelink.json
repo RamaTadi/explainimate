@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.privatelink",
+  "questions": [
+    {
+      "id": "aws.privatelink.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "You want another company to call one of your APIs privately, without seeing the rest of your network. What fits best?",
+      "options": [
+        "VPC peering, which joins the two networks",
+        "An internet gateway, which makes it public",
+        "PrivateLink, which exposes a single service",
+        "A NAT gateway, which lets them connect in"
+      ],
+      "answer": 2,
+      "explanation": "With PrivateLink the consumer gets a private address in its own network that leads to your one service. Your other servers stay unreachable. Peering would connect the two networks as a whole.",
+      "wrongNotes": [
+        "Peering connects whole networks, which opens far more than one API.",
+        "That puts the API on the internet instead of keeping it private.",
+        "",
+        "A NAT gateway only lets private servers start connections out."
+      ],
+      "takeaway": "Peering opens the building; PrivateLink opens one service window."
+    },
+    {
+      "id": "aws.privatelink.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Two VPCs both use `10.0.0.0/16`. One wants to call a service in the other. Which statement is true?",
+      "options": [
+        "PrivateLink works, as the consumer uses an address in its own VPC",
+        "PrivateLink fails, as the two VPCs must have different ranges",
+        "Peering works, as AWS renumbers one of the VPCs for you",
+        "Neither works, so the traffic must go over the internet"
+      ],
+      "answer": 0,
+      "explanation": "The consumer creates an interface endpoint: a virtual network card with a private IP from its own subnet. Its apps talk only to that local address. The two VPCs never need routes to each other, so overlapping ranges do not matter.",
+      "wrongNotes": [
+        "",
+        "It is VPC peering that has this limit; PrivateLink needs no routes between the two.",
+        "AWS does not change your addresses, and overlapping ranges cannot be peered.",
+        "PrivateLink handles this case and stays on AWS's private network."
+      ],
+      "takeaway": "You only ever dial a local number, so matching street names don't matter."
+    },
+    {
+      "id": "aws.privatelink.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A provider publishes a service through PrivateLink. Later it tries to open a connection to a server in a consumer's VPC over the same link, and it fails. Why?",
+      "options": [
+        "PrivateLink works only when both of the VPCs are in one account",
+        "PrivateLink needs a second load balancer for each consumer",
+        "PrivateLink closes once the consumer has made a first call",
+        "PrivateLink carries only connections the consumer starts"
+      ],
+      "answer": 3,
+      "explanation": "The link leads one way: from the consumer's endpoint to the provider's service. This protects consumers, since the provider cannot reach into their networks. Two-way traffic between whole networks suits peering or a Transit Gateway better.",
+      "wrongNotes": [
+        "Consumers can be in any account that the provider allows.",
+        "One load balancer serves many consumers; direction is the issue.",
+        "The endpoint stays available for as many calls as the consumer makes.",
+        ""
+      ],
+      "takeaway": "The customer can call the shop; the shop can't walk into the customer's house."
+    },
+    {
+      "id": "aws.privatelink.mcq4",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "In PrivateLink, what does the consumer create in its own VPC?",
+      "options": [
+        "A Network Load Balancer for the service",
+        "An interface endpoint with a private IP",
+        "A route to the provider's whole network",
+        "A public IP address for the provider"
+      ],
+      "answer": 1,
+      "explanation": "The provider puts its service behind a Network Load Balancer and publishes it. The consumer creates an interface endpoint, which places a virtual network card with a private IP in its subnet. Apps call that address.",
+      "wrongNotes": [
+        "That is on the provider's side, in front of the service.",
+        "",
+        "No such route is needed; the consumer uses a local address.",
+        "The traffic stays private, so no public address is involved."
+      ],
+      "takeaway": "Provider: load balancer. Consumer: a local private address."
+    }
+  ]
+}

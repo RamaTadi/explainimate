@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.thread-pools",
+  "questions": [
+    {
+      "id": "cs.thread-pools.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A pool has 3 worker threads. Six tasks are submitted together, and each just waits 2 seconds for a network reply. About how long until all are done?",
+      "options": [
+        "2 seconds",
+        "12 seconds",
+        "4 seconds",
+        "6 seconds"
+      ],
+      "answer": 2,
+      "explanation": "Three tasks start at once and the other three wait in the queue. After 2 seconds the workers are free and take the rest. Two rounds of 2 seconds make about 4 seconds.",
+      "wrongNotes": [
+        "That would need six workers; with three, half the tasks have to queue first.",
+        "That is one task after another, but three workers can wait at the same time.",
+        "",
+        "This divides the work into three rounds, but with three workers there are only two."
+      ],
+      "takeaway": "Rounds = tasks ÷ workers; the queue holds the rest."
+    },
+    {
+      "id": "cs.thread-pools.mcq2",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A machine has 8 cores. Its tasks each wait 30 ms on a database for every 10 ms of computing. By the usual rule of thumb, about how many threads should the pool have?",
+      "options": [
+        "8",
+        "32",
+        "24",
+        "320"
+      ],
+      "answer": 1,
+      "explanation": "The rule is cores × (1 + wait ÷ compute), here 8 × (1 + 3) = 32. While one thread waits, others can use its core, so it takes about four threads to keep each core busy. Treat this as a starting point, then measure.",
+      "wrongNotes": [
+        "One thread per core suits pure computing; here most threads would be waiting while cores sit idle.",
+        "",
+        "This multiplies the cores by wait ÷ compute and forgets the 1 for the computing itself.",
+        "This multiplies by 40 ms directly, but the rule uses the ratio of waiting to computing."
+      ],
+      "takeaway": "The more a task waits, the more threads it takes to keep a core busy."
+    },
+    {
+      "id": "cs.thread-pools.mcq3",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A server starts a new thread for every request. During a traffic spike it slows to a crawl. Why would a thread pool help?",
+      "options": [
+        "It gives each request a thread that is faster than usual",
+        "It drops the extra requests, so there is less work to do",
+        "It runs all the requests on one thread, so none has to switch",
+        "It caps the threads, and extra requests wait in a queue"
+      ],
+      "answer": 3,
+      "explanation": "Thousands of threads use a lot of memory, and the CPU loses time switching between them. A pool creates a fixed number once and reuses them. A spike makes the queue longer rather than the thread count higher.",
+      "wrongNotes": [
+        "Pool threads run at normal speed; the gain is in having fewer of them.",
+        "The extra tasks are queued and run when a worker becomes free.",
+        "A pool has several workers; it limits concurrency rather than removing it.",
+        ""
+      ],
+      "takeaway": "A pool turns a flood of threads into an orderly queue."
+    }
+  ]
+}

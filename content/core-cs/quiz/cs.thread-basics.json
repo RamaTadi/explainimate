@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.thread-basics",
+  "questions": [
+    {
+      "id": "cs.thread-basics.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Two threads run the same function, which has a local variable `total`. Do they interfere with each other's `total`?",
+      "options": [
+        "No, as the threads take turns running the whole function",
+        "No, as each thread has its own stack for local variables",
+        "Yes, as threads of one process share all their memory",
+        "Yes, as both run the same code, so the variable is the same"
+      ],
+      "answer": 1,
+      "explanation": "A local variable lives on the stack of the thread that made the call. Each thread has a private stack, so there are two separate `total`s. Trouble comes with shared objects on the heap, such as one list used by both.",
+      "wrongNotes": [
+        "Threads can be in the function at the same time; private stacks keep the locals apart.",
+        "",
+        "They share the heap and the code, but each has its own stack.",
+        "The code is shared, but each call creates its own local variable."
+      ],
+      "takeaway": "Own stack, shared heap: locals are private, objects can be shared."
+    },
+    {
+      "id": "cs.thread-basics.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Which of these does each thread in a process have for itself?",
+      "options": [
+        "Its program counter",
+        "Its heap",
+        "Its open files",
+        "Its copy of the program code"
+      ],
+      "answer": 0,
+      "explanation": "Each thread is its own path through the code, so it must know which instruction comes next. That marker is the program counter. A thread also has its own stack and register values, while code, heap and open files are shared.",
+      "wrongNotes": [
+        "",
+        "The heap is one memory area for the whole process, which is how threads share objects.",
+        "Files are opened for the process, so any of its threads can use them.",
+        "All threads run from the same code in memory; no copies are needed."
+      ],
+      "takeaway": "Private to a thread: where it is and what it is working on."
+    },
+    {
+      "id": "cs.thread-basics.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A desktop app freezes while it downloads a file. How do threads help?",
+      "options": [
+        "One thread downloads faster by using the memory of the others",
+        "One thread is paused so that the download can use the whole app",
+        "One thread per file block makes the window unnecessary",
+        "One thread downloads while another keeps the window responsive"
+      ],
+      "answer": 3,
+      "explanation": "With one thread, the app runs one path of instructions, so waiting for the network blocks everything else. A second thread is a second path in the same process. One can wait for the download while the other reacts to clicks.",
+      "wrongNotes": [
+        "Sharing memory does not speed up the network; the gain is that the app does not stand still.",
+        "Pausing the window's thread is the freeze that we want to avoid.",
+        "The window still has to respond to the user, whatever the download does.",
+        ""
+      ],
+      "takeaway": "One path of execution can wait while another keeps working."
+    },
+    {
+      "id": "cs.thread-basics.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Threads in one process can pass data to each other simply by using the same object. What is the price of that?",
+      "options": [
+        "Data must be copied through the kernel each time",
+        "Threads become costlier to create than processes",
+        "Updates can be lost if two change it at the same moment",
+        "Each thread sees only its own version of the object"
+      ],
+      "answer": 2,
+      "explanation": "Threads share the heap, so they need no special channel to exchange data. The same sharing lets two threads change one object at the same time, and their steps can mix. That bug is called a race condition.",
+      "wrongNotes": [
+        "That is how separate processes often exchange data; threads avoid it.",
+        "Threads are cheaper to create, precisely because they share memory.",
+        "",
+        "There is a single object on the shared heap, and that is why clashes can happen."
+      ],
+      "takeaway": "Shared memory makes threads quick to talk and quick to clash."
+    }
+  ]
+}

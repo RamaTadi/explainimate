@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.sagemaker-training",
+  "questions": [
+    {
+      "id": "aws.sagemaker-training.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "When a SageMaker training job finishes, where is the trained model?",
+      "options": [
+        "On the training machine, which stays on for you",
+        "In the container image that ran the training",
+        "In S3, as a file at the output path you chose",
+        "On a live endpoint, ready to answer requests"
+      ],
+      "answer": 2,
+      "explanation": "When your code ends, SageMaker packs the saved model into `model.tar.gz` and uploads it to S3. Only then does it terminate the machines. The file in S3 is what you later register and deploy.",
+      "wrongNotes": [
+        "The machines are shut down after the job, so anything left only on them is gone.",
+        "The image holds the training program and does not change when the job runs.",
+        "",
+        "Deploying to an endpoint is a separate, later step that uses the model file."
+      ],
+      "takeaway": "The machines are rented; the model file in S3 is what you keep."
+    },
+    {
+      "id": "aws.sagemaker-training.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A team wants to use cheap Spot machines for a ten-hour training job. What must their code do to make this safe?",
+      "options": [
+        "Finish faster than the Spot time limit",
+        "Keep checkpoints on the machine's own disk",
+        "Run two copies so that one always survives",
+        "Save checkpoints to S3 and resume from them"
+      ],
+      "answer": 3,
+      "explanation": "Spot machines are AWS's spare capacity, so they are cheap but can be taken back. A checkpoint is a snapshot of progress. If it is in S3, a new machine can load it and continue instead of starting again from zero.",
+      "wrongNotes": [
+        "Spot capacity has no promised amount of time; it can be interrupted at any moment.",
+        "The machine is taken away in an interruption, and its disk goes with it.",
+        "Both could be interrupted, and paying for two throws away the saving.",
+        ""
+      ],
+      "takeaway": "Spot training is a game with no warning before power-off: save often, and save elsewhere."
+    },
+    {
+      "id": "aws.sagemaker-training.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A training job uses a costly GPU machine for 40 minutes and then ends. The team forgets about it for a week. What do they pay for the machine?",
+      "options": [
+        "Just the time the job ran",
+        "The full week it was left",
+        "One full day at minimum",
+        "Nothing, as the job is over"
+      ],
+      "answer": 0,
+      "explanation": "A training job is a one-off rental. SageMaker launches the machines for the job and terminates them when your code ends. There is nothing left running to forget about.",
+      "wrongNotes": [
+        "",
+        "That happens with a server you start yourself; a training job shuts its own machines down.",
+        "Billing covers the job's running time, not whole days.",
+        "The job did use the machine, and that time is billed."
+      ],
+      "takeaway": "A training job turns off the lights when it leaves."
+    },
+    {
+      "id": "aws.sagemaker-training.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "To speed up training, someone changes `instance_count` from 1 to 4 and nothing else. Training is no faster, but costs about four times as much. What is the likely reason?",
+      "options": [
+        "The data in S3 can be read by just one machine at a time",
+        "The code was not written to split work across machines",
+        "The container image has to be rebuilt for each machine",
+        "The four machines take turns, to keep the loss correct"
+      ],
+      "answer": 1,
+      "explanation": "SageMaker starts the machines, but it does not divide up your training by itself. Ordinary single-machine code may simply repeat the same work on each one. Using several machines needs distributed-training code.",
+      "wrongNotes": [
+        "Many machines can read the same S3 data at once.",
+        "",
+        "Every machine pulls the same image, so no rebuild is needed.",
+        "SageMaker does not make machines take turns; what they do depends on your code."
+      ],
+      "takeaway": "Four cooks help only if the recipe says who chops what."
+    }
+  ]
+}

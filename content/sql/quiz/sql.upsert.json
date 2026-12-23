@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.upsert",
+  "questions": [
+    {
+      "id": "sql.upsert.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does an upsert do?",
+      "options": [
+        "Inserts a row, or updates it if its key already exists",
+        "Inserts a row, and deletes any older row with its key",
+        "Updates a row, and gives an error if it does not exist",
+        "Updates every row, then inserts the ones left unchanged"
+      ],
+      "answer": 0,
+      "explanation": "The name joins \"update\" and \"insert\". The database tries the insert first. If the key is already taken, it updates the existing row instead of failing, all in one statement.",
+      "wrongNotes": [
+        "",
+        "The existing row is changed in place, not deleted and replaced.",
+        "When the key is missing, an upsert inserts the row, with no error.",
+        "Only the row with the conflicting key is touched, not the whole table."
+      ],
+      "takeaway": "Upsert: new key goes in, known key gets updated."
+    },
+    {
+      "id": "sql.upsert.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Row (2, Ben, London) exists. What is Ben's city after this?\n`INSERT INTO customers (id, name, city)`\n`VALUES (2, 'Ben', 'Paris')`\n`ON CONFLICT (id) DO UPDATE SET city = EXCLUDED.city;`",
+      "options": [
+        "London, as `EXCLUDED` is the row that was already stored",
+        "London, as a conflict cancels the statement with an error",
+        "Paris, as `EXCLUDED` is the row you tried to insert",
+        "NULL, as `EXCLUDED` removes the value that conflicted"
+      ],
+      "answer": 2,
+      "explanation": "The primary key finds that id 2 already exists, so the insert becomes an update of that row. `EXCLUDED` names the row that was kept out, the one with Paris. So the stored city is set to Paris.",
+      "wrongNotes": [
+        "`EXCLUDED` is the new row that could not go in; the stored value is plain `city`.",
+        "Without `ON CONFLICT` it would fail, but here the clause handles the conflict.",
+        "",
+        "Nothing is removed; `EXCLUDED` is just a name for the attempted row."
+      ],
+      "takeaway": "`EXCLUDED` is the newcomer left at the door: take its values from there."
+    },
+    {
+      "id": "sql.upsert.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why is an upsert safer than running a `SELECT` to check for the row, then choosing `INSERT` or `UPDATE`?",
+      "options": [
+        "The `SELECT` would lock the whole table until the insert is done",
+        "Two programs could both see \"no row\" and then both try to insert",
+        "The `SELECT` cannot find a row unless its key column is an index",
+        "The two statements would always store the same row two times over"
+      ],
+      "answer": 1,
+      "explanation": "Between the check and the write, another program can act. Both may see that the row is missing and both insert, so one fails with a duplicate-key error. An upsert does the check and the write in one statement, leaving no gap.",
+      "wrongNotes": [
+        "A plain `SELECT` does not block others here; that is why the check can go out of date.",
+        "",
+        "A `SELECT` finds the row either way; an index only affects the speed.",
+        "With a unique key, the second insert fails with an error; it is not stored twice."
+      ],
+      "takeaway": "Check-then-write leaves a gap; an upsert closes it."
+    }
+  ]
+}

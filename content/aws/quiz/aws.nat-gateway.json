@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.nat-gateway",
+  "questions": [
+    {
+      "id": "aws.nat-gateway.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a NAT gateway allow?",
+      "options": [
+        "Private servers start connections out, and nobody starts one in",
+        "Internet users start connections in, and nobody starts one out",
+        "Private servers and internet users can both start connections",
+        "Servers in one private subnet can reach another private subnet"
+      ],
+      "answer": 0,
+      "explanation": "Private servers often need to download updates or call outside APIs, but should not be exposed. The NAT gateway sends their traffic out with its own public IP and returns the replies. New connections from outside match nothing and are dropped.",
+      "wrongNotes": [
+        "",
+        "This is the reverse of its purpose, which is to keep private servers unreachable.",
+        "That is what an internet gateway does for servers with public IPs.",
+        "Subnets in a VPC already reach each other through the local route."
+      ],
+      "takeaway": "NAT is a one-way door: out you go, but nobody walks in."
+    },
+    {
+      "id": "aws.nat-gateway.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Someone places a NAT gateway in a private subnet with no route to an internet gateway. App servers route `0.0.0.0/0` to it. What happens?",
+      "options": [
+        "Outbound calls work, as a NAT gateway needs no other gateway",
+        "Outbound calls work, but the replies arrive without encryption",
+        "Outbound calls fail, as each server needs its own NAT gateway",
+        "Outbound calls fail, as the NAT has no path to the internet"
+      ],
+      "answer": 3,
+      "explanation": "The path is private server, NAT gateway, internet gateway, internet. The NAT gateway needs a subnet whose route table sends `0.0.0.0/0` to the internet gateway, which is what makes that subnet public.",
+      "wrongNotes": [
+        "The NAT gateway itself uses the internet gateway for the last hop.",
+        "Address translation does not touch encryption, and the packets never get out.",
+        "One NAT gateway can serve many servers; its location is the problem.",
+        ""
+      ],
+      "takeaway": "The NAT serves private servers but must live in a public subnet."
+    },
+    {
+      "id": "aws.nat-gateway.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A host on the internet sends a brand-new connection to a NAT gateway's public IP, hoping to reach a private server. What happens?",
+      "options": [
+        "It is passed to the first private server that is in the subnet",
+        "It is dropped, as no entry in the translation table matches",
+        "It is passed on if the private server's firewall rules allow it",
+        "It is queued until some private server opens a new connection"
+      ],
+      "answer": 1,
+      "explanation": "The NAT gateway records an entry each time a private server starts a connection. A reply matches an entry and is sent to the right server. An unexpected packet matches nothing, so there is nowhere to send it.",
+      "wrongNotes": [
+        "The gateway never guesses; it forwards only packets that match a recorded connection.",
+        "",
+        "The packet never gets as far as the server's firewall.",
+        "Unmatched packets are discarded, not kept for later."
+      ],
+      "takeaway": "No outgoing call on record means no incoming answer accepted."
+    },
+    {
+      "id": "aws.nat-gateway.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Private subnets in zones A and B share one NAT gateway in zone A. Zone A fails. How should this have been designed?",
+      "options": [
+        "One larger NAT gateway in zone A, sized for the traffic of both",
+        "One internet gateway per zone, attached to each private subnet",
+        "One NAT gateway per zone, each used by its own zone's subnets",
+        "One NAT gateway in a private subnet that both of the zones share"
+      ],
+      "answer": 2,
+      "explanation": "A NAT gateway lives in one Availability Zone. When zone A fails, zone B's servers are healthy but lose the internet, because their route points at zone A. A NAT gateway in each zone keeps the failure local.",
+      "wrongNotes": [
+        "It already scales by itself; size does not help when its zone is down.",
+        "A VPC uses one internet gateway, which AWS already runs redundantly.",
+        "",
+        "It would still live in a single zone, and it would have no internet path."
+      ],
+      "takeaway": "One NAT per zone, so one zone's bad day stays its own."
+    }
+  ]
+}
