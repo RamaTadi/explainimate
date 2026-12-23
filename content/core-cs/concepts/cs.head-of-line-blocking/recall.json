@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "hol-tcp-quic",
+      "prompt": "HTTP/2 multiplexes streams so a slow response no longer blocks the others. Why can one lost packet still stall every stream on an HTTP/2 connection, and how does HTTP/3 avoid it?",
+      "answer": "Head-of-line blocking means the item at the front of a line cannot proceed, so everything queued behind it waits too, even items that are ready. HTTP/2 removed the HTTP-level version of it (in HTTP/1.1 responses on one connection come one after another, so a slow response blocks the next ones). But HTTP/2 puts all its streams into one TCP connection, and TCP's promise is a single ordered stream of bytes: the receiver may only hand bytes to the application in order. If packet 2 is lost, packets 3 to 6 can arrive and sit in TCP's receive buffer, but none of them is delivered until packet 2 is resent and arrives, which takes at least one round trip. TCP does not know these packets belong to different HTTP/2 streams, so stream B and C data that arrived complete still waits behind a loss in stream A. On lossy networks such as mobile, this can make HTTP/2 over one connection slower than several HTTP/1.1 connections. HTTP/3 runs on QUIC, a transport on top of UDP that knows about streams and keeps order separately for each one. A lost packet only leaves a gap in the stream it carried; other streams' data is handed to the application immediately. So the fix is to move ordering from the whole connection down to each stream."
+    }
+  ]
+}
