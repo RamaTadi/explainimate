@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "does-s3-have-folders",
+      "prompt": "Does S3 have folders? Explain what the console is really showing, and what renaming a \"folder\" costs.",
+      "answer": "No. A bucket is one flat, sorted list of keys, and a key such as photos/2026/dog.jpg is just a string in which the slash is an ordinary character. A prefix is any start of a key, for example photos/. When the console opens photos/, it sends a LIST request with Prefix=\"photos/\" and Delimiter=\"/\". S3 takes the keys that start with photos/; every key that has another slash after the prefix is grouped by the text up to that slash and returned once as a common prefix (photos/2025/, photos/2026/), and the remaining keys (photos/readme.txt) come back as objects. The console draws common prefixes as folders. Consequences: there is no rename, so renaming a folder means copying every object under the prefix to a new key and deleting the original, which is slow and costs requests for many objects; deleting a folder means deleting every object under it; \"Create folder\" just writes an empty object whose key ends in a slash. Prefixes are still useful: lifecycle rules, permissions and S3's per-prefix request-rate scaling all target them, so design key names up front."
+    }
+  ]
+}
