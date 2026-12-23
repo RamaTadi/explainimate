@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "dma-buffering",
+      "prompt": "What is DMA and why does it matter? How do buffering and the kernel's cache also make I/O cheaper?",
+      "answer": "Devices such as disks and network cards are slow compared to the CPU. Without DMA, in programmed I/O, the CPU itself moves the data: it reads each small piece from the device's controller and stores it into memory, so it is busy for the whole transfer and cannot run anything else. With DMA (direct memory access), the CPU gives the device's DMA controller one command: copy this block into the buffer at this address in RAM. The controller then moves the data straight between the device and memory on its own, while the CPU runs other programs. When the whole block has arrived, the device raises one interrupt; the CPU briefly runs the handler, which marks the I/O as done and wakes the process that was waiting. So the CPU pays only for the setup and one interrupt instead of the whole copy. A buffer is the area of memory where that data lands, and buffering also means batching: a program's many small writes are collected in a memory buffer and sent in one large system call. For example, writing 1000 short lines with Python's open() and write() produced one write system call in a trace, while calling os.write on the descriptor each time made 1000. Each system call and device operation has a fixed cost, so fewer, larger ones are cheaper; the price is that buffered data is not on disk until it is flushed. Caching is reuse: the kernel keeps recently read disk blocks in RAM, so reading the same file again is served from memory and skips the disk entirely."
+    }
+  ]
+}
