@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "column-level-access",
+      "prompt": "An orders table lives as Parquet files in S3 and is registered in the Glue Data Catalog. Analysts in the EU team may see only EU orders and must never see the customer email column; finance may see everything. How do you enforce this on AWS, and what mistake would quietly break it?",
+      "answer": "S3 bucket and IAM policies work on whole objects (files): a user can read a file or not, so they cannot hide one column or some rows inside it. AWS Lake Formation adds a permission layer on top of the Glue Data Catalog. You register the S3 location with Lake Formation and grant permissions like a database does: finance gets SELECT on the whole table; the EU analysts get SELECT on the order_id, region and amount columns only, plus a data filter (a row filter) region = 'EU'. At scale you tag data instead, for example tag the email column as personal data and grant analysts only untagged or non-personal columns, so new tables are covered by their tags. When an analyst queries through an integrated engine such as Athena, the engine asks Lake Formation what this user may see, receives temporary credentials to read the underlying files, and returns only the allowed columns and rows, so the same SELECT * gives the analyst two columns fewer and half the rows. The mistake that breaks it is leaving users direct S3 read access (for example s3:GetObject on the bucket through IAM): they can then download the raw files and bypass Lake Formation entirely. Access should go only through Lake Formation-integrated engines, and access is auditable with CloudTrail."
+    }
+  ]
+}
