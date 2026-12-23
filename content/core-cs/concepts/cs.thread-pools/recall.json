@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "thread-pools",
+      "prompt": "What is a thread pool and why use one instead of starting a new thread per task? How would you size a pool for CPU-bound work versus I/O-bound work?",
+      "answer": "A thread pool is a fixed set of worker threads created once and reused: tasks are placed in a queue, and whenever a worker is free it takes the next task from the queue, runs it, and comes back for another. Compared with one new thread per task it has two benefits. First, it avoids paying the time and memory cost of creating and destroying a thread for every task. Second, it caps how many tasks run at once: under a traffic spike, extra tasks simply wait in the queue instead of creating thousands of threads that exhaust memory and make the CPU waste time switching between them. Sizing depends on the work. For CPU-bound tasks, which compute the whole time, use about one thread per CPU core, because a core runs one thread at a time and more threads only add switching overhead. For I/O-bound tasks, which mostly wait on networks or disks, use many more threads than cores, because a waiting thread uses no CPU; a common rule of thumb is threads = cores x (1 + wait time / compute time), so 4 cores with tasks that wait 90 ms per 10 ms of compute suggests about 40 threads. Treat that as a starting point, measure and adjust, and respect downstream limits such as a database connection limit. In standard Python, threads do not run Python code on several cores at once, so CPU-bound Python work should use a process pool (ProcessPoolExecutor) instead."
+    }
+  ]
+}
