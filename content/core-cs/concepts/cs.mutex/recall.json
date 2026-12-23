@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "mutex-forget-unlock",
+      "prompt": "What is a mutex and how does it prevent a race condition on a shared counter? What happens if a thread acquires the mutex and never releases it, and how do you make sure that cannot happen?",
+      "answer": "A mutex (mutual-exclusion lock) is a lock that at most one thread can hold at a time. A thread acquires it before entering the critical section (the code that touches shared data, such as count += 1) and releases it when leaving. If another thread tries to acquire it while it is held, that thread is blocked: it waits, usually asleep, until the holder releases it, and then one waiting thread gets the lock. So the read-add-write of the counter runs by one thread at a time and no update is lost. The mutex has an owner: the thread that locked it is the one that should unlock it. If the holder never releases it, for example because an error is raised between acquire and release, the lock stays held forever and every other thread that needs it waits forever, so the program hangs. The fix is to make release automatic: in Python use `with lock:`, which releases the lock when the block ends, even if an exception is raised (in other languages, try/finally or a scope-based lock guard). Also keep critical sections short, since other threads wait for the whole time the lock is held."
+    }
+  ]
+}
