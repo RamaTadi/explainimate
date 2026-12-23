@@ -3,13 +3,14 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useProgress } from '@/lib/progress/context';
-import { IconConcepts, IconQuestions, IconThink, IconToday, IconUser } from './icons';
+import { IconConcepts, IconQuestions, IconQuiz, IconThink, IconToday, IconUser } from './icons';
 import { ThemeToggle } from './ThemeToggle';
 
 const NAV = [
   { href: '/today', label: 'Today', Icon: IconToday },
   { href: '/concepts', label: 'Concepts', Icon: IconConcepts },
   { href: '/questions', label: 'Questions', Icon: IconQuestions },
+  { href: '/quiz', label: 'Quiz', Icon: IconQuiz },
   { href: '/think', label: 'Think', Icon: IconThink },
 ];
 

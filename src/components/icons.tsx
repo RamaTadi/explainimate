@@ -110,3 +110,10 @@ export const IconClose = (p: P) => (
     <path d="M6 6l12 12M18 6L6 18" />
   </svg>
 );
+
+export const IconQuiz = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="4" y="4" width="16" height="16" rx="3" />
+    <path d="M8 9.5l1.4 1.4L12 8.3M8 15h8" />
+  </svg>
+);

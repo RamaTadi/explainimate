@@ -390,6 +390,24 @@ async function main() {
   writeFileSync(join(gen, 'manifest.json'), JSON.stringify(manifest));
   writeFileSync(join(pub, 'manifest.json'), JSON.stringify(client));
   for (const p of pending) writeFileSync(join(pub, 'items', `${p.item.id}.json`), JSON.stringify(p.body));
+  // Quiz bundles: one compact JSON per domain, fetched lazily by /quiz. Validated by scripts/quiz/validate.mjs.
+  mkdirSync(join(pub, 'quiz'), { recursive: true });
+  const activeConcepts = new Set(manifest.items.filter((i) => i.kind === 'concept' && i.status === 'active').map((i) => i.id));
+  const quizCounts: Record<string, number> = {};
+  for (const dom of listDirs(CONTENT)) {
+    const qd = join(CONTENT, dom, 'quiz');
+    const out: unknown[] = [];
+    for (const f of listFiles(qd, '.json')) {
+      const j = readJson(join(qd, f)) as { conceptId: string; questions: { id: string; kind: string; difficulty: number; stem: string; options: string[]; answer: number; explanation: string; wrongNotes: string[]; takeaway: string }[] };
+      if (!activeConcepts.has(j.conceptId)) continue;
+      for (const q of j.questions) out.push({ i: q.id, c: j.conceptId, dom, k: q.kind, d: q.difficulty, s: q.stem, o: q.options, a: q.answer, e: q.explanation, w: q.wrongNotes, t: q.takeaway });
+    }
+    if (out.length) {
+      quizCounts[dom] = out.length;
+      writeFileSync(join(pub, 'quiz', `${dom}.json`), JSON.stringify(out));
+    }
+  }
+  writeFileSync(join(pub, 'quiz', 'index.json'), JSON.stringify(quizCounts));
   const lessonIds = pending.filter((p) => p.item.kind === 'concept').map((p) => ({ id: p.item.id, path: rel(join(p.dir!, 'animation', 'index')).replace(/^content\//, '') }));
   writeFileSync(
     join(gen, 'lessons.ts'),
