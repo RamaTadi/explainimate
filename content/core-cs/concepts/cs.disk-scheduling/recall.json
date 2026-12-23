@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "scan-vs-sstf",
+      "prompt": "The disk head is at track 53 and the queue is 98, 183, 37, 122, 14, 124, 65, 67 (tracks 0 to 199). Compare FCFS, SSTF and SCAN on this queue, and explain why SCAN is often preferred over SSTF.",
+      "answer": "On a hard disk the slow part of a request is the seek: moving the head across tracks. Disk scheduling reorders pending requests to cut total head movement while keeping waits fair. FCFS (first come, first served) serves requests in arrival order: 53 to 98 to 183 to 37 to 122 to 14 to 124 to 65 to 67, zigzagging for 640 tracks of head movement. It is fair but wasteful. SSTF (shortest seek time first) always goes to the closest pending track: 65, 67, 37, 14, 98, 122, 124, 183, for 236 tracks. It cuts movement a lot, but a request far from the head can starve: if new requests keep arriving near the head, the far one keeps being skipped. SCAN, the elevator algorithm, moves in one direction serving every request it passes until it reaches the end of the disk, then reverses. Moving toward 0 first: 37, 14, then the end at track 0, then back up through 65, 67, 98, 122, 124, 183, for 236 tracks here. Its total is close to SSTF, but every request is served within at most one sweep there and one back, so no request can starve. That bounded, predictable waiting is why SCAN (and its variants) is preferred. These algorithms matter for spinning disks; SSDs have no moving head, so they use much simpler ordering."
+    }
+  ]
+}
