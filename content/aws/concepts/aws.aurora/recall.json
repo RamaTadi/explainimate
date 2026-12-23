@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "aurora-vs-rds",
+      "prompt": "How is Aurora's architecture different from a standard RDS MySQL or PostgreSQL instance, and why does that make Aurora failover fast?",
+      "answer": "Aurora separates compute from storage. In standard RDS, each instance has its own disk: a Multi-AZ standby keeps a synchronous full copy, and each read replica keeps its own copy filled by asynchronous replication over the network. In Aurora, all instances in a cluster use one shared cluster volume. That volume stores six copies of the data across three Availability Zones, two per AZ, and grows automatically. The single writer instance sends each change to all six copies and considers it committed once four of the six acknowledge, so the cluster keeps accepting writes even if a whole AZ (two copies) is lost, and slow copies are repaired in the background. Up to 15 Aurora replicas read from the same volume; since no data has to be shipped to them, their lag is usually much smaller than RDS read replicas. Applications use a cluster endpoint for the writer and a reader endpoint that spreads reads across replicas. Failover is fast because a replica already sees every committed change on the shared storage: when the writer fails, Aurora promotes a replica without any data catch-up and moves the cluster endpoint to it, typically in well under a minute. Trade-offs: Aurora usually costs more than plain RDS for small or steady workloads, and it is compatible with MySQL or PostgreSQL but not identical."
+    }
+  ]
+}
