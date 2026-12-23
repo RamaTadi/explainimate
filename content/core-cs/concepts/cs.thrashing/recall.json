@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "thrashing-cause-fix",
+      "prompt": "A server gets slower as you start more worker processes: the disk is constantly busy but CPU use drops towards zero. What is happening, why does adding even more processes make it worse, and how do you fix it?",
+      "answer": "This is thrashing. Each process has a working set: the pages it is actively using right now. While the working sets of all running processes fit in RAM, page faults are rare and the CPU stays busy. Once there are too many processes, their working sets no longer fit, so each process gets fewer frames than it needs. A process runs, touches a page that was evicted, and page-faults; bringing that page in evicts a page another process needs, so that process faults next, and so on. Almost every process is waiting for the disk, so the CPU sits idle while the disk is busy moving pages back and forth: more time is spent paging than doing useful work. Adding processes makes it worse because each one shrinks everyone's share of RAM further, raising the fault rate (a naive scheduler that sees an idle CPU and admits more work deepens the collapse). The fix is to lower the degree of multiprogramming, the number of processes sharing memory: suspend or swap out some processes so the rest have their working sets in RAM, then bring them back later. Longer-term fixes are adding RAM, reducing each process's memory use, or letting the OS watch each process's page-fault rate and give frames to (or suspend) processes based on it (the working-set or page-fault-frequency approach)."
+    }
+  ]
+}
