@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "streams-vs-firehose",
+      "prompt": "You need application events to land in S3 for analytics. When would you use Kinesis Data Firehose instead of Kinesis Data Streams, how does Firehose decide when to write a file, and what do you give up?",
+      "answer": "Kinesis Data Streams stores records in shards for a retention period; you size the shards and write consumer code that reads the records, batches them, retries and writes them somewhere, and several consumers can read or replay the same data with latency under a second. Firehose is a fully managed delivery service: producers send records to it (directly or from a Kinesis data stream) and it delivers them to a destination such as S3, Redshift, OpenSearch or an HTTP endpoint with no consumer code and no shards to manage; it scales by itself. It collects records in a buffer and writes one batch (for S3, one object) when the buffer reaches its size limit or its time limit, whichever comes first, for example 5 MB or 60 seconds. With heavy traffic the size limit triggers early; with light traffic the time limit triggers and you get a smaller file. On the way it can transform records with a Lambda function, convert JSON to Parquet and write into date-based S3 prefixes. What you give up: delivery is near real time, delayed by up to the buffer interval; there is no replay and no multiple independent consumers; and a very short interval creates many small files that slow later queries. Choose Firehose when the goal is simply 'get this stream into S3 or a warehouse'; choose Data Streams when you need custom real-time processing, replay or several consumers. For SQL or code that analyses the stream continuously (counts per minute, alerts), AWS offers Managed Service for Apache Flink, formerly Kinesis Data Analytics."
+    }
+  ]
+}
