@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "peering-transitive",
+      "prompt": "How do you connect two VPCs with VPC peering, and is peering transitive? VPC A is peered with B, and B with C. Can A reach C?",
+      "answer": "VPC peering creates a private network link between exactly two VPCs. They can be in the same account or different accounts, and in the same Region or different Regions; traffic uses private IP addresses and stays on the AWS network, never the public internet. Setting it up takes three things: one side requests the peering connection and the other accepts it; both sides add routes to their route tables sending the other VPC's CIDR range to the peering connection (for example, in A: 10.1.0.0/16 → pcx-ab, and in B: 10.0.0.0/16 → pcx-ab); and security groups must allow the traffic. The two VPCs' address ranges must not overlap, otherwise a destination address would be ambiguous. Peering is not transitive: A can talk to B and B to C, but A cannot reach C through B, because a peering connection only carries traffic between its own two VPCs, so B never forwards A's packets onward. In the same way, A can't use B's internet gateway or NAT gateway. If A needs C, you create a direct A↔C peering. With n VPCs that all need to talk, a full mesh needs n(n−1)/2 peerings (10 for 5 VPCs, 190 for 20), which is hard to manage; at that scale you use a hub such as a Transit Gateway, which every VPC attaches to once."
+    }
+  ]
+}
