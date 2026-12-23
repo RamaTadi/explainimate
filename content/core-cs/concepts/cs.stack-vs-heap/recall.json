@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "stack-vs-heap",
+      "prompt": "What is the difference between the stack and the heap? Which is faster and why, and what causes a stack overflow?",
+      "answer": "Both are regions of a process's memory, used for different lifetimes. The stack holds one frame per active function call: its parameters, local variables and the return address (where to continue afterwards). Calling a function pushes a frame; returning pops it, so stack memory is freed automatically and in strict last-in-first-out order. Each thread has its own stack, and it is small and fixed in size. The heap holds data whose size is decided at run time or that must outlive the function that created it, such as a list returned from a function. It is large and shared by all threads of the process, but a block stays until it is freed: by the programmer (free in C) or by a garbage collector (Python, Java). The stack is faster. Allocating a frame is just moving the top-of-stack marker (the stack pointer) by the frame's size, and freeing is moving it back. Heap allocation must search for a free block big enough, record it, and later free it, and heap blocks end up scattered, which is less friendly to the CPU cache. Use the stack for small, short-lived locals; use the heap for big, variable-size or long-lived data. A stack overflow happens when the stack grows past its fixed limit, usually because of runaway or very deep recursion: each call adds a frame and none return. In C the process crashes; Python stops it earlier with a RecursionError. Running out of heap is different: an allocation fails with an out-of-memory error."
+    }
+  ]
+}
