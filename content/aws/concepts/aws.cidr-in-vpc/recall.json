@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "plan-vpc-cidr",
+      "prompt": "You create a VPC with 10.0.0.0/16. How many addresses does it hold, how many usable addresses does a /24 subnet in it give you, and what should you watch for when choosing the range?",
+      "answer": "A /16 fixes the first 16 of the 32 address bits, leaving 16 free bits, so the VPC holds 2^16 = 65,536 addresses (10.0.0.0 to 10.0.255.255). You never use the VPC range directly; you carve it into subnets. A /24 fixes 24 bits, leaving 8, so it holds 256 addresses, and a /16 contains 256 of them (10.0.0.0/24, 10.0.1.0/24, ... 10.0.255.0/24). In every AWS subnet five addresses are reserved: the network address (.0), the VPC router (.1), the DNS server (.2), one kept for future use (.3) and the last address (.255), so a /24 gives 251 usable addresses. When choosing the range: make it large enough for years of growth, because the primary range can't be changed later (you can only add extra ranges); allocate subnets with gaps, for example public tiers in 10.0.0-2 and private tiers in 10.0.10-12, so new tiers fit later; and make sure it does not overlap any network you may connect to, such as another VPC, a partner, or your office. Two networks that share addresses can't be peered or routed between, because a destination like 10.0.5.9 would be ambiguous. The usual practice is an address plan that gives each VPC its own block, for example 10.0.0.0/16 for production and 10.1.0.0/16 for staging."
+    }
+  ]
+}
