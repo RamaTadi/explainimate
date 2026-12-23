@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "dip-vs-di",
+      "prompt": "What is the difference between the dependency inversion principle and dependency injection, and why does dependency injection make code easier to test?",
+      "answer": "The dependency inversion principle is a design rule: high-level modules (the business logic, such as a ReportService that totals sales) should not depend on low-level modules (details such as a MySQL database class); both should depend on an abstraction, such as a Database interface with fetch_sales(). It is called inversion because the low-level class now points up at an abstraction owned by the high-level side, instead of the high-level class pointing down at the detail. Dependency injection is a technique: an object is given its dependencies from outside, usually as constructor arguments (ReportService(db)), instead of building them itself (self.db = MySQLDatabase()). DI is the usual way to achieve DIP, but they are different things: DIP says what to depend on, DI says how the dependency arrives. Testing benefit: when ReportService creates MySQLDatabase inside its constructor, every test of total() needs a running MySQL server with the right data, so tests are slow and fragile, and swapping databases means editing the service. With injection, the test passes a FakeDatabase whose fetch_sales() returns [10, 20], and asserts total() == 30: fast, isolated, no server, no edits to ReportService. Production code passes the real database in one place, often at program start-up."
+    }
+  ]
+}
