@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "role-vs-user-for-ec2",
+      "prompt": "What is the difference between an IAM user and an IAM role, and why should an app on an EC2 instance use a role instead of access keys?",
+      "answer": "An IAM user is a permanent identity for one person or program, with long-lived credentials: a password and/or access keys (an access key ID plus a secret key) that work until someone deletes or rotates them. An IAM role is an identity with permission policies but no credentials of its own; whoever is trusted to use it (a user, an AWS service such as EC2, or another account) assumes it and receives temporary credentials that expire after a short time. For an app on EC2, pasting access keys into a config file or code means a secret sits on disk and in source control, never expires, and must be rotated by hand; if it leaks, an attacker can use it until someone notices. Attaching a role to the instance instead lets the AWS SDK fetch temporary credentials automatically and refresh them before they expire, so the code holds no secret at all, and a stolen key stops working on its own. The role's policy should also grant only what the app needs."
+    }
+  ]
+}
