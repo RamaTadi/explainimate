@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "row-vs-column",
+      "prompt": "What is locality of reference? Use it to explain why summing a large 2D array row by row is much faster than summing it column by column in C, Java or NumPy.",
+      "answer": "Locality of reference is the tendency of programs to access a small, predictable part of memory at a time. Temporal locality: data used recently is likely to be used again soon (a loop counter, a running total). Spatial locality: data stored next to recently used data is likely to be used soon (the next element of an array). CPU caches are built around this. The cache is a small, fast memory on the CPU chip, and data moves between RAM and cache in fixed-size blocks called cache lines. On a miss, the whole line of neighbouring bytes is loaded, so the next few nearby accesses are hits. A 2D array in C, Java (within each row) or NumPy is stored row after row (row-major order): the elements of one row sit side by side. Walking row by row visits memory in the order it is stored, so each cache line is loaded once and then used fully: roughly one miss per line. Walking column by column jumps a whole row ahead on each step, so every access lands on a different line. For a large array, by the time the loop comes back to use the rest of a line, the line has been evicted to make room, so nearly every access is a miss and must wait for RAM, many times slower. The fix is to loop in the same order the data is stored (or to store it in the order you loop)."
+    }
+  ]
+}
