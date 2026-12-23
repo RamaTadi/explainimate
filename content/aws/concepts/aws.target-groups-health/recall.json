@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "failed-health-check",
+      "prompt": "What is a target group, and what exactly happens when one target starts failing its load balancer health check? What makes a good health check?",
+      "answer": "A target group is a named list of targets (EC2 instances, IP addresses or Lambda functions) that a load balancer's rule forwards requests to, together with the settings for how to check them: the health-check path (for example GET /health), the port, how often to check, and two thresholds. The load balancer sends that check to every target on a schedule. A target that answers with a success code passes; a timeout or an error fails. One failure does not remove it, because a single slow reply could be a blip: only after the unhealthy threshold, a set number of failures in a row, is the target marked unhealthy. From then on the balancer sends it no new requests and spreads traffic over the healthy targets, so users see no errors as long as enough capacity remains. The balancer keeps checking it, and after the healthy threshold, a set number of passes in a row, the target goes back into rotation by itself. If the target group belongs to an Auto Scaling group that uses these load balancer health checks, the unhealthy instance can also be terminated and replaced. A good health check tests that the app can really serve a request, for example that it is running and can reach what it truly needs, but stays cheap and fast, and does not fail because of an optional downstream service; otherwise one shared outage could mark every target unhealthy at once."
+    }
+  ]
+}
