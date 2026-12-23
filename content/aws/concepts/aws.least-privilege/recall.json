@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-least-privilege",
+      "prompt": "What is least privilege? An app only reads files from one S3 bucket but its role has s3:* on every resource. What is wrong, and how do you fix it?",
+      "answer": "Least privilege means each identity (user, role, app) gets only the permissions it needs to do its job: only the needed actions, on only the needed resources, and nothing else. A role with s3:* on * can read, write and delete every object in every bucket in the account. The app works, but if its credentials leak or a bug sends the wrong call, the damage reaches everything, including data the app never needed, such as backups or customer files. The fix is to narrow the policy to what the app actually calls: Action s3:GetObject on Resource arn:aws:s3:::reports/* (the objects in that one bucket). The app still works, and a leaked key or buggy delete is now denied everywhere else. In practice you find the needed actions by checking what the app really calls (logs and access-analysis tools help), start narrow and add permissions when something legitimately fails, test the change, and review permissions regularly because needs drift. The trade-off is some setup and maintenance effort in exchange for a much smaller blast radius."
+    }
+  ]
+}
