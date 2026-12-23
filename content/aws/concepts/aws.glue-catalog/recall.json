@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-crawler-does",
+      "prompt": "What is the Glue Data Catalog, what does a Glue crawler do, and why might yesterday's new data be missing from an Athena query?",
+      "answer": "The Glue Data Catalog is a central store of metadata for data kept in S3: for each table it records the column names and types, the file format, the S3 location and the partitions (sub-folders such as dt=2026-12-01/ that split the data by a column value). The data itself stays in S3; dropping a catalog table does not delete files. Athena, Spark jobs on Glue or EMR, and Redshift Spectrum all read these shared definitions, so a table is defined once for every engine. A crawler is a Glue program you point at an S3 path: it lists the folders, samples the files, infers the format and column types, recognises key=value folder names as partition columns, and creates or updates the table in the catalog; it can run on demand or on a schedule. New data can be missing because each partition must be registered in the catalog: if a new dt=... folder arrived and nobody re-ran the crawler, added the partition in SQL, or configured partition projection, queries ignore it. Crawlers are convenient but guess, sometimes choosing wrong types or creating extra tables, so production pipelines often define schemas explicitly and run crawlers only when the data's shape changes."
+    }
+  ]
+}
