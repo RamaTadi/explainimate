@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "vm-vs-container",
+      "prompt": "What is the difference between a virtual machine and a container from the operating system's point of view? Give the trade-off and when you would pick each.",
+      "answer": "A virtual machine (VM) is a whole computer emulated in software. A hypervisor, a thin layer on the real hardware (or on a host OS), gives each VM virtual CPUs, memory, disks and network cards, and each VM boots its own complete guest operating system with its own kernel, then runs applications on top. Isolation is strong because the only thing shared is the hypervisor and hardware; you can even run a different OS (Windows next to Linux). The cost: every VM carries a full OS, so it uses much more memory and disk and takes as long to start as booting an OS. A container is not a machine at all: it is a group of normal processes running on the host's one kernel. The kernel isolates them with namespaces, which give the group its own view of process IDs (its first process sees itself as PID 1), the file system, the network, host name and users, and limits them with cgroups (control groups), which cap CPU, memory and I/O. The container image packages the app with its libraries but no kernel. So containers are small and start in about the time it takes to start a process, and many fit on one host; but all containers share the host kernel, so they must use that kernel's OS (Linux containers need a Linux kernel) and a kernel bug or a container escape can affect every container. Pick containers for packaging and densely running many services; pick VMs when you need strong isolation between untrusted tenants, a different OS or kernel, and in practice containers often run inside VMs to get both."
+    }
+  ]
+}
