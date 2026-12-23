@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "crr-vs-srr",
+      "prompt": "Explain S3 Cross-Region vs Same-Region Replication: when to use each, how replication works, and what it does and does not copy.",
+      "answer": "Replication copies objects from a source bucket to a destination bucket automatically. Cross-Region Replication (CRR) sends them to a bucket in another Region: used for disaster recovery if a Region fails, lower-latency reads for users near the other Region, and compliance rules that require copies far apart. Same-Region Replication (SRR) keeps the destination in the same Region: used to aggregate logs from many buckets, copy production data to a test account, or keep a protected copy in another account. Both buckets need versioning enabled; you add a replication rule on the source naming the scope (all objects, a prefix or a tag), the destination bucket (possibly in another account or a cheaper storage class) and an IAM role that S3 uses to read and write. Replication is asynchronous: the write succeeds on the source and the copy usually arrives within seconds to minutes, so the destination can briefly lag. Only objects written after the rule exists are replicated; existing ones need S3 Batch Replication. By default delete markers are not replicated, and deletes of specific versions never are, so a permanent delete in the source cannot remove the copy; but a bad overwrite is replicated as a new version, so rollback relies on versioning."
+    }
+  ]
+}
