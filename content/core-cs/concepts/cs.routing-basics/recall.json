@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "router-next-hop",
+      "prompt": "A router's table has 0.0.0.0/0 → ISP, 10.1.0.0/16 → router B and 10.1.2.0/24 → router C. Where does a packet for 10.1.2.7 go, where does one for 10.1.9.4 go, and why? How does the table get filled?",
+      "answer": "A router forwards a packet by looking only at its destination IP address. Each routing-table row is a destination network written as prefix/length (the length says how many leading bits must match) plus a next hop: the neighbouring router or local link to send it to. The router finds every row that matches and picks the most specific one, the longest prefix match. 10.1.2.7 matches /0, /16 and /24, so the /24 wins and it goes to router C. 10.1.9.4 matches /0 and /16 but not 10.1.2.0/24, so it goes to router B. Anything matching no specific row, such as 8.8.8.8, uses the default route 0.0.0.0/0 to the ISP (internet service provider). Each router only picks the next hop; the next router repeats the lookup with its own table, so the path is built hop by hop and no router knows the whole route. Tables are filled statically (an administrator types the routes: simple and predictable but they do not adapt to failures) or dynamically (routers run a routing protocol, telling neighbours which networks they can reach and updating routes when a link goes down)."
+    }
+  ]
+}
