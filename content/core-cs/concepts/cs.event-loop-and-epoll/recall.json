@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "one-thread-many-connections",
+      "prompt": "How can a single thread serve thousands of connections? Explain the event loop, and the difference between select and epoll.",
+      "answer": "Most connections are idle most of the time, so a thread per connection wastes memory on sleeping threads. Instead the server uses I/O multiplexing: it makes every socket non-blocking and asks the operating system, in one call, to wait on all of them at once and report which are ready (data to read, a new client to accept, room to write). The thread sleeps in that one call. When it returns, the thread runs through the ready sockets and handles each with non-blocking reads and writes that do not wait, then goes back to waiting. That repeat-forever cycle (wait for events, dispatch each to its handler) is the event loop; Node.js, nginx, Redis and Python's asyncio work this way. select (and poll) take the whole list of sockets on every call and the kernel checks each one, so the cost of each wait grows with the total number of connections. epoll (Linux) registers sockets once in a kernel-side interest list; the kernel adds sockets to a ready list as data arrives, and the wait call returns only those, so the cost grows with the number of ready sockets, not the total. That is why epoll (and kqueue on BSD/macOS) handle tens of thousands of mostly idle connections. The catch: there is only one thread, so a handler that does slow CPU work or makes a blocking call stalls every other connection; move such work to a thread or process pool."
+    }
+  ]
+}
