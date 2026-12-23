@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-a-query-runs",
+      "prompt": "How does a database execute SELECT name FROM users WHERE email = 'a@x.com'? Walk through the stages, and explain how it decides whether to use an index.",
+      "answer": "SQL only says what result you want, not how to get it, so the database works in three stages. 1) Parse and check: the parser splits the text into tokens and builds a parse tree (select list name, table users, condition email = 'a@x.com'); syntax errors are reported here. The names are then checked against the catalog (the database's own record of its tables, columns and indexes): does users exist, does it have name and email? 2) Optimise: the optimiser turns the tree into candidate plans that give the same answer, for example a sequential scan that reads every row and filters on email, or an index scan that searches the B+ tree index on email and fetches just the matching row. It estimates each plan's cost (mainly pages read) using statistics kept about the table, such as row count and how many distinct values a column has. With a million users and a nearly unique email, the index scan costs a few page reads against thousands for the full scan, so it wins. If the condition matched most rows, a sequential scan could be cheaper and would be chosen instead. 3) Execute: the executor runs the chosen plan as a tree of operators; each operator asks its child for the next row and passes results upward, so rows stream to the client as they are produced. EXPLAIN shows the chosen plan, and EXPLAIN ANALYZE runs it to compare estimated and actual rows; wrong statistics lead to bad estimates and bad plans."
+    }
+  ]
+}
