@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "kinesis-vs-sqs",
+      "prompt": "What is a shard in Kinesis Data Streams, how is a record's shard chosen, and how does Kinesis differ from SQS when two teams (billing and analytics) both need every event?",
+      "answer": "A Kinesis data stream is an ordered, append-only log split into shards: parallel lanes, each holding an ordered sequence of records and each with a fixed write capacity (about 1 MB or 1,000 records per second), so you add shards (or use on-demand mode) to scale. Every record has a partition key such as a user ID; Kinesis hashes the key to pick the shard, so all records with the same key go to the same shard and keep their order, while there is no ordering across shards. A very popular key overloads its shard (a hot shard), so keys should spread evenly. Reading does not delete records: they are kept for the retention period (24 hours by default, extendable up to a year), and each consumer tracks its own position per shard. Billing and analytics can therefore both read every record independently at their own speed, and either can rewind its position to replay data, for example after fixing a bug. With SQS, each message is delivered to one consumer and deleted after processing, so two teams would need two queues (for example SNS fan-out), there is no replay, and Standard queues do not preserve order. Choose SQS for distributing tasks to workers; choose Kinesis for high-volume, ordered event streams read by several consumers."
+    }
+  ]
+}
