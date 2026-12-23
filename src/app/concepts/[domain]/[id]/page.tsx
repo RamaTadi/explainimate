@@ -5,7 +5,7 @@ import { getDomain, getItem, manifest } from '@/lib/content/server';
 
 export const dynamicParams = false;
 export function generateStaticParams() {
-  const p = manifest.items.filter((i) => i.kind === 'concept' && i.section === 'concept').map((i) => ({ domain: i.domain, id: i.id }));
+  const p = manifest.items.filter((i) => i.kind === 'concept' && (i.section === 'concept' || i.section === 'dsa')).map((i) => ({ domain: i.domain, id: i.id }));
   return p.length ? p : [{ domain: 'python', id: '_' }];
 }
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {

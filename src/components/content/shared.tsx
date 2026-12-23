@@ -4,7 +4,7 @@ import { getItem } from '@/lib/content/server';
 
 export function hrefForItem(i: ManifestItem): string {
   if (i.section === 'thinking') return `/think/${i.id}`;
-  if (i.section === 'dsa') return `/dsa/${i.id}`;
+  if (i.section === 'dsa') return `/concepts/dsa/${i.id}`;
   return i.kind === 'concept' ? `/concepts/${i.domain}/${i.id}` : `/questions/${i.domain}/${i.id}`;
 }
 

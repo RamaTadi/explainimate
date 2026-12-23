@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useProgress } from '@/lib/progress/context';
-import { IconConcepts, IconDsa, IconQuestions, IconThink, IconToday, IconUser } from './icons';
+import { IconConcepts, IconQuestions, IconThink, IconToday, IconUser } from './icons';
 import { ThemeToggle } from './ThemeToggle';
 
 const NAV = [
@@ -11,7 +11,6 @@ const NAV = [
   { href: '/concepts', label: 'Concepts', Icon: IconConcepts },
   { href: '/questions', label: 'Questions', Icon: IconQuestions },
   { href: '/think', label: 'Think', Icon: IconThink },
-  { href: '/dsa', label: 'DSA', Icon: IconDsa },
 ];
 
 export function BrandMark() {

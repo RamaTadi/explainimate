@@ -11,6 +11,13 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   serverExternalPackages: ['@node-rs/argon2'],
+  async redirects() {
+    // DSA now lives inside the Concepts tab; keep old links working.
+    return [
+      { source: '/dsa', destination: '/concepts/dsa', permanent: true },
+      { source: '/dsa/:id', destination: '/concepts/dsa/:id', permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

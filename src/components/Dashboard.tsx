@@ -130,7 +130,7 @@ export function Dashboard() {
         <div className="grid">
           {manifest?.domains.map((d) => {
             const p = progress.get(d.id) ?? { total: 0, seen: 0, learned: 0 };
-            const href = d.section === 'thinking' ? '/think' : d.section === 'dsa' ? '/dsa' : `/concepts/${d.id}`;
+            const href = d.section === 'thinking' ? '/think' : `/concepts/${d.id}`;
             return (
               <Link key={d.id} href={href} className="card card-link row" style={{ flexWrap: 'nowrap', alignItems: 'center' }}>
                 <span className="monogram">{d.icon}</span>

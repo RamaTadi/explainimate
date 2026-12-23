@@ -33,11 +33,13 @@ export default async function DomainConcepts({ params }: { params: Promise<{ dom
         <div style={{ maxWidth: 420 }}>
           <DomainMeter domain={id} />
         </div>
-        <div className="row">
-          <Link className="btn btn-sm" href={`/questions/${id}`}>
-            {domain.title} interview questions →
-          </Link>
-        </div>
+        {domain.softTarget.questions > 0 && (
+          <div className="row">
+            <Link className="btn btn-sm" href={`/questions/${id}`}>
+              {domain.title} interview questions →
+            </Link>
+          </div>
+        )}
       </header>
       <ItemList items={items} hrefOf={(i) => `/concepts/${id}/${i.id}`} empty={`No ${domain.title} concepts yet — this domain is on the roadmap (target ~${domain.softTarget.concepts}).`} />
     </div>

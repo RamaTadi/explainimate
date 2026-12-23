@@ -142,7 +142,7 @@ async function validateLesson(itemId: string, dir: string): Promise<{ chapters: 
 }
 
 function sectionFor(domain: Domain, kind: 'concept' | 'question'): Section {
-  if (domain.section === 'dsa') return 'dsa';
+  if (domain.id === 'dsa') return 'dsa';
   if (domain.section === 'thinking') return 'thinking';
   return kind;
 }

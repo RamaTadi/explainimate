@@ -17,7 +17,7 @@ content/
   <domain>/questions/<item-id>.json     # conceptual question (or a thinking item in content/thinking)
 ```
 
-**New domain** = new folder + `domain.json`. `section` is `domains` (feeds Concepts + Questions tabs), `dsa`, or `thinking`. `idPrefix` must be unique (`py`, `sql`, `ml`, `de`, `aws`, `sd`, `genai`, `cs`, `dsa`, `think`). Soft targets are guidance, never limits.
+**New domain** = new folder + `domain.json`. `section` is `domains` (feeds the Concepts tab, and the Questions tab when `softTarget.questions` > 0) or `thinking`. DSA is a normal `domains` domain; its items keep review section `dsa` internally. `idPrefix` must be unique (`py`, `sql`, `ml`, `de`, `aws`, `sd`, `genai`, `cs`, `dsa`, `think`). Soft targets are guidance, never limits.
 
 ## IDs and lifecycle
 
