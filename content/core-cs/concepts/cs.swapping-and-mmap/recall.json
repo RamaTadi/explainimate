@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "swap-vs-mmap",
+      "prompt": "What is swapping, how is it different from paging, and what does mmap (memory-mapping a file) do? Describe what happens the first time a program reads a byte of a memory-mapped file.",
+      "answer": "Swapping frees RAM by copying memory that is not being used out to a reserved area on disk (swap space) and bringing it back when it is needed. In the classic form the OS swaps a whole process: an idle process is copied out entirely and must be copied back in before it can run, which is why switching to a long-unused app can stall. Paging moves memory in small fixed-size pages, one at a time, only the pages that are needed; modern systems mostly page individual pages out to swap space, and people often say 'swapping' for that too. mmap asks the OS to map a file into the process's address space: a range of memory addresses now stands for the file's bytes. Nothing is read yet. The first time the program reads an address in that range, the page is not in RAM, so a page fault happens; the OS loads that page of the file from disk into RAM and points the address at it, then the read continues. Later reads of the same page are plain memory reads with no read() system call. Writes to a shared mapping change the page in RAM and are written back to the file later. Benefits: no copying into a separate buffer, only touched pages are loaded, and several processes mapping the same file share the same RAM pages."
+    }
+  ]
+}
