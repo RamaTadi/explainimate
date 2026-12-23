@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cold-start",
+      "prompt": "What is a Lambda cold start, when does it happen, and how do you reduce it?",
+      "answer": "Lambda runs each request in an execution environment: an isolated, lightweight virtual machine holding the runtime and your code. If no idle environment exists, Lambda must create one first: download the code, start the language runtime, and run the code outside the handler (imports, SDK clients, connections). That setup phase, called INIT, makes the first request slow: a cold start. Afterwards the environment stays alive for a while and later requests reuse it, running only the handler: warm starts. One environment handles one request at a time, so cold starts happen on the first request, whenever concurrent traffic grows beyond the existing environments (each new one is cold), and after idle environments have been shut down. To reduce them: keep the deployment package and imports small so INIT is short; create clients and connections outside the handler so warm requests reuse them; and for latency-critical paths use provisioned concurrency, which keeps a chosen number of environments initialised in advance and costs money even when idle (some runtimes also offer snapshot-based fast starts). Scheduled keep-warm pings only keep about one environment warm, so a burst still cold-starts."
+    }
+  ]
+}
