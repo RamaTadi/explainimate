@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "context-switch",
+      "prompt": "What is a context switch, what exactly happens during one, and why is it costly? Why is switching between two threads of the same process cheaper than switching between two processes?",
+      "answer": "A context switch is the kernel stopping the process (or thread) running on a CPU core and starting another, so the first can later resume exactly where it stopped. It happens when the running process's time slice ends (a timer interrupt) or when it has to wait, for example for I/O. The process's progress is its context: the CPU register values, including the program counter (next instruction) and the stack pointer. The kernel saves those registers into the old process's process control block (PCB), the kernel's record holding each process's state, saved registers and memory details, and marks it ready or waiting; it picks the next process, loads that process's saved registers from its PCB, switches to its memory, and jumps to its saved program counter. It is costly in two ways. Directly, the CPU runs no user code while saving, choosing and loading, so that time is pure overhead. Indirectly, the CPU caches (small fast memories near the CPU) still hold the old process's data, so the new one runs slowly until its data is loaded back in. A switch between threads of the same process only swaps registers and stacks: the memory map stays the same and much of the cached data is still useful, so it is cheaper than a process switch, which must also change the whole memory map. Too many busy threads on few cores therefore waste time switching."
+    }
+  ]
+}
