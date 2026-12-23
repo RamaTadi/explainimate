@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "charged-twice",
+      "prompt": "Customers are sometimes charged twice by an SQS queue + worker that processes payment messages. Explain how this happens, whether switching to SQS FIFO fixes it, how ordering works across SQS FIFO and Kinesis, and how you would make the consumer safe.",
+      "answer": "AWS messaging is at-least-once. With SQS, a received message is only hidden for the visibility timeout; if the worker charges the card and then crashes, or takes longer than the timeout, before deleting the message, it becomes visible again and another worker charges again. Other causes: a Lambda event source retrying a whole batch when one record fails, producers retrying sends after timeouts, and stream consumers re-reading from their last checkpoint. SQS FIFO deduplicates repeated sends that carry the same deduplication ID within a five-minute window and gives strict order within a message group, but it cannot prevent reprocessing when a consumer does the work and fails before deleting, so it does not remove the need for idempotency. Ordering is only per key: per message group in SQS FIFO, per shard (partition key) in Kinesis; SQS standard, SNS standard and EventBridge give no ordering guarantee. Fix: make the consumer idempotent. Use a stable key, ideally a business key such as the order ID, and record it with a conditional write (for example DynamoDB put_item with attribute_not_exists) before or atomically with the side effect; if the write fails the message is a duplicate and is acknowledged without acting. Also pass the same key to the payment provider as an idempotency key so a crash between recording and charging cannot double-charge, set the visibility timeout above the maximum processing time, and use partial batch responses with Lambda."
+    }
+  ]
+}
