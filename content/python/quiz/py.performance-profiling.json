@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.performance-profiling",
+  "questions": [
+    {
+      "id": "py.performance-profiling.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A report script has become slow. What should you do first?",
+      "options": [
+        "Rewrite the loops, as loops are what makes Python slow",
+        "Profile it to see which function uses the time",
+        "Speed up every function a little, to be safe",
+        "Time each line once with a clock"
+      ],
+      "answer": 1,
+      "explanation": "Guesses about slow code are often wrong. A profiler such as cProfile runs the program and records how long each function takes and how often it is called, so you know which part is worth changing.",
+      "wrongNotes": [
+        "This is a guess; the time may be going somewhere else entirely.",
+        "",
+        "Working on code that was not slow wastes effort and adds risk of new bugs.",
+        "A single reading includes whatever else the computer was doing, and it takes far more work than a profiler."
+      ],
+      "takeaway": "Measure first, then change."
+    },
+    {
+      "id": "py.performance-profiling.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "In a cProfile table, `main` has a huge `cumtime` but a tiny `tottime`. What does that mean?",
+      "options": [
+        "`main` is the hotspot and should be rewritten",
+        "`main` was called a huge number of times",
+        "`main` was slow once but fast on later calls",
+        "`main` calls slow functions but does little work itself"
+      ],
+      "answer": 3,
+      "explanation": "`cumtime` counts a function's own time plus the time of everything it calls, while `tottime` counts only its own. `main` calls everything, so its `cumtime` is always large. The hotspot is the function with a large `tottime`.",
+      "wrongNotes": [
+        "The hotspot is where the work is done, and the tiny `tottime` shows that it is not here.",
+        "The number of calls is shown in a separate column, `ncalls`.",
+        "Neither column compares calls with each other; they split own time from total time.",
+        ""
+      ],
+      "takeaway": "`tottime` is my own work; `cumtime` includes everyone I called."
+    },
+    {
+      "id": "py.performance-profiling.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You have two versions of a small lookup and want to know which is faster. Why use `timeit` instead of timing each once?",
+      "options": [
+        "It makes the code faster before measuring it",
+        "It shows which function in the program is slowest",
+        "It repeats the code many times, so noise matters less",
+        "It checks that both versions give the same answer"
+      ],
+      "answer": 2,
+      "explanation": "One reading includes whatever else the computer happened to be doing at that moment. `timeit` runs the snippet many times and reports the total, so random interruptions have little influence on the comparison.",
+      "wrongNotes": [
+        "`timeit` only measures; it does not improve the code.",
+        "That is cProfile's job; `timeit` compares small snippets you have already picked.",
+        "",
+        "It measures time only, so you still have to check the results yourself."
+      ],
+      "takeaway": "One run is a rumour; a thousand runs are evidence."
+    },
+    {
+      "id": "py.performance-profiling.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "The profiler shows `is_known` is the hotspot, and you replace its list with a set. What comes next?",
+      "options": [
+        "Profile again and check the output is unchanged",
+        "Turn every other list into a set too",
+        "Nothing, as sets are known to be faster",
+        "Remove the function, as it used the most time"
+      ],
+      "answer": 0,
+      "explanation": "A change is only an improvement if the numbers say so and the answer is still right. Profiling again confirms that the hotspot shrank and shows whether another function now matters more.",
+      "wrongNotes": [
+        "",
+        "Only the hotspot was slow, and a set also drops order and duplicates that other code may need.",
+        "That is a good reason to try it, but the gain and the result still need checking in your program.",
+        "The program still needs its answer; the aim is to do the same work faster."
+      ],
+      "takeaway": "After the fix: measure again, and check the answer."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.block-file-object",
+  "questions": [
+    {
+      "id": "aws.block-file-object.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which description matches object storage, such as S3?",
+      "options": [
+        "A raw disk of numbered blocks attached to one server",
+        "A shared folder tree that many servers can mount",
+        "A table of rows and columns that you query with SQL",
+        "Whole files kept under unique keys and reached over HTTP"
+      ],
+      "answer": 3,
+      "explanation": "Object storage keeps each file whole, with its metadata, under a unique key in a flat bucket. You read and write it with web requests from anywhere instead of mounting it like a disk. This simple model is what lets it scale almost without limit.",
+      "wrongNotes": [
+        "That is block storage, which on AWS is EBS.",
+        "That is file storage, which on AWS is EFS.",
+        "That is a database, which organises records and is not one of the three storage shapes.",
+        ""
+      ],
+      "takeaway": "Block is a disk, file is a shared folder, object is a parcel with a label."
+    },
+    {
+      "id": "aws.block-file-object.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You need to change one byte in the middle of a 2 GB object in S3. What has to happen?",
+      "options": [
+        "S3 rewrites only the block that contains that byte",
+        "The whole 2 GB object is uploaded again",
+        "S3 stores the byte as a patch and applies it on reading",
+        "The server mounts the bucket and edits the file in place"
+      ],
+      "answer": 1,
+      "explanation": "An object is stored and replaced as one unit, so there is no way to write into the middle of it. Any change means uploading a complete new version. That is fine for photos and logs, but poor for data that is constantly edited.",
+      "wrongNotes": [
+        "That is how block storage works; S3 does not let you edit part of an object.",
+        "",
+        "S3 always keeps an object as one whole thing, not as a base plus patches.",
+        "A bucket is reached with web requests and is not mounted as a disk with in-place edits."
+      ],
+      "takeaway": "Objects are replaced, never edited."
+    },
+    {
+      "id": "aws.block-file-object.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Six web servers must read and edit the same folder of files at the same time, using normal file paths. Which storage fits?",
+      "options": [
+        "EBS, because it is the fastest for small edits",
+        "S3, because all the servers can reach it over HTTP",
+        "EFS, because many servers can mount the same folder",
+        "Six EBS disks, because each server gets its own copy"
+      ],
+      "answer": 2,
+      "explanation": "File storage is a folder tree served over the network. Many servers can mount it at once, see the same files and edit parts of them. On AWS that is EFS (Elastic File System).",
+      "wrongNotes": [
+        "EBS is good at small edits, but it is a disk for one server, not a folder shared by six.",
+        "They can all reach S3, but it does not offer normal paths or editing part of a file.",
+        "",
+        "Separate disks hold separate files, so an edit on one server would not appear on the others."
+      ],
+      "takeaway": "Many servers, one folder: EFS."
+    },
+    {
+      "id": "aws.block-file-object.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team plans to keep a busy database's live data files in S3 because it is cheap and scales well. Why is this a poor choice?",
+      "options": [
+        "A database rewrites small pieces, which S3 cannot do",
+        "S3 has too little space for the files of a large database",
+        "S3 accepts only images and web pages, not database files",
+        "S3 can be reached by only one server at a time"
+      ],
+      "answer": 0,
+      "explanation": "A database makes many tiny updates in the middle of large files. In S3, each one would mean uploading the whole object again. Block storage such as EBS lets the database rewrite only the block that changed. S3 is still a good home for its backups.",
+      "wrongNotes": [
+        "",
+        "S3 scales almost without limit, so space is not the problem.",
+        "S3 stores any kind of data; the problem is how the data is changed, not its type.",
+        "That is closer to a block disk; objects can be read over HTTP from anywhere."
+      ],
+      "takeaway": "Ask how the data changes: many small edits need blocks, write-once data suits objects."
+    }
+  ]
+}

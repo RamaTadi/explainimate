@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.dunder-methods",
+  "questions": [
+    {
+      "id": "py.dunder-methods.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does Python do when it sees `a + b`, where `a` is an object of your own class?",
+      "options": [
+        "It adds the attributes of `a` and `b` one by one",
+        "It turns both into numbers and adds those",
+        "It calls `a.add(b)`",
+        "It calls `a.__add__(b)`"
+      ],
+      "answer": 3,
+      "explanation": "Operators are shorthand for method calls. Python rewrites `a + b` as a call to `__add__` on the left object, with the right one as the argument. Built-in types work the same way.",
+      "wrongNotes": [
+        "Python can't guess how your objects should be combined; your `__add__` has to say.",
+        "No conversion happens; the operator is passed to a method on the object.",
+        "A plain `add` method is an ordinary method, while `+` looks only for the special name.",
+        ""
+      ],
+      "takeaway": "An operator is a method call in disguise."
+    },
+    {
+      "id": "py.dunder-methods.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Your `Vector` class has `__init__` and `__repr__`. `Vector(1, 2) + Vector(3, 4)` raises a `TypeError`. Why?",
+      "options": [
+        "`__repr__` must return a number for `+` to work",
+        "The class does not define `__add__`",
+        "Only the built-in types can be used with `+`",
+        "The two objects must be the same instance"
+      ],
+      "answer": 1,
+      "explanation": "`+` works only if the object has a method that says what adding means. Without `__add__` there is nothing for Python to call, so it reports an unsupported operand type. Nothing is filled in for you.",
+      "wrongNotes": [
+        "`__repr__` only gives a readable text form and plays no part in adding.",
+        "",
+        "Any class can support `+`, as long as it defines the right method.",
+        "Two different objects can be added; what matters is having the method."
+      ],
+      "takeaway": "No method, no operator."
+    },
+    {
+      "id": "py.dunder-methods.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You write `__add__` for a `Money` class. What should it do with `self`?",
+      "options": [
+        "Add the other amount to `self` and return `self`",
+        "Add the other amount to `self` and return nothing",
+        "Leave it unchanged and return a new `Money`",
+        "Print the total, so the user can see the result"
+      ],
+      "answer": 2,
+      "explanation": "When you write `3 + 4`, neither number changes; you get a new one. Readers expect the same of your class. Returning a new object keeps `a` and `b` safe and gives the expression a value.",
+      "wrongNotes": [
+        "Then `c = a + b` would quietly change `a`, which nobody expects from a plus sign.",
+        "The expression `a + b` would give `None`, and `a` would be changed as well.",
+        "",
+        "Printing shows text but gives the expression no value to store or use."
+      ],
+      "takeaway": "`a + b` should make something new and leave `a` and `b` alone."
+    },
+    {
+      "id": "py.dunder-methods.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why does `+` join two strings but sum two ints?",
+      "options": [
+        "Each type has its own `__add__` method",
+        "Python has a list of rules inside the `+` operator",
+        "Strings are turned into numbers and then back again",
+        "`+` always joins, and ints are joined digit by digit"
+      ],
+      "answer": 0,
+      "explanation": "Python sends `+` to the object on the left. An int's `__add__` does arithmetic, and a string's `__add__` returns the joined text. The same sign can therefore mean something different for each type, including yours.",
+      "wrongNotes": [
+        "",
+        "If the rules were in the operator, your own classes could never support it.",
+        "No conversion is made; the string's own method does the joining.",
+        "Joining 1 and 2 digit by digit would give 12, not 3."
+      ],
+      "takeaway": "Same sign, different method: the object decides what `+` means."
+    }
+  ]
+}

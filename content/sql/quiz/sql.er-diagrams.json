@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.er-diagrams",
+  "questions": [
+    {
+      "id": "sql.er-diagrams.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "In an ER diagram, one customer places many orders. How does that line become part of the tables?",
+      "options": [
+        "An `order_id` foreign key in `customers`",
+        "A `customer_id` foreign key in `orders`",
+        "A junction table with both of the ids",
+        "A shared primary key for both tables"
+      ],
+      "answer": 1,
+      "explanation": "In a one-to-many relationship, each row on the many side has exactly one partner. So each order can store the id of its one customer in a single column. The foreign key always goes on the many side.",
+      "wrongNotes": [
+        "A customer has many orders, and one column cannot hold many ids.",
+        "",
+        "A junction table is for many-to-many; here each order has only one customer.",
+        "That would allow only one order for each customer."
+      ],
+      "takeaway": "The foreign key lives with the many."
+    },
+    {
+      "id": "sql.er-diagrams.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A diagram has three entities: customers, orders and products. Customers to orders is one-to-many, and orders to products is many-to-many. How many tables do you get?",
+      "options": [
+        "3",
+        "5",
+        "2",
+        "4"
+      ],
+      "answer": 3,
+      "explanation": "Each entity becomes a table, which gives three. The one-to-many becomes a foreign key column, so it adds no table. The many-to-many becomes a junction table, `order_items`, which makes four.",
+      "wrongNotes": [
+        "The three entities give three tables, but the many-to-many line needs one more.",
+        "Only the many-to-many needs a table; the one-to-many is just a column in `orders`.",
+        "Each entity needs its own table, and relationships do not merge entities.",
+        ""
+      ],
+      "takeaway": "Count the entities, then add one for every many-to-many line."
+    },
+    {
+      "id": "sql.er-diagrams.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "From the sentence \"Customers place orders\", what are the entities and what is the relationship?",
+      "options": [
+        "Customers and orders are entities; \"place\" is the relationship",
+        "Customers are an entity; \"place orders\" is one of its attributes",
+        "\"Place\" is the entity; customers and orders are its attributes",
+        "Customers and orders are relationships; \"place\" is the entity"
+      ],
+      "answer": 0,
+      "explanation": "Entities are the things you store facts about, and they are usually the nouns. Relationships connect them and are usually the verbs. In the diagram, the entities are boxes and the relationship is a line between them.",
+      "wrongNotes": [
+        "",
+        "An attribute is a single fact such as a name; an order is a thing with facts of its own.",
+        "The verb links two things; it is not itself a thing that you store facts about.",
+        "This is reversed: the nouns become boxes and the verb becomes the line."
+      ],
+      "takeaway": "Nouns become boxes; verbs become lines."
+    },
+    {
+      "id": "sql.er-diagrams.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "To link orders with products (many-to-many), someone adds a `product_id` column to `orders`. What goes wrong?",
+      "options": [
+        "Each product can then be in only one order",
+        "The column cannot be a foreign key in `orders`",
+        "Each order can then hold only one product",
+        "The two tables can then no longer be joined"
+      ],
+      "answer": 2,
+      "explanation": "One column holds one value per row, so an order could point to only one product. That describes a one-to-many relationship. A junction table `order_items(order_id, product_id)` has one row per pair, so both sides can have many.",
+      "wrongNotes": [
+        "Many orders can hold the same `product_id`; it is the order that is limited.",
+        "A foreign key is allowed there; it just describes a different relationship.",
+        "",
+        "They can be joined on that column, but the design stores too little."
+      ],
+      "takeaway": "Many-to-many never fits in one column; give the pairs their own table."
+    }
+  ]
+}

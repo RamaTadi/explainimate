@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.rollup-cube",
+  "questions": [
+    {
+      "id": "sql.rollup-cube.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`sales` has 2 regions and 2 products, and every pair occurs. How many rows does `GROUP BY ROLLUP (region, product)` return?",
+      "options": [
+        "4",
+        "5",
+        "7",
+        "9"
+      ],
+      "answer": 2,
+      "explanation": "ROLLUP groups by (region, product) for 4 rows, then by region for 2 subtotals, then by nothing for 1 grand total. That makes 7. It drops columns from the right, so there are no totals per product.",
+      "wrongNotes": [
+        "These are only the normal groups; ROLLUP also adds subtotals and a grand total.",
+        "This adds the grand total but forgets one subtotal for each region.",
+        "",
+        "Nine is CUBE, which also adds a total for each product."
+      ],
+      "takeaway": "ROLLUP peels columns off from the right: details, subtotals, grand total."
+    },
+    {
+      "id": "sql.rollup-cube.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A report needs totals per region, per product, per region and product, and overall. Which one gives all of these?",
+      "options": [
+        "`GROUP BY CUBE (region, product)`",
+        "`GROUP BY ROLLUP (region, product)`",
+        "`GROUP BY region, product`",
+        "`GROUP BY GROUPING SETS ((region), (product))`"
+      ],
+      "answer": 0,
+      "explanation": "CUBE groups by every combination of the listed columns: both, each one alone, and none. ROLLUP suits a hierarchy, such as year then month, where only totals from right to left make sense.",
+      "wrongNotes": [
+        "",
+        "ROLLUP drops columns only from the right, so it never groups by product alone.",
+        "Plain grouping gives only the detailed level, with no subtotals or grand total.",
+        "This gives the two single-column totals, but not the detail rows or the grand total."
+      ],
+      "takeaway": "ROLLUP climbs one ladder of totals; CUBE looks from every side."
+    },
+    {
+      "id": "sql.rollup-cube.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a `ROLLUP (region, product)` result, a row shows `North | NULL | 30`. What does the NULL usually mean?",
+      "options": [
+        "North has a sale with no product name",
+        "North sold nothing for this product",
+        "The product could not be calculated",
+        "This row adds up all products in North"
+      ],
+      "answer": 3,
+      "explanation": "When ROLLUP sums over a column, that column has no single value to show, so it shows NULL. Here product was rolled up, so 30 is North's subtotal over all products.",
+      "wrongNotes": [
+        "This can happen if the data itself has NULLs, but in rolled-up rows NULL marks a total.",
+        "The row has a total of 30, so there were sales.",
+        "Nothing failed; the column was left out of the grouping on purpose.",
+        ""
+      ],
+      "takeaway": "In a rollup row, read NULL as \"all of them\"."
+    },
+    {
+      "id": "sql.rollup-cube.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Some sales have a real NULL product. In a ROLLUP result, how can you tell these rows from the subtotals?",
+      "options": [
+        "Check `product IS NULL`, which is true only for subtotals",
+        "Check `GROUPING(product)`, which is 1 for subtotals",
+        "Check the total, as the subtotal is always the last row",
+        "Check `COUNT(product)`, which is 0 for every subtotal"
+      ],
+      "answer": 1,
+      "explanation": "Both kinds of row show NULL in the product column. `GROUPING(product)` returns 1 when the NULL is there because the column was rolled up, and 0 when it came from the data.",
+      "wrongNotes": [
+        "It is true for both kinds of row, so it cannot separate them.",
+        "",
+        "Rows can come back in any order unless you add ORDER BY.",
+        "A subtotal covers real products, so its count is usually above 0."
+      ],
+      "takeaway": "NULL can mean \"all\" or \"unknown\"; GROUPING() tells you which."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.properties",
+  "questions": [
+    {
+      "id": "py.properties.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`Person` has an `age` property with a getter and a setter. What happens on `p.age = 31`?",
+      "options": [
+        "31 replaces the property, so `age` is now plain",
+        "The getter runs first, then 31 is stored directly",
+        "The setter method runs with 31 as its value",
+        "An error, as methods cannot be assigned to"
+      ],
+      "answer": 2,
+      "explanation": "`@age.setter` marks the method that Python calls when something is assigned to `p.age`. The line looks like a plain assignment, but the setter receives 31 and can check it before storing it.",
+      "wrongNotes": [
+        "The property lives on the class and catches the assignment, so it is not replaced.",
+        "The getter runs when you read `p.age`; assigning calls the setter.",
+        "",
+        "It is allowed because the property has a setter; without one it would raise `AttributeError`."
+      ],
+      "takeaway": "A property looks like an attribute but acts like a method."
+    },
+    {
+      "id": "py.properties.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Reading `p.age` never finishes properly: the call repeats until Python gives up. What is wrong?\n```python\nclass Person:\n    @property\n    def age(self):\n        return self.age\n```",
+      "options": [
+        "The class needs a setter before a getter can work",
+        "The getter reads `self.age`, which calls the getter again",
+        "`age` must be called with brackets, as `p.age()`",
+        "`@property` only works on methods that calculate something"
+      ],
+      "answer": 1,
+      "explanation": "Reading `self.age` goes through the property, so the getter calls itself without end. The real value must be kept under another name, usually `self._age`, and the getter returns that.",
+      "wrongNotes": [
+        "A property with only a getter is fine; it is simply read-only.",
+        "",
+        "A property is read without brackets; adding them would not stop the loop inside.",
+        "It works on any method; the trouble is the name used inside it."
+      ],
+      "takeaway": "Store the value as `_age`, or the getter chases its own tail."
+    },
+    {
+      "id": "py.properties.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A class has a plain attribute `self.age`, used in 200 places as `p.age`. Now negative ages must be rejected. What is the Pythonic change?",
+      "options": [
+        "Make `age` a property with a checking setter",
+        "Add `set_age()` and change all 200 places",
+        "Add a check before each of the 200 assignments",
+        "Rename it to `_age`, so nobody can assign to it"
+      ],
+      "answer": 0,
+      "explanation": "With a property, reading and assigning still look like `p.age`, so none of the 200 places changes. The check lives in one method. This is why Python code starts with plain attributes instead of getter and setter methods.",
+      "wrongNotes": [
+        "",
+        "It would work, but it forces every caller to change, which a property avoids.",
+        "The rule would be copied everywhere, and one forgotten copy lets a bad value in.",
+        "The underscore only marks the name as internal; it blocks nothing and breaks the existing callers."
+      ],
+      "takeaway": "Start plain; add a property later and no caller notices."
+    }
+  ]
+}

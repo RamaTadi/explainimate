@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.container-protocols",
+  "questions": [
+    {
+      "id": "py.container-protocols.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "`len(p)` fails on your `Playlist` class with a `TypeError`. What should you add to the class?",
+      "options": [
+        "A `__len__` method that returns the number of songs",
+        "A `len` method that returns the number of songs",
+        "A `length` attribute that is updated on each change",
+        "A `list` parent class, since `len` accepts only lists"
+      ],
+      "answer": 0,
+      "explanation": "Python turns `len(p)` into a call to `p.__len__()`. If the class has no such method, there is nothing to call and you get a `TypeError`. Defining it is all that is needed.",
+      "wrongNotes": [
+        "",
+        "The built-in `len()` looks for the special name `__len__`, so a plain `len` method is never found by it.",
+        "An attribute could hold the number, but `len()` never looks for one with that name.",
+        "`len` does not check for a list; it only needs the object to have `__len__`."
+      ],
+      "takeaway": "`len(x)` is really asking the object: \"do you have `__len__`?\""
+    },
+    {
+      "id": "py.container-protocols.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Which method does Python call to work out `'Yo' in p`, when the class defines all three container methods?",
+      "options": [
+        "`p.__getitem__('Yo')`",
+        "`'Yo'.__contains__(p)`",
+        "`p.__contains__('Yo')`",
+        "`p.__len__()`"
+      ],
+      "answer": 2,
+      "explanation": "Each piece of syntax is routed to one method. `in` asks the container on its right-hand side, so Python calls `__contains__` on `p` and passes it the item. The method answers `True` or `False`.",
+      "wrongNotes": [
+        "`__getitem__` serves square brackets, as in `p[0]`, not the `in` test.",
+        "This turns it around: the container on the right of `in` is asked, not the item.",
+        "",
+        "`__len__` only counts items and cannot say whether a certain one is present."
+      ],
+      "takeaway": "`in` asks the container, \"do you contain this?\""
+    },
+    {
+      "id": "py.container-protocols.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`self.songs` is `['Hey', 'Yo', 'Ok']` and the class has this method. What does `p[-1]` give?\n```python\ndef __getitem__(self, i):\n    return self.songs[i]\n```",
+      "options": [
+        "An error, as negative indexes need extra code",
+        "`'Ok'`",
+        "`'Hey'`",
+        "An error, as `p` is not a list"
+      ],
+      "answer": 1,
+      "explanation": "`p[-1]` becomes `p.__getitem__(-1)`. The method hands the same `-1` to the inner list, which returns its last item. For the same reason slices such as `p[0:2]` work too.",
+      "wrongNotes": [
+        "The method passes `-1` on to a list, and lists already understand negative indexes.",
+        "",
+        "Position 0 is the first item, while `-1` counts from the end.",
+        "Square brackets work on any object with `__getitem__`; it does not have to be a list."
+      ],
+      "takeaway": "`__getitem__` gets whatever is in the brackets; pass it on and the list does the rest."
+    },
+    {
+      "id": "py.container-protocols.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why does `len()` work on a list, a dict and your own `Playlist`, though they are unrelated types?",
+      "options": [
+        "Each of them is turned into a list before being counted",
+        "Each of them is on a list of types `len()` knows about",
+        "Each of them inherits from a shared `Container` parent",
+        "Each of them has a `__len__` method that `len()` calls"
+      ],
+      "answer": 3,
+      "explanation": "Python cares about what an object can do, not what type it is. A set of methods that gives an object a certain behaviour is called a protocol. Any class that provides `__len__` works with `len()`.",
+      "wrongNotes": [
+        "No conversion happens; `len()` just asks the object for its own count.",
+        "`len()` has no list of allowed types, which is why your own class can join in.",
+        "`Playlist` had no such parent; having the right method is enough.",
+        ""
+      ],
+      "takeaway": "Python checks what you can do, not who your parents are."
+    }
+  ]
+}

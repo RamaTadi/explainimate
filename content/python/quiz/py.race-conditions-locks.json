@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.race-conditions-locks",
+  "questions": [
+    {
+      "id": "py.race-conditions-locks.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`count` is 5. Two threads each run `count += 1` once with no lock. Which results are possible?",
+      "options": [
+        "6 or 7",
+        "Only 7",
+        "5, 6 or 7",
+        "Only 6"
+      ],
+      "answer": 0,
+      "explanation": "`count += 1` reads the value, adds one and writes it back. If the threads take turns properly, the result is 7. If both read 5 before either writes, both write 6 and one update is lost.",
+      "wrongNotes": [
+        "",
+        "This treats `count += 1` as one step, but a thread switch can happen between its read and its write.",
+        "Each thread finishes by writing at least 6, so the count cannot stay at 5.",
+        "A lost update needs unlucky timing; often the threads do not overlap, and the result is 7."
+      ],
+      "takeaway": "Read, add, write: a switch in the middle can lose an update."
+    },
+    {
+      "id": "py.race-conditions-locks.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Someone says: \"The GIL lets only one thread run Python code at a time, so shared counters are safe.\" What is wrong with that?",
+      "options": [
+        "The GIL lets several threads run Python code at once",
+        "The GIL protects lists and dicts, but not numbers",
+        "The GIL only works while a `Lock` is being held",
+        "Python can still switch threads between a read and a write"
+      ],
+      "answer": 3,
+      "explanation": "The GIL protects Python's own internals, not your variables. Only one thread runs at any moment, but the switch to another can come halfway through your read-add-write. Another thread then works with the old value.",
+      "wrongNotes": [
+        "It really does allow only one at a time; the trouble is when the switch happens.",
+        "The kind of data is not the point; any read followed by a write can be interrupted.",
+        "The GIL is always there; a `Lock` is a separate tool for your own data.",
+        ""
+      ],
+      "takeaway": "The GIL guards Python, not your data."
+    },
+    {
+      "id": "py.race-conditions-locks.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Two threads each add to a shared `count` many times. Where should `with lock:` go so that no update is lost?",
+      "options": [
+        "Around the write only, as reading changes nothing",
+        "Around the read only, so each gets a clean value",
+        "Around the read and the write together",
+        "In one of the two threads, so that they take turns"
+      ],
+      "answer": 2,
+      "explanation": "The danger lies between reading the old value and writing the new one. Keeping both inside one locked block means that the other thread can read only after the first has written. The block should stay small, as waiting threads do no work.",
+      "wrongNotes": [
+        "Two threads could then still read the same old value first, and one update would be lost.",
+        "The lock would be released before the write, so another thread could read the old value.",
+        "",
+        "A lock works only if every thread that touches the data uses it."
+      ],
+      "takeaway": "Lock the whole read-then-write, and nothing more."
+    }
+  ]
+}

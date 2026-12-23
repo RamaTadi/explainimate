@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.connection-pooling",
+  "questions": [
+    {
+      "id": "sql.connection-pooling.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A pool has 3 connections and all 3 are in use. A fourth request needs the database. What happens?",
+      "options": [
+        "It opens a fourth connection that joins the pool for good",
+        "It shares a connection that another request is still using",
+        "It takes a connection away from the request that is slowest",
+        "It waits for one to be returned, or fails after a timeout"
+      ],
+      "answer": 3,
+      "explanation": "A pool lends out a fixed number of open connections. When all are borrowed, new requests queue until one comes back. That way the database never sees more connections than the pool size, even under heavy load.",
+      "wrongNotes": [
+        "The pool has a fixed limit, which is exactly how it protects the database.",
+        "A borrowed connection belongs to one request, so its transaction is not mixed with others.",
+        "The pool does not interrupt work; it waits until a connection is given back.",
+        ""
+      ],
+      "takeaway": "A pool is like a library with three copies: when all are out, you wait."
+    },
+    {
+      "id": "sql.connection-pooling.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An app works for hours after each restart, then every request hangs waiting for a connection. Traffic is low. What is the most likely cause?",
+      "options": [
+        "The pool closes its connections after each request is done",
+        "Some error path borrows a connection and never returns it",
+        "The pool is too large, so the connections wait on each other",
+        "The database is slower, as the same connections are reused"
+      ],
+      "answer": 1,
+      "explanation": "This is a connection leak. Each time the faulty path runs, the pool has one connection fewer, until none are left and every request waits. Returning the connection in a `finally` block fixes it, because that code runs even after an error.",
+      "wrongNotes": [
+        "Then requests would be slower because of reconnecting, but they would not hang.",
+        "",
+        "A large pool may compete for CPU and disks, but low traffic would not drain it.",
+        "Reusing connections is the purpose of a pool and saves the cost of opening new ones."
+      ],
+      "takeaway": "Borrow, use, and always give back, even when things go wrong."
+    },
+    {
+      "id": "sql.connection-pooling.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why is it slow for a web app to open a new database connection for every request?",
+      "options": [
+        "Each one makes the database load all of the tables into memory",
+        "Each one must wait until the earlier connections are all closed",
+        "Each one repeats a network handshake, a login and session setup",
+        "Each one makes the database rebuild the indexes that it will use"
+      ],
+      "answer": 2,
+      "explanation": "Opening a connection means a network handshake, a login check and a worker with its own memory. That work is repeated for every request, even for a tiny query. A pool pays the cost once and then reuses the open connections.",
+      "wrongNotes": [
+        "Opening a session does not read your tables; it sets up a worker for the session.",
+        "A database serves many connections at once, up to a limit.",
+        "",
+        "Indexes are stored with the data and have nothing to do with connecting."
+      ],
+      "takeaway": "Keep the phone line open instead of dialling again for every sentence."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.memoization",
+  "questions": [
+    {
+      "id": "py.memoization.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why is the plain recursive `fib(n)`, which returns `fib(n - 1) + fib(n - 2)`, so slow?",
+      "options": [
+        "It has to add very large numbers at every step",
+        "It stores every result, which fills up the memory",
+        "It calls itself, and any recursion is slow in Python",
+        "It works out the same smaller values over and over"
+      ],
+      "answer": 3,
+      "explanation": "`fib(5)` calls `fib(4)` and `fib(3)`, but `fib(4)` calls `fib(3)` again, and so on. The same small questions are answered from scratch many times. The number of calls grows explosively with `n`.",
+      "wrongNotes": [
+        "The additions are cheap; the huge number of repeated calls is what costs time.",
+        "The plain version stores nothing, and that is exactly the problem.",
+        "The memoized version calls itself too and is fast; the repeated work is the issue.",
+        ""
+      ],
+      "takeaway": "Plain `fib` keeps forgetting answers it has already found."
+    },
+    {
+      "id": "py.memoization.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "With `@lru_cache` above `def fib(n)`, you call `fib(30)`. About how often does the body of `fib` run?",
+      "options": [
+        "Once, as the final answer is stored straight away",
+        "Over a million times, but only on the first call",
+        "31 times, once for each value from 0 to 30",
+        "60 times, as each value makes two calls"
+      ],
+      "answer": 2,
+      "explanation": "The recursive calls inside `fib` use the name `fib`, so they go through the cache too. Each value is computed the first time it is needed and then looked up. From 0 to 30 there are 31 different values.",
+      "wrongNotes": [
+        "The cache starts empty, so each smaller value must be computed one time first.",
+        "The recursive calls use the cache as well, so even the first call has no repeats.",
+        "",
+        "Two calls are made, but the repeated ones are answered from the cache without running the body."
+      ],
+      "takeaway": "With a cache, each different question is answered once."
+    },
+    {
+      "id": "py.memoization.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Which function is safe to memoize?",
+      "options": [
+        "One that returns the current price of an item from a website",
+        "One that counts the prime numbers below `n`",
+        "One that writes a line `n` to a log file and returns `n`",
+        "One that returns a random number between 1 and `n`"
+      ],
+      "answer": 1,
+      "explanation": "Memoization is safe only if the result depends on the arguments alone and the function does nothing else. The number of primes below `n` is always the same for the same `n`. So a stored answer is as good as a new one.",
+      "wrongNotes": [
+        "The price can change while the item stays the same, so the cache would return old answers.",
+        "",
+        "A cache hit skips the body, so later calls would not write anything.",
+        "It should differ from call to call, but the cache would repeat the first answer forever."
+      ],
+      "takeaway": "Same input, same output, no side effects: safe to remember."
+    },
+    {
+      "id": "py.memoization.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You put `@lru_cache` on `total(nums)` and call `total([1, 2, 3])`. It raises a `TypeError`. Why?",
+      "options": [
+        "The arguments are the cache's keys, and a list cannot be one",
+        "The cache can hold only numbers, not results from lists",
+        "The function is not recursive, so there is nothing to cache",
+        "The function must check the cache itself before it starts"
+      ],
+      "answer": 0,
+      "explanation": "The cache works like a dictionary from arguments to results. Dictionary keys must be hashable, and a list is not, as it can change. Passing a tuple, `total((1, 2, 3))`, works.",
+      "wrongNotes": [
+        "",
+        "The result here is a number; the trouble is storing the argument as a key.",
+        "Any repeated call can profit from a cache; recursion is not needed.",
+        "The decorator does the checking for you, around your function."
+      ],
+      "takeaway": "Cached arguments become dictionary keys, so they must be hashable."
+    }
+  ]
+}

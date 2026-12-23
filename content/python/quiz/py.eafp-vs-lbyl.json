@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.eafp-vs-lbyl",
+  "questions": [
+    {
+      "id": "py.eafp-vs-lbyl.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which code follows the EAFP style (easier to ask forgiveness than permission)?",
+      "options": [
+        "Test `\"port\" in config`, then read `config[\"port\"]`",
+        "Read `config[\"port\"]`, and let the program crash if it is missing",
+        "`try` to read `config[\"port\"]`, and handle a `KeyError`",
+        "Loop over the keys, and read the value if one matches"
+      ],
+      "answer": 2,
+      "explanation": "EAFP means doing the action straight away inside `try` and dealing with the exception if it fails. The exception itself is the answer \"no\". LBYL, look before you leap, asks a question first and then acts.",
+      "wrongNotes": [
+        "Checking first and acting second is the other style, LBYL.",
+        "EAFP does act first, but it also handles the failure; that is the \"forgiveness\" part.",
+        "",
+        "This is still looking before acting, only slower."
+      ],
+      "takeaway": "EAFP: just try it, and be ready to say sorry."
+    },
+    {
+      "id": "py.eafp-vs-lbyl.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "This sometimes raises `FileNotFoundError`, although the check passed. How can that be?\n```python\nif os.path.exists(path):\n    f = open(path)\n```",
+      "options": [
+        "The file was removed between the check and the `open`",
+        "`exists` returns `True` for any path that is well formed",
+        "`open` looks in a different folder than `exists` does",
+        "`exists` removes the file from the list once it has been seen"
+      ],
+      "answer": 0,
+      "explanation": "The check and the action are two separate steps. Another program can delete the file in the gap between them, so the answer is out of date. Trying `open` inside `try` has no gap, because the attempt is the check.",
+      "wrongNotes": [
+        "",
+        "It really does look on the disk; the answer was true at that moment.",
+        "Both use the same path in the same way, so they look in the same place.",
+        "A check only reads information and changes nothing on the disk."
+      ],
+      "takeaway": "A check tells you about the past; only the attempt tells you about now."
+    },
+    {
+      "id": "py.eafp-vs-lbyl.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "When is checking first (LBYL) a sensible choice?",
+      "options": [
+        "When another program may change the data at any time",
+        "When failure is rare and the action can simply be tried",
+        "When you want to avoid writing any error handling",
+        "When the action is hard to undo and the check is clear"
+      ],
+      "answer": 3,
+      "explanation": "If a half-finished action would leave a mess, it is better to stop before you start. LBYL is fine when the check is cheap and nothing can change in between. Otherwise Python code usually prefers to try and handle the failure.",
+      "wrongNotes": [
+        "That is the worst case for LBYL, because the check can be out of date before you act.",
+        "Exceptions are cheap when failure is rare, so this favours EAFP.",
+        "A check can't foresee every failure, so it does not replace error handling.",
+        ""
+      ],
+      "takeaway": "Can't undo it? Then look before you leap."
+    },
+    {
+      "id": "py.eafp-vs-lbyl.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You convert user input with `int(text)`, and the text may not be a number. Which is the EAFP way to use 0 instead?",
+      "options": [
+        "Check every character is a digit, then call `int(text)`",
+        "Call `int(text)` in a `try`, and use 0 on `ValueError`",
+        "Call `int(text)`, then check whether the result is 0",
+        "Call `int(text)` twice, and use 0 if the results differ"
+      ],
+      "answer": 1,
+      "explanation": "`int()` already knows which texts are valid numbers. Trying it and catching the `ValueError` uses that knowledge directly. A separate check has to repeat the same rules, and the two can drift apart.",
+      "wrongNotes": [
+        "This is LBYL, and the hand-written check can get cases wrong, such as `\"-5\"`.",
+        "",
+        "If the text is not a number, the call raises an error before you get a result to check.",
+        "The same text always behaves the same way, so a second call tells you nothing."
+      ],
+      "takeaway": "Let the real action be the test, and catch the \"no\"."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.async-await",
+  "questions": [
+    {
+      "id": "py.async-await.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`fetch` is defined with `async def`. What happens on the line `x = fetch('a', 2)`, with no `await`?",
+      "options": [
+        "`fetch` runs to the end and `x` is its result",
+        "`fetch` starts in the background on a new thread",
+        "Python raises an error, as `await` is required",
+        "`x` is a coroutine and nothing has run yet"
+      ],
+      "answer": 3,
+      "explanation": "Calling an `async def` function returns a coroutine: a paused function call waiting to be started. No line of its body runs until something awaits it or schedules it. That is why a forgotten `await` means the work simply doesn't happen.",
+      "wrongNotes": [
+        "That is how a normal function behaves; calling an async function only prepares the work.",
+        "Nothing has been started or scheduled yet, and asyncio does not create a thread for each call.",
+        "The call itself is allowed; it simply gives you something that still has to be awaited.",
+        ""
+      ],
+      "takeaway": "Calling an async function writes the order ticket; `await` sends it to the kitchen."
+    },
+    {
+      "id": "py.async-await.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`fetch(name, s)` waits `s` seconds with `await asyncio.sleep(s)`. Roughly how long does this take?\n```python\na = await fetch('a', 3)\nb = await fetch('b', 2)\n```",
+      "options": [
+        "3 seconds",
+        "5 seconds",
+        "2 seconds",
+        "0 seconds, as `await` returns at once"
+      ],
+      "answer": 1,
+      "explanation": "`await` pauses the current function until the result is ready. So the second line doesn't even begin until `a` is finished, and the waits add up: 3 + 2 = 5. Using `async` alone does not make things overlap.",
+      "wrongNotes": [
+        "This is the time if the waits overlapped, but nothing starts `b` while `a` is waiting.",
+        "",
+        "The first line alone needs 3 seconds, so the total can't be shorter than that.",
+        "`await` pauses this function until the result is ready; it does not skip the wait."
+      ],
+      "takeaway": "`await` after `await` is a queue: the waits add up."
+    },
+    {
+      "id": "py.async-await.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You need the results of three independent network calls that wait 1, 2 and 4 seconds. Which approach finishes in about 4 seconds on one thread?",
+      "options": [
+        "`await asyncio.gather(...)` with all three",
+        "Awaiting them one by one, longest first",
+        "Calling all three without `await`",
+        "Three `await` lines inside one `async def`"
+      ],
+      "answer": 0,
+      "explanation": "`asyncio.gather` turns each coroutine into a task and starts them all together. While one waits, the others wait at the same time, so the total is about the longest wait: 4 seconds. This works because the time is spent waiting, not computing.",
+      "wrongNotes": [
+        "",
+        "The order makes no difference: one by one, each starts only after the previous has finished, about 7 seconds in total.",
+        "Without `await` you only get three paused coroutines, so no call is ever made.",
+        "Being inside an async function doesn't overlap them; each `await` still blocks the next line."
+      ],
+      "takeaway": "One by one: add the waits. With `gather`: take the longest wait."
+    },
+    {
+      "id": "py.async-await.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "`fetch('a', 2)` finishes after 2 seconds and `fetch('b', 1)` after 1 second. Each returns its name. What does `await asyncio.gather(fetch('a', 2), fetch('b', 1))` return?",
+      "options": [
+        "`['b', 'a']`, as `b` finishes first",
+        "Just `'b'`, the first one to finish",
+        "`['a', 'b']`, in the order passed",
+        "Either order, depending on timing"
+      ],
+      "answer": 2,
+      "explanation": "`gather` runs the coroutines together but returns their results in the order you passed them. `b` is ready earlier, and its result is simply kept until `a` is done too. That is why you can safely match results to requests by position.",
+      "wrongNotes": [
+        "Finishing order feels natural, but `gather` puts each result back in the place of its argument.",
+        "`gather` waits for all of them; it does not return as soon as one is ready.",
+        "",
+        "Timing affects when tasks finish, but the order of the results is always fixed by the arguments."
+      ],
+      "takeaway": "`gather` finishes in any order but answers in your order."
+    }
+  ]
+}

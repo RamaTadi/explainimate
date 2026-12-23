@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.testing-basics",
+  "questions": [
+    {
+      "id": "py.testing-basics.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A pytest file has 4 tests, and the first one fails. What does pytest do?",
+      "options": [
+        "It stops, as the later tests cannot be trusted",
+        "It runs the other three and reports 1 failed",
+        "It runs the first test again until it passes",
+        "It runs the others but reports the whole file as one failure"
+      ],
+      "answer": 1,
+      "explanation": "pytest runs each test separately, so a failure in one does not stop the rest. At the end it reports how many passed and failed and shows the actual values for each failure.",
+      "wrongNotes": [
+        "The tests are independent, so the others still give useful results.",
+        "",
+        "A failing test is reported, not repeated until it works.",
+        "Results are counted per test, so three can pass while one fails."
+      ],
+      "takeaway": "Each test stands alone: one fall does not topple the rest."
+    },
+    {
+      "id": "py.testing-basics.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "You write `def check_tax(): assert add_tax(100) == 120` in `test_prices.py`, but pytest never runs it. Why?",
+      "options": [
+        "The function must be inside a `TestCase` class",
+        "`assert` works only in the main program",
+        "The function's name does not start with `test_`",
+        "The file name must not start with `test_`"
+      ],
+      "answer": 2,
+      "explanation": "pytest finds tests by name: files called `test_*.py`, and in them the functions called `test_*`. `check_tax` does not match, so pytest treats it as an ordinary helper. `test_tax` would be found.",
+      "wrongNotes": [
+        "That is the style of `unittest`; pytest runs plain functions.",
+        "`assert` works anywhere, and it is the normal check in a pytest test.",
+        "",
+        "The file name is right; pytest looks for exactly that beginning."
+      ],
+      "takeaway": "No `test_` in the name, no test."
+    },
+    {
+      "id": "py.testing-basics.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "`add_tax(-1)` should raise a `ValueError`. Which test body checks this properly?",
+      "options": [
+        "`with pytest.raises(ValueError): add_tax(-1)`",
+        "`assert add_tax(-1) == ValueError`",
+        "`add_tax(-1)` on its own line",
+        "`assert add_tax(-1) is None`"
+      ],
+      "answer": 0,
+      "explanation": "`pytest.raises` passes only if the code inside it raises that error. If `add_tax` accepts -1 without complaint, the test fails, which is just what you want to find out.",
+      "wrongNotes": [
+        "",
+        "The error is thrown, not returned, so it ends the test as a failure before the comparison.",
+        "The error that is raised makes this test fail, although the code behaves correctly.",
+        "The call raises an error and never returns a value to compare."
+      ],
+      "takeaway": "Expect an error? Wrap the call in `pytest.raises`."
+    }
+  ]
+}

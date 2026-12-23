@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.cursors",
+  "questions": [
+    {
+      "id": "sql.cursors.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You need to give 10% off every order with an amount under 20. What is the best way in SQL?",
+      "options": [
+        "A cursor that fetches and updates each order",
+        "A loop in the app with one `UPDATE` per order",
+        "One `UPDATE` with `WHERE amount < 20`",
+        "A cursor that first copies all the orders"
+      ],
+      "answer": 2,
+      "explanation": "SQL is made to work on whole sets of rows. You describe which rows should change, and the database changes them all in one statement. A cursor would give the same result with many tiny steps.",
+      "wrongNotes": [
+        "This does one small step per row, when a single statement can do it all.",
+        "Each update is also a trip over the network, so this is slower still.",
+        "",
+        "Copying the rows adds work and does not remove the need for an update."
+      ],
+      "takeaway": "Do not think \"for each row, do X\"; think \"for the rows where Y, set X\"."
+    },
+    {
+      "id": "sql.cursors.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "When is a cursor a good choice?",
+      "options": [
+        "When reading a result that is too big to hold in memory",
+        "When changing many rows that match one simple condition",
+        "When the total of a large numeric column is needed quickly",
+        "When a query is slow and has to be made to run faster"
+      ],
+      "answer": 0,
+      "explanation": "A cursor remembers its place in a result, so an application can fetch, say, 1000 rows at a time. Memory use stays small even for a huge export. The key is that it reads in batches; it does not change rows one by one.",
+      "wrongNotes": [
+        "",
+        "A single `UPDATE ... WHERE` does this in one statement, without a loop.",
+        "`SUM` reads the rows and returns one number, so there is no need to fetch them one by one.",
+        "A cursor changes how you collect the rows; it does not speed up the query."
+      ],
+      "takeaway": "Use a cursor to sip a huge result, not to edit rows one at a time."
+    },
+    {
+      "id": "sql.cursors.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A cursor is declared over 4 orders. The code runs `FETCH NEXT` until it is told to stop. How many fetches does it take to know that the result is finished?",
+      "options": [
+        "4, as the cursor knows its row count",
+        "1, as a fetch returns all rows at once",
+        "3, as `DECLARE` returns the first row",
+        "5, as the last one returns no row"
+      ],
+      "answer": 3,
+      "explanation": "Each `FETCH NEXT` moves the bookmark one row forward and returns that row. After the fourth row, the code does not yet know that there are no more. The fifth fetch returns nothing, and that is the signal to `CLOSE` the cursor.",
+      "wrongNotes": [
+        "The loop learns that it is finished only when a fetch comes back empty.",
+        "`FETCH NEXT` moves the bookmark forward by a single row.",
+        "`DECLARE` only creates the cursor; no row comes back until you fetch.",
+        ""
+      ],
+      "takeaway": "A cursor says \"finished\" by giving you nothing."
+    }
+  ]
+}

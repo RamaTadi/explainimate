@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.collections-counter-defaultdict",
+  "questions": [
+    {
+      "id": "py.collections-counter-defaultdict.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You need the single most frequent word in a list `words`. Which line gives you the word and its count?",
+      "options": [
+        "`defaultdict(words).most_common(1)`",
+        "`Counter(words)[1]`",
+        "`Counter(words).most_common(1)`",
+        "`Counter(words).get(1)`"
+      ],
+      "answer": 2,
+      "explanation": "`Counter` loops over the words once and keeps a tally for each one. `most_common(1)` then ranks those tallies and returns the top one as a list holding one `(word, count)` pair.",
+      "wrongNotes": [
+        "`most_common` belongs to `Counter`, and `defaultdict` needs a factory to call, not the data to count.",
+        "Square brackets look up a key, so this asks how many times the item `1` appears, not for the top entry.",
+        "",
+        "`get` also looks up a key, so it searches for an item `1` instead of ranking the counts."
+      ],
+      "takeaway": "Counting? Reach for `Counter`, then ask it for `most_common`."
+    },
+    {
+      "id": "py.collections-counter-defaultdict.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does this print?\n```python\ngroups = defaultdict(list)\nif groups['z']:\n    print('found')\nprint('z' in groups)\n```",
+      "options": [
+        "`True`",
+        "`False`",
+        "`found`, then `True`",
+        "It raises a `KeyError`"
+      ],
+      "answer": 0,
+      "explanation": "Reading `groups['z']` finds no key, so the `defaultdict` calls `list`, stores the new `[]` under `'z'` and returns it. The empty list is falsy, so `found` is not printed, but the key now exists. Use `'z' in groups` or `groups.get('z')` to look without creating.",
+      "wrongNotes": [
+        "",
+        "This treats the lookup as a harmless peek, but on a `defaultdict` reading a missing key stores a new entry.",
+        "The key is created, but its value is `[]`, and an empty list counts as false in an `if`.",
+        "That is what a normal dict does; a `defaultdict` calls its factory instead of raising."
+      ],
+      "takeaway": "On a `defaultdict`, even looking at a missing key plants it."
+    },
+    {
+      "id": "py.collections-counter-defaultdict.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "`c = Counter('aab')` and `d = defaultdict(int)` both give 0 for a missing key. What differs after you read `c['z']` and `d['z']`?",
+      "options": [
+        "Only `c` now contains the key `'z'`",
+        "Both now contain the key `'z'`",
+        "Neither contains the key `'z'`",
+        "Only `d` now contains the key `'z'`"
+      ],
+      "answer": 3,
+      "explanation": "A `Counter` treats a missing key as \"seen zero times\" and simply returns 0. A `defaultdict` calls its factory, here `int`, which makes 0, then stores that 0 under the key before returning it.",
+      "wrongNotes": [
+        "This swaps them: `Counter` just answers 0, and `defaultdict` is the one that stores.",
+        "Getting a 0 back does not prove a key was stored; `Counter` reports 0 without adding anything.",
+        "This assumes reading never changes a dict, but `defaultdict` stores its default on the first read.",
+        ""
+      ],
+      "takeaway": "`Counter` answers zero; `defaultdict` writes the zero down."
+    },
+    {
+      "id": "py.collections-counter-defaultdict.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A learner writes `groups = defaultdict([])` to group words by first letter, and it fails with a `TypeError`. What is the fix?",
+      "options": [
+        "Pass `[[]]`, so there is a spare list for every new key",
+        "Pass `list`, so Python can call it to make each new list",
+        "Pass `list()`, so that the list is built before it is needed",
+        "Pass `None`, so the first `append` creates the list"
+      ],
+      "answer": 1,
+      "explanation": "`defaultdict` wants a factory: something it can call with no arguments each time a key is missing. `list` without brackets is that callable, and every call gives a brand new `[]`. An already made list cannot be called.",
+      "wrongNotes": [
+        "A list of lists is still a value; `defaultdict` needs something it can call to make fresh ones.",
+        "",
+        "`list()` runs right away and hands over an empty list, which is exactly the same mistake as `[]`.",
+        "With `None` there is no factory at all, so missing keys raise `KeyError` as in a normal dict."
+      ],
+      "takeaway": "Give `defaultdict` the recipe (`list`), not one cooked meal (`[]`)."
+    }
+  ]
+}

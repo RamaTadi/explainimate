@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.having",
+  "questions": [
+    {
+      "id": "sql.having.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You want only the departments with at least 2 employees. Which clause belongs after `GROUP BY dept`?",
+      "options": [
+        "`WHERE COUNT(*) >= 2`",
+        "`LIMIT 2`",
+        "`ORDER BY COUNT(*) >= 2`",
+        "`HAVING COUNT(*) >= 2`"
+      ],
+      "answer": 3,
+      "explanation": "The condition is about a group's count, which exists only after the groups are formed. `HAVING` runs at that point and checks each group once. Groups that fail are dropped whole.",
+      "wrongNotes": [
+        "`WHERE` comes before `GROUP BY` and tests single rows, so it cannot use a count.",
+        "This keeps two result rows, whatever the size of the departments.",
+        "Sorting changes the order of the groups and removes none.",
+        ""
+      ],
+      "takeaway": "WHERE picks rows, HAVING picks groups."
+    },
+    {
+      "id": "sql.having.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Why does PostgreSQL reject `WHERE COUNT(*) >= 2`?",
+      "options": [
+        "`COUNT(*)` can be used only in the `SELECT` list",
+        "`WHERE` runs before any groups or counts exist",
+        "`WHERE` can compare text columns but not numbers",
+        "`COUNT(*)` needs an alias before it can be compared"
+      ],
+      "answer": 1,
+      "explanation": "`WHERE` looks at one row at a time, before `GROUP BY` runs. A count describes a set of rows, and at that moment no sets have been made. Move the condition to `HAVING`, which runs after grouping.",
+      "wrongNotes": [
+        "Aggregates are also allowed in `HAVING` and `ORDER BY`, which run after grouping.",
+        "",
+        "`WHERE salary > 3000` is perfectly valid; the problem is the aggregate.",
+        "An alias would not help, because the count still does not exist at that step."
+      ],
+      "takeaway": "You can't test the size of a group before the group exists."
+    },
+    {
+      "id": "sql.having.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "You want each department's head count, counting only people who earn over 3000, and showing only departments with at least 2 such people. Where do the conditions go?",
+      "options": [
+        "`salary > 3000` in `WHERE`, `COUNT(*) >= 2` in `HAVING`",
+        "`salary > 3000` in `HAVING`, `COUNT(*) >= 2` in `WHERE`",
+        "`salary > 3000` and `COUNT(*) >= 2` in `HAVING`",
+        "`salary > 3000` and `COUNT(*) >= 2` in `WHERE`"
+      ],
+      "answer": 0,
+      "explanation": "Salary is a fact about one row, so it is tested before grouping, and only high earners get counted. The count is a fact about the group, so it is tested after. Filtering rows early also means less work for the grouping step.",
+      "wrongNotes": [
+        "",
+        "This swaps them: salary belongs to a row, and the count belongs to a group.",
+        "After grouping, a department has many salaries, so there is no single one to test.",
+        "The salary part is fine there, but no count exists before grouping."
+      ],
+      "takeaway": "Ask what the condition describes: one row goes to WHERE, a whole group goes to HAVING."
+    }
+  ]
+}

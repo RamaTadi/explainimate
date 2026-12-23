@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.sessionization",
+  "questions": [
+    {
+      "id": "sql.sessionization.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A new session starts after more than 30 idle minutes. One user's events are at 09:00, 09:10, 09:25, 10:30, 10:40 and 13:00. How many sessions are there?",
+      "options": [
+        "2",
+        "1",
+        "6",
+        "3"
+      ],
+      "answer": 3,
+      "explanation": "The gaps are 10, 15, 65, 10 and 140 minutes. Two of them are over 30, and each starts a new session. With the session that begins at the first event, that makes 3.",
+      "wrongNotes": [
+        "This counts the two long gaps, but the first event also starts a session.",
+        "The gaps of 65 and 140 minutes are both over the limit, so the activity is split.",
+        "Events close together share a session; only a gap over the limit starts a new one.",
+        ""
+      ],
+      "takeaway": "Sessions = long gaps + 1, because the first event opens a session too."
+    },
+    {
+      "id": "sql.sessionization.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In the sessionization query, what does `LAG(event_time)` provide?",
+      "options": [
+        "The time of the user's next event",
+        "The time of the user's previous event",
+        "The number of minutes the user was idle",
+        "The start time of the current session"
+      ],
+      "answer": 1,
+      "explanation": "To know whether a user was idle, each event must be compared with the one before it. LAG brings that earlier time onto the same row, so a subtraction gives the gap.",
+      "wrongNotes": [
+        "Looking forward is what LEAD does; the gap is measured backwards here.",
+        "",
+        "LAG only fetches the earlier time; you subtract to get the gap.",
+        "Sessions are not known yet at this point; they come from the flags later."
+      ],
+      "takeaway": "LAG looks one row back, so you can measure the silence before each event."
+    },
+    {
+      "id": "sql.sessionization.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Flags for one user's events, in time order, are 1, 0, 0, 1, 0, 1, where 1 marks a session start. How do you turn them into session numbers?",
+      "options": [
+        "Take a `ROW_NUMBER()` over the flags",
+        "Take the total sum of the flags",
+        "Take a running sum of the flags",
+        "Take each flag minus the previous flag"
+      ],
+      "answer": 2,
+      "explanation": "A running sum rises by one at each session start and stays flat in between. Here it gives 1, 1, 1, 2, 2, 3, so all the events of one session share a number. You can then group by it.",
+      "wrongNotes": [
+        "This numbers the events 1 to 6, giving each event its own number.",
+        "The total is 3 on every row, which is how many sessions there are, not which one each event is in.",
+        "",
+        "Differences between flags do not add up into a number that stays the same within a session."
+      ],
+      "takeaway": "Mark each start with a 1, then add as you go: the running sum is the session number."
+    },
+    {
+      "id": "sql.sessionization.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A session query leaves out `PARTITION BY user_id` in its window functions. What goes wrong?",
+      "options": [
+        "Events of different users get mixed into the same sessions",
+        "Each user gets exactly one session, however long",
+        "The query fails, because `LAG` needs a partition",
+        "Sessions of one user are numbered in reverse order"
+      ],
+      "answer": 0,
+      "explanation": "Without the partition, all events form one timeline, so LAG may return another user's event. The gap then measures time between different people, and one user's activity can hide another's idle time.",
+      "wrongNotes": [
+        "",
+        "Partitioning by user is not what splits by time; the gap flag does that.",
+        "PARTITION BY is optional; without it, all rows form one window.",
+        "The order comes from `ORDER BY event_time`, which is still there."
+      ],
+      "takeaway": "One timeline per person: PARTITION BY keeps each user's clock separate."
+    }
+  ]
+}

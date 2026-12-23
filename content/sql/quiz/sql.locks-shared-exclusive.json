@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.locks-shared-exclusive",
+  "questions": [
+    {
+      "id": "sql.locks-shared-exclusive.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "T1 has run `SELECT ... FOR UPDATE` on Asha's row and is still open. T2 runs a plain `SELECT` on the same row in PostgreSQL. What happens to T2?",
+      "options": [
+        "It waits until T1 commits or rolls back",
+        "It reads the last committed value at once",
+        "It reads T1's new value before T1 commits",
+        "It fails with an error because the row is locked"
+      ],
+      "answer": 1,
+      "explanation": "A row lock only holds back transactions that want a conflicting lock. A plain `SELECT` asks for none, so it has nothing to wait for. It simply reads the last committed version of the row.",
+      "wrongNotes": [
+        "Only writers and locking reads wait; a plain `SELECT` takes no row lock.",
+        "",
+        "Uncommitted changes are never shown to other transactions in PostgreSQL.",
+        "A lock never causes an error for a plain read; the read does not need the lock."
+      ],
+      "takeaway": "Row locks make writers queue; plain readers walk straight past."
+    },
+    {
+      "id": "sql.locks-shared-exclusive.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "How do shared and exclusive row locks differ?",
+      "options": [
+        "Many can hold an exclusive lock at once; only one can hold a shared lock",
+        "Shared locks cover the whole table; exclusive locks cover only one row",
+        "Shared locks last for one statement; exclusive locks until the commit",
+        "Many can hold a shared lock at once; only one can hold an exclusive lock"
+      ],
+      "answer": 3,
+      "explanation": "A shared lock says \"nobody may change this while I rely on it\", and many transactions can agree on that together. An exclusive lock is for changing the row, so it cannot be combined with any other lock. That is why a writer waits for all the shared holders.",
+      "wrongNotes": [
+        "This swaps them: \"exclusive\" means one holder and nobody else.",
+        "Both are row locks here; they differ in who may hold them together.",
+        "Both kinds are held until the transaction ends.",
+        ""
+      ],
+      "takeaway": "Shared: many can read the notice board. Exclusive: one person has it down to rewrite it."
+    },
+    {
+      "id": "sql.locks-shared-exclusive.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Your code reads a balance, checks that it covers a withdrawal, then writes the new balance. How do you stop two withdrawals from working with the same old value?",
+      "options": [
+        "Read the balance with a plain `SELECT` in the transaction",
+        "Lock the row with an `UPDATE` after the check has passed",
+        "Read the balance with `SELECT ... FOR UPDATE` in the transaction",
+        "Read with `SELECT ... FOR UPDATE`, then commit before writing"
+      ],
+      "answer": 2,
+      "explanation": "`FOR UPDATE` takes an exclusive lock at the moment you read. A second withdrawal waits at its own read until you commit, and then sees the new balance. So its check is based on the current value.",
+      "wrongNotes": [
+        "A transaction alone does not lock what it reads, so both can read the same 500.",
+        "By then, the other withdrawal may already have read the old balance.",
+        "",
+        "Committing releases the lock, which opens the gap between the read and the write again."
+      ],
+      "takeaway": "If you'll write based on what you read, lock it when you read it."
+    },
+    {
+      "id": "sql.locks-shared-exclusive.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A transaction updates a row in a few milliseconds, then calls a slow web service for 20 seconds before it commits. Other sessions updating that row hang. Why?",
+      "options": [
+        "The row lock is held until the commit, not just during the `UPDATE`",
+        "The `UPDATE` is still running until the web service sends its answer",
+        "The web service has taken a lock on the row and has not released it",
+        "The other sessions are waiting to read the row, which locking blocks"
+      ],
+      "answer": 0,
+      "explanation": "A row lock lasts until `COMMIT` or `ROLLBACK`. The slow call sits inside the transaction, so the lock is kept for 20 seconds for no reason. Make the call outside the transaction, and lock as late as possible.",
+      "wrongNotes": [
+        "",
+        "The `UPDATE` finished in milliseconds; the open transaction is what holds the lock.",
+        "The web service knows nothing about the row; the transaction holds the lock.",
+        "Plain reads do not wait here; these sessions wait because they want to write."
+      ],
+      "takeaway": "The lock ends with the transaction, not with the statement, so don't take a coffee break before COMMIT."
+    }
+  ]
+}

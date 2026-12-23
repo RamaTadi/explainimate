@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.athena",
+  "questions": [
+    {
+      "id": "aws.athena.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What mainly decides how much an Athena query costs?",
+      "options": [
+        "How many rows the query returns",
+        "How many servers you keep running for it",
+        "How many tables are in the Glue Data Catalog",
+        "How much data the query scans in S3"
+      ],
+      "answer": 3,
+      "explanation": "Athena reads files directly from S3 and bills by the amount of data each query scans. So the way the files are stored decides the cost: the less Athena has to read to find the answer, the less you pay.",
+      "wrongNotes": [
+        "A query can return one row after reading a year of data, and you pay for what was read.",
+        "Athena is serverless, so there is no cluster for you to run or pay for.",
+        "The catalog only describes where the data is and its structure; it does not set the price of a query.",
+        ""
+      ],
+      "takeaway": "In Athena you pay for what is read, not for what is returned."
+    },
+    {
+      "id": "aws.athena.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Orders are stored as CSV in folders by date and registered as partitions on `dt`. What does Athena read for this query?\n`SELECT country, SUM(amount) FROM orders WHERE dt = '2026-12-01' GROUP BY country;`",
+      "options": [
+        "Every file, because CSV has no index to search",
+        "Only that day's files, with all their columns",
+        "Only the `country` and `amount` values for that day",
+        "Only the rows needed for the final totals per country"
+      ],
+      "answer": 1,
+      "explanation": "The filter on the partition column lets Athena skip every other folder, which is called partition pruning. Within the day's files, CSV mixes all the columns together on each line, so Athena must read them all. Parquet would cut the reading further.",
+      "wrongNotes": [
+        "Without partitions this would be true, but here the folder names let Athena skip whole days.",
+        "",
+        "Reading only some columns needs a columnar format such as Parquet; CSV rows are read whole.",
+        "The totals are not known in advance, so Athena must read all of that day's rows to add them up."
+      ],
+      "takeaway": "Partitions skip folders; Parquet skips columns. Use both to read very little."
+    },
+    {
+      "id": "aws.athena.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team converted its table to Parquet, but a daily query still scans far more data than expected. The query is `SELECT * FROM orders WHERE dt = '2026-12-01'` and the table is partitioned by `dt`. What should they change first?",
+      "options": [
+        "Go back to CSV, which is simpler for Athena to read",
+        "Remove the `dt` filter so that Athena can plan freely",
+        "List only the columns they need in place of `*`",
+        "Split the files into thousands of much smaller ones"
+      ],
+      "answer": 2,
+      "explanation": "Parquet stores each column separately, so Athena can skip the columns a query does not mention. `SELECT *` mentions all of them, so nothing can be skipped. Naming only the needed columns brings that saving back.",
+      "wrongNotes": [
+        "CSV forces Athena to read whole uncompressed rows, so it would scan more, not less.",
+        "The filter is what lets Athena skip the other days, so removing it would scan the whole table.",
+        "",
+        "Smaller files sound lighter, but each one adds overhead; fewer, larger files work better."
+      ],
+      "takeaway": "`SELECT *` cancels Parquet's biggest advantage: skipping the columns you don't need."
+    },
+    {
+      "id": "aws.athena.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Dashboards run the same heavy queries, joining large tables, all day long. Analysts also ask a few one-off questions of files in S3 each week. Which setup fits best?",
+      "options": [
+        "Redshift for the dashboards, Athena for the one-off questions",
+        "Athena for the dashboards, Redshift for the one-off questions",
+        "Athena for everything, since it has no servers to pay for",
+        "Redshift for everything, since a warehouse suits any query"
+      ],
+      "answer": 0,
+      "explanation": "Athena charges per query, which is ideal when queries are occasional and nothing needs to stay running. A warehouse such as Redshift is built for constant, heavy, join-rich work, where it is usually faster and cheaper. Match the tool to how steady the load is.",
+      "wrongNotes": [
+        "",
+        "This is the wrong way round: paying per scan adds up all day, and a warehouse would sit idle for rare questions.",
+        "No servers does not mean no cost: constant heavy scans are billed every time.",
+        "A warehouse can answer both, but for occasional questions on S3 files Athena needs nothing kept running."
+      ],
+      "takeaway": "Occasional questions: Athena, like a taxi. Constant heavy queries: Redshift, like owning the car."
+    }
+  ]
+}

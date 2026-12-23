@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.case-expression",
+  "questions": [
+    {
+      "id": "sql.case-expression.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What label does a salary of 61000 get?\n`CASE\n  WHEN salary >= 50000 THEN 'mid'\n  WHEN salary >= 60000 THEN 'high'\n  ELSE 'low'\nEND`",
+      "options": [
+        "`mid`",
+        "`high`",
+        "`low`",
+        "`mid` and `high`"
+      ],
+      "answer": 0,
+      "explanation": "`CASE` checks its `WHEN` tests from top to bottom and stops at the first true one. 61000 passes `>= 50000` straight away, so the second test is never looked at. To fix the labels, put the strictest test first.",
+      "wrongNotes": [
+        "",
+        "`high` fits better, but `CASE` takes the first true test, not the best one.",
+        "`ELSE` is used only when no `WHEN` is true, and here both are.",
+        "`CASE` gives exactly one value per row and stops at the first match."
+      ],
+      "takeaway": "First true WHEN wins, so put the strictest test at the top."
+    },
+    {
+      "id": "sql.case-expression.mcq2",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A row has `status = 'pending'`. What does this give?\n`CASE WHEN status = 'paid' THEN 'done' WHEN status = 'failed' THEN 'retry' END`",
+      "options": [
+        "An error",
+        "`retry`, the last value",
+        "NULL",
+        "`pending`, unchanged"
+      ],
+      "answer": 2,
+      "explanation": "Neither test is true for `pending`, and there is no `ELSE` to fall back on. In that case `CASE` returns NULL, which means \"no value\". Add an `ELSE` when every row needs a label.",
+      "wrongNotes": [
+        "A missing `ELSE` is allowed; SQL fills in \"no value\" when nothing matches.",
+        "The last `WHEN` is not a default; its test must be true, just like the others.",
+        "",
+        "`CASE` returns only what its `THEN` or `ELSE` parts say, not the tested value."
+      ],
+      "takeaway": "No match and no ELSE means NULL."
+    },
+    {
+      "id": "sql.case-expression.mcq3",
+      "kind": "recall",
+      "difficulty": 3,
+      "stem": "You run `SELECT name, CASE WHEN salary >= 60000 THEN 'high' ELSE 'low' END AS band FROM employees;`. What has changed in the `employees` table?",
+      "options": [
+        "It has a new `band` column with the labels",
+        "Nothing, as `band` exists only in the result",
+        "Its `salary` values are replaced by labels",
+        "It keeps only the rows that matched a `WHEN`"
+      ],
+      "answer": 1,
+      "explanation": "`CASE` is an expression: it works out one value per row while the query runs. `AS band` just names that calculated column in the output. The stored table is only read, never changed.",
+      "wrongNotes": [
+        "Changing a table's columns needs `ALTER TABLE`; a `SELECT` only reads.",
+        "",
+        "`CASE` calculates a new value for each row and leaves `salary` as it was.",
+        "`CASE` labels rows; choosing which rows to keep is the job of `WHERE`."
+      ],
+      "takeaway": "CASE puts a label on the output, not on the stored row."
+    },
+    {
+      "id": "sql.case-expression.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "How is `CASE` different from `WHERE` when you test `salary >= 60000`?",
+      "options": [
+        "`CASE` drops the rows that fail, while `WHERE` keeps all of the rows",
+        "`CASE` tests the whole table once, while `WHERE` tests every row",
+        "`CASE` changes the stored salary, while `WHERE` only reads it",
+        "`CASE` gives each row a value, while `WHERE` decides which rows stay"
+      ],
+      "answer": 3,
+      "explanation": "`CASE` is SQL's if/else: for each row, it returns the `THEN` value of the first true test, or the `ELSE` value. A row that fails the test still appears, just with another value. `WHERE` uses the same kind of test to throw rows away.",
+      "wrongNotes": [
+        "This is reversed: `WHERE` is the filter, and `CASE` keeps every row.",
+        "`CASE` is also worked out once for every row, which is why labels can differ.",
+        "Neither one changes stored data; `CASE` only computes a value for the result.",
+        ""
+      ],
+      "takeaway": "WHERE is a gate that stops rows; CASE is a stamp that marks them."
+    }
+  ]
+}

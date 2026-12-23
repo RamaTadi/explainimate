@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.json-csv",
+  "questions": [
+    {
+      "id": "py.json-csv.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "You have received JSON text in a string variable `text`. Which call turns it into Python objects?",
+      "options": [
+        "`json.loads(text)`",
+        "`json.load(text)`",
+        "`json.dumps(text)`",
+        "`json.dump(text)`"
+      ],
+      "answer": 0,
+      "explanation": "The `s` in `loads` stands for string: it parses text you already have. `json.load(f)` does the same job for an open file. The `dump` pair turns Python objects back into text.",
+      "wrongNotes": [
+        "",
+        "`load` without the `s` reads from an open file, not from a string.",
+        "`dumps` goes the other way: from Python objects to JSON text.",
+        "`dump` writes objects to a file; nothing is parsed."
+      ],
+      "takeaway": "The `s` means string: `loads` for text, `load` for files."
+    },
+    {
+      "id": "py.json-csv.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`for row in csv.DictReader(f): total += row[\"age\"]` fails with a `TypeError`, although the file holds `36`. Why?",
+      "options": [
+        "`DictReader` rows are lists, so they need an index",
+        "CSV values arrive as strings, so `int()` is needed",
+        "The header row is included, so \"age\" is added too",
+        "CSV numbers arrive as floats, so they need rounding"
+      ],
+      "answer": 1,
+      "explanation": "A CSV file is plain text with no information about types. The module therefore gives you `'36'`, a string, and Python will not add a string to a number. Convert it first: `int(row[\"age\"])`.",
+      "wrongNotes": [
+        "`DictReader` gives a dict per line; it is `csv.reader` that gives lists.",
+        "",
+        "`DictReader` uses the header line for the keys and does not return it as a row.",
+        "CSV has no number type at all; every value is plain text."
+      ],
+      "takeaway": "CSV knows only text: convert before you calculate."
+    },
+    {
+      "id": "py.json-csv.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does this print?\n```python\ndata = json.loads('{\"admin\": true, \"langs\": [\"py\", \"sql\"]}')\nprint(data[\"admin\"], data[\"langs\"][1])\n```",
+      "options": [
+        "`1 sql`",
+        "`True py`",
+        "An error, as nested values stay plain text",
+        "`True sql`"
+      ],
+      "answer": 3,
+      "explanation": "`json.loads` maps each piece to a Python type: the object becomes a dict, the array a list, and `true` becomes `True`. Nesting is kept, so you index into the result as usual.",
+      "wrongNotes": [
+        "JSON's `true` becomes Python's `True`, which prints as `True`, not as a number.",
+        "The array becomes a Python list, and list positions start at 0, so index 1 is the second item.",
+        "Parsing goes all the way down, so the inner array is already a list.",
+        ""
+      ],
+      "takeaway": "JSON objects become dicts, arrays become lists, all the way down."
+    },
+    {
+      "id": "py.json-csv.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You must save a user record that contains a name and a list of skills, each skill having its own name and level. Which format fits best?",
+      "options": [
+        "CSV, since each skill can have its own column",
+        "CSV, since it keeps the levels as numbers",
+        "JSON, since it can hold data inside data",
+        "JSON, since it is a table with a header line"
+      ],
+      "answer": 2,
+      "explanation": "The record is nested: a user holds a list, and each list item has its own fields. JSON expresses this directly with objects and arrays. CSV is a flat table, best for simple rows and columns.",
+      "wrongNotes": [
+        "The number of skills varies, and a flat table has no natural place for a list inside a row.",
+        "CSV keeps no types at all; everything is read back as a string.",
+        "",
+        "A flat table with a header line is CSV; JSON is built from nested objects and arrays."
+      ],
+      "takeaway": "Nested data: JSON. Flat rows and columns: CSV."
+    }
+  ]
+}

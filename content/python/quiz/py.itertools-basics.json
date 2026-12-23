@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.itertools-basics",
+  "questions": [
+    {
+      "id": "py.itertools-basics.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Which group keys does `groupby(\"aabba\")` produce, in order?",
+      "options": [
+        "`a`, `b`",
+        "`a`, `b`, `a`",
+        "`a`, `a`, `b`, `b`, `a`",
+        "`a`, `a`, `b`"
+      ],
+      "answer": 1,
+      "explanation": "`groupby` walks through the items once and starts a new group every time the value changes. The last `a` comes after a `b`, so it opens a third group. To gather all equal items, sort first.",
+      "wrongNotes": [
+        "This assumes all equal items are gathered, but only neighbours are grouped.",
+        "",
+        "Equal neighbours share one group; a new group starts only when the value changes.",
+        "`groupby` does not sort or reorder, so the last `a` stays last."
+      ],
+      "takeaway": "`groupby` only sees neighbours: sort first if you want families."
+    },
+    {
+      "id": "py.itertools-basics.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "`count()` produces 0, 1, 2, ... without end. How do you get a list of its first five values?",
+      "options": [
+        "`list(count())[:5]`",
+        "`list(count()[:5])`",
+        "`list(chain(count(), 5))`",
+        "`list(islice(count(), 5))`"
+      ],
+      "answer": 3,
+      "explanation": "`islice` asks the stream for exactly five items and then stops asking. Because `count()` is lazy, the later numbers are never produced, so the call ends at once with `[0, 1, 2, 3, 4]`.",
+      "wrongNotes": [
+        "`list(count())` tries to collect everything first, so it never finishes.",
+        "An iterator has no positions, only a next item, so it cannot be sliced with `[:5]`.",
+        "`chain` joins iterables end to end; it does not limit how many items you take.",
+        ""
+      ],
+      "takeaway": "You can drink five cups from an endless tap: `islice` turns it off."
+    },
+    {
+      "id": "py.itertools-basics.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "You need to loop once over the items of two huge lists `a` and `b`, one after the other. Why might `chain(a, b)` be better than `a + b`?",
+      "options": [
+        "`chain` walks through both without building a combined list",
+        "`chain` stores the combined list, so it can be reused",
+        "`chain` pairs the items up, so the loop is half as long",
+        "`chain` walks through both lists at the same time"
+      ],
+      "answer": 0,
+      "explanation": "`a + b` creates a third list holding every item, which costs memory and copying. `chain` is lazy: it hands out the items of `a` one by one and then moves on to `b`. For a single pass, no new list is needed.",
+      "wrongNotes": [
+        "",
+        "It stores no combined list, and its result can be looped over only once.",
+        "Pairing items is a different job; `chain` gives all of `a`, then all of `b`.",
+        "It goes strictly in turn: first all of `a`, then `b`."
+      ],
+      "takeaway": "`a + b` glues two books together; `chain` just reads one after the other."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.availability-zone",
+  "questions": [
+    {
+      "id": "aws.availability-zone.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is an Availability Zone (AZ)?",
+      "options": [
+        "A geographic area that contains several Regions",
+        "Data centres in a Region with their own power",
+        "A small site in a city that caches content near users",
+        "A group of servers in your account behind a load balancer"
+      ],
+      "answer": 1,
+      "explanation": "An AZ is one or more data centres inside a Region, with independent power, cooling and network. That independence is the point: a power cut or flood in one AZ normally leaves the others running.",
+      "wrongNotes": [
+        "The sizes are reversed: a Region contains several AZs.",
+        "",
+        "That is an edge location, where you do not run your own servers.",
+        "An AZ is a physical place run by AWS, not a group of servers that you define."
+      ],
+      "takeaway": "A Region is the city; its AZs are separate buildings, each with its own power supply."
+    },
+    {
+      "id": "aws.availability-zone.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An app runs three servers behind a load balancer, all in `ap-south-1a`. A power failure in that zone takes the whole app down. What was the mistake?",
+      "options": [
+        "Three servers are too few; more in that zone would have survived",
+        "The load balancer should have been removed for direct access",
+        "The servers should have been moved to an edge location",
+        "All the servers shared one zone, so one failure hit them all"
+      ],
+      "answer": 3,
+      "explanation": "Extra servers help only if they can fail separately. In a single AZ they share power, cooling and network, so one event stops all three. With one server in each of three AZs, the load balancer would have sent users to the two that remained.",
+      "wrongNotes": [
+        "More servers in the same zone share the same power, so they would all fail together.",
+        "The load balancer helps by avoiding failed servers; here it had no healthy ones left to use.",
+        "Edge locations cache content and answer DNS lookups; you do not run your servers there.",
+        ""
+      ],
+      "takeaway": "Copies protect you only when they cannot all fail for the same reason."
+    },
+    {
+      "id": "aws.availability-zone.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why are the AZs of a Region placed kilometres apart, but not thousands of kilometres apart?",
+      "options": [
+        "Far enough to fail separately, near enough to copy data in milliseconds",
+        "Far enough to serve users in each country, near enough to share staff",
+        "Far enough to survive a Region outage, near enough to share power",
+        "Far enough to need separate accounts, near enough to share one bill"
+      ],
+      "answer": 0,
+      "explanation": "Distance keeps a fire, flood or power cut from hitting two zones at once. But a longer distance makes copying data slower. A few kilometres with fast private links gives both, so several AZs can work as one system.",
+      "wrongNotes": [
+        "",
+        "AZs are for surviving failures; being near users is the job of Regions and edge locations.",
+        "Both halves are wrong: AZs have separate power, and a Region outage takes all of its AZs with it.",
+        "Accounts have nothing to do with it; one account uses all the AZs in a Region."
+      ],
+      "takeaway": "AZs: far enough apart to fail alone, close enough to work together."
+    }
+  ]
+}

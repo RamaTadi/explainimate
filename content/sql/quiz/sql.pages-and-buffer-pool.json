@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.pages-and-buffer-pool",
+  "questions": [
+    {
+      "id": "sql.pages-and-buffer-pool.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A query took 4 seconds, then 0.2 seconds when run again. Nothing was changed. What is the most likely reason?",
+      "options": [
+        "The first run built an index for the second",
+        "The first run saved the final answer for reuse",
+        "The first run sorted the table on disk",
+        "The first run loaded the pages into memory"
+      ],
+      "answer": 3,
+      "explanation": "The database keeps pages it has read in the buffer pool, a cache in memory. The first run had to fetch pages from slow disk; the second found them in memory. So a faster second run does not prove that a fix worked.",
+      "wrongNotes": [
+        "A database does not create an index just because you ran a query.",
+        "The buffer pool keeps pages of the table, not the finished result, and the query really runs again.",
+        "Reading a table does not rearrange its stored rows.",
+        ""
+      ],
+      "takeaway": "A faster second run may just mean the cache was warm."
+    },
+    {
+      "id": "sql.pages-and-buffer-pool.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A query needs one row that is not in memory. What does the database read from disk?",
+      "options": [
+        "Only the bytes of that one row",
+        "The whole page that holds the row",
+        "Only the columns the query names",
+        "The whole table, to keep it in memory"
+      ],
+      "answer": 1,
+      "explanation": "A page is a fixed-size block that stores many rows, and the database always reads whole pages. The page then stays in the buffer pool, so its other rows can be read without the disk.",
+      "wrongNotes": [
+        "It seems cheapest, but the page is the smallest piece the database reads from disk.",
+        "",
+        "Ordinary tables keep whole rows inside pages, and the page is read complete.",
+        "One missing page needs only that page, not everything else in the table."
+      ],
+      "takeaway": "You can't fetch one egg: the database always brings the whole carton."
+    },
+    {
+      "id": "sql.pages-and-buffer-pool.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The buffer pool is full, and a query needs a page that is not in it. What happens?",
+      "options": [
+        "The query fails until some memory is freed",
+        "The page is read from disk but never kept",
+        "A page not used recently is removed to make room",
+        "The most used page is removed, as it had its turn"
+      ],
+      "answer": 2,
+      "explanation": "The pool has a fixed number of slots. To load a new page, the database evicts, meaning removes, one that has not been used recently and reuses its slot. That keeps busy pages in memory, where they save the most disk reads.",
+      "wrongNotes": [
+        "A full pool is normal; the database makes room by itself.",
+        "The page is loaded into a slot, so the next query can find it in memory.",
+        "",
+        "Busy pages tend to stay, because removing them would cause the most new disk reads."
+      ],
+      "takeaway": "When memory is full, the page nobody has touched lately gives up its seat."
+    },
+    {
+      "id": "sql.pages-and-buffer-pool.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Before a fix, a query touched 5,000 pages. After it, the query touches 40. Both were timed with every page already in memory. Why is the fix still valuable?",
+      "options": [
+        "With a cold cache, 40 disk reads beat 5,000",
+        "Fewer pages means the result has fewer rows",
+        "Pages in memory cost as much to read as pages on disk",
+        "With 40 pages, the query no longer needs the pool"
+      ],
+      "answer": 0,
+      "explanation": "Page count is the work a query needs whether the cache is warm or cold. When data is not in memory, each page is a slow disk read, so 40 is far better than 5,000. Fewer pages also leave more room in memory for others.",
+      "wrongNotes": [
+        "",
+        "The answer is the same; only the work needed to find it shrank.",
+        "Memory is far faster than disk, which is the reason the cache exists.",
+        "Every page read still goes through the buffer pool, however few there are."
+      ],
+      "takeaway": "Count the pages touched, not just the seconds: seconds depend on the cache."
+    }
+  ]
+}

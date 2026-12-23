@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.create-alter-table",
+  "questions": [
+    {
+      "id": "sql.create-alter-table.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`customers` has 100 rows. You run `ALTER TABLE customers ADD COLUMN email VARCHAR(100);`. What do the 100 rows have in `email`?",
+      "options": [
+        "An empty text",
+        "NULL",
+        "Nothing, as only new rows get the column",
+        "An error, until each row is filled in"
+      ],
+      "answer": 1,
+      "explanation": "`ALTER TABLE` changes the structure, so every row gains the new column. The database cannot invent email addresses, so it uses the column's default value. That is NULL unless you give another one with `DEFAULT`.",
+      "wrongNotes": [
+        "An empty text is a real value, and the database does not make one up for you.",
+        "",
+        "The column belongs to the table, so every row has it straight away.",
+        "Existing rows are fine with no value, so the command succeeds at once."
+      ],
+      "takeaway": "A new column starts as \"unknown\" everywhere, unless you give it a DEFAULT."
+    },
+    {
+      "id": "sql.create-alter-table.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What is the difference between `DROP TABLE customers;` and `DELETE FROM customers;`?",
+      "options": [
+        "`DROP` removes only its rows; `DELETE` removes the table itself",
+        "`DROP` hides the table until it is restored; `DELETE` is permanent",
+        "They do the same thing, but `DROP` is faster on a big table",
+        "`DROP` removes the table itself; `DELETE` removes only its rows"
+      ],
+      "answer": 3,
+      "explanation": "`DROP TABLE` removes the definition and all the rows, so a later `SELECT` fails with \"does not exist\". `DELETE` without `WHERE` empties the table, but its columns and types stay. You can insert into it again straight away.",
+      "wrongNotes": [
+        "This is reversed: after `DELETE` you can still query the empty table.",
+        "`DROP` really removes the definition and the rows; it does not hide them.",
+        "After `DROP` a query fails, while after `DELETE` it returns zero rows.",
+        ""
+      ],
+      "takeaway": "DELETE empties the box; DROP throws away the box too."
+    },
+    {
+      "id": "sql.create-alter-table.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A teammate says \"`INSERT` and `ALTER TABLE ... ADD COLUMN` both add something, so both are DDL\". What is the right correction?",
+      "options": [
+        "`ALTER` changes the structure (DDL); `INSERT` changes rows (DML)",
+        "`ALTER` changes rows (DML); `INSERT` changes the structure (DDL)",
+        "Both are DML, because the table already exists in both cases",
+        "Both are DDL only if the table is empty when they are run"
+      ],
+      "answer": 0,
+      "explanation": "DDL is the data definition language: `CREATE`, `ALTER` and `DROP` define what tables look like. DML is the data manipulation language: `INSERT`, `UPDATE` and `DELETE` change the rows inside them. A new column changes the shape of the table, while a new row does not.",
+      "wrongNotes": [
+        "",
+        "Adding a column changes what the table looks like, which is structure.",
+        "What counts is whether the structure or the rows change, not whether the table exists.",
+        "The type of a command does not depend on how many rows there are."
+      ],
+      "takeaway": "DDL builds the shelves; DML moves the books."
+    }
+  ]
+}

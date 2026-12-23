@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.acid-isolation-durability",
+  "questions": [
+    {
+      "id": "sql.acid-isolation-durability.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Asha's balance is 500. T1 runs `UPDATE accounts SET balance = 400 WHERE id = 1` but has not committed. In PostgreSQL's default setting, what does another session read for Asha?",
+      "options": [
+        "400, the newest value written",
+        "500, the last committed value",
+        "An error, as the row is being changed",
+        "NULL, until T1 decides what to do"
+      ],
+      "answer": 1,
+      "explanation": "Isolation hides a transaction's uncommitted changes from everyone else. T1's 400 is provisional: if T1 rolled back, that value would never have existed. Once T1 commits, the next read returns 400.",
+      "wrongNotes": [
+        "A newest value can still be rolled back, so other sessions are not shown it before the commit.",
+        "",
+        "Reading a row that someone else is changing is allowed; you just get the committed version.",
+        "The old committed value still exists and is a perfectly good answer."
+      ],
+      "takeaway": "Uncommitted work is a draft, and nobody else gets to read your drafts."
+    },
+    {
+      "id": "sql.acid-isolation-durability.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "The server loses power. One transaction had received a successful `COMMIT`; another was still running. What do atomicity and durability guarantee after the restart?",
+      "options": [
+        "Both are kept, since both had already run some statements",
+        "Both are undone, since the server stopped without warning",
+        "The committed one is undone, and the running one is resumed",
+        "The committed one is kept, and the running one is undone"
+      ],
+      "answer": 3,
+      "explanation": "Durability says that once `COMMIT` returns, the change survives, because it was written to a log on disk first. Atomicity says a transaction that did not finish leaves nothing behind. The moment `COMMIT` returns is the dividing line between the two.",
+      "wrongNotes": [
+        "Running statements is not enough; without a commit the changes are provisional and get undone.",
+        "Durability promises that a successful commit survives even a sudden power cut.",
+        "This is reversed, and databases do not resume a half-finished transaction after a crash.",
+        ""
+      ],
+      "takeaway": "Crash before commit: gone completely. Crash after commit: kept completely."
+    },
+    {
+      "id": "sql.acid-isolation-durability.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A payment app sends `COMMIT`, but the connection drops before any reply arrives. What should the app do next?",
+      "options": [
+        "Check whether the payment was stored, then retry only if it was not",
+        "Tell the user it failed, because no reply means nothing was saved",
+        "Tell the user it is done, because sending `COMMIT` is the guarantee",
+        "Send the whole payment again at once, because retries are harmless"
+      ],
+      "answer": 0,
+      "explanation": "The app is only sure of the result when `COMMIT` returns successfully. With no reply, two things are possible: the commit happened and the reply was lost, or it never happened. Checking the stored data first avoids both a false message and a double payment.",
+      "wrongNotes": [
+        "",
+        "The commit may have succeeded with only the reply lost, so \"failed\" could be false.",
+        "Durability starts when `COMMIT` returns successfully, not when it is sent.",
+        "If the first commit did succeed, a blind retry would charge the user twice."
+      ],
+      "takeaway": "No reply is not a \"no\": when the outcome is unknown, look before you retry."
+    }
+  ]
+}

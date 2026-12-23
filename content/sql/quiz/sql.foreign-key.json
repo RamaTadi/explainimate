@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.foreign-key",
+  "questions": [
+    {
+      "id": "sql.foreign-key.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "`orders.customer_id` is declared `REFERENCES customers (id)`. You insert an order for customer 9, who does not exist. What happens?",
+      "options": [
+        "The order is stored and customer 9 is created",
+        "The order is stored with `customer_id` as NULL",
+        "The order is stored and flagged as an orphan",
+        "The insert is rejected with an error"
+      ],
+      "answer": 3,
+      "explanation": "A foreign key is a promise that every reference leads to a real row. The database checks this on every insert and update. No customer has id 9, so storing the order would break the promise.",
+      "wrongNotes": [
+        "The database checks that a parent exists; it never invents one.",
+        "The database does not alter your value; it refuses the invalid row.",
+        "Orphans are made impossible, not merely marked.",
+        ""
+      ],
+      "takeaway": "A foreign key checks the address exists before accepting the parcel."
+    },
+    {
+      "id": "sql.foreign-key.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which statement correctly contrasts a primary key with a foreign key?",
+      "options": [
+        "Primary key values may repeat; foreign key values are unique",
+        "Primary key values are unique; foreign key values may repeat",
+        "Both must be unique, but only a primary key may be NULL",
+        "Both identify rows, but a foreign key does it for its own table"
+      ],
+      "answer": 1,
+      "explanation": "A primary key identifies one row in its own table, so it must be unique and never NULL. A foreign key only points at a row elsewhere. Several orders can point at the same customer, so the same value may appear many times.",
+      "wrongNotes": [
+        "This swaps them: a customer has one id, but that id can appear on many orders.",
+        "",
+        "A primary key can never be NULL, and a foreign key does not have to be unique.",
+        "A foreign key does not identify its own row; it points at a row in another table."
+      ],
+      "takeaway": "Primary key: who I am. Foreign key: who I belong to."
+    },
+    {
+      "id": "sql.foreign-key.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`DELETE FROM customers WHERE id = 3` fails with a foreign key error, though the statement never mentions `orders`. Why?",
+      "options": [
+        "An order still points at customer 3, and deleting it would leave an orphan",
+        "The `customers` table holds a foreign key that points at the `orders` table",
+        "A primary key value can never be deleted once it has been given to a row",
+        "Customer 3 does not exist, so the foreign key check cannot find the row"
+      ],
+      "answer": 0,
+      "explanation": "The foreign key protects the link from both sides. It stops you adding a child without a parent, and it stops you removing a parent that still has children. Otherwise the order would point at a customer who no longer exists.",
+      "wrongNotes": [
+        "",
+        "The key sits on the child table, `orders`; it guards the parent without being stored there.",
+        "Rows with primary keys can be deleted freely when nothing refers to them.",
+        "Deleting a missing row simply removes zero rows; it raises no foreign key error."
+      ],
+      "takeaway": "The link is guarded at both ends: no child without a parent, no parent removed from under a child."
+    }
+  ]
+}

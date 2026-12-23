@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.regex-basics",
+  "questions": [
+    {
+      "id": "py.regex-basics.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does this print?\n```python\nimport re\ntext = \"order 66 shipped\"\nprint(re.match(r\"\\d+\", text))\n```",
+      "options": [
+        "A match object for `66`",
+        "`None`",
+        "`['66']`",
+        "An error, as nothing was found"
+      ],
+      "answer": 1,
+      "explanation": "`re.match` tries the pattern only at the very start of the text. The first character is `o`, not a digit, so there is no match and it returns `None`. `re.search` would find the `66`.",
+      "wrongNotes": [
+        "That is what `re.search` gives, because it tries every position.",
+        "",
+        "A list of matches comes from `re.findall`.",
+        "Finding nothing is a normal result here, and it is reported as `None`."
+      ],
+      "takeaway": "`match` checks only the front door; `search` walks through the house."
+    },
+    {
+      "id": "py.regex-basics.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does `re.findall(r'\\d+', 'a1 b22 c')` return?",
+      "options": [
+        "`['1', '22']`",
+        "`['1', '2', '2']`",
+        "`'1'`",
+        "`[1, 22]`"
+      ],
+      "answer": 0,
+      "explanation": "`\\d+` means one or more digits in a row, so `22` counts as one match. `findall` goes through the whole text and returns a list of every match, as strings.",
+      "wrongNotes": [
+        "",
+        "That would be the result for `\\d` without `+`, which matches one digit at a time.",
+        "`findall` does not stop at the first match, and it returns a list.",
+        "The matches are pieces of text, so they come back as strings and not as numbers."
+      ],
+      "takeaway": "`+` keeps neighbours together, and `findall` collects every group."
+    },
+    {
+      "id": "py.regex-basics.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Your code runs `re.search(pattern, text).group()`. It works on most texts but sometimes crashes. What should you add?",
+      "options": [
+        "A switch to `re.match`, which always finds something",
+        "A `+` at the end of the pattern",
+        "A check that `search` did not return `None`",
+        "A second `.group()` call, in case the first one fails"
+      ],
+      "answer": 2,
+      "explanation": "`re.search` returns a match object when it succeeds and `None` when the pattern is nowhere in the text. `None` has no `.group()`, so the call fails on those texts. Check the result before using it.",
+      "wrongNotes": [
+        "`match` also returns `None` on failure, and it looks only at the start.",
+        "Changing the pattern does not guarantee a match, so `None` is still possible.",
+        "",
+        "The crash happens at the first call, because `None` has no such method."
+      ],
+      "takeaway": "No match means `None`, so look before you `.group()`."
+    },
+    {
+      "id": "py.regex-basics.mcq4",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "For which job is a regex a better tool than plain string methods?",
+      "options": [
+        "Splitting `\"a,b,c\"` at the commas",
+        "Turning a word into upper case",
+        "Replacing every `cat` with `dog`",
+        "Pulling every number out of a sentence"
+      ],
+      "answer": 3,
+      "explanation": "A regex describes the shape of text, such as \"one or more digits in a row\", wherever it appears. String methods like `split` and `replace` need simple, fixed text to look for.",
+      "wrongNotes": [
+        "The separator is fixed text, so `split(\",\")` is simpler and clearer.",
+        "`upper()` does exactly this; there is no pattern to search for.",
+        "Both are fixed texts, so `replace` is enough.",
+        ""
+      ],
+      "takeaway": "Fixed text: string methods. A shape of text: regex."
+    }
+  ]
+}

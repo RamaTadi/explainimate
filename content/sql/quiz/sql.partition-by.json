@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.partition-by",
+  "questions": [
+    {
+      "id": "sql.partition-by.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A table has 6 employees in 3 departments. How many rows does `SELECT name, SUM(salary) OVER (PARTITION BY dept) FROM employees` return?",
+      "options": [
+        "3",
+        "1",
+        "6",
+        "9"
+      ],
+      "answer": 2,
+      "explanation": "PARTITION BY only decides which rows each calculation looks at. Every employee stays in the result and gets their own department's total beside their name.",
+      "wrongNotes": [
+        "Three is what `GROUP BY dept` gives; a window function does not collapse groups.",
+        "One row is what a plain `SUM` with no grouping gives; `OVER` keeps every row.",
+        "",
+        "Department totals are written beside the rows, not added as extra rows."
+      ],
+      "takeaway": "GROUP BY squashes each group to one row; PARTITION BY keeps everyone."
+    },
+    {
+      "id": "sql.partition-by.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want each employee's salary minus the average of their own department. Which expression does it?",
+      "options": [
+        "`salary - AVG(salary) OVER (PARTITION BY dept)`",
+        "`salary - AVG(salary) OVER ()`",
+        "`salary - AVG(salary)` with `GROUP BY dept`",
+        "`AVG(salary - dept) OVER ()`"
+      ],
+      "answer": 0,
+      "explanation": "`PARTITION BY dept` makes the average restart in each department, and each row gets its own department's answer. Because the row is kept, its salary can be compared with that average in one step.",
+      "wrongNotes": [
+        "",
+        "An empty `OVER ()` uses all rows, so this compares with the company average.",
+        "Grouping leaves one row per department, so single salaries are no longer available.",
+        "Subtracting a department name from a number makes no sense, and no groups are formed."
+      ],
+      "takeaway": "Row versus its group? Use PARTITION BY, so both sit on the same line."
+    },
+    {
+      "id": "sql.partition-by.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A query uses `SUM(salary) OVER (PARTITION BY dept)`, and the output is not listed department by department. What should you do?",
+      "options": [
+        "Replace `PARTITION BY` with `GROUP BY`",
+        "Add `DISTINCT` after `SELECT`",
+        "Write `PARTITION BY dept ASC`",
+        "Add `ORDER BY dept` at the end of the query"
+      ],
+      "answer": 3,
+      "explanation": "Partitioning tells the function which rows belong together for the calculation. It says nothing about the order in which results are shown, so ask for that with ORDER BY at the end of the query.",
+      "wrongNotes": [
+        "This removes the individual rows and still does not promise any order.",
+        "DISTINCT removes repeated rows; it does not promise a sorted result.",
+        "PARTITION BY only forms groups; ASC and DESC belong to ORDER BY.",
+        ""
+      ],
+      "takeaway": "PARTITION BY groups the maths, not the display; ORDER BY arranges the display."
+    },
+    {
+      "id": "sql.partition-by.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Three Sales salaries are 3000, 4000 and 5000. IT and HR salaries add up to 13000. What do `SUM(salary) OVER ()` and `SUM(salary) OVER (PARTITION BY dept)` show on a Sales row?",
+      "options": [
+        "12000 and 25000",
+        "25000 and 12000",
+        "12000 and 12000",
+        "25000 and 4000"
+      ],
+      "answer": 1,
+      "explanation": "With empty parentheses there is one window holding all rows, so the sum is 12000 + 13000 = 25000. With `PARTITION BY dept`, the sum restarts per department, so a Sales row sees only 3000 + 4000 + 5000 = 12000.",
+      "wrongNotes": [
+        "These are swapped: the empty window covers all rows, and the partition covers one department.",
+        "",
+        "An empty `OVER ()` does not guess the row's department; it uses the whole table.",
+        "4000 is the average of the Sales salaries; SUM adds them up."
+      ],
+      "takeaway": "Empty OVER () sees everyone; PARTITION BY sees only your own group."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.builtin-decorators",
+  "questions": [
+    {
+      "id": "py.builtin-decorators.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What happens on the last line?\n```python\n@lru_cache\ndef square(n):\n    print(\"working\")\n    return n * n\n\nsquare(4)\nsquare(4)\n```",
+      "options": [
+        "It prints \"working\" and returns 16",
+        "It returns 16 without printing",
+        "It returns `None`, as the body is skipped",
+        "It prints \"working\" but skips the multiplication"
+      ],
+      "answer": 1,
+      "explanation": "`@lru_cache` keeps a dictionary from arguments to results. The first call runs the body and stores `4 → 16`. The second call finds 4 in the cache and returns 16 straight away, so the `print` never runs.",
+      "wrongNotes": [
+        "This is what a normal function would do, but the cache already has the answer for 4.",
+        "",
+        "The body is skipped, but the stored result of the first call is returned in its place.",
+        "The cache works on whole calls: either the full body runs or none of it does."
+      ],
+      "takeaway": "`@lru_cache` remembers answers, so on a repeat it skips the whole body, `print` included."
+    },
+    {
+      "id": "py.builtin-decorators.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A class has a helper that converts a temperature `c` it is given. It needs no data from any object. Which decorator fits?",
+      "options": [
+        "`@property`",
+        "`@lru_cache`",
+        "`@staticmethod`",
+        "`@abstractmethod`"
+      ],
+      "answer": 2,
+      "explanation": "A normal method automatically receives the object as `self`. `@staticmethod` turns that off, so the function gets only the arguments you pass. It is a plain function that lives in the class because it belongs there, called for example as `Temperature.c_to_f(0)`.",
+      "wrongNotes": [
+        "A property is read without brackets, so there would be no way to hand it the value to convert.",
+        "This remembers results; it doesn't remove the need for `self` in a method.",
+        "",
+        "This marks a method that subclasses must write, which has nothing to do with needing no object data."
+      ],
+      "takeaway": "No `self` needed? Then it's a `@staticmethod`: a plain helper living in the class."
+    },
+    {
+      "id": "py.builtin-decorators.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`fahrenheit` is a `@property` that returns a number worked out from `celsius`. The call `t.fahrenheit()` fails. Why?",
+      "options": [
+        "`t.fahrenheit` is already the number, and `()` tries to call it",
+        "A property must be called on the class, as in `Temperature.fahrenheit()`",
+        "A property gets no `self`, so it can't find `celsius`",
+        "A property is worked out only once, so a second read fails"
+      ],
+      "answer": 0,
+      "explanation": "`@property` lets a method be read like an attribute. Python runs the method as soon as you write `t.fahrenheit` and gives back its result, here a number. The extra brackets then try to call that number as if it were a function, which is an error.",
+      "wrongNotes": [
+        "",
+        "A property needs an object to work out its value, so you read it on `t`, and without brackets.",
+        "That describes `@staticmethod`; a property does receive the object as `self`.",
+        "A property has no such limit: it runs again on every read and gives a fresh value."
+      ],
+      "takeaway": "With `@property`, reading is calling: drop the brackets."
+    }
+  ]
+}

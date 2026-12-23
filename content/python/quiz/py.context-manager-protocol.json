@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.context-manager-protocol",
+  "questions": [
+    {
+      "id": "py.context-manager-protocol.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "In `with Demo() as v:`, what does `v` hold?",
+      "options": [
+        "The `Demo` object, whatever `__enter__` returns",
+        "Whatever `Demo().__exit__()` returns",
+        "The value that the block returns at the end",
+        "Whatever `Demo().__enter__()` returns"
+      ],
+      "answer": 3,
+      "explanation": "`with` first calls `__enter__()` and binds its return value to the name after `as`. Only then does the block run. The object itself is in `v` only if `__enter__` chooses to return it.",
+      "wrongNotes": [
+        "Many managers return themselves from `__enter__`, which hides that `v` is really the return value.",
+        "`__exit__` runs after the block, too late to supply a value for use inside it.",
+        "A `with` block does not produce a value; `v` is set before the block starts.",
+        ""
+      ],
+      "takeaway": "`as` catches what `__enter__` throws."
+    },
+    {
+      "id": "py.context-manager-protocol.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`__enter__` prints `in`, and `__exit__` prints `out` and returns `False`. What happens here?\n```python\nwith Demo():\n    print('work')\n    raise ValueError('oops')\n```",
+      "options": [
+        "`in`, `work`, then the `ValueError` continues without `out`",
+        "`in`, `work`, `out`, then the `ValueError` continues",
+        "`in`, `work`, `out`, and then the program carries on",
+        "`in`, `out`, and the block never runs"
+      ],
+      "answer": 1,
+      "explanation": "`__exit__` is always called when the block ends, even because of an error. Python passes it the error details and then looks at its return value. `False` means \"I did not deal with this\", so the error carries on.",
+      "wrongNotes": [
+        "An error does not skip `__exit__`; running it every time is the whole point of `with`.",
+        "",
+        "Running the clean-up does not remove the error; only a true return value would.",
+        "The block runs normally until the line that raises."
+      ],
+      "takeaway": "`__exit__` always runs; its return value decides whether the error lives."
+    },
+    {
+      "id": "py.context-manager-protocol.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Errors inside `with Guard():` vanish: the program carries on with no message. What is the likely cause in `Guard`?",
+      "options": [
+        "`__exit__` returns nothing",
+        "`__enter__` returns nothing",
+        "`__exit__` returns `True`",
+        "`__exit__` is missing its clean-up code"
+      ],
+      "answer": 2,
+      "explanation": "When the block raises, Python hands the error to `__exit__` and checks what it returns. A true value means \"handled\", so Python drops the error and continues after the block. Returning `False` or nothing lets it through.",
+      "wrongNotes": [
+        "Returning nothing gives `None`, which counts as false, so the error would continue as normal.",
+        "That only makes the value after `as` be `None`; it has no effect on errors.",
+        "",
+        "Missing clean-up could leave things open, but it would not hide an error."
+      ],
+      "takeaway": "`True` from `__exit__` means \"nothing to see here\", so use it with care."
+    }
+  ]
+}

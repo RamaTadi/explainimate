@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.count-variants",
+  "questions": [
+    {
+      "id": "sql.count-variants.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`dept` holds: Sales, IT, Sales, NULL, IT, NULL. What do `COUNT(*)`, `COUNT(dept)` and `COUNT(DISTINCT dept)` return?",
+      "options": [
+        "6, 6, 3",
+        "6, 4, 2",
+        "4, 4, 2",
+        "6, 4, 3"
+      ],
+      "answer": 1,
+      "explanation": "`COUNT(*)` counts all 6 rows. `COUNT(dept)` counts only rows with a value, so the two NULLs are skipped. `COUNT(DISTINCT dept)` counts each different value once, which gives Sales and IT.",
+      "wrongNotes": [
+        "`COUNT(dept)` skips the two NULLs, and NULL is not counted as a different value.",
+        "",
+        "`COUNT(*)` counts rows without looking inside them, so the NULL rows count as well.",
+        "The third number treats NULL as a department, but `DISTINCT` counting skips NULLs."
+      ],
+      "takeaway": "Star counts rows, a column counts values, DISTINCT counts different values."
+    },
+    {
+      "id": "sql.count-variants.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An `employees` table has a `phone` column that is NULL for some people. Which expression answers \"how many employees have given a phone number?\"",
+      "options": [
+        "`COUNT(phone)`",
+        "`COUNT(*)`",
+        "`COUNT(DISTINCT phone)`",
+        "`COUNT(1)`"
+      ],
+      "answer": 0,
+      "explanation": "`COUNT(column)` looks at that column in each row and skips the NULLs. A person with no number has NULL there, so they are not counted. No error warns you if you pick the wrong form, so say the question in words first.",
+      "wrongNotes": [
+        "",
+        "This counts every employee, including those with no number.",
+        "Two people who share a number would be counted only once.",
+        "The constant 1 is never NULL, so this counts every row, just like `COUNT(*)`."
+      ],
+      "takeaway": "Counting a column asks \"how many are filled in?\"."
+    },
+    {
+      "id": "sql.count-variants.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A colleague changes every `COUNT(*)` to `COUNT(1)` to make the queries faster. What is the effect?",
+      "options": [
+        "Same results, but faster",
+        "Only the first column is counted",
+        "Rows with NULLs are now skipped",
+        "Same results and same speed"
+      ],
+      "answer": 3,
+      "explanation": "`COUNT(1)` checks a constant that is never NULL, so every row counts. That is exactly what `COUNT(*)` does, and it is the same amount of work. `COUNT(*)` is the better choice because it says what you mean.",
+      "wrongNotes": [
+        "The database counts rows either way, so there is no work to save.",
+        "The 1 is a constant value, not a column number.",
+        "The constant 1 is never NULL, so no row is skipped.",
+        ""
+      ],
+      "takeaway": "COUNT(1) is COUNT(*) in disguise, not a turbo button."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.generator-expressions",
+  "questions": [
+    {
+      "id": "py.generator-expressions.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the main difference between `[n * n for n in data]` and `(n * n for n in data)`?",
+      "options": [
+        "The first builds a list; the second builds a tuple with the same items",
+        "The first can be looped over once; the second as often as you like",
+        "The first computes all items now; the second one at a time, when asked",
+        "The first is changeable; the second is a read-only copy of the list"
+      ],
+      "answer": 2,
+      "explanation": "Square brackets run the whole loop at once and store every result. Round brackets run nothing yet: they return a generator, a paused loop that produces one value each time something asks. This is called lazy evaluation.",
+      "wrongNotes": [
+        "Round brackets suggest a tuple, but around a comprehension they create a generator.",
+        "This is backwards: the list can be reused, and the generator is used up after one pass.",
+        "",
+        "No list or copy is built by the second form; it holds only its current position."
+      ],
+      "takeaway": "Square brackets cook the whole meal now; round brackets cook each plate when it is ordered."
+    },
+    {
+      "id": "py.generator-expressions.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What are the two printed values?\n```python\ng = (n * n for n in range(4))\nnext(g)\nnext(g)\nprint(sum(g))\nprint(list(g))\n```",
+      "options": [
+        "`13` and `[]`",
+        "`14` and `[0, 1, 4, 9]`",
+        "`13` and `[0, 1, 4, 9]`",
+        "`14` and `[]`"
+      ],
+      "answer": 0,
+      "explanation": "The squares are 0, 1, 4, 9. The two `next` calls take 0 and 1, so `sum` continues from there and adds 4 + 9 = 13. That uses up the generator, so `list(g)` finds nothing.",
+      "wrongNotes": [
+        "",
+        "This assumes each use starts from the beginning, but a generator never rewinds.",
+        "The sum is right, but `list` does not get a fresh start; `sum` already used up the rest.",
+        "Two values were already taken by `next`, though here they were 0 and 1, so the sum is 1 less than the full 14."
+      ],
+      "takeaway": "A generator remembers its place and never rewinds."
+    },
+    {
+      "id": "py.generator-expressions.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You need the average of a stream of squares, so your code must use both `sum(...)` and `len(...)` on the results. Which should you build?",
+      "options": [
+        "A generator, because `sum` works with generators",
+        "A generator, because it can be measured without running",
+        "Either one, because both hold the same items",
+        "A list, because the results are used twice and need a length"
+      ],
+      "answer": 3,
+      "explanation": "A generator is single-pass and has no length or indexing. `len(gen)` is an error, and after `sum` nothing would be left. A list keeps every result, so you can measure it and go over it again.",
+      "wrongNotes": [
+        "`sum` does work, but a generator has no `len` and is empty after the sum.",
+        "A generator does not know its length; the items do not exist until they are asked for.",
+        "Only the list holds items; the generator holds just its current position.",
+        ""
+      ],
+      "takeaway": "Once and straight through: generator. Twice, by index, or `len`: list."
+    },
+    {
+      "id": "py.generator-expressions.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`any(x > 100 for x in nums)` is often faster than `any([x > 100 for x in nums])`. Why?",
+      "options": [
+        "The generator tests every item, but in a faster order",
+        "`any` can stop at the first match, so later items are never tested",
+        "The generator remembers old results, so repeats are free",
+        "The list version has to be sorted before `any` can use it"
+      ],
+      "answer": 1,
+      "explanation": "With round brackets, each comparison runs only when `any` asks for the next value. As soon as one is true, `any` stops asking, so the rest never run. The list version does all the comparisons first and only then hands the list to `any`.",
+      "wrongNotes": [
+        "The order is the same left to right; the saving is in the items it never reaches.",
+        "",
+        "A generator keeps only its position and stores no earlier results.",
+        "Nothing gets sorted; the list is just fully built before `any` even starts."
+      ],
+      "takeaway": "Lazy work that is never asked for is never done."
+    }
+  ]
+}

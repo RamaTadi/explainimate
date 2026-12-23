@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.fact-and-dimension-tables",
+  "questions": [
+    {
+      "id": "sql.fact-and-dimension-tables.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A report shows revenue per product category. Where do `amount` and `category` belong in a warehouse?",
+      "options": [
+        "`amount` in a dimension table, `category` in the fact table",
+        "`amount` in the fact table, `category` in a dimension table",
+        "Both in the fact table, so that no join is ever needed",
+        "Both in a dimension table, as both of them describe a sale"
+      ],
+      "answer": 1,
+      "explanation": "A fact table holds one row per event, with the numbers you measure. A dimension table holds the descriptions that you filter and group by. The query joins them, groups by `category` and sums `amount`.",
+      "wrongNotes": [
+        "This is reversed: the number you add up is the measure, and it goes in the fact.",
+        "",
+        "Repeating the category text on millions of rows makes the fact big and hard to change.",
+        "The amount is a measured number from each event, not a description."
+      ],
+      "takeaway": "Add it up: fact. Filter or group by it: dimension."
+    },
+    {
+      "id": "sql.fact-and-dimension-tables.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "How do a typical fact table and a typical dimension table differ in shape and growth?",
+      "options": [
+        "The fact is long and grows with every event; the dimension is short",
+        "The fact is short and seldom changes; the dimension grows every day",
+        "The fact has mostly text columns; the dimension has mostly numbers",
+        "They have equal numbers of rows, as each event has one description"
+      ],
+      "answer": 0,
+      "explanation": "Every sale adds a row to the fact table, so it can reach millions of rows with a few narrow columns. A dimension has one row per product or customer, with more descriptive text. It grows slowly, because new products are rarer than new sales.",
+      "wrongNotes": [
+        "",
+        "This is reversed: each sale adds a fact row, while products change rarely.",
+        "Descriptive text belongs in dimensions; facts hold measures and keys.",
+        "Many events share one description, such as many sales of one product."
+      ],
+      "takeaway": "Facts are long and narrow; dimensions are short and wide."
+    },
+    {
+      "id": "sql.fact-and-dimension-tables.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team stores the full category name on every row of its huge sales fact table. The category \"Drinks\" is renamed \"Beverages\". What is the drawback of their design?",
+      "options": [
+        "The revenue totals must be recalculated, as the amounts have changed",
+        "The category can no longer be used for grouping in any of the queries",
+        "The fact table loses its foreign keys when a text value is changed",
+        "Millions of fact rows must change instead of a few in a dimension"
+      ],
+      "answer": 3,
+      "explanation": "In the usual design, the fact row holds only a small `product_key`. The category text sits in `dim_product`, so a rename touches just a few rows there. Keeping descriptions out of the fact also keeps its millions of rows small.",
+      "wrongNotes": [
+        "A rename does not touch the amounts; only the label is different.",
+        "Grouping still works on that column, but the rename is costly and easy to get wrong.",
+        "Changing a text column has no effect on the other columns.",
+        ""
+      ],
+      "takeaway": "Keep the label in one place, and let millions of facts point to it."
+    }
+  ]
+}

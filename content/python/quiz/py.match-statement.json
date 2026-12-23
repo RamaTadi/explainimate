@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.match-statement",
+  "questions": [
+    {
+      "id": "py.match-statement.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`point = (0, 5)`. The cases are, in order: `(0, 0)`, `(0, y)`, `(x, 0)`, `(x, y)`, `_`. Which block runs?",
+      "options": [
+        "`(x, y)`, with `x` as 0 and `y` as 5",
+        "`(0, y)`, with `y` as 5",
+        "`(0, 0)`, as the first item is 0",
+        "`(0, y)` and then `(x, y)`, as both fit"
+      ],
+      "answer": 1,
+      "explanation": "Python tries the patterns from top to bottom. `(0, 0)` fails on the second item. `(0, y)` needs a pair that starts with 0, and `y` captures whatever comes second, so it fits and its block runs.",
+      "wrongNotes": [
+        "This pattern fits too, but it comes later, and only the first fitting case runs.",
+        "",
+        "Every part of the pattern must fit, and the second item is 5, not 0.",
+        "`match` stops after the first fit, just like `if`/`elif`."
+      ],
+      "takeaway": "First fit wins, and names in the pattern catch the pieces."
+    },
+    {
+      "id": "py.match-statement.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`RED = \"red\"`, then `match colour:` with a single case, `case RED:`. Its block runs even when `colour` is \"blue\". Why?",
+      "options": [
+        "A plain name in a pattern captures any value",
+        "`match` compares only types, and both are strings",
+        "`RED` in capitals works like the wildcard `_`",
+        "A single case always runs unless `case _` exists"
+      ],
+      "answer": 0,
+      "explanation": "In a pattern, a bare name is a box to put the value in, not a value to compare with. So `case RED:` fits anything and sets `RED` to \"blue\". Compare with a literal such as `\"red\"`, or with a dotted name such as `Color.RED`.",
+      "wrongNotes": [
+        "",
+        "Literal patterns do compare values; the problem is that `RED` here is not treated as a value.",
+        "Capitals mean nothing special; `case red:` would behave in the same way.",
+        "Cases run only when they fit; this one fits everything because of the bare name."
+      ],
+      "takeaway": "In a pattern, a bare name catches; it never compares."
+    },
+    {
+      "id": "py.match-statement.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You handle a `command` string. \"stop\" and \"quit\" should do the same thing, and anything unknown should print a message. Which cases do you need?",
+      "options": [
+        "`case \"stop\", \"quit\":` and finally `case _:`",
+        "`case \"stop\" | \"quit\":` with `case _:` before it",
+        "`case \"stop\":` left empty, so it falls into `case \"quit\":`",
+        "`case \"stop\" | \"quit\":` and finally `case _:`"
+      ],
+      "answer": 3,
+      "explanation": "In patterns, `|` means 'or', so one case covers both words. `_` matches anything, so it works as the default. It must come last, since the first fitting case wins.",
+      "wrongNotes": [
+        "A comma describes a two-item sequence, not a choice between two strings.",
+        "`_` fits everything, so nothing placed after it could ever run.",
+        "Python runs only the matching case's own block; it never falls through to the next one.",
+        ""
+      ],
+      "takeaway": "`|` means or, `_` means anything, and anything goes last."
+    },
+    {
+      "id": "py.match-statement.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "For which job is `match` clearly a better tool than a short `if`/`elif` chain?",
+      "options": [
+        "Checking if a number is above or below one limit",
+        "Running a block of code again for each item in a list",
+        "Handling tuples of different shapes and naming their parts",
+        "Checking two yes-or-no flags, one after the other"
+      ],
+      "answer": 2,
+      "explanation": "`match` can check the shape of a value and take it apart in one step, giving names to the pieces. That is hard to read as a chain of `len` and index checks. For a few simple comparisons, `if`/`elif` is fine.",
+      "wrongNotes": [
+        "This is a simple comparison, which `if`/`else` says directly.",
+        "Repeating is the job of a loop; `match` checks one value once.",
+        "",
+        "Plain true/false checks have no shape to take apart, so `if` reads better."
+      ],
+      "takeaway": "Reach for `match` when the shape of the data decides."
+    }
+  ]
+}

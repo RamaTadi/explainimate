@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.ntile-percent-rank",
+  "questions": [
+    {
+      "id": "sql.ntile-percent-rank.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`NTILE(4) OVER (ORDER BY salary)` runs on 6 rows. How many rows land in buckets 1, 2, 3 and 4?",
+      "options": [
+        "1, 1, 2, 2",
+        "2, 2, 2, 0",
+        "1, 1, 1, 3",
+        "2, 2, 1, 1"
+      ],
+      "answer": 3,
+      "explanation": "NTILE deals sorted rows by count. Six rows into four buckets is one each with two left over, and the leftovers go one each to the first buckets. That gives 2, 2, 1, 1.",
+      "wrongNotes": [
+        "The two leftover rows are not saved for the end; they go to the first buckets.",
+        "NTILE does not fill buckets to the top in turn; it spreads rows so sizes differ by at most one.",
+        "Leftovers are not piled into the last bucket; each goes to a different bucket from the front.",
+        ""
+      ],
+      "takeaway": "NTILE deals rows like cards: even piles, extras to the first piles."
+    },
+    {
+      "id": "sql.ntile-percent-rank.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Ben and Fay both earn 5000, but `NTILE(4) OVER (ORDER BY salary)` puts Ben in quartile 2 and Fay in quartile 3. Why?",
+      "options": [
+        "NTILE needs `DISTINCT` to keep equal values together",
+        "NTILE splits by row count and ignores equal values",
+        "NTILE sorts tied rows by name, then ranks each name",
+        "NTILE gives each different value its own bucket"
+      ],
+      "answer": 1,
+      "explanation": "NTILE only makes buckets of nearly equal size. When a bucket has its share of rows, the next row goes to the next bucket, even if its value is the same. To keep ties together, build the buckets from `PERCENT_RANK`, which gives tied rows the same number.",
+      "wrongNotes": [
+        "DISTINCT would not change how NTILE works: it still cuts the sorted rows by count.",
+        "",
+        "No name was given in the ordering; the split happens because the bucket was full by count.",
+        "If that were true, equal salaries would always share a bucket, which is the opposite of what happened."
+      ],
+      "takeaway": "NTILE counts heads, not values, so twins can end up in different buckets."
+    },
+    {
+      "id": "sql.ntile-percent-rank.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Six salaries, low to high: 2000, 3000, 4000, 5000, 5000, 6000. What are `PERCENT_RANK` and `CUME_DIST` for the 4000 row?",
+      "options": [
+        "`PERCENT_RANK` 0.5, `CUME_DIST` 0.4",
+        "`PERCENT_RANK` 0.5, `CUME_DIST` 0.5",
+        "`PERCENT_RANK` 0.4, `CUME_DIST` 0.5",
+        "`PERCENT_RANK` 0.4, `CUME_DIST` 0.33"
+      ],
+      "answer": 2,
+      "explanation": "The 4000 row has rank 3, so `PERCENT_RANK` is (3 - 1) / (6 - 1) = 0.4. `CUME_DIST` is the share of rows with a value at or below this one: 3 of 6, which is 0.5.",
+      "wrongNotes": [
+        "These are swapped: CUME_DIST counts the row itself among all 6 rows, giving 3 of 6.",
+        "PERCENT_RANK is not rank divided by rows; it is (rank - 1) divided by (rows - 1).",
+        "",
+        "This leaves the row itself out of CUME_DIST, but it counts rows at or below, including this one."
+      ],
+      "takeaway": "PERCENT_RANK is how far along the line you stand; CUME_DIST is the share at or below you."
+    },
+    {
+      "id": "sql.ntile-percent-rank.mcq4",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which function gives the lowest row exactly 0 and the highest row exactly 1 when all values are different?",
+      "options": [
+        "`PERCENT_RANK()`",
+        "`CUME_DIST()`",
+        "`NTILE(100)`",
+        "`ROW_NUMBER()`"
+      ],
+      "answer": 0,
+      "explanation": "`PERCENT_RANK` is (rank - 1) / (rows - 1). The first row has rank 1, so the top of the fraction is 0; the last of n different rows gives (n - 1) / (n - 1), which is 1.",
+      "wrongNotes": [
+        "",
+        "Its top row is 1, but it never reaches 0, because every row counts itself.",
+        "NTILE returns whole bucket numbers starting at 1, not a position between 0 and 1.",
+        "ROW_NUMBER counts 1, 2, 3 and so on, rather than scaling to a 0-to-1 line."
+      ],
+      "takeaway": "PERCENT_RANK runs from 0 to 1; CUME_DIST can never be 0 because you always count yourself."
+    }
+  ]
+}

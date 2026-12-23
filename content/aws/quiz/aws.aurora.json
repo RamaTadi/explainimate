@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.aurora",
+  "questions": [
+    {
+      "id": "aws.aurora.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the key design difference between Aurora and a plain RDS database?",
+      "options": [
+        "Aurora has its own query language; RDS uses MySQL or PostgreSQL",
+        "Aurora instances share one volume; RDS instances own a disk each",
+        "Aurora allows many writers by default; RDS allows a single writer",
+        "Aurora keeps its data in memory; RDS keeps its data on a disk"
+      ],
+      "answer": 1,
+      "explanation": "Aurora separates compute (the instances) from storage. Every instance in the cluster uses the same cluster volume, instead of each keeping its own full copy. The low replica lag and fast failover both follow from this one choice.",
+      "wrongNotes": [
+        "Aurora is compatible with MySQL or PostgreSQL, so existing apps and drivers keep working.",
+        "",
+        "An Aurora cluster has a single writer too; its replicas are read-only.",
+        "Aurora's speed comes from its shared storage design, and the data is stored durably, not just in memory."
+      ],
+      "takeaway": "RDS: every instance has its own notebook. Aurora: all of them look at one shared notebook."
+    },
+    {
+      "id": "aws.aurora.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Aurora keeps six copies of the data, two in each of three Availability Zones, and a write commits when four copies confirm. One whole zone goes down. What happens to writes?",
+      "options": [
+        "They stop until the lost zone returns, as all six must confirm",
+        "They continue but are kept only in the writer's memory",
+        "They stop because only two copies are left to confirm",
+        "They continue, because the four copies left can still confirm"
+      ],
+      "answer": 3,
+      "explanation": "Each zone holds two copies, so losing one leaves four. Four confirmations are exactly what a write needs, so commits carry on. Aurora repairs the missing copies in the background.",
+      "wrongNotes": [
+        "Waiting for all six would make every fault an outage, which is what the four-of-six rule avoids.",
+        "Writes still go to storage and are confirmed by the copies in the other two zones.",
+        "Losing a zone removes two copies, so four remain, not two.",
+        ""
+      ],
+      "takeaway": "Six copies, four votes needed: Aurora can lose a whole zone and keep writing."
+    },
+    {
+      "id": "aws.aurora.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An Aurora writer instance fails, and a replica takes over in well under a minute. Why is there no wait for the replica to catch up on data?",
+      "options": [
+        "The replica already reads the volume holding all commits",
+        "The writer sends its last changes to the replica as it fails",
+        "The replica restores the latest backup before it takes over",
+        "The app sends every write to the writer and replica together"
+      ],
+      "answer": 0,
+      "explanation": "Committed changes live on the shared cluster volume, not on the failed instance's own disk. The replica was already reading that volume, so it only has to be promoted to writer. The cluster endpoint then points to it, and the app reconnects to the same name.",
+      "wrongNotes": [
+        "",
+        "A crashed writer cannot be relied on to send anything, and the design does not need it to.",
+        "Restoring a backup would be slow and could lose recent changes; no restore takes place.",
+        "Apps write only to the writer, through the cluster endpoint."
+      ],
+      "takeaway": "When the data is shared, failover means changing who holds the pen, not copying the book."
+    }
+  ]
+}

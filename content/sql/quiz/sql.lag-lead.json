@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.lag-lead",
+  "questions": [
+    {
+      "id": "sql.lag-lead.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Orders by date have the amounts 30, 12.50, 8 and 45. What does `LAG(amount) OVER (ORDER BY ordered_on)` return on the row with 8?",
+      "options": [
+        "45",
+        "12.50",
+        "30",
+        "-4.50"
+      ],
+      "answer": 1,
+      "explanation": "`LAG` copies a value from the previous row in the `OVER` order. The row before 8 has 12.50, so that value appears beside it. Ordinary arithmetic can then compare the two.",
+      "wrongNotes": [
+        "This is the next row's value, which `LEAD` returns.",
+        "",
+        "This is the first row's value; by default `LAG` reaches back only one row.",
+        "This is the change, `amount - LAG(amount)`; `LAG` alone returns the earlier value itself."
+      ],
+      "takeaway": "LAG looks back, LEAD looks ahead."
+    },
+    {
+      "id": "sql.lag-lead.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A query computes `amount - LAG(amount) OVER (ORDER BY ordered_on)`. Why is the first row's result NULL?",
+      "options": [
+        "Its amount is missing, so there is nothing to subtract from",
+        "`LAG` skips the first row, so its amount is never read at all",
+        "The change was zero, and a zero change is displayed as NULL",
+        "It has no previous row, and arithmetic with NULL gives NULL"
+      ],
+      "answer": 3,
+      "explanation": "The first row has nothing before it, so `LAG` returns NULL, meaning \"no value\". Subtracting an unknown value gives an unknown result. You can write `LAG(amount, 1, 0)` to use 0 when no previous row exists.",
+      "wrongNotes": [
+        "The first row's own amount is there; it is the value to compare with that is missing.",
+        "The function runs on every row; on this one it simply finds nothing behind it.",
+        "Zero is a real number and would be shown as 0.",
+        ""
+      ],
+      "takeaway": "The first in the queue has nobody ahead to compare with, so LAG says NULL."
+    },
+    {
+      "id": "sql.lag-lead.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want the days since the same customer's previous order. What should go inside `OVER`, after `ordered_on - LAG(ordered_on)`?",
+      "options": [
+        "`ORDER BY ordered_on`",
+        "`ORDER BY customer_id, ordered_on`",
+        "`PARTITION BY customer_id ORDER BY ordered_on`",
+        "`PARTITION BY ordered_on ORDER BY customer_id`"
+      ],
+      "answer": 2,
+      "explanation": "`PARTITION BY customer_id` gives each customer a separate line of rows, and `LAG` never reaches across into another one. `ORDER BY ordered_on` makes \"previous\" mean the earlier order. Each customer's first order gets NULL.",
+      "wrongNotes": [
+        "The previous row could then belong to a different customer.",
+        "Sorting puts a customer's orders together, but the first one would still reach back to another customer.",
+        "",
+        "This groups orders from the same day, so it compares customers and not dates."
+      ],
+      "takeaway": "PARTITION BY builds the walls, and LAG cannot see through them."
+    },
+    {
+      "id": "sql.lag-lead.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Daily sales are stored one row per day, with no day missing. Which expression reads the value from the same weekday one week earlier?",
+      "options": [
+        "`LAG(sales, 7) OVER (ORDER BY day)`",
+        "`LAG(sales, 1, 7) OVER (ORDER BY day)`",
+        "`LEAD(sales, 7) OVER (ORDER BY day)`",
+        "`LAG(sales) OVER (PARTITION BY 7 ORDER BY day)`"
+      ],
+      "answer": 0,
+      "explanation": "The second value tells `LAG` how many rows to reach back. With one row per day, seven rows back is seven days back. If days were missing, seven rows would no longer mean one week.",
+      "wrongNotes": [
+        "",
+        "The third value is the default for a missing row, so this reads one day back.",
+        "`LEAD` reaches forward, so this reads a week later.",
+        "Partitioning by a constant puts all rows in one group, and `LAG` still goes back one row."
+      ],
+      "takeaway": "LAG counts rows, not days: seven rows back is a week only if no day is missing."
+    }
+  ]
+}

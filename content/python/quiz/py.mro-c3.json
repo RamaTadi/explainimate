@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.mro-c3",
+  "questions": [
+    {
+      "id": "py.mro-c3.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`B(A)` and `C(A)` each print their own name in `greet` and then call `super().greet()`. `A.greet` prints A. `class D(B, C)` does the same as `B`. What does `D().greet()` print?",
+      "options": [
+        "D B C A",
+        "D B A C A",
+        "D B A",
+        "D C B A"
+      ],
+      "answer": 0,
+      "explanation": "D's MRO is one line: D, B, C, A, object. Each `super()` moves to the next class in that line. So `B` passes on to `C`, and `A` is reached once, at the end.",
+      "wrongNotes": [
+        "",
+        "This treats `super()` as 'my parent', but it means 'the next class in the MRO'.",
+        "In `B`, `super()` does not go straight to `A` here; `C` is next in D's order.",
+        "The parents are searched in the written order, and `D(B, C)` names `B` first."
+      ],
+      "takeaway": "`super()` means next in line, not \"my parent\"."
+    },
+    {
+      "id": "py.mro-c3.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In `class D(B, C)`, where `B` and `C` both inherit from `A`, why does `A` come last (before `object`) in the MRO?",
+      "options": [
+        "Classes are listed in alphabetical order, reversed",
+        "Classes are listed from the newest to the oldest",
+        "A class defined without parents is searched last",
+        "A class always comes after all of its children"
+      ],
+      "answer": 3,
+      "explanation": "One promise of the C3 algorithm is that children come before their parents. `A` is a parent of both `B` and `C`, so it has to wait until both are placed. That way a child's version of a method is always found first.",
+      "wrongNotes": [
+        "The letters are only names; the order comes from the inheritance rules.",
+        "The time of definition does not count, only who inherits from whom.",
+        "It is last here because its children `B` and `C` must come first, not because it names no parents.",
+        ""
+      ],
+      "takeaway": "Children before parents: the shared grandparent waits for everyone."
+    },
+    {
+      "id": "py.mro-c3.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "`class B(A)` calls `super().greet()` in its `greet`. When does this call reach a class other than `A`?",
+      "options": [
+        "Never, as `B` names only `A` as its parent",
+        "When the object belongs to a class such as `D(B, C)`, with `C(A)`",
+        "When `C(A)` is defined after `B` in the same file",
+        "When `A` does not have a `greet` method of its own"
+      ],
+      "answer": 1,
+      "explanation": "`super()` means the next class after this one in the MRO of `self`'s class. For a `B` object that is `A`. For a `D` object the order is D, B, C, A, so from inside `B` the next one is `C`.",
+      "wrongNotes": [
+        "`super()` follows the MRO of the object's class, which may hold other classes between `B` and `A`.",
+        "",
+        "Just defining another class changes nothing for plain `B` objects.",
+        "Then the search simply goes past `A`; that is not what puts another class in between."
+      ],
+      "takeaway": "Where `super()` goes depends on the object, not on the class you are reading."
+    },
+    {
+      "id": "py.mro-c3.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`class B(A)` exists. Writing `class D(A, B)` gives `TypeError: Cannot create a consistent method resolution order`. Why?",
+      "options": [
+        "`A` is named twice, and a class may have each parent only once",
+        "`A` and `B` both define the same methods, so they clash",
+        "`A` must come first as written, but also after its child `B`",
+        "`D` needs a `super()` call to connect the two parents"
+      ],
+      "answer": 2,
+      "explanation": "C3 promises two things here: parents are searched in the written order, so `A` before `B`, and children come before their parents, so `B` before `A`. Both cannot hold, so Python refuses to build the class. `class D(B, A)` works.",
+      "wrongNotes": [
+        "Reaching `A` along two paths is fine, as in a diamond; only the order is impossible here.",
+        "Equal method names are never an error; the first one found simply wins.",
+        "",
+        "The error comes from building the class itself, before any method runs."
+      ],
+      "takeaway": "List the more specific class first, or C3 cannot keep its promises."
+    }
+  ]
+}

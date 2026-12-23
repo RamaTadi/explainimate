@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.covering-index",
+  "questions": [
+    {
+      "id": "sql.covering-index.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "When does an index \"cover\" a query?",
+      "options": [
+        "When it holds every column that the table has",
+        "When it is used in the query's `WHERE` clause",
+        "When it holds every column that the query uses",
+        "When it has an entry for every row in the table"
+      ],
+      "answer": 2,
+      "explanation": "An ordinary index lookup finds the entries, then visits the table row for any other columns. If every needed column is already in the index entry, that second step disappears. The database answers from the index alone, which is called an index-only scan.",
+      "wrongNotes": [
+        "That would be a second copy of the table; only the columns in the query matter.",
+        "An index can find the rows and still need the table for other selected columns.",
+        "",
+        "Having entries for all rows is normal, but it says nothing about which columns are there."
+      ],
+      "takeaway": "A covering index has the whole answer, so there is no trip to the table."
+    },
+    {
+      "id": "sql.covering-index.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "There is an index on `orders (customer_id, ordered_on)`. What must the database do for `SELECT ordered_on, amount FROM orders WHERE customer_id = 1`?",
+      "options": [
+        "Use the index to find matches, then visit the table row for each `amount`",
+        "Use only the index, because it includes the column in the `WHERE` clause",
+        "Skip the index, because one of the selected columns is missing from it",
+        "Use the index to find matches, then add `amount` to the index by itself"
+      ],
+      "answer": 0,
+      "explanation": "The index finds customer 1's entries and also holds their dates. The amount is stored only in the table, so every match needs an extra jump to its row. With thousands of matches, those jumps are most of the work.",
+      "wrongNotes": [
+        "",
+        "The `SELECT` columns count too, and `amount` is not in the index.",
+        "The index can still find customer 1's entries quickly; it just cannot give the amount.",
+        "A query never changes an index; you add columns by creating a new one."
+      ],
+      "takeaway": "One missing column means one extra trip for every matching row."
+    },
+    {
+      "id": "sql.covering-index.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A query filters on `customer_id` and selects `ordered_on` and `amount`. It must be answered from the index alone, with `amount` kept out of the sort order. What do you create in PostgreSQL?",
+      "options": [
+        "Three separate indexes, one for each of the three columns",
+        "An index on `(amount, customer_id, ordered_on)`",
+        "An index on `(customer_id) INCLUDE (ordered_on)`",
+        "An index on `(customer_id, ordered_on) INCLUDE (amount)`"
+      ],
+      "answer": 3,
+      "explanation": "`INCLUDE` stores a column in the index entries without making it part of the sort key. The index then has every column that the query uses, so an index-only scan is possible. You can check it with `EXPLAIN`, which should show `Index Only Scan`.",
+      "wrongNotes": [
+        "No single one of them holds all three columns, so the table would still be visited.",
+        "This makes `amount` the main sort column, so customer 1's entries are scattered.",
+        "The amount is still missing, so each match needs a visit to the table.",
+        ""
+      ],
+      "takeaway": "INCLUDE means: carry this column along, but do not sort by it."
+    },
+    {
+      "id": "sql.covering-index.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "To speed up reads, a teammate wants an index that covers `SELECT *` on a busy `orders` table. What is the main objection?",
+      "options": [
+        "It would return wrong rows, as an index does not hold the newest data",
+        "It would be a second copy of the table that every write must update",
+        "It would not be allowed, as an index can hold no more than two columns",
+        "It would make reads slower, as a database reads the index and the table"
+      ],
+      "answer": 1,
+      "explanation": "`SELECT *` needs every column, so the index would have to store all of them. Each insert and update would then write the data twice, and the index would be about as big as the table. Covering is worth it for a few frequent queries that need few columns.",
+      "wrongNotes": [
+        "Indexes are updated with every write, so their data is correct.",
+        "",
+        "Indexes can have several columns; the trouble is the cost, not a small limit.",
+        "An index that covers a query avoids the table; the real cost falls on writes and space."
+      ],
+      "takeaway": "Cover the few hot, narrow queries; never try to cover SELECT *."
+    }
+  ]
+}

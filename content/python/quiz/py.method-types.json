@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.method-types",
+  "questions": [
+    {
+      "id": "py.method-types.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does Python pass automatically as the first argument to a `@classmethod`?",
+      "options": [
+        "The object it was called on",
+        "Nothing extra",
+        "The class",
+        "The class and the object"
+      ],
+      "answer": 2,
+      "explanation": "The three kinds of method differ in what Python passes in. A class method receives the class itself as `cls`, whether you call it on the class or on an object. An instance method gets the object, and a static method gets nothing.",
+      "wrongNotes": [
+        "That is what a normal instance method gets as `self`.",
+        "That describes a `@staticmethod`, which is a plain helper.",
+        "",
+        "Only one thing is passed, and even when called on an object, it is the class."
+      ],
+      "takeaway": "`self` for the object, `cls` for the class, nothing for static."
+    },
+    {
+      "id": "py.method-types.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want `Date.from_string(\"2024-01-31\")` to build and return a new `Date`. Which kind of method fits best?",
+      "options": [
+        "A class method, as it can call `cls(...)`",
+        "An instance method, as it returns an object",
+        "A static method, as it takes only a string",
+        "The `__init__` method, as that creates objects"
+      ],
+      "answer": 0,
+      "explanation": "This is an alternative constructor: another way to create an object. A class method receives the class as `cls`, so `cls(...)` builds the object. If a subclass uses it, `cls` is the subclass, and you get the right type.",
+      "wrongNotes": [
+        "",
+        "It would need an existing `Date` to be called on, but the point is to create the first one.",
+        "It would have to name `Date` itself, so a subclass would get the wrong type of object.",
+        "`__init__` fills in the object with one set of arguments; this is an extra, named way to create one."
+      ],
+      "takeaway": "Another way to build an object? `@classmethod` and `return cls(...)`."
+    },
+    {
+      "id": "py.method-types.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`Pizza.small` is a class method that ends with `return Pizza(20)`. `class Vegan(Pizza)` calls `Vegan.small()`. What is the problem, and how is it fixed?",
+      "options": [
+        "It fails, as `Vegan` has no `small`; copy the method into it",
+        "It gives a plain `Pizza`; make it a static method instead",
+        "It fails, as `cls` is missing; pass `Vegan` in yourself",
+        "It gives a plain `Pizza`; return `cls(20)` instead"
+      ],
+      "answer": 3,
+      "explanation": "When you call `Vegan.small()`, Python passes `Vegan` as `cls`. Writing the name `Pizza` in the body ignores that and always builds a `Pizza`. With `cls(20)` the method builds whichever class it was called on.",
+      "wrongNotes": [
+        "`Vegan` inherits `small` from `Pizza`, so the call itself works.",
+        "A static method gets no class at all, so it could not know about `Vegan`.",
+        "Python passes `cls` automatically; the method simply does not use it.",
+        ""
+      ],
+      "takeaway": "Write `cls`, not the class name, and subclasses get their own kind."
+    }
+  ]
+}

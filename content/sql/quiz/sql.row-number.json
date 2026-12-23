@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.row-number",
+  "questions": [
+    {
+      "id": "sql.row-number.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What does `ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC)` give the best-paid person in each department?",
+      "options": [
+        "Their place in the whole company",
+        "1",
+        "The number of people in the department",
+        "1 for one department, then 2 for the next"
+      ],
+      "answer": 1,
+      "explanation": "PARTITION BY splits the rows by department, and the count restarts at 1 in each. `ORDER BY salary DESC` puts the highest salary first, so that person gets 1.",
+      "wrongNotes": [
+        "PARTITION BY restarts the count, so only their own department matters.",
+        "",
+        "Counting down from the size would need ascending order; here the highest salary comes first.",
+        "This numbers the departments, but the count starts again at 1 inside each one."
+      ],
+      "takeaway": "PARTITION BY restarts the count; the ORDER BY inside OVER decides who is number 1."
+    },
+    {
+      "id": "sql.row-number.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "This query fails: `SELECT * FROM employees WHERE ROW_NUMBER() OVER (ORDER BY salary DESC) = 1`. How do you fix it?",
+      "options": [
+        "Move the condition to `HAVING`",
+        "Replace `= 1` with `<= 1`",
+        "Add `PARTITION BY name` inside `OVER`",
+        "Compute the number in a subquery and filter outside it"
+      ],
+      "answer": 3,
+      "explanation": "WHERE runs before window functions, so the row numbers do not exist yet when it is checked. A subquery computes the numbers first, and then the outer query can filter on `rn = 1` like any other column.",
+      "wrongNotes": [
+        "HAVING also runs before window functions, and it is meant for filtering groups.",
+        "The comparison is not the problem; a window function is not allowed in WHERE at all.",
+        "This changes the numbering, but the function is still in WHERE, so it still fails.",
+        ""
+      ],
+      "takeaway": "Number first, filter second: wrap the window function in a subquery."
+    },
+    {
+      "id": "sql.row-number.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "`ROW_NUMBER() OVER (ORDER BY salary DESC)` gives Ben 2 and Fay 3 today, but Fay 2 and Ben 3 tomorrow. Both earn 5000. How do you make it stable?",
+      "options": [
+        "Add `id` after `salary DESC` inside `OVER`",
+        "Add `ORDER BY id` at the end of the query",
+        "Add `PARTITION BY salary` inside `OVER`",
+        "Add `DISTINCT` after `SELECT`"
+      ],
+      "answer": 0,
+      "explanation": "The two rows tie on salary, so which one comes first is arbitrary and can change between runs. A unique column such as `id` as a second sort key decides every tie the same way each time.",
+      "wrongNotes": [
+        "",
+        "The final ORDER BY only sorts what you see; it does not change how the numbers are given out.",
+        "This restarts the count for each salary instead of deciding between Ben and Fay.",
+        "Ben and Fay are different rows, so nothing is removed and the tie stays."
+      ],
+      "takeaway": "Ties make ROW_NUMBER flip a coin; a unique tiebreaker removes the coin."
+    }
+  ]
+}

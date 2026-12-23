@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.correlated-subquery",
+  "questions": [
+    {
+      "id": "sql.correlated-subquery.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What makes a subquery correlated?",
+      "options": [
+        "It uses a column from the outer query's current row",
+        "It reads from the same table as the outer query",
+        "It returns more than one row to the outer query",
+        "It is written inside the `WHERE` part of a query"
+      ],
+      "answer": 0,
+      "explanation": "A correlated subquery mentions something from outside, such as `c.id` for the customer being looked at. Its answer therefore changes with each outer row. An uncorrelated subquery mentions nothing from outside and gives one answer for all rows.",
+      "wrongNotes": [
+        "",
+        "Both queries can read `orders` and still be independent of each other.",
+        "The number of rows returned does not matter; what counts is a link to the outer row.",
+        "The place does not matter; a correlated subquery can also be in the `SELECT` list."
+      ],
+      "takeaway": "Spot an outer column inside the brackets, and you have spotted a correlated subquery."
+    },
+    {
+      "id": "sql.correlated-subquery.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`customers` has 4 rows. As the query is written, how many times is this inner query evaluated?\n`SELECT c.name,\n (SELECT COUNT(*) FROM orders AS o\n  WHERE o.customer_id = c.id)\nFROM customers AS c;`",
+      "options": [
+        "Once, and the result is then reused",
+        "Once for each row in `orders`",
+        "4 times, once for each customer",
+        "Twice, once for each table"
+      ],
+      "answer": 2,
+      "explanation": "The inner query uses `c.id`, so it needs a new answer for each customer. It behaves like a loop: take a customer, plug in the id, count, move on. The database may find a faster plan, but the result is the same as if it ran the loop.",
+      "wrongNotes": [
+        "Reuse works only if the inner query does not depend on the outer row, but it uses `c.id`.",
+        "The outer query walks through `customers`, so that table sets the number of runs.",
+        "",
+        "The number of tables is not what matters; the loop is over the outer rows."
+      ],
+      "takeaway": "Correlated means \"for each outer row, ask again\"."
+    },
+    {
+      "id": "sql.correlated-subquery.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which question naturally leads to an uncorrelated subquery?",
+      "options": [
+        "Which orders are above their own customer's average?",
+        "Which orders are above the average of all orders?",
+        "How many orders does each customer have, in one column?",
+        "Which customers have at least one matching order?"
+      ],
+      "answer": 1,
+      "explanation": "The average of all orders is a single number that is the same for every row. The inner query can run once by itself, and each order is compared with that number. The other questions need an answer that depends on the row being looked at.",
+      "wrongNotes": [
+        "The average depends on the current order's customer, so the subquery needs the outer row.",
+        "",
+        "The count needs the current customer's id, so it is linked to the outer row.",
+        "\"Matching\" compares the order with the current customer, which links it to the outer row."
+      ],
+      "takeaway": "Same answer for every row? It can run once. Depends on the row? It is correlated."
+    },
+    {
+      "id": "sql.correlated-subquery.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You copy the inner query `SELECT COUNT(*) FROM orders AS o WHERE o.customer_id = c.id` and run it alone. It fails with an error about table \"c\". Why?",
+      "options": [
+        "`c` must be spelled out as `customers` outside of a subquery",
+        "`COUNT(*)` is only allowed when it is inside another query",
+        "`orders` has no rows for `c`, so there is nothing to be counted",
+        "`c` is defined only in the outer query, so it is unknown here"
+      ],
+      "answer": 3,
+      "explanation": "A correlated subquery borrows a value from the outer query's current row. By itself, there is no outer row, so the database cannot tell which customer `c` is. An uncorrelated subquery would run alone without trouble, so this is a handy test.",
+      "wrongNotes": [
+        "Writing `customers.id` would fail too, because that table is not in this query's `FROM`.",
+        "`COUNT(*)` works fine in a query by itself.",
+        "With no matches the count would be 0, not an error.",
+        ""
+      ],
+      "takeaway": "Copy the subquery out and run it: if it breaks, it was correlated."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.group-by-multiple-columns",
+  "questions": [
+    {
+      "id": "sql.group-by-multiple-columns.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Staff work in 2 departments and 3 cities, but nobody works in IT in Berlin. Every other pairing has someone. How many rows does `GROUP BY dept, city` return?",
+      "options": [
+        "6",
+        "2",
+        "5",
+        "3"
+      ],
+      "answer": 2,
+      "explanation": "A group is a distinct combination that actually occurs in the rows. IT in Berlin has no rows, so nothing creates that group, and no row with a zero appears. That leaves 5 pairs.",
+      "wrongNotes": [
+        "Multiplying 2 by 3 assumes empty combinations appear, but `GROUP BY` never invents them.",
+        "This groups by department alone and ignores the city.",
+        "",
+        "This groups by city alone and ignores the department."
+      ],
+      "takeaway": "Count the combinations that exist, not the ones that could."
+    },
+    {
+      "id": "sql.group-by-multiple-columns.mcq2",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "What happens to the groups if you change `GROUP BY dept, city` to `GROUP BY city, dept`?",
+      "options": [
+        "The groups stay the same",
+        "There is one group per city, with departments inside",
+        "There are more groups, since cities outnumber departments",
+        "The counts are now per city instead of per department"
+      ],
+      "answer": 0,
+      "explanation": "Two rows share a group only if they match on every listed column. \"Same department and same city\" means the same thing as \"same city and same department\". So the groups and their counts are identical.",
+      "wrongNotes": [
+        "",
+        "The columns are not nested levels; each group is still one city and department pair.",
+        "The number of groups is the number of distinct pairs, and the order of the columns does not affect that.",
+        "Both columns still define the group, so each count is still per pair."
+      ],
+      "takeaway": "Grouping keys work like AND: the order you say them in makes no difference."
+    },
+    {
+      "id": "sql.group-by-multiple-columns.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "`orders` has a `created_at` date for each order. You want one total per year. What should you group by?",
+      "options": [
+        "`created_at`",
+        "`created_at, EXTRACT(YEAR FROM created_at)`",
+        "`SUM(amount)`",
+        "`EXTRACT(YEAR FROM created_at)`"
+      ],
+      "answer": 3,
+      "explanation": "The grouping key can be an expression. The database computes the year for each row, then puts rows with the same result together. All orders from one year land in one group, whatever the day.",
+      "wrongNotes": [
+        "This makes one group per distinct date, so a year is split into many rows.",
+        "The date is still part of the key, so each date keeps its own group.",
+        "The sum is the result calculated for each group, not the value that defines the group.",
+        ""
+      ],
+      "takeaway": "You can group by something you calculate, not only by something you store."
+    }
+  ]
+}

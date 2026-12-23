@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.abstract-classes",
+  "questions": [
+    {
+      "id": "py.abstract-classes.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does marking a method with `@abstractmethod` in a class that inherits from `ABC` tell Python?",
+      "options": [
+        "The method is private to the base class",
+        "Every usable subclass must provide this method",
+        "The method runs automatically in each subclass",
+        "The method can never be replaced by a subclass"
+      ],
+      "answer": 1,
+      "explanation": "An abstract method is a gap in the base class that each subclass has to fill. Python tracks which gaps are still open and refuses to create an object of any class that has one left. So the mark acts as a checked promise: any object of this family really has the method.",
+      "wrongNotes": [
+        "This mixes up \"abstract\" with \"hidden\": an abstract method is meant to be seen and written by every subclass.",
+        "",
+        "The mark adds a requirement, not a call: Python never runs the method for you.",
+        "This is backwards: the whole purpose is that subclasses replace it with their own version."
+      ],
+      "takeaway": "`@abstractmethod` is a blank on a form: Python won't accept the form until a subclass fills it in."
+    },
+    {
+      "id": "py.abstract-classes.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`Shape(ABC)` has an abstract method `area`. What happens when this code runs?\n```python\nclass Blob(Shape):\n    pass\n\nb = Blob()\nprint(b.area())\n```",
+      "options": [
+        "The `class Blob` line raises an error",
+        "`b.area()` raises an error, after `b` is created",
+        "It prints `None`, as `area` has an empty body",
+        "`Blob()` raises a `TypeError`"
+      ],
+      "answer": 3,
+      "explanation": "When you call a class to create an object, Python looks for abstract methods that are still unfilled. `Blob` inherits `area` but never writes its own version, so the gap remains and `Blob()` raises `TypeError`. The last line is never reached.",
+      "wrongNotes": [
+        "It is tempting to think the class is checked when defined, but defining an incomplete subclass is allowed; only creating an object is not.",
+        "That is what happens with an ordinary base class; with `ABC` the check comes earlier, so `b` never exists.",
+        "The empty body in `Shape` is not used as a default here, because Python refuses to create a `Blob` at all.",
+        ""
+      ],
+      "takeaway": "Abstract methods are checked at the moment of creation: not at the `class` line, and not at the method call."
+    },
+    {
+      "id": "py.abstract-classes.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A plain base class `Shape` just leaves out `area`. Your teammate suggests making it an abstract base class with an abstract `area` instead. What is the main gain?",
+      "options": [
+        "A subclass that forgets `area` fails early, with a clear error",
+        "Subclasses get a working `area` without writing one",
+        "Calls to `area` run faster, since Python knows it exists",
+        "Subclasses can no longer inherit ordinary methods"
+      ],
+      "answer": 0,
+      "explanation": "With a plain base class, an incomplete object is created happily and the mistake appears much later, when some code calls `area()`. With an abstract base class, Python stops at the line that creates the object and names the missing method. The error shows up close to its cause.",
+      "wrongNotes": [
+        "",
+        "An abstract method gives a requirement, not a ready-made implementation, so each subclass still writes its own.",
+        "The check is about correctness, not speed: calling the method works the same way as before.",
+        "An abstract base class can still hold normal methods, and subclasses inherit them as usual."
+      ],
+      "takeaway": "An abstract class moves the error from \"somewhere later\" to \"right where you create the object\"."
+    },
+    {
+      "id": "py.abstract-classes.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A learner expects `Shape()` to fail, but it creates an object without any error. Why?\n```python\nfrom abc import abstractmethod\n\nclass Shape:\n    @abstractmethod\n    def area(self):\n        ...\n```",
+      "options": [
+        "The body `...` counts as a finished method",
+        "Only subclasses are checked, never `Shape` itself",
+        "`Shape` does not inherit from `ABC`",
+        "The class has no `__init__` to run the check"
+      ],
+      "answer": 2,
+      "explanation": "Two pieces work together: `@abstractmethod` marks the required method, and inheriting from `ABC` turns the checking on. Here the mark is present but nobody enforces it, so Python creates the object as normal. Writing `class Shape(ABC):` fixes it.",
+      "wrongNotes": [
+        "The body makes no difference: Python looks at the `@abstractmethod` mark, not at what is written inside.",
+        "A proper abstract class is checked too, because `area` is still unfilled in `Shape` itself.",
+        "",
+        "The check happens when an object is created, whether or not you write an `__init__`."
+      ],
+      "takeaway": "`@abstractmethod` writes the rule; `ABC` is the guard who enforces it. You need both."
+    }
+  ]
+}

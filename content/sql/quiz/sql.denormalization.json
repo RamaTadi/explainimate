@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.denormalization",
+  "questions": [
+    {
+      "id": "sql.denormalization.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What do you gain and what do you pay when you copy each customer's city onto every order row?",
+      "options": [
+        "Faster writes without a join, but every read has to be combined",
+        "Faster reads without a join, but every copy must be kept in step",
+        "Less storage, because the customers table is no longer needed",
+        "Safer data, because a wrong city can be corrected from a copy"
+      ],
+      "answer": 1,
+      "explanation": "The report can read one wide table and skip the matching work of a join. In return, \"Asha lives in Pune\" is now stored once per order. When she moves, every copy must change, or the data contradicts itself.",
+      "wrongNotes": [
+        "This is reversed: reads get simpler, and writes get more work.",
+        "",
+        "Repeating the city on each order takes more space, not less.",
+        "With several copies that disagree, nothing tells you which one is right."
+      ],
+      "takeaway": "Denormalizing buys fast reads and pays with careful writes."
+    },
+    {
+      "id": "sql.denormalization.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which case is the best candidate for denormalization?",
+      "options": [
+        "A dashboard that is read constantly from data that rarely changes",
+        "A new app, before anyone has measured how fast the queries are",
+        "A table of account balances that is updated many times a second",
+        "A slow query whose filter column does not have an index yet"
+      ],
+      "answer": 0,
+      "explanation": "Copies save work on every read and cost work on every change. So they pay off when reads are far more frequent than changes. The slow read should be measured first, and good indexes tried before that.",
+      "wrongNotes": [
+        "",
+        "Copies added just in case bring risk without a proven benefit.",
+        "Each change would have to reach every copy, which makes frequent writes costly.",
+        "Try an index first; it speeds up the read without storing facts twice."
+      ],
+      "takeaway": "Read often and changed rarely: that is where copies pay off."
+    },
+    {
+      "id": "sql.denormalization.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`orders_wide` holds copied customer cities. Asha has moved, but one report shows her in two cities. What went wrong?",
+      "options": [
+        "The join matched her with two customers",
+        "The normalized table stores her city twice",
+        "The report ran while an index was missing",
+        "Some of the copied rows were not updated"
+      ],
+      "answer": 3,
+      "explanation": "Every one of Asha's order rows has its own copy of the city. If an update misses some of them, old and new values sit side by side. This is the update anomaly that normalization is meant to prevent.",
+      "wrongNotes": [
+        "`orders_wide` needs no join; the city is stored right on each row.",
+        "In the normalized design the city is stored once, in `customers`.",
+        "A missing index makes a query slow; it does not change the values.",
+        ""
+      ],
+      "takeaway": "Every copy is one more place to forget."
+    },
+    {
+      "id": "sql.denormalization.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You decide to keep a denormalized reporting table. What is the safest way to run it?",
+      "options": [
+        "Delete the normalized tables, so there is only one version to maintain",
+        "Let people edit both, and compare the two sets of tables once a year",
+        "Keep the normalized tables as the truth, and rebuild the copy from them",
+        "Edit the copy first, and carry the changes back to the normalized tables"
+      ],
+      "answer": 2,
+      "explanation": "The normalized tables store each fact once, so they stay the source of truth. The wide table is derived from them by a scheduled job or on every write. If the copy is ever wrong, you simply rebuild it.",
+      "wrongNotes": [
+        "Then the repeated facts are all you have, and mistakes cannot be corrected from a clean source.",
+        "Two editable versions drift apart, and nobody knows which one is right.",
+        "",
+        "This makes the repeated data the source, so a missed copy spreads its error."
+      ],
+      "takeaway": "One source of truth; every copy can be thrown away and rebuilt."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.schemas-and-users-permissions",
+  "questions": [
+    {
+      "id": "sql.schemas-and-users-permissions.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A new role `analyst` gets `USAGE` on schema `sales` and `SELECT` on `sales.orders`, nothing more. What can it do?",
+      "options": [
+        "Read every table in `sales`",
+        "Read `sales.orders` only",
+        "Read and change `sales.orders`",
+        "Read any table in the database"
+      ],
+      "answer": 1,
+      "explanation": "Each GRANT gives one kind of right on one object. USAGE opens the door to the schema, and SELECT allows reading that one table. Everything not granted stays forbidden.",
+      "wrongNotes": [
+        "USAGE only lets the role into the schema; each table needs its own right.",
+        "",
+        "Rights are separate, so SELECT does not include INSERT, UPDATE or DELETE.",
+        "A right applies only to the object it was granted on."
+      ],
+      "takeaway": "Entering the building doesn't open every room: each GRANT is one key for one door."
+    },
+    {
+      "id": "sql.schemas-and-users-permissions.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is a schema in PostgreSQL?",
+      "options": [
+        "A copy of a database on another server",
+        "A user account with its own password",
+        "A single table with its columns and types",
+        "A named group of tables inside a database"
+      ],
+      "answer": 3,
+      "explanation": "A schema works like a folder. You write `sales.orders` for the table `orders` in the schema `sales`. Another schema can have its own `orders` without a clash.",
+      "wrongNotes": [
+        "That is a replica; a schema lives inside one database.",
+        "That is a role that can log in; a schema holds tables, not logins.",
+        "That is a table's structure; a schema can hold many tables.",
+        ""
+      ],
+      "takeaway": "A schema is a folder for tables: `folder.table`."
+    },
+    {
+      "id": "sql.schemas-and-users-permissions.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A reporting tool only shows charts. Its password leaks. Which setup limits the damage most?",
+      "options": [
+        "The tool's role has only `SELECT` on the tables it shows",
+        "The tool's role has all rights, with a long password",
+        "The tool uses the same role as the main application",
+        "The tool's tables are in a schema of their own"
+      ],
+      "answer": 0,
+      "explanation": "This is least privilege: give each user or program only the rights its job needs. With only SELECT on a few tables, a thief can read those but cannot change or delete anything.",
+      "wrongNotes": [
+        "",
+        "Once the password leaks its length no longer matters, and the attacker gets every right.",
+        "The attacker would then get all the application's rights, including changing data.",
+        "A schema groups tables; it is the granted rights that limit what a role can do."
+      ],
+      "takeaway": "Give each app only the keys it needs, so a stolen key opens little."
+    }
+  ]
+}

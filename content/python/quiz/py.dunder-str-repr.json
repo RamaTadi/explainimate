@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.dunder-str-repr",
+  "questions": [
+    {
+      "id": "py.dunder-str-repr.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does the last line print?\n```python\nclass P:\n    def __str__(self): return 'nice'\n    def __repr__(self): return 'P()'\nprint([P()])\n```",
+      "options": [
+        "`[nice]`",
+        "`[P()]`",
+        "`nice`",
+        "`['P()']`"
+      ],
+      "answer": 1,
+      "explanation": "`print` asks the list for its text, and the list builds it from its items. Containers show each item in its exact, developer form, so they use `__repr__`. Printing the object on its own would use `__str__`.",
+      "wrongNotes": [
+        "`print` uses `__str__` for the list itself, but the list shows its items with `__repr__`.",
+        "",
+        "You are printing a list, so the brackets are part of the output.",
+        "The text from `__repr__` is shown as it is, without quotes added around it."
+      ],
+      "takeaway": "Alone it uses `__str__`; inside a container it uses `__repr__`."
+    },
+    {
+      "id": "py.dunder-str-repr.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You have time to write only one of the two methods. Which one should it be?",
+      "options": [
+        "`__str__`, as the REPL and lists fall back to it",
+        "`__str__`, as `__repr__` is generated from it",
+        "Either one, as each falls back to the other",
+        "`__repr__`, as `print` and `str()` fall back to it"
+      ],
+      "answer": 3,
+      "explanation": "If a class has no `__str__`, Python uses `__repr__` for `print` and `str()` as well. It doesn't work the other way round. So one `__repr__` gives you useful output everywhere.",
+      "wrongNotes": [
+        "The fallback goes only one way; with just `__str__`, lists still show the unhelpful default.",
+        "Python does not build one from the other; the default `__repr__` shows only a type and an address.",
+        "`str()` falls back to `__repr__`, but `repr()` never falls back to `__str__`.",
+        ""
+      ],
+      "takeaway": "If you write only one, write `__repr__`: it covers for the other."
+    },
+    {
+      "id": "py.dunder-str-repr.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`print(p)` shows `(1, 2)` and then fails with a `TypeError`. What is wrong with this method?\n```python\ndef __str__(self):\n    print(f'({self.x}, {self.y})')\n```",
+      "options": [
+        "It prints the text instead of returning it",
+        "It should be named `__repr__` for `print` to work",
+        "It can't use an f-string to build the text",
+        "It needs quotes around the numbers"
+      ],
+      "answer": 0,
+      "explanation": "Python calls `__str__` to get a string, and `print` then shows it. This method shows the text itself and ends without a `return`, so it gives back `None`. That isn't a string, so Python raises an error.",
+      "wrongNotes": [
+        "",
+        "`print` does use `__str__`; renaming it would keep the same fault.",
+        "An f-string gives an ordinary string, which would be fine to return.",
+        "The f-string already turns them into text; the trouble is that nothing is returned."
+      ],
+      "takeaway": "`__str__` hands over the text; let the caller do the printing."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.cte-vs-subquery",
+  "questions": [
+    {
+      "id": "sql.cte-vs-subquery.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You will run five different queries in one session on the same slow, expensive result. What is the best way to hold it?",
+      "options": [
+        "A CTE",
+        "A temp table",
+        "A subquery",
+        "A view"
+      ],
+      "answer": 1,
+      "explanation": "A temp table stores the actual rows for your session. You pay for the slow calculation once, and all five queries read the stored result. You can also look at the rows between steps.",
+      "wrongNotes": [
+        "A CTE lasts for one statement, so you would write and compute it five times.",
+        "",
+        "A subquery lives where it is written, so it would be repeated in all five queries.",
+        "A view stores the query, not the rows, so each of the five reads would rerun the slow work."
+      ],
+      "takeaway": "Slow to make and used many times in one session: store the rows in a temp table."
+    },
+    {
+      "id": "sql.cte-vs-subquery.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What does a view store, and what does a temp table store?",
+      "options": [
+        "A view stores a query; a temp table stores rows",
+        "A view stores rows; a temp table stores a query",
+        "Both store rows, but a view keeps them for longer",
+        "Both store a query, but a temp table is private"
+      ],
+      "answer": 0,
+      "explanation": "Reading a view runs its stored query again, so the result is always up to date. A temp table is a snapshot of rows, made once and kept for your session. A view is shared and permanent, while a temp table is private and short-lived.",
+      "wrongNotes": [
+        "",
+        "This is reversed: a view reruns its query, while a temp table keeps a result.",
+        "A view keeps no rows, which is why it always shows current data.",
+        "A temp table is private to your session, but it holds real rows."
+      ],
+      "takeaway": "A view is a recipe; a temp table is a cooked meal."
+    },
+    {
+      "id": "sql.cte-vs-subquery.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A reviewer says \"replace this CTE with a subquery, because CTEs are slower\". The CTE is used once, in PostgreSQL. What is the best answer?",
+      "options": [
+        "Correct, because a CTE always writes its rows to a table first",
+        "Correct, because a CTE is computed again for every outer row",
+        "They differ, and the CTE is always faster because it has a name",
+        "They are usually planned the same way, so keep the clearer form"
+      ],
+      "answer": 3,
+      "explanation": "A CTE is mainly a tool for readability. In PostgreSQL, a CTE that is used once is usually planned just like the same query written inline. So choose the form that is easier to read.",
+      "wrongNotes": [
+        "A CTE is not a stored table, and one used once is usually planned like a subquery.",
+        "That describes how a correlated subquery behaves, not a CTE.",
+        "A name helps people read the query, but it does not make it run faster by itself.",
+        ""
+      ],
+      "takeaway": "A CTE buys you readability, not speed."
+    },
+    {
+      "id": "sql.cte-vs-subquery.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "The whole company should use the same definition of \"customer total\", in many programs, for years. Which form fits?",
+      "options": [
+        "A temp table, visible to everyone until midnight",
+        "A CTE, copied into each of the programs",
+        "A view, visible to everyone until it is dropped",
+        "A subquery, saved in a shared document"
+      ],
+      "answer": 2,
+      "explanation": "A view stores the query in the database under a name that everybody can use. The logic lives in one place, so a fix reaches every program at once. Each read reruns the query, so the totals are always current.",
+      "wrongNotes": [
+        "A temp table is seen only by the session that made it and ends with that session.",
+        "Copies drift apart over time, and there is no single definition to correct.",
+        "",
+        "People would still paste copies of it, so the definition is not really shared."
+      ],
+      "takeaway": "One query: CTE. One session: temp table. Everyone, for a long time: view."
+    }
+  ]
+}

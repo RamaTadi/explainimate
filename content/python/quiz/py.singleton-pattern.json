@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.singleton-pattern",
+  "questions": [
+    {
+      "id": "py.singleton-pattern.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`Config` is a correctly written singleton. After `a = Config()` and `b = Config()`, you run `a.debug = True`. What is `b.debug`?",
+      "options": [
+        "`False`, the default for `b`",
+        "`True`, as `a` and `b` are one object",
+        "An `AttributeError`, as only `a` has `debug`",
+        "An error at `Config()`, as one already exists"
+      ],
+      "answer": 1,
+      "explanation": "A singleton class creates its object on the first call and returns that stored object on every later call. So `a` and `b` are two names for one object, and an attribute set through one is seen through the other.",
+      "wrongNotes": [
+        "`b` has no separate state; it is the same object as `a`.",
+        "",
+        "That would happen for two separate objects; here there is just one.",
+        "A singleton does not refuse a second call; it returns the existing object."
+      ],
+      "takeaway": "Singleton: many calls, one object."
+    },
+    {
+      "id": "py.singleton-pattern.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Items added to this singleton vanish whenever some code calls `Config()` again. Why?\n```python\nclass Config:\n    _instance = None\n    def __new__(cls):\n        if cls._instance is None:\n            cls._instance = super().__new__(cls)\n        return cls._instance\n    def __init__(self):\n        self.items = []\n```",
+      "options": [
+        "`__new__` creates a new object on every call",
+        "`_instance` is set back to `None` after each call",
+        "`__init__` runs on every call and resets `items`",
+        "Each name that refers to it gets its own `items`"
+      ],
+      "answer": 2,
+      "explanation": "`__new__` does return the same object each time, but Python then still runs `__init__` on it. So `self.items = []` wipes the shared list at every `Config()`. One-time setup belongs inside the `if` in `__new__`.",
+      "wrongNotes": [
+        "The `if` allows creation only once; later calls return the stored object.",
+        "The class attribute keeps its value; that line ran only when the class was defined.",
+        "",
+        "There is one object with one `items`, so every name sees the same list."
+      ],
+      "takeaway": "One object, but `__init__` runs every time you call the class."
+    },
+    {
+      "id": "py.singleton-pattern.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why is a plain module, such as `settings.py`, often a simpler singleton?",
+      "options": [
+        "Its code runs once, and every import gets the same module",
+        "Its values cannot be changed after the import",
+        "Each importing file gets its own fresh copy",
+        "It is the only kind of object that can be global"
+      ],
+      "answer": 0,
+      "explanation": "Python runs a module's code only on the first import and then reuses the loaded module. So values stored there are shared by every file that imports it, with no special class needed.",
+      "wrongNotes": [
+        "",
+        "They can: `settings.debug = True` changes the value for every importer.",
+        "That would be the opposite of a singleton; the loaded module is shared.",
+        "Other objects can be global too; the point is that a module loads once."
+      ],
+      "takeaway": "Python already gives you singletons: they are called modules."
+    },
+    {
+      "id": "py.singleton-pattern.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "What is a good reason to avoid a singleton?",
+      "options": [
+        "It uses more memory than separate objects would",
+        "It cannot store any attributes of its own",
+        "It stops working once two files import it",
+        "Any code can change it, so tests affect each other"
+      ],
+      "answer": 3,
+      "explanation": "A singleton is shared global state. A change made in one test is still there in the next, and it is hard to see who changed what. Passing the object in where it is needed keeps this visible.",
+      "wrongNotes": [
+        "One object takes no more memory than several of them.",
+        "It is an ordinary object and can hold attributes, such as settings.",
+        "Being shared between files is its purpose; the risk is unplanned changes.",
+        ""
+      ],
+      "takeaway": "Shared by all means changed by anyone."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.full-scan-vs-index-scan",
+  "questions": [
+    {
+      "id": "sql.full-scan-vs-index-scan.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A table has a million rows and an index on `ordered_on`. A query's date filter matches about 90% of the rows. Which plan is the database likely to choose, and why?",
+      "options": [
+        "An index scan, as an index is faster whenever one exists",
+        "A full scan, as an index cannot answer a range of dates",
+        "A full scan, as reading in order beats a separate jump per row",
+        "An index scan, as it reads fewer rows than a full scan"
+      ],
+      "answer": 2,
+      "explanation": "Each index hit is a separate jump to a table page, in no useful order. When nearly all rows match, those jumps visit almost every page, some of them again and again. Reading all the pages straight through costs less.",
+      "wrongNotes": [
+        "An index helps only when few rows match; here it would jump to nearly every page.",
+        "A B-tree index handles ranges well; the problem is how many rows match.",
+        "",
+        "Almost all rows are needed either way, and the index adds many jumps on top."
+      ],
+      "takeaway": "If you need most of the book, read it through; don't use the index."
+    },
+    {
+      "id": "sql.full-scan-vs-index-scan.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a full table scan read?",
+      "options": [
+        "Every page of the table, checking each row",
+        "Every matching row, found through the index",
+        "Every page of the index, then the table",
+        "Every page until the first match is found"
+      ],
+      "answer": 0,
+      "explanation": "A full scan goes from the first page to the last and tests every row against the `WHERE`. So its cost depends on how big the table is, not on how many rows match.",
+      "wrongNotes": [
+        "",
+        "Going through the index to the matches is an index scan.",
+        "A full scan does not use the index at all.",
+        "Other matches may come later, so a scan for all of them must reach the end."
+      ],
+      "takeaway": "A full scan's cost follows the size of the table, not the size of the answer."
+    },
+    {
+      "id": "sql.full-scan-vs-index-scan.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`EXPLAIN` shows a full scan on two slow queries over the same large table. Query A keeps 2% of the rows and query B keeps 90%. Which full scan points to a real problem?",
+      "options": [
+        "B's, as returning most of the table shows the index is broken",
+        "Both, as any full scan on a large table is a mistake",
+        "Neither, as the planner's choice is always the best possible one",
+        "A's, as few rows match and a usable index could skip most pages"
+      ],
+      "answer": 3,
+      "explanation": "A full scan is wasteful when almost everything it reads is thrown away, as in A. That suggests an index is missing or cannot be used. In B, nearly every row is wanted, so reading everything is sensible.",
+      "wrongNotes": [
+        "When most rows are needed, reading every page is the right plan, not a fault.",
+        "\"Full scan means bad\" is a common myth; it depends on what share of the rows match.",
+        "The planner can only use indexes that exist, so a missing index forces a poor plan.",
+        ""
+      ],
+      "takeaway": "Judge a full scan by how much of what it read it kept."
+    }
+  ]
+}

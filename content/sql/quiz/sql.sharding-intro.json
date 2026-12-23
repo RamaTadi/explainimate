@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.sharding-intro",
+  "questions": [
+    {
+      "id": "sql.sharding-intro.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "`orders` is sharded by `customer_id` over four servers. Which query must be sent to every shard?",
+      "options": [
+        "`WHERE amount > 10`",
+        "`WHERE customer_id = 3`",
+        "`WHERE customer_id = 3 AND amount > 10`",
+        "`WHERE customer_id = 3 ORDER BY amount`"
+      ],
+      "answer": 0,
+      "explanation": "The shard key decides where a row lives. Without it, matching rows could be on any server, so all the shards must be asked and their answers merged. That is why the key should be a column that most queries include.",
+      "wrongNotes": [
+        "",
+        "This includes the shard key, so the app knows which one shard holds the rows.",
+        "The extra condition does no harm: the shard key still points to one shard.",
+        "Sorting happens inside the one shard that holds this customer."
+      ],
+      "takeaway": "No shard key in the query? Then every shard gets the question."
+    },
+    {
+      "id": "sql.sharding-intro.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "One server can no longer handle all the writes. Which approach adds write capacity by using more servers?",
+      "options": [
+        "Replication: each server holds a full copy",
+        "Partitioning: one table is split by month",
+        "Sharding: each server holds and writes different rows",
+        "Indexing: each lookup finds its rows faster"
+      ],
+      "answer": 2,
+      "explanation": "With sharding, each server owns a different part of the rows and writes only those. So write capacity and storage grow as shards are added. Replication and partitioning solve other problems.",
+      "wrongNotes": [
+        "Replicas share the reads, but every write still goes to the one primary.",
+        "All partitions stay on the same server, so there is no extra machine for writes.",
+        "",
+        "An index speeds up reads and adds some work to each write."
+      ],
+      "takeaway": "Replication copies the book; sharding tears it into chapters for different shelves."
+    },
+    {
+      "id": "sql.sharding-intro.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An app is sharded by `customer_id`, and one huge customer makes most of the traffic. What problem appears?",
+      "options": [
+        "All shards slow down equally, as they share the load",
+        "One shard is overloaded while the others are quiet",
+        "That customer's rows are split over all the shards",
+        "The customer's queries must now visit every shard"
+      ],
+      "answer": 1,
+      "explanation": "The shard key sends all rows of one customer to one server. If that customer is very busy, this server becomes a hot shard, while the others have spare capacity. A good shard key spreads load evenly.",
+      "wrongNotes": [
+        "The load is not shared: all rows of one customer sit on a single shard.",
+        "",
+        "The key sends every row with the same customer id to the same shard.",
+        "Their queries include the shard key, so they go to one shard, which is the trouble."
+      ],
+      "takeaway": "One famous customer, one crowded shard: pick a key that spreads the load."
+    }
+  ]
+}

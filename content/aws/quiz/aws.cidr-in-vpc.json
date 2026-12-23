@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.cidr-in-vpc",
+  "questions": [
+    {
+      "id": "aws.cidr-in-vpc.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A subnet is `10.0.1.0/24`. How many addresses can your own servers use in it?",
+      "options": [
+        "256, as 8 bits are free",
+        "254, as only the first and last are kept",
+        "24, as the number after the slash says",
+        "251, as AWS keeps five of the 256"
+      ],
+      "answer": 3,
+      "explanation": "A `/24` fixes 24 of the 32 bits, leaving 8 free, and 2^8 = 256 addresses. AWS keeps the first four (network, router, DNS and one spare) and the last one. That leaves 251.",
+      "wrongNotes": [
+        "That is the total size, but AWS keeps five addresses in every subnet for itself.",
+        "That is the usual rule on ordinary networks, but AWS also keeps three more at the start.",
+        "The number after the slash counts fixed address bits, not addresses.",
+        ""
+      ],
+      "takeaway": "In every AWS subnet, subtract five: the first four and the last."
+    },
+    {
+      "id": "aws.cidr-in-vpc.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Your VPC and your office network both use `10.0.0.0/16`. Why can't you simply connect them?",
+      "options": [
+        "Both ranges are too large to be joined by one connection",
+        "An address such as `10.0.5.9` could mean a machine in either one",
+        "AWS networks must always use a range that starts with `172`",
+        "Office networks are private, and a VPC accepts only public ranges"
+      ],
+      "answer": 1,
+      "explanation": "Routing decides where to send a packet by looking at its destination address. If both networks contain the same addresses, there is no way to tell which one is meant. Giving each network its own block, such as `10.0.0.0/16` and `172.16.0.0/16`, avoids this.",
+      "wrongNotes": [
+        "Size is not the obstacle: two large ranges connect fine as long as they are different.",
+        "",
+        "A VPC can use `10.x` ranges; what matters is that no two connected networks share addresses.",
+        "VPCs use private ranges too, and private networks can be connected, for example with a VPN."
+      ],
+      "takeaway": "Two streets with the same name and numbers: the post cannot be delivered."
+    },
+    {
+      "id": "aws.cidr-in-vpc.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You are choosing the main range for a new production VPC. It needs 6 small subnets today. Which plan is wisest?",
+      "options": [
+        "A `/16` not used elsewhere, with gaps left between subnet groups",
+        "A range just big enough for 6 subnets, enlarged when needed",
+        "A `/16` identical to staging, so that both are easy to remember",
+        "A `/16` with its 6 subnets sized to use up all the space"
+      ],
+      "answer": 0,
+      "explanation": "The main range is fixed once the VPC exists, so you choose it for future growth, not for today. A unique block means you can connect it to other networks later. Gaps between groups let you add a new tier without renumbering anything.",
+      "wrongNotes": [
+        "",
+        "The main range cannot be changed after the VPC is created, so a tight fit causes trouble later.",
+        "Matching ranges overlap, so the two VPCs could never be connected.",
+        "This leaves no free range for a new group, such as a database tier, later on."
+      ],
+      "takeaway": "Choose a VPC range like land: big enough to grow, and never overlapping a neighbour."
+    }
+  ]
+}

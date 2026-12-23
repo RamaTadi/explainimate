@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.data-redundancy-anomalies",
+  "questions": [
+    {
+      "id": "sql.data-redundancy-anomalies.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A `sales` table repeats the customer's city on every order. Asha moves, and only one of her rows is updated. Which problem is this?",
+      "options": [
+        "An insert anomaly: a new fact cannot be stored",
+        "An update anomaly: the copies now disagree",
+        "A delete anomaly: an unrelated fact was lost",
+        "A lost update: another user overwrote the change"
+      ],
+      "answer": 1,
+      "explanation": "The same fact, \"Asha lives in Pune\", is stored once per order. All the copies must change together, and here one or more were missed. The table now says that she lives in two cities.",
+      "wrongNotes": [
+        "An insert anomaly blocks new data, but here the new city was stored, just not everywhere.",
+        "",
+        "Nothing was deleted; the old city is still there, and that is the trouble.",
+        "That needs two people writing at once; here one person simply missed a copy."
+      ],
+      "takeaway": "Two copies of a fact will sooner or later tell two stories."
+    },
+    {
+      "id": "sql.data-redundancy-anomalies.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "One table holds both customers and their orders. Ben has a single order, and it is deleted. What else is lost?",
+      "options": [
+        "Nothing, as customer details are always stored apart",
+        "The orders of all the other customers in Ben's city",
+        "Only the amount, as `DELETE` clears a single value",
+        "The only record that Ben exists and where he lives"
+      ],
+      "answer": 3,
+      "explanation": "Ben's name and city were stored only in his order row. Deleting that row to remove the order also erases the facts about Ben. This is a delete anomaly: removing one fact destroys another that you wanted to keep.",
+      "wrongNotes": [
+        "In this design they are not stored apart; they sit in the same row as the order.",
+        "Deleting one row does not touch other rows, even if they share a city.",
+        "`DELETE` removes whole rows, never one value inside a row.",
+        ""
+      ],
+      "takeaway": "If deleting an order can delete a person, two things share one table."
+    },
+    {
+      "id": "sql.data-redundancy-anomalies.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "In `sales(order_id PRIMARY KEY, customer, city, amount)`, you cannot store Dana, who has signed up but not ordered. What is the root cause?",
+      "options": [
+        "Facts about customers can only exist inside order rows",
+        "The `amount` column should have a default value of zero",
+        "The primary key should be `customer`, so Dana is allowed",
+        "The table is missing an index on the customer column"
+      ],
+      "answer": 0,
+      "explanation": "Every row must have an `order_id`, so nothing can be stored without an order. Dana has none, so there is no place for her. This insert anomaly comes from mixing two different things, customers and orders, in one table.",
+      "wrongNotes": [
+        "",
+        "Even with an amount, the row still needs an `order_id` for an order that does not exist.",
+        "Then each customer could have only one order, which breaks the table in another way.",
+        "An index makes searches faster; it does not change what can be stored."
+      ],
+      "takeaway": "If you cannot save a customer without an order, they need separate tables."
+    },
+    {
+      "id": "sql.data-redundancy-anomalies.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "How does splitting `sales` into `customers(id, name, city)` and `orders(id, customer_id, amount)` remove all three anomalies?",
+      "options": [
+        "Each table is smaller, so the updates have fewer rows to go through",
+        "Each city is copied to both tables, so one copy can repair the other",
+        "Each fact is stored once, in the table of the thing it describes",
+        "Each order is joined to its customer, so deletes reach both tables"
+      ],
+      "answer": 2,
+      "explanation": "The city now sits in a single customer row, so a move changes one cell. Orders only point to the customer, so deleting an order leaves the customer alone, and a customer can exist before any order. Splitting tables this way is called normalization.",
+      "wrongNotes": [
+        "Size and speed are not the point; the bugs came from repeated and mixed facts.",
+        "More copies would mean more chances to disagree, not fewer.",
+        "",
+        "Deletes should not reach the customer; keeping them apart is what protects Ben."
+      ],
+      "takeaway": "Store each fact once, and point to it from everywhere else."
+    }
+  ]
+}

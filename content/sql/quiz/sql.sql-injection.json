@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.sql-injection",
+  "questions": [
+    {
+      "id": "sql.sql-injection.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "Why is this code dangerous?\n`query = \"SELECT * FROM customers WHERE name = '\" + name + \"'\"`",
+      "options": [
+        "A very long `name` can fill up the database's memory",
+        "`SELECT *` lets the user see too many columns",
+        "The query fails when no customer has that name",
+        "A quote in `name` can end the string and add new SQL"
+      ],
+      "answer": 3,
+      "explanation": "The database receives one piece of text and cannot tell which part the programmer wrote. A quote typed by the user closes the string early, and whatever follows is run as SQL. That can expose or change other data.",
+      "wrongNotes": [
+        "Length is not the issue; short input can already change what the query does.",
+        "Naming the columns is good practice, but the attack would still work.",
+        "No match simply gives zero rows, which is harmless.",
+        ""
+      ],
+      "takeaway": "Glue user text into SQL, and the user gets to write your query."
+    },
+    {
+      "id": "sql.sql-injection.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The app builds `... WHERE name = '<input>'` by gluing strings. Someone types `x' OR '1'='1`. What comes back?",
+      "options": [
+        "No customers, as nobody has that name",
+        "Every customer",
+        "Only customers called `x`",
+        "A syntax error, as the quotes don't match"
+      ],
+      "answer": 1,
+      "explanation": "The text becomes `WHERE name = 'x' OR '1'='1'`. The second part is always true, so the condition is true for every row. The user's text has become part of the logic of the query.",
+      "wrongNotes": [
+        "This would happen with a parameterized query, where the whole input is just a name.",
+        "",
+        "The input adds `OR '1'='1'`, which is true for every other row too.",
+        "The input is shaped so that the app's own closing quote completes it, and the SQL is valid."
+      ],
+      "takeaway": "`OR '1'='1'` is always true, so the filter lets everyone through."
+    },
+    {
+      "id": "sql.sql-injection.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why does a parameterized query stop SQL injection?",
+      "options": [
+        "The value is checked against a list of dangerous words",
+        "The value is encrypted before it reaches the database",
+        "The value is sent apart from the SQL, so it is only data",
+        "The value has its quotes removed, so it cannot break out"
+      ],
+      "answer": 2,
+      "explanation": "The SQL is sent with a placeholder, and the value travels separately. The database already knows the query's structure, so the value cannot add to it. It just looks for a customer with that odd name and finds none.",
+      "wrongNotes": [
+        "No word list is needed; even dangerous text is safe when it is never read as SQL.",
+        "Encryption protects data on the way, but a decrypted value could still be glued into SQL.",
+        "",
+        "Nothing is removed, which is why a name like `O'Brien` still works."
+      ],
+      "takeaway": "Send the question and the answer blank separately, and nobody can rewrite the question."
+    },
+    {
+      "id": "sql.sql-injection.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Users choose the column to sort by, and column names cannot be placeholders. What is the safe way to build the `ORDER BY`?",
+      "options": [
+        "Accept the name only if it is in a fixed list of allowed columns",
+        "Put the name in quotes and glue it into the query",
+        "Pass the name as a `%s` value like any other input",
+        "Remove the word `DROP` from the name, then glue it in"
+      ],
+      "answer": 0,
+      "explanation": "A placeholder can hold only a value, not a table or column name. Comparing the input with a fixed list means that only names you wrote yourself ever reach the SQL. Anything else is refused.",
+      "wrongNotes": [
+        "",
+        "A quote inside the input can end the quoted part, so this is still injection.",
+        "Placeholders are for values; the name would be treated as text, not as a column.",
+        "Attackers have many other ways, so blocking single words is not a real defence."
+      ],
+      "takeaway": "Values go in placeholders; names go through an allow-list."
+    }
+  ]
+}

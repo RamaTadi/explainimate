@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.thread-queue",
+  "questions": [
+    {
+      "id": "py.thread-queue.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A consumer thread calls `jobs.get()` on an empty `queue.Queue`. What happens?",
+      "options": [
+        "It waits until an item is put in the queue",
+        "It gets `None` back at once",
+        "It raises an error, as there is nothing to take",
+        "It keeps checking in a busy loop, using the processor"
+      ],
+      "answer": 0,
+      "explanation": "`get()` on an empty queue makes the thread sleep until something arrives. It uses no processor time while it waits, so you do not need a loop that keeps checking.",
+      "wrongNotes": [
+        "",
+        "`None` comes out only if someone put it in, often as a stop signal.",
+        "A plain list would do that on `pop`; a plain `get()` waits instead.",
+        "The waiting is built in: the thread sleeps until it is woken."
+      ],
+      "takeaway": "An empty queue puts the consumer to sleep, not into a panic."
+    },
+    {
+      "id": "py.thread-queue.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Two consumer threads share a plain list and run `if items: items.pop(0)`. Now and then one of them crashes. Why?",
+      "options": [
+        "`pop(0)` is not allowed outside the main thread",
+        "Each thread has its own copy of the list",
+        "Both can see the last item, but only one can take it",
+        "An empty list counts as true, so the check fails"
+      ],
+      "answer": 2,
+      "explanation": "The check and the `pop` are two separate steps. Another thread can take the last item between them, so the second `pop` hits an empty list. A queue makes taking an item one safe step.",
+      "wrongNotes": [
+        "Any thread can use the list; the trouble is the timing between them.",
+        "Threads share the program's memory, so there is just one list.",
+        "",
+        "An empty list counts as false; the check is right but out of date by the time of the `pop`."
+      ],
+      "takeaway": "Check, then act: someone may slip in between."
+    },
+    {
+      "id": "py.thread-queue.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A fast producer fills a queue much faster than the consumers can empty it, and memory keeps growing. What is the simplest fix?",
+      "options": [
+        "Replace the queue with a plain list",
+        "Create it with a limit, such as `Queue(maxsize=100)`",
+        "Put a `None` in the queue after every item",
+        "Add a second producer to share the work"
+      ],
+      "answer": 1,
+      "explanation": "With a `maxsize`, `put()` waits while the queue is full. The producer is slowed down to the consumers' pace, so the number of waiting items can never pass the limit.",
+      "wrongNotes": [
+        "A list has no limit either, and you would lose the safe locking.",
+        "",
+        "`None` is commonly a stop signal, so consumers would quit early and make things worse.",
+        "More producers would fill the queue even faster."
+      ],
+      "takeaway": "A full queue makes the producer wait its turn."
+    },
+    {
+      "id": "py.thread-queue.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Three consumer threads loop on `item = jobs.get()` and stop when they get `None`. How many `None` values should you put in to stop them all?",
+      "options": [
+        "One, as all of the consumers can see it",
+        "None at all, as they stop when the queue is empty",
+        "One for each job that was put in",
+        "Three, one for each consumer"
+      ],
+      "answer": 3,
+      "explanation": "Every item goes to exactly one consumer. A single `None` would stop just one thread, and the others would wait forever on the empty queue. So each consumer needs its own stop signal.",
+      "wrongNotes": [
+        "The queue does not broadcast; the first consumer to take it removes it.",
+        "An empty queue makes `get()` wait, so they would never finish.",
+        "A consumer stops at its first `None`, so the count depends on consumers, not on jobs.",
+        ""
+      ],
+      "takeaway": "One item, one taker, so one stop sign per worker."
+    }
+  ]
+}

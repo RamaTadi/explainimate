@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.aurora-serverless-global",
+  "questions": [
+    {
+      "id": "aws.aurora-serverless-global.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which statement best separates Aurora Serverless from Aurora Global Database?",
+      "options": [
+        "Serverless is for reads; Global Database is for writes",
+        "Serverless removes storage; Global Database removes compute",
+        "Serverless adjusts capacity; Global Database copies data to regions",
+        "Serverless spans several regions; Global Database spans several zones"
+      ],
+      "answer": 2,
+      "explanation": "Serverless changes how much capacity the database has as the load rises and falls. Global Database changes where the data is, by keeping copies in secondary regions. They solve different problems: one is about time, the other about distance.",
+      "wrongNotes": [
+        "Neither is split this way: Serverless handles both, and Global Database mostly adds far-away reads.",
+        "Both still use compute and storage; 'serverless' only means that capacity adjusts by itself.",
+        "",
+        "Reaching other regions is the job of Global Database, not of Serverless."
+      ],
+      "takeaway": "Serverless stretches capacity over time; Global Database stretches data over distance."
+    },
+    {
+      "id": "aws.aurora-serverless-global.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which database is the best match for Aurora Serverless?",
+      "options": [
+        "One with steady, heavy load all day and night",
+        "One that needs local reads on three continents",
+        "One that must survive the loss of a whole region",
+        "One with sudden busy periods and long quiet times"
+      ],
+      "answer": 3,
+      "explanation": "Serverless adds and removes capacity within seconds, between a minimum and maximum you set, and bills per second for what is used. That pays off when load is uneven, because you stop paying for idle capacity. With flat, heavy load there is nothing to save.",
+      "wrongNotes": [
+        "With constant load there are no quiet times to save on, so a fixed instance is usually cheaper.",
+        "Distance is solved by Global Database; adjusting capacity does not move data nearer to users.",
+        "Regional recovery needs a copy in another region, which Global Database provides.",
+        ""
+      ],
+      "takeaway": "The more uneven the load, the more Serverless saves."
+    },
+    {
+      "id": "aws.aurora-serverless-global.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An Aurora Global Database has its primary region in Mumbai and a secondary in Frankfurt. A user in Germany saves a change to their profile. Where is the write handled?",
+      "options": [
+        "In Mumbai, then the change is copied to Frankfurt",
+        "In Frankfurt, then the change is copied to Mumbai",
+        "In both regions at once, and both must confirm it",
+        "In whichever region is less busy at that moment"
+      ],
+      "answer": 0,
+      "explanation": "A Global Database has one writer region and one or more reader regions. The write travels to Mumbai, and the storage layer then copies it to Frankfurt, usually in under a second. Users in Germany gain fast reads, not fast writes.",
+      "wrongNotes": [
+        "",
+        "It seems natural to write to the nearest region, but secondary regions serve reads only.",
+        "Copying between regions is asynchronous, so a write does not wait for the other region.",
+        "Writes are not balanced by load; there is one writer region."
+      ],
+      "takeaway": "Global Database: read nearby, write at home."
+    },
+    {
+      "id": "aws.aurora-serverless-global.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "With Aurora Global Database, an unplanned loss of the primary region may lose the last moment of writes, but a planned switchover loses nothing. Why?",
+      "options": [
+        "A planned switchover copies the data twice to be safe",
+        "A planned switchover waits for the secondary to catch up",
+        "An unplanned failure deletes the secondary's latest data",
+        "An unplanned failure forces a restore from an old backup"
+      ],
+      "answer": 1,
+      "explanation": "Changes are copied asynchronously, so the secondary is usually a fraction of a second behind. In a sudden failure, writes that had not yet been copied are lost. In a planned switchover, the primary is still healthy, so the system can wait until the last change has arrived.",
+      "wrongNotes": [
+        "There is no second copy; the difference is simply waiting for the normal copying to finish.",
+        "",
+        "The secondary keeps everything it received; what is missing never arrived.",
+        "Recovery works by promoting the live secondary, not by restoring a backup."
+      ],
+      "takeaway": "Asynchronous copies are always slightly behind: a drill can wait for them, a disaster cannot."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.asg",
+  "questions": [
+    {
+      "id": "aws.asg.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does the desired capacity of an Auto Scaling group mean?",
+      "options": [
+        "The largest number of instances it may ever run",
+        "The number of instances it should be running right now",
+        "The CPU level it tries to keep on each instance",
+        "The number of zones it spreads its instances across"
+      ],
+      "answer": 1,
+      "explanation": "The group constantly compares the real number of healthy instances with the desired number and closes any gap. The minimum and maximum are the limits within which the desired number can move.",
+      "wrongNotes": [
+        "That is the maximum, which is the upper limit rather than the current goal.",
+        "",
+        "A CPU target belongs to a scaling policy, which then changes the desired number.",
+        "Zones are listed separately; desired capacity counts instances."
+      ],
+      "takeaway": "Desired is the thermostat setting; the group keeps working until reality matches it."
+    },
+    {
+      "id": "aws.asg.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A group has `min 2, desired 3, max 6`. One of its three instances fails its health check. What does the group do?",
+      "options": [
+        "Nothing, because 2 healthy instances still meet the minimum",
+        "Lowers desired to 2 so that it matches what is healthy",
+        "Terminates it and launches a replacement from the template",
+        "Launches 3 more so that the group reaches its maximum"
+      ],
+      "answer": 2,
+      "explanation": "Only two healthy instances remain, but the desired number is three. The group closes the gap by terminating the failed instance and building a new one from the launch template. No person has to rebuild anything.",
+      "wrongNotes": [
+        "The minimum is only a lower limit; the group aims for the desired number, which is 3.",
+        "The group changes the instances to fit the desired number, not the other way round.",
+        "",
+        "The maximum is a limit for growth, not a target that the group moves to after a failure."
+      ],
+      "takeaway": "Healthy count below desired? The group replaces the broken instance on its own."
+    },
+    {
+      "id": "aws.asg.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Users upload photos that a web app saves on the instance's own disk. After a quiet night with an Auto Scaling group, some photos are gone. Why?",
+      "options": [
+        "The group removed instances, and their local files went too",
+        "The load balancer deletes files when traffic is low",
+        "The launch template overwrote the files on every server",
+        "The group moved the photos to a different Availability Zone"
+      ],
+      "answer": 0,
+      "explanation": "When traffic drops, the group lowers the desired number and terminates extra instances. Anything saved only on those instances disappears with them. Uploads belong somewhere shared, such as S3, so that any instance can be thrown away safely.",
+      "wrongNotes": [
+        "",
+        "A load balancer only passes on requests and does not touch files on the servers.",
+        "The template is used to build new instances and does not rewrite running ones.",
+        "The group balances instances across zones, but it never moves data between them."
+      ],
+      "takeaway": "In an Auto Scaling group every server is disposable, so never keep the only copy on one."
+    },
+    {
+      "id": "aws.asg.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A group has `min 2, desired 6, max 6`. Traffic doubles and its scaling policy asks for 10 instances. What happens?",
+      "options": [
+        "It launches 4 more, then returns to 6 after the peak",
+        "It replaces the 6 instances with larger instance types",
+        "It launches 2 more, because the minimum is added on top",
+        "It stays at 6, because it never goes above the maximum"
+      ],
+      "answer": 3,
+      "explanation": "The desired number always stays between the minimum and the maximum, whatever the policy asks for. The group is already at 6, so it cannot grow, and the servers become overloaded. If the traffic is real, you must raise the maximum.",
+      "wrongNotes": [
+        "The maximum is a firm limit, even during a spike, so the group cannot go above it for a while.",
+        "The group launches copies of one recipe; it does not change the instance size to add power.",
+        "The minimum is a floor on the count, not a reserve that can be added to the maximum.",
+        ""
+      ],
+      "takeaway": "Maximum protects your bill, but set too low it also limits your rescue."
+    }
+  ]
+}

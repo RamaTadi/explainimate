@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.decorators-with-arguments",
+  "questions": [
+    {
+      "id": "py.decorators-with-arguments.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does `@repeat(3)` above `def hello` expand to?",
+      "options": [
+        "`hello = repeat(hello)(3)`",
+        "`hello = repeat(3, hello)`",
+        "`hello = repeat(3)(hello)`",
+        "`hello = repeat(hello, 3)`"
+      ],
+      "answer": 2,
+      "explanation": "Python first runs `repeat(3)`, which builds and returns a decorator. It then applies that decorator to `hello`. That is why there are two sets of brackets, one after the other.",
+      "wrongNotes": [
+        "The order is swapped: the settings go in first, and the function goes to the result.",
+        "This passes both at once, but Python makes two separate calls.",
+        "",
+        "A decorator does not get the function and its settings together in one call."
+      ],
+      "takeaway": "`@repeat(3)`: first make the decorator, then decorate."
+    },
+    {
+      "id": "py.decorators-with-arguments.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Someone writes `@repeat` without brackets over `hello`, where `repeat(times)` returns a decorator. What does `repeat` receive as `times`?",
+      "options": [
+        "The function `hello` itself",
+        "The default value 1",
+        "`None`, as nothing was passed",
+        "Nothing, as Python raises an error at the `@` line"
+      ],
+      "answer": 0,
+      "explanation": "`@repeat` means `hello = repeat(hello)`, so the function lands in the parameter meant for the number. `repeat` returns its inner decorator, and `hello` now points to that. The mistake shows up only later, when the calls behave oddly.",
+      "wrongNotes": [
+        "",
+        "No default was written, and Python never guesses a value for a setting.",
+        "Something was passed: `@` always hands the function to whatever follows it.",
+        "Python can't know that brackets were forgotten, so the mistake passes silently at first."
+      ],
+      "takeaway": "Forget the brackets and your function gets used as the setting."
+    },
+    {
+      "id": "py.decorators-with-arguments.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A decorator's wrapper has no `functools.wraps`. What does `hello.__name__` give after decorating `hello`?",
+      "options": [
+        "`'hello'`",
+        "`'decorator'`",
+        "`None`",
+        "`'wrapper'`"
+      ],
+      "answer": 3,
+      "explanation": "After decorating, `hello` points to the wrapper function, whose own name is `wrapper`. Logs and error messages would show that name. `functools.wraps(func)` copies the original's name and docstring onto the wrapper.",
+      "wrongNotes": [
+        "The name `hello` still works, but it now points to a different function with its own `__name__`.",
+        "The decorator only builds the wrapper; it is not what `hello` points to afterwards.",
+        "Every function made with `def` has a name; the lost item that becomes `None` is the docstring.",
+        ""
+      ],
+      "takeaway": "Without `wraps`, your function wears a badge that says \"wrapper\"."
+    }
+  ]
+}

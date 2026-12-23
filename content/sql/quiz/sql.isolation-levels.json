@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.isolation-levels",
+  "questions": [
+    {
+      "id": "sql.isolation-levels.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In one `REPEATABLE READ` transaction you read a balance of 500. Another session changes it to 400 and commits. You read the balance again. What do you see?",
+      "options": [
+        "500",
+        "400",
+        "An error, as the row was changed",
+        "Nothing, as your read waits for the other session"
+      ],
+      "answer": 0,
+      "explanation": "Repeatable read takes one snapshot, a frozen view of the committed data, at the transaction's first query. Every later read uses that same view. The change to 400 becomes visible once you start a new transaction.",
+      "wrongNotes": [
+        "",
+        "That is what the default, read committed, would show, because it looks afresh for each statement.",
+        "Reading is safe because of the snapshot; an error would come if you tried to update that row.",
+        "The other session has already committed, and your read uses your own snapshot."
+      ],
+      "takeaway": "Repeatable read: one photo at the start, and you look at that photo until the end."
+    },
+    {
+      "id": "sql.isolation-levels.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does read committed, PostgreSQL's default level, guarantee about each statement?",
+      "options": [
+        "It sees data committed before the transaction started",
+        "It sees the latest data, committed or not",
+        "It sees data committed before that statement started",
+        "It sees the same data as the statement before it"
+      ],
+      "answer": 2,
+      "explanation": "Read committed takes a fresh view for every statement and includes only committed data. That prevents dirty reads. Two statements in one transaction can still see different values if someone commits in between.",
+      "wrongNotes": [
+        "One view for the whole transaction is what repeatable read provides.",
+        "Uncommitted data would be a dirty read, which this level prevents.",
+        "",
+        "Another session may commit between two statements, so they can see different data."
+      ],
+      "takeaway": "Read committed: only finished work, but a fresh look every time."
+    },
+    {
+      "id": "sql.isolation-levels.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "After switching to `SERIALIZABLE`, an application sometimes gets \"could not serialize access due to concurrent update\". What should it do?",
+      "options": [
+        "Catch the error and repeat only the failed statement",
+        "Catch the error and run the whole transaction again",
+        "Ignore the error, as the update was still saved",
+        "Report a bug, as strict levels should prevent conflicts"
+      ],
+      "answer": 1,
+      "explanation": "At the strict levels, PostgreSQL will not silently overwrite a row that changed after your snapshot. It stops your transaction instead. Running it again from the start gives it a fresh snapshot, and its decisions are based on current data.",
+      "wrongNotes": [
+        "The earlier reads came from an outdated snapshot, so the transaction must start over.",
+        "",
+        "The transaction was stopped, so none of its changes are kept.",
+        "Stopping one transaction is precisely how a strict level keeps the result correct."
+      ],
+      "takeaway": "Stricter isolation comes with homework: be ready to retry."
+    },
+    {
+      "id": "sql.isolation-levels.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A long report runs several queries that must all agree with one another. Other sessions keep changing the data. Which level is the simplest one that fits in PostgreSQL?",
+      "options": [
+        "Read committed, as each of its queries sees committed data",
+        "Read uncommitted, as the report never has to wait",
+        "Serializable, as only the strictest level is ever consistent",
+        "Repeatable read, as all its queries share one snapshot"
+      ],
+      "answer": 3,
+      "explanation": "The report needs a single consistent picture of the data. Repeatable read takes one snapshot at the first query and uses it throughout, so changes made meanwhile are not seen. Stricter is not automatically better, since it can cost more retries.",
+      "wrongNotes": [
+        "Each query gets its own view, so later totals may not match earlier ones.",
+        "In PostgreSQL this behaves like read committed, so the queries can still disagree.",
+        "It would work, but a stable snapshot already gives one consistent picture for a report.",
+        ""
+      ],
+      "takeaway": "A report that must add up needs one frozen picture, so use repeatable read."
+    }
+  ]
+}

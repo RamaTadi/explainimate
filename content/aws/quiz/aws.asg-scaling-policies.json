@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.asg-scaling-policies",
+  "questions": [
+    {
+      "id": "aws.asg-scaling-policies.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which scaling policy works like a thermostat, where you only choose a metric and the value it should stay near?",
+      "options": [
+        "Scheduled scaling",
+        "Step scaling",
+        "Target tracking",
+        "Manual scaling"
+      ],
+      "answer": 2,
+      "explanation": "With target tracking you say, for example, \"keep average CPU at 50%\". The group adds instances when the metric is above the target and removes them when it is below, roughly in proportion. It is the usual default because there are no steps to tune.",
+      "wrongNotes": [
+        "A schedule changes capacity at set times and does not look at any metric.",
+        "Step scaling does watch a metric, but you must write each threshold and the amount to add or remove.",
+        "",
+        "Changing the number by hand means you react yourself, with no automatic rule at work."
+      ],
+      "takeaway": "Target tracking: set the temperature and let the system work out the heating."
+    },
+    {
+      "id": "aws.asg-scaling-policies.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Target tracking aims for 50% average CPU. A group of 5 instances is running at 80%. About how many instances will it move to?",
+      "options": [
+        "8",
+        "6",
+        "10",
+        "30"
+      ],
+      "answer": 0,
+      "explanation": "The total work is about 5 x 80 = 400 units of CPU. To bring each instance down to 50, you need 400 / 50 = 8 instances. Target tracking adjusts capacity in roughly this proportion.",
+      "wrongNotes": [
+        "",
+        "Adding one at a time ignores proportion: 6 instances would still run at about 67%.",
+        "Doubling would be right at 100% CPU, but at 80% it would leave the instances near 40%.",
+        "The gap of 30 is in percentage points of CPU, not a number of instances."
+      ],
+      "takeaway": "New count is about current count x actual / target."
+    },
+    {
+      "id": "aws.asg-scaling-policies.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "An app gets a big rush every weekday at 9:00 and also occasional surprise spikes. With target tracking alone, the first minutes after 9:00 are slow. What is the best change?",
+      "options": [
+        "Replace it with a schedule that adds capacity before 9:00",
+        "Keep it and add a schedule that raises capacity before 9:00",
+        "Replace it with step scaling that adds more at each step",
+        "Keep it and lower the maximum so that it reacts sooner"
+      ],
+      "answer": 1,
+      "explanation": "Target tracking reacts only after load has risen, and new instances take minutes to boot. A schedule has servers ready before the known rush, but it cannot see surprises. Together, each covers what the other misses.",
+      "wrongNotes": [
+        "This fixes the 9:00 rush, but a schedule cannot see the surprise spikes.",
+        "",
+        "Step scaling also waits for the metric to rise, so new servers would still arrive late at 9:00.",
+        "The maximum only limits growth; lowering it does not speed anything up and may make the rush worse."
+      ],
+      "takeaway": "Schedule for the rush you know about; track a target for the one you don't."
+    }
+  ]
+}

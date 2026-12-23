@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.circular-imports",
+  "questions": [
+    {
+      "id": "py.circular-imports.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`app.py` starts with `from users import greet`, and `users.py` starts with `from app import name`. `name` is defined lower down in `app.py`. Why does `import app` fail?",
+      "options": [
+        "The two files import each other in an endless loop",
+        "Python forbids two modules from importing each other",
+        "`name` is private to `app.py` until it is exported",
+        "`users` asks for `name` before that line of `app` has run"
+      ],
+      "answer": 3,
+      "explanation": "Python puts an empty `app` module in its cache first, then runs `app.py` from the top. Line 1 pauses `app` to load `users`, which asks for `name` right away. It finds the half-loaded `app` in the cache, and `name` isn't there yet, so the import fails.",
+      "wrongNotes": [
+        "Python doesn't loop: `app` is already in its cache of loaded modules, so it isn't run a second time.",
+        "There is no such rule; a cycle can even work if nobody needs a name before it exists.",
+        "Python has no export step: any name at the top level of a module can be imported once its line has run.",
+        ""
+      ],
+      "takeaway": "In a circular import, you're asking for a dish that is still on the recipe's next line."
+    },
+    {
+      "id": "py.circular-imports.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "`app` and `users` import each other because both need the function `name`. What is usually the best fix?",
+      "options": [
+        "Move `name` to a third module that both import",
+        "Copy `name` into both files",
+        "Wrap both imports in `try` / `except`",
+        "Import `app` twice so that it loads fully"
+      ],
+      "answer": 0,
+      "explanation": "Putting the shared code in its own module, say `names.py`, breaks the cycle: `app` and `users` both depend on `names`, and it depends on neither. Every module can then load fully before anyone needs it. A cycle is usually a sign that shared code is in the wrong place.",
+      "wrongNotes": [
+        "",
+        "This does remove the cycle, but now there are two versions to keep in step by hand.",
+        "Hiding the error doesn't make `name` available, so the code fails later when it is used.",
+        "A module already in the cache isn't run again, so a second import changes nothing."
+      ],
+      "takeaway": "Two modules tangled together? Pull the shared piece out into a third."
+    },
+    {
+      "id": "py.circular-imports.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "In `users.py`, replacing `from app import name` with `import app` and calling `app.name()` inside `greet` makes the circular import work. Why?",
+      "options": [
+        "`import app` runs `app.py` again from the start",
+        "`import app` waits until `app.py` has finished loading",
+        "`name` is looked up only when `greet` is called",
+        "`import app` copies all names from `app` into `users`"
+      ],
+      "answer": 2,
+      "explanation": "`from app import name` needs `name` to exist at that very moment, while `app` is half-loaded. `import app` only takes the module object, which is already in the cache. The lookup `app.name` happens later, when `greet` runs, and by then `app` has finished loading.",
+      "wrongNotes": [
+        "The module is already in the cache, so Python hands back the same half-loaded object without re-running it.",
+        "It can't wait: `app` is itself paused until `users` has loaded, so it returns the half-loaded module at once.",
+        "",
+        "It only gives you the module object; each name is looked up on it when you use it."
+      ],
+      "takeaway": "`from x import y` needs `y` now; `x.y` inside a function needs it only when called."
+    }
+  ]
+}

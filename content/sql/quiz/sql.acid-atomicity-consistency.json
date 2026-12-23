@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.acid-atomicity-consistency",
+  "questions": [
+    {
+      "id": "sql.acid-atomicity-consistency.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Asha has 500 and Ben has 200. A transaction debits 100 from Asha, then the server crashes before it can credit Ben or commit. What are the balances after the restart?",
+      "options": [
+        "Asha 400, Ben 200",
+        "Asha 400, Ben 300",
+        "Asha 500, Ben 200",
+        "Asha 500, Ben 300"
+      ],
+      "answer": 2,
+      "explanation": "Atomicity means a transaction's changes happen completely or not at all. The debit was never committed, so on restart the database undoes it. Both accounts return to the state before `BEGIN`.",
+      "wrongNotes": [
+        "This assumes a finished statement is kept, but nothing in a transaction is final until it commits.",
+        "The database does not finish your transfer for you; it can only keep or undo what the transaction did.",
+        "",
+        "This keeps half of a transfer, which is exactly what atomicity makes impossible."
+      ],
+      "takeaway": "Atomic means unsplittable: the whole transfer happens, or none of it does."
+    },
+    {
+      "id": "sql.acid-atomicity-consistency.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`balance` has the rule `CHECK (balance >= 0)` and Asha has 500. In PostgreSQL, a transaction tries to subtract 600 from Asha. What happens?",
+      "options": [
+        "The update is refused, and the transaction can only be rolled back",
+        "The balance is set to 0, the lowest value that the rule allows",
+        "The balance becomes -100, and a warning is written to the log",
+        "The update is skipped, and the later statements commit as normal"
+      ],
+      "answer": 0,
+      "explanation": "Consistency means a transaction may only end in a state where every declared rule holds. A balance of -100 breaks the `CHECK`, so the statement fails with an error. PostgreSQL then marks the whole transaction as failed, and `ROLLBACK` returns everything to its earlier valid state.",
+      "wrongNotes": [
+        "",
+        "A `CHECK` never adjusts a value to fit; it only accepts or rejects the change.",
+        "Constraints are enforced, not advisory, so an invalid row is never stored.",
+        "In PostgreSQL an error fails the whole transaction, so later statements are refused until you roll back."
+      ],
+      "takeaway": "Break a declared rule and the whole transaction goes down with it."
+    },
+    {
+      "id": "sql.acid-atomicity-consistency.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A buggy transfer takes 100 from Asha but credits Ben 1,000, then commits. The only rule on the table is `CHECK (balance >= 0)`. Why did the database allow it?",
+      "options": [
+        "Atomicity failed, because the two updates used different amounts",
+        "Constraints are only checked on debits, so the credit was missed",
+        "The commit came too early, before the constraints were checked",
+        "No declared rule was broken, so the database saw a valid change"
+      ],
+      "answer": 3,
+      "explanation": "The database can only enforce rules it knows about. \"Money is moved, not created\" was never declared as a constraint, so it depends on the transaction debiting and crediting equal amounts. Both balances are zero or more, so every declared rule passes while the data is still wrong.",
+      "wrongNotes": [
+        "Atomicity only promises that both updates happen or neither does, and here both did.",
+        "Constraints are checked on every change; 1,200 simply satisfies `balance >= 0`.",
+        "The rules were checked and passed, because no balance went below zero.",
+        ""
+      ],
+      "takeaway": "The database guards the rules you declared, not the rules you had in mind."
+    },
+    {
+      "id": "sql.acid-atomicity-consistency.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Several apps and scripts write to the same `accounts` table. Where is the best place to put the rule \"no balance may be negative\"?",
+      "options": [
+        "In the main app, as a check before each update",
+        "In the database, as a constraint on the column",
+        "In a weekly report that lists the bad balances",
+        "In a shared document that all the teams must read"
+      ],
+      "answer": 1,
+      "explanation": "A constraint is checked by the database on every change, no matter which program sent it. Application code protects only the path that runs it. That is why important rules should be declared in the database whenever they can be.",
+      "wrongNotes": [
+        "The other apps and scripts never run that check, so they could still write a negative balance.",
+        "",
+        "A report finds broken data after the fact; it does not stop it from being stored.",
+        "Written guidance is not enforced, so one forgotten check is enough to corrupt the data."
+      ],
+      "takeaway": "Put the guard at the vault door, not at one of the many entrances."
+    }
+  ]
+}

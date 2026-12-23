@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.context-managers",
+  "questions": [
+    {
+      "id": "py.context-managers.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Why is `with open('data.txt') as f:` preferred over calling `open` and later `f.close()`?",
+      "options": [
+        "The file is read faster, as it stays in memory",
+        "The file is created if it does not exist yet",
+        "Errors while reading the file are hidden from the user",
+        "The file is closed even if the code in between fails"
+      ],
+      "answer": 3,
+      "explanation": "`with` ties the clean-up to the end of the block. However the block ends, by finishing, by an error or by a `return`, the file is closed. With a manual `close()`, an error before that line means it never runs.",
+      "wrongNotes": [
+        "`with` changes when the file is closed, not how fast it is read.",
+        "Creating a file depends on the mode you open it with, not on `with`.",
+        "`with` cleans up after an error but does not hide it; the error still continues.",
+        ""
+      ],
+      "takeaway": "`with` closes the door behind you, even if you leave in a hurry."
+    },
+    {
+      "id": "py.context-managers.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`work()` raises an error here, and from then on other threads wait forever. Why?\n```python\nlock.acquire()\nwork()\nlock.release()\n```",
+      "options": [
+        "The error released the lock twice, which broke it",
+        "The error skipped `release()`, so the lock is still held",
+        "`acquire()` should have come after `work()`",
+        "`work()` needs a lock of its own to handle errors"
+      ],
+      "answer": 1,
+      "explanation": "An error stops the normal flow at `work()`, so the next line never runs. The lock stays held, and every thread that wants it waits. `with lock:` would release it when the block ends, error or not.",
+      "wrongNotes": [
+        "Nothing released it even once, because the program left before reaching `release()`.",
+        "",
+        "Then the work would run without protection; the order is right, but the clean-up is not guaranteed.",
+        "A second lock would not release the first one, which is the one others wait for."
+      ],
+      "takeaway": "If clean-up is just the next line, an error can jump over it."
+    },
+    {
+      "id": "py.context-managers.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What is true after this function returns?\n```python\ndef first_line():\n    with open('data.txt') as f:\n        return f.readline()\n```",
+      "options": [
+        "The line is returned but the file stays open",
+        "Nothing is returned, as the file closed first",
+        "The line is returned and the file is closed",
+        "An error is raised, as `return` can't be used in `with`"
+      ],
+      "answer": 2,
+      "explanation": "`f.readline()` runs first and gives a string. The `return` then ends the block, so `with` closes the file on the way out. The string is a normal value and does not need the open file any more.",
+      "wrongNotes": [
+        "A `return` leaves the block, and leaving the block in any way triggers the clean-up.",
+        "The line is read before the file closes, and that text stays available afterwards.",
+        "",
+        "Returning from inside a `with` block is allowed and common."
+      ],
+      "takeaway": "Every way out of a `with` block passes through the clean-up."
+    },
+    {
+      "id": "py.context-managers.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Which job is the best fit for a `with` statement?",
+      "options": [
+        "Changing a setting briefly, then putting the old one back",
+        "Repeating a step until a condition becomes false",
+        "Choosing which of two blocks of code should run",
+        "Trying a risky step and continuing if it fails"
+      ],
+      "answer": 0,
+      "explanation": "A `with` statement has three steps: set up, run the block, clean up. Anything that must be closed, released or restored fits that shape. Restoring a setting is a clean-up step that must happen even after an error.",
+      "wrongNotes": [
+        "",
+        "`with` runs its block once; repeating is the job of a loop.",
+        "`with` always runs its one block, while choosing is what `if` is for.",
+        "`with` cleans up but lets the error continue; handling it is the job of `try`/`except`."
+      ],
+      "takeaway": "Must it be closed, released or restored? Use `with`."
+    }
+  ]
+}

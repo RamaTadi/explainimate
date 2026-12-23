@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.date-time-functions",
+  "questions": [
+    {
+      "id": "sql.date-time-functions.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Your orders cover two years. Why group a monthly report by `DATE_TRUNC('month', ordered_on)` and not by `EXTRACT(MONTH FROM ordered_on)`?",
+      "options": [
+        "`EXTRACT` returns text, which cannot be used for grouping",
+        "`EXTRACT` gives each day its own group, not each month",
+        "`EXTRACT` puts January of both years into one group",
+        "`EXTRACT` rounds late dates up into the following month"
+      ],
+      "answer": 2,
+      "explanation": "`EXTRACT(MONTH ...)` returns only the month number, so January 2025 and January 2026 both become 1. `DATE_TRUNC` rounds a date down to the first day of its month and keeps the year. Each calendar month therefore gets a group of its own.",
+      "wrongNotes": [
+        "It returns a number such as 1, and numbers can be grouped without trouble.",
+        "It returns the month number, so all the days of a month do share one value.",
+        "",
+        "It simply reads the month part; there is no rounding at all."
+      ],
+      "takeaway": "EXTRACT forgets the year; DATE_TRUNC keeps it."
+    },
+    {
+      "id": "sql.date-time-functions.mcq2",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Today is 2026-02-15. Which orders pass `WHERE ordered_on >= CURRENT_DATE - INTERVAL '7 days'`?",
+      "options": [
+        "Orders from 2026-02-08 onwards",
+        "Orders from before 2026-02-08",
+        "Orders from exactly 2026-02-08",
+        "Orders from 2026-02-22 onwards"
+      ],
+      "answer": 0,
+      "explanation": "`CURRENT_DATE` is today, and subtracting seven days gives 2026-02-08. The `>=` keeps every order on or after that day. Because the limit is worked out from today's date, the query stays correct whenever it runs.",
+      "wrongNotes": [
+        "",
+        "`>=` keeps the dates on or after the limit, not the ones before it.",
+        "Only `=` would pick a single day; `>=` keeps everything from there on.",
+        "Subtracting an interval moves back in time; adding one would give 22 February."
+      ],
+      "takeaway": "Today minus an interval gives you a window that moves along with time."
+    },
+    {
+      "id": "sql.date-time-functions.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does `DATE_TRUNC('month', ...)` turn 2026-02-11 into?",
+      "options": [
+        "2, the month's number",
+        "2026-02-28, at midnight",
+        "2026-02, with no day",
+        "2026-02-01, at midnight"
+      ],
+      "answer": 3,
+      "explanation": "`DATE_TRUNC` rounds a date down to the start of the chosen unit. For a month, that is its first day, shown with a midnight time because the result is a timestamp. All dates in February 2026 give this same value, which makes it ideal for grouping.",
+      "wrongNotes": [
+        "`EXTRACT` gives a number; `DATE_TRUNC` gives back a point in time.",
+        "Truncating always goes down to the start of the month, never up to the end.",
+        "The result is still a full timestamp, so it needs a day, and that day is the first.",
+        ""
+      ],
+      "takeaway": "DATE_TRUNC rewinds the clock to the start of the month."
+    },
+    {
+      "id": "sql.date-time-functions.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A query for \"orders from the last 7 days\" worked last month but now returns far too many rows. It says `WHERE ordered_on >= '2026-01-10'`. What is the best fix?",
+      "options": [
+        "Compare with a newer date, such as `'2026-02-10'`",
+        "Compare with `CURRENT_DATE - INTERVAL '7 days'`",
+        "Compare with `EXTRACT(DAY FROM ordered_on) >= 7`",
+        "Compare with `CURRENT_DATE + INTERVAL '7 days'`"
+      ],
+      "answer": 1,
+      "explanation": "A typed-in date stays still while the calendar moves on, so the window grows each day. `CURRENT_DATE` is worked out each time the query runs. Subtracting an interval from it always gives a limit seven days back.",
+      "wrongNotes": [
+        "This works today, but the same problem comes back next week.",
+        "",
+        "This keeps days 7 to 31 of every month, not the most recent week.",
+        "Adding moves the limit into the future, so past orders are all dropped."
+      ],
+      "takeaway": "A typed-in date gets old; CURRENT_DATE never does."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.long-transactions-and-bloat",
+  "questions": [
+    {
+      "id": "sql.long-transactions-and-bloat.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does `VACUUM` do in PostgreSQL?",
+      "options": [
+        "It marks the space of dead row versions as free for reuse",
+        "It ends transactions that have been open for too long",
+        "It deletes rows that no query has read for a long time",
+        "It copies each table to a smaller file every time it runs"
+      ],
+      "answer": 0,
+      "explanation": "An `UPDATE` or `DELETE` leaves an old row version behind. Once no transaction can need it, it is a dead row that only wastes space. `VACUUM` finds such rows and frees their space for new ones.",
+      "wrongNotes": [
+        "",
+        "Ending idle sessions is done with a timeout setting, not by `VACUUM`.",
+        "It never touches live data; it cleans up only old versions nobody can need.",
+        "Normal `VACUUM` frees space inside the file; shrinking it takes a full rewrite."
+      ],
+      "takeaway": "VACUUM frees the shelves inside the building; it doesn't make the building smaller."
+    },
+    {
+      "id": "sql.long-transactions-and-bloat.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A report transaction has been open for an hour, and it only reads. Meanwhile a busy `orders` table keeps growing, although autovacuum runs. Why?",
+      "options": [
+        "The report's reads leave dead rows behind that pile up",
+        "The report has locked `orders`, so autovacuum cannot run",
+        "Versions that died since the report began must be kept for it",
+        "Autovacuum skips busy tables until the traffic has stopped"
+      ],
+      "answer": 2,
+      "explanation": "`VACUUM` may remove a dead version only if no open transaction could still need it. Its cut-off is the start of the oldest open transaction. Everything that has died since then must stay, so each update adds to the pile.",
+      "wrongNotes": [
+        "Reading creates no dead rows; the updates from other sessions do.",
+        "A plain read does not lock the rows, and autovacuum does run; it just may not remove these versions.",
+        "",
+        "It works on busy tables all the time, which normally keeps their size steady."
+      ],
+      "takeaway": "The oldest open transaction holds the bin lid shut for everyone."
+    },
+    {
+      "id": "sql.long-transactions-and-bloat.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "The hour-long transaction finally ends, and `VACUUM` runs. What usually happens to the bloated table?",
+      "options": [
+        "The dead space is returned, and the file shrinks to its old size",
+        "The dead space can be reused, but the file stays about as large",
+        "The dead rows stay for good, as they died while it was open",
+        "The dead rows become live again, as nothing is using them now"
+      ],
+      "answer": 1,
+      "explanation": "Once no open transaction needs them, `VACUUM` can clear all those dead versions at once. Their space is marked free inside the table's file, and new rows fill it. The file itself normally keeps its size.",
+      "wrongNotes": [
+        "Freed space normally stays inside the file; only a full rewrite shrinks it.",
+        "",
+        "They were kept only while they might be needed, and now they can be removed.",
+        "A replaced version never comes back; it can only be cleaned up."
+      ],
+      "takeaway": "Bloat clears up inside the file, but the file rarely gives the space back."
+    },
+    {
+      "id": "sql.long-transactions-and-bloat.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Code opens a transaction, updates an order, calls a payment service that may take a minute, and then commits. What is the best change?",
+      "options": [
+        "Run `VACUUM` straight after the call to clear all of the dead rows",
+        "Replace the `UPDATE` with a `DELETE` followed by a new `INSERT`",
+        "Leave it as it is, since an idle transaction does no harm",
+        "Make the slow call outside the transaction and keep the transaction short"
+      ],
+      "answer": 3,
+      "explanation": "While the transaction is open, it holds its row locks and forces the database to keep versions that died after it began. The payment call needs neither. Moving it outside leaves a transaction that lasts only milliseconds.",
+      "wrongNotes": [
+        "`VACUUM` cannot remove versions that an open transaction might need, and locks stay held too.",
+        "A deleted row also leaves a dead version, and the transaction is just as long.",
+        "Even an idle one keeps its locks and stops dead rows from being cleaned up.",
+        ""
+      ],
+      "takeaway": "Open late, commit early, and do your waiting outside."
+    }
+  ]
+}

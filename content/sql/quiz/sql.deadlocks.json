@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.deadlocks",
+  "questions": [
+    {
+      "id": "sql.deadlocks.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "How is a deadlock different from ordinary waiting for a lock?",
+      "options": [
+        "In a deadlock the wait is long, but it ends at the next commit",
+        "In a deadlock each waits for the other, so waiting never ends",
+        "In a deadlock the lock is lost, so both transactions carry on",
+        "In a deadlock both transactions want to read the very same row"
+      ],
+      "answer": 1,
+      "explanation": "Ordinary waiting ends when the lock holder commits. In a deadlock, T1 waits for T2 while T2 waits for T1, which forms a cycle. Neither can finish, so the database has to break the cycle by stopping one of them.",
+      "wrongNotes": [
+        "Neither side can reach its commit, because each is stuck waiting for the other.",
+        "",
+        "No lock is lost; both locks are firmly held, and that is the trouble.",
+        "Two transactions just want locks held by each other; plain reading is not the cause."
+      ],
+      "takeaway": "A queue moves on by itself; a circle never does."
+    },
+    {
+      "id": "sql.deadlocks.mcq2",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Transfers sometimes deadlock: one goes from account 1 to 2 while another goes from 2 to 1. Which change prevents the cycle?",
+      "options": [
+        "Always update the sender's account first",
+        "Wait longer before giving up on a lock",
+        "Put both transfers in longer transactions",
+        "Always update the account with the lower id first"
+      ],
+      "answer": 3,
+      "explanation": "With one agreed order, both transfers try to lock account 1 first. The second one waits right there, while it holds nothing that the first one needs. With no lock held on the other side, a cycle cannot form.",
+      "wrongNotes": [
+        "That is what causes it: the two transfers have different senders, so they lock in opposite orders.",
+        "Waiting longer cannot help, because a cycle never clears by itself.",
+        "Longer transactions hold their locks for longer, which makes clashes more likely.",
+        ""
+      ],
+      "takeaway": "If everyone picks up locks in the same order, nobody gets stuck in a circle."
+    },
+    {
+      "id": "sql.deadlocks.mcq3",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "PostgreSQL detects a deadlock between T1 and T2. What happens next?",
+      "options": [
+        "One is rolled back with an error, and the other continues",
+        "Both are rolled back, and the server has to be restarted",
+        "Both are committed, and the data has to be checked by hand",
+        "One is paused, and it carries on by itself a little later"
+      ],
+      "answer": 0,
+      "explanation": "The database breaks the cycle by aborting one transaction with `ERROR: deadlock detected`. Its changes are rolled back and its locks are released, so the other one can go on and commit. The application should catch the error and retry the aborted one.",
+      "wrongNotes": [
+        "",
+        "Stopping one is enough to break the cycle, and the server keeps running.",
+        "Nothing is corrupted, because the stopped transaction is fully undone.",
+        "It is aborted, not paused, so the application must run it again."
+      ],
+      "takeaway": "The database picks a victim; your code gives it a second try."
+    }
+  ]
+}

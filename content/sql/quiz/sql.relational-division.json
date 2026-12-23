@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.relational-division",
+  "questions": [
+    {
+      "id": "sql.relational-division.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which question is a \"relational division\" question?",
+      "options": [
+        "Which customers bought every product?",
+        "Which customers bought any product?",
+        "How many products did each customer buy?",
+        "What share of all sales is each product?"
+      ],
+      "answer": 0,
+      "explanation": "Relational division finds the rows that are linked to every member of a set. The clue is the word \"all\" or \"every\". A customer qualifies only if their products contain the whole product list.",
+      "wrongNotes": [
+        "",
+        "\"Any\" needs only one matching purchase, so a simple join or EXISTS is enough.",
+        "This is ordinary grouping and counting, with no full set to compare against.",
+        "This divides numbers; relational division is about matching a whole set."
+      ],
+      "takeaway": "Hear \"every\" or \"all\"? Compare the count of what they have with the full count."
+    },
+    {
+      "id": "sql.relational-division.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "There are 3 products. Customer 2 bought Pen twice and Mug once, yet this lists them as having bought every product. Why?\n`GROUP BY customer_id HAVING COUNT(*) = (SELECT COUNT(*) FROM products)`",
+      "options": [
+        "`HAVING` runs before the rows are grouped",
+        "The subquery counts purchases, not products",
+        "`COUNT(*)` counts purchase rows, so the repeat fills the gap",
+        "`COUNT(*)` skips products they did not buy"
+      ],
+      "answer": 2,
+      "explanation": "Customer 2 has 3 purchase rows but only 2 different products. `COUNT(*)` gives 3, which happens to equal the number of products. `COUNT(DISTINCT product)` gives 2, so the customer is correctly left out.",
+      "wrongNotes": [
+        "HAVING runs after grouping, which is why it can test a count for each customer.",
+        "It counts rows of `products`, which is the correct total of 3.",
+        "",
+        "No rows exist for those products; the error is counting the same product twice."
+      ],
+      "takeaway": "Count different products, not purchases: two pens don't make a mug."
+    },
+    {
+      "id": "sql.relational-division.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Which sentence means the same as \"this customer bought every product\"?",
+      "options": [
+        "There is no customer who did not buy this product",
+        "There is no product that this customer did not buy",
+        "There is a product that this customer did buy",
+        "There is no product that this customer bought twice"
+      ],
+      "answer": 1,
+      "explanation": "\"Every\" can be turned into \"none missing\". This is the idea behind the version with two nested `NOT EXISTS` checks: keep a customer when no product lacks a purchase by them. The counting version gives the same answer and is easier to read.",
+      "wrongNotes": [
+        "This turns it around: it describes a product that everyone bought.",
+        "",
+        "One purchase would be enough for this, which means \"some\", not \"every\".",
+        "This is about repeat purchases, and says nothing about missing products."
+      ],
+      "takeaway": "\"Has them all\" is the same as \"is missing none\"."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.aggregate-functions",
+  "questions": [
+    {
+      "id": "sql.aggregate-functions.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A table has 5 employees. How many rows does `SELECT COUNT(*), SUM(salary), MAX(salary) FROM employees;` return?",
+      "options": [
+        "3",
+        "5",
+        "15",
+        "1"
+      ],
+      "answer": 3,
+      "explanation": "An aggregate function reads all the rows and gives back one value. Several aggregates in one `SELECT` sit side by side as columns of the same row. With no `GROUP BY`, the whole table is one group, so one row comes out.",
+      "wrongNotes": [
+        "Three functions give three columns, not three rows.",
+        "That is what a per-row function such as `UPPER(name)` would return; aggregates collapse the rows.",
+        "The functions are not run once per row and listed; each one produces a single value in total.",
+        ""
+      ],
+      "takeaway": "Aggregates squash rows into one; extra aggregates add columns, not rows."
+    },
+    {
+      "id": "sql.aggregate-functions.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Why does PostgreSQL reject `SELECT name, MAX(salary) FROM employees;` on a table with 5 employees?",
+      "options": [
+        "`MAX` must be written before any plain column in the `SELECT`",
+        "There are 5 names but one maximum, and it cannot pick a name",
+        "`MAX` only accepts a column that has been sorted beforehand",
+        "`name` is text, and text cannot appear beside a number"
+      ],
+      "answer": 1,
+      "explanation": "`MAX(salary)` collapses all the rows into one value, while `name` still has one value per row. One output row cannot hold five names, and the database will not guess which one you mean. Splitting rows into groups with `GROUP BY` is how you mix the two.",
+      "wrongNotes": [
+        "The order of the columns makes no difference; the clash is many values against one.",
+        "",
+        "`MAX` keeps the largest value seen so far, so it needs no sorting.",
+        "Rows mix text and number columns all the time, so the types are not the problem."
+      ],
+      "takeaway": "One maximum, five names: the database refuses to guess who you mean."
+    },
+    {
+      "id": "sql.aggregate-functions.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A table has 5 employees. How do the results of `SELECT UPPER(name) ...` and `SELECT MIN(name) ...` differ?",
+      "options": [
+        "`UPPER` gives 1 row, and `MIN` gives 5 rows",
+        "Both give 5 rows, one for each employee",
+        "`UPPER` gives 5 rows, and `MIN` gives 1 row",
+        "`UPPER` gives 5 rows, and `MIN` fails on text"
+      ],
+      "answer": 2,
+      "explanation": "`UPPER` is a scalar function: it takes one row's value and returns one value for that row. `MIN` is an aggregate: it reads the whole column and returns a single value. For text, the smallest means first in alphabetical order.",
+      "wrongNotes": [
+        "This is reversed: the scalar function answers per row, the aggregate once for all rows.",
+        "`MIN` compares all the names and returns only the first in alphabetical order.",
+        "",
+        "`MIN` and `MAX` work on text and dates too, not only on numbers."
+      ],
+      "takeaway": "Scalar: one in, one out. Aggregate: many in, one out."
+    },
+    {
+      "id": "sql.aggregate-functions.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You need the date of the first order ever placed, from the `ordered_on` column. Which query gives it?",
+      "options": [
+        "`SELECT MIN(ordered_on) FROM orders;`",
+        "`SELECT COUNT(ordered_on) FROM orders;`",
+        "`SELECT MAX(ordered_on) FROM orders;`",
+        "`SELECT AVG(ordered_on) FROM orders;`"
+      ],
+      "answer": 0,
+      "explanation": "`MIN` returns the smallest value in a column, and for dates the smallest is the earliest. The function keeps the earliest date seen so far while it goes through the rows. When the rows run out, that one date is the answer.",
+      "wrongNotes": [
+        "",
+        "`COUNT` tells you how many dates there are, not which one is first.",
+        "For dates the largest value is the latest, so this returns the newest order's date.",
+        "An average is a middle point of numbers, not the earliest value."
+      ],
+      "takeaway": "For dates, MIN is the earliest and MAX is the latest."
+    }
+  ]
+}

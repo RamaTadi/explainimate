@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.not-null-check-default",
+  "questions": [
+    {
+      "id": "sql.not-null-check-default.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A table has `amount NUMERIC(10,2) CHECK (amount > 0)` and no other rule on `amount`. You insert a row with `amount` set to `NULL`. What happens?",
+      "options": [
+        "The row is rejected, because NULL is not above 0",
+        "The row is stored with an amount of 0",
+        "The row is stored with a NULL amount",
+        "The row is stored, but the CHECK is switched off"
+      ],
+      "answer": 2,
+      "explanation": "`NULL > 0` is neither true nor false: it is unknown, because NULL means the value is not known. A CHECK rejects a row only when its condition is false, so unknown passes. Add `NOT NULL` as well if an amount is required.",
+      "wrongNotes": [
+        "This treats NULL as failing the test, but the comparison is unknown rather than false, and CHECK rejects only false.",
+        "NULL is not zero, and a CHECK only judges values; it never replaces them.",
+        "",
+        "Letting one NULL through does not disable the rule; the next row with -5 is still rejected."
+      ],
+      "takeaway": "CHECK throws out only a definite \"false\"; a NULL \"don't know\" walks right through."
+    },
+    {
+      "id": "sql.not-null-check-default.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A table has `ordered_on DATE DEFAULT CURRENT_DATE`. An app sends an insert that lists `ordered_on` and gives it the value `NULL`. What is stored in that column?",
+      "options": [
+        "NULL",
+        "Today's date",
+        "Nothing, the insert fails",
+        "An empty string"
+      ],
+      "answer": 0,
+      "explanation": "DEFAULT fills in a value only when the insert does not mention the column at all. Writing `NULL` explicitly counts as giving a value, so the database stores NULL. To forbid that, add `NOT NULL` to the column.",
+      "wrongNotes": [
+        "",
+        "DEFAULT is not a NULL replacer; it acts only when the insert leaves the column out.",
+        "The column has no NOT NULL rule, so a NULL is allowed here.",
+        "NULL is its own marker for a missing value and is not turned into empty text."
+      ],
+      "takeaway": "DEFAULT fills silence, not NULL: leave the column out to get the default."
+    },
+    {
+      "id": "sql.not-null-check-default.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which rule makes the database refuse an order that has no `customer_id`?",
+      "options": [
+        "`DEFAULT 0` on `customer_id`",
+        "`CHECK (customer_id > 0)`",
+        "`UNIQUE` on `customer_id`",
+        "`NOT NULL` on `customer_id`"
+      ],
+      "answer": 3,
+      "explanation": "`NOT NULL` means a value is required, so the database checks each insert and update and refuses a row where the column is NULL. The other rules check something else or fill in a value.",
+      "wrongNotes": [
+        "DEFAULT is a filler, not a guard: it would quietly store 0 when the column is left out.",
+        "This looks strict, but a missing value makes the condition unknown, and CHECK rejects only false.",
+        "UNIQUE stops repeated values; it does not require a value, and it would limit each customer to one order.",
+        ""
+      ],
+      "takeaway": "Want \"a value is required\"? Only NOT NULL says exactly that."
+    },
+    {
+      "id": "sql.not-null-check-default.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A team checks `amount > 0` only in its web app. Why is a `CHECK (amount > 0)` in the table a stronger guard?",
+      "options": [
+        "It corrects negative amounts to 0 before storing them",
+        "Every program and person writing to the table must obey it",
+        "It reports bad rows later, when someone reads the table",
+        "It runs once at table creation, so later writes are faster"
+      ],
+      "answer": 1,
+      "explanation": "A constraint lives in the database, so it is checked on every insert and update, whoever sends it. A rule in one app is skipped by scripts, other apps and people typing SQL by hand.",
+      "wrongNotes": [
+        "A constraint never repairs data; it refuses the row and the statement fails with an error.",
+        "",
+        "The check runs at write time, so a bad row never gets into the table at all.",
+        "The condition is written once, but it is checked on every insert and update."
+      ],
+      "takeaway": "Rules in the app guard one door; rules in the table guard every door."
+    }
+  ]
+}

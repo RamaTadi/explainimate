@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.instance-vs-class-attributes",
+  "questions": [
+    {
+      "id": "py.instance-vs-class-attributes.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`class Dog:` has `species = \"canine\"` in its body. `rex` and `fido` are dogs with no `species` of their own. After `Dog.species = \"wolf\"`, what is `fido.species`?",
+      "options": [
+        "\"canine\", as `fido` was created before the change",
+        "\"canine\", as class attributes are fixed once set",
+        "\"wolf\", as it is read from the class",
+        "An error, as `fido` has no `species` of its own"
+      ],
+      "answer": 2,
+      "explanation": "Reading `fido.species` looks in the object first and then in its class. `fido` has no own `species`, so Python reads the single shared value on `Dog`, which is now \"wolf\".",
+      "wrongNotes": [
+        "`fido` got no copy when created; the value is looked up on the class each time.",
+        "Class attributes can be reassigned like any other attribute.",
+        "",
+        "When the object lacks the attribute, Python simply looks in its class next."
+      ],
+      "takeaway": "A class attribute is one notice on the wall that every object reads."
+    },
+    {
+      "id": "py.instance-vs-class-attributes.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`Dog.species` is \"wolf\", and `rex` and `fido` are dogs. You run `rex.species = \"robot\"`. What are `fido.species` and `Dog.species` now?",
+      "options": [
+        "\"robot\" and \"robot\"",
+        "\"robot\" and \"wolf\"",
+        "\"wolf\" and \"robot\"",
+        "\"wolf\" and \"wolf\""
+      ],
+      "answer": 3,
+      "explanation": "`rex.species = ...` creates an instance attribute on `rex`, which hides the class one for `rex` alone. The class still holds \"wolf\", and `fido` still reads it from there.",
+      "wrongNotes": [
+        "Assigning through an object never changes the class; it writes on that object only.",
+        "`fido` is not linked to `rex`; it reads from the class, which did not change.",
+        "The class value was never touched, and `fido` would have shown it if it had been.",
+        ""
+      ],
+      "takeaway": "Reading falls back to the class; assigning through an object stays on the object."
+    },
+    {
+      "id": "py.instance-vs-class-attributes.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`class Cat: tricks = []`. After `a.tricks.append(\"sit\")`, another cat `b` also knows \"sit\". Why?",
+      "options": [
+        "`append` copied the new item to every existing cat",
+        "There is one list on the class, and `append` changed it",
+        "`b` was made from `a`, so it starts with the same tricks",
+        "`a.tricks` made an own list, which then replaced the class's"
+      ],
+      "answer": 1,
+      "explanation": "`tricks = []` in the class body creates one list, stored on the class. `a.tricks` finds that shared list, and `append` changes it in place. `b.tricks` finds the very same list, now with \"sit\" in it.",
+      "wrongNotes": [
+        "Nothing was copied around; all cats were looking at the same single list.",
+        "",
+        "Cats are made from the class, not from each other; they share because the list is on the class.",
+        "Only assignment, like `a.tricks = [...]`, would create an own attribute; `append` assigns nothing."
+      ],
+      "takeaway": "A list in the class body is one shared notebook, not one per object."
+    },
+    {
+      "id": "py.instance-vs-class-attributes.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Each `Cat` should have its own `tricks` list and share the constant `legs = 4`. What is the right design?",
+      "options": [
+        "`legs = 4` in the class body, `self.tricks = []` in `__init__`",
+        "Both in the class body, and use `self.tricks.append` to add",
+        "`tricks = []` in the class body, `self.legs = 4` in `__init__`",
+        "Both in the class body, and assign `Cat.tricks = []` per new cat"
+      ],
+      "answer": 0,
+      "explanation": "`__init__` runs once per object, so `self.tricks = []` builds a fresh list each time. A constant that never differs can live once on the class. The rule: whatever differs per object, and every list or dict, goes on `self`.",
+      "wrongNotes": [
+        "",
+        "Going through `self` does not help: `append` still finds and changes the one shared list.",
+        "This is the wrong way round: the list becomes shared, and the constant is stored per cat.",
+        "This replaces the shared list for every cat, so all the earlier tricks vanish."
+      ],
+      "takeaway": "Shared constants on the class; anything that changes per object on `self`."
+    }
+  ]
+}

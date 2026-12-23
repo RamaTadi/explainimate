@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.commit-rollback-savepoint",
+  "questions": [
+    {
+      "id": "sql.commit-rollback-savepoint.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What is stored for order 105 at the end?\n`BEGIN;\nINSERT order 105, amount 15;\nSAVEPOINT s;\nUPDATE order 105, amount 0;\nROLLBACK TO SAVEPOINT s;\nCOMMIT;`",
+      "options": [
+        "Order 105 with amount 0",
+        "Order 105 with amount 15",
+        "No order 105 at all",
+        "Order 105 with amount NULL"
+      ],
+      "answer": 1,
+      "explanation": "A savepoint is a bookmark inside a transaction. `ROLLBACK TO SAVEPOINT` undoes only the work done after it, so the update disappears and the insert stays. The transaction is still open, and `COMMIT` then makes the order permanent.",
+      "wrongNotes": [
+        "The update came after the bookmark, so rolling back to the bookmark undid it.",
+        "",
+        "Only a plain `ROLLBACK` would remove the insert; this one stops at the savepoint.",
+        "Undoing an update brings the earlier value back rather than leaving a blank."
+      ],
+      "takeaway": "Rolling back to a savepoint rewinds to the bookmark, not to the first page."
+    },
+    {
+      "id": "sql.commit-rollback-savepoint.mcq2",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "In a SQL console you run a lone `UPDATE` without `BEGIN`, notice a mistake, and type `ROLLBACK`. Nothing is undone. Why?",
+      "options": [
+        "`ROLLBACK` can undo inserts, but it cannot undo updates",
+        "`ROLLBACK` needs a savepoint to know where to go back",
+        "The update is still waiting for a `COMMIT` to be sent",
+        "In autocommit mode the update was already committed"
+      ],
+      "answer": 3,
+      "explanation": "Most tools run in autocommit mode. Without `BEGIN`, each statement is its own transaction and is committed as soon as it succeeds. By the time you type `ROLLBACK`, there is no open transaction left to undo.",
+      "wrongNotes": [
+        "`ROLLBACK` undoes every kind of change made since `BEGIN`.",
+        "A plain `ROLLBACK` goes back to `BEGIN` and needs no savepoint.",
+        "If it were still waiting, `ROLLBACK` would have undone it.",
+        ""
+      ],
+      "takeaway": "No BEGIN, no undo: each lone statement commits itself."
+    },
+    {
+      "id": "sql.commit-rollback-savepoint.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A long PostgreSQL transaction includes one risky insert that may fail. If it fails, you want to keep the earlier work and carry on. What should you do?",
+      "options": [
+        "Set a savepoint before the insert, and roll back to it on failure",
+        "Run `ROLLBACK` on failure, and then carry on with the next step",
+        "Ignore the failure, and carry on with the following statement",
+        "Run `COMMIT` on failure, and then carry on with the next step"
+      ],
+      "answer": 0,
+      "explanation": "In PostgreSQL, one error puts the whole transaction into a failed state. Rolling back to a savepoint clears that state and undoes only what came after the bookmark. The earlier steps survive and the transaction stays open.",
+      "wrongNotes": [
+        "",
+        "A plain `ROLLBACK` throws away the earlier work too and ends the transaction.",
+        "After any error PostgreSQL refuses later statements until you roll back.",
+        "A transaction that has hit an error cannot be committed, so the earlier work would be lost."
+      ],
+      "takeaway": "Save your game before the boss fight, not after it."
+    }
+  ]
+}

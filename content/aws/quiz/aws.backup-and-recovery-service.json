@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.backup-and-recovery-service",
+  "questions": [
+    {
+      "id": "aws.backup-and-recovery-service.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In AWS Backup, what does a backup plan define?",
+      "options": [
+        "When backups run and how long each one is kept",
+        "The container in which the saved backups are stored",
+        "One saved copy of the data at a particular moment",
+        "The steps for rebuilding a server after a failure"
+      ],
+      "answer": 0,
+      "explanation": "The plan is the set of rules: the schedule, the retention (how long to keep backups) and which resources to include. Each run creates recovery points, and these are stored in a vault. One plan can cover many services, so nobody maintains a separate script for each.",
+      "wrongNotes": [
+        "",
+        "That is the backup vault; the plan holds the rules, not the backups.",
+        "That is a recovery point, which is what the plan produces each time it runs.",
+        "A plan is about making and keeping backups; restoring is a separate action from a recovery point."
+      ],
+      "takeaway": "Plan is the rules, vault is the safe, recovery point is one item inside it."
+    },
+    {
+      "id": "aws.backup-and-recovery-service.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A backup plan selects every resource with the tag `backup=daily`. A team creates a new database, and a month later finds it has no backups, although the plan ran every night without errors. What is the likely cause?",
+      "options": [
+        "The plan only covers resources that existed when it was written",
+        "AWS Backup supports disks but not databases",
+        "The database was created without the tag",
+        "The vault was locked, so nothing new could be stored"
+      ],
+      "answer": 2,
+      "explanation": "The plan finds resources by their tag. A resource without the tag simply does not match, so it is skipped and no error is raised. That silence is the danger, which is why teams make sure the tag is set when a resource is created.",
+      "wrongNotes": [
+        "New resources are picked up automatically, as long as they carry the tag.",
+        "AWS Backup covers many services, including RDS databases and DynamoDB tables.",
+        "",
+        "A vault lock stops early deletion of backups; it does not stop new ones from being added."
+      ],
+      "takeaway": "No tag, no backup, and no warning."
+    },
+    {
+      "id": "aws.backup-and-recovery-service.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "An attacker gains administrator access to your AWS account and tries to delete every backup in it. Which protection directly stops the deletion?",
+      "options": [
+        "Running the backup plan every hour, not every night",
+        "A vault lock that blocks deletion before retention ends",
+        "A longer retention period set in the backup plan",
+        "Tagging every backup so that deletions can be traced"
+      ],
+      "answer": 1,
+      "explanation": "A locked vault refuses to delete recovery points before their retention ends, even when an administrator asks. Copying backups to another account adds a second layer, because the attacker does not control that account.",
+      "wrongNotes": [
+        "More frequent backups reduce lost data, but an administrator could still delete all of them.",
+        "",
+        "Retention says when backups expire by themselves; without a lock, an administrator can delete them sooner.",
+        "A tag is only a label; it does not prevent anyone from deleting something."
+      ],
+      "takeaway": "A backup is only safe if even an administrator cannot delete it."
+    },
+    {
+      "id": "aws.backup-and-recovery-service.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Backups run every night at 02:00. Your restore tests show that recovery takes 3 hours. Which statement is correct?",
+      "options": [
+        "You can lose up to 3 hours of data and be down for a day",
+        "You can lose no data, because every backup succeeded",
+        "You can be down for a few minutes, as backups already exist",
+        "You can lose up to a day of data and be down about 3 hours"
+      ],
+      "answer": 3,
+      "explanation": "The time between backups sets how much data you can lose, called the RPO (recovery point objective). The time needed to restore sets how long you are down, compared against the RTO (recovery time objective). Only a test restore tells you that second number.",
+      "wrongNotes": [
+        "The two are swapped: restore time gives the downtime, and the schedule gives the data loss.",
+        "Anything written after the last backup is not in it, even if the backup itself was perfect.",
+        "Having a backup does not make recovery instant: the restore still takes 3 hours.",
+        ""
+      ],
+      "takeaway": "RPO looks back at lost data; RTO looks forward to when you are running again."
+    }
+  ]
+}

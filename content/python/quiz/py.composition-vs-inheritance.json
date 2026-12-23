@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.composition-vs-inheritance",
+  "questions": [
+    {
+      "id": "py.composition-vs-inheritance.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You are modelling a `Car` and an `Engine`. Which design matches how the two are related?",
+      "options": [
+        "`Car` inherits from `Engine` to get its `start` method",
+        "`Engine` inherits from `Car`, since it sits inside one",
+        "`Car` and `Engine` both inherit from each other",
+        "`Car` stores an `Engine` object in an attribute"
+      ],
+      "answer": 3,
+      "explanation": "A car has an engine, so the engine should be a part the car holds. This is composition: the car keeps the engine in an attribute and passes work to it. Inheritance is for \"is-a\" links, such as a `Square` being a `Shape`.",
+      "wrongNotes": [
+        "Getting a useful method is tempting, but inheritance claims that a car is an engine, which is false.",
+        "Being inside something is a \"has-a\" link, while inheriting would claim that an engine is a kind of car.",
+        "Two classes cannot be parents of each other, and neither one is a kind of the other.",
+        ""
+      ],
+      "takeaway": "Say it aloud: \"has a\" means hold it, \"is a\" means inherit it."
+    },
+    {
+      "id": "py.composition-vs-inheritance.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does the last line return?\n```python\nclass Car:\n    def __init__(self, engine): self.engine = engine\n    def start(self): return self.engine.start()\nclass Electric:\n    def start(self): return 'hum'\nCar(Electric()).start()\n```",
+      "options": [
+        "An error, because `Electric` does not inherit from `Car`",
+        "`'hum'`, because the car passes the call to its part",
+        "An error, because `Car` was never told about `Electric`",
+        "`None`, because `Car.start` has no result of its own"
+      ],
+      "answer": 1,
+      "explanation": "`Car.start` does no work itself. It calls `self.engine.start()` and returns the answer, which is called delegation. Any object with a `start()` method fits, so parts can be swapped without touching `Car`.",
+      "wrongNotes": [
+        "The part needs no family link to the car; it only needs a `start()` method.",
+        "",
+        "`Car` never checks the part's class; it calls `start()` on whatever object it was given.",
+        "`Car.start` returns whatever the engine's `start()` returns, so the value is passed back."
+      ],
+      "takeaway": "With composition, swap the part, not the class."
+    },
+    {
+      "id": "py.composition-vs-inheritance.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want to test `Car` without running a real engine. Why does composition make this easy?",
+      "options": [
+        "You can skip tests, since each part has been tested alone",
+        "`Car` gets a copy of every method that `Engine` has",
+        "You can pass in a fake engine that records its calls",
+        "Python replaces attributes with fakes during tests"
+      ],
+      "answer": 2,
+      "explanation": "With composition the engine arrives from outside, through `__init__`. The test can hand over any object that has a `start()` method, including a simple fake. With inheritance the engine's behaviour is built into the class and is harder to replace.",
+      "wrongNotes": [
+        "Tested parts can still be used wrongly by `Car`, so `Car` needs its own test.",
+        "That describes inheritance, and it would tie `Car` to the real engine's code.",
+        "",
+        "Python does nothing like that; you choose what object to pass in."
+      ],
+      "takeaway": "A part you pass in is a part you can fake."
+    },
+    {
+      "id": "py.composition-vs-inheritance.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`class Stack(list)` is written to offer only `push` and `pop`. Users then call `stack.insert(0, x)` and break the order. What is the best fix?",
+      "options": [
+        "Hold a list in an attribute and expose only `push` and `pop`",
+        "Keep inheriting, and add a comment asking users not to call it",
+        "Make another subclass of `Stack` with fewer methods",
+        "Rename `push` to `insert` so that the two can't clash"
+      ],
+      "answer": 0,
+      "explanation": "Inheriting from `list` gives `Stack` every list method, wanted or not. A stack is not usable everywhere a list is, so the \"is-a\" claim fails. With composition the list stays inside, and the class shows only the methods it chooses.",
+      "wrongNotes": [
+        "",
+        "A comment does not remove the method; the class still offers everything a list can do.",
+        "A subclass receives all of its parent's methods, so going further down the tree never removes any.",
+        "This hides one list method by accident and leaves all the others, such as `sort`, exposed."
+      ],
+      "takeaway": "Inherit and you get the whole menu; compose and you choose what to serve."
+    }
+  ]
+}

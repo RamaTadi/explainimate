@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.enumerate-zip",
+  "questions": [
+    {
+      "id": "py.enumerate-zip.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You want to print a numbered list for people, starting at 1. Which loop is the cleanest?",
+      "options": [
+        "`for n, name in enumerate(names, start=1):`",
+        "`for n, name in enumerate(names):`",
+        "`for n, name in zip(names, start=1):`",
+        "`for n, name in range(1, len(names)):`"
+      ],
+      "answer": 0,
+      "explanation": "`enumerate` hands the loop a pair on each lap: a number and the item. `start=1` changes only where the counting begins. You need no counter of your own and no `names[i]`.",
+      "wrongNotes": [
+        "",
+        "Counting starts at 0 by default, so the first line would be number 0.",
+        "`zip` pairs up sequences and has no counter or `start` option.",
+        "`range` gives single numbers, so there is no name to unpack, and it stops too early."
+      ],
+      "takeaway": "Need the item and its number? `enumerate` gives you both."
+    },
+    {
+      "id": "py.enumerate-zip.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does this build?\n```python\nnames = ['Ada', 'Bo', 'Cy']\nscores = [90, 75]\nlist(zip(names, scores))\n```",
+      "options": [
+        "`[('Ada', 90), ('Bo', 75), ('Cy', None)]`",
+        "An error, as the lengths are different",
+        "`[('Ada', 90), ('Bo', 75)]`",
+        "`[('Ada', 90), ('Bo', 75), ('Cy', 90)]`"
+      ],
+      "answer": 2,
+      "explanation": "`zip` takes one item from each input to make a pair. On the third lap there is no score left, so it stops. `'Cy'` is left out without any warning.",
+      "wrongNotes": [
+        "`zip` does not fill gaps; it stops as soon as one input runs out.",
+        "Plain `zip` stays silent about this; only `strict=True` makes it an error.",
+        "",
+        "`zip` never goes back to the start of the shorter list."
+      ],
+      "takeaway": "`zip` stops at the shortest, and says nothing about what it drops."
+    },
+    {
+      "id": "py.enumerate-zip.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A report built with `zip(names, scores)` sometimes loses the last person with no error. What makes the real problem show up?",
+      "options": [
+        "`zip(scores, names)`",
+        "`zip(names, scores, strict=True)`",
+        "`list(zip(names, scores))`",
+        "`enumerate(zip(names, scores))`"
+      ],
+      "answer": 1,
+      "explanation": "The lists were meant to have the same length, but one has lost an item. By default `zip` hides this. With `strict=True` it raises a `ValueError` when one input runs out early, so the fault is noticed at once.",
+      "wrongNotes": [
+        "Swapping the inputs changes the order in each pair, but it still stops at the shortest.",
+        "",
+        "A list shows all the pairs at once, yet the last person has already been dropped.",
+        "This numbers the pairs that are left and says nothing about the missing one."
+      ],
+      "takeaway": "Lengths must match? Say so with `strict=True`."
+    },
+    {
+      "id": "py.enumerate-zip.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why is `for i, x in enumerate(items)` preferred over `for i in range(len(items))` with `items[i]`?",
+      "options": [
+        "It is the only one of the two that gives positions",
+        "It copies the list first, so changes are safe",
+        "It works on lists, while `range(len())` does not",
+        "It gives the item directly, so no index can be wrong"
+      ],
+      "answer": 3,
+      "explanation": "With `range(len(items))` you get only a number and must look the item up yourself. Each `items[i]` is a chance to use the wrong index. `enumerate` hands you the position and the matching item together.",
+      "wrongNotes": [
+        "Both give positions; the `range` version just makes you fetch each item yourself.",
+        "`enumerate` makes no copy; it walks over the original list.",
+        "Both work on lists; the difference is how clear and safe the code is.",
+        ""
+      ],
+      "takeaway": "Let `enumerate` do the matching, so you can't mismatch."
+    }
+  ]
+}

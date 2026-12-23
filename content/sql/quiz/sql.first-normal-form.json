@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.first-normal-form",
+  "questions": [
+    {
+      "id": "sql.first-normal-form.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does first normal form (1NF) require of each cell in a table?",
+      "options": [
+        "It holds a value that is never NULL",
+        "It holds a value found in no other row",
+        "It holds exactly one value",
+        "It holds a value copied from a parent table"
+      ],
+      "answer": 2,
+      "explanation": "The database treats a cell as one piece of data. If it holds a list, the database cannot search, check or link the items inside it. One value per cell makes every value visible to `=` and to constraints.",
+      "wrongNotes": [
+        "Missing values are a separate matter; 1NF is about not packing several values into one cell.",
+        "That describes a uniqueness rule, while 1NF allows the same value in many rows.",
+        "",
+        "That describes a foreign key link, not the shape of a cell."
+      ],
+      "takeaway": "1NF: one cell, one value."
+    },
+    {
+      "id": "sql.first-normal-form.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Asha's `phones` cell contains the text `'555-0101, 555-0199'`. What does `WHERE phones = '555-0199'` return for her?",
+      "options": [
+        "No row, because the whole text is compared",
+        "Her row, because the number is in the list",
+        "An error, because a list cannot be compared",
+        "Her row, but only if the number is listed last"
+      ],
+      "answer": 0,
+      "explanation": "The database knows nothing of a list; it sees one text value. `=` asks whether the entire text equals `'555-0199'`, and it does not. With one phone per row, the same test would find her at once.",
+      "wrongNotes": [
+        "",
+        "To the database the cell is one long text, not a list whose items it can check.",
+        "The cell is plain text and compares normally; it just is not equal.",
+        "`=` compares complete values, so position inside the text makes no difference."
+      ],
+      "takeaway": "A list in a cell is just one long string to the database."
+    },
+    {
+      "id": "sql.first-normal-form.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "To avoid a list in one cell, a teammate proposes the columns `phone1`, `phone2` and `phone3`. Why is a separate `customer_phones` table better?",
+      "options": [
+        "It lets each phone be stored as a number instead of as a text value",
+        "It keeps all of a customer's data in one place, so no join is needed",
+        "It fills the unused phone cells with NULL, so every row is complete",
+        "It takes any number of phones as rows, and a search checks one column"
+      ],
+      "answer": 3,
+      "explanation": "Numbered columns are a repeating group. A fourth phone would need a new column, most cells stay NULL, and each search must check every phone column. As rows, phones can grow freely, and `phone` is one column to search or make unique.",
+      "wrongNotes": [
+        "The data type is a separate choice, and both designs could use either one.",
+        "It is the reverse: a separate table needs a join, which is worth it for the cleaner shape.",
+        "NULL-filled spare cells are the drawback of numbered columns; the separate table has none.",
+        ""
+      ],
+      "takeaway": "When things can multiply, add rows, not columns."
+    }
+  ]
+}

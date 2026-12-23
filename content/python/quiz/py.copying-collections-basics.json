@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.copying-collections-basics",
+  "questions": [
+    {
+      "id": "py.copying-collections-basics.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What does this print?\n```python\na = [1, 2]\nb = a.copy()\nb.append(3)\nprint(a)\n```",
+      "options": [
+        "`[1, 2, 3]`",
+        "`[3]`",
+        "`[1, 2]`",
+        "`[1, 2, [3]]`"
+      ],
+      "answer": 2,
+      "explanation": "`a.copy()` builds a new list object holding the same items. `b` is a label on that new list, so appending to it leaves the original alone. With plain `b = a` there would be only one list.",
+      "wrongNotes": [
+        "That would happen with `b = a`, where both names point to one list; `copy()` makes a second list.",
+        "The `append` adds to `b` only and never removes anything from a list.",
+        "",
+        "`append(3)` adds the number itself, and it adds it to `b`, not to `a`."
+      ],
+      "takeaway": "`=` adds a name; `.copy()` adds a list."
+    },
+    {
+      "id": "py.copying-collections-basics.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "After `b = a` and `c = a.copy()`, where `a = [1, 2]`, which of these is `False`?",
+      "options": [
+        "`a is c`",
+        "`a is b`",
+        "`a == c`",
+        "`a == b`"
+      ],
+      "answer": 0,
+      "explanation": "`is` asks whether two names point to the very same object, while `==` asks whether the contents match. The copy is a separate object with matching contents. So `a == c` is true but `a is c` is not.",
+      "wrongNotes": [
+        "",
+        "Plain assignment gives the same list a second name, so this is `True`.",
+        "`==` compares the items, and the copy has the same items, so this is `True`.",
+        "Both names point to one list, so it is certainly equal to itself."
+      ],
+      "takeaway": "`==` means same contents; `is` means same box."
+    },
+    {
+      "id": "py.copying-collections-basics.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Your function receives a list `scores` and needs to sort it, but the caller's list must stay as it is. What should you do first?",
+      "options": [
+        "`mine = scores`",
+        "`scores = scores`",
+        "Nothing, as functions receive copies of lists",
+        "`scores = list(scores)`"
+      ],
+      "answer": 3,
+      "explanation": "The function's parameter is just another name for the caller's list. `list(scores)` builds a new list with the same items, and the name now points to that one. Sorting it leaves the caller's data untouched.",
+      "wrongNotes": [
+        "This only adds a second name to the caller's list, so sorting `mine` sorts theirs too.",
+        "Assigning a name to itself changes nothing; it is still the caller's list.",
+        "Python passes the same list object in, so changes inside the function are visible outside.",
+        ""
+      ],
+      "takeaway": "Copy before you change something that someone lent you."
+    },
+    {
+      "id": "py.copying-collections-basics.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "What does this print?\n```python\na = [[1], [2]]\nb = a.copy()\nb[0].append(9)\nprint(a)\n```",
+      "options": [
+        "`[[1], [2]]`",
+        "`[[1, 9], [2]]`",
+        "`[[1], [2], 9]`",
+        "`[[1, 9], [2, 9]]`"
+      ],
+      "answer": 1,
+      "explanation": "`copy()` is shallow: it makes a new outer list but fills it with the same inner lists. `a[0]` and `b[0]` are therefore one object. Changing that object through `b` shows up through `a`.",
+      "wrongNotes": [
+        "`copy()` makes only the outer list new, so the inner lists are still shared.",
+        "",
+        "The `append` is called on the inner list `b[0]`, not on the outer one.",
+        "Only the first inner list was changed; the two inner lists are separate from each other."
+      ],
+      "takeaway": "A shallow copy gives you a new box with the same things inside."
+    }
+  ]
+}

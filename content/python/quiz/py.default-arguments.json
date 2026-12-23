@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.default-arguments",
+  "questions": [
+    {
+      "id": "py.default-arguments.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "With `def greet(name, greeting=\"Hello\")`, what does `greet(\"Ada\", \"Hi\")` use for `greeting`?",
+      "options": [
+        "`\"Hello\"`, as the default is always used",
+        "`\"Hello\"`, as defaults can only be changed by name",
+        "`\"Hi\"`, as a passed value beats the default",
+        "An error, as `greeting` now has two values"
+      ],
+      "answer": 2,
+      "explanation": "Python fills parameters from the call first, by position and then by name. Only the parameters that are still empty get their defaults. `greeting` was filled by the second value, so the default is not needed.",
+      "wrongNotes": [
+        "A default only fills a gap, and here the call supplied a value.",
+        "Keywords are one way to override, but the second position works just as well.",
+        "",
+        "There is no clash, because the default is used only when nothing was passed."
+      ],
+      "takeaway": "A default is a stand-in: it only plays if nobody else shows up."
+    },
+    {
+      "id": "py.default-arguments.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Why does Python reject `def f(a=1, b):`?",
+      "options": [
+        "In a call like `f(5)`, it would be unclear who gets the 5",
+        "A default of 1 is not allowed for the first parameter",
+        "A function with defaults must have them on all parameters",
+        "`b` would be given the same default as `a`"
+      ],
+      "answer": 0,
+      "explanation": "Positional values fill parameters from left to right. If an optional parameter came first, `f(5)` might mean `a=5` with `b` missing, or `b=5` with `a` left at its default. Putting required parameters first removes the doubt.",
+      "wrongNotes": [
+        "",
+        "Any parameter can have a default, as long as those after it do too.",
+        "Required and optional parameters can be mixed; the required ones just come first.",
+        "Defaults are never shared between parameters; `b` simply has none."
+      ],
+      "takeaway": "Required first, optional last."
+    },
+    {
+      "id": "py.default-arguments.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "What does the second call return?\n```python\ndef add(x, items=[]):\n    items.append(x)\n    return items\nadd(1)\nadd(2)\n```",
+      "options": [
+        "`[2]`",
+        "`[1]`",
+        "An error, as a list can't be a default",
+        "`[1, 2]`"
+      ],
+      "answer": 3,
+      "explanation": "The default `[]` is created once, when Python runs the `def` line. Every call that leaves out `items` uses that same list, so the 1 from the first call is still there. Use `items=None` and create the list inside the function.",
+      "wrongNotes": [
+        "This assumes a fresh list per call, but the default list is made once, when `def` runs.",
+        "The second call does append its own 2; it just appends to a list that already has 1 in it.",
+        "Python allows it, which is why this trap is so easy to fall into.",
+        ""
+      ],
+      "takeaway": "Defaults are made once at `def`, so a `[]` default is shared by every call."
+    },
+    {
+      "id": "py.default-arguments.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You have `def report(data, sep=\",\", header=True)`. How do you turn the header off and keep the default separator?",
+      "options": [
+        "`report(rows, False)`",
+        "`report(rows, header=False)`",
+        "`report(rows, , False)`",
+        "`report(rows, None, False)`"
+      ],
+      "answer": 1,
+      "explanation": "Naming a parameter in the call lets you jump straight to it. `sep` is then left empty, so Python fills it with its default. Without the name, the second value would always go to `sep`.",
+      "wrongNotes": [
+        "Positions fill from the left, so this puts `False` into `sep`.",
+        "",
+        "Python has no empty slot in calls, so this is a syntax error.",
+        "`None` is a real value, so it replaces the default `\",\"` instead of keeping it."
+      ],
+      "takeaway": "Skip to the setting you want by using its name."
+    }
+  ]
+}

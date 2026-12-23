@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.recursion",
+  "questions": [
+    {
+      "id": "py.recursion.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What does `total(3)` return?\n```python\ndef total(n):\n    if n == 0:\n        return 0\n    return n + total(n - 1)\n```",
+      "options": [
+        "`0`",
+        "`3`",
+        "`6`",
+        "`5`"
+      ],
+      "answer": 2,
+      "explanation": "`total(3)` waits for `total(2)`, which waits for `total(1)`, which waits for `total(0)`. The base case returns 0, and then each waiting call adds its own `n`: 1, then 2, then 3, which makes 6.",
+      "wrongNotes": [
+        "0 is only what the base case returns; the waiting calls still add their own numbers.",
+        "This stops after the first call, but `n + total(n - 1)` needs the answer from below.",
+        "",
+        "This adds only 3 and 2, but the calls go on through 1 to the base case at 0."
+      ],
+      "takeaway": "Go down to the base case, then collect the answers on the way up."
+    },
+    {
+      "id": "py.recursion.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`factorial(3)` ends in a `RecursionError`. Why?\n```python\ndef factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n)\n```",
+      "options": [
+        "There is no base case, so the calls never end",
+        "3 is too large for a recursive function",
+        "`n` is shared, so the calls overwrite each other",
+        "The input never shrinks, so the base case is never reached"
+      ],
+      "answer": 3,
+      "explanation": "A recursive call must work on a smaller input. Here each call passes the same `n`, so `n <= 1` never becomes true and the calls pile up until Python stops them. The fix is `factorial(n - 1)`.",
+      "wrongNotes": [
+        "There is one, `n <= 1`; the problem is that no call ever gets closer to it.",
+        "Three nested calls are nothing; the default limit is about a thousand.",
+        "Each call has its own local `n`, so they cannot overwrite one another.",
+        ""
+      ],
+      "takeaway": "A base case only helps if every call moves toward it."
+    },
+    {
+      "id": "py.recursion.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "For which task is recursion a more natural fit than a loop?",
+      "options": [
+        "Adding up file sizes in folders within folders",
+        "Counting from 1 to a million",
+        "Adding up the numbers in one flat list",
+        "Printing the same line ten times"
+      ],
+      "answer": 0,
+      "explanation": "Each sub-folder is a smaller copy of the whole problem, so \"handle this folder, then call yourself on each sub-folder\" follows the shape of the data. For straight-line tasks, a loop is simpler and has no depth limit.",
+      "wrongNotes": [
+        "",
+        "This is a straight line, and a million nested calls would go far past the depth limit.",
+        "It can be done with recursion, but a loop is simpler and cannot run too deep.",
+        "Nothing here is nested or gets smaller, so a loop says it more clearly."
+      ],
+      "takeaway": "Nested data suits recursion; straight lines suit loops."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.delete-vs-truncate-vs-drop",
+  "questions": [
+    {
+      "id": "sql.delete-vs-truncate-vs-drop.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why does `TRUNCATE` empty a huge table much faster than `DELETE` without a `WHERE`?",
+      "options": [
+        "It swaps in fresh, empty storage instead of removing each row",
+        "It removes the rows one by one, but skips the count at the end",
+        "It removes only the index entries and leaves the rows on disk",
+        "It removes the table and its columns, so there is less to do"
+      ],
+      "answer": 0,
+      "explanation": "`DELETE` handles each row separately, so millions of rows mean millions of small removals. `TRUNCATE` does not visit the rows at all. It replaces the table's storage with empty storage, so it takes about the same time for any size.",
+      "wrongNotes": [
+        "",
+        "Skipping a count would save almost nothing; the gain is in not visiting the rows.",
+        "The rows really are gone afterwards; they are not just hidden.",
+        "Removing the table is `DROP`; after `TRUNCATE` the empty table is still there."
+      ],
+      "takeaway": "DELETE empties the bin one paper at a time; TRUNCATE replaces the bin."
+    },
+    {
+      "id": "sql.delete-vs-truncate-vs-drop.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A staging table (a table for temporary loads) is emptied completely every night and then filled again. Which command fits best?",
+      "options": [
+        "`DROP TABLE`",
+        "`DELETE` with a `WHERE`",
+        "`TRUNCATE`",
+        "`ALTER TABLE`"
+      ],
+      "answer": 2,
+      "explanation": "Every row must go, but the table is needed again the same night. `TRUNCATE` removes all the rows at once and keeps the name, columns and types. `DELETE` without a `WHERE` would also work, but slowly on a big table.",
+      "wrongNotes": [
+        "The table would be gone, so the next load would fail until it is created again.",
+        "`WHERE` is for removing some rows, but here all of them must go.",
+        "",
+        "This changes the table's structure; it does not clear its rows."
+      ],
+      "takeaway": "Some rows: DELETE. All rows, keep the table: TRUNCATE. The table too: DROP."
+    },
+    {
+      "id": "sql.delete-vs-truncate-vs-drop.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "What does `orders` hold after this runs in PostgreSQL?\n`BEGIN;\nTRUNCATE orders;\nROLLBACK;`",
+      "options": [
+        "No rows, as `TRUNCATE` cannot be undone",
+        "All the rows it had before",
+        "No rows, as `ROLLBACK` works only for `DELETE`",
+        "Nothing, as the table no longer exists"
+      ],
+      "answer": 1,
+      "explanation": "In PostgreSQL, `TRUNCATE` is part of the transaction like any other change. `ROLLBACK` undoes everything since `BEGIN`, so the rows come back. Some other databases make `TRUNCATE` permanent at once, so name your database when you answer this.",
+      "wrongNotes": [
+        "That is true in some databases, but in PostgreSQL `TRUNCATE` obeys transactions.",
+        "",
+        "In PostgreSQL `ROLLBACK` undoes all three: `DELETE`, `TRUNCATE` and `DROP`.",
+        "`TRUNCATE` never removes the table, with or without a rollback."
+      ],
+      "takeaway": "In PostgreSQL even TRUNCATE can be rolled back, as long as you have not committed."
+    }
+  ]
+}

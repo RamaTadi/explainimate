@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.iterables-iterators",
+  "questions": [
+    {
+      "id": "py.iterables-iterators.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`it = iter([1, 2])`. You run `list(it)` and then `list(it)` again. What does the second one give?",
+      "options": [
+        "`[1, 2]`",
+        "`[]`",
+        "`StopIteration` is raised",
+        "`[2]`"
+      ],
+      "answer": 1,
+      "explanation": "An iterator is a one-time cursor. The first `list` moved it to the end, and it stays there. The second `list` asks for the next item, is told there is none, and returns an empty list.",
+      "wrongNotes": [
+        "That would be true for the list itself, but an iterator does not go back to the start.",
+        "",
+        "`list` catches that signal, just as a `for` loop does, and simply returns what it got.",
+        "The first `list(it)` took everything, not just one item."
+      ],
+      "takeaway": "An iterator is a one-way ticket: at the end, it stays at the end."
+    },
+    {
+      "id": "py.iterables-iterators.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why can you loop over the same list many times, but over the same iterator only once?",
+      "options": [
+        "A list resets its own cursor when a loop ends",
+        "A list is copied before every loop begins",
+        "Each loop asks the list for a fresh iterator",
+        "A `for` loop reads lists by position, not by iterator"
+      ],
+      "answer": 2,
+      "explanation": "A `for` loop starts by calling `iter()`. A list answers with a brand-new iterator each time, starting at the first item. An iterator is itself the cursor, so looping over it again just continues from where it stopped.",
+      "wrongNotes": [
+        "A list has no cursor; the position lives in the separate iterator made for each loop.",
+        "No copy is made; only a small new iterator is created.",
+        "",
+        "A `for` loop never counts positions; it calls `iter()` and `next()` for lists too."
+      ],
+      "takeaway": "The list is the book; the iterator is one bookmark moving through it."
+    },
+    {
+      "id": "py.iterables-iterators.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`pairs = zip(names, ages)` is looped over once to print, then once more to save. The save loop does nothing. What is the simplest fix?",
+      "options": [
+        "`pairs = list(zip(names, ages))`",
+        "`pairs = iter(zip(names, ages))`",
+        "Call `next(pairs)` before the second loop",
+        "Copy `names` and `ages` before zipping"
+      ],
+      "answer": 0,
+      "explanation": "`zip` hands you an iterator, not a list, and the print loop used it up. Turning it into a list stores the pairs. A list can then give a fresh iterator to every loop.",
+      "wrongNotes": [
+        "",
+        "This gives another one-shot iterator, so the second loop is still empty.",
+        "The cursor is at the end, so `next` only raises `StopIteration`; it cannot rewind.",
+        "The input lists are fine; it is the `zip` result that gets used up."
+      ],
+      "takeaway": "Need it twice? Turn it into a list first."
+    }
+  ]
+}

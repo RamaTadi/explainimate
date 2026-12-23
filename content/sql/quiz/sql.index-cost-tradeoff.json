@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.index-cost-tradeoff",
+  "questions": [
+    {
+      "id": "sql.index-cost-tradeoff.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A table has a primary key index and three more indexes. Roughly how many structures does one `INSERT` write to?",
+      "options": [
+        "One: the table, as indexes are updated when they are next read",
+        "Two: the table and the primary key index",
+        "Five: the table and all four indexes",
+        "Four: the indexes, as they hold the whole row"
+      ],
+      "answer": 2,
+      "explanation": "The table and each index are separate structures. The new row goes into the table, and an entry goes into its sorted place in every index. With four indexes, that makes five writes.",
+      "wrongNotes": [
+        "An index left behind would miss the new row, so each one is updated as part of the write.",
+        "Every index needs an entry for the new row, not only the primary key's.",
+        "",
+        "An index entry points at the row; the row itself still goes into the table."
+      ],
+      "takeaway": "Every index is one more notebook to update each time something changes."
+    },
+    {
+      "id": "sql.index-cost-tradeoff.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Which column is the best candidate for a new index on a large table?",
+      "options": [
+        "One that frequent queries filter or join on",
+        "One that is updated many times every minute",
+        "One that no query mentions, to be ready for later",
+        "One where nearly all rows share the same value"
+      ],
+      "answer": 0,
+      "explanation": "An index pays off only when queries use it to find, join or sort rows. So start from the real queries, not from the list of columns. Its cost is paid on every write, whether or not anyone uses it.",
+      "wrongNotes": [
+        "",
+        "Every change means removing one index entry and adding another, so this is expensive to index.",
+        "An unused index costs writes and space now and gives nothing back.",
+        "The index narrows almost nothing down, so most of the table must still be visited."
+      ],
+      "takeaway": "Choose indexes from your queries, not from your columns."
+    },
+    {
+      "id": "sql.index-cost-tradeoff.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An events table receives thousands of inserts per second and has become slow to write to. Its usage counts show that four of its indexes are never read. What is the best step?",
+      "options": [
+        "Keep them all, since an index that is not read costs nothing",
+        "Add an index on the busiest column to make the inserts faster",
+        "Replace the four with one index on every column in the table",
+        "Drop the four unused indexes, since each one slows down every insert"
+      ],
+      "answer": 3,
+      "explanation": "Each insert must update all indexes, including those no query ever uses. Dropping the four removes that work and frees disk space and memory. No read slows down, because nothing was reading them.",
+      "wrongNotes": [
+        "Reads may ignore it, but every insert still has to add an entry to it.",
+        "Indexes speed up finding rows; one more would add yet another write per insert.",
+        "This is still upkeep on each insert, for an index that no query has asked for.",
+        ""
+      ],
+      "takeaway": "An unused index is a subscription you pay for and never open."
+    }
+  ]
+}

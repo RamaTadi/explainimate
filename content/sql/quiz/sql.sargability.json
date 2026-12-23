@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.sargability",
+  "questions": [
+    {
+      "id": "sql.sargability.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`ordered_on` has an index, but `WHERE EXTRACT(YEAR FROM ordered_on) = 2026` reads the whole table. Why?",
+      "options": [
+        "The index is sorted by full dates, not by computed years",
+        "The index works only for `=`, and this needs a range",
+        "The index is skipped because 2026 is a number",
+        "The index must be rebuilt after each new order"
+      ],
+      "answer": 0,
+      "explanation": "An index is a sorted list of the stored values. The year is computed on the fly and is not in that list, so the database must compute it for every row. Asking for a range on the bare column lets the index jump to the right place.",
+      "wrongNotes": [
+        "",
+        "The query already uses `=`, and an index handles both equality and ranges on a plain column.",
+        "The type of the value is not the issue; the function around the column is.",
+        "The database keeps the index up to date with every write."
+      ],
+      "takeaway": "An index is sorted by what is stored, not by what you compute from it."
+    },
+    {
+      "id": "sql.sargability.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How do you rewrite `WHERE amount * 2 > 60` so that an index on `amount` can be used?",
+      "options": [
+        "`WHERE 60 < amount * 2`",
+        "`WHERE amount * 2 - 60 > 0`",
+        "`WHERE amount > 30`",
+        "`WHERE amount > 120`"
+      ],
+      "answer": 2,
+      "explanation": "Move the math to the value side: dividing both sides by 2 leaves `amount` alone. The rows are the same, but the index sorted by `amount` can now be searched.",
+      "wrongNotes": [
+        "Swapping the sides leaves the calculation on the column, so it is still computed per row.",
+        "This adds more arithmetic to the column instead of removing it.",
+        "",
+        "The math was moved the wrong way: 60 must be divided by 2, not multiplied."
+      ],
+      "takeaway": "Do the math on the constant, never on the column."
+    },
+    {
+      "id": "sql.sargability.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Users log in with any mix of capitals, so the query uses `WHERE LOWER(email) = 'asha@mail.com'`. How can it use an index?",
+      "options": [
+        "Create an index on `email`",
+        "Create an index on `LOWER(email)`",
+        "Add `email IS NOT NULL` to the query",
+        "Use `LIKE '%asha@mail.com'` instead"
+      ],
+      "answer": 1,
+      "explanation": "Here the function cannot be moved away, so you index the expression itself. That index is sorted by the lower-case values, which is exactly what the condition asks for. The query must use the same expression.",
+      "wrongNotes": [
+        "It is sorted by the original text, so it cannot be searched by the lower-case version.",
+        "",
+        "This removes missing emails but leaves the function around the column.",
+        "A leading wildcard gives the index no starting point, and it does not ignore capitals."
+      ],
+      "takeaway": "Can't remove the function? Index the function's result."
+    }
+  ]
+}

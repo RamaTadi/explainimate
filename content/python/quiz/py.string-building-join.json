@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.string-building-join",
+  "questions": [
+    {
+      "id": "py.string-building-join.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why can `s += piece` in a big loop be slow?",
+      "options": [
+        "Each time, the whole list of pieces is sorted",
+        "Each piece must first be turned into a number",
+        "Each time, a new string is built and the old text copied",
+        "Loops in Python are slow, whatever they do"
+      ],
+      "answer": 2,
+      "explanation": "Strings are immutable, so Python cannot add to the end of an existing one. It makes a new string and copies everything built so far into it. The copying grows with every step.",
+      "wrongNotes": [
+        "No sorting happens; the cost is the repeated copying of the text.",
+        "The pieces are text and stay text.",
+        "",
+        "The loop is not the main cost: a loop that appends to a list is fine here."
+      ],
+      "takeaway": "`+=` on a string rewrites the whole page to add one word."
+    },
+    {
+      "id": "py.string-building-join.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A loop builds a string with `+=` from 1,000 pieces of equal size. With 2,000 pieces, about how much more copying is done, if Python does not optimise it?",
+      "options": [
+        "Four times as much",
+        "Twice as much",
+        "The same amount",
+        "A thousand times as much"
+      ],
+      "answer": 0,
+      "explanation": "Step n copies about n pieces, so the total is roughly 1 + 2 + ... + n, which grows with the square of n. Doubling n makes the total about four times larger. `join` would only double.",
+      "wrongNotes": [
+        "",
+        "That is linear growth, as with `join`, where each piece is copied once.",
+        "More pieces always mean more text to copy.",
+        "The thousand extra pieces do not each multiply the work; doubling gives about four times."
+      ],
+      "takeaway": "Quadratic: double the input, quadruple the work."
+    },
+    {
+      "id": "py.string-building-join.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "`nums = [1, 2, 3]`. Which expression gives the string `\"1, 2, 3\"`?",
+      "options": [
+        "`\", \".join(nums)`",
+        "`nums.join(\", \")`",
+        "`\"\".join(str(n) for n in nums)`",
+        "`\", \".join(str(n) for n in nums)`"
+      ],
+      "answer": 3,
+      "explanation": "`join` is called on the separator and needs every piece to be a string already, so each number goes through `str` first. It then puts `\", \"` between the pieces, not after the last.",
+      "wrongNotes": [
+        "`join` accepts only strings, so passing numbers raises a `TypeError`.",
+        "`join` belongs to the separator string; lists have no such method.",
+        "The empty separator glues the digits together, giving `\"123\"`.",
+        ""
+      ],
+      "takeaway": "The separator does the joining, and every piece must be a string."
+    }
+  ]
+}

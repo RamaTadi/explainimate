@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.cloudformation",
+  "questions": [
+    {
+      "id": "aws.cloudformation.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In CloudFormation, what is the relationship between a template and a stack?",
+      "options": [
+        "A template is a running copy of a stack",
+        "A stack is a folder that holds several templates",
+        "A stack is the resources built from a template",
+        "A template is the change history of a stack"
+      ],
+      "answer": 2,
+      "explanation": "The template is a text file that says what should exist. CloudFormation reads it and creates the real resources, and it manages that group together as a stack. One template can produce several identical stacks, such as dev, test and production.",
+      "wrongNotes": [
+        "This is reversed: the stack is the real, running side and the template is the description.",
+        "A stack is made of real resources, not of files.",
+        "",
+        "History is kept in version control such as Git; the template states what should exist now."
+      ],
+      "takeaway": "The template is the recipe; the stack is the meal made from it."
+    },
+    {
+      "id": "aws.cloudformation.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In a template, the server's settings contain `!Ref WebSG`, where `WebSG` is a security group listed further down the file. What does CloudFormation do?",
+      "options": [
+        "Creates the security group first, then the server",
+        "Creates the server first, because it appears first in the file",
+        "Creates both at once, then connects them at the end",
+        "Stops with an error until you put them in the right order"
+      ],
+      "answer": 0,
+      "explanation": "`!Ref WebSG` means \"the ID of WebSG\", and that ID exists only after the security group has been created. CloudFormation reads these references to find what depends on what. It builds dependencies first and independent resources in parallel.",
+      "wrongNotes": [
+        "",
+        "A template says what should exist, not a list of steps, so the order in the file does not matter.",
+        "Only independent resources are created in parallel, and here the server needs the group's ID.",
+        "CloudFormation works out the order from the references, so you do not have to sort anything."
+      ],
+      "takeaway": "References decide the order, not the position in the file."
+    },
+    {
+      "id": "aws.cloudformation.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You edited a production template and want to know whether the change will replace the database before anything happens. What should you use?",
+      "options": [
+        "A rollback, which undoes the change if it looks wrong",
+        "A second stack, which shows how the first one will change",
+        "The console, where you can make the change by hand first",
+        "A change set, which previews what will happen"
+      ],
+      "answer": 3,
+      "explanation": "A change set compares the edited template with the current stack and lists exactly what would happen to each resource. Nothing changes until you execute it. That gives you the chance to notice a dangerous replacement.",
+      "wrongNotes": [
+        "Rollback happens after a step has failed; it does not show you the effect in advance.",
+        "A new stack creates new resources and does not tell you what will happen to the existing ones.",
+        "Hand edits put the real resources out of step with the template and are not a preview.",
+        ""
+      ],
+      "takeaway": "Look before you leap: read the change set, then execute it."
+    },
+    {
+      "id": "aws.cloudformation.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A stack owns a firewall. During an incident someone edits that firewall by hand in the console. Why does this cause trouble later?",
+      "options": [
+        "The console edit deletes the stack that owned the firewall",
+        "The template does not know of it, so file and reality now differ",
+        "The console edit is written into the template without review",
+        "The firewall can no longer be deleted together with its stack"
+      ],
+      "answer": 1,
+      "explanation": "The template is meant to be the full description of what exists, and it does not record hand edits. New environments built from it will lack the change, and later updates may behave unexpectedly. The rule is to change a stack's resources only through its template.",
+      "wrongNotes": [
+        "A hand edit changes one resource; the stack still exists.",
+        "",
+        "CloudFormation never updates your template from hand edits, which is exactly the problem.",
+        "The firewall still belongs to the stack; it is only its settings that no longer match."
+      ],
+      "takeaway": "If a stack owns it, change the file, not the resource."
+    }
+  ]
+}

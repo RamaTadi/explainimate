@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.insert",
+  "questions": [
+    {
+      "id": "sql.insert.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "`INSERT INTO customers (id, name) VALUES (6, 'Fay')` leaves out the `city` column. What is stored in Fay's `city`?",
+      "options": [
+        "An empty text value, because `city` holds text",
+        "The city of the row that was inserted just before",
+        "Nothing, because the whole statement is rejected",
+        "The column's default, which is NULL if none was set"
+      ],
+      "answer": 3,
+      "explanation": "The database fills a column you do not mention with its default value. Unless the table defines another one, that default is NULL, meaning \"unknown\".",
+      "wrongNotes": [
+        "Empty text is a real value; a column left out gets its default, normally NULL.",
+        "Each row is independent, so nothing is carried over from earlier rows.",
+        "Leaving out a column is allowed, as long as its default is acceptable to the table.",
+        ""
+      ],
+      "takeaway": "Leave a column out and the table's default fills the gap."
+    },
+    {
+      "id": "sql.insert.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "One `INSERT` lists three rows after `VALUES`. The third has a value the database rejects. How many rows are stored?",
+      "options": [
+        "2",
+        "0",
+        "3, with NULL in place of the bad value",
+        "1"
+      ],
+      "answer": 1,
+      "explanation": "Several value groups after one `VALUES` form a single statement. A statement is all or nothing, so one rejected row means that none is stored. You can correct the bad row and run it again without creating duplicates.",
+      "wrongNotes": [
+        "It seems the first two were already saved, but a statement succeeds or fails as a whole.",
+        "",
+        "The database does not repair bad values; it raises an error.",
+        "The database does not keep only the first row either; a rejected row undoes the whole statement."
+      ],
+      "takeaway": "One statement, one fate: all rows go in or none do."
+    },
+    {
+      "id": "sql.insert.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`INSERT INTO customers VALUES (7, 'Oslo', 'Gus')` ran without an error, but the row looks wrong. The table's columns are `id, name, city`. What happened?",
+      "options": [
+        "Values go in by position, so the name and city were swapped",
+        "Values go in by meaning, so the city should have been recognised",
+        "Values go in by alphabetical column order when no list is given",
+        "Values go in at random when no column list has been written"
+      ],
+      "answer": 0,
+      "explanation": "With no column list, the first value goes to the first column, the second to the second, and so on. `name` and `city` are both text, so the swapped values passed the type check. Writing `(id, name, city)` shows which value goes where.",
+      "wrongNotes": [
+        "",
+        "The database cannot tell a name from a city; it only checks that the types fit.",
+        "Without a list, the order in which the table's columns were created is used.",
+        "The order is fixed by the table; the statement just did not follow it."
+      ],
+      "takeaway": "Values find their column by position, so always write the column list."
+    }
+  ]
+}

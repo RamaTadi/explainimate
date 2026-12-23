@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.anti-and-semi-join",
+  "questions": [
+    {
+      "id": "sql.anti-and-semi-join.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Asha has 2 orders, Ben has 1, Dana has none. How many rows come back?\n`SELECT c.name FROM customers AS c\nWHERE EXISTS (SELECT 1 FROM orders AS o\n  WHERE o.customer_id = c.id);`",
+      "options": [
+        "3: Asha twice and Ben once",
+        "2: Asha once and Ben once",
+        "3: Asha, Ben and Dana, once each",
+        "1: Dana, who has no orders"
+      ],
+      "answer": 1,
+      "explanation": "This is a semi-join: keep each left row that has at least one match. `EXISTS` answers only yes or no for each customer, so having two orders is no different from having one. Every customer appears at most once.",
+      "wrongNotes": [
+        "That is what a normal join would give; `EXISTS` only tests each customer, it never repeats them.",
+        "",
+        "Dana has no matching order, so `EXISTS` is false and Dana is dropped.",
+        "That is the opposite pattern, an anti-join, written with `NOT EXISTS`."
+      ],
+      "takeaway": "A semi-join asks \"any match?\", so two matches still mean one row."
+    },
+    {
+      "id": "sql.anti-and-semi-join.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You want the products that have never been sold. Which pattern is this?",
+      "options": [
+        "An anti-join: keep rows with no match in sales",
+        "A semi-join: keep rows with a match in sales",
+        "An inner join: pair each product with its sales",
+        "A cross join: pair each product with every sale"
+      ],
+      "answer": 0,
+      "explanation": "\"Never sold\" means there is no matching row in the sales table. Keeping left rows that have no match is called an anti-join. You write it with `NOT EXISTS`, or with a `LEFT JOIN` that keeps only the unmatched rows.",
+      "wrongNotes": [
+        "",
+        "A semi-join returns the products that were sold at least once, the exact opposite.",
+        "An inner join drops the unsold products, which are the only ones you want.",
+        "Pairing everything with everything says nothing about which products have no sales."
+      ],
+      "takeaway": "Words like \"never\" and \"without\" are your cue for an anti-join."
+    },
+    {
+      "id": "sql.anti-and-semi-join.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "To find customers with no orders, someone writes\n`... FROM customers AS c LEFT JOIN orders AS o\nON o.customer_id = c.id WHERE o.note IS NULL`\n`note` is often empty in real orders. What goes wrong?",
+      "options": [
+        "Customers with no orders are removed by the `LEFT JOIN` step",
+        "The query fails, as `IS NULL` cannot test the joined columns",
+        "Nothing goes wrong, as any column of `orders` works equally well",
+        "Customers who have an order with an empty note are also returned"
+      ],
+      "answer": 3,
+      "explanation": "After the `LEFT JOIN`, a customer with no orders has NULL in every order column. But a real order with an empty note also has NULL in `note`, so the test cannot tell the two apart. Testing `o.id IS NULL` works, because every real order has an id.",
+      "wrongNotes": [
+        "A `LEFT JOIN` keeps every left row, filling the order columns with NULL when nothing matches.",
+        "Testing joined columns for NULL is allowed and is how this pattern works.",
+        "Only a column that is never NULL in a real order can prove that no order matched.",
+        ""
+      ],
+      "takeaway": "Test a column that is never empty in a real row, so NULL can only mean \"no partner\"."
+    },
+    {
+      "id": "sql.anti-and-semi-join.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You need the customers with no order. Some orders have a NULL `customer_id`. Which condition is the safe choice?",
+      "options": [
+        "`WHERE c.id NOT IN (SELECT customer_id FROM orders)`",
+        "`WHERE EXISTS (SELECT 1 FROM orders AS o WHERE o.customer_id <> c.id)`",
+        "`WHERE NOT EXISTS (SELECT 1 FROM orders AS o WHERE o.customer_id = c.id)`",
+        "`WHERE c.id IN (SELECT customer_id FROM orders WHERE customer_id IS NULL)`"
+      ],
+      "answer": 2,
+      "explanation": "`NOT EXISTS` simply asks whether a matching order can be found. An order with a NULL `customer_id` never matches anyone, so it does no harm. `NOT IN` compares with every value in the list, and a single NULL stops it from ever being TRUE.",
+      "wrongNotes": [
+        "One NULL in the list makes `NOT IN` return no rows at all.",
+        "This asks if some order belongs to someone else, which is true for almost every customer.",
+        "",
+        "Comparing an id with NULL never gives TRUE, so this finds nobody."
+      ],
+      "takeaway": "For \"has no match\", reach for NOT EXISTS: a stray NULL cannot break it."
+    }
+  ]
+}

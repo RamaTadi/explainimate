@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.exception-hierarchy",
+  "questions": [
+    {
+      "id": "py.exception-hierarchy.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What does this do?\n```python\ntry:\n    {}['missing']\nexcept LookupError:\n    print('caught')\n```",
+      "options": [
+        "Crashes, as only `except KeyError` can catch a `KeyError`",
+        "Crashes, as `LookupError` is only for lists",
+        "Prints `caught`, as `KeyError` is a kind of `LookupError`",
+        "Prints nothing, as a missing key gives `None`"
+      ],
+      "answer": 2,
+      "explanation": "Exceptions are classes in a family tree. An `except` clause matches if the error is an instance of the named class, and that includes child classes. `KeyError` inherits from `LookupError`, so it is caught.",
+      "wrongNotes": [
+        "The name need not be exact; a clause also catches every class below the one it names.",
+        "`LookupError` is the parent of both `KeyError` and `IndexError`, so it covers dicts as well.",
+        "",
+        "Square brackets raise a `KeyError` for a missing key; `get` is what returns `None`."
+      ],
+      "takeaway": "Catch the parent and you catch all its children."
+    },
+    {
+      "id": "py.exception-hierarchy.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A worker loop has a bare `except:` that logs the error and carries on. Why can't you stop it with Ctrl+C?",
+      "options": [
+        "The bare `except:` catches the stop signal too",
+        "Ctrl+C works only when no `try` is running",
+        "Logging the error blocks the keyboard",
+        "Ctrl+C is an ordinary error under `Exception`"
+      ],
+      "answer": 0,
+      "explanation": "Ctrl+C raises `KeyboardInterrupt`, which comes directly from `BaseException`. A bare `except:` catches everything from `BaseException` down, so the loop treats the signal as one more error. `except Exception:` would let it pass.",
+      "wrongNotes": [
+        "",
+        "Ctrl+C raises an exception inside a `try` as well; the point is who catches it.",
+        "Logging does not affect the keyboard; the signal arrives and is then swallowed.",
+        "It sits beside `Exception`, not under it, which is why `except Exception` would let it through."
+      ],
+      "takeaway": "A bare `except:` catches even your request to stop."
+    },
+    {
+      "id": "py.exception-hierarchy.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A `KeyError` is raised in the `try` part. Why is the special message never shown?\n```python\nexcept Exception:\n    print('something failed')\nexcept KeyError:\n    print('no such key')\n```",
+      "options": [
+        "`KeyError` is not a child of `Exception`",
+        "Python runs the last clause only if the first one fails",
+        "A `try` can have only one `except` clause",
+        "The first clause matches it, and only one clause runs"
+      ],
+      "answer": 3,
+      "explanation": "Python checks the clauses from top to bottom and uses the first one that matches. Every `KeyError` is also an `Exception`, so the general clause takes it. Put the specific clause first.",
+      "wrongNotes": [
+        "It is one, through `LookupError`, and that is exactly why the first clause catches it.",
+        "Later clauses are not a backup; Python picks the first match and ignores the rest.",
+        "You can have many; their order decides which one gets the error.",
+        ""
+      ],
+      "takeaway": "Specific first, general last."
+    },
+    {
+      "id": "py.exception-hierarchy.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why are `KeyboardInterrupt` and `SystemExit` placed outside `Exception`?",
+      "options": [
+        "So that they can never be caught by any `except` clause",
+        "So that code handling normal errors still lets the program stop",
+        "So that they are faster to raise than normal errors",
+        "So that they skip `finally` blocks and stop at once"
+      ],
+      "answer": 1,
+      "explanation": "These two are requests to stop, not faults in the program. `except Exception` is the common way to catch any ordinary error. Keeping them outside means such code doesn't swallow a request to quit.",
+      "wrongNotes": [
+        "They can be caught by name or through `BaseException`; they are just not caught by accident.",
+        "",
+        "The place in the tree decides what catches them, not how fast they are.",
+        "They travel like any other exception, so clean-up code still runs."
+      ],
+      "takeaway": "`Exception` is for things that go wrong; stop signals live next door."
+    }
+  ]
+}

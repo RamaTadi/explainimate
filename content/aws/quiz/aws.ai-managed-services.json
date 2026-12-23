@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.ai-managed-services",
+  "questions": [
+    {
+      "id": "aws.ai-managed-services.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What do you need to provide before calling a managed AI service such as Rekognition on a photo?",
+      "options": [
+        "A set of labelled training images",
+        "Just the photo, in an API request",
+        "A GPU server to host the model on",
+        "A model file exported from SageMaker"
+      ],
+      "answer": 1,
+      "explanation": "Managed AI services are pre-trained models: AWS did the training and runs the servers. Your code sends an input and gets a result back, just like any other API call. That is why you can ship a feature in a day.",
+      "wrongNotes": [
+        "This assumes every AI feature starts with training, but AWS has already trained the model.",
+        "",
+        "Models do need hardware to run, but AWS hosts and scales it behind the API.",
+        "SageMaker is for building your own models; Rekognition's model is already built in."
+      ],
+      "takeaway": "Managed AI is a skill you call, not a model you train: input in, answer out."
+    },
+    {
+      "id": "aws.ai-managed-services.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An app receives scanned paper invoices and must pull out the text, form fields and tables. Which service fits best?",
+      "options": [
+        "Comprehend",
+        "Transcribe",
+        "Textract",
+        "Polly"
+      ],
+      "answer": 2,
+      "explanation": "Each managed service is one pre-trained skill, so you match your input and output to it. Textract takes a scanned document and returns its text, forms and tables. Comprehend could be a next step, once the text has been extracted.",
+      "wrongNotes": [
+        "Comprehend finds sentiment and entities in text you already have; it does not read scanned pages.",
+        "The name suggests writing things down, but Transcribe turns audio into text, not documents.",
+        "",
+        "Polly goes from text to speech, so it needs text as input rather than producing it from a scan."
+      ],
+      "takeaway": "Choose by input and output: Textract extracts text from documents, Comprehend understands the text."
+    },
+    {
+      "id": "aws.ai-managed-services.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A factory wants to spot one specific soldering defect on its own circuit boards. Why is Rekognition's ready-made labelling a poor fit?",
+      "options": [
+        "It cannot process images that are stored in S3",
+        "It returns labels without any confidence score",
+        "It only works on video, not on still images",
+        "Its model never learned that defect"
+      ],
+      "answer": 3,
+      "explanation": "A pre-trained model can only return the kinds of things it learned, which are common ones such as dogs or beaches. A defect unique to your boards is not among its labels. You would train a custom model on your own labelled images, using a custom-labels feature or SageMaker.",
+      "wrongNotes": [
+        "Rekognition can read a photo straight from an S3 bucket; where the image lives is not the problem.",
+        "Every label does come with a 0 to 100 confidence score that your code can use.",
+        "Rekognition accepts both images and video, so still photos of boards are fine as input.",
+        ""
+      ],
+      "takeaway": "Common problem: call the ready-made API. Problem only your business has: train on your own data."
+    },
+    {
+      "id": "aws.ai-managed-services.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An app publishes every label Rekognition returns. Users complain about wrong tags, and most of those tags came back with confidence around 55. What is the best first fix?",
+      "options": [
+        "Only accept labels above a threshold your code sets",
+        "Move the app to larger servers so results are sharper",
+        "Send each photo again until the confidence goes up",
+        "Retrain the Rekognition model behind the labelling API"
+      ],
+      "answer": 0,
+      "explanation": "The service returns its best guesses with a confidence score, and it leaves the decision to you. A score near 55 means the model is unsure. Setting a threshold in your code keeps confident labels and drops weak guesses.",
+      "wrongNotes": [
+        "",
+        "Server size affects speed, but AWS runs the model, so your servers do not change its answers.",
+        "Repeating the call sends the same input to the same model, so it adds cost without adding certainty.",
+        "You give up control of the ready-made model, and simple filtering should be tried before a custom one."
+      ],
+      "takeaway": "The model gives a guess and a confidence score; your code decides what is confident enough."
+    }
+  ]
+}

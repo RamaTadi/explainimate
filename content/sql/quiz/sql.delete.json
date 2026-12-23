@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.delete",
+  "questions": [
+    {
+      "id": "sql.delete.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What is left after `DELETE FROM orders;`?",
+      "options": [
+        "No table, so a new query on it fails",
+        "The full table, as a `WHERE` is required",
+        "All the rows, but with NULL in every column",
+        "An empty table with its columns still in place"
+      ],
+      "answer": 3,
+      "explanation": "Without `WHERE`, every row matches, so every row is removed with no warning. The table's name, columns and types still exist. A `SELECT` returns zero rows, and you can insert new ones.",
+      "wrongNotes": [
+        "Removing the table itself is `DROP TABLE`; `DELETE` removes only rows.",
+        "`WHERE` is optional, and without it every row matches.",
+        "`DELETE` removes whole rows; blanking out values would need `UPDATE`.",
+        ""
+      ],
+      "takeaway": "DELETE without WHERE empties the house but leaves it standing."
+    },
+    {
+      "id": "sql.delete.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want to remove only the amount of order 102 and keep the order itself. Which statement does that?",
+      "options": [
+        "`DELETE amount FROM orders WHERE id = 102;`",
+        "`UPDATE orders SET amount = NULL WHERE id = 102;`",
+        "`DELETE FROM orders WHERE id = 102;`",
+        "`ALTER TABLE orders DROP COLUMN amount;`"
+      ],
+      "answer": 1,
+      "explanation": "`DELETE` always removes whole rows, so it cannot clear one value. Changing a value inside a row is the job of `UPDATE`. Setting it to NULL says that there is no value now, while the rest of the order stays.",
+      "wrongNotes": [
+        "`DELETE` has no column list, so this is not valid SQL.",
+        "",
+        "This removes the whole order, not just its amount.",
+        "This removes the amount of every order by changing the table's structure."
+      ],
+      "takeaway": "DELETE takes the whole row; to blank out one cell, UPDATE it to NULL."
+    },
+    {
+      "id": "sql.delete.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You are about to run `DELETE FROM orders WHERE amount < 20;` on important data. What is the best check beforehand?",
+      "options": [
+        "Run the `DELETE` twice, and check that the counts are the same",
+        "Run a `SELECT` without a `WHERE`, and see that the table exists",
+        "Run a `SELECT` with the same `WHERE`, and look at the rows",
+        "Run the `DELETE` without a `WHERE`, and see how many rows match"
+      ],
+      "answer": 2,
+      "explanation": "`DELETE` tests its `WHERE` in the same way as `SELECT` does. Running the `SELECT` first shows you exactly which rows would be removed. Then keep the condition as it is, swap in `DELETE`, and compare the reported count.",
+      "wrongNotes": [
+        "The rows are gone after the first run, and the second would report 0.",
+        "Knowing that the table exists tells you nothing about which rows will go.",
+        "",
+        "That would remove every row in the table."
+      ],
+      "takeaway": "Look before you delete: same WHERE, with SELECT first."
+    },
+    {
+      "id": "sql.delete.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Some orders have a NULL amount. After `DELETE FROM orders WHERE amount < 20;` they are still there. Why?",
+      "options": [
+        "For them the condition is not TRUE, so they do not match",
+        "They are locked, because NULL protects a row from changes",
+        "Their amount counts as 0, but `DELETE` skips zero values",
+        "They need a second run, because `DELETE` works in batches"
+      ],
+      "answer": 0,
+      "explanation": "`DELETE` removes only the rows for which the condition is TRUE. Comparing a missing value with 20 gives neither true nor false, because nobody knows the amount. Those rows do not pass the test, so they stay.",
+      "wrongNotes": [
+        "",
+        "NULL only marks a missing value; it does not protect anything.",
+        "NULL is not 0, and a real amount of 0 would have been deleted here.",
+        "One statement tests every row, and a second run would give the same outcome."
+      ],
+      "takeaway": "DELETE needs a clear TRUE; \"unknown\" is not enough."
+    }
+  ]
+}

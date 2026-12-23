@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.null-in-aggregates-and-joins",
+  "questions": [
+    {
+      "id": "sql.null-in-aggregates-and-joins.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`bonus` holds 100, NULL, 300, 200, NULL. What does `AVG(bonus)` return?",
+      "options": [
+        "120",
+        "NULL",
+        "200",
+        "600"
+      ],
+      "answer": 2,
+      "explanation": "Aggregates skip NULLs. AVG adds the three known values to get 600 and divides by 3, the number of known values. To count a missing bonus as zero, write `AVG(COALESCE(bonus, 0))`, which gives 120.",
+      "wrongNotes": [
+        "This divides 600 by all five rows, but AVG leaves NULL rows out of the count as well as the sum.",
+        "Plain arithmetic with NULL gives NULL, but aggregates skip NULLs instead of adding them.",
+        "",
+        "That is the sum; the average still divides by the number of known values."
+      ],
+      "takeaway": "AVG divides by the values it knows, not by the rows it sees."
+    },
+    {
+      "id": "sql.null-in-aggregates-and-joins.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "This query returns no rows, though many people work outside IT. Why?\n`SELECT name FROM employees WHERE dept NOT IN ('IT', NULL);`",
+      "options": [
+        "Comparing with the NULL is never true, so no row passes",
+        "`NOT IN` works only with a subquery, not a list",
+        "The NULL makes the query fail, so it gives nothing",
+        "`NOT IN` removes only rows whose dept is NULL"
+      ],
+      "answer": 0,
+      "explanation": "The condition means `dept <> 'IT' AND dept <> NULL`. The second part is unknown for every row, so the whole condition is never TRUE, and WHERE keeps only TRUE rows. Remove NULLs from the list, or use `NOT EXISTS`.",
+      "wrongNotes": [
+        "",
+        "NOT IN accepts a plain list; it is the NULL inside the list that causes the trouble.",
+        "There is no error at all, which is why this bug is so easy to miss.",
+        "Rows with real departments vanish too, because the test is unknown for every one of them."
+      ],
+      "takeaway": "One NULL in a NOT IN list empties the whole result, without an error."
+    },
+    {
+      "id": "sql.null-in-aggregates-and-joins.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Table `a` has one row with a NULL key and table `b` has one row with a NULL key. You run an inner join `ON a.key = b.key`. What happens to these two rows?",
+      "options": [
+        "They match each other, as both keys are NULL",
+        "They each match every row of the other table",
+        "The join stops with an error about NULL keys",
+        "They do not match, so neither appears"
+      ],
+      "answer": 3,
+      "explanation": "A join keeps pairs whose condition is TRUE. `NULL = NULL` asks whether two unknown values are equal, and nobody can say, so it is UNKNOWN and the pair is not kept.",
+      "wrongNotes": [
+        "It feels like NULL equals NULL, but comparing two unknowns gives UNKNOWN, not TRUE.",
+        "Unknown is not a wildcard; a NULL key matches nothing.",
+        "NULL keys are allowed in a join and are dropped silently.",
+        ""
+      ],
+      "takeaway": "Two question marks are not a match: NULL join keys never pair up."
+    },
+    {
+      "id": "sql.null-in-aggregates-and-joins.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Three employees have a NULL `dept`. How does `GROUP BY dept` treat them?",
+      "options": [
+        "It drops all three from the result",
+        "It puts all three in one NULL group",
+        "It makes three separate NULL groups",
+        "It adds them to the first group alphabetically"
+      ],
+      "answer": 1,
+      "explanation": "Comparisons say NULL is not equal to NULL, but grouping, DISTINCT and sorting work differently: they treat all NULLs as one bucket. So the three rows form a single group whose dept is NULL.",
+      "wrongNotes": [
+        "Aggregates skip NULL inputs, but GROUP BY keeps NULL as a group of its own.",
+        "",
+        "This follows the rule that NULL never equals NULL, but grouping uses a different rule and gathers NULLs.",
+        "Rows with an unknown department are never mixed into a known one."
+      ],
+      "takeaway": "Comparing splits NULLs apart; grouping puts them all in one bucket."
+    }
+  ]
+}

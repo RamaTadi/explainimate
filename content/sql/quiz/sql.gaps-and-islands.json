@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.gaps-and-islands",
+  "questions": [
+    {
+      "id": "sql.gaps-and-islands.mcq1",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "To group consecutive login days, you compute `login_day - ROW_NUMBER()`, numbered in date order. Why does this work?",
+      "options": [
+        "Within a streak both rise by one, so the difference stays constant",
+        "Within a streak the difference rises by one, which marks each day",
+        "The difference is the length of the streak that the day belongs to",
+        "The difference is the date on which each streak of logins began"
+      ],
+      "answer": 0,
+      "explanation": "Each day in a streak moves the date on by one and the row number on by one, so subtracting cancels out. When a day is missed, the date jumps further than the row number and the difference changes. That gives each streak its own label to group by.",
+      "wrongNotes": [
+        "",
+        "The date and the row number rise together, so their difference does not change.",
+        "The difference is only a label; the length comes from counting rows per label.",
+        "It looks like a date, but it is meaningless as one; `MIN(login_day)` gives the start."
+      ],
+      "takeaway": "Two things climbing in step keep the same distance, and that distance names the streak."
+    },
+    {
+      "id": "sql.gaps-and-islands.mcq2",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A user logged in on Jan 1, 2, 3, 5, 6 and 9. With the day-minus-row-number method, how many groups are formed?",
+      "options": [
+        "2",
+        "6",
+        "3",
+        "1"
+      ],
+      "answer": 2,
+      "explanation": "Jan 1-3 share one difference, Jan 5-6 share another and Jan 9 has its own. Each missed stretch makes the date jump further than the row number. So there are three islands, with lengths 3, 2 and 1.",
+      "wrongNotes": [
+        "This counts the gaps, but two gaps separate three runs.",
+        "This treats each day as its own group, but days in a run share the same difference.",
+        "",
+        "This ignores the missed days, where the difference changes and a new group begins."
+      ],
+      "takeaway": "Every missed day starts a new island, and a single day is an island too."
+    },
+    {
+      "id": "sql.gaps-and-islands.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A user logged in on Jan 1, twice on Jan 2, and on Jan 3. The day-minus-row-number query splits this into more than one streak. What fixes it?",
+      "options": [
+        "Add `PARTITION BY login_day` inside `OVER`",
+        "Reduce the data to distinct days before numbering",
+        "Sort the days in descending order before numbering",
+        "Remove `GROUP BY` and compare rows with `LAG` instead"
+      ],
+      "answer": 1,
+      "explanation": "The trick needs the date and the row number to rise together. A repeated day raises the row number while the date stands still, so the difference shifts in the middle of a streak. With one row per day, they move in step again.",
+      "wrongNotes": [
+        "This restarts the numbering every day, so rows on consecutive days no longer rise in step.",
+        "",
+        "The repeated day would still raise the row number without moving the date.",
+        "Dropping the grouping loses the streak labels, while the repeated day stays in the data."
+      ],
+      "takeaway": "One day, one row: duplicates knock the date and the row number out of step."
+    },
+    {
+      "id": "sql.gaps-and-islands.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Your streak query works for one user. The `logins` table now holds many users. What must change?",
+      "options": [
+        "Number all rows together, and group only by the label as before",
+        "Number per user with `PARTITION BY user_id`, and group only by the label",
+        "Number all rows together, and add `user_id` to the `ORDER BY` at the end",
+        "Number per user with `PARTITION BY user_id`, and group by user and label"
+      ],
+      "answer": 3,
+      "explanation": "Each user's days need their own 1, 2, 3 numbering, which `PARTITION BY user_id` provides. The label alone is not unique across users, because two people can produce the same difference. Grouping by `user_id` and the label keeps them apart.",
+      "wrongNotes": [
+        "Rows from different users would be interleaved in the numbering, breaking real streaks.",
+        "Two users can have the same label, so their streaks would be merged into one.",
+        "Sorting the final output changes how it looks, not how the streaks were built.",
+        ""
+      ],
+      "takeaway": "Per user means twice: partition the numbering and group the result."
+    }
+  ]
+}

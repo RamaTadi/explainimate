@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.pathlib-os",
+  "questions": [
+    {
+      "id": "py.pathlib-os.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "In `Path(\"data\") / \"2026\" / \"report.csv\"`, what does `/` do?",
+      "options": [
+        "Divides the first value by the second, giving a float",
+        "Adds a forward slash as text on every system",
+        "Joins the parts with the right separator for the computer",
+        "Creates the folders on the disk if they are missing"
+      ],
+      "answer": 2,
+      "explanation": "`Path` gives the `/` operator a new meaning: join path parts. It uses the separator of the system it runs on, `/` on Linux and macOS and `\\` on Windows, so the same code works on each.",
+      "wrongNotes": [
+        "That is `/` for numbers; `Path` objects define their own meaning for the operator.",
+        "Gluing strings with `\"/\"` would do that; `Path` picks the separator of the current system.",
+        "",
+        "Building a `Path` only describes a location; nothing on the disk changes."
+      ],
+      "takeaway": "With a `Path`, `/` joins folders instead of dividing numbers."
+    },
+    {
+      "id": "py.pathlib-os.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Code finds a file's extension with `path[-3:]`. It works for `report.csv` but not for `report.json`. What is the best fix?",
+      "options": [
+        "Use `path[-4:]`",
+        "Use `Path(path).stem`",
+        "Use `Path(path).parent`",
+        "Use `Path(path).suffix`"
+      ],
+      "answer": 3,
+      "explanation": "Slicing by position assumes every extension has three letters, so `report.json` gives `son`. `.suffix` understands the structure of a path and returns the extension whatever its length.",
+      "wrongNotes": [
+        "This only moves the problem: now `.csv` files give `.csv` with the dot and `.json` files give `json`.",
+        "`.stem` is the opposite part: the file name without its extension.",
+        "`.parent` is the folder the file is in, not its extension.",
+        ""
+      ],
+      "takeaway": "Ask the path for its `.suffix`; do not count letters."
+    },
+    {
+      "id": "py.pathlib-os.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "`p = Path(\"data/plan.txt\")`, but no such file exists on the disk. Which expression has to look at the disk?",
+      "options": [
+        "`p.exists()`",
+        "`p.name`",
+        "`p.suffix`",
+        "`p.parent`"
+      ],
+      "answer": 0,
+      "explanation": "`.name`, `.suffix` and `.parent` only read the path itself, like reading an address written on an envelope. That is why they work for files that do not exist yet. Only `.exists()` goes to the disk to check.",
+      "wrongNotes": [
+        "",
+        "It returns `plan.txt` by reading the path, so no file is needed.",
+        "It returns `.txt` from the path text and never opens the file.",
+        "It works out the folder part from the path, without checking that the folder exists."
+      ],
+      "takeaway": "A `Path` is an address; only `.exists()` knocks on the door."
+    },
+    {
+      "id": "py.pathlib-os.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "How does `os.path` compare with `pathlib`?",
+      "options": [
+        "`os.path` is broken and should be removed from old code",
+        "`os.path` does the same jobs with functions on plain strings",
+        "`os.path` only works on Windows, `pathlib` on every system",
+        "`os.path` reads file contents, `pathlib` only builds paths"
+      ],
+      "answer": 1,
+      "explanation": "`os.path.join`, `os.path.basename` and `os.path.exists` take and return plain strings or simple answers. `pathlib` puts the path and its abilities into one object. Both are correct, but `pathlib` is usually preferred for new code.",
+      "wrongNotes": [
+        "It is older but correct, and plenty of existing code uses it safely.",
+        "",
+        "Both work across systems; `os.path.join` also picks the right separator.",
+        "Both are about paths; reading the contents is done by opening the file."
+      ],
+      "takeaway": "`os.path`: functions on strings. `pathlib`: one object that knows itself."
+    }
+  ]
+}

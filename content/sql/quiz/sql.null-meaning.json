@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.null-meaning",
+  "questions": [
+    {
+      "id": "sql.null-meaning.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Asha's bonus is `0` and Ben's bonus is `NULL`. What is the difference?",
+      "options": [
+        "None: both mean that no bonus was paid",
+        "Asha's bonus is known to be zero; Ben's is not known",
+        "Asha's is a number; Ben's is empty text",
+        "Asha's row is complete; Ben's row is broken"
+      ],
+      "answer": 1,
+      "explanation": "`0` is a known number. NULL is a marker that no value is known: it may be missing, undecided or not applicable. Treating NULL as zero turns \"we don't know\" into a false fact.",
+      "wrongNotes": [
+        "Zero says exactly that, but NULL says nobody knows, so Ben might still get 1000.",
+        "",
+        "Empty text is `''`, a known value; NULL is not text at all.",
+        "A NULL is a normal, allowed marker for a missing value, not a damaged row."
+      ],
+      "takeaway": "Zero is an answer; NULL is a question mark."
+    },
+    {
+      "id": "sql.null-meaning.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Ben's `bonus` is NULL. What does `SELECT bonus + 100` return for him?",
+      "options": [
+        "100",
+        "0",
+        "An error",
+        "NULL"
+      ],
+      "answer": 3,
+      "explanation": "NULL means the bonus is unknown, so the total is unknown too. Any arithmetic with NULL gives NULL, with no error. Use `COALESCE(bonus, 0) + 100` if a missing bonus should count as zero.",
+      "wrongNotes": [
+        "This treats NULL as 0, but an unknown number plus 100 is still unknown.",
+        "Arithmetic with NULL does not reset to zero; the unknown spreads to the result.",
+        "Adding to NULL is allowed; the result is simply unknown.",
+        ""
+      ],
+      "takeaway": "NULL spreads: unknown plus anything is still unknown."
+    },
+    {
+      "id": "sql.null-meaning.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want every employee whose bonus has not been recorded. Which condition finds them?",
+      "options": [
+        "`WHERE bonus IS NULL`",
+        "`WHERE bonus = NULL`",
+        "`WHERE bonus = 0`",
+        "`WHERE bonus = ''`"
+      ],
+      "answer": 0,
+      "explanation": "`IS NULL` asks directly whether the value is missing, so it gives a clear yes or no. A normal comparison with NULL cannot give a definite answer, and WHERE leaves those rows out.",
+      "wrongNotes": [
+        "",
+        "It reads naturally, but `=` can never say yes to an unknown value, so it returns nothing.",
+        "This finds people whose bonus is known to be zero, not those with no recorded bonus.",
+        "An empty string is known, empty text, not a missing value."
+      ],
+      "takeaway": "Don't compare with NULL; ask whether it IS NULL."
+    }
+  ]
+}

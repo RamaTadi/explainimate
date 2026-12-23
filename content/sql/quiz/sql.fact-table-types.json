@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.fact-table-types",
+  "questions": [
+    {
+      "id": "sql.fact-table-types.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A manager wants to know how many units of each product were in stock at the end of every day. Which fact table design fits best?",
+      "options": [
+        "One row per product per day, added even on days with no sales",
+        "One row per sale, added only when something is sold",
+        "One row per product, overwritten at the end of every day",
+        "One row per order, updated when the order ships"
+      ],
+      "answer": 0,
+      "explanation": "Stock is a level, not an event, so you need a picture of it at regular times. A periodic snapshot stores one row per thing per period, whether or not anything happened. That way every day has a value you can look up directly.",
+      "wrongNotes": [
+        "",
+        "This records events, so a quiet day leaves no row and the stock level for that day is missing.",
+        "Overwriting keeps only today's level, so the history of past days is lost.",
+        "That follows a process with milestones, but stock is a level at a point in time."
+      ],
+      "takeaway": "Levels need regular photos: a periodic snapshot takes one every period, even when nothing moved."
+    },
+    {
+      "id": "sql.fact-table-types.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A daily stock snapshot holds 48, 48 and 47 units for one product over three days. A report uses `SUM(units_on_hand)` and shows 143. What is wrong?",
+      "options": [
+        "It should skip the second day, since no sale happened that day",
+        "It should sum a day only after the row has been updated in place",
+        "It adds a level across time, counting the same units again each day",
+        "It adds rows that were stored at different grains in one table"
+      ],
+      "answer": 2,
+      "explanation": "Most of the units on the shelf on day one are still there on day two, so adding the days counts them repeatedly. For a level, take the last day's value or an average over the period. Summing across different products on one day is still fine.",
+      "wrongNotes": [
+        "The snapshot row for a quiet day is correct and expected; the fault is in summing the days at all.",
+        "Updating in place belongs to accumulating snapshots, and it would not make a level summable over time.",
+        "",
+        "All three rows share one grain, one product on one day; the problem is what the measure means."
+      ],
+      "takeaway": "Three photos of the same shelf don't mean three times the stock."
+    },
+    {
+      "id": "sql.fact-table-types.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An accumulating snapshot has one row per order with `ordered_on`, `shipped_on` and `delivered_on`. Order 101 was placed yesterday and ships today. What happens in the table?",
+      "options": [
+        "A second row for order 101 is added to record the shipping event",
+        "The existing row for order 101 gets its `shipped_on` date filled in",
+        "A new row for order 101 is added at the end of today, as every day",
+        "Nothing changes until the order is delivered and its row is inserted"
+      ],
+      "answer": 1,
+      "explanation": "One row stands for the whole process. It is inserted when the order is placed, with later milestones as NULL, and updated in place as each date arrives. This makes it easy to compute days to ship or find orders still waiting.",
+      "wrongNotes": [
+        "One row per event is how a transaction fact works; here one row stands for the whole order.",
+        "",
+        "One row per period describes a periodic snapshot, not a process tracker.",
+        "The row goes in when the order is placed, with later dates empty, so open orders can be seen."
+      ],
+      "takeaway": "An accumulating snapshot is a progress card: one per order, stamped at each milestone."
+    },
+    {
+      "id": "sql.fact-table-types.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Orders waiting to ship have `shipped_on` as NULL. The team needs both \"units sold per product per day\" and \"average days to ship\". What is the soundest design?",
+      "options": [
+        "One table holding both sale rows and order rows, to avoid a join",
+        "A periodic snapshot of products per day, used for both questions",
+        "A transaction fact for both, updating each sale row when it ships",
+        "A transaction fact for sales and an accumulating snapshot for orders"
+      ],
+      "answer": 3,
+      "explanation": "Units sold is about events, so it needs one row per sale. Days to ship is about a process with a start and a finish, so it needs one row per order with its milestone dates. Each question has its own grain, so each gets its own table.",
+      "wrongNotes": [
+        "One table seems simpler, but rows that stand for different things break its grain and its sums.",
+        "A daily product picture shows levels and has no order milestones to measure the delay between.",
+        "Transaction facts are inserted once and never changed; milestone updates belong to the process table.",
+        ""
+      ],
+      "takeaway": "Ask what the question is about: something that happened, a level, or a process. Each gets its own table."
+    }
+  ]
+}

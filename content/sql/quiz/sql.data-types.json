@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.data-types",
+  "questions": [
+    {
+      "id": "sql.data-types.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Which type should hold the price that a customer paid?",
+      "options": [
+        "`DOUBLE PRECISION`",
+        "`INTEGER`",
+        "`VARCHAR(10)`",
+        "`NUMERIC(10, 2)`"
+      ],
+      "answer": 3,
+      "explanation": "`NUMERIC` stores decimals exactly, and here it keeps 2 digits after the point. Floating-point types store values in binary, where 0.1 cannot be written exactly. Over thousands of payments the small errors become wrong totals.",
+      "wrongNotes": [
+        "It stores most decimals a tiny bit off, and those errors add up in totals.",
+        "Whole numbers cannot keep the cents of a price such as 12.50.",
+        "Text cannot be added up as numbers and would accept values like `abc`.",
+        ""
+      ],
+      "takeaway": "Money must be exact, so use NUMERIC and never a float."
+    },
+    {
+      "id": "sql.data-types.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "In a `DOUBLE PRECISION` column, adding 0.1 and 0.2 gives 0.30000000000000004. Why?",
+      "options": [
+        "The database rounds each sum up to be safe",
+        "0.1 and 0.2 have no exact form in binary",
+        "The column is too narrow for this many digits",
+        "The addition has a bug that newer types fix"
+      ],
+      "answer": 1,
+      "explanation": "Floating-point numbers are stored in binary. There 0.1 cannot be written exactly, just as 1/3 cannot be written exactly in decimal. Each value is a tiny bit off, and the sum shows it. `NUMERIC` stores decimals exactly and gives 0.3.",
+      "wrongNotes": [
+        "The extra digits come from how the inputs are stored, not from a rounding rule.",
+        "",
+        "More digits would make the error smaller, but it would still be there.",
+        "It works as designed; the type trades exactness for speed."
+      ],
+      "takeaway": "Floats are fine for temperatures, not for bills."
+    },
+    {
+      "id": "sql.data-types.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You store the text `ab` in a `CHAR(5)` column and in a `VARCHAR(5)` column. What is the difference?",
+      "options": [
+        "`CHAR` rejects it as too short; `VARCHAR` accepts it as is",
+        "`CHAR` keeps just `ab`; `VARCHAR` pads it with spaces to 5",
+        "`CHAR` pads it with spaces to 5; `VARCHAR` keeps just `ab`",
+        "`CHAR` allows only letters; `VARCHAR` allows letters and digits"
+      ],
+      "answer": 2,
+      "explanation": "`CHAR(n)` always holds exactly n characters, so short values are filled up with spaces. `VARCHAR(n)` holds up to n characters and stores what you gave it. That is why `CHAR` suits only fixed-length codes, such as two-letter country codes.",
+      "wrongNotes": [
+        "`CHAR` accepts shorter text and fills up the rest with spaces.",
+        "This is reversed: the \"VAR\" stands for a varying length.",
+        "",
+        "Both accept any characters; they differ in how they treat the length."
+      ],
+      "takeaway": "CHAR is a fixed-size box; VARCHAR is a bag with a maximum size."
+    }
+  ]
+}

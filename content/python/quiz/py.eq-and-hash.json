@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.eq-and-hash",
+  "questions": [
+    {
+      "id": "py.eq-and-hash.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which rule must `__eq__` and `__hash__` follow together?",
+      "options": [
+        "Objects with equal hashes must be equal",
+        "Objects that are equal must have equal hashes",
+        "Every object must have a hash that no other object has",
+        "Equal objects must have different hashes"
+      ],
+      "answer": 1,
+      "explanation": "A set or dict first uses the hash to choose a bucket, then uses `==` only inside that bucket. Two equal objects must land in the same bucket to be compared at all. That needs equal hashes.",
+      "wrongNotes": [
+        "This is the rule backwards; different objects may share a hash, and `==` then tells them apart.",
+        "",
+        "Hashes may repeat, and equal objects must in fact share one.",
+        "Then a set would look in two different places and never notice that they are equal."
+      ],
+      "takeaway": "Equal objects must share an address, or a set never sees them meet."
+    },
+    {
+      "id": "py.eq-and-hash.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "After you add `__eq__` to `Point`, `{p}` raises `TypeError: unhashable type: 'Point'`. Why?",
+      "options": [
+        "Sets can only hold numbers, strings and tuples",
+        "`__eq__` returned `False`, so the set refused the item",
+        "`Point` needs a `__len__` method to go into a set",
+        "Python removes the default hash when you define only `__eq__`"
+      ],
+      "answer": 3,
+      "explanation": "The default hash is based on which object it is, so two equal points would have different hashes. That breaks the rule that equal objects have equal hashes. Python therefore turns hashing off until you write a matching `__hash__`.",
+      "wrongNotes": [
+        "Sets can hold your own objects as well, as long as they have a hash.",
+        "A set with nothing in it has nothing to compare, so `__eq__` isn't even called.",
+        "`__len__` is for `len()`, while a set needs `__hash__`.",
+        ""
+      ],
+      "takeaway": "Redefine equal, and you must redefine the hash too."
+    },
+    {
+      "id": "py.eq-and-hash.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "`Point.__eq__` compares `x` and `y`. Which `__hash__` body matches it?",
+      "options": [
+        "`return hash((self.x, self.y))`",
+        "`return id(self)`",
+        "`return hash([self.x, self.y])`",
+        "`return hash(self)`"
+      ],
+      "answer": 0,
+      "explanation": "The hash must be made from the same fields that `__eq__` compares. Putting them into a tuple and hashing that does the job. Points with the same `x` and `y` then get the same hash.",
+      "wrongNotes": [
+        "",
+        "This differs for each object, so two equal points would get different hashes.",
+        "A list can change, so it has no hash and this raises an error.",
+        "This calls the same `__hash__` again and again and never finishes."
+      ],
+      "takeaway": "Hash exactly what you compare, packed in a tuple."
+    },
+    {
+      "id": "py.eq-and-hash.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "`Point` hashes `(x, y)`. You put `p` into a set and then change `p.x`. What does `p in my_set` most likely give?",
+      "options": [
+        "`True`, as it is still the very same object",
+        "`True`, as the set moves `p` when it changes",
+        "`False`, as Python looks in the wrong bucket",
+        "A `TypeError`, as `p` can't be changed in a set"
+      ],
+      "answer": 2,
+      "explanation": "The set filed `p` in the bucket chosen by its old hash. After the change, `hash(p)` gives a different number, so Python looks in a different bucket. The object is still in the set but can't be found.",
+      "wrongNotes": [
+        "It is the same object, but Python finds the bucket by the hash first, and that has changed.",
+        "The set is not told about the change, so `p` stays where it was filed.",
+        "",
+        "Python does not stop you, which is why this mistake is so hard to spot."
+      ],
+      "takeaway": "Never change the fields you hash while the object is in a set."
+    }
+  ]
+}

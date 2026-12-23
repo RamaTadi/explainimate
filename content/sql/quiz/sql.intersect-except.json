@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.intersect-except",
+  "questions": [
+    {
+      "id": "sql.intersect-except.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Query A returns ids 1 and 3. Query B returns ids 1 and 2. What does `A EXCEPT B` return?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "2 and 3"
+      ],
+      "answer": 2,
+      "explanation": "`EXCEPT` starts with the rows of the first query and removes those that also appear in the second. Id 1 is in both, so it goes. Id 3 is only in A, so it stays.",
+      "wrongNotes": [
+        "This is the overlap of the two results, which `INTERSECT` returns.",
+        "This is `B EXCEPT A`; the order of the two sides matters.",
+        "",
+        "`EXCEPT` looks from one side only, so rows found just in B are not returned."
+      ],
+      "takeaway": "A EXCEPT B: start with A, cross out whatever B has."
+    },
+    {
+      "id": "sql.intersect-except.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "For which of these does swapping the two queries change the rows you get back?",
+      "options": [
+        "`EXCEPT`",
+        "`INTERSECT`",
+        "`UNION`",
+        "`INTERSECT` and `UNION`"
+      ],
+      "answer": 0,
+      "explanation": "`EXCEPT` works like subtraction: `A EXCEPT B` keeps what only A has, and `B EXCEPT A` keeps what only B has. The other operators treat both sides equally.",
+      "wrongNotes": [
+        "",
+        "Being in both results means the same thing whichever one is written first.",
+        "Rows from either side are included, so the set of rows is the same both ways.",
+        "Both of these treat their two sides alike; only `EXCEPT` starts from one and subtracts the other."
+      ],
+      "takeaway": "EXCEPT is subtraction, and 5 - 3 is not 3 - 5."
+    },
+    {
+      "id": "sql.intersect-except.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Query A returns `(1, 'Pune')`. Query B returns `(1, 'Oslo')`. You expected `A INTERSECT B` to return customer 1, but it returned nothing. Why?",
+      "options": [
+        "Rows are compared by the first column, and `INTERSECT` drops repeats",
+        "Rows from two different tables can never be equal",
+        "Rows need an `ON` condition to say which ids match",
+        "Rows are compared whole, and the cities differ"
+      ],
+      "answer": 3,
+      "explanation": "`INTERSECT` treats two rows as the same only if every column is equal. The ids match but the cities do not, so these are different rows. To find common ids, select only the id in both queries.",
+      "wrongNotes": [
+        "Repeats are dropped from the result, but a row that matched would still appear once.",
+        "Rows count as equal when all their values are equal, wherever they come from.",
+        "`ON` belongs to joins; set operators compare rows automatically.",
+        ""
+      ],
+      "takeaway": "Set operators compare the whole row, so select only the columns you mean to compare."
+    }
+  ]
+}

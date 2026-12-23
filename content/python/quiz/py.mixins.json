@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.mixins",
+  "questions": [
+    {
+      "id": "py.mixins.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "`Dog` and `Order` have nothing in common, but both need the same `log()` method. What is the cleanest solution?",
+      "options": [
+        "A shared parent class that defines what both of them are",
+        "Making `Order` a child of `Dog`, which has `log()`",
+        "Writing the `log()` method separately in each class",
+        "A `LogMixin` class that both of them inherit from"
+      ],
+      "answer": 3,
+      "explanation": "A mixin adds one ability to classes that are otherwise unrelated. It says what a class can do, not what it is. The method is written once, and no false family relation is claimed.",
+      "wrongNotes": [
+        "This would claim that a dog and an order are the same kind of thing, which is false.",
+        "An order is not a dog, and it would also inherit everything else a dog has.",
+        "Two copies must be kept in step, and a fix in one is easily forgotten in the other.",
+        ""
+      ],
+      "takeaway": "A parent says what you are; a mixin says what you can do."
+    },
+    {
+      "id": "py.mixins.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`class Dog(LogMixin, Animal)`. Only `Animal` defines `__init__`, and `LogMixin` defines only `log`. What happens on `Dog(\"Rex\")`?",
+      "options": [
+        "`Animal.__init__` runs, as the search passes `LogMixin`",
+        "No `__init__` runs, as `LogMixin` is searched first and has none",
+        "It fails, as `Dog` must define its own `__init__`",
+        "Both parents' `__init__` run, one after the other"
+      ],
+      "answer": 0,
+      "explanation": "Python searches along one line: `Dog`, `LogMixin`, `Animal`, `object`. The first two have no `__init__`, so the search reaches `Animal`. That is why a mixin without its own `__init__` stays nicely out of the way.",
+      "wrongNotes": [
+        "",
+        "The search does not stop at a class that lacks the method; it moves on to the next.",
+        "`__init__` is inherited like any other method.",
+        "Lookup stops at the first match, and here only one parent defines it anyway."
+      ],
+      "takeaway": "A good mixin has no `__init__`, so the main parent's is still found."
+    },
+    {
+      "id": "py.mixins.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which class is the best example of a well-designed mixin?",
+      "options": [
+        "One that stores a list of users and loads it in `__init__`",
+        "One that adds `to_text()` and works only through `self`",
+        "One that adds logging, saving and printing at the same time",
+        "One that you create objects from and pass around"
+      ],
+      "answer": 1,
+      "explanation": "A mixin is small: one capability, no state of its own, and never used alone. Its methods reach the data through `self`, which is an object of the class it was mixed into. So it can be combined with almost anything.",
+      "wrongNotes": [
+        "A mixin should have no data or `__init__` of its own; data suits a helper object better.",
+        "",
+        "A mixin should add one capability, so that classes can choose just what they need.",
+        "A mixin is not meant to be used by itself; that describes a normal class."
+      ],
+      "takeaway": "One ability, no data, never alone: that is a mixin."
+    },
+    {
+      "id": "py.mixins.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "`Animal` defines `log()` that prints \"old\". `LogMixin` defines `log()` that prints \"new\". What do `class A(LogMixin, Animal)` and `class B(Animal, LogMixin)` print when `log()` is called on an object of each?",
+      "options": [
+        "Both print \"new\", as mixins come before normal parents",
+        "Both print \"old\", as the main parent always wins",
+        "A prints \"new\", B prints \"old\"",
+        "A prints \"old\", B prints \"new\""
+      ],
+      "answer": 2,
+      "explanation": "After the class itself, Python searches the parents in the order they are written. In `A` the mixin is first, so its `log` is found. In `B` the search finds `Animal.log` first and stops. That is why mixins are listed first.",
+      "wrongNotes": [
+        "Python does not know what a mixin is; the word is only a naming habit.",
+        "There is no 'main' parent for Python; it only follows the written order.",
+        "",
+        "This reads the parents from right to left, but the search goes from left to right."
+      ],
+      "takeaway": "Leftmost parent is searched first, so put the mixin on the left."
+    }
+  ]
+}

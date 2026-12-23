@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.candidate-super-keys",
+  "questions": [
+    {
+      "id": "sql.candidate-super-keys.mcq1",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "In `customers(id, name, email, city)`, both `id` and `email` are unique. Why is `{id, name}` a super key but not a candidate key?",
+      "options": [
+        "`name` can repeat, so the pair is not really unique",
+        "A candidate key may only have a single column",
+        "The pair was not the one chosen as the primary key",
+        "`name` can be removed and the set is still unique"
+      ],
+      "answer": 3,
+      "explanation": "A super key is any set of columns that never repeats, and any set containing `id` qualifies. A candidate key must also be minimal: remove any column and it stops being unique. Here `{id}` alone is enough, so `name` is extra baggage.",
+      "wrongNotes": [
+        "The pair always contains `id`, so it can never repeat even when names do.",
+        "A candidate key can have several columns, as long as every one of them is needed.",
+        "Being chosen decides the primary key; a candidate key only has to be unique and minimal.",
+        ""
+      ],
+      "takeaway": "Super key: unique. Candidate key: unique with nothing to spare."
+    },
+    {
+      "id": "sql.candidate-super-keys.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Today no two customers share a name, so a teammate wants `name` as a key. What is wrong with that?",
+      "options": [
+        "A key must be a number, and a name is a piece of text",
+        "A key must hold for all future rows, not only for today's",
+        "A key must have two or more columns to identify a row",
+        "A key must be created by the database, not by a person"
+      ],
+      "answer": 1,
+      "explanation": "Uniqueness is a promise about every row the table could ever contain. Names only happen to be different right now, and a second Asha could sign up tomorrow. An id or an email is unique by design, so it can be a key.",
+      "wrongNotes": [
+        "Text can be a key; a unique email address is a good example.",
+        "",
+        "Many keys are a single column, such as `id`.",
+        "Real-world values such as an email can be keys if they are unique by design."
+      ],
+      "takeaway": "Unique today is luck; unique by design is a key."
+    },
+    {
+      "id": "sql.candidate-super-keys.mcq3",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "`order_items(order_id, product_id, quantity)` has `PRIMARY KEY (order_id, product_id)` and already holds (101, 7). Which new row is rejected?",
+      "options": [
+        "Order 101, product 9, quantity 1",
+        "Order 102, product 7, quantity 1",
+        "Order 101, product 7, quantity 3",
+        "Order 102, product 9, quantity 1"
+      ],
+      "answer": 2,
+      "explanation": "A composite key is made of several columns together. Each column alone may repeat, but the combination may not. The pair (101, 7) already exists, and a different quantity does not help because quantity is not part of the key.",
+      "wrongNotes": [
+        "Repeating the order id is fine, because only the pair must be unique.",
+        "Repeating the product id is fine, because this is a different pair.",
+        "",
+        "Neither value has been used here before, so the pair is certainly new."
+      ],
+      "takeaway": "In a composite key, the pair is the identity, not either half."
+    }
+  ]
+}

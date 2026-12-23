@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.natural-vs-surrogate-key",
+  "questions": [
+    {
+      "id": "sql.natural-vs-surrogate-key.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which of these is a surrogate key for a customer?",
+      "options": [
+        "The email address the customer signs up with",
+        "An `id` number that the database makes up",
+        "The passport number the customer provides",
+        "The customer's full name and date of birth"
+      ],
+      "answer": 1,
+      "explanation": "A surrogate key has no meaning outside the database. Its only job is to identify the row. A natural key is real data that already identifies the thing, such as an email or a passport number.",
+      "wrongNotes": [
+        "This is real-world data that can identify a customer, which makes it a natural key.",
+        "",
+        "It is a number, but it exists in the real world, so it is a natural key.",
+        "These are real facts about the person, not a made-up identifier."
+      ],
+      "takeaway": "Natural keys come from the world; surrogate keys come from the database."
+    },
+    {
+      "id": "sql.natural-vs-surrogate-key.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`email` is the primary key of `customers`, and `orders` stores `customer_email` under a foreign key with no extra rules. Asha has two orders. What happens if you change only her customer row to a new email?",
+      "options": [
+        "The change is saved, and her orders are updated automatically",
+        "The change is saved, and her orders now point at nobody",
+        "The change is refused, as a primary key can never be edited",
+        "The database refuses, as her orders still hold the old email"
+      ],
+      "answer": 3,
+      "explanation": "Each order holds a copy of the key. Changing the email in `customers` alone would leave two orders pointing at a customer who no longer exists. The foreign key blocks that until the orders are dealt with.",
+      "wrongNotes": [
+        "The copies do not follow by themselves; without an extra rule the change is blocked.",
+        "This would happen without a foreign key; the key exists to prevent it.",
+        "A key value can be changed when nothing refers to the old one.",
+        ""
+      ],
+      "takeaway": "If the key can change, every copy of it has to change too."
+    },
+    {
+      "id": "sql.natural-vs-surrogate-key.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "`customers` uses a made-up `id` as its primary key. How do you stop the same person from signing up twice with one email?",
+      "options": [
+        "Rely on the primary key, since it blocks duplicate rows",
+        "Use a larger number type for the `id` column",
+        "Add `NOT NULL UNIQUE` to the `email` column",
+        "Store the `email` in every order as a second reference"
+      ],
+      "answer": 2,
+      "explanation": "The database gives every new row a new `id`, so the key itself never sees a duplicate person. The email is the real-world identifier, so it needs its own rule. `UNIQUE` rejects the second sign-up, and `NOT NULL` makes sure an email is given.",
+      "wrongNotes": [
+        "It blocks a repeated `id`, but the same email can appear under ids 1 and 5.",
+        "This allows more ids and compares nothing about the people.",
+        "",
+        "Copying the email brings back the update problem and does not block repeats."
+      ],
+      "takeaway": "Let the surrogate identify the row and a UNIQUE natural key identify the person."
+    },
+    {
+      "id": "sql.natural-vs-surrogate-key.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "When is a natural key a reasonable choice of primary key?",
+      "options": [
+        "When it never changes, like a country code",
+        "When it is easy to read, like an email address",
+        "When few tables refer to it, like a phone number",
+        "When it is unique today, like a product's name"
+      ],
+      "answer": 0,
+      "explanation": "The main risk of a natural key is that real-world data changes, and all copies in other tables must change too. If the value truly never changes, that risk disappears. A country code is unique, short and stable.",
+      "wrongNotes": [
+        "",
+        "Being readable does not help when people change their email and every reference must follow.",
+        "Phone numbers change and can pass to other people, so they are unstable identifiers.",
+        "Being unique now is not enough, since names get changed later."
+      ],
+      "takeaway": "A good key is boring: it never, ever changes."
+    }
+  ]
+}

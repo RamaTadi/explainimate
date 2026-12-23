@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.legb-scope",
+  "questions": [
+    {
+      "id": "py.legb-scope.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`x = 10` at the top of a file. Then `def f():` contains `print(x)` followed by `x = 20`. Why does calling `f()` raise `UnboundLocalError`?",
+      "options": [
+        "A function cannot see variables from outside it",
+        "`x = 20` tries to change a global, which is forbidden",
+        "The global `x` is created only after `f` has run",
+        "The later assignment makes `x` local to all of `f`"
+      ],
+      "answer": 3,
+      "explanation": "Python decides which scope a name belongs to by reading the whole function before it runs. Because `x` is assigned somewhere in `f`, it is local everywhere in `f`. `print(x)` then reads a local that has no value yet.",
+      "wrongNotes": [
+        "Functions can read outer names freely; without the assignment, `print(x)` would show 10.",
+        "It does not touch the global: it creates a local `x`, and that is what causes the trouble.",
+        "The global exists already; Python simply never looks at it here.",
+        ""
+      ],
+      "takeaway": "Assign a name anywhere in a function, and it is local everywhere in it."
+    },
+    {
+      "id": "py.legb-scope.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In which order does Python search the scopes for a name?",
+      "options": [
+        "Global, local, enclosing function, built-in",
+        "Built-in, global, enclosing function, local",
+        "Local, enclosing function, global, built-in",
+        "Local, global, enclosing function, built-in"
+      ],
+      "answer": 2,
+      "explanation": "Python starts in the current function and moves outwards: any function around it, then the top level of the file, then the names Python provides. The first match wins. The initials spell LEGB.",
+      "wrongNotes": [
+        "The search moves from the inside out, so the current function always comes first.",
+        "This is the order reversed; it would make it impossible to override a name locally.",
+        "",
+        "The enclosing function is nearer than the file's top level, so it comes before global."
+      ],
+      "takeaway": "LEGB: search from the inside out, and stop at the first match."
+    },
+    {
+      "id": "py.legb-scope.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "`items = []` and `total = 0` are at the top of a file. A function should run `items.append(5)` and `total += 5` on them. What must it declare?",
+      "options": [
+        "`global items` only",
+        "`global total` only",
+        "`global items` and `global total`",
+        "Nothing, as both names can be read from outside"
+      ],
+      "answer": 1,
+      "explanation": "`total += 5` is an assignment, so without `global total` Python would treat `total` as a local with no value. `items.append(5)` only looks the name up and changes the object it points at. That is not an assignment to the name.",
+      "wrongNotes": [
+        "`append` changes the list without assigning the name `items`, so it needs no declaration.",
+        "",
+        "Only assigned names need it, and `items` is never assigned in the function.",
+        "Reading is not enough: `total += 5` assigns, which makes `total` local and unset."
+      ],
+      "takeaway": "Changing an object is not assigning a name; only assigning needs `global`."
+    }
+  ]
+}

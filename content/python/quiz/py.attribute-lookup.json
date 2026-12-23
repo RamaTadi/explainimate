@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.attribute-lookup",
+  "questions": [
+    {
+      "id": "py.attribute-lookup.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What does this print?\n```python\nclass Dog:\n    sound = 'woof'\n\nd = Dog()\nd.sound = 'yap'\nprint(d.sound, Dog.sound)\n```",
+      "options": [
+        "`yap yap`",
+        "`woof woof`",
+        "`woof yap`",
+        "`yap woof`"
+      ],
+      "answer": 3,
+      "explanation": "`d.sound = 'yap'` puts a value in the object's own `__dict__`. When you read `d.sound`, Python looks there first and stops at the first match. The class still holds `'woof'`; it is only hidden, or shadowed, when you look through `d`.",
+      "wrongNotes": [
+        "Setting `d.sound` looks like changing the class value, but it only stores a value on `d` itself.",
+        "This assumes the class wins, but for ordinary values the object's own data is checked first.",
+        "The assignment was made on `d`, so it is `d` that shows the new value, not the class.",
+        ""
+      ],
+      "takeaway": "Python asks the object first, then its class, then the parents, and the first answer wins."
+    },
+    {
+      "id": "py.attribute-lookup.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want `obj.anything` to return a default when the attribute doesn't exist, and existing attributes to work as usual. Which method should you define on the class?",
+      "options": [
+        "`__getattr__`",
+        "`__getattribute__`",
+        "`__init__`",
+        "`__dict__`"
+      ],
+      "answer": 0,
+      "explanation": "`__getattr__` is called only after the normal search has failed in the object, its class and its parents. So attributes that exist are found as usual and never reach it. `__getattribute__` performs the search itself, which is why it runs every time.",
+      "wrongNotes": [
+        "",
+        "It runs on every single access, including attributes that exist, so overriding it easily breaks normal lookups.",
+        "It runs once when the object is created and can't react later to a name nobody predicted.",
+        "This is the dictionary that stores the object's own values, not a hook that runs when a name is missing."
+      ],
+      "takeaway": "`__getattr__` is the lost-and-found desk: you only get there when the normal search fails."
+    },
+    {
+      "id": "py.attribute-lookup.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A class has a property `price`. The object's own `__dict__` also happens to hold the key `'price'`. What does `obj.price` use?",
+      "options": [
+        "The value in `__dict__`, as the object is always first",
+        "Neither; the clash raises an `AttributeError`",
+        "The property on the class",
+        "The one that was set last"
+      ],
+      "answer": 2,
+      "explanation": "Normally the object's own value hides a class value with the same name. A property is the one exception in this lookup: Python checks for it on the class before looking in the object's `__dict__`. That is how a property keeps control over reading and writing its attribute.",
+      "wrongNotes": [
+        "The object comes first for ordinary attributes, but a property is the exception to that rule.",
+        "That error means nothing was found; here a match exists, so the search succeeds.",
+        "",
+        "Lookup follows a fixed order of places and does not care when a value was stored."
+      ],
+      "takeaway": "The object beats the class, except when the class holds a property."
+    }
+  ]
+}

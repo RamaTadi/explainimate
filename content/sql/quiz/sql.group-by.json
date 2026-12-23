@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.group-by",
+  "questions": [
+    {
+      "id": "sql.group-by.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`employees` has 6 rows: 3 in Sales, 2 in IT and 1 in HR. How many rows does `SELECT dept, COUNT(*) FROM employees GROUP BY dept` return?",
+      "options": [
+        "6",
+        "3",
+        "1",
+        "2"
+      ],
+      "answer": 1,
+      "explanation": "`GROUP BY dept` makes one bucket per distinct department, and each bucket becomes one output row. There are three departments, so there are three rows. The counts 3, 2 and 1 appear as values in those rows.",
+      "wrongNotes": [
+        "This expects one row per employee, but each group collapses into a single row.",
+        "",
+        "One total row is what `COUNT(*)` gives without `GROUP BY`.",
+        "This drops HR, but a group with only one row is still a group."
+      ],
+      "takeaway": "One bucket in, one row out."
+    },
+    {
+      "id": "sql.group-by.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Why does `SELECT dept, name, COUNT(*) FROM employees GROUP BY dept` fail?",
+      "options": [
+        "`COUNT(*)` cannot be used beside two other columns",
+        "`name` is text, and only numbers can be grouped",
+        "`name` must be listed before `dept` in the `SELECT`",
+        "A group holds many names but must produce one row"
+      ],
+      "answer": 3,
+      "explanation": "Each department becomes one row, and that row can show only one name. Sales has several names, so the database cannot choose and rejects the query. Either group by `name` as well, or aggregate it, for example with `MIN(name)`.",
+      "wrongNotes": [
+        "You can select many columns with an aggregate, as long as each is a grouping key or aggregated.",
+        "Text groups perfectly well; `dept` itself is text.",
+        "Column order in `SELECT` does not matter; `name` has no single value per group.",
+        ""
+      ],
+      "takeaway": "If a group has many values for a column, you must group by it or squash it."
+    },
+    {
+      "id": "sql.group-by.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "How does adding `GROUP BY dept` change what `SUM(salary)` calculates?",
+      "options": [
+        "It runs once per employee and repeats the overall total",
+        "It runs once for the table, then splits the total evenly",
+        "It runs once per department instead of once for the table",
+        "It runs once per distinct salary found in each department"
+      ],
+      "answer": 2,
+      "explanation": "Rows are first dropped into buckets by `dept`. The aggregate then runs on each bucket separately, so you get one total per department. Without `GROUP BY`, the whole table acts as one bucket.",
+      "wrongNotes": [
+        "Repeating a total beside every row keeps all rows, while `GROUP BY` collapses them.",
+        "Nothing is shared out; each department's own salaries are added up.",
+        "",
+        "Grouping is by `dept`; equal salaries in a department are all added."
+      ],
+      "takeaway": "Aggregates answer \"how much?\"; `GROUP BY` adds \"per what?\""
+    },
+    {
+      "id": "sql.group-by.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A grouped report showed its departments alphabetically for weeks, and today the order is different. The query has no `ORDER BY`. What explains this?",
+      "options": [
+        "Group rows have no guaranteed order, so the old order was luck",
+        "`GROUP BY` sorts by the largest group first, and sizes changed",
+        "`GROUP BY` sorts by key, so a department must have been renamed",
+        "The aggregates failed, so the groups were returned unfinished"
+      ],
+      "answer": 0,
+      "explanation": "`GROUP BY` only promises one row per group. The order depends on how the database happened to build the groups, and that can change. If the order matters, ask for it with `ORDER BY`.",
+      "wrongNotes": [
+        "",
+        "`GROUP BY` never promises to sort by size; you would write `ORDER BY COUNT(*) DESC`.",
+        "Output can happen to come out in key order, but `GROUP BY` does not promise it.",
+        "A failing query raises an error; it does not return groups in a strange order."
+      ],
+      "takeaway": "No `ORDER BY`, no promise, even if it looked sorted yesterday."
+    }
+  ]
+}

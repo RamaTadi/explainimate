@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.functools-partial",
+  "questions": [
+    {
+      "id": "py.functools-partial.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Given `def power(base, exp): return base ** exp`, what does the line `square = partial(power, exp=2)` do?",
+      "options": [
+        "Calls `power` with `exp=2` and stores the number",
+        "Changes `power` so that it always uses `exp=2`",
+        "Builds a new function that remembers `power` and `exp=2`",
+        "Runs `power` halfway and pauses until `base` arrives"
+      ],
+      "answer": 2,
+      "explanation": "`partial` does not call `power`. It returns a new function object that stores two things: the original function and the pre-filled argument. The real call happens only later, when you call `square(...)` with what is missing.",
+      "wrongNotes": [
+        "This confuses preparing a call with making one; `power` has no `base` yet and is not run.",
+        "It is tempting to think the original is edited, but `power` still takes two arguments afterwards.",
+        "",
+        "Pausing mid-run is what generators do; `partial` never starts the function at all."
+      ],
+      "takeaway": "`partial` plugs one socket now; the machine only runs when you plug in the rest."
+    },
+    {
+      "id": "py.functools-partial.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does this print?\n```python\ndef power(base, exp): return base ** exp\ncube = partial(power, exp=3)\nprint(cube(2))\n```",
+      "options": [
+        "8",
+        "9",
+        "6",
+        "An error, as `exp` was not given"
+      ],
+      "answer": 0,
+      "explanation": "Calling `cube(2)` combines the new argument with the saved one, so Python runs `power(2, exp=3)`. That is 2 * 2 * 2 = 8.",
+      "wrongNotes": [
+        "",
+        "This swaps the roles: the 2 fills `base`, so it is 2 to the power 3, not 3 to the power 2.",
+        "This multiplies the numbers, but `**` means 'to the power of'.",
+        "`exp` was given earlier: `partial` saved it and adds it to every call."
+      ],
+      "takeaway": "Calling a partial means: saved arguments plus yours, sent to the original function."
+    },
+    {
+      "id": "py.functools-partial.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want `map` to turn `[\"101\", \"11\"]` from binary text into numbers. `int(text, base=2)` does this for one string. Which call works?",
+      "options": [
+        "`map(int(base=2), texts)`",
+        "`map(partial(int, base=2), texts)`",
+        "`map(partial(int(base=2)), texts)`",
+        "`map(int, texts, base=2)`"
+      ],
+      "answer": 1,
+      "explanation": "`map` gives its function one item at a time, so it needs a one-argument function. `partial(int, base=2)` is exactly that: `int` with `base` already fixed. Each string then fills the one argument still missing, giving 5 and 3.",
+      "wrongNotes": [
+        "This calls `int` immediately, but `map` needs a function it can call later for each item.",
+        "",
+        "`partial` needs the function itself and its arguments listed separately, not the result of a call.",
+        "It seems natural to hand extras to `map`, but `map` does not pass keyword arguments on to your function."
+      ],
+      "takeaway": "Tool wants one argument, function needs two? Pre-fill the extra one with `partial`."
+    },
+    {
+      "id": "py.functools-partial.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "`partial(power, exp=2)` and `lambda b: power(b, exp=2)` do the same job. When is the lambda the better choice?",
+      "options": [
+        "When the function has to be passed to `map` or `sorted`",
+        "When the original function must stay unchanged",
+        "When the fixed argument must be remembered between calls",
+        "When the arguments must be rearranged or transformed first"
+      ],
+      "answer": 3,
+      "explanation": "`partial` can only fix arguments as they are. A lambda has a full expression as its body, so it can reorder arguments or compute something from them, such as `lambda b: power(b + 1, exp=2)`. For simply fixing an argument, `partial` states the intent more directly.",
+      "wrongNotes": [
+        "Both create ordinary callables, so either one can be passed to those tools.",
+        "Neither one changes the original function; both only call it.",
+        "Remembering a fixed argument is precisely what `partial` is for.",
+        ""
+      ],
+      "takeaway": "Just fixing an argument: `partial`. Reshaping arguments: `lambda`."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.concurrent-futures",
+  "questions": [
+    {
+      "id": "py.concurrent-futures.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What do you get back from `pool.submit(fetch, 1)`?",
+      "options": [
+        "The return value of `fetch(1)`, after waiting for it",
+        "A future, returned right away, that will hold the result",
+        "A worker thread, which you must start and join",
+        "`None`, since the work happens in the background"
+      ],
+      "answer": 1,
+      "explanation": "`submit` puts the task in the pool's line and returns at once. The task may not have started, so there is no result yet. You get a future: a placeholder that a worker fills in when the task is done.",
+      "wrongNotes": [
+        "That is what `future.result()` gives; `submit` itself does not wait.",
+        "",
+        "The pool owns and reuses its workers, so you never handle threads yourself.",
+        "The work is in the background, but you get an object that lets you collect its result later."
+      ],
+      "takeaway": "A future is a claim ticket: you get it now and collect the result later."
+    },
+    {
+      "id": "py.concurrent-futures.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Four tasks each wait 1 second. They are run with `ThreadPoolExecutor(max_workers=3)`. About how long until all four finish?",
+      "options": [
+        "1 second",
+        "4 seconds",
+        "3 seconds",
+        "2 seconds"
+      ],
+      "answer": 3,
+      "explanation": "Three workers take the first three tasks, and their waits overlap in the first second. The fourth task sits in line until a worker is free, then takes another second. Workers are reused, so no fourth thread is made.",
+      "wrongNotes": [
+        "This assumes every task gets its own thread, but the pool has only three workers.",
+        "That is one task after another, while three of these run at the same time.",
+        "The number of workers is not the number of seconds; three tasks share the first second.",
+        ""
+      ],
+      "takeaway": "More tasks than workers? The extras wait in line."
+    },
+    {
+      "id": "py.concurrent-futures.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A task raises a `ValueError` inside the pool, but the program prints no error and carries on. The code only calls `pool.submit(...)`. Where would the error have shown up?",
+      "options": [
+        "When the code calls `result()` on that future",
+        "At the line that calls `submit`, if it were in a `try`",
+        "When the code calls `done()` on that future",
+        "Nowhere, as errors in worker threads are thrown away"
+      ],
+      "answer": 0,
+      "explanation": "The worker catches the error and stores it in the future instead of a return value. Calling `result()` hands you whatever is stored, so it raises that same error in your code. If you never ask, you never see it.",
+      "wrongNotes": [
+        "",
+        "`submit` returns before the task has run, so there is no error yet for that `try` to catch.",
+        "`done()` only says whether the task has finished; it does not raise the task's error.",
+        "The error is kept inside the future; it is silent only because nobody asked for the result."
+      ],
+      "takeaway": "Always collect your futures: `result()` delivers the value or the error."
+    },
+    {
+      "id": "py.concurrent-futures.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "You must run a heavy pure-Python calculation on 8 inputs, and the machine has 8 cores. Which pool should you choose, and why?",
+      "options": [
+        "`ThreadPoolExecutor`, as each thread gets its own core",
+        "`ThreadPoolExecutor`, as threads suit any kind of slow work",
+        "`ProcessPoolExecutor`, as each process has its own GIL",
+        "`ProcessPoolExecutor`, as only it can return futures"
+      ],
+      "answer": 2,
+      "explanation": "The GIL is a lock that lets only one thread run Python code at a time in a process. Heavy computing never pauses to let others in, so threads take turns and gain nothing. Separate processes have separate GILs and can use all the cores.",
+      "wrongNotes": [
+        "Threads in one process share one GIL, so only one runs Python code at a time.",
+        "Threads help when tasks wait on network or disk, but this work never waits.",
+        "",
+        "Both executors have the same methods and both return futures, so that is not the reason."
+      ],
+      "takeaway": "Waiting work: threads. Computing work: processes."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.optimistic-vs-pessimistic-locking",
+  "questions": [
+    {
+      "id": "sql.optimistic-vs-pessimistic-locking.mcq1",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An app runs `UPDATE accounts SET balance = 400, version = version + 1 WHERE id = 1 AND version = 1`. The database reports `UPDATE 0`, and the app tells the user \"Saved\". What went wrong?",
+      "options": [
+        "The row was locked by someone else, so the save is still waiting",
+        "The update worked, as 0 means zero errors",
+        "The row had changed since it was read, and nothing was saved",
+        "The version should not be in `WHERE`, as it hides the row"
+      ],
+      "answer": 2,
+      "explanation": "Another session updated the row first, so its version is now 2 and the `WHERE` matches nothing. Zero rows changed means the app lost the race. It must check the count, re-read the row and try again, or tell the user.",
+      "wrongNotes": [
+        "A blocked update waits without reporting; `UPDATE 0` is a finished statement that matched no rows.",
+        "The number is the count of rows changed, not a count of errors.",
+        "",
+        "That check is what protects the data: without it, this write would overwrite the other person's change."
+      ],
+      "takeaway": "With optimistic locking, zero rows updated means \"you lost the race: read again\"."
+    },
+    {
+      "id": "sql.optimistic-vs-pessimistic-locking.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Users open an edit form, think for several minutes, then press Save. Two people rarely edit the same record. Which approach fits?",
+      "options": [
+        "Optimistic: check a version number when saving",
+        "Pessimistic: lock the row when the form opens",
+        "Pessimistic: lock the whole table while anyone edits",
+        "Neither: let the last person to save win"
+      ],
+      "answer": 0,
+      "explanation": "Optimistic locking holds no lock while the user thinks. It only checks at save time that the version is unchanged, which costs almost nothing when conflicts are rare. If the check fails, the app can show that the record changed.",
+      "wrongNotes": [
+        "",
+        "This would hold a database lock for minutes and block everyone else who needs the row.",
+        "An even wider lock makes the waiting worse, for a conflict that rarely happens.",
+        "This is the lost update problem: one person's change is silently overwritten."
+      ],
+      "takeaway": "Long thinking time and rare clashes: don't lock, just check on the way out."
+    },
+    {
+      "id": "sql.optimistic-vs-pessimistic-locking.mcq3",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Session A runs `SELECT balance ... WHERE id = 1 FOR UPDATE` and has not committed. Session B runs the same statement. What happens to B?",
+      "options": [
+        "B reads the old balance straight away",
+        "B gets zero rows, so it knows there is a conflict",
+        "B takes the lock over, and A's change is cancelled",
+        "B waits until A finishes"
+      ],
+      "answer": 3,
+      "explanation": "`FOR UPDATE` locks the row for the transaction that asked first. B needs the same lock, so it waits until A commits or rolls back, and then it reads the up-to-date balance.",
+      "wrongNotes": [
+        "A plain SELECT could, but `FOR UPDATE` asks for the row's lock, and A already holds it.",
+        "Zero rows is how a version check reports a conflict; a lock makes the second session wait.",
+        "A lock belongs to its holder until the transaction ends; a newcomer cannot take it.",
+        ""
+      ],
+      "takeaway": "Pessimistic locking is one key for one room: the next person waits at the door."
+    },
+    {
+      "id": "sql.optimistic-vs-pessimistic-locking.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Many buyers change the same stock row every second during a sale, and each transaction is short. Why is pessimistic locking the better choice?",
+      "options": [
+        "It holds no lock, so all buyers can write at the same moment",
+        "Buyers queue briefly, instead of failing and retrying over and over",
+        "It skips the check for conflicts, as sales rarely have any",
+        "It lets the app ignore errors, since a version number is kept"
+      ],
+      "answer": 1,
+      "explanation": "When conflicts are frequent, optimistic attempts keep finding a changed version, throwing away their work and trying again. Taking the lock first makes each buyer wait a moment and then succeed once. Short transactions keep the queue moving.",
+      "wrongNotes": [
+        "That describes optimistic locking; pessimistic locking works by making others wait.",
+        "",
+        "Conflicts are constant here, and pessimistic locking is chosen because it expects them.",
+        "Version numbers belong to optimistic locking, where the app must check the result."
+      ],
+      "takeaway": "Frequent clashes and short work: lock first. Rare clashes: check at the end."
+    }
+  ]
+}

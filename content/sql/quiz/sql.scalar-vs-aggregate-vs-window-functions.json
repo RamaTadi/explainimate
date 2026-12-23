@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.scalar-vs-aggregate-vs-window-functions",
+  "questions": [
+    {
+      "id": "sql.scalar-vs-aggregate-vs-window-functions.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`orders` has 4 rows. How many rows does `SELECT SUM(amount) FROM orders` return?",
+      "options": [
+        "4, each with the grand total",
+        "4, each with its own amount",
+        "1",
+        "0, because there is no `GROUP BY`"
+      ],
+      "answer": 2,
+      "explanation": "SUM is an aggregate: it takes a group of rows and collapses it into one value. With no GROUP BY, the group is the whole table, so 4 rows become 1.",
+      "wrongNotes": [
+        "Keeping all rows needs `OVER ()`; a plain SUM collapses them.",
+        "SUM looks at the whole group of rows, not at one row at a time.",
+        "",
+        "Without GROUP BY the whole table is one group, which gives one row."
+      ],
+      "takeaway": "Aggregates squash: many rows in, one row out per group."
+    },
+    {
+      "id": "sql.scalar-vs-aggregate-vs-window-functions.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What does adding `OVER ()` to `SUM(amount)` change?",
+      "options": [
+        "Every row is kept, with the sum beside it",
+        "The sum is rounded and shown once",
+        "The sum is calculated from one row at a time",
+        "The rows are split into one group per amount"
+      ],
+      "answer": 0,
+      "explanation": "`OVER` turns the aggregate into a window function. It still reads many rows, but it writes the answer beside each row instead of collapsing them.",
+      "wrongNotes": [
+        "",
+        "OVER has nothing to do with rounding, and the sum appears on every row.",
+        "It still looks at many rows; working on one row at a time is what a scalar function does.",
+        "Empty parentheses mean a single window that holds all rows."
+      ],
+      "takeaway": "OVER means: look at many, but squash none."
+    },
+    {
+      "id": "sql.scalar-vs-aggregate-vs-window-functions.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`SELECT id FROM orders WHERE amount > AVG(amount)` gives an error. What is the reason?",
+      "options": [
+        "`AVG` is scalar, so it needs a column in `SELECT`",
+        "`AVG` works only on columns that are indexed",
+        "`WHERE` accepts only `=`, not `>`",
+        "`WHERE` tests single rows, before any group exists"
+      ],
+      "answer": 3,
+      "explanation": "WHERE decides row by row what to keep, and this happens before rows are gathered into groups. An aggregate needs a whole group, so it cannot be used there. To filter on a group's result, use `HAVING`.",
+      "wrongNotes": [
+        "AVG is an aggregate: it reads many rows, not one.",
+        "Indexes affect speed; they never decide whether a function is allowed.",
+        "WHERE takes any condition, and `amount > 20` would be fine.",
+        ""
+      ],
+      "takeaway": "WHERE judges one row at a time, so it can't ask a question about the group."
+    },
+    {
+      "id": "sql.scalar-vs-aggregate-vs-window-functions.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which of these functions is scalar, meaning it needs only the current row to give its answer?",
+      "options": [
+        "`COUNT(*)`",
+        "`UPPER(name)`",
+        "`ROW_NUMBER() OVER (ORDER BY id)`",
+        "`MAX(amount) OVER ()`"
+      ],
+      "answer": 1,
+      "explanation": "`UPPER` turns one name into capitals without knowing about any other row. That is what scalar means: one row in, one value out. One value per row is not enough to decide, because window functions do that too.",
+      "wrongNotes": [
+        "COUNT needs a whole group of rows and collapses it, so it is an aggregate.",
+        "",
+        "A row's number depends on the other rows, so this is a window function.",
+        "It gives one value per row, but it must look at every row to find it, so it is a window function."
+      ],
+      "takeaway": "Ask \"does it need to see other rows?\" If not, it is scalar."
+    }
+  ]
+}

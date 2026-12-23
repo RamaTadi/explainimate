@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.is-vs-equals",
+  "questions": [
+    {
+      "id": "py.is-vs-equals.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`a = [1, 2, 3]`, `b = [1, 2, 3]`, `c = a`. Which expression is `False`?",
+      "options": [
+        "`a is b`",
+        "`a == b`",
+        "`a is c`",
+        "`b == c`"
+      ],
+      "answer": 0,
+      "explanation": "Each `[1, 2, 3]` in the code builds a new list, so `a` and `b` are two objects with equal contents. `is` asks whether both names point at one object, and they do not.",
+      "wrongNotes": [
+        "",
+        "The two lists hold equal items, and `==` compares the contents.",
+        "`c = a` makes no copy; it adds a second name for the same list.",
+        "`c` is the same list as `a`, whose contents equal those of `b`."
+      ],
+      "takeaway": "`==`: same contents? `is`: same object?"
+    },
+    {
+      "id": "py.is-vs-equals.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What exactly does `a is b` check?",
+      "options": [
+        "That `a` and `b` have the same type and value",
+        "That `a` and `b` are spelled the same in code",
+        "That `hash(a)` equals `hash(b)`",
+        "That `id(a)` equals `id(b)`"
+      ],
+      "answer": 3,
+      "explanation": "`id(x)` is a number unique to an object while it exists. If two names give the same id, they point at the same object, and that is precisely the question `is` asks.",
+      "wrongNotes": [
+        "Two separate lists can match in both and still be different objects.",
+        "Names do not matter; two different names can point at one object.",
+        "A hash is computed from the value, so equal but separate objects have the same hash.",
+        ""
+      ],
+      "takeaway": "`is` compares identity tags, not what is inside."
+    },
+    {
+      "id": "py.is-vs-equals.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A login check uses `if typed_name is saved_name:`. It passes in short tests but fails for real users who type the right name. What is the fix?",
+      "options": [
+        "Use `id()` on both sides, since it is more exact",
+        "Copy `saved_name` first, since both must be fresh",
+        "Use `==`, since the text matters, not the object",
+        "Use shorter names, since Python always shares those"
+      ],
+      "answer": 2,
+      "explanation": "Typed text is a new string object, even when it has the same letters as the saved one. `is` then says `False`. The tests passed only because Python happened to reuse some short strings; `==` compares the letters themselves.",
+      "wrongNotes": [
+        "Comparing ids is the same test as `is`, so it fails in the same way.",
+        "A copy can only add another object; the test would still be about identity.",
+        "",
+        "Reuse of short strings is an internal detail that must never decide whether code works."
+      ],
+      "takeaway": "Would an equal copy do? Then you want `==`."
+    },
+    {
+      "id": "py.is-vs-equals.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "`a = [1, 2]`, `b = a`, `c = [1, 2]`. After `b.append(3)`, what do `a == c` and `a is b` give?",
+      "options": [
+        "`True` and `True`",
+        "`False` and `True`",
+        "`True` and `False`",
+        "`False` and `False`"
+      ],
+      "answer": 1,
+      "explanation": "`b = a` gives one list two names, so appending through `b` changes what `a` shows: `[1, 2, 3]`. That no longer equals `c`. Changing an object in place does not change its identity, so `a is b` stays true.",
+      "wrongNotes": [
+        "This misses that `append` through `b` also changed `a`, as they are one list.",
+        "",
+        "This treats `b = a` as a copy; it only adds a second name.",
+        "The values do differ now, but `append` keeps the same object, so `a is b` still holds."
+      ],
+      "takeaway": "If `a is b`, a change through one name shows up through the other."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.super",
+  "questions": [
+    {
+      "id": "py.super.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "`Dog(\"Rex\", \"collie\").name` raises an `AttributeError`. What is missing?\n```python\nclass Animal:\n    def __init__(self, name):\n        self.name = name\nclass Dog(Animal):\n    def __init__(self, name, breed):\n        self.breed = breed\n```",
+      "options": [
+        "A second parameter called `name` in `Animal`",
+        "An `Animal(name)` object made inside `Dog`",
+        "Nothing, as `Animal.__init__` runs by itself first",
+        "A call to `super().__init__(name)` in `Dog.__init__`"
+      ],
+      "answer": 3,
+      "explanation": "`Dog` has its own `__init__`, so Python uses that one and stops looking. `Animal`'s setup never runs, and `self.name` is never created. Calling `super().__init__(name)` runs it on the same object.",
+      "wrongNotes": [
+        "`Animal` already takes `name`; the trouble is that its `__init__` is never called.",
+        "That would set up a separate object and leave the dog itself without a name.",
+        "Python runs only the first `__init__` it finds, which is `Dog`'s.",
+        ""
+      ],
+      "takeaway": "Write your own `__init__`, and the parent's stays silent until you call it."
+    },
+    {
+      "id": "py.super.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "When `super().__init__(name)` runs inside `Dog.__init__`, what is `self` in the parent's method?",
+      "options": [
+        "A new `Animal` object, later copied into the dog",
+        "The `Animal` class itself",
+        "The same `Dog` object that is being set up",
+        "Nothing, as the parent has no object yet"
+      ],
+      "answer": 2,
+      "explanation": "`super()` changes which version of the method runs, not which object it runs on. The parent's code sets its attributes on the very dog that is being built, and then the child adds its own.",
+      "wrongNotes": [
+        "No second object is made, and nothing is copied.",
+        "`self` is an object; a class is passed only to special methods that take `cls`.",
+        "",
+        "The object exists before any `__init__` runs, and it is passed along."
+      ],
+      "takeaway": "`super()` borrows the parent's code, never a new object."
+    },
+    {
+      "id": "py.super.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "`Animal.describe()` returns a sentence. `Dog.describe()` should return the same sentence plus \" that barks\". What is the best way?",
+      "options": [
+        "Return `super().describe() + \" that barks\"`",
+        "Return `self.describe() + \" that barks\"`",
+        "Copy the parent's sentence into `Dog` and add to it",
+        "Leave `describe` out of `Dog` completely"
+      ],
+      "answer": 0,
+      "explanation": "`super().describe()` runs the parent's version and gives back its sentence, so the child only adds its part. If the parent's text changes later, the dog's sentence follows by itself.",
+      "wrongNotes": [
+        "",
+        "`self.describe()` finds `Dog`'s own version again, so it calls itself without end.",
+        "It works today, but the two copies drift apart when the parent changes.",
+        "The dog would then return only the parent's sentence, without the extra words."
+      ],
+      "takeaway": "Extend the parent; do not copy it."
+    },
+    {
+      "id": "py.super.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why is `super().__init__(name)` usually better than `Animal.__init__(self, name)`?",
+      "options": [
+        "It is the only one that runs the parent's code",
+        "It does not hard-code which class the parent is",
+        "It lets you leave out arguments the parent needs",
+        "It makes a separate object for the parent's data"
+      ],
+      "answer": 1,
+      "explanation": "If you later change the parent class, `super()` still finds the right one. With several parents, it follows Python's search order, so each class's setup runs once. Writing `Animal` by name fixes the choice in the code.",
+      "wrongNotes": [
+        "Both run it; the direct call works for a simple case with one parent.",
+        "",
+        "You still have to pass what the parent's `__init__` requires, here `name`.",
+        "Both forms work on the same single object."
+      ],
+      "takeaway": "`super()` says \"next in line\", not one fixed name."
+    }
+  ]
+}

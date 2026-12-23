@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.dict-internals",
+  "questions": [
+    {
+      "id": "py.dict-internals.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does a dict find the value for a key without searching?",
+      "options": [
+        "It keeps the keys sorted and halves the range each time",
+        "It hashes the key and turns the number into a slot",
+        "It remembers the position at which each key was added",
+        "It checks each key in turn until one is equal"
+      ],
+      "answer": 1,
+      "explanation": "`hash(key)` gives a number, and the remainder after dividing by the table size picks a slot. The same key always gives the same number, so a later lookup lands in the same place. The size of the dict hardly matters.",
+      "wrongNotes": [
+        "That is binary search on sorted data, but dict keys are not kept sorted.",
+        "",
+        "Insertion order is kept for looping, but it is not how a key is found.",
+        "That is how a list is searched, and it gets slower as the list grows."
+      ],
+      "takeaway": "A dict calculates where to look instead of looking everywhere."
+    },
+    {
+      "id": "py.dict-internals.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Two different keys are given the same slot in a dict. What happens?",
+      "options": [
+        "The second replaces the first, as they share a slot",
+        "Python raises an error, as each slot must be unique",
+        "The two values are joined together under one key",
+        "The second goes into another slot, and `==` tells them apart"
+      ],
+      "answer": 3,
+      "explanation": "This is called a collision. The dict tries other slots, following a fixed rule, until it finds a free one. On lookup it follows the same rule and uses `==` to check that the key it found is the one asked for.",
+      "wrongNotes": [
+        "Replacing happens only when the keys are equal, not when they merely share a slot.",
+        "Sharing a slot is normal and expected, so the dict has a rule for it.",
+        "A dict never merges the values of different keys.",
+        ""
+      ],
+      "takeaway": "The hash picks where to look; `==` confirms who is there."
+    },
+    {
+      "id": "py.dict-internals.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Why would a dict lose track of a value if its key could change after being stored?",
+      "options": [
+        "The new hash would point to a different slot",
+        "The value would change along with the key",
+        "The dict would sort its keys again and lose the old place",
+        "The key would be counted twice, making the dict too big"
+      ],
+      "answer": 0,
+      "explanation": "A key is filed once, in the slot chosen by its hash at that moment. If the key changed, its hash would change too, and a lookup would go to the wrong slot. That is why mutable types such as lists can't be keys.",
+      "wrongNotes": [
+        "",
+        "The value is a separate object, and changing a key does not alter it.",
+        "Dicts don't sort their keys, so there is no sorted place to lose.",
+        "Nothing is stored a second time; the entry simply stays filed in its old slot."
+      ],
+      "takeaway": "Change the key and you change the address, but the parcel stays at the old house."
+    }
+  ]
+}

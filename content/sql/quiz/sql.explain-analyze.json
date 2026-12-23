@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.explain-analyze",
+  "questions": [
+    {
+      "id": "sql.explain-analyze.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What does `EXPLAIN ANALYZE` give you that plain `EXPLAIN` does not?",
+      "options": [
+        "Actual rows and times, because it really runs the query",
+        "A faster plan, because it tries out several and keeps one",
+        "The missing indexes, because it creates them as it goes",
+        "Estimated rows, because it only looks at the query text"
+      ],
+      "answer": 0,
+      "explanation": "Plain `EXPLAIN` shows the chosen plan with estimated numbers and does not run the query. `EXPLAIN ANALYZE` runs it and adds what really happened in each step. Comparing the two shows you where the planner guessed wrong.",
+      "wrongNotes": [
+        "",
+        "It reports on the plan that was chosen; it does not improve it.",
+        "It can show signs of a missing index, but you have to create it yourself.",
+        "Estimates are what plain `EXPLAIN` shows, without running the query."
+      ],
+      "takeaway": "EXPLAIN is the forecast; EXPLAIN ANALYZE is the actual weather."
+    },
+    {
+      "id": "sql.explain-analyze.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A slow plan has this step:\n`Seq Scan on orders (actual rows=6)\n  Filter: (customer_id = 3)\n  Rows Removed by Filter: 999994`\nWhat does it point to?",
+      "options": [
+        "Too many indexes on `orders`",
+        "A missing row for customer 3",
+        "A missing index on `customer_id`",
+        "Too little space for `orders`"
+      ],
+      "answer": 2,
+      "explanation": "The database read a million rows and threw away 999,994 of them to keep 6. An index on `customer_id` would let it jump straight to those 6. A huge \"Rows Removed by Filter\" next to a few kept rows is the classic sign.",
+      "wrongNotes": [
+        "A `Seq Scan` reads the table itself, so this step uses no index.",
+        "Six rows were found, so the customer does have orders.",
+        "",
+        "Nothing here is about space; the time goes into reading rows that are thrown away."
+      ],
+      "takeaway": "Reads a million to keep six? It is asking for an index."
+    },
+    {
+      "id": "sql.explain-analyze.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "What happens to the data if you run `EXPLAIN ANALYZE DELETE FROM orders WHERE amount < 20;` by itself?",
+      "options": [
+        "Nothing, as `EXPLAIN` only describes a plan",
+        "The matching rows are really deleted",
+        "Nothing, as it is always undone at the end",
+        "The matching rows are only counted"
+      ],
+      "answer": 1,
+      "explanation": "To measure actual rows and times, `EXPLAIN ANALYZE` has to run the statement. For a `DELETE` or `UPDATE`, this really changes the data. Put it between `BEGIN` and `ROLLBACK` to measure it safely.",
+      "wrongNotes": [
+        "That is true for plain `EXPLAIN`, but `ANALYZE` executes the statement.",
+        "",
+        "Nothing is undone for you; you must wrap it in a transaction and roll back.",
+        "The actual row counts come from really running the delete."
+      ],
+      "takeaway": "ANALYZE means \"really do it\", so use BEGIN and ROLLBACK for writes."
+    },
+    {
+      "id": "sql.explain-analyze.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "In a plan, the top step shows 95.3 ms. Its two children show 0.1 ms and 95.1 ms. Where is the time really spent?",
+      "options": [
+        "In the top step, as it has the largest number in the whole plan",
+        "In both the top step and the child, for about 190 ms in total",
+        "In the first child, as the first step in a list is the slowest one",
+        "In the child with 95.1 ms, as a step's time includes its children"
+      ],
+      "answer": 3,
+      "explanation": "The time on a step includes the steps below it. The top step adds only about 0.1 ms of its own, and the rest comes from the slow child. So go down the tree and find the step where the time jumps.",
+      "wrongNotes": [
+        "The top step's time already contains the 95.1 ms of its child.",
+        "Adding them would count the child's time twice.",
+        "The position does not tell you the speed; this child took only 0.1 ms.",
+        ""
+      ],
+      "takeaway": "Parents include their children: follow the time down to where it jumps."
+    }
+  ]
+}
