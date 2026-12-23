@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "versioning-delete-marker",
+      "prompt": "What does S3 versioning protect against? Walk through an overwrite and a delete in a versioned bucket, how you restore the object, and what MFA delete adds.",
+      "answer": "Versioning protects against accidental overwrites and deletes. With it enabled, each PUT to a key creates a new version with its own version ID; the newest is current and earlier ones become noncurrent but stay stored, so an overwrite never destroys the old data and you can read any older version by ID. A plain DELETE does not erase data: S3 adds a delete marker that becomes the current version, so a normal GET returns 404 Not Found while all previous versions remain. To restore, delete the delete marker (or copy an older version back on top) and the previous version becomes current again. Only a DELETE that names a specific version ID removes that version permanently. Costs: every noncurrent version is billed, so add a lifecycle rule to expire noncurrent versions after N days. Versioning can be suspended but not turned off once enabled. MFA delete requires a one-time code from the root user's MFA device to permanently delete versions or change the versioning state, so stolen credentials alone cannot wipe history. Versioning does not stop someone allowed to delete versions, so combine it with least-privilege permissions or replication to another account."
+    }
+  ]
+}
