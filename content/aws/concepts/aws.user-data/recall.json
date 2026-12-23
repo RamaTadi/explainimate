@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-user-data",
+      "prompt": "What is EC2 user data, when does it run, and when would you bake the setup into an AMI instead?",
+      "answer": "User data is a script (or configuration) you pass to EC2 when you launch an instance. On the instance's first boot, a startup program reads it and runs it as the administrator (root), so the server installs packages, writes configuration and starts services by itself, with nobody logging in. This is called bootstrapping, and it is how an Auto Scaling group can launch many identical, ready-to-serve servers from a plain image. By default it runs only once, on the first boot: rebooting or stopping and starting the instance does not run it again. It is a convenient way to always get the latest packages and settings, but every new instance spends time installing at boot, and if a download fails the instance comes up broken. When boot time matters, for example when scaling out quickly under load, you instead bake the heavy setup into an AMI (machine image) ahead of time and keep user data to small last-minute steps, such as fetching configuration for the environment. Never put passwords or keys in user data: anyone who can run code on the instance can read it back from the metadata service; fetch secrets at boot from a secrets service using the instance's IAM role instead."
+    }
+  ]
+}
