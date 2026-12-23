@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "private-bucket-layers",
+      "prompt": "How do you keep an S3 bucket private while still letting your app and a partner account read it? Explain bucket policies vs IAM policies vs ACLs and Block Public Access.",
+      "answer": "Buckets are private by default, so access must be granted. For your own app, attach an IAM (identity-based) policy to its role allowing only the needed actions on the needed prefix, for example s3:GetObject on arn:aws:s3:::reports/*. For the partner account, add a bucket policy (a resource-based JSON policy on the bucket) whose Principal is the partner's role ARN and which allows s3:GetObject on reports/*; because this is cross-account, the partner's own IAM policy must also allow the action, as both sides must agree. Within one account an allow in either the IAM policy or the bucket policy is enough. An explicit Deny in any policy always wins, so Deny statements work as guardrails, such as denying requests not made over HTTPS (aws:SecureTransport false). Anything with no allow gets an implicit deny (403). ACLs are a legacy per-object grant mechanism; leave them disabled with the bucket-owner-enforced setting and use policies instead. Block Public Access, at the account and bucket level, overrides any policy or ACL that would grant public access, so even a mistaken \"Principal\": \"*\" policy cannot expose data; keep it on and, for public websites, serve a private bucket through CloudFront."
+    }
+  ]
+}
