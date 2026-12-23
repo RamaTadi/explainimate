@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lsm-vs-btree",
+      "prompt": "What is an LSM tree, why are its writes fast, and when would you choose it over a B-tree storage engine?",
+      "answer": "A B-tree engine keeps data in fixed-size pages organised as a B+ tree and updates them in place: to change one key it finds the leaf page, reads it into memory, modifies it, and writes the whole page back to its own spot on disk (plus a write-ahead log entry for crash safety). Each write therefore costs a random page write, even for a tiny change. An LSM tree (log-structured merge tree) never updates in place. A write is appended to a log on disk (only for crash recovery) and inserted into a memtable, a sorted structure in memory, which is cheap. When the memtable is full, it is written out in one sequential write as an immutable sorted file (often called an SSTable, sorted string table). Many writes are batched into one big sequential write, which is why writes are fast. The cost moves elsewhere: a key may exist in several files, so a read checks the memtable and then files from newest to oldest and returns the first hit (Bloom filters, small summaries that say \"this key is definitely not in this file\", let it skip most files); updates and deletes leave old versions and tombstones (deletion markers) behind, so background compaction merges files, keeps the newest version and drops the rest, rewriting data several times (write amplification) and using temporary extra space. Choose an LSM engine (Cassandra, RocksDB-based stores) for write-heavy workloads such as event logs, metrics, messaging or time series; choose a B-tree engine (PostgreSQL, MySQL's InnoDB) for read-heavy or mixed transactional workloads that need predictable read latency and efficient range scans."
+    }
+  ]
+}
