@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "producer-consumer",
+      "prompt": "Solve the producer-consumer (bounded buffer) problem with semaphores. What does each semaphore count, what are the starting values, and what goes wrong if you take the mutex before the counting semaphore?",
+      "answer": "Producers add items to a buffer of fixed size N and consumers remove them; a producer must wait when the buffer is full and a consumer when it is empty. Use three objects: a counting semaphore empty that counts free slots and starts at N, a counting semaphore full that counts filled slots and starts at 0, and a mutex that guards the buffer. Producer: empty.acquire() (wait for a free slot), lock the mutex, add the item, unlock, full.release() (announce an item). Consumer: full.acquire() (wait for an item), lock the mutex, remove the item, unlock, empty.release() (announce a free slot). acquire() decrements and sleeps if the count is 0, so a producer sleeps when the buffer is full (empty = 0) and a consumer sleeps when it is empty (full = 0); release() increments and wakes a sleeper. Between operations, empty + full = N. The semaphores only count; the mutex prevents two threads from changing the buffer at the same moment. If a producer locks the mutex first and then sleeps on empty because the buffer is full, it keeps holding the mutex; the consumer cannot lock it to remove an item and release a slot, so both wait forever: a deadlock. So always wait on the counting semaphore first and take the mutex last. In practice a thread-safe blocking queue (Python's queue.Queue with maxsize) implements exactly this."
+    }
+  ]
+}
