@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ebs-snapshot-incremental",
+      "prompt": "How do you back up an EBS volume, are the backups incremental, and what happens to later backups if you delete the first one?",
+      "answer": "You take EBS snapshots: point-in-time copies of the volume that AWS stores in S3, so they survive the loss of the volume, the instance or the AZ. The first snapshot copies every block that holds data. Each later snapshot is incremental: it copies only the blocks that changed since the previous snapshot and keeps pointers to the unchanged blocks already stored. Because of those pointers every snapshot still describes the whole volume, so you can restore any one of them on its own into a new volume, in any AZ of the Region (or copy it to another Region first). Deleting the first snapshot is safe: AWS frees only blocks no other snapshot points to, and blocks a later snapshot still needs are kept. In practice you schedule snapshots with AWS Backup, expire old ones, copy them to another Region for disaster recovery, and for databases flush or pause writes first so the snapshot is consistent."
+    }
+  ]
+}
