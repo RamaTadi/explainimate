@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "pick-a-policy",
+      "prompt": "Your app runs in a US region and a European region. Which Route 53 routing policy would you use (a) to send each user to the faster region, (b) to keep European users' traffic in Europe by law, (c) to send 10% of traffic to a new version, and (d) to switch everyone to Europe if the US region goes down? What limits how fast (d) takes effect?",
+      "answer": "(a) Latency-based routing: Route 53 uses its measurements of latency between users' networks and AWS regions and answers with the region that is fastest for that user. (b) Geolocation routing: it answers by the user's location (country or continent), regardless of speed, so a European rule points to the European region; add a default record for locations with no rule. (c) Weighted routing: two records with weights such as 90 and 10, so roughly 10% of answers point at the new version, as in a canary release. (d) Failover routing: the US endpoint is the primary record with a Route 53 health check, the European endpoint is the secondary; when the health check fails, Route 53 answers with the secondary. Health checks can also be attached to weighted and latency records so unhealthy targets stop being returned. The limit is DNS caching: each answer has a TTL, and resolvers and clients that cached the old answer keep using it until the TTL expires, so failover takes at least about one TTL. Use short TTLs on records you may need to switch, at the cost of more DNS queries."
+    }
+  ]
+}
