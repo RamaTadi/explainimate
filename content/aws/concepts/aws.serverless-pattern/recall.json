@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "thumbnailer-design",
+      "prompt": "Design an image-upload thumbnailer on AWS without servers. Walk through the flow and name the main pitfalls you would guard against.",
+      "answer": "Flow: the client uploads the image straight to an S3 uploads bucket (often with a presigned URL, so the file never passes through your servers). S3 sends an event notification for the new object, which invokes a Lambda function asynchronously: S3 does not wait. The function reads the bucket and key from the event, downloads the original, makes the thumbnail, writes it to a different bucket (or a prefix the trigger does not watch), and writes a metadata item to a DynamoDB table (photo id, owner, thumbnail key, size, time). The app lists photos with a DynamoDB query and serves images from S3, usually through a CDN such as CloudFront. Pitfalls: (1) recursion: writing the output into the bucket/prefix that triggers the function makes it invoke itself in a loop, so separate input and output; (2) retries and duplicates: async invocations are retried on error and events can arrive more than once, so make the function idempotent, for example a deterministic output key and an item keyed by the photo id so a rerun just overwrites; (3) failures: configure a failure destination or dead-letter queue to keep events that still fail; (4) size and time: large images need enough memory and timeout, or a different service for very large files; (5) spikes: a burst of uploads scales Lambda up quickly, so cap concurrency or put an SQS queue between S3 and Lambda to smooth the load. Everything scales with uploads and costs nothing while idle."
+    }
+  ]
+}
