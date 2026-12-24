@@ -80,15 +80,15 @@ export function Leaderboard() {
           {board.rows.length === 0 ? (
             <p className="muted" style={{ margin: 0 }}>Nobody has revised or answered a quiz question in this period yet. Be the first.</p>
           ) : (
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
               <thead>
                 <tr className="small muted" style={{ textAlign: 'left' }}>
-                  <th style={{ padding: '6px 8px' }}>#</th>
-                  <th style={{ padding: '6px 8px' }}>Learner</th>
-                  <th style={{ padding: '6px 8px', textAlign: 'right' }}>Revisions</th>
-                  <th style={{ padding: '6px 8px', textAlign: 'right' }}>Quiz answered</th>
-                  <th style={{ padding: '6px 8px', textAlign: 'right' }}>Accuracy</th>
-                  <th style={{ padding: '6px 8px', textAlign: 'right' }}>Points</th>
+                  <th style={{ padding: '6px 4px' }}>#</th>
+                  <th style={{ padding: '6px 4px' }}>Learner</th>
+                  <th style={{ padding: '6px 4px', textAlign: 'right' }} title="Flashcard revisions">Revised</th>
+                  <th style={{ padding: '6px 4px', textAlign: 'right' }} title="Quiz questions answered">Quiz</th>
+                  <th style={{ padding: '6px 4px', textAlign: 'right' }} title="Quiz accuracy">Acc.</th>
+                  <th style={{ padding: '6px 4px', textAlign: 'right' }}>Points</th>
                 </tr>
               </thead>
               <tbody>
@@ -96,12 +96,12 @@ export function Leaderboard() {
                   const you = board.me === r.username;
                   return (
                     <tr key={r.username} style={{ fontWeight: you ? 700 : undefined, background: you ? 'var(--c-accent-wash, transparent)' : undefined }}>
-                      <td style={{ padding: '6px 8px' }}>{r.rank}</td>
-                      <td style={{ padding: '6px 8px' }}>{r.username}{you ? ' (you)' : ''}</td>
-                      <td style={{ padding: '6px 8px', textAlign: 'right' }}>{r.revisions}</td>
-                      <td style={{ padding: '6px 8px', textAlign: 'right' }}>{r.answered}</td>
-                      <td style={{ padding: '6px 8px', textAlign: 'right' }}>{accuracy(r)}</td>
-                      <td style={{ padding: '6px 8px', textAlign: 'right' }}>{r.points}</td>
+                      <td style={{ padding: '6px 4px' }}>{r.rank}</td>
+                      <td style={{ padding: '6px 4px' }}>{r.username}{you ? ' (you)' : ''}</td>
+                      <td style={{ padding: '6px 4px', textAlign: 'right' }}>{r.revisions}</td>
+                      <td style={{ padding: '6px 4px', textAlign: 'right' }}>{r.answered}</td>
+                      <td style={{ padding: '6px 4px', textAlign: 'right' }}>{accuracy(r)}</td>
+                      <td style={{ padding: '6px 4px', textAlign: 'right' }}>{r.points}</td>
                     </tr>
                   );
                 })}
