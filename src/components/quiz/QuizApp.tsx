@@ -2,8 +2,8 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hrefFor } from '@/components/review/ItemReview';
-import { emitScene } from '@/scene/bus';
-import { SceneSlot, useSceneFocus } from '@/scene/SceneCanvas';
+import { Sheet, Vista } from '@/components/Vista';
+import { useSceneFocus } from '@/scene/SceneCanvas';
 import { useProgress } from '@/lib/progress/context';
 import { addDays, localDay, pickSession, poolStats, scheduleNext, shuffle } from '@/lib/quiz/engine';
 import { loadAttempts, loadRecords, saveAnswer } from '@/lib/quiz/store';
@@ -194,13 +194,9 @@ export function QuizApp() {
     window.scrollTo({ top: 0 });
   }, [idx, queue.length]);
 
-  // While a question is open the pins behind the page hold still until they are touched.
+  // While a question is open the water drifts slowly until it is touched.
   const asking = phase === 'running';
   useSceneFocus(asking);
-  useEffect(() => {
-    emitScene({ type: 'question', open: asking });
-    return () => emitScene({ type: 'question', open: false });
-  }, [asking]);
 
   // Let the option's own movement be seen first, then bring what comes next into view.
   const belowRef = useRef<HTMLDivElement>(null);
@@ -234,10 +230,9 @@ export function QuizApp() {
   }, [phase, answered, next]);
 
   if (!ready || !manifest || !counts || !prefsLoaded) return (
-    <div className="page-head page-head-loading">
-      <SceneSlot kind="quiz" />
-      <p className="muted">Loading the question bank…</p>
-    </div>
+    <Vista>
+      <p className="lede">Loading the question bank…</p>
+    </Vista>
   );
 
   // ---------- Running ----------
@@ -285,7 +280,7 @@ export function QuizApp() {
             })}
           </div>
         </div>
-        {/* A gap, not an element: the pins show through here so the ring from a tap is seen on a phone too. */}
+        {/* A gap, not an element: the water shows through here so the ring from a tap is seen on a phone too. */}
         <div className="quiz-window" aria-hidden />
         <div className="card stack quiz-card quiz-below" ref={belowRef}>
           {!answered && picked !== null && (
@@ -340,16 +335,16 @@ export function QuizApp() {
     const luckyGuess = results.filter((r) => r.correct && r.conf === 'guess').length;
     const dueTomorrow = [...recs.values()].filter((r) => r.due <= addDays(today, 1)).length;
     return (
-      <div className="stack-lg">
-        <header className="page-head">
-          <SceneSlot kind="quiz" />
+      <>
+        <Vista>
           <p className="eyebrow">Session complete</p>
           <h1 className="h1">{right} of {results.length} correct</h1>
           <p className="lede">
             {todayCount >= DAILY_GOAL ? 'Daily goal reached. ' : ''}
             {dueTomorrow} question{dueTomorrow === 1 ? '' : 's'} are scheduled to return by tomorrow. Spacing them out is what moves them into long-term memory.
           </p>
-        </header>
+        </Vista>
+        <Sheet>
         <div className="stats">
           <div className="stat"><span className="stat-value">{results.length ? Math.round((right / results.length) * 100) : 0}%</span><span className="stat-label">Accuracy</span></div>
           <div className="stat"><span className="stat-value">{sureWrong}</span><span className="stat-label">Sure but wrong</span></div>
@@ -387,20 +382,21 @@ export function QuizApp() {
           {missed.length > 0 && <button className="btn" onClick={() => start(shuffle(missed.map((m) => m.q)))}>Retry missed ({missed.length})</button>}
           <button className="btn btn-ghost" onClick={() => setPhase('setup')}>Change topics</button>
         </div>
-      </div>
+        </Sheet>
+      </>
     );
   }
 
   // ---------- Setup ----------
   const allSelected = selected.length === domains.length;
   return (
-    <div className="stack-lg">
-      <header className="page-head">
-        <SceneSlot kind="quiz" />
+    <>
+      <Vista>
         <p className="eyebrow">Quiz</p>
         <h1 className="h1">Daily quiz</h1>
         <p className="lede">Test what you have learned. Pick everything, or mix topics like Python + AWS. Questions you miss come back sooner; ones you know come back later.</p>
-      </header>
+      </Vista>
+      <Sheet>
       <div className="stats">
         <div className="stat"><span className="stat-value">{Math.min(todayCount, DAILY_GOAL)}/{DAILY_GOAL}</span><span className="stat-label">Today’s goal</span></div>
         <div className="stat"><span className="stat-value">{streak}</span><span className="stat-label">Day streak</span></div>
@@ -464,6 +460,7 @@ export function QuizApp() {
         </ul>
         <p className="tiny faint">{user ? 'Signed in: quiz progress syncs to your account.' : 'Quiz progress is stored in this browser. Sign in from the Account page to keep it across devices.'}</p>
       </details>
-    </div>
+      </Sheet>
+    </>
   );
 }

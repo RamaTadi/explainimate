@@ -1,5 +1,5 @@
 /**
- * Runs one 3D scene behind the page on a single fixed canvas.
+ * Runs the Today sunrise behind the page. Every other page has a place (src/places).
  *
  * Rules agreed for this app (see docs/SCENES.md):
  *  - loud on arrival, quiet at work: motion slows after 8 s and stops while the
@@ -11,19 +11,14 @@
 import { onScene, type SceneEvent } from './bus';
 import { Renderer, type RGB } from './gl';
 import { STILL_T, approach, matrices, project, smooth, type Frame, type Palette, type Scene, type SceneFactory } from './kit';
-import { constellation } from './scenes/constellation';
 import { dawn } from './scenes/dawn';
-import { medals } from './scenes/medals';
-import { pins } from './scenes/pins';
-import { plates } from './scenes/plates';
-import { routes } from './scenes/routes';
 
-export type SceneId = 'home' | 'today' | 'concepts' | 'quiz' | 'leaderboard' | 'think';
-const SCENES: Record<SceneId, SceneFactory> = { home: constellation, today: dawn, concepts: plates, quiz: pins, leaderboard: medals, think: routes };
+export type SceneId = 'today';
+const SCENES: Record<SceneId, SceneFactory> = { today: dawn };
 
 export interface View {
   id: SceneId;
-  /** Lesson, question and account pages: a dim picture that never moves. */
+  /** A dim picture that never moves. */
   still: boolean;
 }
 

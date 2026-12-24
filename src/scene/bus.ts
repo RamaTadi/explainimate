@@ -7,13 +7,9 @@ export type SceneEvent =
   | { type: 'tap'; x: number; y: number }
   /** Quiz: the answer was revealed (after the confidence step). */
   | { type: 'reveal'; correct: boolean; x: number; y: number }
-  /** Quiz: a question is on screen, so the pin field shows through the window under the options. */
-  | { type: 'question'; open: boolean }
   /** Today: share of this session that is done, 0..1. Drives the height of the sun. */
   | { type: 'progress'; value: number }
-  /** Concepts: bring this domain's plate forward (null = none). */
-  | { type: 'plate'; index: number | null }
-  /** Leaderboard: the board or the period changed, sweep the light once. */
+  /** Leaderboard: the board or the period changed, the beacons flare once. */
   | { type: 'sweep' }
   /** The learner is reading or answering: ambient motion eases to a stop. */
   | { type: 'focus'; on: boolean };
@@ -24,7 +20,7 @@ const listeners = new Set<Listener>();
 const sticky = new Map<SceneEvent['type'], SceneEvent>();
 
 export function emitScene(e: SceneEvent): void {
-  if (e.type === 'question' || e.type === 'progress' || e.type === 'plate' || e.type === 'focus') sticky.set(e.type, e);
+  if (e.type === 'progress' || e.type === 'focus') sticky.set(e.type, e);
   for (const l of listeners) l(e);
 }
 export function onScene(l: Listener): () => void {

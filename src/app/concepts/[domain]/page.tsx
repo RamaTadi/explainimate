@@ -4,8 +4,7 @@ import { notFound } from 'next/navigation';
 import { ConceptSearch } from '@/components/content/ConceptSearch';
 import { slim } from '@/components/content/slim';
 import { DomainMeter } from '@/components/content/ItemState';
-import { PlateOf } from '@/components/content/PlateOf';
-import { SceneSlot } from '@/scene/SceneCanvas';
+import { Sheet, Vista } from '@/components/Vista';
 import { domainsFor, getDomain, itemsOf } from '@/lib/content/server';
 
 export const dynamicParams = false;
@@ -23,10 +22,8 @@ export default async function DomainConcepts({ params }: { params: Promise<{ dom
   if (!domain || domain.section !== 'domains') notFound();
   const items = itemsOf(id, 'concept');
   return (
-    <div className="stack-lg">
-      <header className="stack page-head">
-        <SceneSlot kind="concepts" />
-        <PlateOf index={domainsFor('domains').findIndex((d) => d.id === id)} />
+    <>
+      <Vista foot={<div className="vista-meter"><DomainMeter domain={id} /></div>}>
         <nav className="breadcrumbs">
           <Link href="/concepts">Concepts</Link> /
         </nav>
@@ -35,11 +32,10 @@ export default async function DomainConcepts({ params }: { params: Promise<{ dom
           <h1 className="h1">{domain.title}</h1>
         </div>
         <p className="lede">{domain.description}</p>
-        <div style={{ maxWidth: 420 }}>
-          <DomainMeter domain={id} />
-        </div>
-      </header>
+      </Vista>
+      <Sheet>
       <ConceptSearch items={items.map(slim)} empty={`No ${domain.title} concepts yet — this domain is on the roadmap (target ~${domain.softTarget.concepts}).`} />
-    </div>
+      </Sheet>
+    </>
   );
 }

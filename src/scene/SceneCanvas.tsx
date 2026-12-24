@@ -4,24 +4,10 @@ import { useEffect, useRef } from 'react';
 import { emitScene } from './bus';
 import type { SceneEngine, SceneId, View } from './engine';
 
-const TABS: [string, SceneId][] = [
-  ['/today', 'today'],
-  ['/concepts', 'concepts'],
-  ['/questions', 'concepts'],
-  ['/quiz', 'quiz'],
-  ['/leaderboard', 'leaderboard'],
-  ['/think', 'think'],
-];
-/** Which scene a page gets. Pages with their own animation or reading matter get a still one. */
-export function viewFor(path: string): View | null {
-  if (path.startsWith('/dev')) return null;
-  const tab = TABS.find(([p]) => path === p || path.startsWith(p + '/'));
-  if (!tab) return { id: 'home', still: path !== '/' };
-  const depth = path.split('/').filter(Boolean).length;
-  return { id: tab[1], still: depth > (tab[1] === 'concepts' ? 2 : 1) };
-}
+/** Only Today: every other page has a place instead (src/places). */
+const viewFor = (path: string): View | null => (path === '/today' || path.startsWith('/today/') ? { id: 'today', still: false } : null);
 
-/** The 3D background. Decorative: hidden from assistive tech and never in the way of a tap. */
+/** The sunrise behind Today. Decorative: hidden from assistive tech and never in the way of a tap. */
 export function SceneCanvas() {
   const path = usePathname() ?? '/';
   const ref = useRef<HTMLCanvasElement>(null);
@@ -30,7 +16,9 @@ export function SceneCanvas() {
   const latest = useRef(view);
   latest.current = view;
 
+  const wanted = !!view;
   useEffect(() => {
+    if (!wanted) return;
     let gone = false;
     const start = () =>
       import('./engine')
@@ -50,7 +38,7 @@ export function SceneCanvas() {
       engine.current?.destroy();
       engine.current = null;
     };
-  }, []);
+  }, [wanted]);
 
   useEffect(() => {
     const v = viewFor(path);

@@ -1,4 +1,5 @@
 'use client';
+import { THINKING_LABEL } from '@/lib/think-order';
 import Link from 'next/link';
 import { useState } from 'react';
 import type { ItemBody, Section } from '@/content/schema';
@@ -6,14 +7,6 @@ import type { CardRecord, RatingValue } from '@/lib/srs/scheduler';
 import { LessonSection } from '@/components/content/LessonSection';
 import { Attempt } from './Attempt';
 import { RatingBar } from './RatingBar';
-
-export const THINKING_LABEL: Record<string, string> = {
-  'explain-simply': 'Explain it simply',
-  'first-principles': 'First principles',
-  experience: 'Experience and judgment',
-  estimation: 'Business sense · estimation',
-  case: 'Open case',
-};
 
 export function hrefFor(kind: ItemBody['kind'], section: Section, domain: string, id: string) {
   if (section === 'thinking') return `/think/${id}`;

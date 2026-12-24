@@ -3,25 +3,10 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useProgress } from '@/lib/progress/context';
 import type { DayCount } from '@/lib/progress/types';
-import { SceneSlot } from '@/scene/SceneCanvas';
-import { activeItems, buildQueue, computeStreak, dayKey } from '@/lib/srs/queue';
-
-export function useDomainProgress() {
-  const { manifest, cards } = useProgress();
-  return useMemo(() => {
-    const out = new Map<string, { total: number; seen: number; learned: number }>();
-    if (!manifest) return out;
-    for (const it of activeItems(manifest)) {
-      const p = out.get(it.d) ?? { total: 0, seen: 0, learned: 0 };
-      p.total++;
-      const c = cards.get(it.id);
-      if (c && c.state !== 0) p.seen++;
-      if (c && c.state === 2) p.learned++;
-      out.set(it.d, p);
-    }
-    return out;
-  }, [manifest, cards]);
-}
+import { StarCount } from './StarCount';
+import { Sheet, Vista } from './Vista';
+import { useDomainProgress } from '@/lib/progress/useDomainProgress';
+import { buildQueue, computeStreak, dayKey } from '@/lib/srs/queue';
 
 export function Dashboard() {
   const { ready, manifest, cards, settings, store, mode, user } = useProgress();
@@ -68,26 +53,25 @@ export function Dashboard() {
   }, [days, tz]);
 
   return (
-    <div className="stack-lg">
-      <section className="hero page-head">
-        <SceneSlot kind="home" />
-        <p className="eyebrow">Interview prep that sticks</p>
-        <h1 className="h-hero">
-          See it move.
-          <br />
-          <span className="faint">Remember it for good.</span>
-        </h1>
-        <p className="lede">Every concept is a short, exact explanation and a long-form visual lesson — then active recall and spaced repetition make it permanent. 10 minutes a day, or a whole day.</p>
-        <div className="row" style={{ marginTop: 24 }}>
-          <Link className="btn btn-accent" href="/today">
-            {ready && stats ? (stats.due + stats.fresh > 0 ? `Start today’s session · ${stats.due + stats.fresh}` : 'Open today') : 'Start today’s session'}
-          </Link>
-          <Link className="btn" href="/concepts/python/py.mutable-default-args">
-            Try a lesson
-          </Link>
-        </div>
-      </section>
-
+    <>
+      <Vista
+        tall
+        foot={
+          <>
+            <Link className="btn btn-accent" href="/today">
+              {ready && stats ? (stats.due + stats.fresh > 0 ? `Start today’s session · ${stats.due + stats.fresh}` : 'Open today') : 'Start today’s session'}
+            </Link>
+            <Link className="btn" href="/concepts/python/py.mutable-default-args">
+              Try a lesson
+            </Link>
+            <StarCount />
+          </>
+        }
+      >
+        <h1 className="h-hero">See it move. Remember it for good.</h1>
+        <p className="lede">Nine subjects, nine constellations. Every concept you learn lights a star.</p>
+      </Vista>
+      <Sheet>
       <section className="card stack">
         <div className="stats">
           <div className="stat">
@@ -151,6 +135,7 @@ export function Dashboard() {
           })}
         </div>
       </section>
-    </div>
+      </Sheet>
+    </>
   );
 }

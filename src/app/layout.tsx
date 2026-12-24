@@ -4,6 +4,7 @@ import '@/styles/app.css';
 import { themeBootScript } from '@/design/theme';
 import { ProgressProvider } from '@/lib/progress/context';
 import { Shell } from '@/components/Shell';
+import { PlaceCanvas } from '@/places/PlaceCanvas';
 import { SceneCanvas } from '@/scene/SceneCanvas';
 import { ServiceWorker } from '@/components/ServiceWorker';
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <SceneCanvas />
         <ProgressProvider>
+          <PlaceCanvas />
           <Shell>{children}</Shell>
         </ProgressProvider>
         <ServiceWorker />

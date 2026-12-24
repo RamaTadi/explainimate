@@ -15,7 +15,7 @@ const moving = () => document.documentElement.dataset.motion !== 'off';
 
 /**
  * A quiz option that behaves like a physical key. Picking it presses it in,
- * tilts it towards the finger and sends one ring through the pins behind the
+ * tilts it towards the finger and sends one ring across the water behind the
  * page. That response is identical for every option, so it never hints at the
  * answer. Only after the reveal do right and wrong move differently.
  */

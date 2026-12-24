@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { emitScene } from '@/scene/bus';
-import { SceneSlot } from '@/scene/SceneCanvas';
+import { Sheet, Vista } from '@/components/Vista';
 import { useProgress } from '@/lib/progress/context';
 import { addDays, localDay } from '@/lib/quiz/engine';
 import { loadAttempts } from '@/lib/quiz/store';
@@ -67,13 +67,13 @@ export function Leaderboard() {
   }, [ready, user, store, period]);
 
   return (
-    <div className="stack-lg">
-      <section className="stack page-head">
-        <SceneSlot kind="leaderboard" />
+    <>
+      <Vista>
         <p className="eyebrow">Leaderboard</p>
         <h1 className="h1">Who is revising the most</h1>
-        <p className="muted">Points are flashcard revisions plus quiz questions answered. Only learners with an account are ranked, because a guest&apos;s progress never leaves their browser.</p>
-      </section>
+        <p className="lede">Points are flashcard revisions plus quiz questions answered. Only learners with an account are ranked, because a guest&apos;s progress never leaves their browser.</p>
+      </Vista>
+      <Sheet>
       <div className="seg" role="group" aria-label="Period">
         <button aria-pressed={period === 'week'} onClick={() => setPeriod('week')}>Last 7 days</button>
         <button aria-pressed={period === 'all'} onClick={() => setPeriod('all')}>All time</button>
@@ -128,6 +128,7 @@ export function Leaderboard() {
           </p>
         </section>
       )}
-    </div>
+      </Sheet>
+    </>
   );
 }

@@ -502,6 +502,11 @@ kbd {
   padding: 1px 9px;
   white-space: nowrap;
 }
+button.tag {
+  background: var(--c-surface);
+  font-family: inherit;
+  cursor: pointer;
+}
 .tag-accent {
   color: var(--c-accent);
   border-color: color-mix(in oklab, var(--c-accent) 50%, transparent);
@@ -1225,9 +1230,6 @@ kbd {
   word-break: break-all;
   user-select: all;
 }
-.hero {
-  padding: var(--sp-6) 0 var(--sp-5);
-}
 .hero-visual {
   border: 1px solid var(--c-line);
   border-radius: var(--r-xl);
@@ -1304,8 +1306,9 @@ kbd {
 .quiz-chip.on { border-color: var(--c-accent); background: var(--c-accent-soft); color: var(--c-ink); }
 
 
-/* ───────────────────────── 3D background (src/scene) ───────────────────────── */
-.scene-canvas {
+/* ───────────────────────── 3D backgrounds ───────────────────────── */
+.scene-canvas,
+.place-canvas {
   position: fixed;
   top: 0;
   left: 0;
@@ -1314,18 +1317,124 @@ kbd {
   height: 100lvh; /* constant while the phone's address bar slides, so nothing resizes */
   z-index: -1;
   pointer-events: none;
+}
+/* Today's sunrise (src/scene) blends into the page colour. */
+.scene-canvas {
   opacity: 0;
   transition: opacity var(--dur-slow) var(--ease-out);
 }
 .scene-canvas[data-ready] {
   opacity: 1;
 }
-/* Small labels sit directly on the background, so they get a little more ink. */
+/* A place (src/places) is dark from the first moment, so the light heading is always readable. */
+.place-canvas {
+  background: linear-gradient(#070a14, #141b2c);
+}
+/* Small labels get a little more ink. */
 .eyebrow,
 .stat-label {
   color: color-mix(in oklab, var(--c-ink-3) 65%, var(--c-ink-2));
 }
-/* A page header leaves a slot where the scene is allowed to be bright. */
+.shell {
+  overflow-x: clip;
+}
+/* The opening view: heading at the top, actions at the bottom, the place in between. */
+.vista {
+  --out: max(var(--sp-4), calc(50vw - var(--page-w) / 2 + var(--sp-4)));
+  position: relative;
+  margin: calc(-1 * var(--sp-6)) calc(50% - 50vw) 0;
+  padding: clamp(24px, 5vh, 56px) var(--out) 40px;
+  min-height: 68svh;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 120px;
+  color: var(--c-ink);
+}
+.vista[data-tall] {
+  min-height: calc(100svh - 72px);
+}
+@media (max-width: 760px) {
+  /* Leave room for the tab bar and a glimpse of the page below. */
+  .vista[data-tall] {
+    min-height: calc(100svh - 160px);
+  }
+}
+/* Shade behind the words only; it ends before the horizon. */
+.vista-copy::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -60px -100vw -90px;
+  background: linear-gradient(rgb(4 6 12 / 0.8), rgb(4 6 12 / 0.6) 68%, transparent);
+  pointer-events: none;
+}
+@media (min-width: 900px) {
+  .vista-copy::before {
+    mask-image: linear-gradient(90deg, #000 calc(100vw + 380px), transparent calc(100vw + 760px));
+  }
+}
+.vista > * {
+  position: relative;
+}
+.vista-copy {
+  isolation: isolate;
+}
+.vista .h-hero {
+  max-width: 15ch;
+  line-height: 1.04;
+}
+.vista .lede {
+  max-width: 46ch;
+  color: color-mix(in oklab, var(--c-ink) 88%, transparent);
+}
+.vista .eyebrow,
+.vista .breadcrumbs,
+.vista .breadcrumbs a {
+  color: var(--c-ink-2);
+}
+.vista-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+}
+.vista-count,
+.vista-meter {
+  background: rgb(7 8 12 / 0.74);
+  border-radius: var(--r-pill);
+  padding: 8px 18px;
+  font-size: var(--fs-sm);
+}
+.vista-count strong {
+  font-size: var(--fs-lg);
+  font-variant-numeric: tabular-nums;
+}
+.vista-meter {
+  border-radius: var(--r-lg);
+  width: min(420px, 100%);
+  padding: 14px 18px 10px;
+}
+.vista-meter .faint {
+  color: var(--c-ink-2);
+}
+.page-sheet {
+  position: relative;
+  margin: calc(-1 * var(--r-xl)) calc(50% - 50vw) calc(-1 * (var(--sp-8) + 64px + env(safe-area-inset-bottom)));
+  padding: var(--sp-6) max(var(--sp-4), calc(50vw - var(--page-w) / 2 + var(--sp-4))) calc(var(--sp-8) + 64px + env(safe-area-inset-bottom));
+  background: var(--c-canvas);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  box-shadow: 0 1px 0 var(--edge-hi) inset, 0 -18px 50px rgb(0 0 0 / 0.35);
+  min-height: 60svh;
+}
+/* A blurred bar over a moving picture is costly on phones, so it is solid there. */
+body:has(.place-canvas:not([hidden])) :is(.topbar, .tabbar) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: color-mix(in oklab, var(--c-canvas) 98%, transparent);
+}
+/* Today keeps a slot in its header where the sun may be bright. */
 .page-head {
   position: relative;
 }
@@ -1334,8 +1443,8 @@ kbd {
   z-index: -1;
   pointer-events: none;
   top: -28px;
-  right: -8px;
-  width: 44%;
+  left: -40px;
+  right: -40px;
   height: calc(100% + 56px);
 }
 .page-head-loading {
@@ -1344,17 +1453,9 @@ kbd {
 .stack > .scene-slot + * {
   margin-top: 0;
 }
-.scene-slot[data-kind='quiz'] {
-  width: 38%;
-}
 .page-head > .lede,
 .page-head > .muted {
   max-width: 54%;
-}
-.scene-slot[data-kind='today'] {
-  left: -40px;
-  right: -40px;
-  width: auto;
 }
 @media (max-width: 760px) {
   .page-head > .lede,
@@ -1365,35 +1466,10 @@ kbd {
     max-width: 58%;
   }
   .scene-slot {
-    top: -20px;
-    right: -16px;
-    width: 48%;
-    height: 132px;
-  }
-  /* Short headers: stay clear of the paragraph that follows. */
-  .scene-slot[data-kind='quiz'] {
-    width: 58%;
-    height: 84px;
-  }
-  .stack > .scene-slot[data-kind='concepts'] {
-    height: 100px;
-  }
-  .scene-slot[data-kind='today'] {
     left: -16px;
     right: -16px;
     top: -24px;
     height: 170px;
-  }
-  /* Home alone gives the scene its own room, under the buttons. */
-  .hero.page-head {
-    padding-bottom: 176px;
-  }
-  .scene-slot[data-kind='home'] {
-    top: auto;
-    bottom: 0;
-    left: -16px;
-    width: auto;
-    height: 176px;
   }
 }
 

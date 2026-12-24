@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ItemState } from '@/components/content/ItemState';
-import { THINKING_LABEL } from '@/components/review/ItemReview';
+import { THINKING_LABEL } from '@/lib/think-order';
 import { manifest } from '@/lib/content/server';
-import { SceneSlot } from '@/scene/SceneCanvas';
+import { Sheet, Vista } from '@/components/Vista';
 import { renderCaption } from '@/lesson/caption';
 
 export const metadata: Metadata = { title: 'Think like a candidate' };
@@ -19,13 +19,13 @@ const TYPES = [
 export default function ThinkIndex() {
   const items = manifest.items.filter((i) => i.section === 'thinking' && i.status === 'active');
   return (
-    <div className="stack-lg">
-      <header className="page-head">
-        <SceneSlot kind="think" />
+    <>
+      <Vista>
         <p className="eyebrow">Think like a candidate</p>
         <h1 className="h1">Reasoning and communication</h1>
         <p className="lede">The questions that separate people who memorized answers from people who understand. Each comes with a model answer, what the interviewer is really testing, weak answers, and follow-ups.</p>
-      </header>
+      </Vista>
+      <Sheet>
       {TYPES.map((t) => {
         const list = items.filter((i) => i.thinkingType === t.type);
         return (
@@ -60,6 +60,7 @@ export default function ThinkIndex() {
           </section>
         );
       })}
-    </div>
+      </Sheet>
+    </>
   );
 }

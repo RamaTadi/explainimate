@@ -4,7 +4,7 @@ import { getBody, getDomain, getItem } from '@/lib/content/server';
 import { StandaloneReview } from './StandaloneReview';
 import { RetiredNotice, hrefForItem } from './shared';
 import { ItemState } from './ItemState';
-import { THINKING_LABEL } from '@/components/review/ItemReview';
+import { THINKING_LABEL } from '@/lib/think-order';
 import { renderCaption } from '@/lesson/caption';
 
 export function QuestionPage({ item, crumbs }: { item: ManifestItem; crumbs: { href: string; label: string }[] }) {
