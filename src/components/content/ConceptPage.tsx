@@ -82,8 +82,11 @@ export function ConceptPage({ item, crumbs }: { item: ManifestItem; crumbs: { hr
       {listCrumb && <ConceptNav item={item} listHref={listCrumb.href} listLabel={listCrumb.label} />}
 
       {related.length > 0 && (
-        <section className="stack" style={{ maxWidth: 820 }}>
-          <h2 className="h3">Interview questions on this</h2>
+        <section className="card stack" style={{ maxWidth: 820 }}>
+          <div>
+            <p className="eyebrow">Think like a candidate</p>
+            <h2 className="h3">Interview questions on this</h2>
+          </div>
           <ul className="list">
             {related.map((q) => (
               <li key={q.id}>

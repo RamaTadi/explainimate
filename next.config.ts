@@ -16,6 +16,9 @@ const config: NextConfig = {
     return [
       { source: '/dsa', destination: '/concepts/dsa', permanent: true },
       { source: '/dsa/:id', destination: '/concepts/dsa/:id', permanent: true },
+      // Questions tab dropped for now: interview questions show inside concept pages ("Think like a candidate" box).
+      { source: '/questions', destination: '/think', permanent: false },
+      { source: '/questions/:domain', destination: '/concepts/:domain', permanent: false },
     ];
   },
   async headers() {
