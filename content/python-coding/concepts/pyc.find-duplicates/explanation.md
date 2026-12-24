@@ -26,6 +26,6 @@ print(find_duplicates([4, 7, 2, 7, 4, 7, 9]))   # [4, 7]
 
 **Alternative.** `Counter` from the `collections` module counts every value, and you keep those with a count above 1. Choose it when the interviewer also wants to know **how many times** each value appears.
 
-**Reported in interviews:** data engineer, data scientist, data analyst roles. Sources: [Internshala](https://internshala.com/blog/?p=25981), [Medium (15 Python questions)](https://medium.com/@gankur277/15-python-coding-interview-questions-for-data-engineers-with-solutions-e33c3026eb83), [Interview Query](https://www.interviewquery.com/blog-data-engineer-python-questions).
+**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [Internshala](https://internshala.com/blog/?p=25981), [Medium (15 Python questions)](https://medium.com/@gankur277/15-python-coding-interview-questions-for-data-engineers-with-solutions-e33c3026eb83), [Interview Query](https://www.interviewquery.com/blog-data-engineer-python-questions).
 
 > "I walk the list once with a set of values already seen. If a value is already in the set it is a duplicate, so I add it to a second set. That is O(n) time and O(n) space."

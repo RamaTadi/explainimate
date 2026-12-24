@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "chain-to-the-top",
+      "prompt": "Follow-up: go the other way. For `employees(id, name, manager_id)`, start at **Fay** and list the whole chain of managers up to the top person, with the number of steps. What changes in the join?",
+      "answer": "Start with Fay's own row and, in each round, look for the manager of the row just found:\n\n`WITH RECURSIVE chain AS (SELECT id, name, manager_id, 0 AS steps FROM employees WHERE name = 'Fay' UNION ALL SELECT m.id, m.name, m.manager_id, c.steps + 1 FROM employees m JOIN chain c ON m.id = c.manager_id) SELECT name, steps FROM chain ORDER BY steps;`\n\nThe result is Fay 0, Dia 1, Ben 2, Asha 3.\n\nThe join is turned around. Going down, we match `e.manager_id = t.id` (who reports to this person?). Going up, we match `m.id = c.manager_id` (who is this person's manager?). The CTE must also carry `manager_id`, because the next round needs it. It stops at Asha, whose row has `manager_id` NULL, which matches nobody."
+    }
+  ]
+}

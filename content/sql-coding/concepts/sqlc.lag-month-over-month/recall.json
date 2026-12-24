@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "percent-change",
+      "prompt": "Follow-up: show the change as a **percentage** of the previous month, rounded to one decimal. You have `monthly(month, revenue)`, with whole-number revenue. What must you watch out for?",
+      "answer": "Read the previous revenue first, then divide the difference by it:\n\n`SELECT month, revenue, ROUND(100.0 * (revenue - prev) / NULLIF(prev, 0), 1) AS pct_change FROM (SELECT month, revenue, LAG(revenue) OVER (ORDER BY month) AS prev FROM monthly) AS m ORDER BY month;`\n\nFor 300, 450, 360 and 540 the result is NULL, 50.0, -20.0 and 50.0.\n\nTwo things to watch:\n\n- **Whole-number division.** In PostgreSQL, 150 / 300 with whole numbers is 0. Writing `100.0` makes it a decimal calculation.\n- **Division by zero.** If the previous month had revenue 0, the query would fail. `NULLIF(prev, 0)` turns 0 into NULL, so the percentage is NULL instead."
+    }
+  ]
+}

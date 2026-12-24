@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "count-per-manager",
+      "prompt": "Follow-up: instead of the employees, list each **manager** who has at least one direct report earning more than they do, and **how many** such reports there are.",
+      "answer": "Keep the same self join and filter, then group by the manager:\n\n`SELECT m.name AS manager, COUNT(*) AS reports_paid_more FROM employee e JOIN employee m ON e.manager_id = m.id WHERE e.salary > m.salary GROUP BY m.id, m.name ORDER BY m.name;`\n\nThe result is Ana 1 (Cara) and Ben 1 (Dev).\n\nAfter `WHERE`, only the pairs where the employee earns more are left, so `COUNT(*)` counts exactly those reports. Managers without such a report have no rows left and do not appear, which is what the question asks. Group by `m.id` too, because two managers could have the same name."
+    }
+  ]
+}

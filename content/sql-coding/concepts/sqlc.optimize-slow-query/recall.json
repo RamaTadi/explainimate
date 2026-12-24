@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cannot-rewrite-condition",
+      "prompt": "The query filters with `WHERE LOWER(email) = 'ana@mail.com'`, and `email` has a normal index. You cannot turn this into a range. How do you make it fast?",
+      "answer": "A normal index on `email` is sorted by the stored text, so it cannot be used to look up `LOWER(email)`. Create an **expression index**, which stores the computed value in sorted order:\n\n`CREATE INDEX users_lower_email_idx ON users (LOWER(email));`\n\nNow `SELECT * FROM users WHERE LOWER(email) = 'ana@mail.com';` can look the value up directly. The query must use the same expression as the index.\n\nThe cost is extra storage and slightly slower inserts and updates. Another option is to store emails in lower case from the start, so that the plain column can be compared. In both cases, confirm the new plan with `EXPLAIN`."
+    }
+  ]
+}

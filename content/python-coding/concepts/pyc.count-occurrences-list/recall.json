@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the data is messy. `[\"Tea\", \" tea\", None, \"milk\", \"TEA \"]` should count as `{\"tea\": 3, \"milk\": 1}`. How do you change the function?",
+      "answer": "Clean each value **before** using it as a key, and skip the missing ones:\n\n```python\ndef count_clean(items):\n    counts = {}\n    for x in items:\n        if x is None:\n            continue\n        x = x.strip().lower()\n        counts[x] = counts.get(x, 0) + 1\n    return counts\n\nprint(count_clean([\"Tea\", \" tea\", None, \"milk\", \"TEA \"]))\n# {'tea': 3, 'milk': 1}\n```\n\n`strip()` removes spaces at both ends and `lower()` makes all letters small, so the three spellings become the same key. Without this step a dictionary treats `\"Tea\"` and `\" tea\"` as different values. Ask whether missing values should be skipped or counted separately. The cost is still one pass over the items."
+    }
+  ]
+}

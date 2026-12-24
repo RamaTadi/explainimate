@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "total-over-five-show-year",
+      "prompt": "Follow-up: now list customers with more than 5 orders **in total**, over all years, and show how many of those orders were in 2025. Why can the date no longer go in `WHERE`?",
+      "answer": "`WHERE` would remove the other years' rows before counting, so the total would be wrong. Keep all rows and count the 2025 ones with a condition inside `SUM`:\n\n`SELECT customer, COUNT(*) AS total_orders, SUM(CASE WHEN order_date >= '2025-01-01' AND order_date < '2026-01-01' THEN 1 ELSE 0 END) AS orders_2025 FROM orders GROUP BY customer HAVING COUNT(*) > 5 ORDER BY customer;`\n\nThe `CASE` gives 1 for an order from 2025 and 0 for any other, and `SUM` adds them up. The result is Ana with 6 in total and 6 in 2025, and Ben with 7 in total and 5 in 2025."
+    }
+  ]
+}

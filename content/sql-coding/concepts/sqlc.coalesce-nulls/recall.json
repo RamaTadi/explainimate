@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "text-default-for-number",
+      "prompt": "Follow-up: for `employees(id, salary)`, show the text **'not set'** when the salary is missing, instead of 0. `COALESCE(salary, 'not set')` gives an error. Why, and how do you fix it?",
+      "answer": "All values inside one `COALESCE` must have the same type, because the output column can only have one type. `salary` is a number, and the text `'not set'` cannot be turned into a number, so the query fails.\n\nConvert the salary to text first:\n\n`SELECT id, COALESCE(CAST(salary AS text), 'not set') AS salary FROM employees ORDER BY id;`\n\nThe rows with a salary show it as text, such as 5000, and the others show 'not set'. The price is that the column is now text: you can no longer add it up or sort it as a number. So do this only in the last step, when showing the data."
+    }
+  ]
+}

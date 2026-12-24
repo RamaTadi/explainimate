@@ -45,6 +45,6 @@ ORDER BY dept, salary DESC, name;
 
 Ask first: "Do you want three people or three salary levels?"
 
-**Reported in interviews:** KPMG, Accenture (roles: data engineer, data scientist, data analyst). Sources: [DataLemur](https://datalemur.com/blog/kpmg-sql-interview-questions), [InterviewBit](https://www.interviewbit.com/sql-query-interview-questions/), [Medium](https://medium.com/towards-data-engineering/most-asked-complex-sql-queries-in-data-engineering-interviews-9fde381d23f8), [Interview Query](https://www.interviewquery.com/interview-guides/accenture), [Newtum](https://blog.newtum.com/sql-interview-questions-blog), [Interview Query 2](https://www.interviewquery.com/prep-guides/LTIMindtree-data-engineer).
+**Listed in public interview-prep sources:** KPMG, Accenture (roles: data engineer, data scientist, data analyst). Sources: [DataLemur](https://datalemur.com/blog/kpmg-sql-interview-questions), [InterviewBit](https://www.interviewbit.com/sql-query-interview-questions/), [Medium](https://medium.com/towards-data-engineering/most-asked-complex-sql-queries-in-data-engineering-interviews-9fde381d23f8), [Interview Query](https://www.interviewquery.com/interview-guides/accenture), [Newtum](https://blog.newtum.com/sql-interview-questions-blog), [Interview Query 2](https://www.interviewquery.com/prep-guides/LTIMindtree-data-engineer).
 
 > I rank salaries inside each department with DENSE_RANK in a subquery and keep ranks up to 3, so ties share a place; if they want exactly three people, I use ROW_NUMBER with a tiebreaker.

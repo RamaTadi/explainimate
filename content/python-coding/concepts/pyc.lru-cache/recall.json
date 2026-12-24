@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the interviewer says \"no `OrderedDict`\". Build it yourself with a plain dictionary and a doubly linked list.",
+      "answer": "Keep the keys in a **doubly linked list** (each node knows the node before and after it), oldest first. A dictionary maps each key to its node, so no walking is needed.\n\n```python\nclass Node:\n    def __init__(self, key=None, value=None):\n        self.key, self.value = key, value\n        self.prev = self.next = None\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity, self.map = capacity, {}\n        self.old, self.new = Node(), Node()    # dummy ends\n        self.old.next, self.new.prev = self.new, self.old\n\n    def _unlink(self, node):\n        node.prev.next, node.next.prev = node.next, node.prev\n\n    def _add_newest(self, node):\n        last = self.new.prev\n        last.next, node.prev = node, last\n        node.next, self.new.prev = self.new, node\n\n    def get(self, key):\n        if key not in self.map:\n            return -1\n        node = self.map[key]\n        self._unlink(node)\n        self._add_newest(node)\n        return node.value\n\n    def put(self, key, value):\n        if key in self.map:\n            self._unlink(self.map[key])\n        self.map[key] = Node(key, value)\n        self._add_newest(self.map[key])\n        if len(self.map) > self.capacity:\n            oldest = self.old.next\n            self._unlink(oldest)\n            del self.map[oldest.key]\n```\n\nThe two dummy end nodes mean the list is never empty, so there are no special cases. The node stores its key so that the evicted key can also be deleted from the dictionary. Every operation changes a fixed number of links: O(1)."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "rate-per-ad",
+      "prompt": "Follow-up: all three tables now also have an `ad_id`. Report both rates **per ad**. Ad 2 has viewers but **no clicks at all**. What goes wrong, and how do you fix it?",
+      "answer": "For ad 2 the number of clickers is 0, so the cart rate divides by zero and the whole query fails with an error. `NULLIF(x, 0)` turns 0 into NULL, and dividing by NULL gives NULL:\n\n`SELECT v.ad_id, ROUND(100.0 * COUNT(DISTINCT c.user_id) / COUNT(DISTINCT v.user_id), 1) AS ctr_pct, ROUND(100.0 * COUNT(DISTINCT a.user_id) / NULLIF(COUNT(DISTINCT c.user_id), 0), 1) AS cart_pct FROM ad_views v LEFT JOIN ad_clicks c ON c.ad_id = v.ad_id AND c.user_id = v.user_id LEFT JOIN cart_adds a ON a.ad_id = c.ad_id AND a.user_id = c.user_id GROUP BY v.ad_id ORDER BY v.ad_id;`\n\nAd 2 now shows a click-through rate of 0.0 and a cart rate of NULL, which correctly means \"no clickers, so no rate\".\n\nThe joins must match on `ad_id` **and** `user_id`. With `user_id` alone, a click on ad 1 would also count for ad 2 if the same user saw both."
+    }
+  ]
+}

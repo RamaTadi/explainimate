@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: there are millions of different event names and K is 10. How do you avoid sorting them all?",
+      "answer": "Use a **heap**, a structure that is good at keeping only the best few items. `heapq.nsmallest` keeps K candidates while it reads the counts once:\n\n```python\nimport heapq\nfrom collections import Counter\n\ndef top_k_heap(events, k):\n    counts = Counter(events)\n    return heapq.nsmallest(k, counts.items(),\n                           key=lambda p: (-p[1], p[0]))\n\nevents = [\"login\", \"view\", \"click\", \"view\", \"buy\", \"click\", \"view\"]\nprint(top_k_heap(events, 3))\n# [('view', 3), ('click', 2), ('buy', 1)]\n```\n\nIt is `nsmallest` because the key uses −count: the biggest count has the smallest key. For u different names the ranking costs O(u log K) instead of O(u log u), and only K pairs are held besides the counts. The counting itself is still O(n)."
+    }
+  ]
+}

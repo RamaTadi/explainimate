@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: saving records one by one to a database is slow. Hand them out in **batches** of a given size, still without loading the whole file.",
+      "answer": "Wrap the first generator in a second one that collects a few records and yields them together:\n\n```python\ndef batches(records, size):\n    batch = []\n    for rec in records:\n        batch.append(rec)\n        if len(batch) == size:\n            yield batch\n            batch = []\n    if batch:\n        yield batch\n\nfor b in batches(read_orders(\"orders.csv\"), 3):\n    print([r[\"id\"] for r in b])\n# [1, 2, 3]\n# [4]\n```\n\nAt most `size` records are in memory at a time. The final `if batch` is easy to forget: without it, the last incomplete batch (record 4 here) would be lost. `batch = []` makes a new list. Clearing the old one instead would also empty the batch that was already handed out."
+    }
+  ]
+}

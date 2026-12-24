@@ -34,6 +34,6 @@ def reverse_join(s):
     return "".join(chars)
 ```
 
-**Reported in interviews:** TCS, Accenture; data engineer, data scientist, data analyst roles. Sources: [Internshala](https://internshala.com/blog/?p=25981), [AmbitionBox](https://www.ambitionbox.com/interviews/tcs-interview-questions/python-developer), [Internshala (TCS)](https://internshala.com/blog/tcs-python-interview-questions/), [Medium (Day 92 series)](https://medium.com/@krthiak/pyspark-sql-and-python-hands-on-interview-questions-day-92-of-100-days-of-data-engineering-ai-ef14419c98a6).
+**Listed in public interview-prep sources:** TCS, Accenture; data engineer, data scientist, data analyst roles. Sources: [Internshala](https://internshala.com/blog/?p=25981), [AmbitionBox](https://www.ambitionbox.com/interviews/tcs-interview-questions/python-developer), [Internshala (TCS)](https://internshala.com/blog/tcs-python-interview-questions/), [Medium (Day 92 series)](https://medium.com/@krthiak/pyspark-sql-and-python-hands-on-interview-questions-day-92-of-100-days-of-data-engineering-ai-ef14419c98a6).
 
 > "In real code I use s[::-1]. Without slicing, I loop over the characters and put each one in front of the result, or collect them backwards in a list and join once to stay O(n)."

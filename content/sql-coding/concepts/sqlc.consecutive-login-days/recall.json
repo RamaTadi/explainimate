@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "users-with-three-days",
+      "prompt": "Follow-up: list every streak of **at least 3 days** with the user, the first day and the last day. A user may log in several times a day.",
+      "answer": "Keep the same label, but use `MIN` and `MAX` of the date and filter the groups with `HAVING`:\n\n`WITH marked AS (SELECT user_id, login_date, login_date - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date)::int AS grp FROM (SELECT DISTINCT user_id, login_date FROM logins) AS d) SELECT user_id, MIN(login_date) AS start_day, MAX(login_date) AS end_day FROM marked GROUP BY user_id, grp HAVING COUNT(*) >= 3;`\n\nIn the lesson's data this returns user 1, from 2026-03-02 to 2026-03-04. The inner `SELECT DISTINCT` handles several logins on one day."
+    }
+  ]
+}

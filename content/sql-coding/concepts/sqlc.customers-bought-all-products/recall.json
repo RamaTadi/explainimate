@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "every-category",
+      "prompt": "Follow-up: the table is now `catalog(product, category)`, and one category can contain several products. Find the customers who bought from **every category**, using `purchases(customer, product)`.",
+      "answer": "Count categories instead of products:\n\n`SELECT p.customer FROM purchases AS p JOIN catalog AS c ON c.product = p.product GROUP BY p.customer HAVING COUNT(DISTINCT c.category) = (SELECT COUNT(DISTINCT category) FROM catalog);`\n\nThe join gives every purchase its category. `DISTINCT` is needed on **both** sides. On the left, a customer may buy two products of the same category. On the right, `catalog` has one row per product, so `COUNT(*)` would count products and set the target too high."
+    }
+  ]
+}

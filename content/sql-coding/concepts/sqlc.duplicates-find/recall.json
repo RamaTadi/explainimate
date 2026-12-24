@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "show-the-full-rows",
+      "prompt": "Follow-up: the team wants to see the **full rows** behind each duplicate, with their ids, not one line per email. How do you return every row of `users(id, email)` whose email appears more than once?",
+      "answer": "Put the count on every row with a window function, then filter:\n\n`SELECT id, email FROM (SELECT id, email, COUNT(*) OVER (PARTITION BY email) AS times FROM users) AS t WHERE times > 1 ORDER BY email, id;`\n\nThe result is ids 1, 3, 6 for ana@x.com and ids 2, 5 for ben@x.com.\n\n`GROUP BY` merges the rows of a group into one, so the ids are lost. `COUNT(*) OVER (PARTITION BY email)` counts the same groups but keeps every row. The subquery is needed because `WHERE` runs before window functions.\n\nAnother correct way is `SELECT id, email FROM users WHERE email IN (SELECT email FROM users GROUP BY email HAVING COUNT(*) > 1) ORDER BY email, id;`."
+    }
+  ]
+}

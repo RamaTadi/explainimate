@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: real files are messy. Skip empty lines, remove spaces around the fields, and report lines with the wrong number of fields instead of writing them.",
+      "answer": "Check each line before writing it, and collect the bad ones with their line numbers:\n\n```python\nimport csv\n\ndef convert(src_path, dst_path, columns):\n    bad = []\n    with open(src_path) as src, open(dst_path, \"w\", newline=\"\") as dst:\n        writer = csv.writer(dst)\n        for number, line in enumerate(src, 1):\n            if not line.strip():\n                continue\n            fields = [f.strip() for f in line.split(\"|\")]\n            if len(fields) == columns:\n                writer.writerow(fields)\n            else:\n                bad.append((number, line.rstrip(\"\\n\")))\n    return bad\n```\n\nIf line 4 is `Raj|1` and three columns are expected, `convert(\"orders.txt\", \"orders.csv\", 3)` returns `[(4, 'Raj|1')]`. The good rows are still written. Returning the bad lines matters: dropping them silently would hide lost data. In a data pipeline you would write them to a separate file, so that someone can look at them."
+    }
+  ]
+}

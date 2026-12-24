@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "unpivot",
+      "prompt": "Follow-up: now go back. You are given the wide table `wide(product, q1, q2, q3)` and need one row per product and quarter: `product, qtr, amount`. Write it in standard SQL.",
+      "answer": "Write one `SELECT` per column and stack them with `UNION ALL`:\n\n`SELECT product, 'Q1' AS qtr, q1 AS amount FROM wide UNION ALL SELECT product, 'Q2', q2 FROM wide UNION ALL SELECT product, 'Q3', q3 FROM wide ORDER BY product, qtr;`\n\nThis is called an unpivot. Two products with three quarters give six rows: Mug 30, 0, 40 and Tea 15, 20, 25.\n\nUse `UNION ALL`, not `UNION`. `UNION` removes duplicate rows, which is extra work, and it could lose data if the wide table held two identical rows.\n\nThe original sales do not come back. Tea's two Q1 sales, 10 and 5, were added to 15, and a pivot cannot tell you the parts again. Mug also has a Q2 row with 0 that was not in the original data; add a filter on `amount <> 0` if it is not wanted."
+    }
+  ]
+}

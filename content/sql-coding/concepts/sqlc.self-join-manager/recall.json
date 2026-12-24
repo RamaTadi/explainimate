@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "count-direct-reports",
+      "prompt": "Follow-up: turn it around. For every employee, show **how many people report directly to them**, including employees with **zero** reports. Why is `COUNT(e.id)` right and `COUNT(*)` wrong?",
+      "answer": "Start from the managers' side and `LEFT JOIN` the people who report to them:\n\n`SELECT m.name, COUNT(e.id) AS direct_reports FROM employees m LEFT JOIN employees e ON e.manager_id = m.id GROUP BY m.id, m.name ORDER BY direct_reports DESC, m.name;`\n\nThe result is Ana 2, Ben 2, Cara 0, Dev 0, Eli 0.\n\nThe `LEFT JOIN` keeps Cara even though nobody reports to Cara: one row, with NULL in the `e` columns. `COUNT(*)` counts rows, so it would say 1. `COUNT(e.id)` counts only values that are not NULL, so it says 0.\n\nGroup by `m.id` as well as the name, because two managers could share a name."
+    }
+  ]
+}

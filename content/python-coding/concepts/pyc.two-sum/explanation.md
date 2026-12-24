@@ -23,6 +23,6 @@ print(two_sum([5, 3, 8, 1, 7], 9))   # [2, 3]
 
 **Cost.** Two nested loops try every pair: O(n²) for n numbers. This is one pass with quick lookups: O(n) time, paid for with O(n) space for the dictionary.
 
-**Reported in interviews:** data engineer, data scientist, data analyst roles. Sources: [Internshala](https://internshala.com/blog/?p=25981), [Educative](https://www.educative.io/blog/infosys-coding-interview-questions), [Interview Query](https://www.interviewquery.com/blog-data-engineer-python-questions).
+**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [Internshala](https://internshala.com/blog/?p=25981), [Educative](https://www.educative.io/blog/infosys-coding-interview-questions), [Interview Query](https://www.interviewquery.com/blog-data-engineer-python-questions).
 
 > "I scan once, keeping a dictionary from each number to its index. For each x I check whether target minus x is already there; if so I return both indexes, otherwise I store x. O(n) time and space."

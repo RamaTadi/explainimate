@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "missing-days",
+      "prompt": "Follow-up: some days have **no row** because nothing was sold. Product A has no row for March 5. Why is `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW` now wrong for March 8, and how do you fix it?",
+      "answer": "`ROWS` counts rows, not days. For March 8 it takes the last 7 *rows*, which now reach back to March 1. That is 8 days: 270 / 7 = 38.6.\n\nIn PostgreSQL, `RANGE` with an interval counts real days:\n\n`AVG(revenue) OVER (PARTITION BY product ORDER BY sale_date RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW)`\n\nNow March 8 uses only March 2 to 8. Six rows exist there, so the average is 250 / 6 = 41.7.\n\nAsk what a missing day means. If it means zero revenue, the sum should still be divided by 7. Then build a full list of dates, `LEFT JOIN` the sales to it, and use `COALESCE(revenue, 0)`: 250 / 7 = 35.7. With every date present, the `ROWS` version is correct again, and it also works in databases that do not support `RANGE` with intervals."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: city A has normal amounts around 50 and city B around 200. How do you apply the rule **inside each city**?",
+      "answer": "Compute the quartiles per group. `transform` returns one value per original row, so each row is compared with its own city's fences:\n\n```python\ndef drop_outliers_by_group(df, col, group):\n    g = df.groupby(group)[col]\n    q1 = g.transform(\"quantile\", 0.25)\n    q3 = g.transform(\"quantile\", 0.75)\n    iqr = q3 - q1\n    return df[df[col].between(q1 - 1.5 * iqr, q3 + 1.5 * iqr)]\n\ndf = pd.DataFrame({\n    \"city\": [\"A\"] * 5 + [\"B\"] * 5,\n    \"amount\": [20, 40, 50, 60, 200, 180, 190, 200, 210, 220],\n})\nprint(drop_outliers_by_group(df, \"amount\", \"city\"))\n```\n\nNine rows remain. The 200 in city A is dropped, while the 200 in city B is kept because it is normal there."
+    }
+  ]
+}

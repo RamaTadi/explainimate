@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "self-join-version",
+      "prompt": "Solve the same question with a **self-join** (joining the table to itself) instead of `GROUP BY`. Why is `DISTINCT` needed?",
+      "answer": "Join each A item to a B item of the same order:\n\n`SELECT DISTINCT a.customer FROM order_items a JOIN order_items b ON a.order_id = b.order_id WHERE a.product = 'A' AND b.product = 'B';`\n\nThe alias `a` stands for the A row and `b` for the B row. The join condition on `order_id` enforces \"same order\". The result is Ana.\n\n`DISTINCT` is needed because a customer appears once per matching pair: with two such orders, or with the same product on two lines of an order, the name would be repeated.\n\nThe self-join is easy to read for two products. For three or more, the `GROUP BY` version is simpler: extend the list and change the number."
+    }
+  ]
+}

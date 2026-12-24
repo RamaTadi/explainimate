@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "without-window-functions",
+      "prompt": "The interviewer asks you to solve it **without window functions**. How do you do it?",
+      "answer": "Compute the two averages in two grouped queries and join them on the month:\n\n`WITH d AS (SELECT month, dept, AVG(pay) AS dept_avg FROM salaries GROUP BY month, dept), c AS (SELECT month, AVG(pay) AS company_avg FROM salaries GROUP BY month) SELECT d.month, d.dept, CASE WHEN d.dept_avg > c.company_avg THEN 'higher' WHEN d.dept_avg < c.company_avg THEN 'lower' ELSE 'same' END AS vs_company FROM d JOIN c ON c.month = d.month ORDER BY d.month, d.dept;`\n\n`d` has one row per month and department, and `c` has one row per month, so the join gives exactly one row per department and `DISTINCT` is not needed. Note that `c` is computed from `salaries`, not from `d`; otherwise it would be an average of averages."
+    }
+  ]
+}

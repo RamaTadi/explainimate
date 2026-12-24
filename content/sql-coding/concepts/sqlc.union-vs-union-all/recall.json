@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "wrong-total",
+      "prompt": "Follow-up: two shops each have a table with `(day, amount)`. Shop A sold 50 on 1 January and 80 on 2 January. Shop B sold 50 on 1 January and 30 on 2 January. A colleague adds everything up with `UNION` and gets 160. What went wrong, and what is the correct query?",
+      "answer": "The row (1 January, 50) is in both tables. `UNION` treats the two rows as duplicates and keeps only one, so 50 is missing from the total. But they are two real sales.\n\nUse `UNION ALL`, which keeps both:\n\n`SELECT SUM(amount) AS total FROM (SELECT day, amount FROM store_a UNION ALL SELECT day, amount FROM store_b) AS s;`\n\nThis gives 210. The rule: if each row stands for something that really happened, use `UNION ALL`."
+    }
+  ]
+}

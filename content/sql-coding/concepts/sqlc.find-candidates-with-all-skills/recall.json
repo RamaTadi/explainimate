@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "has-python-not-excel",
+      "prompt": "Follow-up: find the candidates who have **Python** but do **not** have **Excel**. Use one query with `GROUP BY` on the same `candidates(candidate_id, skill)` table.",
+      "answer": "Count each skill separately inside the group:\n\n`SELECT candidate_id FROM candidates GROUP BY candidate_id HAVING SUM(CASE WHEN skill = 'Python' THEN 1 ELSE 0 END) > 0 AND SUM(CASE WHEN skill = 'Excel' THEN 1 ELSE 0 END) = 0;`\n\nIn the lesson's data this returns candidate 1. Candidate 2 has Python but also Excel, and candidate 3 has no Python.\n\nThere is no `WHERE` here on purpose. `WHERE skill <> 'Excel'` would only hide the Excel row, and candidate 2 would wrongly pass."
+    }
+  ]
+}
