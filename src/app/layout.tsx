@@ -4,6 +4,7 @@ import '@/styles/app.css';
 import { themeBootScript } from '@/design/theme';
 import { ProgressProvider } from '@/lib/progress/context';
 import { Shell } from '@/components/Shell';
+import { SceneCanvas } from '@/scene/SceneCanvas';
 import { ServiceWorker } from '@/components/ServiceWorker';
 
 export const metadata: Metadata = {
@@ -27,11 +28,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" data-motion="on" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>
       <body>
+        <SceneCanvas />
         <ProgressProvider>
           <Shell>{children}</Shell>
         </ProgressProvider>

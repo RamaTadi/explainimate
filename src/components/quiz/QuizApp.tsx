@@ -2,11 +2,14 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hrefFor } from '@/components/review/ItemReview';
+import { emitScene } from '@/scene/bus';
+import { SceneSlot, useSceneFocus } from '@/scene/SceneCanvas';
 import { useProgress } from '@/lib/progress/context';
 import { addDays, localDay, pickSession, poolStats, scheduleNext, shuffle } from '@/lib/quiz/engine';
 import { loadAttempts, loadRecords, saveAnswer } from '@/lib/quiz/store';
 import { syncQuiz } from '@/lib/quiz/sync';
 import type { Confidence, QAttempt, QRecord, QuizMode, QuizQ } from '@/lib/quiz/types';
+import { OptionButton } from './OptionButton';
 import { RichText } from './RichText';
 
 const PREFS_KEY = 'explainimate-quiz-prefs';
@@ -191,6 +194,33 @@ export function QuizApp() {
     window.scrollTo({ top: 0 });
   }, [idx, queue.length]);
 
+  // While a question is open the pins behind the page hold still until they are touched.
+  const asking = phase === 'running';
+  useSceneFocus(asking);
+  useEffect(() => {
+    emitScene({ type: 'question', open: asking });
+    return () => emitScene({ type: 'question', open: false });
+  }, [asking]);
+
+  // Let the option's own movement be seen first, then bring what comes next into view.
+  const belowRef = useRef<HTMLDivElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const step = answered ? 'revealed' : picked !== null ? 'picked' : null;
+  useEffect(() => {
+    if (!step) return;
+    nextRef.current?.focus({ preventScroll: true });
+    const calm = document.documentElement.dataset.motion === 'off';
+    const id = window.setTimeout(() => {
+      const el = belowRef.current;
+      if (!el) return;
+      const b = el.getBoundingClientRect(), room = window.innerHeight - 100;
+      // Show the whole panel if it fits, otherwise its beginning; never scroll up.
+      const by = Math.min(b.bottom - room, b.top - 150);
+      if (by > 0) window.scrollBy({ top: by, behavior: calm ? 'auto' : 'smooth' });
+    }, calm ? 0 : step === 'revealed' ? 750 : 380);
+    return () => window.clearTimeout(id);
+  }, [step, idx]);
+
   // Keyboard: 1-4 choose, Enter continues.
   useEffect(() => {
     if (phase !== 'running') return;
@@ -203,7 +233,12 @@ export function QuizApp() {
     return () => window.removeEventListener('keydown', h);
   }, [phase, answered, next]);
 
-  if (!ready || !manifest || !counts || !prefsLoaded) return <p className="muted">Loading the question bank…</p>;
+  if (!ready || !manifest || !counts || !prefsLoaded) return (
+    <div className="page-head page-head-loading">
+      <SceneSlot kind="quiz" />
+      <p className="muted">Loading the question bank…</p>
+    </div>
+  );
 
   // ---------- Running ----------
   if (phase === 'running' && entry) {
@@ -232,19 +267,27 @@ export function QuizApp() {
             {perm.map((orig, pos) => {
               const isRight = orig === q.a;
               const isPicked = picked === pos;
-              const cls = !answered ? (isPicked ? 'is-picked' : '') : isRight ? 'is-right' : isPicked ? 'is-wrong' : 'is-dim';
               const note = answered && (isRight ? 'Correct answer' : q.w[orig]);
               return (
-                <button key={pos} role="radio" aria-checked={isPicked} disabled={!!answered} className={`quiz-option ${cls}`} onClick={() => setPicked(pos)}>
-                  <span className="quiz-key">{answered ? (isRight ? '✓' : isPicked ? '✗' : pos + 1) : pos + 1}</span>
+                <OptionButton
+                  key={`${idx}-${pos}`}
+                  picked={isPicked}
+                  outcome={!answered ? null : isRight ? 'right' : isPicked ? 'wrong' : 'dim'}
+                  onPick={() => setPicked(pos)}
+                  mark={answered ? (isRight ? '✓' : isPicked ? '✗' : pos + 1) : pos + 1}
+                >
                   <span className="quiz-opt-body">
                     <RichText text={q.o[orig]!} />
                     {note && <span className="quiz-note tiny">{isPicked && !isRight ? 'Your answer: ' : ''}{note}</span>}
                   </span>
-                </button>
+                </OptionButton>
               );
             })}
           </div>
+        </div>
+        {/* A gap, not an element: the pins show through here so the ring from a tap is seen on a phone too. */}
+        <div className="quiz-window" aria-hidden />
+        <div className="card stack quiz-card quiz-below" ref={belowRef}>
           {!answered && picked !== null && (
             <div className="stack fade-in" style={{ gap: 8 }}>
               <p className="small muted" style={{ margin: 0 }}>How sure are you? Tap to lock in your answer.</p>
@@ -274,7 +317,7 @@ export function QuizApp() {
               </div>
               <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
                 <Link className="btn btn-sm btn-ghost" href={lessonHref} target="_blank">Revisit the lesson</Link>
-                <button className="btn btn-primary" onClick={next} autoFocus>{idx + 1 >= queue.length ? 'See results' : 'Next question'}</button>
+                <button className="btn btn-primary" onClick={next} ref={nextRef}>{idx + 1 >= queue.length ? 'See results' : 'Next question'}</button>
               </div>
             </div>
           )}
@@ -298,7 +341,8 @@ export function QuizApp() {
     const dueTomorrow = [...recs.values()].filter((r) => r.due <= addDays(today, 1)).length;
     return (
       <div className="stack-lg">
-        <header>
+        <header className="page-head">
+          <SceneSlot kind="quiz" />
           <p className="eyebrow">Session complete</p>
           <h1 className="h1">{right} of {results.length} correct</h1>
           <p className="lede">
@@ -351,7 +395,8 @@ export function QuizApp() {
   const allSelected = selected.length === domains.length;
   return (
     <div className="stack-lg">
-      <header>
+      <header className="page-head">
+        <SceneSlot kind="quiz" />
         <p className="eyebrow">Quiz</p>
         <h1 className="h1">Daily quiz</h1>
         <p className="lede">Test what you have learned. Pick everything, or mix topics like Python + AWS. Questions you miss come back sooner; ones you know come back later.</p>

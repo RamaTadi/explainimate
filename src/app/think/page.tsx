@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ItemState } from '@/components/content/ItemState';
 import { THINKING_LABEL } from '@/components/review/ItemReview';
 import { manifest } from '@/lib/content/server';
+import { SceneSlot } from '@/scene/SceneCanvas';
 import { renderCaption } from '@/lesson/caption';
 
 export const metadata: Metadata = { title: 'Think like a candidate' };
@@ -19,7 +20,8 @@ export default function ThinkIndex() {
   const items = manifest.items.filter((i) => i.section === 'thinking' && i.status === 'active');
   return (
     <div className="stack-lg">
-      <header>
+      <header className="page-head">
+        <SceneSlot kind="think" />
         <p className="eyebrow">Think like a candidate</p>
         <h1 className="h1">Reasoning and communication</h1>
         <p className="lede">The questions that separate people who memorized answers from people who understand. Each comes with a model answer, what the interviewer is really testing, weak answers, and follow-ups.</p>
@@ -35,7 +37,7 @@ export default function ThinkIndex() {
               </p>
             </div>
             {list.length ? (
-              <ul className="list">
+              <ul className="list list-raised">
                 {list.map((it) => (
                   <li key={it.id}>
                     <Link href={`/think/${it.id}`} className="list-item">

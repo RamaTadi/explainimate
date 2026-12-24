@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ItemList } from '@/components/content/ItemList';
 import { DomainMeter } from '@/components/content/ItemState';
+import { PlateOf } from '@/components/content/PlateOf';
+import { SceneSlot } from '@/scene/SceneCanvas';
 import { domainsFor, getDomain, itemsOf } from '@/lib/content/server';
 
 export const dynamicParams = false;
@@ -21,7 +23,9 @@ export default async function DomainConcepts({ params }: { params: Promise<{ dom
   const items = itemsOf(id, 'concept');
   return (
     <div className="stack-lg">
-      <header className="stack">
+      <header className="stack page-head">
+        <SceneSlot kind="concepts" />
+        <PlateOf index={domainsFor('domains').findIndex((d) => d.id === id)} />
         <nav className="breadcrumbs">
           <Link href="/concepts">Concepts</Link> /
         </nav>

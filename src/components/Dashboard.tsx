@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useProgress } from '@/lib/progress/context';
 import type { DayCount } from '@/lib/progress/types';
+import { SceneSlot } from '@/scene/SceneCanvas';
 import { activeItems, buildQueue, computeStreak, dayKey } from '@/lib/srs/queue';
 
 export function useDomainProgress() {
@@ -68,7 +69,8 @@ export function Dashboard() {
 
   return (
     <div className="stack-lg">
-      <section className="hero">
+      <section className="hero page-head">
+        <SceneSlot kind="home" />
         <p className="eyebrow">Interview prep that sticks</p>
         <h1 className="h-hero">
           See it move.

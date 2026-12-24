@@ -1,9 +1,12 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { emitScene } from '@/scene/bus';
+import { SceneSlot } from '@/scene/SceneCanvas';
 import { useProgress } from '@/lib/progress/context';
 import { addDays, localDay } from '@/lib/quiz/engine';
 import { loadAttempts } from '@/lib/quiz/store';
+import { Podium } from './Podium';
 
 type Period = 'week' | 'all';
 interface Row {
@@ -36,6 +39,7 @@ export function Leaderboard() {
 
   useEffect(() => {
     let off = false;
+    emitScene({ type: 'sweep' });
     setBoard(null);
     setError(null);
     fetch(`/api/leaderboard?period=${period}`, { cache: 'no-store' })
@@ -64,9 +68,10 @@ export function Leaderboard() {
 
   return (
     <div className="stack-lg">
-      <section className="stack">
+      <section className="stack page-head">
+        <SceneSlot kind="leaderboard" />
         <p className="eyebrow">Leaderboard</p>
-        <h1 className="h-page">Who is revising the most</h1>
+        <h1 className="h1">Who is revising the most</h1>
         <p className="muted">Points are flashcard revisions plus quiz questions answered. Only learners with an account are ranked, because a guest&apos;s progress never leaves their browser.</p>
       </section>
       <div className="seg" role="group" aria-label="Period">
@@ -75,6 +80,7 @@ export function Leaderboard() {
       </div>
       {error && <div className="notice notice-danger">{error}</div>}
       {!error && !board && <p className="muted">Loading…</p>}
+      {board && <Podium key={period} rows={board.rows} me={board.me} />}
       {board && (
         <section className="card" style={{ overflowX: 'auto' }}>
           {board.rows.length === 0 ? (
@@ -92,10 +98,10 @@ export function Leaderboard() {
                 </tr>
               </thead>
               <tbody>
-                {board.rows.map((r) => {
+                {board.rows.map((r, i) => {
                   const you = board.me === r.username;
                   return (
-                    <tr key={r.username} style={{ fontWeight: you ? 700 : undefined, background: you ? 'var(--c-accent-wash, transparent)' : undefined }}>
+                    <tr key={r.username} className="board-row" data-you={you || undefined} style={{ '--delay': `${Math.min(i, 9) * 40}ms` } as CSSProperties}>
                       <td style={{ padding: '6px 4px' }}>{r.rank}</td>
                       <td style={{ padding: '6px 4px' }}>{r.username}{you ? ' (you)' : ''}</td>
                       <td style={{ padding: '6px 4px', textAlign: 'right' }}>{r.revisions}</td>

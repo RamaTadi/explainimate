@@ -1302,3 +1302,388 @@ kbd {
   background: var(--c-surface); color: var(--c-ink-2); cursor: pointer; font: inherit; min-height: 40px;
 }
 .quiz-chip.on { border-color: var(--c-accent); background: var(--c-accent-soft); color: var(--c-ink); }
+
+
+/* ───────────────────────── 3D background (src/scene) ───────────────────────── */
+.scene-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh; /* constant while the phone's address bar slides, so nothing resizes */
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+.scene-canvas[data-ready] {
+  opacity: 1;
+}
+/* Small labels sit directly on the background, so they get a little more ink. */
+.eyebrow,
+.stat-label {
+  color: color-mix(in oklab, var(--c-ink-3) 65%, var(--c-ink-2));
+}
+/* A page header leaves a slot where the scene is allowed to be bright. */
+.page-head {
+  position: relative;
+}
+.scene-slot {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: -28px;
+  right: -8px;
+  width: 44%;
+  height: calc(100% + 56px);
+}
+.page-head-loading {
+  min-height: 110px;
+}
+.stack > .scene-slot + * {
+  margin-top: 0;
+}
+.scene-slot[data-kind='quiz'] {
+  width: 38%;
+}
+.page-head > .lede,
+.page-head > .muted {
+  max-width: 54%;
+}
+.scene-slot[data-kind='today'] {
+  left: -40px;
+  right: -40px;
+  width: auto;
+}
+@media (max-width: 760px) {
+  .page-head > .lede,
+  .page-head > .muted {
+    max-width: none;
+  }
+  .page-head > .h1 {
+    max-width: 58%;
+  }
+  .scene-slot {
+    top: -20px;
+    right: -16px;
+    width: 48%;
+    height: 132px;
+  }
+  /* Short headers: stay clear of the paragraph that follows. */
+  .scene-slot[data-kind='quiz'] {
+    width: 58%;
+    height: 84px;
+  }
+  .stack > .scene-slot[data-kind='concepts'] {
+    height: 100px;
+  }
+  .scene-slot[data-kind='today'] {
+    left: -16px;
+    right: -16px;
+    top: -24px;
+    height: 170px;
+  }
+  /* Home alone gives the scene its own room, under the buttons. */
+  .hero.page-head {
+    padding-bottom: 176px;
+  }
+  .scene-slot[data-kind='home'] {
+    top: auto;
+    bottom: 0;
+    left: -16px;
+    width: auto;
+    height: 176px;
+  }
+}
+
+/* ───────────────────────── Depth ───────────────────────── */
+.card,
+.review-card,
+.list {
+  background: linear-gradient(200deg, color-mix(in oklab, var(--c-surface-2) 70%, var(--c-surface)), var(--c-surface) 55%);
+  box-shadow: var(--shadow-card);
+}
+.card-link:hover {
+  background: var(--c-surface-2);
+  transform: translateY(-3px);
+}
+.card-link:active {
+  transform: translateY(1px);
+}
+/* Buttons are keys: a visible side edge that disappears when pressed. */
+.btn-primary,
+.btn-accent {
+  --side: color-mix(in oklab, var(--c-accent) 58%, var(--edge-lo));
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 4px 0 var(--side), 0 10px 18px -6px var(--edge-lo);
+  transform: translateY(-2px);
+}
+.btn-primary {
+  --side: var(--c-ink-3);
+}
+.btn-primary:active,
+.btn-accent:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.2) inset, 0 0 0 var(--side), 0 2px 4px -2px var(--edge-lo);
+}
+.monogram {
+  background: linear-gradient(200deg, var(--c-surface-2), var(--c-canvas));
+  box-shadow: 0 1px 0 var(--edge-hi) inset, 0 -2px 0 var(--edge-lo) inset, 0 3px 6px -2px var(--edge-lo);
+}
+.list-raised {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+  display: grid;
+  gap: 10px;
+}
+.list-raised li,
+.list-raised li + li {
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-card);
+}
+.list-raised .list-item {
+  border-radius: inherit;
+}
+
+/* Tab bar: a floating dock whose lit puck slides to the open tab. */
+@media (max-width: 760px) {
+  .topbar,
+  .tabbar {
+    /* blurring a live canvas every frame is expensive on a phone */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: color-mix(in oklab, var(--c-canvas) 96%, transparent);
+  }
+  .topbar-inner {
+    gap: var(--sp-2);
+    padding: 0 var(--sp-3) 0 var(--sp-4);
+  }
+  .tabbar {
+    inset: auto 10px calc(8px + env(safe-area-inset-bottom)) 10px;
+    padding: 4px;
+    border: 1px solid var(--c-line-strong);
+    border-radius: 20px;
+    background: linear-gradient(200deg, var(--c-surface-2), var(--c-surface));
+    box-shadow: 0 1px 0 var(--edge-hi) inset, 0 -2px 0 var(--edge-lo) inset, 0 12px 28px -6px var(--edge-lo);
+  }
+  .tabbar a {
+    position: relative;
+    padding: 6px 0 5px;
+    color: var(--c-ink-2);
+  }
+  .tab-puck {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 5);
+    border-radius: 16px;
+    background: linear-gradient(200deg, color-mix(in oklab, var(--c-accent) 13%, var(--c-surface-2)), var(--c-surface-2));
+    box-shadow: 0 1px 0 var(--edge-hi) inset, 0 -2px 0 color-mix(in oklab, var(--c-accent) 70%, transparent) inset, 0 4px 8px -3px var(--edge-lo);
+    transform: translateX(calc(var(--tab) * 100%));
+    transition: transform var(--dur-md) var(--ease-emphasis), opacity var(--dur-fast);
+  }
+  .tabbar[data-active='-1'] .tab-puck {
+    opacity: 0;
+  }
+}
+
+/* Quiz: options are slabs; the ring starts under the finger. */
+.quiz-run .session-bar {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-pill);
+  padding: 4px 6px 4px 16px;
+  box-shadow: var(--shadow-card);
+}
+.quiz-run > * + * {
+  margin-top: 0;
+}
+.quiz-window {
+  height: 76px;
+}
+.quiz-option {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(200deg, var(--c-surface-2), var(--c-surface));
+  box-shadow: 0 1px 0 var(--edge-hi) inset, 0 4px 0 var(--c-line), 0 8px 14px -6px var(--edge-lo);
+  margin-bottom: 4px;
+}
+.quiz-option.is-picked {
+  background: linear-gradient(200deg, color-mix(in oklab, var(--c-accent) 24%, var(--c-surface)), color-mix(in oklab, var(--c-accent) 13%, var(--c-surface)));
+  box-shadow: 0 1px 0 var(--edge-hi) inset, 0 2px 0 color-mix(in oklab, var(--c-accent) 60%, var(--c-line));
+  translate: 0 2px;
+}
+.quiz-option.is-right {
+  background: color-mix(in oklab, var(--c-success) 16%, var(--c-surface));
+  box-shadow: 0 1px 0 var(--edge-hi) inset, 0 5px 0 color-mix(in oklab, var(--c-success) 60%, var(--c-line));
+}
+.quiz-option.is-wrong {
+  background: color-mix(in oklab, var(--c-danger) 14%, var(--c-surface));
+  box-shadow: 0 1px 0 color-mix(in oklab, var(--c-danger) 60%, var(--c-line));
+  translate: 0 4px;
+}
+.quiz-option > * {
+  position: relative;
+}
+.quiz-option > .quiz-ring {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  border: 2px solid var(--c-ink-2);
+  box-shadow: 0 0 0 5px var(--c-ink-soft), 0 0 14px var(--c-ink-2) inset;
+  animation: quiz-ring 620ms var(--ease-out) both;
+}
+@keyframes quiz-ring {
+  from {
+    transform: scale(0.1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(17);
+    opacity: 0;
+  }
+}
+.quiz-chip,
+.quiz-chip.on {
+  background: var(--c-surface);
+  border-color: var(--c-line);
+  color: var(--c-ink-2);
+  padding-right: 14px;
+}
+.quiz-chip.on {
+  background: var(--c-surface-2);
+  border-color: var(--c-line-strong);
+  color: var(--c-ink);
+  box-shadow: 0 1px 0 var(--edge-hi) inset, 0 3px 6px -3px var(--edge-lo);
+}
+.quiz-chip.on .monogram {
+  color: var(--c-accent);
+  border-color: color-mix(in oklab, var(--c-accent) 60%, transparent);
+}
+
+/* Leaderboard: solid steps, and rows that turn into place. */
+.podium {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  max-width: 560px;
+  perspective: 900px;
+}
+.podium li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+  animation: podium-rise 700ms var(--ease-emphasis) var(--delay) both;
+}
+.podium li[data-place='1'] { order: 2; --step: 104px; z-index: 1; }
+.podium li[data-place='2'] { order: 1; --step: 74px; }
+.podium li[data-place='3'] { order: 3; --step: 54px; }
+.podium-name {
+  max-width: 100%;
+  padding: 0 6px;
+  font-weight: 650;
+  font-size: var(--fs-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.podium li[data-you] .podium-name {
+  color: var(--c-accent);
+}
+.podium-points {
+  font-size: var(--fs-xs);
+  color: var(--c-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.podium-step {
+  position: relative;
+  width: 100%;
+  margin-top: 8px;
+}
+.podium-top {
+  display: block;
+  height: 20px;
+  background: linear-gradient(90deg, var(--c-line-strong), color-mix(in oklab, var(--c-ink-3) 70%, var(--c-line-strong)));
+  clip-path: polygon(9% 0, 91% 0, 100% 100%, 0 100%);
+}
+.podium-face {
+  display: grid;
+  place-items: center;
+  height: var(--step);
+  font-size: var(--fs-3xl);
+  font-weight: 720;
+  color: var(--c-ink-2);
+  text-shadow: 0 1px 0 var(--edge-hi), 0 -1px 0 var(--edge-lo);
+  background: linear-gradient(200deg, var(--c-surface-2), var(--c-surface));
+  box-shadow: 0 1px 0 var(--edge-hi) inset, 0 16px 24px -14px var(--edge-lo);
+}
+.podium li[data-place='1'] .podium-top {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--c-accent) 60%, var(--c-line)), var(--c-accent));
+}
+.podium li[data-place='1'] .podium-face {
+  color: var(--c-accent);
+}
+@keyframes podium-rise {
+  from {
+    opacity: 0;
+    transform: translateY(46px) rotateX(-38deg);
+  }
+}
+.board-row {
+  animation: row-turn 480ms var(--ease-out) var(--delay) both;
+}
+.board-row[data-you] {
+  font-weight: 700;
+  background: var(--c-accent-soft);
+}
+@keyframes row-turn {
+  from {
+    opacity: 0;
+    transform: perspective(600px) rotateX(-70deg);
+  }
+}
+
+[data-motion='off'] :is(.podium li, .board-row, .quiz-ring, .fade-in) {
+  animation: none;
+}
+[data-motion='off'] .quiz-ring {
+  display: none;
+}
+[data-motion='off'] :is(.tab-puck, .card-link, .btn) {
+  transition: none;
+}
+
+/* Phone: a concept's tags go under its text instead of squeezing it into a thin column. */
+@media (max-width: 560px) {
+  .list-item:has(.item-meta) {
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 10px;
+    padding: var(--sp-4);
+  }
+  .list-item .item-text {
+    flex-basis: 70% !important;
+  }
+  .list-item .item-meta {
+    flex-basis: 100%;
+    padding-left: calc(var(--fs-xs) * 2.5 + 10px);
+  }
+}
+.stack-lg > .list {
+  margin-top: var(--sp-6);
+}
+.stack > .list {
+  margin-top: var(--sp-3);
+}

@@ -1,16 +1,17 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useProgress } from '@/lib/progress/context';
-import { IconConcepts, IconQuiz, IconThink, IconToday, IconUser } from './icons';
+import { IconConcepts, IconLeaderboard, IconQuiz, IconThink, IconToday, IconUser } from './icons';
+import { MotionToggle } from './MotionToggle';
 import { ThemeToggle } from './ThemeToggle';
 
 const NAV = [
   { href: '/today', label: 'Today', Icon: IconToday },
   { href: '/concepts', label: 'Concepts', Icon: IconConcepts },
   { href: '/quiz', label: 'Quiz', Icon: IconQuiz },
-  { href: '/leaderboard', label: 'Leaderboard', Icon: IconQuiz },
+  { href: '/leaderboard', label: 'Leaderboard', Icon: IconLeaderboard },
   { href: '/think', label: 'Think', Icon: IconThink },
 ];
 
@@ -27,6 +28,7 @@ export function BrandMark() {
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname() ?? '/';
   const { user, ready, syncError, clearSyncError } = useProgress();
+  const activeIndex = NAV.findIndex((n) => path === n.href || path.startsWith(n.href + '/'));
   const active = (href: string) => path === href || path.startsWith(href + '/');
   return (
     <div className="shell">
@@ -44,6 +46,7 @@ export function Shell({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="topbar-right">
+            <MotionToggle />
             <ThemeToggle />
             <Link href="/account" className="mode-chip" aria-label="Account">
               {!ready ? '…' : user ? (
@@ -72,7 +75,8 @@ export function Shell({ children }: { children: ReactNode }) {
         )}
         {children}
       </main>
-      <nav className="tabbar" aria-label="Main">
+      <nav className="tabbar" aria-label="Main" data-active={activeIndex} style={{ '--tab': Math.max(0, activeIndex) } as CSSProperties}>
+        <span className="tab-puck" aria-hidden />
         {NAV.map(({ href, label, Icon }) => (
           <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined}>
             <Icon />

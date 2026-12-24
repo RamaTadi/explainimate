@@ -11,7 +11,7 @@ export function ItemList({ items, hrefOf, empty }: { items: ManifestItem[]; href
         <li key={it.id}>
           <Link href={hrefOf(it)} className="list-item">
             <span className="list-index">{String(i + 1).padStart(3, '0')}</span>
-            <span style={{ flex: 1, minWidth: 0 }}>
+            <span className="item-text" style={{ flex: 1, minWidth: 0 }}>
               <span className="title" style={{ display: 'block' }}>
                 {it.title}
               </span>
@@ -19,7 +19,7 @@ export function ItemList({ items, hrefOf, empty }: { items: ManifestItem[]; href
                 {renderCaption(it.summary)}
               </span>
             </span>
-            <span className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>
+            <span className="row item-meta" style={{ gap: 10, flexWrap: 'nowrap' }}>
               {it.lessonDurationMs ? <span className="tag">{Math.max(1, Math.round(it.lessonDurationMs / 60000))} min</span> : null}
               <span className="tag" title="Difficulty">
                 {'●'.repeat(it.difficulty)}

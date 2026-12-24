@@ -117,3 +117,15 @@ export const IconQuiz = (p: P) => (
     <path d="M8 9.5l1.4 1.4L12 8.3M8 15h8" />
   </svg>
 );
+
+export const IconLeaderboard = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3.5 20.5v-7h5.6M9.1 20.5V6.5h5.8v14M14.9 10.5h5.6v10M2.5 20.5h19" />
+  </svg>
+);
+export const IconMotion = ({ off, ...p }: P & { off?: boolean }) => (
+  <svg {...base(p)}>
+    <path d="M12 3l7.5 4.3v9.4L12 21l-7.5-4.3V7.3zM12 12l7.5-4.7M12 12v9M12 12L4.5 7.3" />
+    {off && <path d="M3 21L21 3" />}
+  </svg>
+);

@@ -2,6 +2,8 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ItemBody, Section } from '@/content/schema';
+import { emitScene } from '@/scene/bus';
+import { SceneSlot, useSceneFocus } from '@/scene/SceneCanvas';
 import { useProgress } from '@/lib/progress/context';
 import { buildQueue, dayKey, type QueueEntry } from '@/lib/srs/queue';
 import { formatInterval, type RatingValue } from '@/lib/srs/scheduler';
@@ -83,11 +85,23 @@ export function Session() {
     for (const id of prefetchKey.split('|')) if (id) fetchBody(id).catch(() => undefined);
   }, [prefetchKey]);
 
+  // Reading a card: the sunrise holds still and only climbs when a card is finished.
+  useSceneFocus(!!current);
+  const share = done / Math.max(1, done + queue.length);
+  useEffect(() => emitScene({ type: 'progress', value: share }), [share]);
+
   const budget = settings.sessionMinutes;
   const elapsedMin = (Date.now() - started) / 60000;
   const overBudget = budget > 0 && elapsedMin >= budget && !dismissedBudget;
 
-  if (!ready || !manifest) return <p className="muted">Loading your queue…</p>;
+  if (!ready || !manifest) return (
+    <div className="review-shell">
+      <div className="page-head page-head-loading">
+        <SceneSlot kind="today" />
+        <p className="muted">Loading your queue…</p>
+      </div>
+    </div>
+  );
 
   const dueCount = queue.filter((q) => q.reason !== 'new').length;
   const newCount = queue.filter((q) => q.reason === 'new').length;
@@ -107,7 +121,8 @@ export function Session() {
 
   return (
     <div className="review-shell stack-lg" ref={topRef}>
-      <div className="stack">
+      <div className="stack page-head">
+        <SceneSlot kind="today" />
         <div className="section-head" style={{ marginBottom: 0 }}>
           <div>
             <p className="eyebrow">Today</p>

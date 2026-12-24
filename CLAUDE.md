@@ -5,6 +5,7 @@ Interview-prep web app: concepts taught as **short text + long-form chaptered an
 ## Repo map
 - `content/<domain>/` — ALL learning content (files, not DB). `domain.json`, `concepts/<id>/`, `questions/<id>.json`. `content/ids.json` = ledger of every ID ever published.
 - `src/lesson/` — animation engine: `LessonPlayer.tsx`, `clock.tsx` (`useLessonClock`), `primitives/*` (the ONLY way to draw). Authors import from `@/lesson`.
+- `src/scene/` — the 3D background and its effects, one scene per tab. Rules in `docs/SCENES.md`.
 - `src/app/` — routes (Today, Concepts incl. DSA, Questions, Think, Account, Settings, /dev/gallery, /api/*).
 - `src/lib/srs/` — FSRS wrapper + queue builder. `src/lib/progress/` — ProgressStore (guest IndexedDB / account API). `src/lib/auth/` — username+password auth.
 - `src/db/` — Drizzle schema + client; `drizzle/` — SQL migrations; `scripts/db/` — migrate + merge-items.
