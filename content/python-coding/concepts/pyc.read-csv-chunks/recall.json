@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: compute the total amount **per region** for the same big file, which also has a `region` column. A region can appear in many chunks.",
+      "answer": "Total each chunk per region, then add up those small results:\n\n```python\nparts = []\nfor chunk in pd.read_csv(\"sales.csv\", chunksize=3):\n    parts.append(chunk.groupby(\"region\")[\"amount\"].sum())\n\nresult = pd.concat(parts).groupby(level=0).sum()\nprint(result)\n```\n\nEach part is tiny: one row per region in that chunk. `concat` stacks the parts, so the same region can appear several times. The second `groupby` (`level=0` means \"group by the row label\", here the region) adds those together.\n\nWithout that last step you would have several half totals per region. The same two-step plan, first per piece and then over the pieces, is how tools like Spark add up data on many machines."
+    }
+  ]
+}

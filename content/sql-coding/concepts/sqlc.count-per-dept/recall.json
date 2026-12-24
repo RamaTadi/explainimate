@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "condition-in-on",
+      "prompt": "Follow-up: count only employees who earn **more than 5500**, and still show every department. A colleague adds `WHERE e.salary > 5500`. What goes wrong, and what is the correct query?",
+      "answer": "The `WHERE` runs after the join. For Legal `e.salary` is NULL, and `NULL > 5500` is not true, so Legal is removed. HR disappears too, because nobody there earns more than 5500. Only IT is left.\n\nPut the condition in the `ON` part, so it only decides which employees match:\n\n`SELECT d.name AS dept, COUNT(e.id) AS headcount FROM departments d LEFT JOIN employees e ON e.dept_id = d.id AND e.salary > 5500 GROUP BY d.id, d.name ORDER BY d.name;`\n\nThe result is HR 0, IT 3, Legal 0."
+    }
+  ]
+}

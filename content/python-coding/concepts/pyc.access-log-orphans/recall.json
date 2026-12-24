@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the log only covers one day, and someone may enter at 23:50 and leave after midnight. How do you avoid reporting that entry as an orphan?",
+      "answer": "Carry the **open entries over** to the next day. Pass yesterday's leftovers in and hand today's leftovers out, instead of calling them orphans at midnight:\n\n```python\ndef process_day(log, still_inside):\n    inside = dict(still_inside)\n    no_exit, no_entry = [], []\n    for badge, action, t in log:\n        old = inside.pop(badge, None)\n        if action == \"in\":\n            if old:\n                no_exit.append((badge, old))\n            inside[badge] = t\n        elif not old:\n            no_entry.append((badge, t))\n    return no_exit, no_entry, inside\n\nday1 = [(\"A\", \"in\", \"01 23:50\")]\nday2 = [(\"A\", \"out\", \"02 00:20\")]\nno_exit, no_entry, inside = process_day(day1, {})\nprint(inside)                      # {'A': '01 23:50'}\nprint(process_day(day2, inside))   # ([], [], {})\n```\n\nTimes now include the day. Then agree on a limit with the business, for example: an entry still open after 24 hours counts as having no exit. Without a limit, someone whose exit was never logged stays \"inside\" until their next entry."
+    }
+  ]
+}

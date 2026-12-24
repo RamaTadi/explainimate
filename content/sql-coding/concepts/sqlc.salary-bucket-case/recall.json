@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "count-per-bucket",
+      "prompt": "Follow-up: now show **how many people** are in each bucket, from the highest bucket to the lowest, with Unknown at the end.",
+      "answer": "Group by the same `CASE`. PostgreSQL lets you group by the new column's name:\n\n`SELECT CASE WHEN salary >= 80000 THEN 'High' WHEN salary >= 50000 THEN 'Medium' WHEN salary < 50000 THEN 'Low' ELSE 'Unknown' END AS bucket, COUNT(*) AS people FROM employees GROUP BY bucket ORDER BY MAX(salary) DESC NULLS LAST;`\n\nThe result is High 1, Medium 2, Low 1, Unknown 1.\n\nSorting by `bucket` would sort the words alphabetically (High, Low, Medium, Unknown), so sort by the highest salary in each bucket. `NULLS LAST` puts Unknown at the end. In a database that does not allow the new name in `GROUP BY`, repeat the whole `CASE` there or put it in a subquery."
+    }
+  ]
+}

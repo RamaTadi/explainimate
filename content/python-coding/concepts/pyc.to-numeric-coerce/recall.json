@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the column now also holds prices such as `\"$1,200\"` and `\"85.5 USD\"`. How do you convert them too?",
+      "answer": "Pull the number out of the text with a pattern, then convert:\n\n```python\nraw = pd.Series([120, \"$1,200\", \"85.5 USD\", \"N/A\"])\n\nclean = (raw.astype(str)\n    .str.replace(\",\", \"\")\n    .str.extract(r\"(-?\\d+\\.?\\d*)\", expand=False))\nnums = pd.to_numeric(clean, errors=\"coerce\")\n\nprint(nums.tolist())   # [120.0, 1200.0, 85.5, nan]\n```\n\nThe pattern is a **regular expression**, a small language for describing text: an optional minus sign, digits, and optionally a point with more digits. `extract` returns the first match, or a missing value if there is none.\n\nBe careful: this throws the currency away. If the column mixes dollars and euros, keep the currency in its own column first, or the numbers cannot be compared."
+    }
+  ]
+}

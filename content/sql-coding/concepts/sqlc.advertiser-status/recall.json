@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "write-it-back",
+      "prompt": "Follow-up: `name` is the primary key of `advertiser`. Write the new statuses back into that table, so that it is ready for tomorrow. New advertisers must be added.",
+      "answer": "Use the same query as the source of an insert, and update when the name is already there:\n\n`INSERT INTO advertiser (name, status) SELECT COALESCE(a.name, p.name), CASE WHEN p.name IS NULL THEN 'CHURN' WHEN a.name IS NULL THEN 'NEW' WHEN a.status = 'CHURN' THEN 'RESURRECT' ELSE 'EXISTING' END FROM advertiser a FULL OUTER JOIN payments_today p ON p.name = a.name ON CONFLICT (name) DO UPDATE SET status = EXCLUDED.status;`\n\n`ON CONFLICT (name)` handles names that already exist, and `EXCLUDED.status` is the new value from the query. Eli is inserted and the other four are updated.\n\nRun it only once per day. A second run would see Cara as RESURRECT plus a payment and change the status to EXISTING."
+    }
+  ]
+}

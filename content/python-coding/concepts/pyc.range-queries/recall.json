@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: between queries, single numbers in the list can now **change**. Why do prefix sums become slow, and what would you use instead?",
+      "answer": "Changing one number changes every running total after it, so each update costs O(n).\n\nA **Fenwick tree** balances both jobs. It stores sums of blocks of different sizes, so an update and a query each touch only about log n entries:\n\n```python\nclass RangeSums:\n    def __init__(self, nums):\n        self.tree = [0] * (len(nums) + 1)\n        for i, x in enumerate(nums):\n            self.add(i, x)\n\n    def add(self, i, change):          # nums[i] += change\n        i += 1\n        while i < len(self.tree):\n            self.tree[i] += change\n            i += i & -i\n\n    def prefix(self, n):               # sum of the first n numbers\n        total = 0\n        while n > 0:\n            total += self.tree[n]\n            n -= n & -n\n        return total\n\n    def query(self, lo, hi):\n        return self.prefix(hi + 1) - self.prefix(lo)\n\ns = RangeSums([5, 2, 7, 3, 6, 1])\nprint(s.query(1, 3))   # 12\ns.add(2, 10)           # 7 becomes 17\nprint(s.query(1, 3))   # 22\n```\n\n`i & -i` is the size of the block that entry `i` covers. Updates and queries are both **O(log n)**. If updates are rare and arrive in batches, simply rebuilding the prefix list is easier."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "longest-gap-per-customer",
+      "prompt": "Follow-up: for each customer in `orders(id, customer, order_date)`, show the **longest** gap in days between two orders in a row. What do you get for a customer with only one order?",
+      "answer": "Work out the gaps first, then take the largest per customer:\n\n`SELECT customer, MAX(gap) AS longest_gap FROM (SELECT customer, order_date - LAG(order_date) OVER (PARTITION BY customer ORDER BY order_date) AS gap FROM orders) AS t GROUP BY customer ORDER BY customer;`\n\nThe result is Asha 12, Ben 14 and Cara NULL. `MAX` ignores NULLs, so first orders do no harm. Cara has only one order, so the only gap is NULL and `MAX` returns NULL. The subquery is needed because a window function such as `LAG` cannot be placed inside `MAX`. To hide customers with one order, add `HAVING MAX(gap) IS NOT NULL`."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: write a decorator that takes its own argument. `@retry(3)` should run the function again when it raises an error, up to 3 attempts in total.",
+      "answer": "You need **one more layer**. `retry(3)` runs first and must return a decorator:\n\n```python\nimport functools\n\ndef retry(times):\n    def decorator(func):\n        @functools.wraps(func)\n        def wrapper(*args, **kwargs):\n            for attempt in range(1, times + 1):\n                try:\n                    return func(*args, **kwargs)\n                except Exception:\n                    if attempt == times:\n                        raise\n        return wrapper\n    return decorator\n\ncalls = 0\n\n@retry(3)\ndef flaky():\n    global calls\n    calls += 1\n    if calls < 3:\n        raise ValueError(\"not yet\")\n    return \"ok\"\n\nprint(flaky(), calls)   # ok 3\n```\n\n`@retry(3)` means `flaky = retry(3)(flaky)`. The outer function remembers `times`, the middle one remembers `func`, and the wrapper does the work. The bare `raise` on the last attempt passes the error on, so a real failure is not hidden. In real code, catch only the errors worth retrying and wait a little between attempts."
+    }
+  ]
+}

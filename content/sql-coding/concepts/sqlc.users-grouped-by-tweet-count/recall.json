@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "include-zero-tweets",
+      "prompt": "Follow-up: there is also a `users(user_id)` table with users 11 to 15, and user 15 never tweeted. Change the query so that users with **zero** tweets in 2022 are counted too. Where does the date filter go?",
+      "answer": "Start from `users` and count a column of `tweets`:\n\n`SELECT tweet_count, COUNT(*) AS users FROM (SELECT u.user_id, COUNT(t.tweet_id) AS tweet_count FROM users u LEFT JOIN tweets t ON t.user_id = u.user_id AND t.tweet_date >= '2022-01-01' AND t.tweet_date < '2023-01-01' GROUP BY u.user_id) AS per_user GROUP BY tweet_count ORDER BY tweet_count;`\n\nThe result is 0 tweets: 1 user, 1 tweet: 3 users, 3 tweets: 1 user.\n\nThe date filter must be in `ON`. In `WHERE` it would remove user 15, whose tweet columns are NULL. And use `COUNT(t.tweet_id)`, which skips NULL. `COUNT(*)` would count user 15's empty row as 1 tweet."
+    }
+  ]
+}

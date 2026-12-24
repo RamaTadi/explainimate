@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: today's job crashes after finishing and is started **again** with the same data. What happens to the table? And what breaks if `new` contains customer 2 twice?",
+      "answer": "**Rerun: nothing changes.** After the first run, the current row for customer 2 already says Goa and customer 4 already exists. Every city matches, so `todo` is empty: no row is closed and none is added. Such a job is called **idempotent**.\n\n**Duplicates do break it.** If `new` holds customer 2 twice with a changed city, both rows land in `todo`, and customer 2 ends up with **two current rows**. Keep only the latest row per customer first, and check the result:\n\n```python\nimport pandas as pd\n\nnew = pd.DataFrame({\"id\": [2, 2, 4],\n                    \"city\": [\"Goa\", \"Surat\", \"Kochi\"],\n                    \"updated_at\": [\"09:00\", \"11:00\", \"10:00\"]})\nnew = (new.sort_values(\"updated_at\")\n          .drop_duplicates(\"id\", keep=\"last\")\n          .drop(columns=\"updated_at\"))\nprint(new.to_dict(\"records\"))\n# [{'id': 4, 'city': 'Kochi'}, {'id': 2, 'city': 'Surat'}]\n\ndef check(dim):\n    current = dim[dim[\"is_current\"]]\n    assert current[\"id\"].is_unique, \"two current rows\"\n```\n\nRun `check` on the result before saving it. \"At most one current row per customer\" is the rule an SCD Type 2 table must never break."
+    }
+  ]
+}

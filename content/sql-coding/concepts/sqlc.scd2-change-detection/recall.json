@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "add-valid-to",
+      "prompt": "Follow-up: turn `price_history(listing_id, price, valid_from)` into full Type 2 rows with a `valid_to` date, where the current version has no end. Then find the price of **every** listing on 2026-03-04.",
+      "answer": "A version ends when the next one starts, so read the next start date with `LEAD`:\n\n`WITH versions AS (SELECT listing_id, price, valid_from, LEAD(valid_from) OVER (PARTITION BY listing_id ORDER BY valid_from) AS valid_to FROM price_history) SELECT listing_id, price FROM versions WHERE valid_from <= '2026-03-04' AND (valid_to > '2026-03-04' OR valid_to IS NULL);`\n\nThe result is listing 7 at 120 and listing 8 at 80.\n\nThe last version of each listing has no next row, so `valid_to` is NULL, which here means \"still current\". The test uses `<=` for the start and `>` for the end, so a date on which the price changes belongs to the new version only. Many teams store a far-future date such as 9999-12-31 instead of NULL, which removes the need for the `IS NULL` test."
+    }
+  ]
+}

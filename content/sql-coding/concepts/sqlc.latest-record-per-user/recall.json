@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "without-window-function",
+      "prompt": "Follow-up: return the same latest row per user **without a window function**.",
+      "answer": "Keep a row only if the same user has **no later row**:\n\n```sql\nSELECT l.user_id, l.action, l.logged_at\nFROM user_logs l\nWHERE NOT EXISTS (\n  SELECT 1 FROM user_logs n\n  WHERE n.user_id = l.user_id\n    AND (n.logged_at, n.log_id) > (l.logged_at, l.log_id)\n)\nORDER BY l.user_id;\n```\n\nFor each row `l`, the subquery looks for a newer row `n` of the same user. The pair comparison looks at the time first and uses `log_id` only when the times are equal, so exactly one row per user survives: logout for user 1, and login for users 2 and 3."
+    }
+  ]
+}

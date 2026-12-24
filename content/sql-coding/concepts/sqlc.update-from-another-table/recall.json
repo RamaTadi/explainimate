@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "two-updates-for-one-product",
+      "prompt": "Follow-up: `price_updates` also has a `sent_at` column, and Lamp appears twice: 45 sent on March 1 and 48 sent on March 2. What does the `UPDATE` do, and how do you make sure the **newest** price wins?",
+      "answer": "A product is updated only once, even if two rows match. PostgreSQL uses one of them, and **which one is not predictable**.\n\nSo reduce the source to one row per product first:\n\n```sql\nUPDATE products AS p\nSET price = u.new_price\nFROM (\n  SELECT product_id, new_price,\n    ROW_NUMBER() OVER (PARTITION BY product_id\n                       ORDER BY sent_at DESC) AS rn\n  FROM price_updates\n) AS u\nWHERE u.product_id = p.id AND u.rn = 1;\n```\n\n`ROW_NUMBER` numbers the updates of each product from newest to oldest, and `rn = 1` keeps the newest. Lamp becomes 48.\n\nTo prevent the problem, check first: `SELECT product_id FROM price_updates GROUP BY product_id HAVING COUNT(*) > 1`."
+    }
+  ]
+}
