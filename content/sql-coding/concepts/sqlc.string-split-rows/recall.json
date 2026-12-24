@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "posts-without-tags",
+      "prompt": "Follow-up: a new post (4, 'Drafts') has NULL in `tags`. It is missing from the result of the `CROSS JOIN LATERAL` query. Why, and how do you keep it?",
+      "answer": "NULL means \"no value\", so there is nothing to split and `unnest` returns **no rows**. A `CROSS JOIN` with zero rows gives zero rows, so the post disappears.\n\nUse a `LEFT JOIN`, which keeps every row of the left table:\n\n```sql\nSELECT p.id, p.title, TRIM(t.tag) AS tag\nFROM posts p\nLEFT JOIN LATERAL\n  unnest(string_to_array(p.tags, ',')) AS t(tag) ON TRUE\nORDER BY p.id;\n```\n\nPost 4 now appears once, with NULL as its tag. The result has 7 rows.\n\n`ON TRUE` is needed because a `LEFT JOIN` must have a condition. The real matching is already done: the function runs separately for each post."
+    }
+  ]
+}

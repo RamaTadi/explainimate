@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the word list is now huge. Find the neighbours of a word **without** comparing it with every word in the list.",
+      "answer": "Build every possible one-letter change and keep those that are in a **set** of words:\n\n```python\nfrom string import ascii_lowercase\n\ndef neighbours(word, word_set):\n    for i in range(len(word)):\n        for ch in ascii_lowercase:\n            nxt = word[:i] + ch + word[i + 1:]\n            if nxt != word and nxt in word_set:\n                yield nxt\n\nwords = {\"card\", \"cord\", \"corn\", \"ward\", \"warm\", \"wood\", \"word\"}\nprint(list(neighbours(\"cord\", words)))   # ['word', 'card', 'corn']\n```\n\nIn the search, `for nxt in words` becomes `for nxt in neighbours(word, word_set)`. A word of L letters has 25 × L possible changes, however long the list is. For four letters that is 100 set lookups instead of n comparisons, so it wins once the list has more than a few hundred words."
+    }
+  ]
+}

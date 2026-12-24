@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "join-on-id-instead",
+      "prompt": "Follow-up: the table is now `weather(id, day, temp)`, and a colleague joins with `ON y.id = t.id - 1`, because the ids go up by one each day. When does this give wrong answers, and what would you write?",
+      "answer": "An id only says in which order rows were **inserted**, not which day they describe. The join is wrong when:\n\n- a day is missing: March 3 and March 5 can have ids 3 and 4, so days that are not neighbours get compared;\n- a late reading is added: March 4 inserted last gets the highest id and is compared with March 6;\n- a row was deleted: the ids have a hole, and a real pair is lost.\n\nJoin on the thing the question is about, the date:\n\n`SELECT t.id FROM weather AS t JOIN weather AS y ON y.day = t.day - 1 WHERE t.temp > y.temp;`\n\nIt also helps to have a unique rule on `day`. With two readings for one day, the join would match both and could return the same day twice."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "left-table-condition-in-on",
+      "prompt": "Follow-up: now Ana should be **left out** of the report completely. A colleague adds `AND c.name <> 'Ana'` to the `ON` clause. What does the report show for Ana, and where does the condition belong?",
+      "answer": "Ana still appears, now with **0** paid orders. In a LEFT JOIN, `ON` only decides which orders match. For Ana the condition is false, so none of the orders match, but every left-table row is kept anyway. The result is Ana 0, Ben 0, Cara 0. That is worse than an error, because a wrong number looks real.\n\nThe condition is about the **left** table and should remove whole rows, so it goes in `WHERE`:\n\n`SELECT c.name, COUNT(o.id) AS paid_orders FROM customers AS c LEFT JOIN orders AS o ON o.customer_id = c.id AND o.status = 'paid' WHERE c.name <> 'Ana' GROUP BY c.id, c.name ORDER BY c.name;`\n\nNow the result is Ben 0 and Cara 0. So the two mistakes mirror each other: a right-table test in `WHERE` loses rows you wanted, and a left-table test in `ON` keeps rows you did not want."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: two products can have the **same amount**. Order by amount, largest first, and break ties by name from A to Z. Why is `reverse=True` no longer enough?",
+      "answer": "Compare two things: the amount first, then the name. The key can return a pair, and Python compares pairs from left to right:\n\n```python\ndef sort_by_value_then_name(d):\n    ranked = sorted(d.items(), key=lambda p: (-p[1], p[0]))\n    return dict(ranked)\n\nprint(sort_by_value_then_name({\"pen\": 4, \"mug\": 9, \"bag\": 4}))\n# {'mug': 9, 'bag': 4, 'pen': 4}\n```\n\n`reverse=True` flips the **whole** order, so the names would run from Z to A as well, and pen would come before bag. The minus sign flips only the amount: −9 is smaller than −4, so the largest amount still comes first while names stay in A to Z order.\n\nThe minus sign works for numbers only. For values that cannot be negated, sort twice: first by name, then by value with `reverse=True`. Python's sort keeps equal items in the order they already had."
+    }
+  ]
+}

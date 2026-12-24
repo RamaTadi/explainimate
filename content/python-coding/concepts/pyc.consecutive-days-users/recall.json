@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: return the length of each user's **longest** run of consecutive days, not just whether it reaches three.",
+      "answer": "Only start counting on a day that **begins** a run, meaning the day before is not in the set. Then walk forward while the next day is there:\n\n```python\nfrom collections import defaultdict\nfrom datetime import date, timedelta\n\nDAY = timedelta(days=1)\n\ndef longest_runs(logins):\n    days = defaultdict(set)\n    for user, day in logins:\n        days[user].add(day)\n    best = {}\n    for user, ds in days.items():\n        best[user] = 0\n        for d in ds:\n            if d - DAY not in ds:          # d starts a run\n                n = 1\n                while d + n * DAY in ds:\n                    n += 1\n                best[user] = max(best[user], n)\n    return best\n\nlogins = [\n    (\"Omar\", date(2026, 4, 29)), (\"Mia\", date(2026, 4, 30)),\n    (\"Omar\", date(2026, 4, 30)), (\"Omar\", date(2026, 4, 30)),\n    (\"Mia\", date(2026, 5, 1)), (\"Omar\", date(2026, 5, 2)),\n    (\"Mia\", date(2026, 5, 2)),\n]\nprint(longest_runs(logins))   # {'Omar': 2, 'Mia': 3}\n```\n\nThe check for the start of a run keeps this fast. Without it, a run of 100 days would be walked again from each of its days. With it, every day is walked over once, so the total stays about O(n)."
+    }
+  ]
+}

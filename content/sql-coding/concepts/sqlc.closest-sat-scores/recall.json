@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "closest-without-all-pairs",
+      "prompt": "Follow-up: the table has a million students, so building every pair is far too slow. How can you find the closest pair in `students(id, name, sat)` without a self-join?",
+      "answer": "Sort by score. The two closest scores must then be **neighbours**, because any student in between would be even closer. So compare each student only with the one before, using `LAG`:\n\n```sql\nSELECT prev_name, name, sat - prev_sat AS diff\nFROM (\n  SELECT name, sat,\n    LAG(name) OVER (ORDER BY sat, name) AS prev_name,\n    LAG(sat) OVER (ORDER BY sat, name) AS prev_sat\n  FROM students\n) AS t\nWHERE prev_sat IS NOT NULL\nORDER BY diff, prev_name, name\nLIMIT 1;\n```\n\nResult: Ben, Eli, 40. `ABS` is not needed, because the scores go up. `WHERE prev_sat IS NOT NULL` drops the first student, who has nobody before them.\n\nThis makes about one million comparisons after one sort, while the self-join makes about 500 billion pairs."
+    }
+  ]
+}

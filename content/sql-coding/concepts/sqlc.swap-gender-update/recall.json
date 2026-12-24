@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "swap-two-columns",
+      "prompt": "Follow-up: in `shifts(id, start_hour, end_hour)` some rows have the two hours in the wrong columns, for example start 17 and end 9. All shifts are on one day, so the start must be smaller. Swap the two **columns** in the wrong rows. Do you need a temporary column in PostgreSQL?",
+      "answer": "No. One `UPDATE` can swap the columns:\n\n```sql\nUPDATE shifts\nSET start_hour = end_hour,\n    end_hour = start_hour\nWHERE start_hour > end_hour;\n```\n\nThe row (17, 9) becomes (9, 17).\n\nThis works because every expression on the right of `SET` reads the **old** row. The second assignment still sees the old `start_hour`, 17, not the new one. It is the same reason the `CASE` swap works.\n\nMySQL is an exception: it applies the assignments from left to right, so the second one would see the changed value and both columns would become 9. There you need a temporary value."
+    }
+  ]
+}

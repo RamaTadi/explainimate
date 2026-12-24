@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: using the same log, how many hours was the server **down** in total, and in which stretches of the day (hour 0 to 24) was it **up**?",
+      "answer": "Merge first. Then both answers are one short pass over the merged list:\n\n```python\ndef merge(outages):\n    merged = []\n    for start, end in sorted(outages):\n        if merged and start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n\ndef report(outages, day_end=24):\n    down = merge(outages)\n    total = sum(end - start for start, end in down)\n    up, free_from = [], 0\n    for start, end in down:\n        if free_from < start:\n            up.append([free_from, start])\n        free_from = end\n    if free_from < day_end:\n        up.append([free_from, day_end])\n    return total, up\n\nlog = [(9, 11), (2, 7), (10, 13), (3, 4), (5, 6)]\nprint(report(log))   # (9, [[0, 2], [7, 9], [13, 24]])\n```\n\nAdding up the raw outages would give 2 + 5 + 3 + 1 + 1 = 12 hours, because shared hours are counted twice. After merging it is 5 + 4 = **9**.\n\nThe up stretches are the gaps between merged stretches, plus the time before the first and after the last one."
+    }
+  ]
+}

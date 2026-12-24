@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "rate-per-month",
+      "prompt": "Follow-up: `requests` also has a `day` column. Show the acceptance rate **per month of the request**. If a pair was requested several times, count it only in the month of its first request. What changes?",
+      "answer": "`DISTINCT` is no longer enough, because the same pair can have different days. Keep one row per pair with its earliest day, then group by month:\n\n`WITH asked AS (SELECT sender, receiver, MIN(day) AS first_day FROM requests GROUP BY sender, receiver), yes AS (SELECT DISTINCT sender, receiver FROM accepted) SELECT DATE_TRUNC('month', first_day)::date AS month, ROUND(1.0 * COUNT(yes.sender) / COUNT(*), 2) AS accept_rate FROM asked LEFT JOIN yes ON yes.sender = asked.sender AND yes.receiver = asked.receiver GROUP BY 1 ORDER BY 1;`\n\nPoints to mention:\n\n- `SELECT DISTINCT sender, receiver, day` would be wrong: a pair requested in January and again in February would be counted in both months.\n- The join must stay a `LEFT JOIN`. An inner join would drop the unaccepted requests, and every month would show 1.00.\n- `NULLIF` is not needed here, because a month appears only if it has at least one request."
+    }
+  ]
+}

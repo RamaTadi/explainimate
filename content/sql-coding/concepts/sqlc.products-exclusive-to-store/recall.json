@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "rewrite-with-except",
+      "prompt": "Follow-up: write the same question on `products(store, name, price)` with a set operator instead of `NOT EXISTS`. When would you still prefer `NOT EXISTS`?",
+      "answer": "`EXCEPT` returns the rows of the first query that do not appear in the second. It compares **whole rows**, so name and price are both checked:\n\n```sql\nSELECT name, price FROM products\nWHERE store = 'A'\nEXCEPT\nSELECT name, price FROM products\nWHERE store IN ('B', 'C')\nORDER BY name;\n```\n\nResult: Lamp 45 and Rug 60.\n\nTwo differences: `EXCEPT` also removes repeated rows from the result, and it treats two NULLs as equal, while `=` does not.\n\nPrefer `NOT EXISTS` when you need to **show columns that are not part of the comparison**, such as a product id or a description. With `EXCEPT`, every selected column becomes part of the comparison."
+    }
+  ]
+}

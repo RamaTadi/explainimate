@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "missing-per-week",
+      "prompt": "Follow-up: instead of listing the days, show for **each week** how many weekdays there are and how many of them have no trade. Weeks without a missing day must show 0. Why is `COUNT(*)` wrong here?",
+      "answer": "Now every weekday must stay in the result, so use a `LEFT JOIN` instead of `NOT EXISTS`, then group by week:\n\n```sql\nWITH m AS (\n  SELECT d::date AS day\n  FROM generate_series(DATE '2026-03-02',\n      DATE '2026-03-15', INTERVAL '1 day') AS d\n  WHERE EXTRACT(ISODOW FROM d) < 6\n)\nSELECT DATE_TRUNC('week', m.day)::date AS week_start,\n  COUNT(DISTINCT m.day) AS weekdays,\n  COUNT(DISTINCT m.day)\n    - COUNT(DISTINCT t.trade_date) AS missing\nFROM m\nLEFT JOIN trades t ON t.trade_date = m.day\nGROUP BY week_start\nORDER BY week_start;\n```\n\nBoth weeks have 5 weekdays and 1 missing day.\n\n`COUNT(*)` counts joined rows. A day with two trades appears twice after the join, so each week would show 6 weekdays. `COUNT(DISTINCT ...)` counts each day once and skips the NULLs of days without a trade."
+    }
+  ]
+}

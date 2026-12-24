@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: a person can now be in **several** teams, so each value is a list: `{\"Mia\": [\"data\", \"web\"], \"Omar\": [\"web\"]}`. Build team → people. Why does the original function fail here?",
+      "answer": "The original function would use the list `[\"data\", \"web\"]` as a dictionary key. Lists can change, so Python doesn't allow them as keys and raises `TypeError`. Add an inner loop and use each **team** as a key:\n\n```python\nfrom collections import defaultdict\n\ndef invert_lists(d):\n    result = defaultdict(list)\n    for person, teams in d.items():\n        for team in teams:\n            result[team].append(person)\n    return dict(result)\n\nmembers = {\"Mia\": [\"data\", \"web\"], \"Omar\": [\"web\"], \"Li\": []}\nprint(invert_lists(members))   # {'data': ['Mia'], 'web': ['Mia', 'Omar']}\n```\n\n`defaultdict(list)` starts every new team with an empty list. `dict(result)` turns it back into a plain dictionary at the end, so that a later lookup of a wrong team name raises an error instead of quietly adding an empty list.\n\nLi has no team and therefore appears nowhere in the result. Mention that to the interviewer.\n\nThe cost is one step per person and team pair."
+    }
+  ]
+}

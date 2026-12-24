@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: return the **words themselves** instead of only `True` or `False`, and `None` if there is no split.",
+      "answer": "Let the function return the list of words for the rest of the string, or `None` for a dead end:\n\n```python\nfrom functools import cache\n\ndef segment(s, words):\n    @cache\n    def split(i):\n        if i == len(s):\n            return []\n        for w in words:\n            if s.startswith(w, i):\n                rest = split(i + len(w))\n                if rest is not None:\n                    return [w] + rest\n        return None\n    return split(0)\n\nwords = [\"now\", \"no\", \"here\", \"where\", \"to\"]\nprint(segment(\"nowhereto\", words))   # ['now', 'here', 'to']\n```\n\nCheck `rest is not None`, not just `if rest`: at the end of the string the rest is an **empty list**, which counts as false in Python although it means success.\n\nThis returns the first split it finds. `no where to` is valid too. Choosing the best one needs a score, for example how common each word is."
+    }
+  ]
+}

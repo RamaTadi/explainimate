@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "same-salary-same-dept",
+      "prompt": "Follow-up: the table is now `employees(id, name, dept, salary)`. List the employees who share their salary with someone **in the same department**. What changes, and who could disappear from the earlier result?",
+      "answer": "Add the department to the group:\n\n```sql\nSELECT name, dept, salary\nFROM (\n  SELECT name, dept, salary,\n    COUNT(*) OVER (PARTITION BY dept, salary) AS same_pay\n  FROM employees\n) AS counted\nWHERE same_pay > 1\nORDER BY dept, salary, name;\n```\n\nNow a group is one salary **inside one department**. Suppose Ana and Cara are in IT and Fay is in HR, and all three earn 5000. Ana and Cara stay, with a count of 2. Fay disappears, because nobody else in HR earns 5000.\n\nWith the self-join version, the same change is one more condition: `AND a.dept = b.dept`."
+    }
+  ]
+}

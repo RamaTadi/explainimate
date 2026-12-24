@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "streak-start-and-end",
+      "prompt": "Follow-up: also show **when** each stock's longest streak happened. Start from the CTE `runs(ticker, day, up, run)`. If two streaks are equally long, show the earlier one.",
+      "answer": "Build one row per run with its first and last day, then keep the best row per stock:\n\n```sql\nSELECT ticker, from_day, to_day, ups\nFROM (\n  SELECT ticker, MIN(day) AS from_day,\n    MAX(day) AS to_day, SUM(up) AS ups,\n    ROW_NUMBER() OVER (PARTITION BY ticker\n      ORDER BY SUM(up) DESC, MIN(day)) AS rn\n  FROM runs\n  GROUP BY ticker, run\n) AS t\nWHERE rn = 1\nORDER BY ticker;\n```\n\nResult: X from day 3 to day 6 with 3 increases, Y from day 2 to day 3 with 1 increase.\n\n`MAX(ups)` alone cannot do this, because it returns only the number and not the row it came from. `from_day` is the day **before** the first increase: the price climbs from 11 on day 3 up to 15 on day 6. The second sort key, `MIN(day)`, settles ties in favour of the earlier streak."
+    }
+  ]
+}

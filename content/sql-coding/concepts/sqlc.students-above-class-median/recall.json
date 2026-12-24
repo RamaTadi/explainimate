@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "count-above-median",
+      "prompt": "Follow-up: for each class, show how many students are above the median and how many students there are. In a class of 4 students, can the number above the median be 3? Can it be 0?",
+      "answer": "Join the medians as before, but group by class and count with a condition:\n\n```sql\nWITH medians AS (\n  SELECT class, PERCENTILE_CONT(0.5)\n    WITHIN GROUP (ORDER BY score) AS median\n  FROM scores GROUP BY class\n)\nSELECT s.class,\n  COUNT(CASE WHEN s.score > m.median THEN 1 END) AS above,\n  COUNT(*) AS students\nFROM scores s\nJOIN medians m ON m.class = s.class\nGROUP BY s.class\nORDER BY s.class;\n```\n\nResult: A has 2 of 4, B has 1 of 3.\n\nThe filter must move from `WHERE` into the `CASE`. In `WHERE` it would remove the other students, and `COUNT(*)` would be wrong.\n\nIt can never be 3 of 4: the median is the middle, so at most half of the students are above it. It can be 0, for example when all four students have the same score."
+    }
+  ]
+}

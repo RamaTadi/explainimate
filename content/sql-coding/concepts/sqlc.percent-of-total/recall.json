@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "percent-within-region",
+      "prompt": "Follow-up: the table now has a region: `sales(region, category, amount)`. Show each category's percentage **within its own region**, so that every region adds up to 100. What changes?",
+      "answer": "Group by both columns and tell the window to restart for each region:\n\n`SELECT region, category, SUM(amount) AS sales, ROUND(100.0 * SUM(amount) / SUM(SUM(amount)) OVER (PARTITION BY region), 1) AS pct_of_region FROM sales GROUP BY region, category ORDER BY region, sales DESC;`\n\nThe only real change is `OVER ()` becoming `OVER (PARTITION BY region)`. The empty brackets add up **all** rows. With `PARTITION BY region`, each row gets the total of its own region.\n\nExample: East sold Toys 30 and Books 10, a region total of 40, so the shares are 75.0 and 25.0. West sold Games 60 and Toys 20, a total of 80, so again 75.0 and 25.0.\n\nA quick check: the percentages of each region should add up to about 100."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: an average made from one reading is less trustworthy than one made from thirty. Show the **number of readings** next to each monthly average.",
+      "answer": "Ask for two results at once with `agg`:\n\n```python\nstats = by_date.resample(\"MS\").agg([\"mean\", \"count\"])\nprint(stats)\n#             mean  count\n# 2024-01-01   5.0      2\n# 2024-02-01   9.0      2\n# 2024-03-01   NaN      0\n# 2024-04-01  16.0      2\n```\n\nMarch now explains itself: the average is missing because the count is 0.\n\nYou can also hide averages that rest on too few readings:\n\n```python\nstats.loc[stats[\"count\"] < 2, \"mean\"] = float(\"nan\")\n```\n\nThe same pattern works for other steps: `\"D\"` groups by day and `\"W\"` by week."
+    }
+  ]
+}

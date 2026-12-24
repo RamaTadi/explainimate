@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "keep-ties-together",
+      "prompt": "Follow-up: HR says that two people with the **same salary must be in the same group**, even if the group sizes become uneven. `NTILE` cannot do that. What do you write?",
+      "answer": "Base the group on the **rank** of the salary, because equal salaries share a rank:\n\n`SELECT name, salary, CEIL(4.0 * RANK() OVER (ORDER BY salary DESC) / COUNT(*) OVER ()) AS quartile FROM employees ORDER BY salary DESC, name;`\n\n`RANK()` divided by the number of people says how far down the list this salary sits, between 0 and 1. Multiplying by 4 and rounding up with `CEIL` gives a group from 1 to 4. Writing `4.0` avoids whole-number division.\n\nWith the sample data, Ben and Cara both have rank 2, and 4 x 2 / 7 = 1.14, which rounds up to 2. So both are in group 2. The groups are Ana (1); Ben, Cara (2); Dev, Eli (3); Fay, Gus (4).\n\nThe price is less even sizes: with many equal salaries, a group can be large or even empty."
+    }
+  ]
+}

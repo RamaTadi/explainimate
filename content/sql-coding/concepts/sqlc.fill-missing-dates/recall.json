@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "without-generate-series",
+      "prompt": "Follow-up: the database has **no** `generate_series`. Produce the dates from 2026-03-01 to 2026-03-03 in another way, and show how the rest of the query uses them.",
+      "answer": "Use a recursive CTE: a query that starts with one row and keeps adding rows based on the last one.\n\n`WITH RECURSIVE days AS (SELECT DATE '2026-03-01' AS day UNION ALL SELECT day + 1 FROM days WHERE day < DATE '2026-03-03') SELECT d.day, st.name AS store, COALESCE(SUM(s.amount), 0) AS sales FROM days AS d CROSS JOIN stores AS st LEFT JOIN sales AS s ON s.day = d.day AND s.store = st.name GROUP BY d.day, st.name ORDER BY d.day, st.name;`\n\nThe first `SELECT` gives March 1. The second adds one day as long as the last date is before March 3. Forgetting that `WHERE` would make the query run without end. The way to add a day differs between databases, for example `DATEADD` or `DATE_ADD`.\n\nIn a company database, also ask whether there is a **calendar table** with one row per date. It is simpler, and it can hold extra facts such as holidays."
+    }
+  ]
+}

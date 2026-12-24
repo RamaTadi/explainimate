@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "running-headcount",
+      "prompt": "Follow-up: beside each month's `hires`, show `total`: all the hires since January 2026, added up month by month. The monthly query is saved as a CTE called `hires_per_month(month, hires)`. Why is it important that February is in the list?",
+      "answer": "Use `SUM` as a window function in month order:\n\n```sql\nSELECT month, hires,\n  SUM(hires) OVER (ORDER BY month) AS total\nFROM hires_per_month\nORDER BY month;\n```\n\nResult: January 2 and 2, February 0 and **2**, March 2 and 4, April 1 and 5.\n\n`SUM(...) OVER (ORDER BY month)` adds the current month to all the months before it.\n\nFebruary matters because a chart or report needs its total too: it stays at 2. Without the list of months, February would have no row at all, and the report would jump from January to March."
+    }
+  ]
+}

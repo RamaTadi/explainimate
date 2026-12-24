@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "biggest-raise",
+      "prompt": "Follow-up: from the same `salary_history(name, salary, from_date)` table, show each person's **biggest** raise ever and the date it started. People who never had a raise are left out. What do you change?",
+      "answer": "The raise is calculated the same way. Now number the rows by the size of the raise, not by date:\n\n```sql\nWITH steps AS (\n  SELECT name, from_date,\n    salary - LAG(salary) OVER (\n      PARTITION BY name ORDER BY from_date) AS raise\n  FROM salary_history\n), ranked AS (\n  SELECT name, raise, from_date,\n    ROW_NUMBER() OVER (\n      PARTITION BY name ORDER BY raise DESC, from_date DESC) AS rn\n  FROM steps\n  WHERE raise > 0\n)\nSELECT name, raise, from_date\nFROM ranked WHERE rn = 1\nORDER BY name;\n```\n\nResult: Ana 700 from 2026-01-01, Ben 300 from 2025-06-01.\n\nTwo steps are needed, because one window function cannot be used inside another. `WHERE raise > 0` removes the NULL rows and pay cuts, so Cara disappears. That filter is safe here because the raises are already calculated."
+    }
+  ]
+}

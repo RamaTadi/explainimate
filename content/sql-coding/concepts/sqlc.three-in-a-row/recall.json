@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "run-of-any-length",
+      "prompt": "Follow-up: the interviewer now wants numbers with a run of at least **N** in a row, and the length of each run. Writing N - 1 `LAG` columns is not practical. How do you solve it for any N?",
+      "answer": "Give every run its own label, then count the rows per label. Use two row numbers: one over all rows, and one inside each number. Their difference stays the same as long as the number keeps repeating.\n\n`WITH marked AS (SELECT num, ROW_NUMBER() OVER (ORDER BY id) - ROW_NUMBER() OVER (PARTITION BY num ORDER BY id) AS run_id FROM logs) SELECT num, COUNT(*) AS run_length FROM marked GROUP BY num, run_id HAVING COUNT(*) >= 3;`\n\nIn the sample, the four 5s are rows 2 to 5 overall and numbers 1 to 4 among the 5s, so the difference is always 1. The first 8 has difference 0 and the last two have 4, so they are two separate runs of 1 and 2.\n\nThe result is 5 with run length 4. For another N, change only the number in `HAVING`. Group by `num` **and** `run_id`, because two different numbers can have the same difference."
+    }
+  ]
+}

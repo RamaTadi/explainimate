@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the nesting can be **thousands of levels deep**, so recursion fails. Flatten the list without recursion.",
+      "answer": "Keep your own **stack** of items still to handle. Take the last one. If it is a list, put its items on the stack in **reverse** order, so that the first one comes off first:\n\n```python\ndef flatten(items):\n    out = []\n    stack = items[::-1]\n    while stack:\n        x = stack.pop()\n        if isinstance(x, list):\n            stack.extend(reversed(x))\n        else:\n            out.append(x)\n    return out\n\nprint(flatten([1, [2, [3, 4]], 5]))   # [1, 2, 3, 4, 5]\n\ndeep = [0]\nfor _ in range(50_000):\n    deep = [deep]\nprint(flatten(deep))                  # [0]\n```\n\nThe stack is an ordinary list, so it can grow as far as memory allows. Every number and every inner list is put on the stack once and taken off once, so the time is O(n) for n numbers and lists together. Without the reversing, the numbers would come out in the wrong order."
+    }
+  ]
+}

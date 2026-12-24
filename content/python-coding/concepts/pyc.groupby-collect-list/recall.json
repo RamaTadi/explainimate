@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: go the other way. Turn a table with a **list** in each row back into one row per item.",
+      "answer": "Use `explode`. It makes one row per list element and repeats the other columns:\n\n```python\nimport pandas as pd\n\nbaskets = pd.DataFrame({\n    \"city\": [\"Delhi\", \"Pune\", \"Pune\"],\n    \"day\":  [\"Mon\", \"Mon\", \"Tue\"],\n    \"item\": [[\"rice\", \"tea\"], [\"tea\", \"milk\"], [\"tea\"]],\n})\n\nrows = baskets.explode(\"item\", ignore_index=True)\nprint(rows)\n#     city  day  item\n# 0  Delhi  Mon  rice\n# 1  Delhi  Mon   tea\n# 2   Pune  Mon   tea\n# 3   Pune  Mon  milk\n# 4   Pune  Tue   tea\n```\n\n`ignore_index=True` numbers the new rows from 0. Without it, rows from the same list share the same row label. An empty list becomes one row with a missing item, so filter with `dropna(subset=[\"item\"])` if you don't want it."
+    }
+  ]
+}

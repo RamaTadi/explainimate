@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "three-months-in-a-row",
+      "prompt": "Follow-up: find customers who bought in **three** months in a row from `purchases(customer, bought_on)`. What is the smallest change to the two-month query?",
+      "answer": "Look two rows back instead of one, and expect a distance of two months:\n\n```sql\nSELECT DISTINCT customer\nFROM (\n  SELECT customer, month, LAG(month, 2) OVER (\n    PARTITION BY customer ORDER BY month) AS two_back\n  FROM (SELECT DISTINCT customer,\n      DATE_TRUNC('month', bought_on) AS month\n    FROM purchases) AS m\n) AS t\nWHERE month = two_back + INTERVAL '2 months';\n```\n\nThe months are different and sorted. If the month two rows back is exactly two months earlier, the row in between can only be the month in the middle, so all three are present. With the sample data nobody qualifies. If Cara also buys in April 2026, the months February, March and April are all there, and Cara is returned.\n\nThis only works because the inner `DISTINCT` removes repeated months. For \"the longest run of months\", number the months and group the runs instead (gaps and islands)."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: now **keep repeats**. A value should appear as many times as it occurs in **both** lists, so `[3, 8, 5, 8, 1, 3]` and `[8, 3, 9, 3]` give `[3, 8, 3]`. What changes?",
+      "answer": "A set only remembers *whether* a value is in `b`. Now we also need *how many* copies are left, so count `b` with a `Counter` (a dictionary from value to count) and use up one copy per match:\n\n```python\nfrom collections import Counter\n\ndef common_with_repeats(a, b):\n    left = Counter(b)\n    result = []\n    for x in a:\n        if left[x] > 0:\n            result.append(x)\n            left[x] -= 1\n    return result\n\nprint(common_with_repeats([3, 8, 5, 8, 1, 3], [8, 3, 9, 3]))   # [3, 8, 3]\n```\n\n3 occurs twice in both lists, so it appears twice. 8 occurs twice in `a` but only once in `b`, so it appears once. A missing value has count 0 in a `Counter`, so 5 and 1 are skipped without an error. Still O(n + m) time."
+    }
+  ]
+}

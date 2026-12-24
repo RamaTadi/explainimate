@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "count-repeats-with-lag",
+      "prompt": "Follow-up: the `payments(id, shop, card, amount, paid_at)` table is huge, and you only need the **number** of repeated payments. How do you avoid comparing the table with itself?",
+      "answer": "Put identical payments next to each other with a window function and look at one row back:\n\n```sql\nSELECT COUNT(*) AS repeats\nFROM (\n  SELECT paid_at - LAG(paid_at) OVER (\n    PARTITION BY shop, card, amount\n    ORDER BY paid_at, id) AS gap\n  FROM payments\n) AS t\nWHERE gap <= INTERVAL '10 minutes';\n```\n\nResult: 2. The gaps are 4 and 5 minutes for card c1, and 25 minutes at Books.\n\nLooking only at the **nearest** earlier payment is enough: if that one is more than 10 minutes away, every older one is too. The first payment in each group has a NULL gap and is not counted. The table is sorted once and read once, with no self-join."
+    }
+  ]
+}

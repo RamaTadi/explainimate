@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "return-against-previous-close",
+      "prompt": "Follow-up: returns are often measured from the **previous month's close**, not from this month's open. Start from `m(month, open, close)` with the rows (January, 100, 110) and (February, 120, 90). What changes, and what is February's return?",
+      "answer": "Fetch the previous month's close with `LAG` and use it as the starting value:\n\n```sql\nSELECT month, close,\n  LAG(close) OVER (ORDER BY month) AS prev_close,\n  ROUND(100.0 * (close - LAG(close) OVER (ORDER BY month))\n    / LAG(close) OVER (ORDER BY month), 1) AS return_pct\nFROM m\nORDER BY month;\n```\n\nFebruary: (90 - 110) / 110 = **-18.2** percent, instead of -25.0 from open to close. January has no previous month, so its return is NULL.\n\nThe two numbers differ because the price moved between the last day of January (110) and the first day of February (120). No frame clause is needed here: `LAG` reads one row back and does not use the frame."
+    }
+  ]
+}

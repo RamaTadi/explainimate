@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the words can now contain **any character** (accents, digits, other alphabets), and capital letters should count as small ones. Change the key.",
+      "answer": "26 fixed counters no longer work: `ord(ch) - ord(\"a\")` would point outside the list or at the wrong place. Sort the characters instead, after making them lowercase:\n\n```python\nfrom collections import defaultdict\n\ndef group_anagrams(words):\n    groups = defaultdict(list)\n    for word in words:\n        key = \"\".join(sorted(word.lower()))\n        groups[key].append(word)\n    return list(groups.values())\n\nprint(group_anagrams([\"Été\", \"tee\", \"téé\", \"A1\", \"1a\"]))\n# [['Été', 'téé'], ['tee'], ['A1', '1a']]\n```\n\nThe key is a string, so it can be used in a dictionary directly, and it still keeps repeated characters. The time is O(n × k log k) for n words of k characters. Counting also works with a dictionary of counts, as long as you turn it into something fixed: `frozenset(Counter(word.lower()).items())`."
+    }
+  ]
+}

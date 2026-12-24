@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "compare-after-ok",
+      "prompt": "Follow-up: is success after a failure better or worse than success after an ok post? Show one row per previous status from `posts(user_id, posted_at, status)`, with the number of posts and the success rate.",
+      "answer": "Keep the `LAG` subquery, but **group** by the previous status instead of filtering for one value:\n\n```sql\nSELECT prev, COUNT(*) AS posts,\n  ROUND(100.0 * AVG(CASE WHEN status = 'ok'\n    THEN 1 ELSE 0 END), 1) AS success_pct\nFROM (\n  SELECT status, LAG(status) OVER (\n    PARTITION BY user_id ORDER BY posted_at) AS prev\n  FROM posts\n) AS t\nWHERE prev IS NOT NULL\nGROUP BY prev\nORDER BY prev;\n```\n\nResult: after failed, 3 posts and 66.7 percent. After ok, 2 posts and 0.0 percent.\n\n`WHERE prev IS NOT NULL` leaves out each user's first post, which has no previous one. Always show the number of posts too: with only 2 or 3 posts per group, the difference may be pure chance."
+    }
+  ]
+}

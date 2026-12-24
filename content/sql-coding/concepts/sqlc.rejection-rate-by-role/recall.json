@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "keep-roles-without-decisions",
+      "prompt": "Follow-up: the report must list **every** role in `applications(id, role, status)`, even a role whose applications are all still pending. Why does the `WHERE status IN ('hired', 'rejected')` version fail here, and how do you fix it?",
+      "answer": "`WHERE` removes all rows of such a role before grouping, so no group is left and the role disappears. Move the condition out of `WHERE` and into both counts:\n\n```sql\nSELECT role,\n  COUNT(CASE WHEN status <> 'pending' THEN 1 END) AS decided,\n  ROUND(100.0 * COUNT(CASE WHEN status = 'rejected' THEN 1 END)\n    / NULLIF(COUNT(CASE WHEN status <> 'pending' THEN 1 END), 0),\n    1) AS rejected_pct\nFROM applications\nGROUP BY role\nORDER BY role;\n```\n\n`CASE` without `ELSE` gives NULL, and `COUNT` skips NULLs, so each count sees only its own rows. A role with only pending applications has 0 decided. `NULLIF(x, 0)` turns that 0 into NULL, so the rate is NULL instead of a division-by-zero error. Analyst and Engineer keep 66.7 and 50.0."
+    }
+  ]
+}

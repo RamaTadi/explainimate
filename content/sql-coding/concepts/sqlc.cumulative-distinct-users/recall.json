@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "new-versus-returning",
+      "prompt": "Follow-up: for each day, show the number of **new** users and the number of **returning** users. A user can log in several times on the same day. Use `logins(day, user_id)`.",
+      "answer": "Keep the first-login flag, then subtract the new users from the distinct users of the day:\n\n`WITH marked AS (SELECT day, user_id, CASE WHEN ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day) = 1 THEN 1 ELSE 0 END AS is_new FROM logins) SELECT day, SUM(is_new) AS new_users, COUNT(DISTINCT user_id) - SUM(is_new) AS returning_users FROM marked GROUP BY day ORDER BY day;`\n\nFor the sample data: March 1 has 2 new and 0 returning, March 2 has 0 and 1, March 3 has 1 and 1, March 4 has 1 and 1.\n\nWhy not count the rows with `is_new = 0` as returning? If a new user logs in twice on the first day, the second row has `is_new = 0`, and that person would be counted as both new and returning. `COUNT(DISTINCT user_id)` counts each person once per day, so the subtraction stays correct."
+    }
+  ]
+}
