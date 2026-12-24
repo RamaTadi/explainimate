@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "count-each-referral",
+      "prompt": "Follow-up: show **how many times** each referral happened. Why is adding `COUNT(*)` to the join wrong, and what do you do instead?",
+      "answer": "The join multiplies rows: the single Blog → Shop click matches three Blog rows, so `COUNT(*)` would report 3 instead of 1.\n\nJoin to a list with **one row per page**, so nothing is multiplied:\n\n```sql\nSELECT r.title AS from_page, v.title AS to_page,\n       COUNT(*) AS times\nFROM visits v\nJOIN (SELECT DISTINCT page_id, title FROM visits) AS r\n  ON r.page_id = v.referrer_id\nWHERE v.page_id <> v.referrer_id\nGROUP BY r.title, v.title\nORDER BY times DESC, from_page, to_page;\n```\n\nResult: Home → Blog 2, Blog → Shop 1, Home → Shop 1.\n\nIn a real database the titles would be in their own `pages` table with a unique `page_id`, and you would join to that."
+    }
+  ]
+}
