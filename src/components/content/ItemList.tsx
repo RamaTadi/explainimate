@@ -3,7 +3,20 @@ import type { ManifestItem } from '@/content/schema';
 import { ItemState } from './ItemState';
 import { renderCaption } from '@/lesson/caption';
 
-export function ItemList({ items, hrefOf, empty }: { items: ManifestItem[]; hrefOf: (i: ManifestItem) => string; empty: string }) {
+export type ListItem = Pick<ManifestItem, 'id' | 'title' | 'summary' | 'difficulty' | 'lessonDurationMs'>;
+
+export function ItemList<T extends ListItem>({
+  items,
+  hrefOf,
+  empty,
+  badge,
+}: {
+  items: T[];
+  hrefOf: (i: T) => string;
+  empty: string;
+  /** Optional small label before the title (e.g. the domain, in cross-domain search results). */
+  badge?: (i: T) => string;
+}) {
   if (!items.length) return <div className="card empty">{empty}</div>;
   return (
     <ul className="list">
@@ -13,6 +26,12 @@ export function ItemList({ items, hrefOf, empty }: { items: ManifestItem[]; href
             <span className="list-index">{String(i + 1).padStart(3, '0')}</span>
             <span className="item-text" style={{ flex: 1, minWidth: 0 }}>
               <span className="title" style={{ display: 'block' }}>
+                {badge ? (
+                  <span className="tag" style={{ display: 'inline-block', marginBottom: 4 }}>
+                    {badge(it)}
+                  </span>
+                ) : null}
+                {badge ? <br /> : null}
                 {it.title}
               </span>
               <span className="sub" style={{ display: 'block' }}>

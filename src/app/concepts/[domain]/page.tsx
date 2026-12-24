@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ItemList } from '@/components/content/ItemList';
+import { ConceptSearch } from '@/components/content/ConceptSearch';
+import { slim } from '@/components/content/slim';
 import { DomainMeter } from '@/components/content/ItemState';
 import { PlateOf } from '@/components/content/PlateOf';
 import { SceneSlot } from '@/scene/SceneCanvas';
@@ -38,7 +39,7 @@ export default async function DomainConcepts({ params }: { params: Promise<{ dom
           <DomainMeter domain={id} />
         </div>
       </header>
-      <ItemList items={items} hrefOf={(i) => `/concepts/${id}/${i.id}`} empty={`No ${domain.title} concepts yet — this domain is on the roadmap (target ~${domain.softTarget.concepts}).`} />
+      <ConceptSearch items={items.map(slim)} empty={`No ${domain.title} concepts yet — this domain is on the roadmap (target ~${domain.softTarget.concepts}).`} />
     </div>
   );
 }
