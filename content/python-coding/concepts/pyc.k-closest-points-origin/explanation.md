@@ -28,6 +28,4 @@ For n points this costs O(n log k) time and O(k) memory.
 
 **Alternative.** `sorted(points, key=lambda p: p[0]**2 + p[1]**2)[:k]` is one line and O(n log n). It is fine for a small list. The heap wins when n is huge and k is small, or when points keep arriving.
 
-**Listed in public interview-prep sources:** Swiggy; data engineer, data scientist roles. Sources: [mano3-1.github.io](https://mano3-1.github.io/blog/Interview-Archives-Swiggy).
-
 > "I compare squared distances and keep a heap of size k with negated distances, so the farthest of my k points is always the one that gets popped. That is O(n log k) time and O(k) memory."

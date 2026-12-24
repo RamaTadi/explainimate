@@ -39,6 +39,4 @@ The plain `AVG(rating)` is 3.67 for both products. The weights show the differen
 - Dividing by `COUNT(*)` gives 19 / 3 = 6.3, which is impossible on a scale of 1 to 5.
 - Without `1.0 *`, PostgreSQL divides whole numbers and drops the decimals: 19 / 6 becomes 3.
 
-**Listed in public interview-prep sources:** Deloitte; data engineer, data analyst roles. Sources: [datalemur.com](https://datalemur.com/blog/deloitte-sql-interview-questions).
-
 > A weighted average is the sum of value times weight, divided by the sum of the weights. I join to get each weight, make the division a decimal one, and round at the end.

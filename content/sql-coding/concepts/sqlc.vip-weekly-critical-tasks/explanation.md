@@ -37,6 +37,4 @@ GROUP BY w.user_name, c.month, c.weeks;
 
 **Trap: the missing week.** Cy did nothing in one week. That week has no row, so `MIN` cannot see it and returns 26. Comparing `COUNT(*)` with the weeks in the month catches it: 3 is not 4. Ben fails differently: 20 is not *more than* 20.
 
-**Listed in public interview-prep sources:** Deloitte; data engineer, data analyst roles. Sources: [datalemur.com](https://datalemur.com/blog/deloitte-sql-interview-questions).
-
 > I count per user and week, then per month I check that the smallest week is above 20 and that no week is missing.

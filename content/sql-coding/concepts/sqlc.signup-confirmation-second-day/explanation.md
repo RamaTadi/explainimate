@@ -39,6 +39,4 @@ WHERE t.action = 'Confirmed'
 CAST(t.action_date AS date) = CAST(s.signup_date AS date) + 1
 ```
 
-**Listed in public interview-prep sources:** TikTok; data scientist, data analyst roles. Sources: [aced.io](https://www.aced.io/blog/top-sql-data-engineering-interview-questions).
-
 > I join sign-ups to their confirmations and keep the rows where the confirmation date equals the sign-up date plus one day, comparing dates and not times.

@@ -34,6 +34,4 @@ ORDER BY sales DESC, name;
 
 **Trap: `ROW_NUMBER` without a tiebreaker.** If you order only by `sales`, the database may give 2, 3 and 4 to Ben, Cara and Dev in any order, and it can change between runs. Adding `name` makes the result repeatable.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [dev.to](https://dev.to/datadriven/top-12-sql-interview-problems-for-data-engineers-with-answers-4698), [dataquest.io](https://www.dataquest.io/blog/sql-interview-questions/), [datacamp.com](https://www.datacamp.com/blog/top-sql-interview-questions-and-answers-for-beginners-and-intermediate-practitioners).
-
 > ROW_NUMBER never repeats, RANK repeats and then skips, and DENSE_RANK repeats without skipping.

@@ -50,6 +50,4 @@ Each kept price holds until the next row. For a past date, take the latest row t
 
 **Trap: `GROUP BY listing_id, price`.** Listing 7 cost 100 in two separate periods. Grouping melts them into one and loses the return to 100.
 
-**Listed in public interview-prep sources:** data engineer roles. Sources: [dev.to](https://dev.to/de_clerke/sql-interview-problems-for-data-engineers-30-patterns-that-actually-get-asked-4npk), [dataquest.io](https://www.dataquest.io/blog/sql-interview-questions/).
-
 > I compare each snapshot with LAG per listing, keep the rows that differ, and for a past date take the last version that had started by then.

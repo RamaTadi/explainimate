@@ -28,6 +28,4 @@ print(fact_loop(5), fact_rec(5))   # 120 120
 
 **Trap: large n.** Python limits how many calls may wait at once (about 1,000 by default). `fact_rec(5000)` stops with a `RecursionError`, while `fact_loop(5000)` works. In real code, use the loop or the ready-made `math.factorial`.
 
-**Listed in public interview-prep sources:** Infosys; data analyst roles. Sources: [internshala.com](https://internshala.com/blog/?p=25981), [educative.io](https://www.educative.io/blog/infosys-coding-interview-questions).
-
 > "The loop multiplies 2 up to n into one running result. The recursive version returns n times the factorial of n minus 1, with 1 as the base case. Both take n steps, but recursion also holds n waiting calls, so for large n I use the loop."

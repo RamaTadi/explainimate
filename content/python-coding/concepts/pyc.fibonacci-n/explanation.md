@@ -31,6 +31,4 @@ Now `b` just doubles, and the output is `[0, 1, 2, 4, 8, 16, 32]`. In `a, b = b,
 
 **Alternative: recursion** (a function that calls itself). `fib(n) = fib(n - 1) + fib(n - 2)` looks just like the definition, but it works out the same numbers again and again, and the number of calls grows very quickly with n. The loop does one addition per number: O(n) time.
 
-**Listed in public interview-prep sources:** Infosys; data engineer, data analyst roles. Sources: [internshala.com](https://internshala.com/blog/infosys-coding-interview-questions-and-answers/).
-
 > "I keep two variables, the current number and the next one. Each turn I write the current one and update both in one line, so it takes one addition per number, O(n)."

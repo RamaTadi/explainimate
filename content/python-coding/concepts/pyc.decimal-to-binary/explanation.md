@@ -36,6 +36,4 @@ Zero needs its own line. The loop never runs for 0, and without the check the fu
 
 **Alternative.** Python has this built in: `bin(13)` gives `'0b1101'`, and `bin(13)[2:]` removes the `0b` at the front.
 
-**Listed in public interview-prep sources:** Infosys; data analyst roles. Sources: [internshala.com](https://internshala.com/blog/infosys-coding-interview-questions-and-answers/).
-
 > "I divide by two until I reach zero and put each remainder in front of the text, because the remainders come out last bit first. Zero is handled separately."

@@ -35,6 +35,4 @@ Cara earns exactly the IT average, and `>` means strictly more, so Cara is not i
 
 **Trap: forgetting `WHERE x.dept = e.dept`.** The query still runs, but the inner query now averages the whole company (about 6333). It returns Ana, Cara and Fay, which is wrong.
 
-**Listed in public interview-prep sources:** Meta; data engineer, data scientist, data analyst roles. Sources: [dev.to](https://dev.to/gowthampotureddi/meta-data-engineering-interview-questions-top-topics-problems-solutions-304g), [medium.com](https://medium.com/towards-data-engineering/most-asked-complex-sql-queries-in-data-engineering-interviews-9fde381d23f8), [aced.io](https://www.aced.io/blog/top-sql-data-science-interview-questions), [datacamp.com](https://www.datacamp.com/blog/top-sql-interview-questions-and-answers-for-beginners-and-intermediate-practitioners), [dataquest.io](https://www.dataquest.io/blog/sql-interview-questions/), [geeksforgeeks.org](https://www.geeksforgeeks.org/sql/sql-interview-questions/).
-
 > For each employee I compare the salary with the average of their own department, using a correlated subquery, or AVG as a window function partitioned by department.

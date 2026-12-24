@@ -31,6 +31,4 @@ print(list(dict.fromkeys([3, 1, 3, 2, 1, 5])))   # [3, 1, 2, 5]
 
 `dict.fromkeys` makes a dictionary with the items as keys. Keys cannot repeat, and a dictionary keeps them in the order they were first added.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [internshala.com](https://internshala.com/blog/?p=25981), [medium.com](https://medium.com/@krthiak/pyspark-sql-and-python-hands-on-interview-questions-day-92-of-100-days-of-data-engineering-ai-ef14419c98a6).
-
 > "I walk the list once with a set for fast checks and a list for the order, and append a value only the first time I see it. It is O(n), and list(dict.fromkeys(items)) is the one-line version."

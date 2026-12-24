@@ -29,6 +29,4 @@ print(is_palindrome("Data!"))       # False
 
 **Cost.** O(n) time for n characters, and O(n) extra space for the cleaned list.
 
-**Listed in public interview-prep sources:** LatentView; data engineer, data scientist, data analyst roles. Sources: [DataCamp](https://datacamp.com/blog/top-python-interview-questions-and-answers), [Board Infinity](https://discuss.boardinfinity.com/t/latentview-assistant-manager-data-analytics-interview-questions-experience-guide/23384), [Internshala](https://internshala.com/blog/?p=25981), [Internshala (TCS)](https://internshala.com/blog/tcs-python-interview-questions/).
-
 > "I keep only letters and digits in lower case, then walk two pointers in from both ends. Any mismatch means False; if they meet, it is True. O(n) time."

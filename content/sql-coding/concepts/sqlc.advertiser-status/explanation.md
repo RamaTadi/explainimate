@@ -43,6 +43,4 @@ ORDER BY name;
 
 **Trap: the order of the `WHEN` lines.** Dev had churned and still did not pay. If the test `a.status = 'CHURN'` came first, Dev would be labelled RESURRECT without paying anything. Test "did not pay today" first.
 
-**Listed in public interview-prep sources:** Facebook; data engineer, data scientist, data analyst roles. Sources: [aced.io](https://www.aced.io/blog/top-sql-data-engineering-interview-questions).
-
 > I full outer join yesterday's statuses with today's payers and label with CASE, testing for no payment first, then for a new name, then for a churned one.

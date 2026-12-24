@@ -41,6 +41,4 @@ FROM (SELECT DISTINCT user_id, login_date
       FROM logins) AS d
 ```
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [dev.to](https://dev.to/datadriven/top-12-sql-interview-problems-for-data-engineers-with-answers-4698), [datacamp.com](https://www.datacamp.com/blog/top-sql-interview-questions-and-answers-for-beginners-and-intermediate-practitioners).
-
 > Date minus row number is constant inside a streak, so I group by that difference, count the days, and take the maximum per user, after removing duplicate days.

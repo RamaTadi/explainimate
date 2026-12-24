@@ -33,6 +33,4 @@ From each chunk we keep only two numbers: the sum and the number of rows. Then t
 
 **Easy win first.** `usecols=["amount"]` makes pandas load only the column you need. Sometimes the file then fits in memory without chunks.
 
-**Listed in public interview-prep sources:** data engineer roles. Sources: [analyticsvidhya.com](https://www.analyticsvidhya.com/blog/2025/07/python-interview-questions-for-data-analyst/), [dataquest.io](https://www.dataquest.io/blog/python-interview-questions/).
-
 > "I read with chunksize, keep a running sum and row count, and divide at the end. I never average the chunk averages, because the chunks can have different sizes."

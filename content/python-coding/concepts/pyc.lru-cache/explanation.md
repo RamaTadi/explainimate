@@ -34,6 +34,4 @@ Finding a key, moving it and removing the front key are all O(1).
 
 **Trap: forgetting `move_to_end` in `put`.** Giving an existing key a new value does **not** change its place in the line. Without the move, a key you have just updated can be the next one thrown out.
 
-**Listed in public interview-prep sources:** data engineer, data scientist roles. Sources: [datacamp.com](https://datacamp.com/blog/top-python-interview-questions-and-answers), [internshala.com](https://internshala.com/blog/?p=25981).
-
 > "I use an ordered dictionary with the oldest key at the front. Every get or put moves its key to the end, and when I am over capacity I pop the front. All of that is O(1)."

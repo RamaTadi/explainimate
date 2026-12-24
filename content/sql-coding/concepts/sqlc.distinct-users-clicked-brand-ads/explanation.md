@@ -38,6 +38,4 @@ WHERE a.brand_id = 7;
 
 **Trap: counting clicks instead of people.** Five clicks are left after the filter, so `COUNT(*)` returns 5. `COUNT(user_id)` without `DISTINCT` returns 5 as well. Whenever a question asks "how many users", check whether one user can have several rows.
 
-**Listed in public interview-prep sources:** Meta, Amazon; data engineer, data analyst roles. Sources: [dev.to](https://dev.to/gowthampotureddi/meta-data-engineering-interview-questions-top-topics-problems-solutions-304g), [dev.to](https://dev.to/gowthampotureddi/amazon-data-engineering-interview-questions-prep-37nm).
-
 > I join clicks to ads to get the brand, filter to brand 7, and use COUNT(DISTINCT user_id), because one user can click many times.

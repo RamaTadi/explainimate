@@ -36,6 +36,4 @@ ORDER BY month, dept;
 
 **Trap: averaging the averages.** In January the department averages are 4000 and 7000. Their average is 5500, but the real company average is (4000 + 9000 + 5000) / 3 = **6000**. IT has two people and HR has one, so the departments must not count equally. Always average the original pay rows.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [aced.io](https://www.aced.io/blog/top-sql-data-engineering-interview-questions).
-
 > I compute both averages with window functions, one per month and one per month and department, compare them with CASE, and never average the department averages.

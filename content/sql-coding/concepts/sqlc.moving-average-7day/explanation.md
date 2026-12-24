@@ -29,6 +29,4 @@ ORDER BY product, sale_date;
 
 **Trap: the first six days.** On March 3 only three days exist, so the "7-day" average uses three values. Ask whether to show these rows. To hide them, also compute `COUNT(*)` over the same window and keep the rows where it is 7.
 
-**Listed in public interview-prep sources:** Accenture, Cognizant; data engineer, data analyst roles. Sources: [medium.com](https://medium.com/@gunjansinghtandon/essential-sql-interview-questions-for-data-engineers-a3691c18f52e), [interviewquery.com](https://www.interviewquery.com/interview-guides/accenture), [interviewquery.com](https://www.interviewquery.com/interview-guides/cognizant-technology-solutions-data-analyst).
-
 > I use AVG as a window function, partitioned by product and ordered by date, with a frame of the current row and the six rows before it.

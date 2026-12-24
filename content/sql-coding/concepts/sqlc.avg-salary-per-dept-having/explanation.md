@@ -37,6 +37,4 @@ ORDER BY dept;
 
 **Trap: leaving out the date filter.** `WHERE` does not only shorten the list, it changes the averages. With all seven people, IT falls to 5000 and Sales rises to 6000. The query would then return HR and Sales, which is wrong but looks believable.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [dataquest.io](https://www.dataquest.io/blog/sql-interview-questions/), [dev.to](https://dev.to/gowthampotureddi/sql-interview-questions-for-data-engineering-1d1i).
-
 > I filter hire dates in WHERE first, because that decides which salaries go into the average, and then filter the averages in HAVING.

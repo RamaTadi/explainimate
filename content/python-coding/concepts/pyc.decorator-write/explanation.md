@@ -37,6 +37,4 @@ print(add_up([3, 4, 5]))
 
 **Second look at the two returns.** `return result` runs on every call. `return wrapper` runs once, when the function is decorated, and has no brackets after it: you return the function itself, not a call to it.
 
-**Listed in public interview-prep sources:** Accenture; data engineer roles. Sources: [glassdoor.co.in](https://www.glassdoor.co.in/Interview/Accenture-Software-Engineer-Python-Interview-Questions-EI_IE4138.0,9_KO10,34.htm).
-
 > "A decorator takes a function and returns a wrapper. My wrapper accepts any arguments, notes the start time, calls the original, prints the difference and returns the original result. I add functools.wraps to keep the name."

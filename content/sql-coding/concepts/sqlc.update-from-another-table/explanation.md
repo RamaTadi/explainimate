@@ -47,6 +47,4 @@ The inner `WHERE` only picks the value. The `UPDATE` itself has no `WHERE`, so i
 
 A safe habit is to run the join as a `SELECT` first and check the row count.
 
-**Listed in public interview-prep sources:** Infosys; data engineer, data analyst roles. Sources: [hirist.com](https://www.hirist.com/blog/top-50-sql-interview-questions-and-answers/).
-
 > I use UPDATE with FROM and a join condition, so only matching rows change; with a plain subquery I would need WHERE EXISTS, or the unmatched rows become NULL.

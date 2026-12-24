@@ -34,6 +34,4 @@ The columns are fixed when you write the query. A new quarter needs a new line.
 
 **Trap: adding `qtr` to `GROUP BY`.** Then every product and quarter pair becomes its own row. You get five rows full of zeros instead of two. Group only by what each output row stands for.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [geeksforgeeks.org](https://www.geeksforgeeks.org/sql/sql-interview-questions/), [dev.to](https://dev.to/de_clerke/sql-interview-problems-for-data-engineers-30-patterns-that-actually-get-asked-4npk), [internshala.com](https://internshala.com/blog/sql-coding-interview-questions/), [datacamp.com](https://www.datacamp.com/blog/top-sql-interview-questions-and-answers-for-beginners-and-intermediate-practitioners).
-
 > I write one SUM of a CASE per output column, so each column adds only its own quarter, and group by the thing that should be one row.

@@ -38,6 +38,4 @@ Keep a row only if **both** tests are true: quarter 1 and Friday. `&` means "and
 
 **Ask about the week number.** `isocalendar()` uses the international rule: weeks start on Monday, and the first days of January can still belong to the last week of the old year.
 
-**Listed in public interview-prep sources:** IBM; data engineer, data analyst roles. Sources: [blog.devgenius.io](https://blog.devgenius.io/pyspark-interview-questions-652d5cd32bd3).
-
 > "I filter to quarter one and Fridays with the .dt parts of the date, remembering that Monday is 0, then group by date and take the mean amount. Before that I make sure the column holds real dates, not text."

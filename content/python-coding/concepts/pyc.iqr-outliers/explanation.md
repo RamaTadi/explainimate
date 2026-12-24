@@ -32,6 +32,4 @@ Allow 1.5 IQRs of room on each side. That gives two fences, 40 − 30 = 10 and 6
 
 **Trap: missing values.** `between` gives False for a missing amount, so those rows vanish too, without a warning. To keep them, add `| df[col].isna()` to the condition, with brackets around each part.
 
-**Listed in public interview-prep sources:** data scientist, data analyst roles. Sources: [dataquest.io](https://www.dataquest.io/blog/python-interview-questions/), [interviewbit.com](https://www.interviewbit.com/python-interview-questions-for-data-analyst/).
-
 > "I take the first and third quartiles, get the IQR, and keep rows between Q1 minus 1.5 IQR and Q3 plus 1.5 IQR. Before dropping anything I check whether the outliers are errors or real large values."

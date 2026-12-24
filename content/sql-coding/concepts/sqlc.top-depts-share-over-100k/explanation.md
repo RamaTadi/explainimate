@@ -41,6 +41,4 @@ PostgreSQL prints more zeros, such as 0.6000; `ROUND(..., 2)` tidies it.
 
 **Do not move the salary test into `WHERE`.** That would remove the lower-paid people, and the share would always be 1.
 
-**Listed in public interview-prep sources:** Fractal; data scientist, data analyst roles. Sources: [interviewquery.com](https://www.interviewquery.com/interview-guides/fractal-analytics).
-
 > I average a 1-or-0 flag for salaries over 100K per department, keep departments of at least ten with HAVING, sort by that share and take three.

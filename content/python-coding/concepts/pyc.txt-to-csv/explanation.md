@@ -27,6 +27,4 @@ The backslash at the end of the first `with` line only says that the statement g
 
 **Alternative.** `csv.reader(src, delimiter="|")` can do the splitting too. Prefer it if the input itself uses quotes around fields.
 
-**Listed in public interview-prep sources:** TCS; data engineer, data analyst roles. Sources: [ambitionbox.com](https://www.ambitionbox.com/interviews/tcs-interview-questions/python-developer).
-
 > "I read the file line by line, split each line on its separator, and let csv.writer write the row, because it adds quotes when a field contains a comma."

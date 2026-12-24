@@ -43,6 +43,4 @@ FROM user_logs GROUP BY user_id;
 
 User 1 did not view anything at 16:45. Each `MAX` works alone: one takes the last action in the alphabet, the other the latest time. The result mixes two different rows. If you need only the time, `MAX(logged_at)` is fine; if you need the rest of the row, pick a row.
 
-**Listed in public interview-prep sources:** data engineer, data analyst roles. Sources: [blog.newtum.com](https://blog.newtum.com/sql-interview-questions-blog), [interviewquery.com](https://www.interviewquery.com/prep-guides/LTIMindtree-data-engineer).
-
 > I number each user's rows from newest to oldest with ROW_NUMBER, using the log id as a tiebreaker, and keep number 1, so all columns come from the same row.

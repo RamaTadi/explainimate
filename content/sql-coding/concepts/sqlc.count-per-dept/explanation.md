@@ -36,6 +36,4 @@ ORDER BY d.name;
 
 **Trap: `COUNT(*)`.** It counts rows, not employees. The row that `LEFT JOIN` made for Legal is still a row, so `COUNT(*)` would report 1 person in an empty department. Count a column from the employees table that is never NULL for a real employee, such as `e.id`.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [dataquest.io](https://www.dataquest.io/blog/sql-interview-questions/), [internshala.com](https://internshala.com/blog/sql-coding-interview-questions/).
-
 > I start from departments, LEFT JOIN employees, and count the employee id rather than star, so an empty department shows 0.

@@ -32,6 +32,4 @@ LEFT JOIN cart_adds a ON a.user_id = c.user_id;
 
 **Trap: counting clicks instead of people.** User 1 clicked twice. `COUNT(c.user_id)` gives 3, and the rate becomes 60 percent. Without `DISTINCT`, one user who clicks many times pushes the rate up.
 
-**Listed in public interview-prep sources:** Mu Sigma; data scientist, data analyst roles. Sources: [datalemur.com](https://datalemur.com/blog/mu-sigma-sql-interview-questions), [aced.io](https://www.aced.io/blog/top-sql-data-engineering-interview-questions), [dev.to](https://dev.to/gowthampotureddi/amazon-data-engineering-interview-questions-prep-37nm).
-
 > I left join views to clicks to cart adds, then divide distinct clickers by distinct viewers, and distinct cart users by distinct clickers.

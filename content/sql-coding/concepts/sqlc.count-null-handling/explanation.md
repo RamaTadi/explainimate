@@ -37,6 +37,4 @@ The two counts together give the share: 3 of 5 is sold, and the other 2 are unso
 
 **Trap: integer division.** In PostgreSQL, dividing two whole numbers drops the fraction. `COUNT(sale_price) / COUNT(*)` is 3 / 5, which gives 0, and multiplying by 100 afterwards still gives 0. Start with `100.0` so the calculation keeps its decimals.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [dataquest.io](https://www.dataquest.io/blog/sql-interview-questions/), [dev.to](https://dev.to/de_clerke/sql-interview-problems-for-data-engineers-30-patterns-that-actually-get-asked-4npk).
-
 > COUNT(*) counts every row, while COUNT(column) and AVG(column) skip NULLs, so the sold share is COUNT(sale_price) divided by COUNT(*).

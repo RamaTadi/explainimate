@@ -26,6 +26,4 @@ print(reverse_words("load data then test it"))
 
 **Cost.** For a sentence of n letters, each step copies the text once: O(n) time and O(n) space. Python strings cannot be changed in place, so a new string is needed anyway.
 
-**Listed in public interview-prep sources:** Cognizant; data engineer, data analyst roles. Sources: [ambitionbox.com](https://www.ambitionbox.com/interviews/tcs-interview-questions/python-developer), [internshala.com](https://internshala.com/blog/?p=25981).
-
 > "I split the sentence into a list of words, reverse the list with a slice, and join it with single spaces. It is O(n) time and space, and split without arguments also cleans up extra spaces."

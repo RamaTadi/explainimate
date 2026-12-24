@@ -39,6 +39,4 @@ In PostgreSQL, one date minus another is a whole number of days. Other databases
 
 **Trap: forgetting `PARTITION BY`.** Then each order is compared with anybody's last order. Order 6 would be compared with Asha's order 5, giving a gap of 5, and Ben's real 14-day gap would be missed.
 
-**Listed in public interview-prep sources:** Amazon; data engineer, data analyst roles. Sources: [dev.to](https://dev.to/gowthampotureddi/amazon-data-engineering-interview-questions-prep-37nm).
-
 > I use LAG over each customer's orders by date, subtract to get the gap in days, and filter for more than 7 in an outer query.

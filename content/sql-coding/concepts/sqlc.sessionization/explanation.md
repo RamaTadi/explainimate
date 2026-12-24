@@ -48,6 +48,4 @@ ORDER BY user_id, session_no;
 
 **Trap: the exact limit.** 10:20 to 10:50 is exactly 30 minutes. That is not *more than* 30, so the session continues. Using `<` instead of `<=` would split it.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [dev.to](https://dev.to/datadriven/top-12-sql-interview-problems-for-data-engineers-with-answers-4698), [dev.to](https://dev.to/de_clerke/sql-interview-problems-for-data-engineers-30-patterns-that-actually-get-asked-4npk), [dataquest.io](https://www.dataquest.io/blog/sql-interview-questions/).
-
 > I flag events that come more than 30 minutes after the user's previous one, use a running total of the flags as a session number, and group by it.

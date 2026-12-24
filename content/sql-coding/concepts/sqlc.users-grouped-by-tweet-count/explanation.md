@@ -41,6 +41,4 @@ The year is written as a range: from January 1, up to but not including the next
 
 **Trap: users with zero tweets.** Someone who posted nothing in 2022 has no rows in the inner query, so there is no line for 0. Ask whether the zero group is wanted. If it is, start from a `users` table and `LEFT JOIN` the tweets.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [aced.io](https://www.aced.io/blog/top-sql-data-science-interview-questions).
-
 > I count tweets per user in a subquery, then group by that count and count the users in each group.

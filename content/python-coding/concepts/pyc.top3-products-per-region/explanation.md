@@ -44,6 +44,4 @@ South has only two products, so it returns two rows.
 
 **Ask about ties.** `head(3)` always stops at three rows. If two products share third place, one of them is dropped.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [dataquest.io](https://www.dataquest.io/blog/python-interview-questions/).
-
 > "I sum revenue per region and product, sort by region and by revenue from high to low, and take head(3) per region. I also ask how ties should be handled."

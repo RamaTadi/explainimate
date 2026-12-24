@@ -37,6 +37,4 @@ A `defaultdict(list)` is a dictionary that starts every new key with an empty li
 
 **Ask the interviewer:** does "within 10 minutes" include exactly 10? The code says yes, because it uses `<=`.
 
-**Listed in public interview-prep sources:** Walmart; data engineer roles. Sources: [dev.to](https://dev.to/gowthampotureddi/walmart-data-engineering-interview-questions-mem).
-
 > "I group the times by badge and sort each list. Then I slide over every k neighbouring times and check whether last minus first fits in the window. Sorting makes it O(n log n)."

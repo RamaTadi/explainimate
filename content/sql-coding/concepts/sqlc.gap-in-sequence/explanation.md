@@ -35,6 +35,4 @@ ORDER BY s.n;
 
 **Trap: the end of the list.** The series stops at the largest id in the table. If invoice 109 was issued and then lost, this query cannot notice. When you know the true first and last number, use them instead of `MIN` and `MAX`.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [dev.to](https://dev.to/datadriven/top-12-sql-interview-problems-for-data-engineers-with-answers-4698), [dev.to](https://dev.to/de_clerke/sql-interview-problems-for-data-engineers-30-patterns-that-actually-get-asked-4npk), [internshala.com](https://internshala.com/blog/sql-coding-interview-questions/), [datacamp.com](https://www.datacamp.com/blog/top-sql-interview-questions-and-answers-for-beginners-and-intermediate-practitioners).
-
 > I generate every number that should exist, left join the real ids, and keep the numbers where the join found nothing.

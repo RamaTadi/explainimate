@@ -38,6 +38,4 @@ The times compare correctly as text because they all have the same `HH:MM` shape
 
 It is one pass, O(n) time for n events, and the memory grows with the number of different keys.
 
-**Listed in public interview-prep sources:** data engineer roles. Sources: [dev.to](https://dev.to/datadriven/top-12-python-interview-problems-for-data-engineers-with-answers-54mh), [dev.to](https://dev.to/datadriven/the-6-python-data-engineering-interview-questions-you-will-actually-be-asked-in-2026-504j), [interviewbit.com](https://www.interviewbit.com/python-interview-questions-for-data-analyst/), [stratascratch.com](https://stratascratch.com/blog/python-coding-interview-questions).
-
 > "I use a dictionary keyed by the tuple of user and event type. For each event I replace the stored one only if the new timestamp is later, so late-arriving events cannot overwrite newer ones. That is one O(n) pass."

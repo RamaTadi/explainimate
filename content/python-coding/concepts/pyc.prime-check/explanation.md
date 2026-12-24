@@ -28,6 +28,4 @@ print(is_prime(29), is_prime(15), is_prime(1))   # True False False
 
 **Traps.** Forgetting that 0 and 1 are not prime. Writing `d * d < n` instead of `<=`: then 9 and 25 look prime, because their only divisor to find (3 or 5) is exactly the square root.
 
-**Listed in public interview-prep sources:** Infosys; data engineer, data scientist, data analyst roles. Sources: [Board Infinity](https://discuss.boardinfinity.com/t/latentview-assistant-manager-data-analytics-interview-questions-experience-guide/23384), [Internshala](https://internshala.com/blog/?p=25981), [Medium (Day 92 series)](https://medium.com/@krthiak/pyspark-sql-and-python-hands-on-interview-questions-day-92-of-100-days-of-data-engineering-ai-ef14419c98a6), [Analytics Vidhya](https://www.analyticsvidhya.com/blog/2021/05/popular-coding-questions-asked-in-data-science-interviews/), [Educative](https://www.educative.io/blog/infosys-coding-interview-questions).
-
 > "Numbers below 2 are not prime. Otherwise I try divisors from 2 while d times d is at most n, because the smaller factor of any pair is never past the square root. That is O(√n)."

@@ -39,6 +39,4 @@ FROM employees;
 
 **Ask first:** does exactly 80000 count as High or Medium? The choice between `>=` and `>` depends on it.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [geeksforgeeks.org](https://www.geeksforgeeks.org/sql/sql-interview-questions/), [internshala.com](https://internshala.com/blog/sql-coding-interview-questions/), [dataquest.io](https://www.dataquest.io/blog/sql-interview-questions/).
-
 > I use CASE with the highest limit first, because the first true test wins, and I keep ELSE for NULL salaries.

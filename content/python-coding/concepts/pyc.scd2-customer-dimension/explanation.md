@@ -42,6 +42,4 @@ print(scd2(dim, new, "2026-03-01"))
 
 Customer 3 is missing from `new` and stays open. Ask whether missing means deleted.
 
-**Listed in public interview-prep sources:** Amazon; data engineer roles. Sources: [leetcode.com](https://leetcode.com/discuss/post/8640351/).
-
 > "I compare today's rows with the current versions, close the current row of each changed customer, and append a new open row for changed and brand-new customers. Unchanged rows are untouched, so a rerun changes nothing."

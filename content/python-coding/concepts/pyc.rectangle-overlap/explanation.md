@@ -27,6 +27,4 @@ This turns a problem about shapes into two small problems about stretches of a l
 
 **Ask the interviewer:** do rectangles that only touch along an edge count as overlapping? With `<` they do not, because they share no area. If touching should count, use `<=`.
 
-**Listed in public interview-prep sources:** Infosys; data scientist roles. Sources: [internshala.com](https://internshala.com/blog/infosys-coding-interview-questions-and-answers/).
-
 > "Two rectangles overlap when their ranges overlap on both axes. Two ranges overlap when each starts before the other ends, so that is four comparisons and O(1) time."

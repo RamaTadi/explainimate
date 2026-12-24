@@ -30,6 +30,4 @@ Sorting n numbers takes about n log n comparisons.
 
 **Trap: sorting from high to low.** As numbers, `[56, 50, 9, 5]` gives 565095. As text, `["9", "56", "50", "5"]` gives 956505: closer, but 5 and 50 are in the wrong order. Neither sort looks at what happens when two numbers are joined.
 
-**Listed in public interview-prep sources:** Infosys; data analyst roles. Sources: [internshala.com](https://internshala.com/blog/infosys-coding-interview-questions-and-answers/).
-
 > "I sort the numbers as text with a comparator: a goes before b if a + b is larger than b + a. Then I join them."

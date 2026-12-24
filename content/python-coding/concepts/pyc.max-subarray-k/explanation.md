@@ -27,6 +27,4 @@ At position `i` the entering number is `nums[i]`. The leaving one is k places ea
 
 **Ask first:** what should happen when k is larger than the list? This code assumes that k is between 1 and the length of the list.
 
-**Listed in public interview-prep sources:** Infosys; data engineer, data scientist roles. Sources: [educative.io](https://www.educative.io/blog/infosys-coding-interview-questions).
-
 > "I sum the first k numbers, then slide: add the number that enters, subtract the one that leaves, and keep the best sum. That is O(n) instead of O(n × k)."

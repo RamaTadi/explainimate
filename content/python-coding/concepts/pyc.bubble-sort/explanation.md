@@ -32,6 +32,4 @@ After each pass one more place at the end is finished. `done` counts these place
 
 **Say this too:** the function changes the caller's list. If that is not wanted, start with `a = list(a)`. In real code, use `sorted`, which is much faster on long lists.
 
-**Listed in public interview-prep sources:** data scientist, data analyst roles. Sources: [internshala.com](https://internshala.com/blog/?p=25981), [analyticsvidhya.com](https://www.analyticsvidhya.com/blog/2021/05/popular-coding-questions-asked-in-data-science-interviews/).
-
 > "Bubble sort swaps neighbours that are out of order, so each pass moves the largest remaining value to the end. I stop when a pass makes no swap. Worst case O(n²), and O(n) if the list is already sorted."

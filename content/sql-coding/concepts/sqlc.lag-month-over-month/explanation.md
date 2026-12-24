@@ -44,6 +44,4 @@ ORDER BY month;
 
 **Trap: a month without orders.** `LAG` means the previous *row*, not the previous *month*. If March had no orders, it would have no row, and April would silently be compared with February. To avoid this, start from a list of all months and left join the revenue to it.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [dataquest.io](https://www.dataquest.io/blog/sql-interview-questions/), [dev.to](https://dev.to/gowthampotureddi/sql-interview-questions-for-data-engineering-1d1i), [dev.to](https://dev.to/de_clerke/sql-interview-problems-for-data-engineers-30-patterns-that-actually-get-asked-4npk).
-
 > I sum revenue per month first, then subtract LAG(revenue) ordered by month, and I check that no month is missing.

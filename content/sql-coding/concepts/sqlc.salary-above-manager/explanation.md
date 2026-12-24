@@ -31,6 +31,4 @@ A plain `JOIN` is enough here. Ana has no manager, so there is nothing to compar
 
 **Trap: turning the join around.** With `ON e.id = m.manager_id`, `e` becomes the manager and `m` the employee. The query runs without an error but returns Ana, a manager who earns more than Ben. Read the condition aloud: "the employee's manager_id is the manager's id".
 
-**Listed in public interview-prep sources:** Capgemini, Deloitte; data engineer, data analyst roles. Sources: [datalemur.com](https://datalemur.com/blog/capgemini-sql-interview-questions), [datalemur.com](https://datalemur.com/blog/deloitte-sql-interview-questions), [medium.com](https://medium.com/@sanjumani619/sql-interview-questions-for-data-engineers-7dcb715da491).
-
 > I self join the table so each employee sits next to their manager, then keep the rows where the employee's salary is higher.

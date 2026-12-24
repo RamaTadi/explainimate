@@ -36,6 +36,4 @@ HAVING COUNT(DISTINCT p.product) =
 
 **Trap: leaving out the join.** Without it, Ben's Mug counts too. Pen, Book and Mug make 3 different products, so Ben would pass without ever buying a Lamp. You can skip the join only if every purchased product is sure to be on the list.
 
-**Listed in public interview-prep sources:** Microsoft; data engineer, data scientist, data analyst roles. Sources: [builtin.com](https://builtin.com/data-science/sql-interview-questions), [aced.io](https://www.aced.io/blog/top-sql-data-engineering-interview-questions).
-
 > I keep purchases of listed products, count the distinct ones per customer, and compare that count with the size of the product list.

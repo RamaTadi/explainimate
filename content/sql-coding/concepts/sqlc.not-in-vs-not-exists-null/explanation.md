@@ -40,6 +40,4 @@ WHERE NOT EXISTS (
 
 **Alternative.** Removing the NULLs also works: add `WHERE customer_id IS NOT NULL` inside the `NOT IN` subquery. It is easy to forget, so `NOT EXISTS` is the safer habit.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [dev.to](https://dev.to/datadriven/top-12-sql-interview-problems-for-data-engineers-with-answers-4698), [datacamp.com](https://www.datacamp.com/blog/top-sql-interview-questions-and-answers-for-beginners-and-intermediate-practitioners).
-
 > If the subquery returns a NULL, NOT IN can never be true and I get zero rows, so for "has no match" I use NOT EXISTS.

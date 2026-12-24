@@ -31,6 +31,4 @@ The second loop goes from the last position back to the first; that is what `ran
 
 **Cost.** Two passes over n numbers: O(n) time. Apart from the answer itself we keep only `left` and `right`, so the extra space is O(1). Multiplying all the others again for each position would take O(n²).
 
-**Listed in public interview-prep sources:** Accenture; data engineer, data scientist roles. Sources: [geeksforgeeks.org](https://www.geeksforgeeks.org/?p=593889).
-
 > "Each answer is the product of everything on the left times everything on the right. I build the left products in one pass and multiply in the right products in a second pass, so it is O(n) without division."

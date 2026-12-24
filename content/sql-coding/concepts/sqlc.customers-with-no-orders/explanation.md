@@ -45,6 +45,4 @@ WHERE NOT EXISTS (
 ORDER BY c.customer_id;
 ```
 
-**Listed in public interview-prep sources:** Amazon; data engineer, data analyst roles. Sources: [dev.to](https://dev.to/gowthampotureddi/amazon-data-engineering-interview-questions-prep-37nm), [datalemur.com](https://datalemur.com/blog/mu-sigma-sql-interview-questions).
-
 > I left join customers to orders and keep the rows where the order id is NULL, because those customers found no match.

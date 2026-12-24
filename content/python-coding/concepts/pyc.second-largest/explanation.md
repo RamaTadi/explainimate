@@ -27,6 +27,4 @@ print(top_two([12, 30, 7, 25, 30]))   # (30, 25)
 
 **Ask about the edge case.** `[9, 9, 9]` has no second value. This function then returns `(9, -inf)`, so agree with the interviewer on what they would like to get instead.
 
-**Listed in public interview-prep sources:** Infosys; data engineer, data analyst roles. Sources: [educative.io](https://www.educative.io/blog/infosys-coding-interview-questions), [internshala.com](https://internshala.com/blog/?p=25981).
-
 > "I keep the largest and second-largest in one pass. A new maximum pushes the old one down to second, and a value strictly between them replaces second, so repeats are ignored. That is O(n) time and O(1) space."

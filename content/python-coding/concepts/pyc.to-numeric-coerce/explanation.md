@@ -30,6 +30,4 @@ Line 1 first makes every entry text and removes the commas. `astype(str)` matter
 
 **Ask about the format.** In some countries `1,5` means one and a half. There, removing the comma would give 15.
 
-**Listed in public interview-prep sources:** data analyst roles. Sources: [analyticsvidhya.com](https://www.analyticsvidhya.com/blog/2025/07/python-interview-questions-for-data-analyst/), [interviewbit.com](https://www.interviewbit.com/python-interview-questions-for-data-analyst/).
-
 > "I clean known patterns such as thousands commas, convert with to_numeric and errors="coerce", then list the entries that had a value before and are NaN now, so nothing is lost silently."

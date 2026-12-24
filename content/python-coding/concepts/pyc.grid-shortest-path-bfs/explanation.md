@@ -45,6 +45,4 @@ print(shortest_path(grid, (0, 0), (2, 4)))   # 6
 
 Each open cell enters the queue once, so the cost is **O(rows × columns)**.
 
-**Listed in public interview-prep sources:** Walmart; data engineer roles. Sources: [dev.to](https://dev.to/gowthampotureddi/walmart-data-engineering-interview-questions-mem).
-
 > "I run a breadth-first search from the start with a queue and a dictionary of distances. The first time I reach a cell is by the fewest steps, so the goal's distance is the answer, or -1 if it was never reached."

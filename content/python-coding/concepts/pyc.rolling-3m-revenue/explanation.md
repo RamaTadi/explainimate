@@ -40,6 +40,4 @@ An average like this smooths out single good or bad months, so the trend is easi
 
 **Ask about the first months.** `rolling(3, min_periods=1)` averages whatever is there instead of returning `NaN`.
 
-**Listed in public interview-prep sources:** Amazon; data scientist, data analyst roles. Sources: [stratascratch.com](https://stratascratch.com/blog/python-coding-interview-questions).
-
 > "I sum per month first, then take rolling(3).mean(). The first two months are empty, and I fill in months without sales first, because the window counts rows, not calendar months."

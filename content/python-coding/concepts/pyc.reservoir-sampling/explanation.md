@@ -26,6 +26,4 @@ print(pick_one(["red", "blue", "green", "gold"]))   # green
 
 **Alternative.** If the data fits in memory, `random.choice(list(stream))` is simpler. Use the method above when the stream is huge or its length is unknown. It is called **reservoir sampling**, here with room for one item.
 
-**Listed in public interview-prep sources:** data engineer, data scientist roles. Sources: [interviewquery.com](https://www.interviewquery.com/blog-data-engineer-python-questions), [aced.io](https://www.aced.io/blog/top-python-data-science-interview-questions).
-
 > "I hold one item and replace it with the i-th item with chance 1/i. After n items each one has chance 1/n, in one pass and with one item in memory."

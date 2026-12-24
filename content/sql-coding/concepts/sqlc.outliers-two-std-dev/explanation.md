@@ -35,6 +35,4 @@ You cannot write `WHERE amount > AVG(amount)` directly, because `WHERE` looks at
 
 **Trap: the outlier changes the ruler.** The 120 is part of the average it is compared with. Without it, the mean is 50 and the standard deviation only 2.83. In small data, one huge value can stretch the range so much that a smaller outlier hides inside it. A common alternative is based on **quartiles** (the values a quarter and three quarters of the way through the sorted list), because one extreme value hardly moves them.
 
-**Listed in public interview-prep sources:** Flipkart; data scientist, data analyst roles. Sources: [acciojob.com](https://acciojob.com/interview-kit/flipkart-data-analyst-business-analyst).
-
 > I compute the mean and standard deviation once in a CTE, cross join them to every row, and keep rows where the absolute distance is more than two standard deviations.

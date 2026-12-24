@@ -36,6 +36,4 @@ WHERE rn = 3;
 
 Also ask about ties. If two payments can have the same `paid_on`, their order is not fixed. Add a unique column as a second sort key, for example `ORDER BY paid_on, transaction_id`.
 
-**Listed in public interview-prep sources:** Uber; data engineer, data scientist, data analyst roles. Sources: [aced.io](https://www.aced.io/blog/top-sql-data-engineering-interview-questions).
-
 > I number each user's transactions by date with ROW_NUMBER, partitioned by user, and keep the rows where the number is 3.

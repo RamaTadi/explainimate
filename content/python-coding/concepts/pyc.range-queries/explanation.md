@@ -28,6 +28,4 @@ print(range_sums([5, 2, 7, 3, 6, 1], [(1, 3), (0, 4), (2, 5)]))
 
 **Trap: off by one.** `prefix[hi]` stops **before** position `hi`. For `(1, 3)` it gives 14 - 5 = 9, which misses the last number, 3. Because `prefix` starts with an extra 0, the total that includes position `hi` is at `hi + 1`.
 
-**Listed in public interview-prep sources:** Infosys; data scientist roles. Sources: [educative.io](https://www.educative.io/blog/infosys-coding-interview-questions).
-
 > "I build prefix sums once in O(n). Each query is then prefix[hi + 1] minus prefix[lo], so q queries cost O(n + q) instead of O(n × q)."

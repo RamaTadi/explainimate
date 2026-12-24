@@ -30,6 +30,4 @@ The length check matters. Without it, `"stat"` would pass against `"state"`, bec
 
 **Shorter alternatives.** `Counter(a) == Counter(b)` is also O(n) for words of n letters. `sorted(a) == sorted(b)` puts both words in letter order and compares them. It is correct and easy to read, but sorting takes O(n log n) time.
 
-**Listed in public interview-prep sources:** Infosys; data engineer, data analyst roles. Sources: [internshala.com](https://internshala.com/blog/?p=25981), [ambitionbox.com](https://www.ambitionbox.com/interviews/cognizant-interview-questions/python-software-developer).
-
 > "If the lengths differ it is not an anagram. Otherwise I count the letters of the first word and spend them with the second. If a letter runs out, the answer is False. That is O(n) time."

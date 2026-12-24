@@ -34,6 +34,4 @@ ORDER BY e.id;
 
 **Trap: using a plain `JOIN`.** It drops rows without a match, so Ana disappears from the report. There is no error, only four rows instead of five.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [dev.to](https://dev.to/de_clerke/sql-interview-problems-for-data-engineers-30-patterns-that-actually-get-asked-4npk), [medium.com](https://medium.com/@gunjansinghtandon/essential-sql-interview-questions-for-data-engineers-a3691c18f52e), [datacamp.com](https://www.datacamp.com/blog/top-sql-interview-questions-and-answers-for-beginners-and-intermediate-practitioners), [dataquest.io](https://www.dataquest.io/blog/sql-interview-questions/), [geeksforgeeks.org](https://www.geeksforgeeks.org/sql/sql-interview-questions/), [interviewbit.com](https://www.interviewbit.com/sql-interview-questions/).
-
 > I join the employees table to itself, matching each manager_id to an id, and use LEFT JOIN so people without a manager stay in the list.

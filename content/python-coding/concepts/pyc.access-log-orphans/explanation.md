@@ -44,6 +44,4 @@ print(no_entry)   # [('C', '09:40')]
 
 One pass, **O(n)** time for n events. Memory grows with the number of badges inside, plus the results.
 
-**Listed in public interview-prep sources:** Walmart; data engineer roles. Sources: [dev.to](https://dev.to/gowthampotureddi/walmart-data-engineering-interview-questions-mem).
-
 > "I keep a dictionary of open entries by badge. An exit removes the entry or is an orphan. A second entry makes the first one an orphan, and whatever is left at the end never exited. One O(n) pass."

@@ -31,6 +31,4 @@ print(rotate([[1, 2, 3], [4, 5, 6], [7, 8, 9]]))
 
 **Alternative.** `[list(row) for row in zip(*m[::-1])]` gives the same answer in one line. It builds a new grid, so it is not in place.
 
-**Listed in public interview-prep sources:** Infosys; data scientist roles. Sources: [internshala.com](https://internshala.com/blog/infosys-coding-interview-questions-and-answers/), [educative.io](https://www.educative.io/blog/infosys-coding-interview-questions).
-
 > "I transpose the matrix by swapping across the main diagonal, then reverse every row. That is a clockwise quarter turn, in O(n²) time with no second matrix."

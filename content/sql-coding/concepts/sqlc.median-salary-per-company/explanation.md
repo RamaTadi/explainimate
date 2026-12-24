@@ -40,6 +40,4 @@ ORDER BY company;
 
 **Trap: using `RANK` instead of `ROW_NUMBER`.** Two people at Bolt earn 4000. `RANK` gives them 1 and 1, then jumps to 3. No row has position 2, so Bolt disappears from the result.
 
-**Listed in public interview-prep sources:** data engineer, data analyst roles. Sources: [interviewbit.com](https://www.interviewbit.com/sql-query-interview-questions/), [blog.newtum.com](https://blog.newtum.com/sql-interview-questions-blog).
-
 > I number the salaries inside each company, keep the one or two middle positions using the count, and average them.

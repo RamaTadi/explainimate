@@ -34,6 +34,4 @@ For n events and u different names, counting is O(n) and sorting is O(u log u).
 
 **Trap: ties.** `Counter(events).most_common(3)` is the short way, but it leaves equal counts in the order they were first seen. Here it returns `('login', 1)` in third place instead of buy. Ask the interviewer how ties should be handled before you choose.
 
-**Listed in public interview-prep sources:** data engineer, data scientist roles. Sources: [dev.to](https://dev.to/datadriven/top-12-python-interview-problems-for-data-engineers-with-answers-54mh), [dev.to](https://dev.to/datadriven/the-6-python-data-engineering-interview-questions-you-will-actually-be-asked-in-2026-504j).
-
 > "I count events in a dictionary, sort the pairs by count descending and then by name, and slice the first K. If ties do not matter, Counter.most_common does it in one line."

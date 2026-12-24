@@ -33,6 +33,4 @@ Interviewers often ask for the loop first, to see that you know what `Counter` d
 
 **Cost.** One pass is O(n) time for n items. Calling `items.count(x)` for every item rereads the whole list each time, which can grow to O(n²). The dictionary holds one entry per different value.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [medium.com](https://medium.com/@krthiak/pyspark-sql-and-python-hands-on-interview-questions-day-92-of-100-days-of-data-engineering-ai-ef14419c98a6), [medium.com](https://medium.com/@gankur277/15-python-coding-interview-questions-for-data-engineers-with-solutions-e33c3026eb83).
-
 > "I walk the list once and keep a dictionary from value to count, using get with a default of 0 for new values. It is O(n) time, and in real code I would use Counter."

@@ -33,6 +33,4 @@ Two passes over n characters is still O(n) time. The extra memory is one counter
 
 **Ask first:** do capital letters count as different from small ones, and do spaces count?
 
-**Listed in public interview-prep sources:** data engineer, data analyst roles. Sources: [internshala.com](https://internshala.com/blog/?p=25981), [internshala.com](https://internshala.com/blog/infosys-coding-interview-questions-and-answers/).
-
 > "I count every character in one pass, then walk the string again and return the first index whose count is one. Two passes, so O(n) time."

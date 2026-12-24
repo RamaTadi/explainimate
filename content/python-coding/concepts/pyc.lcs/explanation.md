@@ -37,6 +37,4 @@ The corner cell is only the length. To get the **letters**, walk back from the b
 
 For strings of length m and n, the table costs **O(m × n)** time and memory. The walk adds at most m + n steps.
 
-**Listed in public interview-prep sources:** Infosys; data scientist roles. Sources: [educative.io](https://www.educative.io/blog/infosys-coding-interview-questions).
-
 > "I fill a table where each cell is the best length for two prefixes: a match extends the diagonal, otherwise I take the larger of above and left. Then I walk back from the corner to collect the letters. O(m × n)."

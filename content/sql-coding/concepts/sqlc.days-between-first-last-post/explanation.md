@@ -39,6 +39,4 @@ MAX(post_date)::date - MIN(post_date)::date
 
 `::date` is PostgreSQL's short form of the portable `CAST(... AS date)`.
 
-**Listed in public interview-prep sources:** Facebook; data engineer, data scientist, data analyst roles. Sources: [aced.io](https://www.aced.io/blog/top-sql-data-engineering-interview-questions).
-
 > I filter to the year, group by user, keep groups with at least two posts, and subtract the minimum date from the maximum date.

@@ -30,6 +30,4 @@ print(names)   # ['MUG', 'LAMP', 'BAG']
 
 It gives the same result. `sorted` with a `key` lambda stays useful in both versions.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [medium.com](https://medium.com/@krthiak/pyspark-sql-and-python-hands-on-interview-questions-day-92-of-100-days-of-data-engineering-ai-ef14419c98a6).
-
 > "filter keeps items, sorted with a key orders them, and map changes them. filter and map return iterators that can be read once, so I wrap them in list if I need the result again."

@@ -32,6 +32,4 @@ Halving is fast: a million items need at most 20 looks. The time is **O(log n)**
 
 **In real code** Python's `bisect` module does this search for you, but interviewers want to see the loop.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [internshala.com](https://internshala.com/blog/?p=25981), [analyticsvidhya.com](https://www.analyticsvidhya.com/blog/2021/05/popular-coding-questions-asked-in-data-science-interviews/).
-
 > "I keep the range where the target can be, compare with the middle, and drop the half that cannot hold it. The list must be sorted. It is O(log n) time and O(1) space, and the loop runs while lo is less than or equal to hi."

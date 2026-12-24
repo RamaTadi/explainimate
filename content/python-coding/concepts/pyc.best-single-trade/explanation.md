@@ -34,6 +34,4 @@ One pass: O(n) time and O(1) extra memory.
 
 **Ask first:** can the list be empty? `prices[0]` would fail, so return 0 for that case.
 
-**Listed in public interview-prep sources:** data scientist, data analyst roles. Sources: [interviewquery.com](https://www.interviewquery.com/blog-data-engineer-python-questions), [datacamp.com](https://datacamp.com/blog/top-python-interview-questions-and-answers).
-
 > "I scan once, tracking the lowest price so far and the best profit if I sold today. The low always comes from an earlier day, so the order is respected. O(n) time and O(1) space."

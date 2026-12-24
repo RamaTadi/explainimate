@@ -32,6 +32,4 @@ Subtracting two times like this is PostgreSQL style. Other databases use a funct
 
 **Trap: forgetting `PARTITION BY server`.** Then "next row" means the next event of any server. A's start at 08:00 is paired with B's start at 09:00, and the total becomes 7 hours.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [aced.io](https://www.aced.io/blog/top-sql-data-science-interview-questions).
-
 > I use LEAD, partitioned by server and ordered by time, to put each stop next to its start, then sum the differences on the start rows.

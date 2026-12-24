@@ -21,3 +21,6 @@ Two domains inside the Concepts tab: `sql-coding` (ids `sqlc.<slug>`) and `pytho
 - Authoring gotchas: draw `Travel` after the things it lands on; give a delayed `Label` a `key` per step; end `show` conditions explicitly on the final step; `Arrow dashed` does not render dashed (use a muted solid arrow); `Table` has no per-cell control, so put delayed values in `Label`s over blank cells.
 - SQL is PostgreSQL. If you use `FILTER`, `::date`, `INTERVAL`, `generate_series`, say what the portable alternative is in one sentence. Many questions overlap existing lessons (`sql.nth-highest-value`, `sql.running-totals`, `sql.top-n-per-group`, `dsa.hash-map-patterns`): use different data and a different angle, and name the existing lesson as a prerequisite.
 - Entries with `"curated": true` are classic practice questions added by the curator; they have no source and no company, and must not claim any.
+
+## Owner decision 2026-12-24: neutral questions
+Learners see NO company names, no `co-*` tags and no source footer: just the question, the answer and the animation. Company/source data stays only in `docs/coding-questions/*.json` and the research files. Ignore any earlier line in this spec about footers or company tags.

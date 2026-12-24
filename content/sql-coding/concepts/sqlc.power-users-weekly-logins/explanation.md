@@ -38,6 +38,4 @@ GROUP BY client_id;   -- Bolt: 8
 
 A week without logins has no rows, so it produces no group. `AVG` sees only 9 and 7 and reports 8 for Bolt. The true average is 16 / 4 = 4. Ask the interviewer: "Do quiet weeks count as zero?"
 
-**Listed in public interview-prep sources:** Capgemini; data engineer, data analyst roles. Sources: [datalemur.com](https://datalemur.com/blog/capgemini-sql-interview-questions).
-
 > I count each client's logins in the period and divide by the number of weeks in the period, not by the weeks that have rows, so quiet weeks count as zero.

@@ -37,6 +37,4 @@ If the table holds single purchases, first sum them per product and year.
 
 **Trap: integer division.** In PostgreSQL, dividing two whole numbers drops the decimals. `(250 - 200) / 200 * 100` gives 0, not 25. Multiplying by `100.0` first keeps the decimals.
 
-**Listed in public interview-prep sources:** Wayfair; data engineer, data scientist, data analyst roles. Sources: [dev.to](https://dev.to/de_clerke/sql-interview-problems-for-data-engineers-30-patterns-that-actually-get-asked-4npk), [medium.com](https://medium.com/@gunjansinghtandon/essential-sql-interview-questions-for-data-engineers-a3691c18f52e), [aced.io](https://www.aced.io/blog/top-sql-data-engineering-interview-questions).
-
 > I use LAG partitioned by product to bring last year's spend into the row, then divide the change by last year's spend, taking care to avoid integer division.

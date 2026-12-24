@@ -41,6 +41,4 @@ The first line destroys the only copy of 5. The usual fix is a third variable th
 
 **Which one to write?** The tuple swap. (A **tuple** is a fixed group of values, here `(9, 5)`.) It is one readable line and works for any values, including text. The arithmetic version only works for numbers. Mention that Python does hold the pair for a moment: you add no variable of your own, but the values still have to be kept somewhere.
 
-**Listed in public interview-prep sources:** Infosys; data analyst roles. Sources: [internshala.com](https://internshala.com/blog/infosys-coding-interview-questions-and-answers/).
-
 > "In Python I write a, b = b, a: the right side is read completely before anything is assigned. With arithmetic I store the sum in a, then subtract twice to get each number back."

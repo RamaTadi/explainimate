@@ -26,6 +26,4 @@ In a real table, count a user id rather than a name, because two people can shar
 
 **Trap: `BETWEEN` with a date and time.** `BETWEEN '2025-07-01' AND '2025-07-31'` looks right but gives 2. A date without a time means midnight, so the range ends at 00:00 on 31 July, when that day has only just begun. Cara's action at 18:30 is lost. Using `>=` the first day and `<` the first day of the next month works for every month, whatever its length.
 
-**Listed in public interview-prep sources:** Facebook; data engineer, data scientist, data analyst roles. Sources: [aced.io](https://www.aced.io/blog/top-sql-data-science-interview-questions).
-
 > I keep actions from the first of the month up to but not including the first of the next month, then count distinct users.

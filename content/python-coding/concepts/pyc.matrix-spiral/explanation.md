@@ -36,6 +36,4 @@ What remains is a smaller grid, so the loop repeats until nothing is left.
 
 **Good to mention.** This empties the input grid. If the caller still needs it, copy the rows first: `m = [row[:] for row in m]`. Each value is output once. `pop(0)` also shifts the items behind it, so on huge grids it is faster to leave the grid alone and move four boundaries inwards.
 
-**Listed in public interview-prep sources:** Infosys; data scientist roles. Sources: [internshala.com](https://internshala.com/blog/infosys-coding-interview-questions-and-answers/).
-
 > "I peel off the top row, the right column, the bottom row reversed and the left column upwards, and repeat on what is left. I check for an empty grid halfway, so single rows and columns work."

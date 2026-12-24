@@ -28,6 +28,4 @@ An empty list has no first value to keep, so it is handled on its own.
 
 **Trap: the rest of the list.** The full list ends as `[2, 5, 8, 5, 5, 8]`. Slots from `w` onwards still hold old values. The answer is only `nums[:w]`, which is why the function returns `w`.
 
-**Listed in public interview-prep sources:** Infosys; data engineer, data scientist, data analyst roles. Sources: [datacamp.com](https://datacamp.com/blog/top-python-interview-questions-and-answers), [internshala.com](https://internshala.com/blog/infosys-coding-interview-questions-and-answers/).
-
 > "The list is sorted, so duplicates are neighbours. A reader scans every value, and a writer marks where the next new value goes. I copy a value only when it differs from the last one I kept. That is O(n) time and O(1) extra space."

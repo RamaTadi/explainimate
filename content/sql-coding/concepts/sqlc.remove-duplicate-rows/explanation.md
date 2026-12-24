@@ -43,6 +43,4 @@ MySQL does not let a `DELETE` read its own table this way. Wrap the inner query 
 
 **Trap: grouping by too few columns.** With `GROUP BY name`, all four Anas fall into one group and only id 1 survives. Row 4, the Ana in Delhi, is a different contact and would be lost. Run the inner `SELECT` first, and delete inside a transaction so you can undo it.
 
-**Listed in public interview-prep sources:** data engineer, data analyst roles. Sources: [analyticsindiamag.com](https://analyticsindiamag.com/ai-features/top-10-sql-interview-questions-analytics-aspirants).
-
 > I group by all the columns that define a duplicate, keep the minimum id of each group, and delete every row whose id is not in that list.

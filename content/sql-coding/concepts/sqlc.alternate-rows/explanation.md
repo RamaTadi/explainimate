@@ -38,6 +38,4 @@ The filter is in an outer query because `WHERE` runs before row numbers exist. S
 
 **Ask first:** "every other row in which order?" A table has no order of its own, so the question only makes sense once you choose a column to sort by.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [builtin.com](https://builtin.com/data-science/sql-interview-questions), [datacamp.com](https://www.datacamp.com/blog/top-sql-interview-questions-and-answers-for-beginners-and-intermediate-practitioners).
-
 > I number the rows with ROW_NUMBER in a chosen order and keep the odd numbers, because ids can have gaps.

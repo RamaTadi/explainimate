@@ -35,6 +35,4 @@ The default must fit the column's type. `COALESCE(salary, 'n/a')` fails, because
 
 **Trap: 0 is not the same as "unknown".** `AVG(salary)` skips NULLs, so it gives 12000 / 3 = 4000. `AVG(COALESCE(salary, 0))` also counts the two zeros and gives 12000 / 5 = 2400. Fill gaps with 0 for display, not before calculating, unless a missing value really means zero.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [geeksforgeeks.org](https://www.geeksforgeeks.org/sql/sql-interview-questions/), [internshala.com](https://internshala.com/blog/sql-coding-interview-questions/), [dataquest.io](https://www.dataquest.io/blog/sql-interview-questions/), [datacamp.com](https://www.datacamp.com/blog/top-sql-interview-questions-and-answers-for-beginners-and-intermediate-practitioners).
-
 > COALESCE returns the first value that is not NULL, so I use it to show defaults, but I do not replace NULL with 0 before taking an average.

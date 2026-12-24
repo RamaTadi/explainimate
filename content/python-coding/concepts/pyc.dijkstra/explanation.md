@@ -37,6 +37,4 @@ For E roads, at most E + 1 pairs enter the heap and each push or pop takes O(log
 
 **Trap: negative lengths.** If a road could have a negative length, a longer-looking route might end up shorter after all, and a distance already written down would be wrong. The **Bellman-Ford** algorithm handles that case.
 
-**Listed in public interview-prep sources:** Infosys; data scientist roles. Sources: [internshala.com](https://internshala.com/blog/?p=25981), [educative.io](https://www.educative.io/blog/infosys-coding-interview-questions).
-
 > "I keep a min-heap of distance and node. The first time a node is popped, its distance is final because no edge is negative. Then I push its neighbours with the added weight and skip nodes I have already settled."

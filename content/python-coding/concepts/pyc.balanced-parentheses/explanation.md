@@ -32,6 +32,4 @@ Storing the **expected closer** instead of the opener makes the comparison simpl
 
 Each character is pushed or popped at most once: O(n) time and up to O(n) space for n characters.
 
-**Listed in public interview-prep sources:** Infosys; data engineer, data scientist, data analyst roles. Sources: [internshala.com](https://internshala.com/blog/?p=25981), [educative.io](https://www.educative.io/blog/infosys-coding-interview-questions).
-
 > "I keep a stack of the closing brackets I expect. An opener pushes its closer, and a closer must equal the one on top. At the end the stack must be empty. That is O(n) time and space."

@@ -35,6 +35,4 @@ ORDER BY total DESC, pizza;
 
 **Trap: using "not equal" (`<>`) instead of `>`.** Then the toppings are different, but every order is allowed. Three toppings can be arranged in 6 ways, so each pizza appears 6 times: 24 rows instead of 4.
 
-**Listed in public interview-prep sources:** McKinsey; data engineer, data scientist, data analyst roles. Sources: [stratascratch.com](https://stratascratch.com/blog/data-engineer-sql-interview-questions-from-top-employers), [aced.io](https://www.aced.io/blog/top-sql-data-engineering-interview-questions).
-
 > I self-join the toppings twice with name greater than the previous name, which gives every set of three once, then add the costs.

@@ -40,6 +40,4 @@ The rejected list keeps the **original text** next to the reason, so someone can
 
 **Good to mention.** `split(",")` breaks on values that contain a comma, such as `"Lee, Ana"`. Python's `csv.reader` handles those. And `"@" in email` is only a basic check.
 
-**Listed in public interview-prep sources:** data engineer roles. Sources: [dev.to](https://dev.to/datadriven/top-12-python-interview-problems-for-data-engineers-with-answers-54mh), [dev.to](https://dev.to/datadriven/the-6-python-data-engineering-interview-questions-you-will-actually-be-asked-in-2026-504j).
-
 > "I keep the checks in one function that returns a reason or None, and route each row to a valid or a rejected list. One bad row never stops the batch, and valid plus rejected must equal the input count."

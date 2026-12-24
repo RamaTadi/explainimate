@@ -33,6 +33,4 @@ WHERE ordered_at >= '2026-03-02'
 
 **Trap: `BETWEEN` for a day.** `BETWEEN '2026-03-02' AND '2026-03-02'` means midnight to midnight, and here it returns 0 rows. Use `>=` the day and `<` the next day.
 
-**Listed in public interview-prep sources:** Fractal; data engineer roles. Sources: [interviewquery.com](https://www.interviewquery.com/interview-guides/fractal-analytics), [aced.io](https://www.aced.io/blog/top-sql-data-engineering-interview-questions).
-
 > The function on the indexed column forces a full scan, so I rewrite it as a range on the bare column and confirm with EXPLAIN that the index is used.

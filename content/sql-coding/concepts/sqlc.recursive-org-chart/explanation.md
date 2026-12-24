@@ -36,6 +36,4 @@ SELECT name, depth FROM team ORDER BY depth, name;
 
 **Trap: a circle in the data.** If Ben were recorded as reporting to Gus, each round would find more rows and the query would never stop. Add a limit to the second `SELECT`, such as `WHERE t.depth < 10`.
 
-**Listed in public interview-prep sources:** JPMorgan; data engineer, data scientist, data analyst roles. Sources: [dev.to](https://dev.to/datadriven/top-12-sql-interview-problems-for-data-engineers-with-answers-4698), [dev.to](https://dev.to/de_clerke/sql-interview-problems-for-data-engineers-30-patterns-that-actually-get-asked-4npk), [dataquest.io](https://www.dataquest.io/blog/sql-interview-questions/), [internshala.com](https://internshala.com/blog/sql-coding-interview-questions/), [datacamp.com](https://www.datacamp.com/blog/top-sql-interview-questions-and-answers-for-beginners-and-intermediate-practitioners), [geeksforgeeks.org](https://www.geeksforgeeks.org/sql/sql-interview-questions/).
-
 > I start with the direct reports, then let a recursive CTE join employees to the rows it just found, adding one to the depth, until no new rows appear.

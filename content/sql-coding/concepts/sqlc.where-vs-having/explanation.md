@@ -34,6 +34,4 @@ ORDER BY customer;
 
 **Trap: putting the count in `WHERE`.** `WHERE COUNT(*) > 5` gives the error "aggregate functions are not allowed in WHERE". An **aggregate function**, such as `COUNT` or `SUM`, turns many rows into one value. `WHERE` runs before the groups exist, so there is nothing to count yet.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [geeksforgeeks.org](https://www.geeksforgeeks.org/sql/sql-interview-questions/), [dataquest.io](https://www.dataquest.io/blog/sql-interview-questions/), [dev.to](https://dev.to/de_clerke/sql-interview-problems-for-data-engineers-30-patterns-that-actually-get-asked-4npk).
-
 > WHERE filters rows before grouping, and HAVING filters groups after counting, so the date goes in WHERE and the count in HAVING.

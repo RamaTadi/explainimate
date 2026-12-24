@@ -30,6 +30,4 @@ The condition `balance >= 100` checks the balance and takes the money in **one**
 
 As a safety net, add the rule `CHECK (balance >= 0)` to the table. Then the database itself refuses any negative balance.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [datacamp.com](https://www.datacamp.com/blog/top-sql-interview-questions-and-answers-for-beginners-and-intermediate-practitioners), [internshala.com](https://internshala.com/blog/sql-coding-interview-questions/).
-
 > I put both updates in one transaction, guard the debit with balance >= amount, check that each update changed one row, and only then commit.

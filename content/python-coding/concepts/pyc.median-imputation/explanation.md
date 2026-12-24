@@ -35,6 +35,4 @@ Filling gaps with an estimated value is called **imputation**.
 
 **Before you fill,** ask why the values are missing. The filled prices are guesses, and they make the prices look less spread out than they really are.
 
-**Listed in public interview-prep sources:** data scientist, data analyst roles. Sources: [interviewquery.com](https://www.interviewquery.com/blog-data-engineer-python-questions), [analyticsvidhya.com](https://www.analyticsvidhya.com/blog/2025/07/python-interview-questions-for-data-analyst/), [interviewbit.com](https://www.interviewbit.com/python-interview-questions-for-data-analyst/).
-
 > "I compute the median of the known prices, which pandas does while skipping the gaps, and fill the gaps with fillna. I prefer the median to the mean because a few extreme prices barely move it."

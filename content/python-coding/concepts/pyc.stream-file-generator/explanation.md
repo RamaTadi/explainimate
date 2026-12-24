@@ -33,6 +33,4 @@ A file can be read the same way: `for line in f` fetches the next line only when
 
 **Good to mention.** A generator can be used only **once**. To read again, call `read_orders` again. And `split(",")` breaks when a value itself contains a comma, so real code should use Python's `csv.reader(f)`, which also reads row by row.
 
-**Listed in public interview-prep sources:** data engineer roles. Sources: [dev.to](https://dev.to/datadriven/top-12-python-interview-problems-for-data-engineers-with-answers-54mh), [dataquest.io](https://www.dataquest.io/blog/python-interview-questions/), [analyticsvidhya.com](https://www.analyticsvidhya.com/blog/2025/07/python-interview-questions-for-data-analyst/).
-
 > "I write a generator that loops over the file object and yields one parsed record per line. Only one record is in memory at a time, so memory stays constant however large the file is."

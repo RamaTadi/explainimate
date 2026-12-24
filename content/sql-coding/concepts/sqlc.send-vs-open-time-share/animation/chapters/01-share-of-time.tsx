@@ -60,7 +60,7 @@ function Scene() {
 
   return (
     <>
-      <SceneTitle>Time sending vs opening snaps</SceneTitle>
+      <SceneTitle>Time sending vs opening photo messages</SceneTitle>
       <CodeBlock x={40} y={86} w={900} lineH={28} lang="sql" code={QUERY} focus highlight={c.pick<number[]>({ 0: [], 1: [6], 2: [7], 3: [8], 4: [2, 3], 5: [4, 5], 6: [3, 5], 7: [7], 8: [1, 9] })} highlightTone={s === 7 ? 'danger' : 'accent'} />
 
       <Table label={s <= 1 ? 'activity a' : s === 2 ? 'activity with age group' : 'send and open only'} columns={['user_id', 'kind', 'mins', ...(s >= 1 ? ['age_group'] : [])]} rows={rows.map((r) => [r[1], r[2], r[3], ...(s >= 2 ? [AGE[r[1]]!] : [])])} rowKeys={rows.map((r) => r[0])} x={TX} y={TY} rowH={RH} colW={[110, 90, 85, 130]} highlightRows={tint} dimRows={dim} />
@@ -109,7 +109,7 @@ function Scene() {
 export default defineChapter({
   title: 'Two conditional sums over one total',
   steps: [
-    { caption: 'The app logs minutes spent on snaps and chat. For each age group we want the share of time spent **sending** and **opening** snaps.' },
+    { caption: 'The app logs minutes spent on photo messages and chat. For each age group we want the share of time spent **sending** and **opening** photo messages.' },
     { caption: 'The age is stored in `users`. `JOIN` looks up each user and adds the age group to every activity row.', duration: 7500 },
     { caption: '`WHERE` keeps only `send` and `open`. The two chat rows are removed, because the question compares only those two activities.' },
     { caption: '`GROUP BY` collects the rows of each age group.' },

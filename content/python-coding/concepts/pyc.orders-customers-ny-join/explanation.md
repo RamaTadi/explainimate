@@ -44,6 +44,4 @@ By default `merge` does an **inner join**: an order with no match in `ny` is lef
 
 **Alternative.** If you need only columns from `orders`, skip the merge: `orders[orders["customer_id"].isin(ny["customer_id"])]`. It never repeats an order.
 
-**Listed in public interview-prep sources:** Swiggy; data scientist, data analyst roles. Sources: [mano3-1.github.io](https://mano3-1.github.io/blog/Interview-Archives-Swiggy).
-
 > "I filter customers to New York, then inner-merge orders on customer_id. I check that customer_id is unique in customers, because a duplicate would multiply the orders."

@@ -44,6 +44,4 @@ WHEN NOT MATCHED THEN
 
 **Trap: duplicates in staging.** If `staging` holds `id` 4 twice, PostgreSQL stops with `ON CONFLICT DO UPDATE command cannot affect row a second time`, and nothing is loaded. Keep one row per `id` first.
 
-**Listed in public interview-prep sources:** data engineer roles. Sources: [dataquest.io](https://www.dataquest.io/blog/sql-interview-questions/), [geeksforgeeks.org](https://www.geeksforgeeks.org/sql/sql-interview-questions/), [internshala.com](https://internshala.com/blog/sql-coding-interview-questions/).
-
 > I insert from staging with ON CONFLICT on the key and update from EXCLUDED, or use MERGE, after making sure staging has only one row per key.

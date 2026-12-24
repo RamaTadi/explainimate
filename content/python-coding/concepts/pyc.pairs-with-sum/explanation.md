@@ -29,6 +29,4 @@ Unlike Two Sum, we don't stop at the first match. We collect every pair in a sec
 
 **Ask first:** should the answer hold values or positions, and does a repeated pair count once or several times?
 
-**Listed in public interview-prep sources:** Infosys; data engineer, data analyst roles. Sources: [educative.io](https://www.educative.io/blog/infosys-coding-interview-questions).
-
 > "For each number I look up target minus that number in a set of values already seen. I store each pair smaller number first in another set, so repeats disappear. One pass instead of comparing every pair."

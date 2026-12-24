@@ -37,6 +37,4 @@ WHERE LOWER(name) LIKE 'a%'
 
 Now amit is returned as well.
 
-**Listed in public interview-prep sources:** data engineer, data scientist, data analyst roles. Sources: [internshala.com](https://internshala.com/blog/sql-coding-interview-questions/), [dataquest.io](https://www.dataquest.io/blog/sql-interview-questions/), [interviewbit.com](https://www.interviewbit.com/sql-interview-questions/).
-
 > Percent matches any number of characters and underscore exactly one, so 'A%' is starts with A and '_a%' is a in second place; I check whether case matters.

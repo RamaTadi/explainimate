@@ -35,6 +35,4 @@ WHERE skill = 'Python' AND skill = 'Tableau'
 
 `WHERE` tests one row at a time, and one row holds one skill. It can never be both. "All of these" is a question about a **group** of rows, so it belongs in `HAVING`.
 
-**Listed in public interview-prep sources:** LinkedIn; data engineer, data scientist, data analyst roles. Sources: [aced.io](https://www.aced.io/blog/top-sql-data-engineering-interview-questions).
-
 > I filter to the required skills, group by candidate, and keep the groups where the count of distinct skills equals the number of required skills.

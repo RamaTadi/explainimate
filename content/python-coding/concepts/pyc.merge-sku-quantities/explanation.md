@@ -47,6 +47,4 @@ The 5 for P1 is gone, without any error.
 
 **Cost.** One pass over both lists: O(n + m) time for lists of n and m records. A pair of nested loops that searches list B for every record in A would cost O(n × m), and it would still have to handle repeats.
 
-**Listed in public interview-prep sources:** Amazon; data engineer roles. Sources: [dev.to](https://dev.to/gowthampotureddi/amazon-data-engineering-interview-questions-prep-37nm).
-
 > "I walk through both lists once and add each quantity to a dictionary keyed by SKU, then turn the totals back into records. Repeats are handled for free, and it is O(n + m)."

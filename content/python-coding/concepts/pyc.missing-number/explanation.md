@@ -23,6 +23,4 @@ print(missing_number([3, 7, 1, 2, 8, 4, 5]))   # 6
 
 **Alternatives.** Put the numbers in a set and test 1 to n one by one: also O(n) time, but it stores all the numbers. Or sort and look for the gap: slower, O(n log n).
 
-**Listed in public interview-prep sources:** data engineer, data analyst roles. Sources: [internshala.com](https://internshala.com/blog/?p=25981), [datacamp.com](https://datacamp.com/blog/top-python-interview-questions-and-answers).
-
 > "The numbers 1 to n should add up to n times n plus 1, over 2. I subtract the actual sum, and the difference is the missing number. One pass and constant memory."

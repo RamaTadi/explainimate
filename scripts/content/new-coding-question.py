@@ -16,7 +16,7 @@ dom = {'sqlc': 'sql-coding', 'pyc': 'python-coding'}[a.qid.split('.')[0]]
 meta = {q['qid']: q for q in json.load(open(f'docs/coding-questions/{dom}.json'))}[a.qid]
 RN = {'DE': 'data engineer', 'DS': 'data scientist', 'DA': 'data analyst'}
 roles = [r for r in ('DE', 'DS', 'DA') if r in meta['roles']]
-tags = ['role-' + r.lower() for r in roles] + ['co-' + re.sub(r'[^a-z0-9]+', '-', c.lower()).strip('-') for c in meta['companies']] + [a.topic]
+tags = ['role-' + r.lower() for r in roles] + [a.topic]
 d = f'content/{dom}/concepts/{a.qid}'; os.makedirs(d + '/animation/chapters', exist_ok=True)
 json.dump({'id': a.qid, 'title': a.title, 'status': 'active', 'contentVersion': 1, 'difficulty': meta['difficulty'], 'tags': tags,
            'prerequisites': [p for p in a.pre.split(',') if p], 'summary': a.summary, 'estimatedAnimationMinutes': a.mins,
@@ -31,8 +31,4 @@ export default defineLesson({{
   chapters: [{{ slug: '{a.slug}', title: {json.dumps(a.title)}, load: () => import('./chapters/01-{a.slug}') }}],
 }});
 """)
-if meta['sources'] or meta['companies']:
-    who = (', '.join(meta['companies']) + '; ' if meta['companies'] else '') + ', '.join(RN[r] for r in roles) + ' roles'
-    src = ', '.join(f'[{urlparse(u).netloc.replace("www.", "")}]({u})' for u in meta['sources'])
-    open(d + '/.reported.md', 'w').write(f'**Listed in public interview-prep sources:** {who}. Sources: {src}.\n')
 print('scaffolded', d, 'tags', tags)

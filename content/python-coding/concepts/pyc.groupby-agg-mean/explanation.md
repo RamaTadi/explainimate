@@ -40,6 +40,4 @@ A missing grade is stored as `NaN`, the marker for a missing number. `mean()` sk
 
 **Good to know.** The names become the row labels (the **index**) of the result. Write `groupby("name", as_index=False)` to keep `name` as a normal column.
 
-**Listed in public interview-prep sources:** data analyst roles. Sources: [datacamp.com](https://datacamp.com/blog/top-python-pandas-interview-questions-and-answers), [analyticsvidhya.com](https://www.analyticsvidhya.com/blog/2021/05/popular-coding-questions-asked-in-data-science-interviews/).
-
 > "I group by name, select the grade column and call mean. It skips missing values, so I ask whether a missing grade should be ignored or counted as zero."
