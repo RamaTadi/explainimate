@@ -9,7 +9,7 @@
  * no policies as defense in depth (the table owner used by the app bypasses RLS).
  */
 import { sql } from 'drizzle-orm';
-import { doublePrecision, index, integer, jsonb, pgSchema, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { boolean, doublePrecision, index, integer, jsonb, pgSchema, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 export const app = pgSchema('explainimate');
 
@@ -141,3 +141,45 @@ export const rateLimits = app.table('rate_limits', {
   count: integer('count').notNull().default(0),
   windowStart: ts('window_start').notNull().defaultNow(),
 });
+
+/**
+ * Daily-quiz memory state, one row per (user, question). Question ids are permanent
+ * strings (e.g. py.gil.mcq1) with NO foreign key to content. Last write (by `last_at`) wins.
+ */
+export const quizRecord = app.table(
+  'quiz_record',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    questionId: text('question_id').notNull(),
+    conceptId: text('concept_id').notNull(),
+    domain: text('domain').notNull(),
+    box: smallint('box').notNull().default(0),
+    /** Local calendar day (YYYY-MM-DD) the question is next due. */
+    dueDay: text('due_day').notNull(),
+    seen: integer('seen').notNull().default(0),
+    right: integer('right_count').notNull().default(0),
+    wrong: integer('wrong_count').notNull().default(0),
+    lastAt: ts('last_at').notNull(),
+    lastCorrect: boolean('last_correct').notNull().default(false),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.questionId] }), index('quiz_record_due_idx').on(t.userId, t.dueDay)],
+);
+
+/** Append-only answer log (streaks and accuracy). */
+export const quizAttempt = app.table(
+  'quiz_attempt',
+  {
+    id: text('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    questionId: text('question_id').notNull(),
+    day: text('day').notNull(),
+    at: ts('at').notNull(),
+    correct: boolean('correct').notNull(),
+    confidence: text('confidence').notNull(),
+  },
+  (t) => [index('quiz_attempt_user_day_idx').on(t.userId, t.day)],
+);

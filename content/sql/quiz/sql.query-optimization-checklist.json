@@ -7,10 +7,10 @@
       "difficulty": 1,
       "stem": "What is the first step in optimizing a slow query?",
       "options": [
-        "Add an index on every column in `WHERE`",
-        "Rewrite the query with fewer joins",
+        "Add an index on every column used in `WHERE`",
+        "Rewrite the query so that it has fewer joins",
         "Run `EXPLAIN ANALYZE` and find the slow step",
-        "Move the database to a bigger server"
+        "Move the whole database to a bigger server"
       ],
       "answer": 2,
       "explanation": "You start from evidence. `EXPLAIN ANALYZE` runs the query and shows where time and rows grow, so you change the part that matters. Without it, every fix is a guess.",
@@ -29,9 +29,9 @@
       "stem": "You add an index on `ordered_on`, but this filter is as slow as before:\n`WHERE DATE_TRUNC('month', ordered_on) = '2026-01-01'`\nWhat should you do next?",
       "options": [
         "Rewrite the filter as a date range on `ordered_on`",
-        "Add a second index on `ordered_on`",
-        "Select `*` so the index has all the columns",
-        "Fetch all rows and filter the month in the app"
+        "Add a second index on the same `ordered_on` column",
+        "Select `*` so the index has all the columns it needs",
+        "Fetch all the rows and filter the month in the app"
       ],
       "answer": 0,
       "explanation": "The function wraps the column, so the database must compute it for every row, and the index on the plain dates is no use. Writing `ordered_on >= '2026-01-01' AND ordered_on < '2026-02-01'` keeps the column bare, so the index can jump to January.",

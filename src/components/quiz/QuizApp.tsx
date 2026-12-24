@@ -5,6 +5,7 @@ import { hrefFor } from '@/components/review/ItemReview';
 import { useProgress } from '@/lib/progress/context';
 import { addDays, localDay, pickSession, poolStats, scheduleNext, shuffle } from '@/lib/quiz/engine';
 import { loadAttempts, loadRecords, saveAnswer } from '@/lib/quiz/store';
+import { syncQuiz } from '@/lib/quiz/sync';
 import type { Confidence, QAttempt, QRecord, QuizMode, QuizQ } from '@/lib/quiz/types';
 import { RichText } from './RichText';
 
@@ -44,7 +45,7 @@ interface Result {
 const makeEntry = (q: QuizQ, retry = false): Entry => ({ q, perm: shuffle([0, 1, 2, 3]), retry });
 
 export function QuizApp() {
-  const { ready, manifest, cards } = useProgress();
+  const { ready, manifest, cards, user } = useProgress();
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [prefsLoaded, setPrefsLoaded] = useState(false);
   const [counts, setCounts] = useState<Record<string, number> | null>(null);
@@ -73,6 +74,16 @@ export function QuizApp() {
     loadRecords().then(setRecs).catch(() => {});
     loadAttempts(addDays(localDay(), -60)).then(setAttempts).catch(() => {});
   }, []);
+  // Signed in: sync with the account, then refresh what the screen shows.
+  const userId = user?.id ?? null;
+  useEffect(() => {
+    if (!userId) return;
+    syncQuiz().then((r) => {
+      if (!r) return;
+      loadRecords().then(setRecs).catch(() => {});
+      loadAttempts(addDays(localDay(), -60)).then(setAttempts).catch(() => {});
+    });
+  }, [userId]);
   useEffect(() => {
     if (prefsLoaded) localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
   }, [prefs, prefsLoaded]);
@@ -155,7 +166,7 @@ export function QuizApp() {
         const attempt: QAttempt = { id: `${at.getTime()}-${entry.q.i}`, qid: entry.q.i, day: localDay(at), at: at.toISOString(), correct, conf };
         setRecs((m) => new Map(m).set(rec.id, rec));
         setAttempts((a) => [...a, attempt]);
-        saveAnswer(rec, attempt).catch(() => {});
+        saveAnswer(rec, attempt).then(() => (user ? syncQuiz({ record: rec, attempt }) : null)).catch(() => {});
         setResults((r) => [...r, { q: entry.q, correct, conf, recovered: false }]);
         if (!correct) {
           missedOnce.current.add(entry.q.i);
@@ -169,7 +180,7 @@ export function QuizApp() {
         setResults((r) => r.map((x) => (x.q.i === entry.q.i ? { ...x, recovered: true } : x)));
       }
     },
-    [entry, picked, answered, recs, idx],
+    [entry, picked, answered, recs, idx, user],
   );
 
   const next = useCallback(() => {
@@ -406,7 +417,7 @@ export function QuizApp() {
           <li><strong>Feedback with reasons:</strong> every option is explained, then a one-line takeaway to remember.</li>
           <li><strong>Second chance:</strong> missed questions return a few questions later in the same session.</li>
         </ul>
-        <p className="tiny faint">Quiz progress is stored in this browser.</p>
+        <p className="tiny faint">{user ? 'Signed in: quiz progress syncs to your account.' : 'Quiz progress is stored in this browser. Sign in from the Account page to keep it across devices.'}</p>
       </details>
     </div>
   );

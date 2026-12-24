@@ -50,7 +50,7 @@
       "stem": "You want a running total of spending that starts from zero again for each customer. Which one is right?",
       "options": [
         "`SUM(amount) OVER (ORDER BY customer_id, ordered_on)`",
-        "`SUM(amount) OVER (PARTITION BY customer_id)`",
+        "`SUM(amount) OVER (PARTITION BY customer_id)`, sorted by date",
         "`SUM(amount) OVER (PARTITION BY customer_id ORDER BY ordered_on)`",
         "`SUM(amount)` with `GROUP BY customer_id, ordered_on`"
       ],
@@ -58,7 +58,7 @@
       "explanation": "`PARTITION BY customer_id` restarts the calculation for each customer, and `ORDER BY ordered_on` makes it grow over time inside each one. You need both parts.",
       "wrongNotes": [
         "This only sorts by customer, so the total keeps growing from one customer into the next.",
-        "Without ORDER BY, every row shows the customer's full total instead of a growing one.",
+        "Without ORDER BY inside `OVER`, every row shows the customer's full total instead of a growing one.",
         "",
         "This gives a separate sum for each day and adds nothing up over time."
       ],

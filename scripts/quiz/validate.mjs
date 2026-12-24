@@ -43,6 +43,7 @@ for (const d of targets) {
       if (q.options.some((o) => BAD.test(o))) err(rel, `${id}: forbidden option phrasing`);
       if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer > 3) { err(rel, `${id}: answer 0-3`); return; }
       answers.add(q.answer);
+      { const L = q.options.map((o) => o.length); const others = L.filter((_, k) => k !== q.answer); const ratio = L[q.answer] / (others.reduce((a, b) => a + b, 0) / 3); if (ratio >= 1.3) err(rel, `${id}: correct option is ${ratio.toFixed(2)}x longer than the others (length gives the answer away)`); }
       if (!Array.isArray(q.wrongNotes) || q.wrongNotes.length !== 4) err(rel, `${id}: wrongNotes needs 4 entries`);
       else q.wrongNotes.forEach((n, k) => { if (k === q.answer ? n !== '' : (typeof n !== 'string' || n.length < 10)) err(rel, `${id}: wrongNotes[${k}] ${k === q.answer ? 'must be ""' : 'must be a sentence'}`); });
       if (typeof q.explanation !== 'string' || q.explanation.length < 40 || q.explanation.length > 900) err(rel, `${id}: explanation 40-900 chars`);

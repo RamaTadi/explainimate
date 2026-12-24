@@ -8,9 +8,9 @@
       "stem": "What does it mean that a pipeline job is idempotent?",
       "options": [
         "Running it again is blocked after the first success",
-        "Running it again is faster than the first time",
-        "Running it can never fail",
-        "Running it again for the same input gives the same result"
+        "Running it again is much faster than the first time",
+        "Running it can never fail, however bad the input is",
+        "Running it again on the same input gives the same result"
       ],
       "answer": 3,
       "explanation": "Jobs are often run twice: after a timeout, a crash, or a manual rerun. If the job is idempotent, the second run leaves no duplicate rows or doubled totals. Recovery is then simply to run it again.",
@@ -28,10 +28,10 @@
       "difficulty": 2,
       "stem": "A job runs `INSERT INTO daily_sales SELECT dt, SUM(amount) FROM orders WHERE dt = '2025-01-01' GROUP BY dt`. The day's total is 500. The job runs twice. What does a dashboard that sums `daily_sales` show for that day?",
       "options": [
-        "500",
-        "1,000",
-        "0",
-        "An error"
+        "A total of 500",
+        "A total of 1,000",
+        "A total of 0",
+        "An error message"
       ],
       "answer": 1,
       "explanation": "A plain `INSERT` appends without looking at what is there. After two runs there are two rows of 500 for the same day. Deleting the day first, in the same transaction, would leave a single row.",
@@ -49,10 +49,10 @@
       "difficulty": 2,
       "stem": "Which change makes a daily load safe to rerun?",
       "options": [
-        "Insert the day's rows and trust that retries are rare",
-        "Insert the day's rows with a random id on each one",
-        "Delete the day's rows and insert them again, in one transaction",
-        "Empty the whole table and insert only that day"
+        "Insert the day's rows and trust that retries are quite rare",
+        "Insert the day's rows with a new random id on each of them",
+        "Delete the day's rows and re-insert them in one transaction",
+        "Empty the whole table and then insert only that day's rows"
       ],
       "answer": 2,
       "explanation": "The run owns one slice, its day, and replaces it. However often it runs, the day holds one correct set of rows. The transaction means that readers never see the day missing in between.",

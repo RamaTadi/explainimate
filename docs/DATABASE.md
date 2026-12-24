@@ -40,3 +40,6 @@ Same shapes in IndexedDB (`explainimate-guest`: `cards`, `reviews`, `lessons`, `
 ## Future (designed for, not built)
 - Email recovery: `credentials(type='email', identifier=<email>, verified_at)` + a token table.
 - OAuth: `credentials(type='google'|'github', identifier=<provider sub>)`; linking = another row for the same `user_id`.
+
+## Quiz progress (migration 0002)
+`quiz_record` (one row per user and question: Leitner box, due day, counts, last answer time) and `quiz_attempt` (append-only answer log). Written through `POST /api/quiz/sync`, which is push-and-pull: a stored record is overwritten only by one with a newer `last_at`. Guests keep the same data in IndexedDB (`src/lib/quiz/store.ts`); signed-in users sync (`src/lib/quiz/sync.ts`). Additive migration: safe to apply while older code is still deployed.

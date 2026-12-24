@@ -32,3 +32,21 @@ export async function saveAnswer(rec: QRecord, attempt: QAttempt): Promise<void>
 export async function loadAttempts(sinceDay: string): Promise<QAttempt[]> {
   return (await db()).getAllFromIndex('attempts', 'byDay', IDBKeyRange.lowerBound(sinceDay));
 }
+
+/** Bulk-write records/attempts pulled from the server (newer record wins). */
+export async function mergeRemote(records: QRecord[], attempts: QAttempt[]): Promise<void> {
+  const d = await db();
+  const tx = d.transaction(['records', 'attempts'], 'readwrite');
+  const rs = tx.objectStore('records');
+  for (const r of records) {
+    const cur = await rs.get(r.id);
+    if (!cur || cur.last < r.last) await rs.put(r);
+  }
+  const as = tx.objectStore('attempts');
+  for (const a of attempts) await as.put(a);
+  await tx.done;
+}
+
+export async function loadRecordsSince(iso: string): Promise<QRecord[]> {
+  return [...(await loadRecords()).values()].filter((r) => r.last > iso);
+}

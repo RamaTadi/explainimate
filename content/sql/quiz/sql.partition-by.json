@@ -30,8 +30,8 @@
       "options": [
         "`salary - AVG(salary) OVER (PARTITION BY dept)`",
         "`salary - AVG(salary) OVER ()`",
-        "`salary - AVG(salary)` with `GROUP BY dept`",
-        "`AVG(salary - dept) OVER ()`"
+        "`salary - AVG(salary)` with a plain `GROUP BY dept`",
+        "`AVG(salary - dept) OVER (PARTITION BY dept)`"
       ],
       "answer": 0,
       "explanation": "`PARTITION BY dept` makes the average restart in each department, and each row gets its own department's answer. Because the row is kept, its salary can be compared with that average in one step.",
@@ -39,7 +39,7 @@
         "",
         "An empty `OVER ()` uses all rows, so this compares with the company average.",
         "Grouping leaves one row per department, so single salaries are no longer available.",
-        "Subtracting a department name from a number makes no sense, and no groups are formed."
+        "Subtracting a department name from a number makes no sense; the average must be taken of `salary` alone."
       ],
       "takeaway": "Row versus its group? Use PARTITION BY, so both sit on the same line."
     },
@@ -49,9 +49,9 @@
       "difficulty": 2,
       "stem": "A query uses `SUM(salary) OVER (PARTITION BY dept)`, and the output is not listed department by department. What should you do?",
       "options": [
-        "Replace `PARTITION BY` with `GROUP BY`",
-        "Add `DISTINCT` after `SELECT`",
-        "Write `PARTITION BY dept ASC`",
+        "Replace `PARTITION BY dept` with `GROUP BY dept`",
+        "Add `DISTINCT` straight after `SELECT`",
+        "Write `PARTITION BY dept ASC` inside `OVER`",
         "Add `ORDER BY dept` at the end of the query"
       ],
       "answer": 3,

@@ -29,9 +29,9 @@
       "stem": "A table's folder for yesterday holds 1,440 tiny files, one per minute. What is the standard fix?",
       "options": [
         "Split the table into more partitions by minute",
-        "Delete the smallest files to cut the count",
-        "Add more machines so files open faster",
-        "Run compaction to rewrite them as a few large files"
+        "Delete the smallest files to bring the count down",
+        "Add more machines so that all the files open faster",
+        "Run compaction to rewrite them as a few big files"
       ],
       "answer": 3,
       "explanation": "Compaction reads the small files and writes the same rows into a few big ones. Later queries then pay the per-file cost only a few times. Teams usually run it on a schedule, once a partition has stopped receiving data.",
@@ -49,10 +49,10 @@
       "difficulty": 2,
       "stem": "A team partitions its events table by `user_id`, which has millions of values. Queries over a full day are now very slow. Why?",
       "options": [
-        "Each folder holds only a sliver, giving millions of tiny files",
-        "Partitioning copies the full table into each folder",
-        "Queries cannot read more than one folder at a time",
-        "The `user_id` values are too long to be folder names"
+        "Each folder holds a sliver, giving millions of tiny files",
+        "Partitioning copies the full table into every single folder",
+        "Queries cannot read more than one folder at the same time",
+        "The `user_id` values are too long to be used as folder names"
       ],
       "answer": 0,
       "explanation": "Partitioning makes one folder per value, and each folder needs at least one file. With millions of values, a day's data shatters into tiny pieces. A query over the whole day then has to open them all.",
@@ -70,10 +70,10 @@
       "difficulty": 3,
       "stem": "In Spark, 200 parallel tasks write to a table partitioned by date. Each task holds rows for 10 dates. About how many files can this write create?",
       "options": [
-        "10",
-        "200",
-        "2,000",
-        "210"
+        "About 10 files",
+        "About 200 files",
+        "About 2,000 files",
+        "Roughly 210 files"
       ],
       "answer": 2,
       "explanation": "Each task writes its own file into every partition it touches. With 200 tasks touching 10 dates each, that is 200 × 10 files. Grouping the rows into fewer output partitions before writing prevents it.",
