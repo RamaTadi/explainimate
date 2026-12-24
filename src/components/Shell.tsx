@@ -11,6 +11,7 @@ const NAV = [
   { href: '/concepts', label: 'Concepts', Icon: IconConcepts },
   { href: '/questions', label: 'Questions', Icon: IconQuestions },
   { href: '/quiz', label: 'Quiz', Icon: IconQuiz },
+  { href: '/leaderboard', label: 'Leaderboard', Icon: IconQuiz },
   { href: '/think', label: 'Think', Icon: IconThink },
 ];
 
