@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "month-to-date-per-store",
+      "prompt": "Follow-up: `orders(order_date, store, amount)` now covers many months. Return a **month-to-date** total for each store: it grows day by day and goes back to zero at the start of every month. What changes in the query?",
+      "answer": "Only the partition changes. A new running total must start for every store **and** every month, so partition by both:\n\n`SELECT store, order_date, amount, SUM(amount) OVER (PARTITION BY store, DATE_TRUNC('month', order_date) ORDER BY order_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS month_to_date FROM orders ORDER BY store, order_date;`\n\n`DATE_TRUNC('month', order_date)` turns every date into the first day of its month, so January and February land in different partitions, and so do January 2026 and January 2027. (Partitioning by the month number alone would wrongly mix the same month of different years.)\n\nExample: North has 100 on Jan 30, 50 on Jan 31 and 70 on Feb 1. The result is 100, 150, then 70, because February starts again."
+    }
+  ]
+}

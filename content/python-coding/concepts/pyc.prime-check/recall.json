@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: now print **all** primes up to `n`. Calling `is_prime` on every number works, but how can you avoid all that dividing? Write it.",
+      "answer": "Use the **Sieve of Eratosthenes**: assume every number is prime, then for each prime `d` cross out its multiples.\n\n```python\ndef primes_up_to(n):\n    is_p = [True] * (n + 1)\n    is_p[0:2] = [False, False]          # 0 and 1 are not prime\n    d = 2\n    while d * d <= n:\n        if is_p[d]:\n            for m in range(d * d, n + 1, d):\n                is_p[m] = False\n        d += 1\n    return [i for i in range(n + 1) if is_p[i]]\n\nprint(primes_up_to(30))   # [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]\n```\n\nCrossing out can start at `d * d`, because smaller multiples were already crossed out by smaller primes. It is nearly linear, O(n log log n), and uses O(n) memory for the list."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "day-7-retention",
+      "prompt": "Follow-up: with the same `users(user_id, signup_date)` and `logins(user_id, login_date)` tables, return **day-7 retention** per signup month: the percentage of users who logged in exactly 7 days after signing up. Write the query.",
+      "answer": "Compare exact dates instead of months, and put the day-7 test in the join condition:\n\n`SELECT DATE_TRUNC('month', u.signup_date)::date AS cohort, COUNT(DISTINCT u.user_id) AS size, 100 * COUNT(DISTINCT l.user_id) / COUNT(DISTINCT u.user_id) AS day7_pct FROM users u LEFT JOIN logins l ON l.user_id = u.user_id AND l.login_date = u.signup_date + 7 GROUP BY cohort ORDER BY cohort;`\n\nIn PostgreSQL, adding 7 to a date moves it 7 days forward. Each user matches only their day-7 login, if there is one. `LEFT JOIN` keeps the users with no match, and their `l.user_id` is NULL. `COUNT` ignores NULL, so the top number counts only returning users while the bottom number counts everyone.\n\nThe date test must be in `ON`, not `WHERE`: in `WHERE` it would remove the users who did not return, so every cohort left in the result would show 100. Also ask the interviewer whether day 7 means *exactly* day 7 or *any time within* 7 days, and leave out users who signed up less than 7 days ago."
+    }
+  ]
+}
