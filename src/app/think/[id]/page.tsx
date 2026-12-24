@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ConceptPage } from '@/components/content/ConceptPage';
+import { ThinkNav } from '@/components/content/ThinkNav';
 import { QuestionPage } from '@/components/content/QuestionPage';
 import { getItem, manifest } from '@/lib/content/server';
 
@@ -18,5 +19,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const item = getItem(id);
   if (!item || item.section !== 'thinking') notFound();
   const crumbs = [{ href: '/think', label: 'Think like a candidate' }];
-  return item.kind === 'concept' ? <ConceptPage item={item} crumbs={crumbs} /> : <QuestionPage item={item} crumbs={crumbs} />;
+  return (
+    <>
+      {item.kind === 'concept' ? <ConceptPage item={item} crumbs={crumbs} /> : <QuestionPage item={item} crumbs={crumbs} />}
+      <div style={{ marginTop: 24 }}>
+        <ThinkNav id={item.id} />
+      </div>
+    </>
+  );
 }
