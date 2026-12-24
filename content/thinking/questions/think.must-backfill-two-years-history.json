@@ -1,0 +1,46 @@
+{
+  "id": "think.must-backfill-two-years-history",
+  "title": "Backfilling two years into a live table: risks and safeguards",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 4,
+  "tags": [
+    "backfill",
+    "data-engineering",
+    "risk"
+  ],
+  "type": "experience",
+  "prompt": "You must backfill two years of history into a live table that people query daily. **What can go wrong and how do you reduce the risk?**\n\n(A backfill means loading old data that was missing or wrong.)",
+  "modelAnswer": "**The main dangers are breaking what readers see, duplicating or overwriting data, and overloading the system. Reduce them by loading separately, in small pieces, and checking before you switch.**\n\nWhat can go wrong:\n- **Readers see half-loaded or changed numbers** mid-load.\n- **Duplicates** if a chunk is loaded twice, or **overwrites** of good recent data.\n- **Heavy load** slows daily queries or exceeds quotas and costs.\n- **Old data differs in shape** (missing columns, old formats, different definitions).\n- **Downstream jobs** recompute from changed history and shift reports people already shared.\n\nHow to reduce it:\n1. Load into a **separate staging table**, not the live one.\n2. Work in **small slices** (for example month by month), designed to be **safe to rerun** (replace a slice, never append blindly).\n3. **Validate each slice**: row counts, totals compared with the source, null and duplicate checks, and spot comparisons of sampled records.\n4. Run **off-peak** and throttle the speed.\n5. **Swap in** (or add the partitions) once checks pass, with a quick rollback plan: keep the old version until confident.\n6. **Tell consumers** which dates will change and when.\n\n**Example (generic):** A table of orders is missing 2023; build 24 monthly slices in staging, compare monthly totals with the source system, then attach them to the live table over a weekend.\n\n**Template (fill the blanks from your own work):** \"The situation was ___. The risk I saw was ___. I did ___ first because ___. The result was ___, and I would now change ___.\"",
+  "interviewerIsTesting": "Operational thinking: can you protect live users while changing data at scale, and do you plan checks and rollback before acting.",
+  "weakAnswers": [
+    {
+      "answer": "\"Just run one big insert into the live table.\"",
+      "whyWrong": "No isolation, no checks, hard to undo, and can lock or slow the table for everyone."
+    },
+    {
+      "answer": "\"Test it on a few rows and then run everything.\"",
+      "whyWrong": "A small sample does not show scale, load or odd old-data shapes."
+    },
+    {
+      "answer": "\"Don't tell anyone, it's only history.\"",
+      "whyWrong": "Changed history moves reports people already rely on; they need warning."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "How do you make a slice safe to rerun?",
+      "a": "Delete-and-replace (or overwrite) that slice's date range in one step, so running it twice gives the same result."
+    },
+    {
+      "q": "How do you check it matches the source?",
+      "a": "Compare row counts and key totals per slice, plus a sample of individual records."
+    },
+    {
+      "q": "What if you discover a mistake after the swap?",
+      "a": "Roll back to the retained old version, fix the slice and repeat the checks."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

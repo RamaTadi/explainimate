@@ -1,0 +1,46 @@
+{
+  "id": "think.apis-average-response-time-looks",
+  "title": "API average looks fine but users complain",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "averages",
+    "percentiles",
+    "monitoring"
+  ],
+  "type": "case",
+  "prompt": "An API's **average response time looks fine**, but users complain. What might be hidden in the numbers and what would you look at?",
+  "modelAnswer": "**An average can hide a slow minority.** If 95 requests take 100 ms and 5 take 5,000 ms, the average is about 345 ms, which looks fine, but 1 in 20 users waits five seconds.\n\n**What could be hidden:**\n- **Tail latency:** a small share of very slow requests.\n- **A specific endpoint, region or customer** that is slow while others are fast.\n- **Time-based spikes:** slowness at peak hours that the daily average smooths out.\n- **Client-side time:** the user also waits for network and page rendering, not just the server.\n- **Errors and timeouts** that are not counted in the average.\n\n**What I would look at:**\n1. **Percentiles:** median, 95th and 99th, not just the mean.\n2. **A histogram** of response times to see two clusters.\n3. **Breakdown by endpoint, region, device and hour.**\n4. **Error and timeout rates.**\n5. **Real user measurements** compared with server logs.\n6. **Specific complaints:** which users, when, what action.\n\n**Caveat:** a user who makes many calls per page hits the slow tail often, so even a 1% tail can affect most users.",
+  "interviewerIsTesting": "Whether you know why averages mislead and can name better summaries (percentiles, distributions, segments).",
+  "weakAnswers": [
+    {
+      "answer": "\"Average is fine, so users are wrong.\"",
+      "whyWrong": "Dismisses user evidence. Complaints are data about a segment the average hides."
+    },
+    {
+      "answer": "\"Look at the maximum.\"",
+      "whyWrong": "One extreme outlier is noisy. Percentiles such as the 95th and 99th are more stable."
+    },
+    {
+      "answer": "Only checking server logs.",
+      "whyWrong": "Users also experience network and client delays that server logs do not show."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "Why do pages with many calls suffer more?",
+      "a": "Each call has a chance of being slow, so the chance that at least one is slow grows with the number of calls."
+    },
+    {
+      "q": "What is the 99th percentile?",
+      "a": "The time that 99% of requests beat. Only the slowest 1% take longer."
+    },
+    {
+      "q": "How would you set an alert?",
+      "a": "Alert on a percentile target, for example the 95th staying below a threshold, not the mean."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

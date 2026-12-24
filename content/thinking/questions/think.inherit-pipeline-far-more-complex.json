@@ -1,0 +1,42 @@
+{
+  "id": "think.inherit-pipeline-far-more-complex",
+  "title": "Inherited pipeline is overcomplicated: simplify safely",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "refactoring",
+    "pragmatism",
+    "pipelines"
+  ],
+  "type": "experience",
+  "prompt": "You inherit a pipeline that is **far more complex than the problem needs**. How do you decide whether to simplify it, and how do you do it safely?",
+  "modelAnswer": "**First understand why it is complex, then simplify only if the benefit beats the risk, and do it in small, verified steps.**\n\nDeciding:\n\n- **Is it hurting?** Frequent failures, slow changes, hard onboarding, high cost? If it runs fine and nobody touches it, the benefit may be low.\n- **Why is it complex?** Old requirements, hidden edge cases, or just accumulated clutter? Complexity can encode real lessons (\"Chesterton's fence\": do not remove a fence until you know why it was built).\n- **Cost versus gain:** estimate effort and risk of change against the time saved.\n\nDoing it safely:\n\n1. **Document what it does now:** inputs, outputs, schedule, consumers.\n2. **Capture a baseline:** save current outputs and row counts.\n3. **Add tests and monitoring** before touching logic.\n4. **Change one piece at a time,** behind small releases.\n5. **Run old and new in parallel** and compare outputs until they match (or differences are understood).\n6. **Talk to the users** so they know what to expect.\n7. **Keep a rollback path,** then retire the old parts and delete dead code.\n\n**Worked example:** seven chained steps that each rename columns. I merge them into one step, comparing the final table to the baseline after every change.\n\n**Caveat:** do not rewrite everything at once; big-bang rewrites lose hidden behaviour.\n\n**Your turn (fill from your own work):** \"In [project], the situation was [___]. I checked [___] first, decided [___], and the result was [___].\" Use only things you really did; if you haven't done this yet, say how you *would* approach it.",
+  "interviewerIsTesting": "Pragmatism plus safety: can you improve things without breaking what already works?",
+  "weakAnswers": [
+    {
+      "answer": "\"Rewrite it from scratch.\"",
+      "whyWrong": "Big rewrites lose undocumented behaviour and take longer than expected."
+    },
+    {
+      "answer": "\"Leave it, it works.\"",
+      "whyWrong": "Ignores ongoing cost, risk and the chance to improve when it is hurting."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "How do you find hidden behaviour?",
+      "a": "Read code, ask previous owners and consumers, and compare outputs with real data."
+    },
+    {
+      "q": "How do you prove nothing broke?",
+      "a": "Row counts, checksums and sampled comparisons between old and new runs."
+    },
+    {
+      "q": "What would stop you from simplifying?",
+      "a": "High risk, no tests possible, or an imminent retirement of the pipeline."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

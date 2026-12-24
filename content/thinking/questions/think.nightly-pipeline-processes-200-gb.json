@@ -1,0 +1,38 @@
+{
+  "id": "think.nightly-pipeline-processes-200-gb",
+  "title": "Nightly 200 GB, 2 hours; data grows 3x",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "pipeline-design",
+    "scaling",
+    "data-engineering"
+  ],
+  "type": "estimation",
+  "prompt": "A nightly pipeline processes 200 GB and takes 2 hours. Data grows 3x next year. **What do you expect and what would you do now**?",
+  "modelAnswer": "**Expect it to take about 6 hours if nothing changes, and possibly more, so start preparing now.**\n\n**What I expect**\n- If runtime grows in step with data size: 200 GB → 600 GB means **2 h × 3 = 6 hours**.\n- It can be **worse than 3×**: when data no longer fits in memory it spills to disk, large joins and sorts get slower, and one overloaded node can hold everyone up. It can also be **better** if today's job has fixed start-up costs.\n- The real question is the **deadline**: if reports must be ready by 7 am and the job starts at 1 am, 6 hours gives no slack.\n\n**What I'd do now (cheap steps first)**\n1. **Measure where the time goes.** Which steps are slowest, and which are waiting on input?\n2. **Test at 3× size** with synthetic or replayed data, so the surprises appear before real growth does.\n3. **Process only what changed** (incremental loads) rather than re-reading everything each night.\n4. **Partition the data** by date so tasks run in parallel and unneeded data is skipped.\n5. **Fix obvious waste**: small files, unneeded columns, skewed keys, repeated reads.\n6. **Add capacity** (more workers) only after the above; it costs money and might not help if the bottleneck is one step.\n7. **Add monitoring and an alert** when the job runs later than a set threshold.\n\n**Caveat:** I'd confirm whether growth is in rows (more work) or in width (bigger records), as they scale differently.",
+  "interviewerIsTesting": "Whether you reason about scaling (linear, then worse), tie it to a deadline, and propose measuring and cheap fixes before spending on hardware.",
+  "weakAnswers": [
+    {
+      "answer": "\"Just add more servers.\"",
+      "whyWrong": "Doesn't diagnose the bottleneck, and costs more; sometimes the slow step can't be parallelised."
+    },
+    {
+      "answer": "\"It will take 6 hours, fine.\"",
+      "whyWrong": "Takes linear scaling for granted and ignores the deadline and the chance of non-linear slow-downs."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "Why might it be slower than 3x?",
+      "a": "Memory spills to disk, big joins and sorts get costly, and skewed data overloads one worker."
+    },
+    {
+      "q": "What is an incremental load?",
+      "a": "Processing only new or changed data instead of the full dataset every run."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

@@ -1,0 +1,42 @@
+{
+  "id": "think.data-scientist-says-their-notebook",
+  "title": "Is a data scientist's notebook ready for production?",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "productionizing",
+    "code-quality",
+    "mlops"
+  ],
+  "type": "experience",
+  "prompt": "A data scientist says their notebook is ready for production. **What do you check and change before agreeing?**",
+  "modelAnswer": "**Short answer: I treat the notebook as a prototype that proved an idea, then turn it into a reliable, repeatable program.** A notebook is great for exploring; production needs it to run unattended, every day, and fail loudly.\n\nMy checklist:\n\n1. **Runs top to bottom from a clean start.** Notebook cells are often run out of order, so hidden state makes results unrepeatable. I restart and run everything fresh.\n2. **Code moves out of the notebook** into plain modules/functions, with a clear entry point, so it can be tested and reviewed in a pull request (a proposed code change a teammate reviews).\n3. **Inputs and settings are explicit.** No hard-coded file paths, passwords or dates; use configuration and secrets storage. Pin library versions so tomorrow's install behaves like today's.\n4. **Tests and data checks.** A few unit tests on key functions, plus checks that incoming data has the expected columns, types and ranges.\n5. **Same logic for training and serving.** The feature steps used in training must be reused when predicting, or results drift apart quietly.\n6. **Failure handling and monitoring.** Logging, retries, alerts, and a way to watch accuracy and input data over time.\n7. **Reproducibility and rollback.** Fixed random seeds, saved model versions, and a way to go back to the previous model.\n8. **Cost and speed.** Will it finish in time on production-sized data?\n\n**Generic worked example:** a churn-prediction notebook reads a local CSV and scales features using the full dataset. I would replace the CSV with a scheduled query, fit scalers on training data only, add a schema check, and package it as a job.\n\n**Caveat:** agree in stages. Not every notebook needs full tooling on day one; match rigour to the risk of a wrong output.\n\n**Your turn (fill from your own work):** \"In [project], the situation was [___]. I checked [___] first, decided [___], and the result was [___].\" Use only things you really did; if you haven't done this yet, say how you *would* approach it.",
+  "interviewerIsTesting": "Whether you know the gap between exploration and dependable software, and can raise the bar kindly without blocking the person.",
+  "weakAnswers": [
+    {
+      "answer": "\"Looks fine, the results are good, ship it.\"",
+      "whyWrong": "Good results in one run say nothing about repeatability, bad inputs, or what happens at 3 a.m. when it fails."
+    },
+    {
+      "answer": "\"Just schedule the notebook as is.\"",
+      "whyWrong": "Hidden cell-order state, hard-coded paths and no tests make it fragile and hard to debug or review."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What is the single most common hidden bug?",
+      "a": "Data leakage or out-of-order cell state: using information in training that won't exist at prediction time, or relying on a variable defined in a cell run earlier by hand."
+    },
+    {
+      "q": "How would you know it is healthy after launch?",
+      "a": "Monitor input data shape, prediction distribution and, once labels arrive, accuracy, with alerts on drift."
+    },
+    {
+      "q": "The scientist pushes back that this is slow. What do you say?",
+      "a": "Agree to a minimal first release (clean run, config, a few tests, alerts) and schedule the rest, so speed and safety both get respected."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

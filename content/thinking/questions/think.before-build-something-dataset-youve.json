@@ -1,0 +1,46 @@
+{
+  "id": "think.before-build-something-dataset-youve",
+  "title": "Checks before trusting a dataset you have never used",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 2,
+  "tags": [
+    "data-profiling",
+    "data-quality",
+    "scepticism"
+  ],
+  "type": "experience",
+  "prompt": "Before you build something on a dataset you've never used, **what do you check to decide whether to trust it?**",
+  "modelAnswer": "**Find out where it came from, then test whether it behaves like the real world it claims to describe.**\n\n1. **Provenance and meaning.** Who produces it, how, how often? Is there a definition for each column (units, time zone, currency)? Who owns it and can answer questions?\n2. **Shape and size.** Row count, columns, date range. Does it match expectation? Is today's data there?\n3. **Missing values.** Share of nulls per column, and whether they cluster (one day, one region).\n4. **Duplicates and keys.** Is the supposed unique ID really unique?\n5. **Ranges and oddities.** Minimums, maximums, negatives where impossible, dates in the future, placeholder values like 0 or 9999.\n6. **Distribution over time.** Plot counts per day; sudden jumps or gaps often signal a pipeline change.\n7. **Cross-check.** Compare totals with another trusted source or a known number.\n8. **Eyeball real rows.** Read twenty actual records.\n\n**Example (generic):** For an orders table, check that order IDs are unique, order totals are never negative, the daily count has no flat gaps, and monthly revenue is close to the finance report.\n\n**Caveat:** trust is a matter of degree; decide which flaws matter for your use and note the rest.\n\n**Template (fill the blanks from your own work):** \"The situation was ___. The risk I saw was ___. I did ___ first because ___. The result was ___, and I would now change ___.\"",
+  "interviewerIsTesting": "Whether you have a habit of healthy scepticism and concrete checks, instead of assuming data is correct because it is in a database.",
+  "weakAnswers": [
+    {
+      "answer": "\"If it's in the warehouse, it must be correct.\"",
+      "whyWrong": "Warehouses hold whatever was loaded, including bugs, duplicates and stale data."
+    },
+    {
+      "answer": "\"I check for nulls.\"",
+      "whyWrong": "Only one check; misses duplicates, wrong units, gaps and meaning."
+    },
+    {
+      "answer": "\"I'd run the model and see if the results look good.\"",
+      "whyWrong": "Good-looking output can still rest on bad data; check inputs first."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What if you find 30% nulls in a key column?",
+      "a": "Find out why (not collected, join failure, new feature), then decide whether to drop, fill, or avoid the column, and document it."
+    },
+    {
+      "q": "How can you check without ground truth?",
+      "a": "Compare against another source, totals, known counts, or sanity ranges."
+    },
+    {
+      "q": "How do you keep trust over time?",
+      "a": "Add automated checks on freshness, volume and key uniqueness, with alerts."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

@@ -1,0 +1,46 @@
+{
+  "id": "think.letting-llm-agent-take-actions",
+  "title": "Safeguards before an LLM agent can send emails or change records",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 4,
+  "tags": [
+    "llm-agents",
+    "safety",
+    "guardrails"
+  ],
+  "type": "experience",
+  "prompt": "You are letting an LLM agent take actions such as sending emails or changing records. **What safeguards do you put in place before it goes live?**\n\n(An LLM is a large language model; an agent is one that can use tools and take actions.)",
+  "modelAnswer": "**Limit what it can do, keep a human in the loop for risky steps, and make everything checkable and reversible.**\n\n1. **Least privilege.** Give it only the tools and permissions it needs, with narrow scopes (for example read-only unless writing is required, a limited set of records).\n2. **Human approval for risky or irreversible actions** such as external emails, deletions and payments. Start with \"draft and approve\" and loosen only with evidence.\n3. **Validate its output.** Check that arguments follow a strict format, values are in allowed ranges and recipients are allowed.\n4. **Treat outside text as untrusted.** An email or web page the agent reads can contain instructions (prompt injection); never let such text grant new powers.\n5. **Limits.** Caps on actions per hour, spend, and number of steps, plus a kill switch.\n6. **Reversibility.** Prefer soft deletes and versioned records so changes can be undone.\n7. **Logging and audit.** Record each decision, tool call and result, so you can investigate.\n8. **Test before launch.** Run it in a sandbox with realistic and adversarial cases, then a limited rollout.\n9. **Monitor** and review samples regularly.\n\n**Example (generic):** A support agent may draft refund replies but cannot send them; a person approves, and refunds above a limit need a second approver.\n\n**Template (fill the blanks from your own work):** \"The situation was ___. The risk I saw was ___. I did ___ first because ___. The result was ___, and I would now change ___.\"",
+  "interviewerIsTesting": "Whether you apply security and reliability thinking to agents: permissions, human approval, injection risk and auditability.",
+  "weakAnswers": [
+    {
+      "answer": "\"Write a strong prompt telling it to be careful.\"",
+      "whyWrong": "Prompts are not guarantees; the model can still err or be tricked, so use hard controls."
+    },
+    {
+      "answer": "\"Give it full access so it can be useful.\"",
+      "whyWrong": "One mistake or injection can do widespread damage."
+    },
+    {
+      "answer": "\"Test it a few times and ship.\"",
+      "whyWrong": "A few good runs do not cover rare or hostile inputs."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What is prompt injection?",
+      "a": "Hidden instructions in text the agent reads that try to make it do something the user did not intend."
+    },
+    {
+      "q": "Which actions need approval?",
+      "a": "Irreversible, external or costly ones, such as sending messages outside the company, deleting data or spending money."
+    },
+    {
+      "q": "How do you roll out safely?",
+      "a": "Sandbox first, then a small group, with approvals on, then widen as logs show good behaviour."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

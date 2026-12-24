@@ -1,0 +1,46 @@
+{
+  "id": "think.after-join-row-count-exactly",
+  "title": "Join returns exactly double the rows",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "debugging",
+    "joins",
+    "data-quality"
+  ],
+  "type": "case",
+  "prompt": "After a join, the **row count is exactly double** what you expected. Walk me through your thinking.",
+  "modelAnswer": "**Exactly 2x suggests each row matched exactly two rows on the other side, so the join key is not unique there.** This is called **fan-out**.\n\n**Steps I would take:**\n1. **Check key uniqueness** on both tables: count rows versus distinct key values. If the right table has two rows per key, that explains it.\n2. **Look at why it has duplicates.** Common reasons: a history table with an old and a current row per customer, two addresses per customer, or the same file loaded twice.\n3. **Check the join condition is complete.** Joining on one column when the real key is two (for example customer and date) matches too many rows.\n4. **Inspect a sample:** pick one key, look at its matches on each side.\n\n**Fixes:**\n- **De-duplicate** or filter to the current row before joining.\n- **Add the missing key column.**\n- **Aggregate** the right table to one row per key first.\n- If duplicates are legitimate, the output grain is different, so make sure downstream sums are not double counted.\n\nThen add a **test** that asserts the key is unique.\n\n**Caveat:** an exact 2x can also come from loading the same source file twice, so check the source too.",
+  "interviewerIsTesting": "Whether you can reason from the symptom (exactly 2x) to the cause (non-unique key) and then verify it.",
+  "weakAnswers": [
+    {
+      "answer": "\"Just add DISTINCT to the output.\"",
+      "whyWrong": "It hides the problem and can remove genuine rows. Find out why the duplicates exist."
+    },
+    {
+      "answer": "\"The database has a bug.\"",
+      "whyWrong": "Joins behave exactly as specified. Duplicate keys are almost always the cause."
+    },
+    {
+      "answer": "Changing to a different join type at random.",
+      "whyWrong": "Inner, left or outer joins change which rows survive, but do not fix duplicate matches."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "Why does this matter for totals?",
+      "a": "Summing a column after fan-out counts each value twice, silently doubling revenue."
+    },
+    {
+      "q": "What if the count were 2.4x rather than 2x?",
+      "a": "Then some keys match once, some twice or more, so look at the distribution of matches per key."
+    },
+    {
+      "q": "How do you guard against it?",
+      "a": "Test that the join key is unique on the side that should be one row per key."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

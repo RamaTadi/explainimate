@@ -1,0 +1,42 @@
+{
+  "id": "think.when-actually-mistake-move-workload",
+  "title": "When is a distributed cluster the wrong move?",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "data-engineering",
+    "scaling",
+    "architecture"
+  ],
+  "type": "first-principles",
+  "prompt": "**When is it actually a mistake to move a workload to a distributed cluster?** Question the assumption that bigger infrastructure is better.",
+  "modelAnswer": "**It is a mistake when the job fits comfortably on one machine, because a cluster adds overhead and complexity without adding benefit.**\n\nFirst principle: spreading work across many machines costs something. Data must be split, moved over the network and combined, and more machines means more things that can fail.\n\nSigns it's the wrong move:\n- **The data is small.** A modern single server can hold and process tens of gigabytes in memory, often more. A cluster's startup and coordination time can make the job *slower*.\n- **The job isn't parallel.** If each step needs the previous result, extra machines sit idle.\n- **Heavy shuffling.** Joins and sorts that move lots of data between machines are limited by the network, not by CPU count.\n- **Team cost.** Clusters need monitoring, tuning and people who understand them. A simple script is easier to debug and rerun.\n- **Money.** Idle clusters still cost; the bill can exceed the problem's value.\n\nA sensible approach:\n1. Measure: data size, runtime, bottleneck (CPU, memory, disk?).\n2. Try cheap fixes: better indexes, filtering early, a larger single machine, efficient file formats.\n3. Move to a cluster when data truly exceeds one machine, growth is steep, or the job is naturally parallel and time-critical.\n\nCaveat: if data is growing fast or must be processed within strict deadlines, planning for distribution early can be wise. The point is to decide from measurements, not fashion.",
+  "interviewerIsTesting": "Whether you resist 'scale by default' and reason from costs, bottlenecks and measurement.",
+  "weakAnswers": [
+    {
+      "answer": "\"Always use a cluster so you're future-proof.\"",
+      "whyWrong": "Pays real complexity and cost now for an uncertain future need."
+    },
+    {
+      "answer": "\"Clusters are slow, never use them.\"",
+      "whyWrong": "Overcorrects; some workloads genuinely need distribution."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "How would you decide a single machine is enough?",
+      "a": "Check data size against memory and disk, profile the job to find the bottleneck, and test it on one machine at realistic volume."
+    },
+    {
+      "q": "What is a shuffle and why is it expensive?",
+      "a": "Moving data between machines so related rows end up together; it uses network and disk and often dominates runtime."
+    },
+    {
+      "q": "When would you definitely scale out?",
+      "a": "When data or compute needs exceed one machine, or reliability and deadlines require running in parallel."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

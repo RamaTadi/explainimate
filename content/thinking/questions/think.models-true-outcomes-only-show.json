@@ -1,0 +1,42 @@
+{
+  "id": "think.models-true-outcomes-only-show",
+  "title": "Monitoring a model when outcomes arrive 3 months later",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 4,
+  "tags": [
+    "monitoring",
+    "model-drift",
+    "mlops"
+  ],
+  "type": "first-principles",
+  "prompt": "Your model's true outcomes only show up **three months later**. How can you tell whether it is still working well in the meantime?",
+  "modelAnswer": "**Watch the things you can see now: the inputs, the predictions, and early signals that correlate with the final outcome. Then confirm with real outcomes as they arrive.**\n\nChecks available immediately:\n1. **Input drift**: compare today's feature values with training data (averages, ranges, share of missing values, category mix). A big shift means the model sees a world it wasn't trained on.\n2. **Prediction drift**: has the distribution of scores changed? If it suddenly predicts \"high risk\" for twice as many cases, ask why.\n3. **Data pipeline health**: nulls, delays, schema changes, broken feeds. Many failures are plumbing, not modelling.\n4. **Early proxies**: faster signals linked to the outcome (a missed first payment as a hint of later default; early returns, complaints).\n5. **Spot checks**: have experts review a small sample.\n6. **Business metrics** that should move if the model works.\n\nChecks as outcomes arrive:\n- **Delayed evaluation**: score the cohort from three months ago now; track accuracy by month of prediction.\n- **Holdout group** that is not influenced by the model, for a fair comparison.\n\nSet alert thresholds and decide in advance what happens (investigate, retrain, fall back to a simple rule).\n\nCaveat: drift detection is a *warning*, not proof of worse performance; some shifts don't hurt, and some harm happens without visible drift.",
+  "interviewerIsTesting": "Whether you know how to monitor without ground truth and separate early warnings from confirmation.",
+  "weakAnswers": [
+    {
+      "answer": "\"Wait three months and then check.\"",
+      "whyWrong": "Leaves the business exposed to problems for a quarter."
+    },
+    {
+      "answer": "\"Accuracy dashboard.\"",
+      "whyWrong": "Accuracy can't be computed without outcomes, which is the whole difficulty."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What is data drift vs concept drift?",
+      "a": "Data drift: inputs change. Concept drift: the relationship between inputs and outcome changes, which is harder to see without outcomes."
+    },
+    {
+      "q": "What is a proxy metric?",
+      "a": "A quicker, observable signal that tends to move with the final outcome."
+    },
+    {
+      "q": "What would you do if drift is detected?",
+      "a": "Investigate the cause, check the pipeline, compare early proxies, and consider retraining or a fallback."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

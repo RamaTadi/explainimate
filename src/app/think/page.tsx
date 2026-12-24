@@ -11,6 +11,7 @@ const TYPES = [
   { type: 'explain-simply', blurb: 'Explain a technical idea to someone with no background — without losing the truth.' },
   { type: 'first-principles', blurb: 'Trick questions that collapse once you reason from what the thing is for.' },
   { type: 'estimation', blurb: 'Business sense: anchor on how money and people actually behave.' },
+  { type: 'experience', blurb: 'Questions about how you work: reviewing, mentoring, debugging, deciding, and evaluating — answer from your own experience.' },
   { type: 'case', blurb: 'Open problems: structure, prioritize, quantify, recommend.' },
 ] as const;
 

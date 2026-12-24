@@ -94,7 +94,7 @@ export const questionItemSchema = z
   .strict();
 export type QuestionItem = z.infer<typeof questionItemSchema>;
 
-export const thinkingTypeSchema = z.enum(['explain-simply', 'first-principles', 'estimation', 'case']);
+export const thinkingTypeSchema = z.enum(['explain-simply', 'first-principles', 'estimation', 'case', 'experience']);
 export type ThinkingType = z.infer<typeof thinkingTypeSchema>;
 
 export const thinkingItemSchema = z

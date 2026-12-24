@@ -1,0 +1,46 @@
+{
+  "id": "think.only-1-200-patients-has",
+  "title": "Why a 99.5%-accurate 'everyone is healthy' model fails",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 2,
+  "tags": [
+    "imbalanced-data",
+    "accuracy",
+    "metrics"
+  ],
+  "type": "explain-simply",
+  "prompt": "Only **1 in 200 patients** has a condition and a model says 'healthy' for everyone, scoring **99.5% accuracy**. A manager wants to ship it. What do you tell them?",
+  "modelAnswer": "**Do not ship it: it never finds a single sick patient. Its 99.5% only reflects that most people are healthy.**\n\nThe arithmetic: out of 1,000 patients, 5 are sick and 995 are healthy. Saying 'healthy' to everyone is right 995 times: 99.5%. It also misses **all 5** sick patients, so the share of sick patients it finds (called **recall** or sensitivity) is **0%**.\n\n> \"The model does nothing useful. A coin flip weighted toward 'healthy' would score nearly as well. The headline number hides the only thing we care about, which is finding the sick.\"\n\n**What to ask for instead:**\n\n- Of the people who are actually sick, how many did we find (recall)?\n- Of the people we flagged, how many were truly sick (precision)?\n- What is the cost of a missed case compared with an unnecessary follow-up test? Missing a serious illness is usually far worse.\n\n**The fix:** a **baseline** (always say 'healthy') shows the score to beat. Then pick metrics for the rare class and set the flag cut-off to reflect the costs.\n\n**Be constructive:** \"The model has promise if it can find even 4 of the 5, with an acceptable number of false alarms. Let's test that.\"",
+  "interviewerIsTesting": "Whether you can challenge a flattering headline metric with simple arithmetic and propose better measures.",
+  "weakAnswers": [
+    {
+      "answer": "\"99.5% is great, ship it.\"",
+      "whyWrong": "Accepts the number at face value without asking what it measures."
+    },
+    {
+      "answer": "\"Accuracy is a bad metric.\"",
+      "whyWrong": "Too blunt. The problem is accuracy on rare events; the answer needs a replacement and a reason."
+    },
+    {
+      "answer": "\"We need to balance the classes with SMOTE.\"",
+      "whyWrong": "Jumps to a technique before explaining the issue to the manager."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What baseline should the model beat?",
+      "a": "The 'always healthy' predictor at 99.5%, judged on how many sick patients it finds, not accuracy."
+    },
+    {
+      "q": "Is a false alarm or a miss worse here?",
+      "a": "Usually a miss, because a sick patient goes untreated. The cut-off should reflect that, accepting more false alarms for higher recall."
+    },
+    {
+      "q": "How would you present results to the manager?",
+      "a": "A small table of 1,000 patients: how many sick found, how many missed, how many false alarms."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

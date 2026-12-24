@@ -43,7 +43,7 @@ Prerequisites must exist and be acyclic; the queue won't introduce an item befor
 
 ## Questions and thinking items
 
-Question JSON: `prompt`, `answer` (markdown), `strongAnswerCovers[]` (≥2), `commonWrongAnswers[{answer, whyWrong}]` (≥1), `followUps[{q, a}]`, `relatedConcepts[]`. Thinking JSON (in `content/thinking/questions/`): `type` (`explain-simply` | `first-principles` | `estimation` | `case`), `prompt`, `modelAnswer`, `interviewerIsTesting`, `weakAnswers[]`, `followUps[]` (≥1). A thinking item that genuinely needs visuals is authored as a concept folder in `content/thinking/concepts/`.
+Question JSON: `prompt`, `answer` (markdown), `strongAnswerCovers[]` (≥2), `commonWrongAnswers[{answer, whyWrong}]` (≥1), `followUps[{q, a}]`, `relatedConcepts[]`. Thinking JSON (in `content/thinking/questions/`): `type` (`explain-simply` | `first-principles` | `estimation` | `case` | `experience`), `prompt`, `modelAnswer`, `interviewerIsTesting`, `weakAnswers[]`, `followUps[]` (≥1). A thinking item that genuinely needs visuals is authored as a concept folder in `content/thinking/concepts/`.
 
 ## Validation (`npm run lint:content`)
 

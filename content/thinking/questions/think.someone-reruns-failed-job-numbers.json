@@ -1,0 +1,46 @@
+{
+  "id": "think.someone-reruns-failed-job-numbers",
+  "title": "Designing jobs so reruns do not double the numbers",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "idempotency",
+    "data-pipelines",
+    "reliability"
+  ],
+  "type": "experience",
+  "prompt": "Someone reruns a failed job and the numbers double. **How would you design jobs so reruns are safe, and what would you check in an existing one?**",
+  "modelAnswer": "**Make every job idempotent: running it once or five times gives the same final result.**\n\nHow to design it:\n- **Replace, don't append.** Write output for a defined slice (say one day) by deleting that slice and inserting it again in a single transaction, or overwrite that partition.\n- **Use upserts with a unique key** (update if the key exists, else insert), so repeats overwrite the same row.\n- **Make runs parameterised by date**, not \"now\", so a rerun for 5 March processes 5 March again.\n- **Write to a temporary place, then swap** so a half-finished run never leaves partial data.\n- **Record run status** so you know what finished.\n\nWhat to check in an existing job:\n1. Does it plain `INSERT` or append files? (the likely culprit)\n2. Does it use today's date inside the code instead of a passed-in date?\n3. Is there a unique key or constraint that would reject duplicates?\n4. What happens if it fails halfway: partial rows left behind?\n5. Does it call something with side effects, like sending a message or charging a card? Those need their own duplicate guard.\n\n**Example (generic):** A daily revenue job appends rows. Change it to delete the day's rows and insert them again in one transaction; rerunning now gives identical totals.\n\n**Template (fill the blanks from your own work):** \"The situation was ___. The risk I saw was ___. I did ___ first because ___. The result was ___, and I would now change ___.\"",
+  "interviewerIsTesting": "Whether you can turn a real failure into a design principle (idempotency) and know concrete things to inspect.",
+  "weakAnswers": [
+    {
+      "answer": "\"Tell people not to rerun jobs.\"",
+      "whyWrong": "Failures and reruns are normal; the system should tolerate them."
+    },
+    {
+      "answer": "\"Just remove the duplicates afterwards.\"",
+      "whyWrong": "Cleanup is manual and error-prone, and others may read doubled numbers meanwhile."
+    },
+    {
+      "answer": "\"Add a unique constraint and ignore errors.\"",
+      "whyWrong": "Helps, but silently ignoring failures can hide missing or wrong data."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What does idempotent mean in plain words?",
+      "a": "Doing it again changes nothing beyond the first time, like pressing a lift button twice."
+    },
+    {
+      "q": "How does a job that sends emails stay safe on rerun?",
+      "a": "Store which messages were sent, keyed by a unique ID, and skip those already sent."
+    },
+    {
+      "q": "How would you find if data is already doubled?",
+      "a": "Group by the business key and count; any key appearing more than once indicates duplicates."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

@@ -1,0 +1,42 @@
+{
+  "id": "think.why-people-insist-rerunning-data",
+  "title": "Why re-running a data job should not change the result",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 2,
+  "tags": [
+    "idempotency",
+    "data-engineering",
+    "reliability"
+  ],
+  "type": "first-principles",
+  "prompt": "**Why do people insist that rerunning a data job twice should not change the result?** What real incident would happen otherwise?",
+  "modelAnswer": "**Because jobs fail and get re-run all the time. If a rerun changes the outcome, every retry risks corrupting data. A job that gives the same result however many times it runs is called *idempotent*.**\n\nWhy reruns happen: a server crashes halfway, the network drops, a scheduler retries automatically, or someone fixes a bug and reprocesses old days.\n\nIncident without it (generic example): a nightly job *adds* the day's sales to a totals table. It fails after finishing most of the work, the scheduler retries, and now yesterday's sales are counted twice. Reports show doubled revenue, a manager makes a decision on it, and someone spends days finding out which rows are duplicated. Another: a job sends customer emails and, when retried, sends them again.\n\nHow to make jobs safe to rerun:\n- **Replace, don't append**: overwrite that day's partition, or delete-then-insert for the same date range.\n- **Upsert** (update if exists, insert if not) keyed by a unique ID.\n- **Write to a temporary place** and swap in only when complete.\n- **Deduplicate** using unique keys.\n- For side effects (emails, payments), record what's been sent and check first.\n\nCaveat: some actions (charging a card) need extra protection, such as a unique request key, because they can't simply be 'overwritten'.",
+  "interviewerIsTesting": "Whether you reason from failure and retries to design requirements and can give a concrete incident.",
+  "weakAnswers": [
+    {
+      "answer": "\"It's a best practice.\"",
+      "whyWrong": "Gives no reason or example."
+    },
+    {
+      "answer": "\"Jobs shouldn't fail.\"",
+      "whyWrong": "Failures are normal; the design must tolerate them."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What is an upsert?",
+      "a": "An operation that updates a row if its key exists and inserts it otherwise."
+    },
+    {
+      "q": "How do you make a daily load idempotent?",
+      "a": "Overwrite the whole day's partition each run, so a rerun produces the same data."
+    },
+    {
+      "q": "How do you handle a rerun that sends emails?",
+      "a": "Keep a log of sent messages keyed by recipient and message, and skip those already sent."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

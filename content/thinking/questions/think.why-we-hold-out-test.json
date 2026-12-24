@@ -1,0 +1,38 @@
+{
+  "id": "think.why-we-hold-out-test",
+  "title": "Why hold out a test set at all?",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 1,
+  "tags": [
+    "generalization",
+    "machine-learning",
+    "evaluation"
+  ],
+  "type": "first-principles",
+  "prompt": "Why do we hold out a test set at all? What exactly would go wrong if we evaluated **on the data we trained on**?",
+  "modelAnswer": "**Because a model that is graded on questions it has already seen will look better than it really is, and you want to know how it behaves on things it has *not* seen.**\n\nThink of a student who gets the exam paper a week ahead and memorises the answers. A full-marks result says nothing about whether they understand the subject.\n\nA model can do the same. It has many adjustable settings, so given enough of them it can learn the training examples *including their random quirks and mistakes* (this is called **overfitting**). On the training data it then scores very well, but on new data, which is what we actually care about, it does worse.\n\n**What goes wrong if you evaluate on training data:**\n- The score is **too optimistic**, sometimes close to perfect.\n- You can't tell a model that learned real patterns from one that memorised.\n- You may pick the wrong model, the most complex one, because it \"wins\" on training data.\n- You find out about the problem only after launch, with real users.\n\n**The fix:** keep a slice of data the model never learns from, and score it once at the end. That score estimates real-world performance.\n\n**Practical details:**\n- Use a separate **validation set** (or cross-validation) for choosing settings. Otherwise, tuning against the test set slowly turns it into training data.\n- The split should mimic reality: for forecasting, test on *later* dates than training.\n- Avoid leakage: the same customer or near-duplicate rows shouldn't appear on both sides.",
+  "interviewerIsTesting": "Whether you understand that the goal is an honest estimate of future performance, and know the traps (tuning on test data, leakage).",
+  "weakAnswers": [
+    {
+      "answer": "\"To make the model more accurate.\"",
+      "whyWrong": "The test set does not improve the model; it only measures it honestly."
+    },
+    {
+      "answer": "\"Training accuracy is enough if it's high.\"",
+      "whyWrong": "High training accuracy can come from memorising, so it can't show how the model handles new data."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What's the difference between validation and test sets?",
+      "a": "Validation is used repeatedly to choose models and settings; the test set is used once at the end so its score stays unbiased."
+    },
+    {
+      "q": "How would you split data for a forecasting problem?",
+      "a": "By time: train on the past and test on the future, so you never use future information."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

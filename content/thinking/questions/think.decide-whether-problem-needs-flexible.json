@@ -1,0 +1,42 @@
+{
+  "id": "think.decide-whether-problem-needs-flexible",
+  "title": "AI agent or fixed workflow: how do you decide?",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "agents",
+    "architecture",
+    "trade-offs"
+  ],
+  "type": "experience",
+  "prompt": "How do you decide whether a problem needs a **flexible AI agent** or just a **fixed sequence of steps** with one or two model calls?",
+  "modelAnswer": "**My default is the simplest thing that works: a fixed workflow, and I upgrade to an agent only when the steps genuinely cannot be known in advance.**\n\nAn *agent* is a model that decides its own next step (which tool to call, whether to retry, when to stop). A *workflow* is a fixed path you wrote, where the model is called at set points.\n\nQuestions I ask:\n\n- **Can I write the steps down?** If a person could follow the same checklist every time, use a workflow.\n- **Does the path depend on what is found along the way?** Open-ended research or debugging, where each result changes the next move, favours an agent.\n- **What does a mistake cost?** Workflows are predictable and easy to test; agents can wander, loop, or take a wrong action.\n- **Latency and cost:** each agent decision is another model call, so it is slower and pricier.\n- **Can I check the output?** Agents need strong evaluation and guardrails (limits on steps, permitted tools, human approval for risky actions).\n\n**Worked example:** \"Summarise a support email and tag it\" is a fixed two-call workflow: summarise, then classify. \"Investigate why this customer's order failed\" may need an agent that checks several systems, depending on findings.\n\n**Middle path:** a workflow with one small flexible step (e.g. a routing decision) often gives most of the benefit with little risk.\n\n**Caveat:** start with the workflow, measure where it fails, and add flexibility only there.\n\n**Your turn (fill from your own work):** \"In [project], the situation was [___]. I checked [___] first, decided [___], and the result was [___].\" Use only things you really did; if you haven't done this yet, say how you *would* approach it.",
+  "interviewerIsTesting": "Whether you resist hype and choose by predictability, cost and risk instead of novelty.",
+  "weakAnswers": [
+    {
+      "answer": "\"Always use an agent, it is more powerful.\"",
+      "whyWrong": "More power means more cost, latency and unpredictable behaviour; unnecessary when steps are known."
+    },
+    {
+      "answer": "\"Agents are unreliable, never use them.\"",
+      "whyWrong": "Some tasks truly are open-ended and a fixed path cannot handle them."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "How do you limit an agent's risk?",
+      "a": "Cap steps and spend, restrict tools, log every action, and require human approval for irreversible actions."
+    },
+    {
+      "q": "How do you test each option?",
+      "a": "Workflows: test each step. Agents: run many scenarios and score outcomes, since paths vary."
+    },
+    {
+      "q": "When would you move a workflow to an agent?",
+      "a": "When evidence shows many cases needing branching the fixed path cannot cover."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

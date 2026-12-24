@@ -1,0 +1,38 @@
+{
+  "id": "think.have-built-llm-feature-no",
+  "title": "Is LLM version two better than one, with no labels?",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "llm-evaluation",
+    "evaluation",
+    "genai"
+  ],
+  "type": "first-principles",
+  "prompt": "You have built an LLM feature with **no labelled answers**. How do you decide whether version two is better than version one?",
+  "modelAnswer": "**Build a small, trusted yardstick yourself, then compare the two versions side by side on it.** (LLM = large language model.)\n\n1. **Collect real inputs.** Pull 50–200 real or realistic requests, covering common cases and known hard ones. This is your evaluation set, and it stays fixed.\n2. **Write down what \"good\" means** in 3–5 plain criteria: is it correct, does it follow instructions, is it the right length and tone, does it avoid making things up?\n3. **Compare, don't score.** Show a reviewer both answers side by side, in random order and unnamed, and ask which is better. People are far more consistent at picking a winner than at giving a 1–10 mark. Report the win rate, e.g. \"v2 won 64 of 100\".\n4. **Scale with a judge model, carefully.** A second LLM can compare answers using your written criteria. First check it against human picks on a sample; if it agrees most of the time, use it for the rest.\n5. **Add cheap automatic checks:** valid format, length limits, required fields, banned phrases, answers that cite only the supplied text.\n6. **Watch live signals** once shipped: thumbs, edits users make to the output, retries, abandonment.\n\nKeep everything else equal (same prompts and settings) so only the version changes. With about 100 comparisons, a 55/45 split is within noise; a 70/30 split is meaningful.\n\n**Caveat:** the set must reflect real use, and you should re-read the losses. The cases where v2 loses often matter more than the average.",
+  "interviewerIsTesting": "Whether you can create a measurement when none exists, and know the weaknesses (noise, judge bias, unrepresentative samples).",
+  "weakAnswers": [
+    {
+      "answer": "\"Read a few outputs and see which feels better.\"",
+      "whyWrong": "Too few samples and your own bias; it can't show whether the difference is real or luck."
+    },
+    {
+      "answer": "\"Ask the LLM to rate each answer 1-10.\"",
+      "whyWrong": "Unchecked scores are noisy and favour long, confident-sounding answers; the judge needs validating against humans."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What biases can a judge model have?",
+      "a": "It can prefer longer answers, prefer the answer shown first, or prefer text written in its own style. Randomise order and check against human picks."
+    },
+    {
+      "q": "How would you stop v2 from silently breaking old cases?",
+      "a": "Keep a fixed regression set of past failures and good cases, and run it on every new version."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

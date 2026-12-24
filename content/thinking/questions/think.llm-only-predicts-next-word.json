@@ -1,0 +1,42 @@
+{
+  "id": "think.llm-only-predicts-next-word",
+  "title": "Why next-word prediction looks like reasoning",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "llm",
+    "reasoning",
+    "limitations"
+  ],
+  "type": "first-principles",
+  "prompt": "An LLM only predicts the next word. **Why does that simple task produce answers that look like reasoning**, and where would you expect it to break?",
+  "modelAnswer": "**To predict the next word well across enormous amounts of text, the model must pick up facts, grammar, and the patterns of how arguments and calculations are written. Reasoning-like behaviour is a by-product.**\n\nWhy it looks like reasoning:\n- Text contains explanations, step-by-step solutions and cause-and-effect. Predicting what comes next in them rewards learning those structures.\n- The model produces words one at a time, and each new word is fed back in. Writing out steps (\"first... then...\") gives it working space, so a later step can depend on earlier ones.\n\nWhere it breaks:\n- **Exact calculation**: long arithmetic or counting letters can fail since it predicts plausible digits rather than computing.\n- **Made-up facts (hallucination)**: when it lacks the fact, a fluent but wrong answer is still a likely-sounding continuation.\n- **Unusual problems**: puzzles that differ from patterns in its training text.\n- **Long chains**: an early slip carries through everything after it.\n- **Knowing what it doesn't know**: fluent tone isn't a sign of correctness.\n- **Fresh information**: it only knows its training data unless given tools or documents.\n\nMitigations: let it call a calculator or search, give it source documents, ask for step-by-step work, and verify outputs on important tasks.\n\nCaveat: whether this counts as 'real' reasoning is debated. Safe stance: it is useful, pattern-driven and fallible, so test it rather than trust it.",
+  "interviewerIsTesting": "Whether you can explain emergent behaviour from the training objective and name realistic failure modes without hype or dismissal.",
+  "weakAnswers": [
+    {
+      "answer": "\"It just autocompletes, so it can't reason at all.\"",
+      "whyWrong": "Ignores that predicting text well requires learning structure; too dismissive."
+    },
+    {
+      "answer": "\"It thinks like a human.\"",
+      "whyWrong": "Overclaims; it has no guarantee of correctness and fails in non-human ways."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "Why does asking for step-by-step work help?",
+      "a": "Each written step becomes input for the next, giving the model more room to compute."
+    },
+    {
+      "q": "How do you reduce hallucinations?",
+      "a": "Supply trusted documents, require citations, use tools, and verify key facts."
+    },
+    {
+      "q": "Give a task where you'd not trust it alone.",
+      "a": "Exact arithmetic on large numbers, or legal or medical facts without checking."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

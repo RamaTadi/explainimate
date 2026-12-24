@@ -1,0 +1,42 @@
+{
+  "id": "think.roughly-30-one-important-column",
+  "title": "30% of an important column is missing: what do you do?",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "missing-data",
+    "data-quality",
+    "clarifying-questions"
+  ],
+  "type": "experience",
+  "prompt": "Roughly **30% of one important column is missing**. How do you decide what to do, and what questions do you ask first?",
+  "modelAnswer": "**First I find out *why* it is missing, because the right fix depends on the cause, not on a default recipe.**\n\nQuestions I ask first:\n\n- **Why is it blank?** A broken data feed, an optional form field, or \"not applicable\" (e.g. a spouse's name for a single person)?\n- **Is it random or patterned?** Missing only for new users, one region, or one time window? Patterned gaps can bias results.\n- **Could the blank itself carry meaning?** A missing income might mean \"declined to share\", which can be informative.\n- **Can the true value be recovered** from the source system or another table?\n- **How will the column be used?** A report, a model, or a decision with money attached?\n\nOptions after that:\n\n1. **Fix at the source** if it is a bug; the best repair is real data.\n2. **Drop rows** only if missingness is small and random; 30% is a lot to throw away.\n3. **Fill (impute)** with median/mode, or predict from other columns, and add a \"was missing\" flag so the model can use it.\n4. **Keep \"missing\" as its own category** when blanks mean something.\n5. **Drop the column** if it is weak and fixing it costs more than it gives.\n\n**Worked example:** 30% of \"delivery time\" is blank. If those are orders not yet delivered, filling with an average would be wrong; they should be excluded or treated as still in progress.\n\n**Caveat:** whatever I choose, I test how results change with and without the fix and tell stakeholders about the assumption.\n\n**Your turn (fill from your own work):** \"In [project], the situation was [___]. I checked [___] first, decided [___], and the result was [___].\" Use only things you really did; if you haven't done this yet, say how you *would* approach it.",
+  "interviewerIsTesting": "Whether you investigate causes before reaching for a quick fill, and ask clarifying questions like a careful analyst.",
+  "weakAnswers": [
+    {
+      "answer": "\"Just fill with the mean.\"",
+      "whyWrong": "Ignores why it is missing; can distort the spread and hide patterns, especially at 30%."
+    },
+    {
+      "answer": "\"Delete all rows with blanks.\"",
+      "whyWrong": "Throws away nearly a third of the data and can bias the sample if missingness is not random."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "How do you check if missingness is random?",
+      "a": "Compare other columns between missing and non-missing rows; large differences suggest a pattern."
+    },
+    {
+      "q": "Why add a 'was missing' flag?",
+      "a": "So the model or analyst can learn from the fact it was blank, which is sometimes the signal."
+    },
+    {
+      "q": "What if the column is the target you predict?",
+      "a": "Rows without the target cannot be used for supervised training; investigate why labels are absent before dropping them."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

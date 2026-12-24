@@ -1,0 +1,46 @@
+{
+  "id": "think.daily-revenue-jumps-10x-overnight",
+  "title": "Daily revenue jumps 10x overnight: what to check",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "debugging",
+    "data-quality",
+    "prioritisation"
+  ],
+  "type": "case",
+  "prompt": "Daily revenue jumps **10x overnight** with no campaign. Before celebrating, what are you checking and in what order?",
+  "modelAnswer": "**Assume the data is wrong until proven otherwise. Check cheapest and most likely causes first.**\n\n1. **Is the number real or a pipeline problem?** Look for duplicated rows (a load that ran twice), a changed currency or unit (cents vs whole units), a test or internal transaction included, or a late data backfill landing on one day.\n2. **Has the definition changed?** A new column, filter, or time zone shift can move a whole day's revenue into another.\n3. **Is it concentrated?** Split by product, region, channel and customer. If one order or one customer is 90% of it, it is likely one huge or erroneous order.\n4. **Is it consistent with other numbers?** Orders, visitors and payments should rise too. Revenue up 10x with orders flat points to a price or unit error.\n5. **Confirm with an independent source:** the payment provider's totals or bank deposits.\n6. **Only then look for business causes:** a viral mention, a bulk purchase, a pricing bug that gave huge quantities.\n\n**Caveat:** a pricing bug is both a data issue and a real business issue, so alert the right owner quickly.\n\nAfter fixing, add an automated check that flags big day-over-day jumps.",
+  "interviewerIsTesting": "Whether your instinct is to doubt a surprising number and check data quality before building a story around it.",
+  "weakAnswers": [
+    {
+      "answer": "\"Great, let's find which campaign worked.\"",
+      "whyWrong": "The question says no campaign, and a jump that large is far more often an error."
+    },
+    {
+      "answer": "Checking everything at once with no order.",
+      "whyWrong": "Without order you waste time. Start with the cheap, likely causes."
+    },
+    {
+      "answer": "Only looking at the dashboard.",
+      "whyWrong": "A dashboard shows the same possibly broken data, so you need an independent source."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What single split is most useful?",
+      "a": "Revenue by order, to see if a few records dominate."
+    },
+    {
+      "q": "How could you prevent this in future?",
+      "a": "Automated anomaly alerts and data tests such as duplicate-row and range checks."
+    },
+    {
+      "q": "What if it is real?",
+      "a": "Then find out why so it can be repeated, and check the stock and systems can cope."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

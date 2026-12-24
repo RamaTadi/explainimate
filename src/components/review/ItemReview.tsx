@@ -10,6 +10,7 @@ import { RatingBar } from './RatingBar';
 export const THINKING_LABEL: Record<string, string> = {
   'explain-simply': 'Explain it simply',
   'first-principles': 'First principles',
+  experience: 'Experience and judgment',
   estimation: 'Business sense · estimation',
   case: 'Open case',
 };
