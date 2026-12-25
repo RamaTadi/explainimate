@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { BRAND_NAME, BRAND_SHORT } from '@/lib/brand';
+import { BRAND_NAME } from '@/lib/brand';
 import { usePathname } from 'next/navigation';
 import type { CSSProperties, ReactNode } from 'react';
 import { useProgress } from '@/lib/progress/context';
@@ -19,11 +19,12 @@ const NAV = [
 export function BrandMark() {
   return (
     <svg className="brand-mark" viewBox="0 0 24 24" aria-hidden>
-      <path d="M5 8h14" style={{ fill: 'none', stroke: 'var(--c-ink)', strokeWidth: 1.8, strokeLinecap: 'round' }} />
-      <path d="M19 11.5C19 20 5 20 5 12.5M2.8 14.6L5 12l2.2 2.6" style={{ fill: 'none', stroke: 'var(--c-ink)', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }} />
-      <circle cx="5" cy="8" r="2.4" style={{ fill: 'var(--c-ink)' }} />
-      <circle cx="12" cy="8" r="2.4" style={{ fill: 'var(--c-ink)' }} />
-      <circle cx="19" cy="8" r="2.6" style={{ fill: 'var(--c-accent)' }} />
+      <path d="M5 17.5h14" style={{ fill: 'none', stroke: 'var(--c-ink)', strokeWidth: 2.2, strokeLinecap: 'round' }} />
+      <path d="M19 14V8.8Q19 5.5 15.7 5.5H8.3Q5 5.5 5 8.8V10.5" style={{ fill: 'none', stroke: 'var(--c-ink)', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }} />
+      <path d="M1.9 10.2h6.2L5 14.6z" style={{ fill: 'var(--c-ink)', stroke: 'var(--c-ink)', strokeWidth: 1, strokeLinejoin: 'round' }} />
+      <circle cx="5" cy="18" r="3" style={{ fill: 'var(--c-ink)' }} />
+      <circle cx="12" cy="18" r="3" style={{ fill: 'var(--c-ink)' }} />
+      <circle cx="19" cy="18" r="3.2" style={{ fill: 'var(--c-accent)' }} />
     </svg>
   );
 }
@@ -39,8 +40,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="topbar-inner">
           <Link href="/" className="brand" aria-label={`${BRAND_NAME} home`}>
             <BrandMark />
-            <span className="brand-name brand-full">{BRAND_NAME}</span>
-            <span className="brand-name brand-short" aria-hidden>{BRAND_SHORT}</span>
+            <span className="brand-name">{BRAND_NAME}</span>
           </Link>
           <nav className="nav" aria-label="Main">
             {NAV.map((n) => (
