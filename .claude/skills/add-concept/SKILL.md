@@ -1,6 +1,6 @@
 ---
 name: add-concept
-description: Scaffold a new Explainimate concept folder (or question / thinking item, or a new domain) with a permanent ID and validate it. Use when the user asks to add a concept, question, thinking item or domain.
+description: Scaffold a new Backward Propagation concept folder (or question / thinking item, or a new domain) with a permanent ID and validate it. Use when the user asks to add a concept, question, thinking item or domain.
 ---
 
 # Add a concept / question / domain

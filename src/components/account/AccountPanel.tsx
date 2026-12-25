@@ -166,7 +166,7 @@ export function AccountPanel() {
       <header>
         <p className="eyebrow">Account</p>
         <h1 className="h1">{tab === 'login' ? 'Welcome back' : tab === 'recover' ? 'Recover your account' : 'Save your progress'}</h1>
-        <p className="lede">You can use Explainimate as a guest forever — progress stays in this browser. An account syncs it across your phone, iPad and laptop.</p>
+        <p className="lede">You can use Backward Propagation as a guest forever — progress stays in this browser. An account syncs it across your phone, iPad and laptop.</p>
       </header>
       {!accountsEnabled && (
         <div className="notice notice-info">Accounts aren’t configured on this deployment yet (no database). Guest mode works fully; export your progress from Settings to keep a backup.</div>

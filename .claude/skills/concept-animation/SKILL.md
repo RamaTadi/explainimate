@@ -1,6 +1,6 @@
 ---
 name: concept-animation
-description: House-style recipe for authoring an Explainimate concept's long-form chaptered visual lesson (explanation, recall prompts and animation chapters) with a quality checklist. Use whenever writing or substantially rewriting a lesson under content/<domain>/concepts/<id>/.
+description: House-style recipe for authoring a Backward Propagation concept's long-form chaptered visual lesson (explanation, recall prompts and animation chapters) with a quality checklist. Use whenever writing or substantially rewriting a lesson under content/<domain>/concepts/<id>/.
 ---
 
 # Authoring a concept lesson (house style)

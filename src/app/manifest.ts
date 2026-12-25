@@ -1,9 +1,10 @@
 import type { MetadataRoute } from 'next';
+import { BRAND_NAME, BRAND_SHORT } from '@/lib/brand';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Explainimate',
-    short_name: 'Explainimate',
+    name: BRAND_NAME,
+    short_name: BRAND_SHORT,
     description: 'Interview prep with long-form animated visual lessons, active recall and spaced repetition.',
     start_url: '/today',
     scope: '/',

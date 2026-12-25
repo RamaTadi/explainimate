@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useProgress } from '@/lib/progress/context';
 import type { DayCount } from '@/lib/progress/types';
+import { BRAND_TAGLINE } from '@/lib/brand';
 import { PageHeader } from './PageHeader';
 import { StarCount } from './StarCount';
 import { useDomainProgress } from '@/lib/progress/useDomainProgress';
@@ -58,7 +59,7 @@ export function Dashboard() {
 
   return (
     <div className="home stack-lg">
-      <PageHeader title="See it move. Remember it for good.">
+      <PageHeader title={`${BRAND_TAGLINE}.`}>
         <Link className="btn btn-accent" href="/today">
           {ready && stats ? (stats.due + stats.fresh > 0 ? `Start today’s session · ${stats.due + stats.fresh}` : 'Open today') : 'Start today’s session'}
         </Link>

@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { BRAND_NAME, BRAND_SHORT } from '@/lib/brand';
 import { usePathname } from 'next/navigation';
 import type { CSSProperties, ReactNode } from 'react';
 import { useProgress } from '@/lib/progress/context';
@@ -18,9 +19,11 @@ const NAV = [
 export function BrandMark() {
   return (
     <svg className="brand-mark" viewBox="0 0 24 24" aria-hidden>
-      <rect x="1.5" y="1.5" width="21" height="21" rx="6" style={{ fill: 'none', stroke: 'var(--c-ink)', strokeWidth: 1.8 }} />
-      <path d="M7 15.5l3.2-7 3.3 7M8.2 13h4.1" style={{ fill: 'none', stroke: 'var(--c-ink)', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }} />
-      <circle cx="17" cy="9" r="2" style={{ fill: 'var(--c-accent)' }} />
+      <path d="M5 8h14" style={{ fill: 'none', stroke: 'var(--c-ink)', strokeWidth: 1.8, strokeLinecap: 'round' }} />
+      <path d="M19 11.5C19 20 5 20 5 12.5M2.8 14.6L5 12l2.2 2.6" style={{ fill: 'none', stroke: 'var(--c-ink)', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }} />
+      <circle cx="5" cy="8" r="2.4" style={{ fill: 'var(--c-ink)' }} />
+      <circle cx="12" cy="8" r="2.4" style={{ fill: 'var(--c-ink)' }} />
+      <circle cx="19" cy="8" r="2.6" style={{ fill: 'var(--c-accent)' }} />
     </svg>
   );
 }
@@ -34,9 +37,10 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="shell">
       <header className="topbar">
         <div className="topbar-inner">
-          <Link href="/" className="brand" aria-label="Explainimate home">
+          <Link href="/" className="brand" aria-label={`${BRAND_NAME} home`}>
             <BrandMark />
-            <span>Explainimate</span>
+            <span className="brand-name brand-full">{BRAND_NAME}</span>
+            <span className="brand-name brand-short" aria-hidden>{BRAND_SHORT}</span>
           </Link>
           <nav className="nav" aria-label="Main">
             {NAV.map((n) => (

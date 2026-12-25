@@ -12,7 +12,7 @@ python | py.slots                  | __slots__                              | me
 
 ## 2. Batch authoring prompt (paste into a session; it spawns one subagent per line)
 
-> You are authoring Explainimate concepts. Read `CLAUDE.md`, `docs/CONTENT_GUIDE.md`, `docs/ANIMATION_STYLE.md` and `.claude/skills/concept-animation/SKILL.md` first.
+> You are authoring Backward Propagation concepts. Read `CLAUDE.md`, `docs/CONTENT_GUIDE.md`, `docs/ANIMATION_STYLE.md` and `.claude/skills/concept-animation/SKILL.md` first.
 >
 > For **each line** of the batch below, start one subagent with this task:
 > "Author concept `<id>` in domain `<domain>` titled `<Title>`. Brief: `<brief>`. Follow `.claude/skills/concept-animation/SKILL.md` exactly: scaffold with `npm run new:concept`, write explanation.md (150–400 words, for a new learner — follow the CONTENT_GUIDE section "Writing the explanation for a new learner"), recall.json and a long-form chaptered lesson (as long as the idea deserves — never shortened for brevity; typically 4–8 chapters, 6–10 steps each, ≥1 checkpoint per chapter). Use only `@/lesson` primitives and tokens. State the tool/version in `assumes`; put sources and uncertainties in step notes. Run `npm run lint:content` until it passes. Only touch `content/<domain>/concepts/<id>/` (and `content/ids.json`). Report: chapters, total minutes, facts you were unsure about."

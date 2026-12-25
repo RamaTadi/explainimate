@@ -1,4 +1,4 @@
-/* Explainimate service worker — offline-capable PWA.
+/* Backward Propagation service worker — offline-capable PWA.
  * - /api/*            network only (never cached: progress and auth)
  * - /_next/static/*   cache-first (content-hashed, immutable)
  * - /content/*        stale-while-revalidate (lesson manifest + item bodies)

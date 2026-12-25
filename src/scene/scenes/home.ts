@@ -1,63 +1,48 @@
-/** Home: a still mountain lake at blue hour, nine stars joined over the peaks (nine subjects). */
-import { sphere, terrain, type Geo } from '../geometry';
+/** Home: a faint network of four layers. A pale pulse runs forward, a brighter one runs back, and every round the links learn a little. */
+import { sphere } from '../geometry';
 import { NOROT, approach, clamp01, mixRGB, seeded, smooth, type SceneFactory } from '../kit';
-import { along, bars, headerCamera, landTone, line } from '../land';
+import { bars, headerCamera, line } from '../land';
 
 /** World position that the camera shows at header point (x, y) when it lies at depth z. */
 const at = (x: number, y: number, z: number): [number, number, number] => {
   const k = 1 - z / 9;
   return [x * k, (y * k + 0.1 * z) / 0.995, z];
 };
-const PEAK_Z = -2.5, HILL_Z = -4.5;
-/** Height of the water, so that the far shore of the peaks sits just under the middle. */
-const WATER = at(0, -0.08, PEAK_Z)[1];
-/** A soft summit: rounded at the very top, long feet. */
-const summit = (x: number, c: number, h: number, w: number) => h * Math.exp(-Math.pow(Math.hypot(x - c, 0.07) / w, 1.35));
-const peakLine = (x: number) =>
-  (Math.max(summit(x, 1.45, 0.52, 0.5), summit(x, 2.4, 0.76, 0.6), summit(x, 3.35, 0.48, 0.52), summit(x, 4.5, 0.3, 0.7)) +
-    0.028 * Math.sin(x * 7.3) + 0.016 * Math.sin(x * 15.1 + 1)) * smooth((x - 0.35) / 0.95);
-/** Low far hills along the whole shore, a little higher behind the peaks. */
-const hillLine = (x: number) => 0.17 + 0.09 * Math.sin(x * 1.3 + 0.6) + 0.045 * Math.sin(x * 3.1) + 0.014 * Math.sin(x * 9.7) + 0.16 * smooth((x - 0.9) / 2);
-
-/** A range whose two sides fall to the water, in header units. */
-function range(z0: number, depth: number, f: (x: number) => number): Geo {
-  const k = 1 - z0 / 9;
-  const g = terrain(14, depth, 260, 14, (x, z) => {
-    const v = Math.max(0, 1 - ((2 * z) / depth) ** 2);
-    return f(x / k + Math.sin(z * 4) * 0.08) * k * Math.pow(v, 0.8) * (1 + 0.09 * Math.sin(x * 6 + z * 9) + 0.04 * Math.sin(x * 13 - z * 15));
-  });
-  // Drop the flat ground around the land, or it shows as a plate on the water.
-  const keep: number[] = [];
-  for (let i = 0; i < g.index.length; i += 3) {
-    const tri = [g.index[i]!, g.index[i + 1]!, g.index[i + 2]!];
-    if (tri.some((n) => g.verts[n * 6 + 1]! > 0.02)) keep.push(...tri);
-  }
-  return { verts: g.verts, index: new Uint16Array(keep) };
-}
-/** The same land upside down; normals are kept so the image is lit like the real one. */
-function mirrored(g: Geo): Geo {
-  const verts = g.verts.slice();
-  for (let i = 1; i < verts.length; i += 6) verts[i] = -verts[i]!;
-  return { verts, index: g.index };
+/** Layers left to right; the last one holds the nine subjects as a 3 x 3 grid in depth. */
+const LAYER_X = [0.85, 1.8, 2.75, 3.7];
+const rnd = seeded(5);
+const NODES: { l: number; p: [number, number, number] }[] = [];
+const sizes = [3, 4, 5];
+sizes.forEach((n, l) => {
+  for (let i = 0; i < n; i++) NODES.push({ l, p: [LAYER_X[l]! + (rnd() - 0.5) * 0.12, 0.5 + (0.86 * (i + 0.5)) / n + (rnd() - 0.5) * 0.04, -3.6 + rnd() * 2.2] });
+});
+const FIRST_LAST = NODES.length;
+for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) NODES.push({ l: 3, p: [LAYER_X[3]!, 0.58 + 0.38 * j, -3.5 + 1.1 * k] });
+/** Every node links to its two nearest neighbours in the next layer (the last layer only to two). */
+const EDGES: [number, number][] = [];
+for (let l = 0; l < 3; l++) {
+  const from = NODES.map((n, i) => ({ n, i })).filter((o) => o.n.l === l), to = NODES.map((n, i) => ({ n, i })).filter((o) => o.n.l === l + 1);
+  if (l < 2) from.forEach((a) => to.forEach((b) => EDGES.push([a.i, b.i])));
+  else to.forEach((b, bi) => [bi % from.length, (bi * 2 + 1) % from.length].forEach((ai, k) => (k === 0 || ai !== bi % from.length) && EDGES.push([from[ai]!.i, b.i])));
 }
 
-/** The nine stars, in header units, and the threads between them. */
-const STARS: [number, number][] = [[0.9, 0.64], [1.22, 0.92], [1.68, 0.78], [1.98, 1.1], [2.4, 0.91], [2.76, 1.13], [2.98, 0.78], [3.36, 0.97], [3.62, 0.69]];
-const THREADS: [number, number][] = [[0, 1], [1, 2], [2, 3], [2, 4], [3, 4], [4, 5], [4, 6], [6, 7], [5, 7], [7, 8]];
-const ROUTE = [0, 1, 2, 3, 4, 5, 7, 8, 7, 6, 4, 2, 1, 0];
+const CYCLE = 14, ROUNDS = 5;
+const bump = (x: number, c: number, w: number) => Math.exp(-(((x - c) / w) ** 2));
 
 export const home: SceneFactory = (r) => {
-  const peakGeo = range(PEAK_Z, 1.1, peakLine), hillGeo = range(HILL_Z, 1.2, hillLine);
-  const peaks = r.batch(peakGeo, 1), peaksBelow = r.batch(mirrored(peakGeo), 1);
-  const hills = r.batch(hillGeo, 1), hillsBelow = r.batch(mirrored(hillGeo), 1);
-  const ripples = bars(r, 60), threads = bars(r, 12), dots = r.batch(sphere(12, 8), 12);
-  const rnd = seeded(11);
-  // Glints on the water: most near the far shore, a few close by.
-  const glints = Array.from({ length: 56 }, () => ({ x: rnd() * 9 - 3.8, z: PEAK_Z + 0.55 + rnd() ** 1.6 * 2.6, len: 0.08 + rnd() * 0.3, p: rnd() * 6 }));
+  const links = bars(r, EDGES.length + 2), dots = r.batch(sphere(10, 7), NODES.length + 2);
   let goal = 0, lit = 0;
-  const layout = (hw: number) => (hw < 260 ? -0.96 : 0);
-  const star = (i: number, dx: number) => at(STARS[i]![0] + dx, STARS[i]![1], PEAK_Z);
-  const pulse = (t: number, dx: number) => along(ROUTE.map((i) => star(i, dx)), (t * 0.045 + 0.22) % 1);
+  /** On a phone the network is squeezed into the free space right of the title. */
+  const mapX = (x: number, hw: number) => (hw < 260 ? 1.9 + (x - LAYER_X[0]!) * 0.6 : x);
+  /** Pulse heads in layer units, and how far learning has come (0..1), at clock t. */
+  const state = (t: number) => {
+    const rounds = t / CYCLE, k = rounds % ROUNDS, u = k % 1;
+    const fw = smooth(u / 0.38), bw = smooth((u - 0.5) / 0.38);
+    const head = u < 0.5 ? -0.4 + fw * 3.8 : 3.4 - bw * 3.8;
+    const on = (u > 0 && u < 0.4) || (u >= 0.5 && u < 0.9);
+    const learn = (0.2 + 0.8 * clamp01((k + smooth((u - 0.5) / 0.4) * 0.6) / 4.4)) * (1 - smooth((k - 4.55) / 0.4));
+    return { head, back: u >= 0.5, on, learn };
+  };
   return {
     event(e) {
       if (e.type === 'learned') goal = clamp01(e.value);
@@ -67,45 +52,37 @@ export const home: SceneFactory = (r) => {
       lit = approach(lit, goal, 2.4, dt);
       const camera = headerCamera(frame, t * 0.5, { fog: [7, 17] });
       camera.yaw *= 0.4;
+      const s = state(t);
+      const x = LAYER_X[0]! + clamp01((s.head + 0.4) / 3.8) * (LAYER_X[3]! - LAYER_X[0]!);
       return {
         camera,
-        point: { pos: pulse(t, layout(frame.hw)), power: 0.5 * enter, fall: 1.4 },
-        glow: { radius: camera.px * 0.55, power: 0.13 * enter },
+        point: { pos: at(mapX(x, frame.hw), 0.9, -2.6), power: 0.5 * enter * (s.on ? 1 : 0.6), fall: 1.4 },
+        glow: { radius: camera.px * 0.55, power: 0.11 * enter },
         floor: 0,
       };
     },
     draw({ t, enter, frame, pal }) {
-      const dx = layout(frame.hw), rise = 0.55 + 0.45 * enter;
-      const peakC = pal.light ? mixRGB(pal.deep, pal.shadow, 0.14) : landTone(pal, 0.25), hillC = pal.light ? pal.deep : landTone(pal, 0.4);
-      const px = dx * (1 - PEAK_Z / 9);
-      peaks.reset().put(px, WATER, PEAK_Z, 1, rise, 1, NOROT, peakC, 0, 0.1);
-      peaksBelow.reset().put(px, WATER, PEAK_Z, 1, rise, 1, NOROT, peakC, 0, 0.1);
-      hills.reset().put(0, WATER, HILL_Z, 1, 1, 1, NOROT, hillC, 0, 0.1);
-      hillsBelow.reset().put(0, WATER, HILL_Z, 1, 1, 1, NOROT, hillC, 0, 0.1);
-      r.draw(hills);
-      r.draw(peaks);
-      r.draw(hillsBelow, { alpha: 0.3 });
-      r.draw(peaksBelow, { alpha: 0.4 });
-
-      ripples.reset();
-      glints.forEach((g, i) => {
-        const x = g.x + Math.sin(t * 0.12 + g.p) * 0.06, len = g.len * (0.8 + 0.2 * Math.sin(t * 0.3 + g.p));
-        line(ripples, [x - len / 2, WATER + 0.002, g.z], [x + len / 2, WATER + 0.002, g.z], 0.012, i % 3 ? mixRGB(pal.canvas, pal.deep, pal.light ? 0.8 : 0.7) : pal.canvas, 0);
+      const s = state(t), hw = frame.hw;
+      const wire = mixRGB(pal.deep, pal.canvas, pal.light ? 0.15 : 0.3);
+      const place = (i: number): [number, number, number] => at(mapX(NODES[i]!.p[0], hw), NODES[i]!.p[1], NODES[i]!.p[2]);
+      const fwd = (c: number, w: number) => (s.on && !s.back ? bump(s.head, c, w) : 0);
+      const bck = (c: number, w: number) => (s.on && s.back ? bump(s.head, c, w) : 0);
+      links.reset();
+      EDGES.forEach(([a, b], i) => {
+        const l = NODES[a]!.l, c = l + 0.5, jitter = ((i * 37) % 7) / 40;
+        const glow = Math.max(fwd(c + jitter, 0.55) * 0.3, bck(c - jitter, 0.55) * 0.6);
+        const width = 0.007 + 0.009 * s.learn;
+        line(links, place(a), place(b), width, wire, (0.06 + 0.22 * s.learn + glow) * enter);
       });
-      r.draw(ripples);
-
-      const n = 4 + lit * 5, on = (i: number) => clamp01(n - ((i * 4) % 9));
-      const thread = mixRGB(pal.deep, pal.canvas, pal.light ? 0.1 : 0.3);
-      threads.reset();
-      THREADS.forEach(([a, b]) => line(threads, star(a, dx), star(b, dx), 0.012, thread, (0.12 + 0.32 * Math.min(on(a), on(b))) * enter));
-      r.draw(threads);
+      r.draw(links);
       dots.reset();
-      STARS.forEach((_, i) => {
-        const [x, y, z] = star(i, dx), k = on(i), s = (0.028 + 0.012 * k) * (1 + 0.06 * Math.sin(t * 0.7 + i * 2)) * smooth(enter * 2 - i / 9);
-        dots.put(x, y, z + 0.02, s, s, s, NOROT, pal.deep, 0.3 + 0.62 * k, 0);
+      NODES.forEach((n, i) => {
+        const [x, y, z] = place(i);
+        const last = i >= FIRST_LAST, k = last ? clamp01(lit * 9 - (i - FIRST_LAST)) : 0;
+        const glow = Math.max(fwd(n.l, 0.5) * 0.35, bck(n.l, 0.5) * 0.7);
+        const sz = (0.026 + 0.012 * k) * (1 + 0.1 * glow) * smooth(enter * 2 - n.l / 4);
+        dots.put(x, y, z, sz, sz, sz, NOROT, pal.deep, (last ? 0.25 + 0.6 * k : 0.2) + glow, 0);
       });
-      const p = pulse(t, dx), s = 0.036 * enter;
-      dots.put(p[0], p[1], p[2] + 0.05, s, s, s, NOROT, pal.accent, 1, 0);
       r.draw(dots);
     },
   };

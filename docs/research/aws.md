@@ -1,4 +1,4 @@
-# AWS — curated concept priorities for Explainimate
+# AWS — curated concept priorities for Backward Propagation
 
 _Researched 2026-11-28. ID prefix `aws.`. No `aws.*` IDs exist yet in `content/ids.json` (only `content/aws/domain.json`)._
 

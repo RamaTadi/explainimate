@@ -1,4 +1,4 @@
-# Explainimate — project memory
+# Backward Propagation — project memory
 
 Interview-prep web app: concepts taught as **short text + long-form chaptered animated lessons**, then active recall and FSRS spaced repetition. Next.js (App Router) + TypeScript strict, Postgres (Supabase, used as plain Postgres) via Drizzle, Motion + inline SVG, ts-fsrs, zod. Deployed on Vercel (every push auto-deploys; previews are verified from a phone, so no local commands are available to the reviewer locally).
 

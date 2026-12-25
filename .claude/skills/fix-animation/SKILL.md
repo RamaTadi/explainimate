@@ -1,6 +1,6 @@
 ---
 name: fix-animation
-description: Given an Explainimate item ID (and optionally a chapter and a description of the problem), locate the lesson files and rebuild or fix the animation/chapter in house style, then validate. Use for requests like "Rebuild <id>, chapter <n>: <what is wrong>".
+description: Given a Backward Propagation item ID (and optionally a chapter and a description of the problem), locate the lesson files and rebuild or fix the animation/chapter in house style, then validate. Use for requests like "Rebuild <id>, chapter <n>: <what is wrong>".
 ---
 
 # Fix / rebuild an animation by ID
