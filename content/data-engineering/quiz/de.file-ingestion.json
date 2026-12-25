@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.file-ingestion",
+  "questions": [
+    {
+      "id": "de.file-ingestion.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "The file `orders_2026-12-15.csv` arrives a day late, on 16 December. Which day should its rows be loaded as?",
+      "options": [
+        "15 December, the date in the name",
+        "16 December, the date it arrived",
+        "Both days, to be on the safe side",
+        "Neither, as it missed its deadline"
+      ],
+      "answer": 0,
+      "explanation": "The name holds the business date: the day the data is about. It stays true however late the file lands. Using the arrival date would leave the 15th empty and make the 16th too high.",
+      "wrongNotes": [
+        "",
+        "The arrival date says when the file travelled, not which day's orders it holds.",
+        "That would count the same orders twice.",
+        "A deadline should trigger an alert, but the data is still needed when it comes."
+      ],
+      "takeaway": "File it under the day it's about, not the day it showed up."
+    },
+    {
+      "id": "de.file-ingestion.mcq2",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A file arrives with the same name as one already loaded, but its content fingerprint is different. What should the pipeline do?",
+      "options": [
+        "Archive it as a duplicate and load nothing",
+        "Append its rows to that day's data",
+        "Replace that day's data with the new file",
+        "Load it as the next day's data"
+      ],
+      "answer": 2,
+      "explanation": "A fingerprint is a short code computed from the contents. Same name with a new fingerprint means the partner sent a correction. Delete that day's rows and load the new file, so only the corrected version remains.",
+      "wrongNotes": [
+        "That is right when the fingerprint is the same; a different one means the contents changed.",
+        "The day would then hold both the old and the corrected rows, so totals would be too high.",
+        "",
+        "The name says which day it covers, and a correction does not change that."
+      ],
+      "takeaway": "Same name, same print: ignore. Same name, new print: replace."
+    },
+    {
+      "id": "de.file-ingestion.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A job runs at 06:00, finds no file in the landing folder and finishes as a success. What is wrong with this?",
+      "options": [
+        "The job should delete the landing folder",
+        "A missing day looks the same as a good one",
+        "The job should load yesterday's file again",
+        "The job should run earlier than 06:00"
+      ],
+      "answer": 1,
+      "explanation": "\"No file\" is not the same as \"no orders\". The job should keep checking, and alert someone if a deadline passes. Otherwise the gap is found only when a person notices strange numbers.",
+      "wrongNotes": [
+        "The folder is where the late file will still arrive, so removing it makes things worse.",
+        "",
+        "That would put the wrong day's data in place and could double the totals.",
+        "Running earlier makes it even more likely that the file is not there yet."
+      ],
+      "takeaway": "No file is a question, not a success."
+    }
+  ]
+}

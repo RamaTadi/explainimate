@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-a-trigger",
+      "prompt": "What is a trigger? Describe the two parts needed to log every new order into an audit table, what happens if the audit insert fails, and one reason to avoid triggers.",
+      "answer": "A trigger is a rule stored on a table that makes the database run a function automatically when an event (INSERT, UPDATE or DELETE) happens on it; nobody calls it directly. For an audit log you need (1) a trigger function (`RETURNS trigger`, written in PL/pgSQL) that inserts into the audit table using `NEW`, the row being inserted (`NEW.id`), and (2) the trigger itself: `CREATE TRIGGER ... AFTER INSERT ON orders FOR EACH ROW EXECUTE FUNCTION log_new_order();`, which runs the function once per inserted row. The trigger runs inside the same statement, so if the audit insert fails, the original INSERT fails too and nothing is saved, which makes it reliable for audit trails. Downsides: the logic is hidden from anyone reading the application code, it adds work to every row (slowing bulk loads), and triggers can fire other triggers, so keep them few and small."
+    }
+  ]
+}

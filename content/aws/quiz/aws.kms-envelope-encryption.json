@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.kms-envelope-encryption",
+  "questions": [
+    {
+      "id": "aws.kms-envelope-encryption.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In envelope encryption, what is stored next to the encrypted file?",
+      "options": [
+        "The data key, encrypted under the KMS key",
+        "The data key, in plain readable form",
+        "The KMS key, encrypted under the data key",
+        "Nothing, as KMS remembers every data key"
+      ],
+      "answer": 0,
+      "explanation": "A fresh data key locks the file, and the KMS key locks the data key. The plain data key is thrown away, and its encrypted copy is kept beside the file. To read, you ask KMS to unlock that small key first.",
+      "wrongNotes": [
+        "",
+        "Anyone who copied the file would then also hold the key to open it.",
+        "The KMS key never leaves KMS, and the roles here are reversed.",
+        "KMS does not store your data keys, so the encrypted copy must travel with the file."
+      ],
+      "takeaway": "Lock the file with a small key, then lock the small key with KMS."
+    },
+    {
+      "id": "aws.kms-envelope-encryption.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why not simply send a 2 GB file to KMS to be encrypted?",
+      "options": [
+        "KMS would keep a copy of the file and charge you for it",
+        "KMS would have to give you its master key to do the job",
+        "KMS can only encrypt files that are already stored in S3",
+        "KMS accepts only small data, and sending it would be slow"
+      ],
+      "answer": 3,
+      "explanation": "KMS encrypts just a few kilobytes per call. With envelope encryption, the large file is encrypted on your own machine, and only a tiny data key goes to KMS. The master key still stays inside KMS.",
+      "wrongNotes": [
+        "KMS does not store the data you send; size and speed are the problem.",
+        "KMS never needs to release its key to encrypt something.",
+        "KMS encrypts small pieces of data from any caller with permission.",
+        ""
+      ],
+      "takeaway": "Keep the heavy data at home; send only the tiny key to KMS."
+    },
+    {
+      "id": "aws.kms-envelope-encryption.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A thief copies an encrypted file and the encrypted data key stored beside it. What can they read?",
+      "options": [
+        "The whole file, since they now hold the data key",
+        "Nothing, unless they may also call KMS `Decrypt`",
+        "Only the first part, up to the KMS size limit",
+        "Every file, since all of them share one data key"
+      ],
+      "answer": 1,
+      "explanation": "The data key in the envelope is itself encrypted. Only KMS can open it, using a master key that never leaves KMS, and only for callers with permission. So the stolen pair is just scrambled bytes.",
+      "wrongNotes": [
+        "They hold a locked copy of the data key, which is useless until KMS opens it.",
+        "",
+        "The size limit is about calls to KMS and does not expose any of the file.",
+        "Each file has its own data key, and this one is still locked."
+      ],
+      "takeaway": "A stolen envelope is useless without KMS to open it."
+    },
+    {
+      "id": "aws.kms-envelope-encryption.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A role's IAM policy allows `kms:Decrypt` on a key, yet its calls are denied. The key policy mentions neither the role nor the account. Why?",
+      "options": [
+        "IAM policies need a day before KMS starts to respect them",
+        "The role must own the data key before it can call `Decrypt`",
+        "The key policy must name the role or let the account's IAM decide",
+        "KMS allows only the root user to decrypt with a customer key"
+      ],
+      "answer": 2,
+      "explanation": "KMS is stricter than most services: an IAM policy alone is not enough. The key policy must allow the role directly, or contain a statement for the whole account that tells KMS to trust IAM policies there.",
+      "wrongNotes": [
+        "The denial comes from the missing key policy statement, not from a delay.",
+        "Data keys have no owners; permission is checked on the KMS key.",
+        "",
+        "Any principal can be allowed, as long as the key policy opens the way."
+      ],
+      "takeaway": "For KMS keys, the key policy is the front gate; IAM only works if the gate lets it in."
+    }
+  ]
+}

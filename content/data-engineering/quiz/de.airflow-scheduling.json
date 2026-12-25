@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.airflow-scheduling",
+  "questions": [
+    {
+      "id": "de.airflow-scheduling.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "With classic interval-based scheduling, when does a daily Airflow run with logical date 18 December actually start?",
+      "options": [
+        "Just after midnight, as 18 December begins",
+        "At noon on 18 December, halfway through the day",
+        "Just after midnight, as 19 December begins",
+        "Whenever the DAG file was last saved that day"
+      ],
+      "answer": 2,
+      "explanation": "The logical date names the period of data the run is for: 18 Dec 00:00 to 24:00. All of that data exists only when the day is over, so the run starts at the end of the interval. The label is therefore a day behind the clock.",
+      "wrongNotes": [
+        "The name suggests this, but at that moment none of the day's data exists yet.",
+        "A run waits for its interval to end, so half a day of data would not be enough.",
+        "",
+        "Runs come from the schedule and start date, not from edits to the file."
+      ],
+      "takeaway": "The logical date says which day's data, not which day it ran."
+    },
+    {
+      "id": "de.airflow-scheduling.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A daily job selects orders where `order_date` is yesterday, worked out from the computer's clock. In January, someone reruns the 18 December run to fix its data. What goes wrong?",
+      "options": [
+        "It processes a day in January, not 18 December",
+        "It fails, because old Airflow runs cannot be rerun",
+        "It processes every day from 18 December to January",
+        "Nothing, since Airflow sets the clock back for reruns"
+      ],
+      "answer": 0,
+      "explanation": "The job asks the clock which day it is, so its answer changes with the day it runs. If it used the run's logical date, for example through `{{ ds }}`, a rerun at any time would still get 2026-12-18 and rebuild that same day.",
+      "wrongNotes": [
+        "",
+        "Old runs can be rerun; the trouble is what this job reads when that happens.",
+        "One run covers one interval; only catchup or a backfill creates runs for many days.",
+        "Airflow does not change the clock; it offers the logical date, and the job must use it."
+      ],
+      "takeaway": "Never ask the clock which day to process; ask the run, with `{{ ds }}`."
+    },
+    {
+      "id": "de.airflow-scheduling.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A daily DAG has `start_date` 15 December and `catchup=False`. It is switched on at 09:00 on 19 December. Which run is created straight away?",
+      "options": [
+        "Runs for 15, 16, 17 and 18 December",
+        "Only the run for 18 December",
+        "Only the run for 15 December",
+        "Only the run for 19 December"
+      ],
+      "answer": 1,
+      "explanation": "Four full days have passed without a run: 15 to 18 December. With catchup off, the scheduler creates only the most recent completed one, 18 December, and carries on from there. The older days can still be filled later with an explicit backfill.",
+      "wrongNotes": [
+        "This is what `catchup=True` does: it creates a run for every missed day.",
+        "",
+        "The start date is the earliest allowed day, but without catchup the older days are skipped.",
+        "19 December is not over at 09:00, so its data interval is still open."
+      ],
+      "takeaway": "Catchup on fills every gap; catchup off starts from the latest finished period."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-arithmetic-fails",
+      "prompt": "Why do LLMs get long arithmetic wrong, and how do tools fix it?",
+      "answer": "An LLM generates text **one token at a time**, picking each next token from a probability distribution learned from text. For `4837 × 2569 =` it writes the answer digit by digit, **left to right**, as next-token guesses:\n- The **leading digits** are easy to get right, because they follow from a rough size estimate (about 4,800 × 2,600 ≈ 12.5 million), a pattern seen often in text.\n- The **middle digits** depend on carries that flow right to left through every digit. The model does a **fixed amount of work per token** and has no scratch paper unless it writes the steps out, so it cannot run the full multiplication algorithm inside one guess. It picks plausible digits, and they **drift**: it might write 12,418,753 instead of 12,426,253.\n- The result looks right (correct length, correct start and end), which makes the error easy to miss.\n\nThe same root causes other weak spots: **counting letters** (it sees tokens, not individual letters) and **long planning** (it commits to each step as it writes and never goes back to revise unless prompted to).\n\n**Fix with tools**: the app tells the model it may call a calculator or code runner. The model writes a **tool call** such as `calculator(\"4837 * 2569\")`, the app runs real code, which returns exactly 12426253, and the model puts that number into its answer. Asking the model to write out intermediate steps (chain of thought) helps somewhat but is not a guarantee; for exact results, compute with code and verify."
+    }
+  ]
+}

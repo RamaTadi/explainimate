@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "realtime-vs-batch",
+      "prompt": "You have one trained model. When would you serve it from a SageMaker real-time endpoint, and when with batch transform? Where do serverless and asynchronous inference fit?",
+      "answer": "A real-time endpoint keeps one or more machines running the model behind an HTTPS address all the time. An app sends one request, for example a transaction to score for fraud while the customer waits, and gets a prediction back in milliseconds; it can autoscale with traffic, but you pay for the machines every hour, even when no requests arrive. Batch transform has no endpoint: you start a job that reads a whole input dataset from S3, launches machines, runs the model over every record, writes the predictions back to S3 and shuts the machines down, so you pay only while the job runs. Use it when nobody is waiting, such as scoring every customer's churn risk overnight for tomorrow's emails. Between the two: serverless inference runs the model only when requests arrive and scales to zero, so it suits spiky or low traffic that can tolerate a cold-start delay on the first request after an idle period; asynchronous inference puts each request in a queue, handles large inputs and long processing (minutes rather than milliseconds), writes the result to S3 and notifies you, and can also scale to zero when the queue is empty. The choice comes down to whether a user is waiting, how big and slow each request is, and whether traffic is steady enough to justify always-on machines."
+    }
+  ]
+}

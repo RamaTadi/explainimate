@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.spark-partitions",
+  "questions": [
+    {
+      "id": "de.spark-partitions.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A cluster has 4 cores and a DataFrame has 2 partitions. How many cores work during a stage?",
+      "options": [
+        "4",
+        "2",
+        "1",
+        "8"
+      ],
+      "answer": 1,
+      "explanation": "Spark runs one task per partition, and one core runs one task at a time. Two partitions mean two tasks, so two cores sit idle. More partitions would let all of them work.",
+      "wrongNotes": [
+        "Cores cannot share one partition, so two of them get no task.",
+        "",
+        "Partitions are independent, so both are processed at once.",
+        "There are only 4 cores, and tasks equal partitions, not cores times partitions."
+      ],
+      "takeaway": "Partitions set the parallelism; extra cores just watch."
+    },
+    {
+      "id": "de.spark-partitions.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "To speed things up, someone splits a small dataset into 10,000 partitions. The job gets slower. Why?",
+      "options": [
+        "Each core must hold every partition in memory at once",
+        "Spark limits a job to a small number of partitions",
+        "Rows are copied into several partitions when there are many",
+        "Starting and tracking each task costs more than its work"
+      ],
+      "answer": 3,
+      "explanation": "Every task has a fixed cost: it must be scheduled, started and reported. With tiny partitions that cost is larger than the real work. Doing it 10,000 times makes the job slower.",
+      "wrongNotes": [
+        "A core handles one partition at a time and then moves on.",
+        "There is no such small limit; the job runs, but wastefully.",
+        "Each row is in one partition, however many there are.",
+        ""
+      ],
+      "takeaway": "Too few: idle cores. Too many: all admin, no work."
+    },
+    {
+      "id": "de.spark-partitions.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You have 16 cores and want good parallelism without much overhead. As a rule of thumb, which partition count is most sensible?",
+      "options": [
+        "About 48",
+        "Exactly 1",
+        "About 8",
+        "About 50,000"
+      ],
+      "answer": 0,
+      "explanation": "A common guide is 2 to 4 partitions per core. That keeps every core busy, and a slow task does not leave the others waiting for long. It is also few enough that the cost per task stays small.",
+      "wrongNotes": [
+        "",
+        "A single partition means one task, so 15 cores would do nothing.",
+        "With fewer partitions than cores, half the cores would stay idle.",
+        "The fixed cost per task would swamp the real work."
+      ],
+      "takeaway": "Aim for a few partitions per core."
+    },
+    {
+      "id": "de.spark-partitions.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "You read a file into 6 partitions, then run a `groupBy`, with adaptive execution off and default settings. How many partitions does the grouped result have?",
+      "options": [
+        "6, the same number as the input",
+        "One for each distinct group",
+        "200, from the shuffle setting",
+        "One for each processor core"
+      ],
+      "answer": 2,
+      "explanation": "A `groupBy` regroups rows across machines, which is a shuffle. After a shuffle, the partition count comes from a setting that defaults to 200, however big the data is. For small data this leaves many tiny partitions.",
+      "wrongNotes": [
+        "A shuffle builds new partitions, so the input's count does not carry over.",
+        "Several groups can share a partition; the count does not follow the data.",
+        "",
+        "Cores limit how many tasks run at once, not how many partitions exist."
+      ],
+      "takeaway": "After a shuffle, a setting picks the count, not your data."
+    }
+  ]
+}

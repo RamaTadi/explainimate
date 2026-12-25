@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "envelope-encryption-why",
+      "prompt": "What is envelope encryption with KMS, how do encrypt and decrypt work step by step, and why is it used instead of sending the data to KMS? Who is allowed to use the KMS key?",
+      "answer": "Envelope encryption uses two keys, one protecting the other. To encrypt, the application calls KMS GenerateDataKey. KMS creates a fresh data key and returns it twice: in plain form and encrypted under the KMS key (the master key). The application encrypts the data locally with the plain data key, discards the plain data key from memory, and stores the encrypted data key next to the encrypted data; that pair is the envelope. To decrypt, it sends only the small encrypted data key to KMS Decrypt, gets the plain data key back if it is allowed, and decrypts the data locally. It is used because KMS only encrypts small payloads per call and sending large data over the network to KMS would be slow; with envelope encryption the bulk data never leaves the application and only one small call per object goes to KMS. The master key still never leaves KMS, so a stolen envelope is useless without permission to call Decrypt, every decrypt is logged, and each object having its own data key limits the damage if one data key leaks. S3 SSE-KMS and EBS work this way internally. Access to the key is controlled by its key policy, a resource-based policy every KMS key has. Unlike most services, an IAM policy alone is not sufficient: the key policy must name the principal directly or include a statement allowing the account, which lets IAM policies in that account grant access. For cross-account use, the key policy must allow the other account and that account's IAM policy must also allow its principal."
+    }
+  ]
+}

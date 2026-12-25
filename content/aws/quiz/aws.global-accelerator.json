@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.global-accelerator",
+  "questions": [
+    {
+      "id": "aws.global-accelerator.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A multiplayer game sends live UDP packets to players worldwide. Global Accelerator or CloudFront?",
+      "options": [
+        "Global Accelerator, as it speeds the path for any TCP or UDP",
+        "Global Accelerator, as it caches the packets close to players",
+        "CloudFront, as its edges can keep copies of the live packets",
+        "CloudFront, as it is the only one that uses edge locations"
+      ],
+      "answer": 0,
+      "explanation": "Nothing in live game traffic can be cached, so only a better path helps. Global Accelerator takes traffic onto AWS's private network at the nearest edge and carries it to your app. CloudFront is a cache for HTTP content.",
+      "wrongNotes": [
+        "",
+        "It caches nothing; every packet still travels to your endpoint.",
+        "Live packets are different every time, so a cache has nothing to reuse.",
+        "Both use edge locations, which is why they are easily confused."
+      ],
+      "takeaway": "CloudFront keeps copies; Global Accelerator builds a faster road."
+    },
+    {
+      "id": "aws.global-accelerator.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Your app runs in two regions behind Global Accelerator. One region fails. What do users have to do?",
+      "options": [
+        "Wait for the old DNS answer to expire on their devices",
+        "Switch to the second IP address, which is the other region",
+        "Nothing, as the same IPs now lead to the healthy region",
+        "Update their firewalls with the healthy region's addresses"
+      ],
+      "answer": 2,
+      "explanation": "Users always connect to the same two static addresses at a nearby edge. Global Accelerator checks the health of your endpoints itself and sends traffic to the next healthy one within seconds. A switch made through DNS would have to wait for cached answers to expire.",
+      "wrongNotes": [
+        "The IP addresses do not change, so no DNS answer has to be refreshed.",
+        "Both addresses lead to the nearest edge and are not tied to one region each.",
+        "",
+        "The fixed addresses stay valid, so allow-lists need no change."
+      ],
+      "takeaway": "The address stays put; only the road behind it changes."
+    },
+    {
+      "id": "aws.global-accelerator.mcq3",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "What does it mean that Global Accelerator's IP addresses are anycast?",
+      "options": [
+        "A new address is given to each user when they connect",
+        "The same addresses are announced from every edge location",
+        "Each address belongs to one of the regions of your app",
+        "The addresses can be used only for broadcasts to users"
+      ],
+      "answer": 1,
+      "explanation": "With anycast, many places announce the same address. The internet then delivers each user's packets to the nearest one. So a single fixed address leads every user to an edge close to them.",
+      "wrongNotes": [
+        "Everyone uses the same static addresses, and they never change.",
+        "",
+        "The addresses are not tied to a region; the edge picks the healthy endpoint.",
+        "Anycast is about reaching the nearest site, not about sending to everyone."
+      ],
+      "takeaway": "One phone number, answered by the nearest branch."
+    },
+    {
+      "id": "aws.global-accelerator.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A customer's firewall allow-lists your app's IPs, and you need failover between two regions within seconds. What fits best?",
+      "options": [
+        "CloudFront, with a long cache time so that pages outlive the failure",
+        "A DNS record that is changed to the other region after a failure",
+        "One larger server in a single region, with one fixed public IP",
+        "Global Accelerator, with two static IPs in front of both regions"
+      ],
+      "answer": 3,
+      "explanation": "The two static addresses never change, so the customer's allow-list stays valid. Behind them, Global Accelerator checks each region's endpoint and moves traffic within seconds if one fails. No DNS answer has to expire first.",
+      "wrongNotes": [
+        "Cached files may survive for a while, but this gives neither your own fixed IPs nor failover for live requests.",
+        "Clients keep the old answer until its TTL ends, and the new address is not on the allow-list.",
+        "The address is fixed, but there is no second region to fail over to.",
+        ""
+      ],
+      "takeaway": "Fixed address plus fast failover: that pair spells Global Accelerator."
+    }
+  ]
+}

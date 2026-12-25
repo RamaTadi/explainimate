@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "three-ways-and-trap",
+      "prompt": "Salaries: 6000, 5000, 5000, 4000, 3000, 2000. Write three ways to get the second-highest salary. Then explain what `SELECT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 2` returns when you want the third highest, and why.",
+      "answer": "The Nth highest means the Nth distinct value; here the second highest is 5000 and the third is 4000. (1) DENSE_RANK: SELECT DISTINCT salary FROM (SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS dr FROM employees) AS ranked WHERE dr = 2; works for any N and per group with PARTITION BY. (2) MAX below the MAX: SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees); the inner query gives 6000, the outer the largest below it, 5000; only convenient for the second. (3) SELECT DISTINCT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 1; skip N-1 distinct values, take one. The query without DISTINCT returns 5000, not 4000, because OFFSET skips rows, and the duplicate 5000 occupies a row. If no such value exists, ways 1 and 3 return no rows while way 2 returns one row with NULL."
+    }
+  ]
+}

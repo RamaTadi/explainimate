@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.adaboost",
+  "questions": [
+    {
+      "id": "ml.adaboost.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "After training one stump, what does AdaBoost do before training the next one?",
+      "options": [
+        "It raises the weight of the points that were wrong",
+        "It removes the points that were already correct",
+        "It draws a new random sample of the rows",
+        "It adds more splits to the stump it just built"
+      ],
+      "answer": 0,
+      "explanation": "AdaBoost makes misclassified points count more and correct ones count less. The next stump minimises the weighted error, so missing a heavy point is now expensive. That pushes it to handle what the last one got wrong.",
+      "wrongNotes": [
+        "",
+        "Correct points get lighter but stay in the data, since later stumps could still get them wrong.",
+        "That is bagging; AdaBoost keeps all the rows and changes how much each counts.",
+        "Each stump stays as it is; improvement comes from adding new stumps, not growing old ones."
+      ],
+      "takeaway": "Missed it? It gets heavier, so the next stump can't ignore it."
+    },
+    {
+      "id": "ml.adaboost.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An AdaBoost stump has a weighted error of exactly 0.5. How much say does it get in the final vote?",
+      "options": [
+        "Half a vote, since it is right half the time",
+        "A full vote, since all stumps count the same",
+        "None: it is no better than a coin flip",
+        "A larger vote, so that it can catch up"
+      ],
+      "answer": 2,
+      "explanation": "A stump's say is α = ½ ln((1 − error) / error). At error 0.5 the fraction is 1, and the log of 1 is 0. A coin-flip stump therefore adds nothing, while a lower error gives a larger say.",
+      "wrongNotes": [
+        "Being right half the time on two classes is pure guessing, which adds no information.",
+        "Equal votes belong to bagging; AdaBoost weights each stump by how well it did.",
+        "",
+        "Extra weight goes to misclassified points, never to weak stumps."
+      ],
+      "takeaway": "The better the stump, the louder its vote; a coin flip gets silence."
+    },
+    {
+      "id": "ml.adaboost.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "In AdaBoost, the second stump gets several points wrong that the first stump got right. What does this mean?",
+      "options": [
+        "The training failed and should be restarted",
+        "It is normal: it focused on the heavy points",
+        "The second stump will be dropped from the vote",
+        "The first stump will be retrained on those points"
+      ],
+      "answer": 1,
+      "explanation": "The second stump minimises weighted error, not the number of mistakes. The points the first stump missed are now heavy, so it accepts mistakes on lighter ones. Each stump covers different points, and the weighted vote combines them.",
+      "wrongNotes": [
+        "A stump makes one cut, so gaining the heavy points while losing light ones is expected.",
+        "",
+        "It stays as long as it beats guessing on the weighted points; its say reflects its weighted error.",
+        "Earlier stumps are never changed; those points get heavier for the third stump instead."
+      ],
+      "takeaway": "No stump must be right everywhere; they only need to be wrong in different places."
+    },
+    {
+      "id": "ml.adaboost.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A training set has a few points with the wrong label. Why does this hurt AdaBoost in particular?",
+      "options": [
+        "Those points get a weight of zero and are lost",
+        "Those points make every stump train more slowly",
+        "Those points are copied into every random sample",
+        "Those points keep being missed, so they grow heavier"
+      ],
+      "answer": 3,
+      "explanation": "AdaBoost cannot tell a hard point from a mislabelled one. A wrong label keeps disagreeing with sensible stumps, so its weight rises round after round. Later stumps then bend towards fitting a mistake.",
+      "wrongNotes": [
+        "Weight falls for points that are easy to get right, not for ones that keep being missed.",
+        "Speed is not affected; the harm is that later stumps are pulled in the wrong direction.",
+        "AdaBoost does not use random samples; it changes point weights instead.",
+        ""
+      ],
+      "takeaway": "AdaBoost chases what it gets wrong, even when the label is what's wrong."
+    }
+  ]
+}

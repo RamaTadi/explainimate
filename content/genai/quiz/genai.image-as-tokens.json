@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.image-as-tokens",
+  "questions": [
+    {
+      "id": "genai.image-as-tokens.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does a vision transformer turn an image into tokens?",
+      "options": [
+        "It makes every single pixel in the image into a separate token",
+        "It cuts the image into small squares and makes each one a token",
+        "It writes a caption for the image and splits it into text tokens",
+        "It finds the objects in the image and makes each one a token"
+      ],
+      "answer": 1,
+      "explanation": "The image is cut into fixed-size patches. Each patch's pixels are flattened and multiplied by a learned matrix to give one vector, the patch embedding. From there the patches are read as a sequence, like words.",
+      "wrongNotes": [
+        "That would give tens of thousands of tokens; a patch groups many pixels into one.",
+        "",
+        "No text is written; the pixels themselves are turned into vectors.",
+        "The grid is fixed and ignores content; attention relates the parts later."
+      ],
+      "takeaway": "Cut the picture into tiles, and read the tiles like words."
+    },
+    {
+      "id": "genai.image-as-tokens.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A 224 × 224 image gives 196 patches. You feed in a 448 × 448 image with the same patch size. How many patches are there?",
+      "options": [
+        "392, because the side is 2 times longer",
+        "196, because the patch size did not change",
+        "3,136, because attention grows 16 times",
+        "784, because the area is 4 times larger"
+      ],
+      "answer": 3,
+      "explanation": "The grid goes from 14 × 14 to 28 × 28, which is 784 patches. Token count follows the area, not the side length. Attention compares every pair of tokens, so that part of the work grows about 16 times.",
+      "wrongNotes": [
+        "Both the height and the width doubled, so the count grows by 2 × 2.",
+        "With the same patch size, a larger image needs more patches to cover it.",
+        "The 16× growth is in token pairs that attention compares, not in the number of patches.",
+        ""
+      ],
+      "takeaway": "Double the side: 4× the tokens, about 16× the attention."
+    },
+    {
+      "id": "genai.image-as-tokens.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A vision transformer is built without position embeddings. What does it lose?",
+      "options": [
+        "Where each patch sat in the image",
+        "Which colours each patch contained",
+        "The ability to compare distant patches",
+        "The ability to flatten the patches"
+      ],
+      "answer": 0,
+      "explanation": "Attention by itself ignores order, so shuffled patches would look the same to it. A learned position embedding added to each patch vector records its place in the grid. Without it, an eye above a mouth looks the same as an eye below one.",
+      "wrongNotes": [
+        "",
+        "Colours are in the pixel numbers, which still go into the patch embedding.",
+        "Attention still lets every patch look at every other; it just cannot tell where they are.",
+        "Flattening comes before positions are added and does not depend on them."
+      ],
+      "takeaway": "Without positions, the picture is a pile of puzzle pieces."
+    }
+  ]
+}

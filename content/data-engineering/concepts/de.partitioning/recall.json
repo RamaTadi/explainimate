@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-partition-sales",
+      "prompt": "What is partitioning, why do it, and how would you partition a table of daily sales?",
+      "answer": "Partitioning splits a table's data files into separate folders, one per value of a chosen column. For daily sales you would partition by the sale date: sales/dt=2026-12-01/, sales/dt=2026-12-02/ and so on, each folder holding only that day's rows in Parquet files. The value lives in the folder name, written as column=value. Two benefits. Reads: most sales queries ask for a day or a date range, so a query with WHERE dt = '2026-12-02' only opens that one folder instead of every file in the table. Writes: data arrives a day at a time, so a daily job adds one new folder, and rerunning or fixing a day replaces just that folder without touching the others. Without partitioning, rows from all days are mixed in every file, so even a one-day query must read the whole table. Choose a column that most queries filter on and that has a modest number of values, such as a date; a column like user_id with millions of values would create millions of tiny folders."
+    }
+  ]
+}

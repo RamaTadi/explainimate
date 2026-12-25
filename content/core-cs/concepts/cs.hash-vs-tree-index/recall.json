@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "hash-vs-btree-index",
+      "prompt": "Compare a hash index with a B-tree (B+ tree) index. Which queries does each serve well, and why can't a hash index answer WHERE price BETWEEN 10 AND 20?",
+      "answer": "A hash index applies a hash function to the key to compute a bucket number and stores the entry in that bucket, so an exact-match lookup (WHERE id = 42) computes the hash and goes straight to one bucket: on average constant time, one hop. A good hash function deliberately scatters keys, so keys that are next to each other in value (40, 41, 42) end up in unrelated buckets and the index keeps no order. That is why it cannot help with a range (BETWEEN, <, >), ORDER BY, or a prefix search (LIKE 'ab%'): the database would have to look in every bucket, i.e. scan everything. A B+ tree index keeps keys sorted: an exact match goes root to leaf in a few steps (logarithmic, typically 3 or 4 page reads), and a range finds the first key and then walks the linked leaves in order, which also gives sorted output and supports prefix searches. Because the tree handles both kinds of query with only a little extra cost for equality, it is the default index in relational databases. Hash indexes suit pure exact-match workloads: in-memory key-value stores, caches, and the hash tables built during hash joins."
+    }
+  ]
+}

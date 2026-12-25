@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "demand-paging-and-page-faults",
+      "prompt": "What is a page fault, and what exactly happens when one occurs? What is thrashing and how do you fix it?",
+      "answer": "Under demand paging, the operating system does not load a program's pages into RAM up front; it loads each page only when the program first touches it. Every page-table entry has a valid (present) bit, which is 0 for a page that is not in RAM. When the program touches such a page, the MMU (memory management unit) cannot translate the address and raises a page fault: a trap, a forced jump into the OS's page-fault handler. The handler first checks that the address is legal for this process; if it is not, the program is ended (a segmentation fault). If it is legal, the OS finds a free frame; if RAM is full it picks a victim page to evict, writing it back to disk first if its dirty bit says it was changed. It then reads the needed page from disk into the frame, which is slow, so the faulting process waits and the CPU runs other processes meanwhile. Next it updates the page-table entry with the frame number and sets valid to 1, and finally it restarts the instruction that faulted, which now succeeds; the program never notices except for the delay. Thrashing is what happens when the processes running together need more pages at the same time than RAM can hold. Every page brought in pushes out a page that is needed again almost immediately, so the system spends its time moving pages between disk and RAM, the page-fault rate soars, and CPU utilisation collapses because every process is waiting on the disk. Fixes: run fewer processes at once (suspend or swap some out), add RAM, or make programs touch fewer pages at a time (a smaller working set, the set of pages a process uses over a short period, through better locality)."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "calibration",
+      "prompt": "What does it mean for a model's predicted probability of 0.8 to be calibrated? How do you check calibration, and how do you fix a miscalibrated model?",
+      "answer": "**Calibrated** means the probabilities can be taken literally: among all cases the model scores about 0.8, about 80% are actually positive. **Check** it on held-out data with a **reliability diagram**: sort predictions into bins (0–0.1, 0.1–0.2, …), and for each bin plot the average predicted probability (x) against the fraction that were actually positive (y). A calibrated model lies on the diagonal. A curve flatter than the diagonal is **overconfident** (says 0.95 when only ~80% are positive); a steeper one is underconfident. Log loss and the Brier score (mean squared error of the probabilities) also penalise miscalibration. **Fix** it by learning a monotonic map from the model's score to a calibrated probability on held-out data that was not used for training: **Platt scaling** fits a sigmoid (a one-feature logistic regression on the score), which needs little data but assumes an S-shaped distortion; **isotonic regression** fits a non-decreasing step function, which is more flexible but needs more data and can overfit small sets. Because the map is monotonic, the ranking of cases is unchanged, so **ROC AUC stays the same**: calibration is a separate property from discrimination. It matters whenever the probability itself is used: expected-cost decisions, thresholds, risk scores shown to people, or combining models."
+    }
+  ]
+}

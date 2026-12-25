@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-cross-shard-hurts",
+      "prompt": "Orders are sharded by user_id across 3 shards. Why is \"orders for user 42\" cheap but \"all orders for product 'lamp'\" or a join with the products table expensive, and how would you design around it?",
+      "answer": "The shard key decides where a row lives. A query that filters on user_id lets the router compute the one shard that holds the rows, so it touches one machine. A query on product cannot be routed: any shard might hold lamp orders, so the router must scatter the query to every shard, wait for all of them, and gather and merge the partial results (for a top 10, each shard returns its own top 10 and the router merges them). That costs N times the work and the answer is only as fast as the slowest shard, and it gets worse as you add shards. A join across shards is worse still: rows needed for the join sit on other machines, so they must be fetched over the network. Design around it by choosing the shard key that matches the most frequent queries; keeping related data together (shard users and their orders by the same user_id, so their join stays on one shard); copying small, rarely changing tables such as products to every shard so joins are local; and sending rare cross-cutting queries (reports, analytics) to a separate store built for them, accepting scatter-gather only where it is infrequent."
+    }
+  ]
+}

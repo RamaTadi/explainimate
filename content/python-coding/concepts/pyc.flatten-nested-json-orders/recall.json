@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: real data is messy. Some orders have no `customer` key, some have no `items` key, and some have `items` set to `None`. Every order must still appear in the output. Change the function.",
+      "answer": "Read optional keys with `dict.get`, which returns `None` instead of raising an error, and use `or` to swap a missing or empty value for a stand-in:\n\n```python\nEMPTY = {\"product\": None, \"qty\": None}\n\ndef flatten_safe(orders):\n    rows = []\n    for order in orders:\n        customer = order.get(\"customer\") or {}\n        for item in order.get(\"items\") or [EMPTY]:\n            rows.append((order[\"id\"], customer.get(\"name\"),\n                         item.get(\"product\"), item.get(\"qty\")))\n    return rows\n\nmessy = [\n    {\"id\": 601, \"items\": [{\"product\": \"lamp\", \"qty\": 1}]},\n    {\"id\": 602, \"customer\": {\"name\": \"Zoe\"}, \"items\": None},\n]\nprint(flatten_safe(messy))   # [(601, None, 'lamp', 1), (602, 'Zoe', None, None)]\n```\n\nWhy `order.get(\"items\") or [EMPTY]` and not `order.get(\"items\", [EMPTY])`? The default in `get` is used only when the key is **missing**. If the key exists with the value `None` or `[]`, `get` returns that value. `or` covers all three cases.\n\n`order[\"id\"]` stays strict on purpose: a row without an order id is useless, so an error is better than a silent `None`."
+    }
+  ]
+}

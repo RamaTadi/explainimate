@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.bloom-filter",
+  "questions": [
+    {
+      "id": "dsa.bloom-filter.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A Bloom filter answers a membership question. Which two answers can it give?",
+      "options": [
+        "\"Definitely yes\" and \"definitely not\"",
+        "\"Definitely not\" and \"maybe\"",
+        "\"Definitely yes\" and \"maybe not\"",
+        "\"Yes, added once\" and \"yes, added many times\""
+      ],
+      "answer": 1,
+      "explanation": "If any of the item's bits is 0, the item was never added, because adding would have set that bit. If all bits are 1, other items may have set them. So a yes is never certain.",
+      "wrongNotes": [
+        "A set can be this exact because it stores the items; the filter stores only shared bits.",
+        "",
+        "This is the wrong way round: the no is certain, and the yes is not.",
+        "Bits are only 0 or 1, so the filter cannot count how often something was added."
+      ],
+      "takeaway": "A Bloom filter's no is a promise; its yes is a hint."
+    },
+    {
+      "id": "dsa.bloom-filter.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A filter uses 2 hash functions. Adding \"cat\" set slots 1 and 6, and adding \"dog\" set slots 3 and 9. You now check \"owl\", which hashes to slots 1 and 9. What is the answer?",
+      "options": [
+        "\"Maybe\", although owl was never added",
+        "\"Definitely not\", because no single item set both slots",
+        "\"Definitely not\", because owl was never added",
+        "An error, because the slots belong to other items"
+      ],
+      "answer": 0,
+      "explanation": "Slot 1 was set by cat and slot 9 by dog. The filter sees two 1s and cannot tell who set them. This is a false positive, and it gets more likely as more slots fill up.",
+      "wrongNotes": [
+        "",
+        "The filter does not remember which item set which slot; it only sees that both are 1.",
+        "That is the truth, but the filter can only say it when it finds a 0.",
+        "Slots have no owners; sharing them is normal and is what saves memory."
+      ],
+      "takeaway": "Shared bits can make a stranger look familiar."
+    },
+    {
+      "id": "dsa.bloom-filter.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Many requests ask a slow database for keys that do not exist. How does a Bloom filter in front of it help?",
+      "options": [
+        "A \"maybe\" returns the stored value, so the database is not needed",
+        "A \"definitely not\" goes to the database to be confirmed",
+        "It sorts the requests so that the database answers them faster",
+        "A \"definitely not\" skips the database, and only a \"maybe\" goes on to it"
+      ],
+      "answer": 3,
+      "explanation": "The filter is tiny and fast, and its no is always right. Missing keys are mostly stopped there. A false positive just costs one unnecessary lookup, so the final answer is still correct.",
+      "wrongNotes": [
+        "The filter stores only bits, never values or items, so it cannot return the data.",
+        "A no needs no confirmation, since there are no false negatives.",
+        "The filter only answers membership questions; it does not reorder anything.",
+        ""
+      ],
+      "takeaway": "Let the cheap guard turn people away, and the slow desk check the rest."
+    },
+    {
+      "id": "dsa.bloom-filter.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "To delete \"cat\" from a Bloom filter, a developer sets all of cat's slots back to 0. What can go wrong?",
+      "options": [
+        "Cat is still reported as \"maybe\", because its bits cannot change",
+        "More items than before are reported as \"maybe\" by mistake",
+        "Other items sharing a slot are then reported \"definitely not\"",
+        "The hash functions give other slots for cat after the change"
+      ],
+      "answer": 2,
+      "explanation": "One slot may have been set by several items. Clearing it removes evidence for all of them. A later check of such an item finds a 0 and wrongly says it was never added, which breaks the filter's one guarantee.",
+      "wrongNotes": [
+        "The bits do change to 0, so cat reads as absent; the damage is to the others.",
+        "Fewer 1s give fewer false positives; the danger here is false negatives.",
+        "",
+        "Hash functions depend only on the item, not on the bits in the array."
+      ],
+      "takeaway": "Erase a shared bit and you erase someone else too."
+    }
+  ]
+}

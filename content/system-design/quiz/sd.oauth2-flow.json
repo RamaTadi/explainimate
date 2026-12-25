@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.oauth2-flow",
+  "questions": [
+    {
+      "id": "sd.oauth2-flow.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In the OAuth flow, a photo-printing app wants your photos from another service. Where do you type your password?",
+      "options": [
+        "In the app, which passes it on to the provider",
+        "In the app, which stores it as an access token",
+        "At both, so that each one can check who you are",
+        "Only at the provider that holds your account"
+      ],
+      "answer": 3,
+      "explanation": "Your browser is sent to the provider, and you log in and approve there. The app only learns that you said yes, through a code that it swaps for a token. That token is limited to what you approved, and you can take it back.",
+      "wrongNotes": [
+        "This is what OAuth was made to avoid, because the app could then do anything as you.",
+        "An access token is a limited key issued by the provider, not a stored password.",
+        "The app never needs the password; it gets a code and then a token.",
+        ""
+      ],
+      "takeaway": "OAuth gives the app a limited key, never your password."
+    },
+    {
+      "id": "sd.oauth2-flow.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Why does the provider send a short-lived code through the browser instead of the access token itself?",
+      "options": [
+        "Browser addresses can leak, and a code alone is useless",
+        "A token is too long to fit in a browser address",
+        "The browser needs the code to decrypt the token",
+        "The code proves to the app who the user really is"
+      ],
+      "answer": 0,
+      "explanation": "Browser addresses end up in history, logs and sometimes other sites. A stolen code works only once, expires quickly and needs the app's secret (or a PKCE proof). The real token is then fetched directly from server to server, out of the browser's sight.",
+      "wrongNotes": [
+        "",
+        "Length is not the reason; exposure in history and logs is.",
+        "The browser never handles the token in this flow, and the code does not decrypt anything.",
+        "That is the job of the ID token in OpenID Connect."
+      ],
+      "takeaway": "The exposed path carries only a claim ticket; the real key is handed over in private."
+    },
+    {
+      "id": "sd.oauth2-flow.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "An app wants a \"Sign in with...\" button, so that it knows which user has arrived. What does OpenID Connect add to OAuth for this?",
+      "options": [
+        "A scope that says what the app may do",
+        "A longer-lived access token for the API",
+        "An ID token that says who the user is",
+        "A copy of the user's password for the app"
+      ],
+      "answer": 2,
+      "explanation": "OAuth answers \"may this app access that API?\", which is authorization. OpenID Connect adds a signed ID token with details such as the user's id and email, which is authentication. The app uses that to log you in.",
+      "wrongNotes": [
+        "Scopes are already part of plain OAuth and describe access, not identity.",
+        "An access token opens an API; it does not tell the app who you are.",
+        "",
+        "Neither standard ever gives the password to the app."
+      ],
+      "takeaway": "OAuth says what the app may do; OpenID Connect says who you are."
+    },
+    {
+      "id": "sd.oauth2-flow.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You allowed a printing app to read your photos through OAuth, with the scope `photos.read`. You no longer trust the app. What is the simplest way to stop its access?",
+      "options": [
+        "Change your password in the printing app",
+        "Revoke the app's access at the provider",
+        "Delete your photos, so the token has no use",
+        "Wait, as access through a scope cannot be stopped"
+      ],
+      "answer": 1,
+      "explanation": "The app holds an access token that the provider issued, so the provider can cancel it. Your password stays the same, and other apps are not affected. Until then, the token allowed reading photos and nothing more.",
+      "wrongNotes": [
+        "The app never had your password for the photo service; it uses a token.",
+        "",
+        "This destroys your data, although the token itself can simply be cancelled.",
+        "A scope limits what the app may do, and you can take the access back at any time."
+      ],
+      "takeaway": "An OAuth token is a spare key that you can cancel without changing the lock."
+    }
+  ]
+}

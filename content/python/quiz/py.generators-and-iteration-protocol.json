@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.generators-and-iteration-protocol",
+  "questions": [
+    {
+      "id": "py.generators-and-iteration-protocol.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`countdown` contains `yield`, and its first line is `print(\"start\")`. What happens when you run `g = countdown(3)`?",
+      "options": [
+        "Nothing is printed; you get a generator object",
+        "\"start\" is printed, and it pauses at the first `yield`",
+        "\"start\" is printed, and `g` is a list of all the values",
+        "Nothing is printed; `g` is `None` until the function ends"
+      ],
+      "answer": 0,
+      "explanation": "Because the function contains `yield`, calling it only creates a generator object. The body starts running at the first `next(g)`, and stops again at the first `yield`.",
+      "wrongNotes": [
+        "",
+        "This is what the first `next(g)` does; the call alone does not start the body.",
+        "This treats `yield` like collecting into a list, but no values are produced until asked for.",
+        "The call returns something useful at once: the generator object that you can call `next` on."
+      ],
+      "takeaway": "Calling a generator function buys the ticket; `next()` starts the ride."
+    },
+    {
+      "id": "py.generators-and-iteration-protocol.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "How does `yield` differ from `return` inside a function?",
+      "options": [
+        "`yield` ends the function too, but hands back several values",
+        "`yield` prints the value as it goes; `return` gives it to the caller",
+        "`yield` pauses the function and keeps its variables; `return` ends it",
+        "`yield` pauses the function and resets its variables; `return` keeps them"
+      ],
+      "answer": 2,
+      "explanation": "`return` finishes the function for good. `yield` hands out a value and freezes the function with its local variables and current line. The next `next()` carries on right after the `yield`.",
+      "wrongNotes": [
+        "Several values come out because it resumes each time, not because it ends with a bundle.",
+        "Both hand the value to the caller; neither prints anything.",
+        "",
+        "Resetting would lose the place: the local variables must survive the pause."
+      ],
+      "takeaway": "`return` closes the book; `yield` puts in a bookmark."
+    },
+    {
+      "id": "py.generators-and-iteration-protocol.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "What does the second `next(g)` print?\n```python\ndef f():\n    n = 1\n    yield n\n    n += 5\n    print(\"n is\", n)\n    yield n\ng = f(); next(g); next(g)\n```",
+      "options": [
+        "`n is 1`",
+        "`n is 6`",
+        "`n is 5`",
+        "Nothing, as it starts again at `n = 1`"
+      ],
+      "answer": 1,
+      "explanation": "The first `next` runs to `yield n` and pauses with `n` equal to 1. The second resumes right after that line, with `n` remembered, so `n += 5` makes it 6 and the print runs. It then pauses at the second `yield`.",
+      "wrongNotes": [
+        "This misses that execution continues after the first `yield`, where `n += 5` runs.",
+        "",
+        "`n` was not lost during the pause; it still held 1 when 5 was added.",
+        "A generator resumes after its last `yield`; it does not go back to the top."
+      ],
+      "takeaway": "A generator wakes up on the line after the `yield`, with its memory intact."
+    },
+    {
+      "id": "py.generators-and-iteration-protocol.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You must add up a value from each of 100 million records. Why is a generator a better fit than building a list first?",
+      "options": [
+        "It works out all the values at once, in parallel",
+        "It stores all the values in a compressed form",
+        "It skips the values that do not change the total",
+        "It holds only its current position, not all the values"
+      ],
+      "answer": 3,
+      "explanation": "A list needs room for every item at the same time. A generator makes one value when asked, hands it out and pauses, so memory use stays tiny however many values there are. The price is that you can go through it only once.",
+      "wrongNotes": [
+        "A generator works on one value at a time; the gain is memory, not parallel work.",
+        "Nothing is stored or compressed: each value is made, used and let go.",
+        "Every value is still produced and added; none are skipped.",
+        ""
+      ],
+      "takeaway": "A list is a warehouse; a generator is a conveyor belt with one item on it."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "pilot-light-vs-warm-standby",
+      "prompt": "Name the four AWS disaster recovery strategies, explain the difference between pilot light and warm standby, and say how you would choose one for a given system.",
+      "answer": "The strategies form a ladder by how much of the app you keep ready in a second (recovery) region before a disaster. (1) Backup and restore: only backups are copied to the recovery region; after a disaster you build the infrastructure and restore the data. Cheapest, but RTO (recovery time objective, how long you are down) and RPO (recovery point objective, how much data you lose) are both hours. (2) Pilot light: the data is replicated live to the recovery region, for example a database replica, but the servers are switched off or not created yet; recovery means starting servers, scaling them and switching traffic, typically tens of minutes, with minutes of data loss. (3) Warm standby: a complete, working copy of the whole app runs in the recovery region at a small size; it could serve some traffic immediately, and recovery means scaling it up and switching traffic, so RTO is minutes. (4) Multi-site active/active: both regions run at full size and both serve real users; if one fails the other takes all traffic, giving near-zero RTO and RPO at roughly double the cost. Pilot light vs warm standby: in pilot light only the core (the data) is running and the servers are off, so it cannot serve requests until you start them; in warm standby everything is already running, just small, so it can serve right away and only needs to scale. To choose, start from the business's RTO and RPO for that system and pick the cheapest strategy that meets both; test the failover regularly, because an untested DR plan often fails when needed."
+    }
+  ]
+}

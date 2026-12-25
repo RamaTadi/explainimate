@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.late-binding-closures",
+  "questions": [
+    {
+      "id": "py.late-binding-closures.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What does this print?\n```python\nfns = [lambda: i for i in range(3)]\nprint([f() for f in fns])\n```",
+      "options": [
+        "`[2, 2, 2]`",
+        "`[0, 1, 2]`",
+        "`[0, 0, 0]`",
+        "`[3, 3, 3]`"
+      ],
+      "answer": 0,
+      "explanation": "The functions do not store a value of `i`; they look `i` up when they are called. By then the loop is over and `i` is 2. All three functions share that one variable, so all return 2.",
+      "wrongNotes": [
+        "",
+        "This assumes each function saved the value of `i` when it was made, but it only knows the variable.",
+        "The variable does not freeze at its first value; it moves on with the loop.",
+        "`range(3)` stops at 2, so 2 is the last value `i` ever holds."
+      ],
+      "takeaway": "A closure remembers the variable, not the value it had."
+    },
+    {
+      "id": "py.late-binding-closures.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You build functions in a loop and want each to keep its own value of `i`. Which version works?",
+      "options": [
+        "`lambda: int(i)`",
+        "`lambda i=i: i`",
+        "`lambda x=0: i`",
+        "a `def` that does `return i`"
+      ],
+      "answer": 1,
+      "explanation": "A default argument is evaluated once, when the function is created. `i=i` therefore copies the current value into the function's own parameter. Later changes to the loop variable no longer matter.",
+      "wrongNotes": [
+        "`int(i)` still runs only when the function is called, so it reads the last value.",
+        "",
+        "The default is on another parameter; `i` itself is still looked up at call time.",
+        "The problem is not about `lambda`; a `def` in the loop looks `i` up late as well."
+      ],
+      "takeaway": "`i=i` takes a photo of the value at creation time."
+    },
+    {
+      "id": "py.late-binding-closures.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Why do closures made in the same loop all see the same value?",
+      "options": [
+        "Each has its own cell, and all are updated at the end",
+        "Python runs the functions only once and reuses the result",
+        "Python merges functions whose code looks the same",
+        "They share one cell, which the loop keeps overwriting"
+      ],
+      "answer": 3,
+      "explanation": "Python keeps a captured variable in a cell, a small box shared by the outer scope and every closure that uses it. The loop has one variable, so one cell. Each step replaces the contents, and all the functions read what is in it when called.",
+      "wrongNotes": [
+        "There is one loop variable and so one cell; no copies are kept in step.",
+        "Each call really runs; it just reads the same shared variable.",
+        "They are separate function objects; what they share is the variable.",
+        ""
+      ],
+      "takeaway": "One loop variable, one box: everyone who looks later sees the last thing put in."
+    },
+    {
+      "id": "py.late-binding-closures.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "`def make(i): return lambda: i` is called in a loop as `fns.append(make(k))`. Why does each function now return its own number?",
+      "options": [
+        "The lambda copies the value, as `make` returns it at once",
+        "`make` runs the lambda, so the number is already computed",
+        "Every call to `make` creates a new scope with its own `i`",
+        "Parameters are looked up early, while loop variables are not"
+      ],
+      "answer": 2,
+      "explanation": "The lambda still looks `i` up late. But each call to `make` has its own `i` in its own cell, and nothing changes it afterwards. So the late lookup finds the right number.",
+      "wrongNotes": [
+        "The lambda still captures a variable; it is just a different variable per call.",
+        "`make` returns the function without calling it; the lookup still happens later.",
+        "",
+        "Both are looked up when the lambda runs; what differs is how many separate variables exist."
+      ],
+      "takeaway": "A factory function gives every closure its own private box."
+    }
+  ]
+}

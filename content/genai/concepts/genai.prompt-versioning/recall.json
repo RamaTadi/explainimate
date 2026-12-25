@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-version-prompts",
+      "prompt": "Why should you version prompts and pin model versions in an LLM app, and how does it help when a release goes wrong?",
+      "answer": "A small prompt edit can change every answer the app gives, so prompts need the same discipline as code. Every change becomes a new, immutable version (v1, v2, v3) stored outside the app code, in git files or a prompt registry, with a note of why it changed. The unit you test is the pair prompt version plus model, so pin a dated model snapshot rather than a 'latest' alias, which the provider can move to a newer model and silently change your outputs. Each new version is run on the eval set and compared with the current one before release, ideally released to a small share of traffic first while metrics are watched. Every request logs the prompt and model version, so a bad answer can be traced to what produced it. Production reads which version is live from configuration, so when a release goes wrong (for example v3 passes the eval set but stops producing JSON and the parser fails in production), you roll back by flipping the live pointer to v2: a config change in seconds, with no code deploy, because v2 still exists unchanged."
+    }
+  ]
+}

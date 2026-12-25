@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.partition-key-choice",
+  "questions": [
+    {
+      "id": "sd.partition-key-choice.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An orders table is sharded by order date. Right now one shard is overloaded and the others are idle. Why?",
+      "options": [
+        "Every new order has today's date, so it goes to one shard",
+        "Dates have too few distinct values to fill the shards",
+        "The database scans every shard whenever an order is saved",
+        "Older orders are read far more often than the new ones"
+      ],
+      "answer": 0,
+      "explanation": "Over the full history, dates look nicely spread out. But writes happen now, and all of them carry the same latest date. Any key that always increases sends current writes to one hot shard.",
+      "wrongNotes": [
+        "",
+        "There are many dates over time; the trouble is that new orders all share the newest one.",
+        "A write includes the key, so it goes to just one shard.",
+        "That would load the older shards; here the newest one takes all the writes."
+      ],
+      "takeaway": "A key that always grows sends every new write to the same place."
+    },
+    {
+      "id": "sd.partition-key-choice.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You are sharding an orders table. Most requests are \"show the orders of this user\". Which shard key is best?",
+      "options": [
+        "Country",
+        "Order date",
+        "Order status",
+        "User id"
+      ],
+      "answer": 3,
+      "explanation": "User id has many distinct values and no single user dominates, so rows and load spread out. It is also part of the most common query, so the router can send each request to one shard. A good key needs both properties.",
+      "wrongNotes": [
+        "There are only a few countries, and one of them usually has most of the orders.",
+        "All new orders share today's date, so one shard takes every write.",
+        "There are only a few statuses, so most rows would pile up on a couple of shards.",
+        ""
+      ],
+      "takeaway": "A good shard key spreads the load and appears in your most common query."
+    },
+    {
+      "id": "sd.partition-key-choice.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A table sharded by country has one hot shard, because 70% of the orders come from one country. The team doubles the number of shards. What happens?",
+      "options": [
+        "The load halves everywhere, as there are twice as many shards",
+        "The hot shard stays hot, as that country is still in one place",
+        "The hot shard cools down, as its rows are hashed again",
+        "All queries become faster, as each shard now holds fewer rows"
+      ],
+      "answer": 1,
+      "explanation": "All rows with the same key value must be on the same shard. New shards cannot take a part of one country, so they stay nearly empty. The fix is a better key with many distinct values, not more machines.",
+      "wrongNotes": [
+        "That works only if rows can spread, and rows with the same key value stay together.",
+        "",
+        "Hashing sends equal values to the same place, so one country still lands on one shard.",
+        "The busiest shard keeps its 70%, so its queries do not get faster."
+      ],
+      "takeaway": "More shards cannot split a single key value; choose a better key."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.s3-data-lake",
+  "questions": [
+    {
+      "id": "aws.s3-data-lake.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a data lake, what belongs in the **raw** zone?",
+      "options": [
+        "Files checked, de-duplicated and split by date",
+        "Files exactly as they arrived, never edited",
+        "Tables shaped for one report, such as daily sales",
+        "Column names and types for each stored dataset"
+      ],
+      "answer": 1,
+      "explanation": "The raw zone keeps the original data untouched. If a cleaning step turns out to have a bug, you can fix it and reprocess from the originals. Editing raw files would throw that safety away.",
+      "wrongNotes": [
+        "That describes the clean zone, which is built from raw files.",
+        "",
+        "Those purpose-built tables belong in the curated zone.",
+        "Table definitions live in the Glue Data Catalog, not in a zone of files."
+      ],
+      "takeaway": "Raw is the photo negative: never touch it, and you can always reprint."
+    },
+    {
+      "id": "aws.s3-data-lake.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A shop's app saves orders in RDS. The finance team wants a heavy report that scans three years of orders every morning. What is the best design?",
+      "options": [
+        "Run the report on the RDS database, as it has the data",
+        "Move the live app to Athena, so there is just one store",
+        "Export orders to the S3 lake and query them with Athena",
+        "Copy the orders into DynamoDB and scan the table there"
+      ],
+      "answer": 2,
+      "explanation": "Saving orders is OLTP: many small, fast reads and writes. The report is OLAP: a scan over huge numbers of rows. Copying data one way into the lake lets the report run on separate compute, so it cannot slow the live app.",
+      "wrongNotes": [
+        "Having the data there is tempting, but a huge scan competes with customers' live orders.",
+        "Athena is for large analytical scans, not for saving and reading single orders in milliseconds.",
+        "",
+        "DynamoDB is another transaction database, so it is not the right tool for large analytical scans."
+      ],
+      "takeaway": "Serve customers from the database; ask big questions of the lake."
+    },
+    {
+      "id": "aws.s3-data-lake.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Athena, Glue Spark jobs and SageMaker all use the same S3 files in a data lake. What makes this possible without a copy for each tool?",
+      "options": [
+        "S3 runs each tool's query itself and returns the result",
+        "Each tool locks the files while it runs, so they take turns",
+        "The files hold only raw text, which every tool can guess",
+        "Storage is separate from compute, with one shared catalog"
+      ],
+      "answer": 3,
+      "explanation": "The files sit once in S3, and each engine starts its own compute only when needed. The Glue Data Catalog tells every engine the columns, types and location, so they all read the files the same way.",
+      "wrongNotes": [
+        "S3 only stores files; the engines do the computing.",
+        "The tools simply read shared files, and no turn-taking is needed.",
+        "Guessing is unreliable, which is why a catalog records columns, types and format.",
+        ""
+      ],
+      "takeaway": "One library, one index, many readers: S3, the catalog and the engines."
+    }
+  ]
+}

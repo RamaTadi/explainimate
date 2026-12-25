@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.spark-aqe",
+  "questions": [
+    {
+      "id": "de.spark-aqe.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does adaptive query execution (AQE) use to improve a Spark plan?",
+      "options": [
+        "Real data sizes measured while the query runs",
+        "Better estimates made before the query starts",
+        "Plans saved from earlier runs of the same query",
+        "Hints that the programmer adds to the code"
+      ],
+      "answer": 0,
+      "explanation": "Before a query runs, Spark can only guess how many rows a filter will keep. Each time a shuffle stage finishes, it knows the exact size of every partition. AQE re-plans the remaining stages with those real numbers.",
+      "wrongNotes": [
+        "",
+        "Estimating up front is what the normal optimizer does; AQE replaces guesses with measurements.",
+        "AQE learns from the current run's finished stages, not from past runs.",
+        "AQE acts on its own from what it measures."
+      ],
+      "takeaway": "AQE is a driver who checks live traffic, not just the map."
+    },
+    {
+      "id": "de.spark-aqe.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Spark plans a sort-merge join because `users` is a 5 GB file. At runtime, a filter leaves only 4 MB of it. What can AQE do?",
+      "options": [
+        "Keep the join, since a plan cannot change",
+        "Restart the query with a new plan",
+        "Switch to a broadcast join",
+        "Skip the join, since the table is small"
+      ],
+      "answer": 2,
+      "explanation": "Once the filtered side's shuffle stage ends, Spark sees it is only 4 MB. Copying that to every executor is cheaper than sorting both sides. So the rest of the plan becomes a broadcast join.",
+      "wrongNotes": [
+        "This is true without AQE; changing the plan mid-run is its whole point.",
+        "AQE keeps the finished stages and changes only what has not run yet.",
+        "",
+        "The join is still needed for the right result; only the method changes."
+      ],
+      "takeaway": "The plan was made for 5 GB; the join is done for 4 MB."
+    },
+    {
+      "id": "de.spark-aqe.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A Spark job only reads files, filters them and writes the result. Turning on AQE makes no difference. Why?",
+      "options": [
+        "The job has no cache, so there are no sizes to measure",
+        "The job has no shuffle, so there is no point to re-plan at",
+        "The job writes files, and AQE only works with `show()`",
+        "The filter is too simple, and AQE needs custom functions"
+      ],
+      "answer": 1,
+      "explanation": "AQE steps in between stages, when a shuffle has just finished and real sizes are known. Read, filter and write all happen in a single stage. By the time anything is measured, the work is over.",
+      "wrongNotes": [
+        "The measurements come from finished shuffle stages, not from cached data.",
+        "",
+        "The kind of action does not matter; the presence of a shuffle does.",
+        "AQE looks at partition sizes and not at how complex the code is."
+      ],
+      "takeaway": "No shuffle, no pause to measure; no pause, no AQE."
+    },
+    {
+      "id": "de.spark-aqe.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "After a small `groupBy`, Spark makes 200 shuffle partitions, most nearly empty. What does AQE do about this?",
+      "options": [
+        "Splits each partition into even smaller pieces",
+        "Drops the nearly empty partitions to save time",
+        "Adds executors until every partition has one",
+        "Merges neighbouring partitions into fewer ones"
+      ],
+      "answer": 3,
+      "explanation": "Every partition becomes a task with a fixed cost to schedule and track. With tiny partitions that overhead outweighs the work. AQE sees the real sizes and combines neighbours into reasonable ones.",
+      "wrongNotes": [
+        "Splitting is for partitions that are far too big, which is the opposite case.",
+        "Those partitions still hold real rows, so dropping them would lose data.",
+        "AQE changes the plan, not the size of the cluster.",
+        ""
+      ],
+      "takeaway": "Tiny partitions? AQE carpools them."
+    }
+  ]
+}

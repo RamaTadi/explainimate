@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.join-vs-union",
+  "questions": [
+    {
+      "id": "sql.join-vs-union.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A shop has a `customers` table and a `suppliers` table, each with a name and a city. It wants one long contact list. Which tool fits?",
+      "options": [
+        "`JOIN` of the two tables on the city",
+        "`CROSS JOIN` of the two tables",
+        "`LEFT JOIN` from customers to suppliers",
+        "`UNION ALL` of the two queries"
+      ],
+      "answer": 3,
+      "explanation": "The two sources hold the same kind of rows, so one result can be stacked under the other. `UNION ALL` appends rows and keeps the same two columns. Nothing has to match between customers and suppliers.",
+      "wrongNotes": [
+        "This pairs customers with suppliers from the same city and does not make a single list.",
+        "This pairs every customer with every supplier, side by side.",
+        "This keeps customers and puts supplier columns beside them, not extra rows below.",
+        ""
+      ],
+      "takeaway": "Same shape, more rows: stack them with UNION."
+    },
+    {
+      "id": "sql.join-vs-union.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "How does each operation change the shape of the result?",
+      "options": [
+        "`JOIN` puts rows underneath; `UNION` puts columns side by side",
+        "`JOIN` puts columns side by side; `UNION` puts rows underneath",
+        "Each adds columns, but only `JOIN` needs a condition",
+        "Each adds rows, but only `UNION` removes the repeats"
+      ],
+      "answer": 1,
+      "explanation": "A join finds rows that belong together and makes one wider row from them. A union takes two results with the same columns and appends one under the other. So the first gets wider and the second gets taller.",
+      "wrongNotes": [
+        "This is the common mix-up; `UNION` stacks and `JOIN` widens.",
+        "",
+        "`UNION` never adds columns; its result has as many as each of its queries.",
+        "The purpose of a join is to combine columns from matching rows, not to append rows."
+      ],
+      "takeaway": "JOIN makes the table wider, UNION makes it taller."
+    },
+    {
+      "id": "sql.join-vs-union.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`SELECT name, city FROM customers UNION ALL SELECT * FROM orders` fails. `orders` has four columns. What is the cause?",
+      "options": [
+        "Both queries must return the same number of columns",
+        "Both queries must read from tables with a shared key",
+        "Both queries must have an `ON` clause to link the rows",
+        "Both queries must return the same number of rows"
+      ],
+      "answer": 0,
+      "explanation": "A union stacks rows, so each column in the second result must land under a column in the first. The first has two columns and the second four, so they cannot line up. Their types must also be compatible, position by position.",
+      "wrongNotes": [
+        "",
+        "A shared key matters for joins; a union matches nothing between its queries.",
+        "`ON` belongs to `JOIN`; a union has no matching condition.",
+        "A union can stack 4 rows on 2 rows without any trouble."
+      ],
+      "takeaway": "You can only stack boxes with the same footprint: same number of columns, matching types."
+    }
+  ]
+}

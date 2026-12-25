@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "subtotals-for-both-columns",
+      "prompt": "Follow-up: from `sales(product, region, amount)`, the report now needs **only totals**: one row per product, one row per region, and the grand total. No product-and-region detail rows. Why is `ROLLUP (product, region)` not enough, and what do you write instead?",
+      "answer": "`ROLLUP (product, region)` drops columns only from the right. It gives product subtotals, but never a total per region, and it always includes the detail rows.\n\nName the exact groupings with `GROUPING SETS`:\n\n`SELECT product, region, SUM(amount) AS total FROM sales GROUP BY GROUPING SETS ((product), (region), ());`\n\nEach pair of brackets is one grouping: by product, by region, and `()` for everything together. With the sample data the totals are Book 95 and Pen 35, then East 45, West 60 and 25 for the sale without a region, then 130 overall.\n\nUse `GROUPING(product)` and `GROUPING(region)` to label the rows. Here it really matters: the row for the missing region and the grand total both show NULL in both columns."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.replica-failover",
+  "questions": [
+    {
+      "id": "sd.replica-failover.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "The leader has died. Which follower should be promoted?",
+      "options": [
+        "The one that answers read requests fastest",
+        "The one that first noticed the leader was gone",
+        "The one that has been running for the longest",
+        "The one that has received the most changes"
+      ],
+      "answer": 3,
+      "explanation": "Anything that the new leader has not received is lost. Choosing the most up-to-date follower keeps that loss as small as possible. It then gets a new, higher term number, and the clients are sent to it.",
+      "wrongNotes": [
+        "Speed does not help if that follower is missing recent writes.",
+        "Noticing first says nothing about how complete its data is.",
+        "An older server may still be further behind than the others.",
+        ""
+      ],
+      "takeaway": "Promote the follower that is least behind, because its gaps become everyone's gaps."
+    },
+    {
+      "id": "sd.replica-failover.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A leader is cut off, and a new one is elected with term 2. The old leader (term 1) comes back and tries to send a write to the followers. How is this handled safely?",
+      "options": [
+        "They reject the write, as term 1 is older than term 2",
+        "They accept it, as it came from a server that was leader",
+        "They accept it, and merge it with the new leader's data",
+        "They reject it, as a server that failed may not come back"
+      ],
+      "answer": 0,
+      "explanation": "The term number goes up with each new leader, so an old leader's messages carry an old number. Servers refuse anything from an older term. The old leader then learns that it has been replaced and becomes a follower.",
+      "wrongNotes": [
+        "",
+        "That is split brain: two leaders writing and two versions of the data.",
+        "Merging forked data is painful and loses writes; the point is to avoid the fork.",
+        "It may come back, but as a follower; its old term is the reason for the rejection."
+      ],
+      "takeaway": "A higher term wins: yesterday's leader cannot give orders today."
+    },
+    {
+      "id": "sd.replica-failover.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A team sets the failover timeout to a very short time, so that a dead leader is replaced quickly. What is the main risk?",
+      "options": [
+        "A dead leader is noticed later than it was before",
+        "The followers stop copying the leader's changes",
+        "A brief network hiccup starts a needless failover",
+        "The leader has to send its data before the timeout"
+      ],
+      "answer": 2,
+      "explanation": "The followers only see silence, and they cannot tell a short pause from a real death. With a tiny timeout, a small delay looks like a failure. Each needless failover risks lost writes, but a very long timeout leaves writes unavailable.",
+      "wrongNotes": [
+        "A shorter timeout notices it sooner; missing a real failure is the risk of a long one.",
+        "The timeout only decides when silence counts as death, not how data is copied.",
+        "",
+        "Heartbeats are tiny \"I am alive\" messages and do not carry the data."
+      ],
+      "takeaway": "Too short, and you replace a living leader; too long, and you wait for a dead one."
+    },
+    {
+      "id": "sd.replica-failover.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The leader confirms writes before it copies them (asynchronous replication). It crashes just after confirming one. A follower becomes the leader. What about that write?",
+      "options": [
+        "It is safe, as a confirmed write is on all the servers",
+        "It may be gone, as the new leader never received it",
+        "It is safe, as the new leader asks the old one for it",
+        "It is refused, and the client is told to send it again"
+      ],
+      "answer": 1,
+      "explanation": "The leader said \"done\" before any follower had the change. When it crashed, the only copy was on the dead machine. The new leader continues from what it had received, so the write is missing.",
+      "wrongNotes": [
+        "With asynchronous copying, \"confirmed\" only means that the leader had it.",
+        "",
+        "The old leader has crashed, so it cannot be asked for anything.",
+        "The client was already told that the write succeeded, so it will not send it again."
+      ],
+      "takeaway": "Confirmed on one server only means it can vanish with that server."
+    }
+  ]
+}

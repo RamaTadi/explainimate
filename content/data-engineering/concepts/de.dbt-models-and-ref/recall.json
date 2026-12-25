@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "dbt-ref",
+      "prompt": "What is a dbt model, and what does ref() do? Why not just write the table name directly?",
+      "answer": "A dbt model is a single SELECT statement saved in its own .sql file; dbt builds it into one table or view in the warehouse, named after the file. When one model needs another model's result, you write {{ ref('stg_orders') }} instead of a table name. ref() does two things. First, at compile time dbt replaces it with the real, fully qualified name of that model's table, for example analytics.stg_orders in production or dev_ana.stg_orders in a developer's own schema, so the same code works in every environment. Second, dbt records that this model depends on stg_orders. Collecting every ref() in the project gives a dependency graph, a DAG (directed acyclic graph), and dbt runs models in that order: models with no upstream models first, independent models in parallel, and each model only after everything it refs has been built. If you hardcode analytics.stg_orders, dbt cannot see the dependency, so it may build your model before stg_orders is refreshed, reading stale or missing data, and the name will not switch between dev and prod. Raw tables loaded by other tools are referenced with source() instead, which plays the same role for inputs dbt does not build."
+    }
+  ]
+}

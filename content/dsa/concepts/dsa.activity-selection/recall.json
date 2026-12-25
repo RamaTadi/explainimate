@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "max-non-overlapping-meetings",
+      "prompt": "Given meetings as (start, end) pairs and one room, how do you find the maximum number of non-overlapping meetings? Which sort key do you use, why does it work, and why does sorting by start time fail?",
+      "answer": "Sort the meetings by end time, then scan once, keeping last_end = the end of the last meeting taken (start it at minus infinity). For each meeting, if start >= last_end it does not overlap the last pick, so take it and set last_end = end; otherwise skip it. Example: [(5,7), (0,6), (8,9), (1,4), (5,9), (3,5)] sorted by end is (1,4), (3,5), (0,6), (5,7), (8,9), (5,9); the scan takes (1,4), (5,7), (8,9) = 3 meetings. Why it works: a taken meeting blocks the room until its end, and the meeting that ends first blocks the least, leaving the most room for the rest. In any optimal schedule you can replace its first meeting with the earliest-ending one without creating a clash, so the greedy choice is always safe (the exchange argument). Sorting by start fails: (0,6) starts first but blocks (1,4), (3,5) and (5,7), giving only 2 meetings. Shortest-first also has counterexamples. Cost: O(n log n) to sort plus O(n) to scan. Variants: the minimum number of meetings to remove so the rest don't overlap is n minus this count, and a person can attend all meetings exactly when the scan keeps every one."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.key-value-stores",
+  "questions": [
+    {
+      "id": "sd.key-value-stores.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why does `get(\"cart:42\")` stay fast even when a key-value store holds a billion keys?",
+      "options": [
+        "The keys are sorted, and the store scans them from the start",
+        "The store keeps only the most popular keys and drops the rest",
+        "The store asks every machine at once and takes the first reply",
+        "Hashing the key points straight to where the value lives"
+      ],
+      "answer": 3,
+      "explanation": "The store turns the key into a number, and that number leads directly to the value. It doesn't search through the other keys, so their count hardly matters. The same number can also decide which machine holds the key.",
+      "wrongNotes": [
+        "Scanning would get slower with each added key; hashing avoids any search.",
+        "It is a database, so it keeps what you put in; speed comes from the direct lookup.",
+        "The hash already says which machine to ask, so the others aren't involved.",
+        ""
+      ],
+      "takeaway": "The key isn't searched for; it is the address."
+    },
+    {
+      "id": "sd.key-value-stores.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Your app must fetch a login session by its id on every request, and never searches inside sessions. Which store fits best?",
+      "options": [
+        "A relational database with a join for each request",
+        "A key-value store with keys like `sess:<id>`",
+        "A graph database with sessions linked together",
+        "A key-value store with one key holding all sessions"
+      ],
+      "answer": 1,
+      "explanation": "Every access uses one known id, which is exactly what put, get and delete by key are for. The lookup takes one step, and sessions spread easily over many machines. No joins or searches are needed, so you lose nothing.",
+      "wrongNotes": [
+        "It would work, but it brings joins and queries that a single lookup by id never uses.",
+        "",
+        "Graphs help when connections are the question, and sessions have none here.",
+        "Every request would load and rewrite one giant value instead of a small one."
+      ],
+      "takeaway": "Always fetched by a known id? That is key-value territory."
+    },
+    {
+      "id": "sd.key-value-stores.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Users are stored as `user:<id>` with the city inside the value. A new page must list all users in Pune. What does this take in a key-value store?",
+      "options": [
+        "A query for values where the city equals \"Pune\"",
+        "A join between the user keys and a table of cities",
+        "A second key, `city:Pune`, that the app keeps up to date",
+        "A longer hash, so that the key includes the city's number"
+      ],
+      "answer": 2,
+      "explanation": "The store finds things only by key and doesn't look inside values. So each question needs a key designed for it. The app must also update that list itself whenever a user moves.",
+      "wrongNotes": [
+        "That works in a document or relational database, but here the value is a sealed box to the store.",
+        "A plain key-value store has no tables and no joins.",
+        "",
+        "The hash only finds an exact key; it can't answer a question about values."
+      ],
+      "takeaway": "In a key-value store, every question needs its own key."
+    },
+    {
+      "id": "sd.key-value-stores.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which need is a sign that a key-value store is the wrong choice?",
+      "options": [
+        "Analysts will ask new, unplanned questions about the data",
+        "Traffic will grow, so data must spread over many machines",
+        "Each shopping cart is always loaded by its own cart id",
+        "Counters per user must be read and updated very quickly"
+      ],
+      "answer": 0,
+      "explanation": "A key-value store answers only questions you prepared a key for. Unplanned questions would mean reading every value. A database that can query fields fits that need much better.",
+      "wrongNotes": [
+        "",
+        "That is a strength: hashing the key makes it easy to spread the data out.",
+        "Fetching by a known id is the ideal use for this kind of store.",
+        "Quick reads and writes by key, such as rate-limit counters, are a classic fit."
+      ],
+      "takeaway": "Known keys, yes; surprise questions, no."
+    }
+  ]
+}

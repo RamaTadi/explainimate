@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.mvcc",
+  "questions": [
+    {
+      "id": "sql.mvcc.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "T2 has run `UPDATE accounts SET balance = 400 WHERE id = 1` but has not committed. The balance was 500. T1 now runs a plain `SELECT` on that row. What happens?",
+      "options": [
+        "T1 reads 400 immediately",
+        "T1 waits until T2 commits, then reads 400",
+        "T1 reads 500 immediately",
+        "T1 gets an error because the row is being changed"
+      ],
+      "answer": 2,
+      "explanation": "The `UPDATE` wrote a new version and left the 500 version in place. T1 reads through its snapshot, which includes only committed work. So it finds the 500 version right away and nobody waits.",
+      "wrongNotes": [
+        "That version is not committed yet, so it is not visible in T1's snapshot.",
+        "Waiting would be needed if the row were overwritten in place, but the old version still exists.",
+        "",
+        "Reading is never refused here, since a suitable version is available."
+      ],
+      "takeaway": "While one person edits a new draft, everyone else keeps reading the last published copy."
+    },
+    {
+      "id": "sql.mvcc.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Under MVCC, what does an `UPDATE` do to the existing row version?",
+      "options": [
+        "It leaves it in place and writes a new version",
+        "It overwrites it in place with the new values",
+        "It deletes it from disk as soon as it commits",
+        "It moves it to a backup table kept for readers"
+      ],
+      "answer": 0,
+      "explanation": "The old version is only marked as replaced, and the new values go into a separate version. Each transaction then reads the version that matches its snapshot. This is how readers and writers can work at the same time.",
+      "wrongNotes": [
+        "",
+        "Then readers would have to wait or see uncommitted data, which MVCC avoids.",
+        "Older snapshots may still need it, so it is cleaned up later by vacuum.",
+        "The old version stays in the same table and is just marked as replaced."
+      ],
+      "takeaway": "MVCC never erases; it writes a new version beside the old one."
+    },
+    {
+      "id": "sql.mvcc.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Under MVCC, which two transactions can still make one another wait?",
+      "options": [
+        "One that reads a row while another updates it",
+        "Two that both read the same row",
+        "One that updates a row while others are reading it",
+        "Two that both update the same row"
+      ],
+      "answer": 3,
+      "explanation": "Versions let readers use an older copy, but two writers both want to create the next version of the same row. They must take turns, so the second waits for the first one's row lock. MVCC frees readers and does not remove conflicts between writers.",
+      "wrongNotes": [
+        "The reader uses the older version, so neither one waits.",
+        "Plain reads take no row locks, so they never conflict.",
+        "The writer adds a new version and does not disturb the readers.",
+        ""
+      ],
+      "takeaway": "Readers and writers don't block each other, but writer and writer still queue."
+    }
+  ]
+}

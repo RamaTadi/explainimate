@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "at-least-three-orders",
+      "prompt": "Follow-up: now find customers whose amount went up every time **and** who placed at least 3 orders. The CTE `steps(customer, diff)` stays the same. Should you count with `COUNT(*)` or `COUNT(diff)`?",
+      "answer": "Add a second condition to `HAVING`:\n\n```sql\nSELECT customer\nFROM steps\nGROUP BY customer\nHAVING MIN(diff) > 0\n   AND COUNT(*) >= 3;\n```\n\nUse `COUNT(*)`: `steps` has one row per order, so it counts the **orders**. Ana has 3 and stays.\n\n`COUNT(diff)` skips the NULL of the first order, so it counts the **steps**, which is one less. For Ana it gives 2. You could use it too, but then the test must be `COUNT(diff) >= 2`."
+    }
+  ]
+}

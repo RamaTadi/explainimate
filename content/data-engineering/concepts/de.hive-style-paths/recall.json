@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "read-a-hive-path",
+      "prompt": "What does a Hive-style partitioned folder structure look like, and how does a reader use it? Explain with sales/dt=2026-12-01/region=EU/part-0.parquet.",
+      "answer": "Each partition column becomes one folder level named column=value, nested in a fixed order: sales/ is the table's root folder, dt=2026-12-01/ holds the rows whose dt is 2026-12-01, region=EU/ inside it holds that day's EU rows, and part-0.parquet is a data file. There is one folder for each combination of values: two days and two regions give four leaf folders. When a reader such as Spark or pandas loads sales/, it parses the folder names and adds dt and region as columns to every row it reads from that folder; the files themselves usually do not store those columns. It also uses the names to skip folders: WHERE dt = '2026-12-02' AND region = 'EU' only opens dt=2026-12-02/region=EU/. Put the column most queries filter on first, because a filter on only the inner column still has to list every outer folder. Because the folder name is the data, a file copied into the wrong folder silently gets the wrong dt, and values must be written in one consistent format: 2026-12-1 and 2026-12-01 would be two different partitions."
+    }
+  ]
+}

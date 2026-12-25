@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "three-levers",
+      "prompt": "A service runs on large EC2 instances at about 10% CPU, needs 4 servers around the clock and up to 9 at midday, runs a nightly batch job, and keeps years of logs in S3 Standard. How would you cut its cost, and in what order?",
+      "answer": "Match how you pay to how each resource is really used. (1) Rightsize first: servers at about 10% CPU are oversized, so move them to a smaller instance size (for example from 8 to 2 virtual CPUs); within a family price scales roughly with size, so the same work costs a fraction, and you keep headroom. Use Auto Scaling so the count follows the daily curve instead of running 9 all day. (2) Then choose pricing models: cover the steady baseline that runs all the time (the 4 always-on servers) with a Savings Plan or Reserved Instances, a 1- or 3-year commitment for a large discount; leave the midday peak on flexible On-Demand pricing; run the nightly batch job, which can be interrupted and retried, on Spot instances, spare capacity at a deep discount that AWS can reclaim at short notice. (3) Tier storage: logs are read often only when new, so an S3 lifecycle rule moves them to Infrequent Access after about 30 days and to an archive tier later, or deletes them after the retention period; cheaper tiers cost less to store but more or slower to read. Order matters: delete idle resources and rightsize before committing, because a commitment sized to oversized servers locks in the waste for years."
+    }
+  ]
+}

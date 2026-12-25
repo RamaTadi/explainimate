@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-unique-is-enforced",
+      "prompt": "A `reviews(customer_id, product_id, stars)` table must allow only one review per customer per product. How do you declare that, how does the database enforce it on every insert, and which of these inserts succeed if (1, 10) and (1, 11) already exist: (1, 10, 2), (2, 11, 3), (3, NULL, 4) twice?",
+      "answer": "Declare a multi-column unique key: `UNIQUE (customer_id, product_id)` in the table definition, or `CREATE UNIQUE INDEX ... ON reviews (customer_id, product_id);`. Both give the same thing: a **unique index**, a B-tree index sorted by the pair that refuses a second entry with the same key (PostgreSQL builds one for every UNIQUE constraint and primary key). On each insert or update the database searches the index for the new pair, which takes a few steps down the tree instead of reading every row. If the pair is found, the statement fails (`duplicate key value violates unique constraint`) and nothing changes; if not, the row is stored and the pair is added to the index in sorted position. Only the combination must be unique: (1, 10, 2) is rejected because the pair (1, 10) exists; (2, 11, 3) is accepted even though customer 2 and product 11 each appear already, because that pair is new. Both (3, NULL, 4) rows are accepted: NULL means unknown and is never equal to another NULL, so a pair containing NULL never counts as a duplicate; add NOT NULL to the columns if that should not be allowed."
+    }
+  ]
+}

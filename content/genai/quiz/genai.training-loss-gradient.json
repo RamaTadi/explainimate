@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.training-loss-gradient",
+  "questions": [
+    {
+      "id": "genai.training-loss-gradient.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "During training, the true next token is \"mat\". The model gives it a probability of 0.32. What is the cross-entropy loss for this position?",
+      "options": [
+        "1 − 0.32",
+        "−log of the highest probability among all the tokens",
+        "The sum of −log over all the tokens in the vocabulary",
+        "−log 0.32"
+      ],
+      "answer": 3,
+      "explanation": "The target is 1 for the true token and 0 for all others. Only the true token's term survives in the sum. So the loss is simply −log of the probability the model gave to \"mat\", about 1.13.",
+      "wrongNotes": [
+        "The loss uses the logarithm, which punishes very small probabilities far more than a simple difference.",
+        "The loss looks at the true token's probability, whichever token the model preferred.",
+        "The target is 0 for every other token, so their terms vanish.",
+        ""
+      ],
+      "takeaway": "The loss asks one thing: how likely did you think the truth was?"
+    },
+    {
+      "id": "genai.training-loss-gradient.mcq2",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "The model gives floor 0.53, mat 0.32, sofa 0.12 and moon 0.03. The true token is \"mat\". Which token's score is pushed **down** the most?",
+      "options": [
+        "mat",
+        "floor",
+        "moon",
+        "floor, sofa and moon, all by the same amount"
+      ],
+      "answer": 1,
+      "explanation": "The gradient on each score is probability minus target. For \"floor\" that is 0.53 − 0, the largest positive value. Gradient descent moves against it, so the confident wrong guess is corrected the most.",
+      "wrongNotes": [
+        "Its gradient is 0.32 − 1, which is negative, so its score is pushed up.",
+        "",
+        "It took only 0.03 of the probability, so it is pushed down the least.",
+        "Each wrong token is pushed down in proportion to its own probability."
+      ],
+      "takeaway": "The more probability a wrong token stole, the harder it gets pushed down."
+    },
+    {
+      "id": "genai.training-loss-gradient.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Model X gave the true token a probability of 0.9, and model Y gave it 0.01. How do their losses compare?",
+      "options": [
+        "Y has a small loss, as it was not very sure of itself",
+        "Both losses are zero if each model picked its top token",
+        "X has a small loss of about 0.1, and Y has a very large one",
+        "Both losses are equal, as each model made one prediction"
+      ],
+      "answer": 2,
+      "explanation": "The loss is −log of the true token's probability. For 0.9 it is about 0.11, and for 0.01 it is about 4.6. The logarithm makes confident mistakes very expensive.",
+      "wrongNotes": [
+        "Being nearly certain that the truth would not come next is a confident mistake.",
+        "The loss is based on the true token's probability, not on what was picked.",
+        "",
+        "The size of the loss depends on the probability given to the truth."
+      ],
+      "takeaway": "Being confidently wrong costs the most."
+    },
+    {
+      "id": "genai.training-loss-gradient.mcq4",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "After the loss is computed, how do the model's weights get updated?",
+      "options": [
+        "Backpropagation carries the score gradients back to every weight",
+        "The logits are edited directly and stored for the next sentence",
+        "Only the weight of the true token is changed, the rest stay fixed",
+        "The wrong tokens are deleted from the vocabulary to avoid repeats"
+      ],
+      "answer": 0,
+      "explanation": "The gradient first says how each score should move. Since the scores come from the weights, backpropagation works out how each weight should move to achieve that. Real training averages this over many positions before each update.",
+      "wrongNotes": [
+        "",
+        "Logits are not stored; they are computed fresh from the weights each time.",
+        "Every weight that contributed to the scores receives a gradient.",
+        "The vocabulary is fixed; learning changes the numbers in the network."
+      ],
+      "takeaway": "Fix the scores by fixing the weights that made them."
+    }
+  ]
+}

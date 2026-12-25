@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.s3-keys-prefixes",
+  "questions": [
+    {
+      "id": "aws.s3-keys-prefixes.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In the S3 console you see a folder called `photos` holding `dog.jpg`. What does the bucket really store?",
+      "options": [
+        "A folder object that contains `dog.jpg`",
+        "A file `dog.jpg` with a link to `photos`",
+        "One object whose key is `photos/dog.jpg`",
+        "A small bucket `photos` inside the bucket"
+      ],
+      "answer": 2,
+      "explanation": "A bucket is one flat list of keys, and a slash is an ordinary character in a key. The console groups keys that share the same start and draws the group as a folder.",
+      "wrongNotes": [
+        "The console's picture suggests nesting, but a bucket has no containers inside it.",
+        "The object's full name is the whole key, so there is no separate link to a folder.",
+        "",
+        "Buckets cannot be nested; the slash is only part of the object's name."
+      ],
+      "takeaway": "S3 folders are drawn, not stored."
+    },
+    {
+      "id": "aws.s3-keys-prefixes.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A folder in S3 holds one million objects. You need to rename it from `logs/` to `archive/`. What does S3 have to do?",
+      "options": [
+        "Update one folder name that all of the objects point to",
+        "Change each key in place, without copying any of the data",
+        "Nothing, as a prefix is only a label shown in the console",
+        "Copy every object to a new key, then delete the old ones"
+      ],
+      "answer": 3,
+      "explanation": "The text `logs/` is part of each object's full name. S3 cannot rename an object, so each one is copied to a key starting with `archive/` and the original is deleted. That makes a million copies, so choose key names with care.",
+      "wrongNotes": [
+        "On your computer's disk that would work, but S3 has no folder record to update.",
+        "A key cannot be edited; a new name means a new object.",
+        "The prefix is part of every object's real key, so the keys must change.",
+        ""
+      ],
+      "takeaway": "Renaming an S3 folder is moving house a million times, not changing the sign."
+    },
+    {
+      "id": "aws.s3-keys-prefixes.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A bucket holds these keys:\n`a/x.txt`\n`a/b/y.txt`\n`a/b/z.txt`\nYou list it with prefix `a/` and delimiter `/`. What comes back?",
+      "options": [
+        "The object `a/x.txt` and the common prefix `a/b/`",
+        "All three objects, because all of them start with `a/`",
+        "Only the common prefix `a/b/`, because it has most keys",
+        "The object `a/x.txt` and the prefix `a/b/` listed twice"
+      ],
+      "answer": 0,
+      "explanation": "The prefix picks all keys that start with `a/`. The delimiter then groups any key that has another slash after that point, so both keys under `a/b/` collapse into one common prefix. The remaining key, `a/x.txt`, is returned as an object.",
+      "wrongNotes": [
+        "",
+        "That is the result without a delimiter; the delimiter folds deeper keys into groups.",
+        "Group size does not matter, and `a/x.txt` has no further slash so it is listed itself.",
+        "Each group is returned once, however many keys are inside it."
+      ],
+      "takeaway": "Prefix chooses the keys; the delimiter folds the deeper ones into folders."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.rds-multi-az",
+  "questions": [
+    {
+      "id": "aws.rds-multi-az.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "An RDS database is overloaded by read queries. Will turning on Multi-AZ with one standby help?",
+      "options": [
+        "No, the standby answers no queries",
+        "No, the standby handles only writes",
+        "Yes, reads are shared by the two copies",
+        "Yes, but only for reads in its own zone"
+      ],
+      "answer": 0,
+      "explanation": "The standby exists to take over when the primary fails. Until then it only stores copies of each write. To spread reads, add read replicas, which have their own endpoints.",
+      "wrongNotes": [
+        "",
+        "Writes also go to the primary; the standby just receives copies.",
+        "Sharing reads is what read replicas do; this standby only waits.",
+        "The standby serves no reads from any zone."
+      ],
+      "takeaway": "A standby is a spare tyre, not a fifth wheel."
+    },
+    {
+      "id": "aws.rds-multi-az.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The primary confirms `INSERT order 42` to the app and then fails a moment later. With Multi-AZ, is order 42 lost?",
+      "options": [
+        "No, the app keeps a copy and sends it again",
+        "Yes, the standby receives the changes a bit later",
+        "Yes, unless a snapshot was taken just before",
+        "No, the standby stored it before the app was told"
+      ],
+      "answer": 3,
+      "explanation": "Multi-AZ replication is synchronous. The primary waits until the standby has stored the write, and only then tells the app \"committed\". So any write the app was told about exists in both copies.",
+      "wrongNotes": [
+        "Nothing guarantees that the app resends; the safety comes from the standby.",
+        "That describes an asynchronous read replica, not a Multi-AZ standby.",
+        "Failover does not use snapshots; it uses the live standby.",
+        ""
+      ],
+      "takeaway": "Synchronous means \"saved\" is said only when both copies have it."
+    },
+    {
+      "id": "aws.rds-multi-az.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "After an RDS Multi-AZ failover, most apps recover, but one keeps failing. It stored the database's IP address at startup. Why does it fail?",
+      "options": [
+        "The endpoint name was changed, so every app must update",
+        "The endpoint name now points to a new IP address",
+        "The standby accepts connections only from new apps",
+        "The database is empty until RDS builds a new standby"
+      ],
+      "answer": 1,
+      "explanation": "Failover promotes the standby and updates DNS, so the same hostname leads to a different address. Apps that reconnect by name find the new primary. One that kept the old address keeps calling a dead machine.",
+      "wrongNotes": [
+        "The name stays the same; only the address behind it changes.",
+        "",
+        "After promotion it is a normal primary and accepts any allowed connection.",
+        "The promoted standby already has all the committed data."
+      ],
+      "takeaway": "Remember the name, not the number."
+    },
+    {
+      "id": "aws.rds-multi-az.mcq4",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "What is the price you pay in normal use for Multi-AZ's synchronous copying?",
+      "options": [
+        "Slightly older reads, as the primary lags behind",
+        "A daily outage, as the two copies are compared",
+        "Slightly slower writes, as each waits for the standby",
+        "Fewer allowed tables, as space is split in two"
+      ],
+      "answer": 2,
+      "explanation": "Each commit needs a round trip to another zone before it is confirmed. That adds a little delay to writes, and you also pay for the second instance. In return, no committed write is lost when the primary fails.",
+      "wrongNotes": [
+        "The primary is always current; lag is a feature of asynchronous replicas.",
+        "The copies stay identical write by write, with no daily pause.",
+        "",
+        "Each instance has its own full storage, so nothing is split."
+      ],
+      "takeaway": "You pay a little on every write so a failure costs no data."
+    }
+  ]
+}

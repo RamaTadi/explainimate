@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "speed-up-warehouse-query",
+      "prompt": "A query on a large events table in a cloud warehouse is slow and expensive. How do you speed it up, and how do you prove each change helped?",
+      "answer": "Start from the fact that warehouse time and cost grow with the bytes a query scans, because the storage is columnar and split into partitions and blocks. First, replace SELECT * with only the columns the query needs: a columnar store then reads just those columns. Second, filter on the partition column itself (for example dt for the last 7 days), so the engine skips every other partition before reading. Third, if the query often filters on another column such as country, cluster (sort) the table by it: each storage block then holds a narrow range of values, and the block's min/max statistics let the engine skip blocks that cannot match. Do not rely on LIMIT, which trims the result but usually not the scan. Prove each step by checking bytes scanned in a dry run, the query plan or the query profile before and after the change, rather than assuming pruning happened."
+    }
+  ]
+}

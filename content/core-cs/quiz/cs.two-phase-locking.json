@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.two-phase-locking",
+  "questions": [
+    {
+      "id": "cs.two-phase-locking.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A transaction does: lock A, lock B, unlock A, lock C, unlock B, unlock C. Does it follow two-phase locking?",
+      "options": [
+        "No, as it holds two locks at the same time",
+        "Yes, as every lock it takes is later released",
+        "No, as it takes a lock after releasing one",
+        "Yes, as it takes A before B and B before C"
+      ],
+      "answer": 2,
+      "explanation": "Two-phase locking has a growing phase, where locks are only taken, and a shrinking phase, where they are only released. `unlock A` starts the shrinking phase. Locking C afterwards breaks the rule, so serializability is no longer guaranteed.",
+      "wrongNotes": [
+        "Holding several locks is normal, and it is what the growing phase builds up to.",
+        "Releasing everything is not enough; the order of taking and releasing is what counts.",
+        "",
+        "A fixed order helps to avoid deadlock, but it is a different rule."
+      ],
+      "takeaway": "Once you let go of one lock, you may never pick up another."
+    },
+    {
+      "id": "cs.two-phase-locking.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "T1 has locked A and wants B. T2 has locked B and wants A. Both follow two-phase locking. What happens?",
+      "options": [
+        "T1 releases A for a moment so that T2 can go on",
+        "Both wait until the database aborts one of them",
+        "Neither can get stuck, as two-phase locking prevents it",
+        "Both go on, as each already holds one of the locks"
+      ],
+      "answer": 1,
+      "explanation": "Each waits for a lock that the other holds, and neither may release during its growing phase. That is a deadlock. The database finds the cycle in its waits-for graph and aborts a victim, whose locks are freed so that the other can finish.",
+      "wrongNotes": [
+        "Releasing A would end T1's growing phase, so it could not then lock B.",
+        "",
+        "The rule guarantees serializable results, but it does not prevent deadlock.",
+        "Each needs both items, and the second lock is held by the other transaction."
+      ],
+      "takeaway": "2PL buys correct order, not freedom from deadlock."
+    },
+    {
+      "id": "cs.two-phase-locking.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "What does strict two-phase locking add to the plain version, and what does it prevent?",
+      "options": [
+        "It takes all locks at the start, preventing any deadlock",
+        "It allows only one transaction at a time, preventing conflicts",
+        "It releases locks right after each write, preventing long waits",
+        "It holds exclusive locks until the end, preventing cascading aborts"
+      ],
+      "answer": 3,
+      "explanation": "Plain two-phase locking may release a lock before commit. Another transaction can then read a value that is later rolled back, and it must abort too. Holding exclusive locks until commit or abort means nobody sees unfinished writes.",
+      "wrongNotes": [
+        "Strictness is about when locks are released; transactions can still wait for each other.",
+        "Transactions on different items still run together; only the release is delayed.",
+        "That is the opposite, and it would let others read data that may be rolled back.",
+        ""
+      ],
+      "takeaway": "Strict 2PL: nobody reads your writes until you have committed."
+    }
+  ]
+}

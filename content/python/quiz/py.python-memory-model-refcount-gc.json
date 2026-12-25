@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.python-memory-model-refcount-gc",
+  "questions": [
+    {
+      "id": "py.python-memory-model-refcount-gc.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "When is the list freed?\n```python\na = [1, 2]\nb = a\ndel a\nb = None\n```",
+      "options": [
+        "When `del a` runs",
+        "When the program ends",
+        "Some time later, when memory runs low",
+        "When `b = None` runs"
+      ],
+      "answer": 3,
+      "explanation": "The list starts with two references, `a` and `b`. `del a` removes one, so the count is 1 and the list lives on. `b = None` removes the last one, the count reaches zero, and the list is freed at once.",
+      "wrongNotes": [
+        "`del` removes the name `a`, not the list, which `b` still refers to.",
+        "Python does not wait that long: a count of zero frees the object straight away.",
+        "Reference counting does not wait for a shortage; it acts the moment the count reaches zero.",
+        ""
+      ],
+      "takeaway": "The last reference to leave turns off the light."
+    },
+    {
+      "id": "py.python-memory-model-refcount-gc.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does `del x` do?",
+      "options": [
+        "Deletes the object, so other names for it stop working",
+        "Removes the name `x`, lowering the object's count by one",
+        "Sets `x` to `None` but keeps the name ready for later use",
+        "Empties the object's contents but leaves it in memory"
+      ],
+      "answer": 1,
+      "explanation": "`del` works on names, not on objects. The object loses one reference. It is freed only if that was the last one; otherwise it lives on through its other references.",
+      "wrongNotes": [
+        "Other names keep the object alive, and they go on working.",
+        "",
+        "The name itself is gone; using `x` afterwards raises an error.",
+        "The contents are not touched by removing a name."
+      ],
+      "takeaway": "`del` peels off a label; the box stays while other labels remain."
+    },
+    {
+      "id": "py.python-memory-model-refcount-gc.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "The only reference to a list is dropped. The list held the only reference to a big object. What happens to the big object?",
+      "options": [
+        "It is freed in the same moment as the list",
+        "It stays, as only the list was dropped",
+        "It stays until `del` is used on it by name",
+        "It is freed first, and the list afterwards"
+      ],
+      "answer": 0,
+      "explanation": "A list holds references to its items. When the list is freed it lets go of them, so the big object's count drops from one to zero. An object whose count reaches zero is freed at once.",
+      "wrongNotes": [
+        "",
+        "Nothing refers to it any more once the list is gone, so its count is zero.",
+        "It has no name; freeing depends on the count, not on using `del`.",
+        "The list has to be freed first, because it is what keeps the object's count above zero."
+      ],
+      "takeaway": "Free the container and its hold on the items goes too."
+    }
+  ]
+}

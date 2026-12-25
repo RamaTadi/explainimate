@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "show-days-with-zero",
+      "prompt": "Follow-up: the chart must show all 7 days, with **0** for days without orders. Change the query.",
+      "answer": "Create the seven days first, then `LEFT JOIN` the orders to them:\n\n```sql\nSELECT d::date AS day, COALESCE(SUM(o.amount), 0) AS total\nFROM generate_series(DATE '2026-03-04', DATE '2026-03-10',\n                     INTERVAL '1 day') AS d\nLEFT JOIN orders o\n  ON o.created_utc >= d\n AND o.created_utc <  d + INTERVAL '1 day'\nGROUP BY d\nORDER BY d;\n```\n\nResult: 50, 25, 0, 0, 60, 0, 50.\n\n`generate_series` (PostgreSQL) makes one row per day. `LEFT JOIN` keeps a day even when no order matches. `SUM` of nothing is NULL, so `COALESCE` turns it into 0. In other databases, use a stored calendar table instead of `generate_series`."
+    }
+  ]
+}

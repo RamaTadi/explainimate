@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.tabulation",
+  "questions": [
+    {
+      "id": "dsa.tabulation.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which description fits tabulation?",
+      "options": [
+        "Fill a table from the smallest cases up, using a loop",
+        "Start at the big problem and cache answers as calls return",
+        "Split the problem in half and solve each half once",
+        "Try every choice and undo the ones that do not work"
+      ],
+      "answer": 0,
+      "explanation": "Tabulation is the bottom-up form of dynamic programming. You write the base cases into a table, then a loop fills each bigger cell from cells that are already done. No function calls itself, so there is no call stack to overflow.",
+      "wrongNotes": [
+        "",
+        "This is memoization: it works top-down and keeps the recursion.",
+        "That is divide and conquer; tabulation instead builds bigger answers from overlapping smaller ones.",
+        "That is backtracking, which explores choices rather than filling in a table of answers."
+      ],
+      "takeaway": "Memoization starts at the top and asks down; tabulation starts at the bottom and builds up."
+    },
+    {
+      "id": "dsa.tabulation.mcq2",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "This Fibonacci table is filled in the wrong direction. What does it print?\n\n`dp = [0, 1, 0, 0, 0, 0]`\n`for i in range(5, 1, -1):`\n`    dp[i] = dp[i-1] + dp[i-2]`\n`print(dp[5])`",
+      "options": [
+        "5",
+        "1",
+        "0",
+        "It raises an `IndexError`"
+      ],
+      "answer": 2,
+      "explanation": "The loop fills `dp[5]` first, reading `dp[4]` and `dp[3]` while both still hold 0. So `dp[5]` becomes 0 and is never updated again. Each cell may only read cells that are already filled, which here means going from small to large.",
+      "wrongNotes": [
+        "That is the true answer, but it needs `dp[4]` and `dp[3]` to be filled before `dp[5]` reads them.",
+        "Only `dp[2]` and `dp[3]` can read the 1 in `dp[1]`, and `dp[5]` was fixed long before they were filled.",
+        "",
+        "Every index used is between 0 and 5, so the code runs; it is wrong silently, which is worse."
+      ],
+      "takeaway": "A table is like a wall: lay the lower bricks first, or the upper ones rest on nothing."
+    },
+    {
+      "id": "dsa.tabulation.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A problem has a huge number of possible subproblems, but any one input reaches only a few of them. Recursion depth is small. Which approach fits best, and why?",
+      "options": [
+        "Tabulation, as a loop skips any cells it does not need",
+        "Memoization, as it computes only the cases it reaches",
+        "Memoization, as it never uses the call stack",
+        "Tabulation, as it is the only one that avoids repeats"
+      ],
+      "answer": 1,
+      "explanation": "Memoization starts from the question you asked and recurses only into the subproblems it needs. A table loop fills every cell, even ones that never affect the answer. The usual worry with memoization is deep recursion, and that is not a problem here.",
+      "wrongNotes": [
+        "A plain table-filling loop fills every cell in its range, needed or not.",
+        "",
+        "Memoization is recursive, so it does use the call stack; that is harmless only when the depth is small.",
+        "Both store each answer, so both avoid solving the same subproblem twice."
+      ],
+      "takeaway": "Few cases reached: memoize. Nearly all cases needed, or deep recursion: tabulate."
+    },
+    {
+      "id": "dsa.tabulation.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You are turning a memoized recursive function into a table. In the recursive version, a line reads `return solve(i-1) + solve(i-3)`. What does it become?",
+      "options": [
+        "`dp[i] = solve(i-1) + solve(i-3)`, inside a loop with `i` rising",
+        "`dp[i] = dp[i-1] + dp[i-3]`, inside a loop with `i` falling",
+        "`dp[i] = dp[i+1] + dp[i+3]`, inside a loop with `i` rising",
+        "`dp[i] = dp[i-1] + dp[i-3]`, inside a loop with `i` rising"
+      ],
+      "answer": 3,
+      "explanation": "Each recursive call becomes a lookup in the array. For those lookups to hold real answers, cells `i-1` and `i-3` must be filled before cell `i`, so `i` goes up. The base cases are written into the table before the loop starts.",
+      "wrongNotes": [
+        "This still calls the recursive function, so the recursion the table was meant to replace is still there.",
+        "With `i` falling, the cells it reads have not been filled yet, so it adds up starting values.",
+        "The answer for `i` depends on smaller cases, and flipping the signs reads later cells that are still empty.",
+        ""
+      ],
+      "takeaway": "To make a table: turn calls into lookups, and loop so every lookup is already answered."
+    }
+  ]
+}

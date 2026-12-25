@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.typeahead-trie",
+  "questions": [
+    {
+      "id": "sd.typeahead-trie.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A trie holds 5 billion search queries. How many steps does it take to walk to the node for the prefix \"cat\"?",
+      "options": [
+        "5 billion, one for each stored query",
+        "26, one for each letter of the alphabet",
+        "3, one for each typed letter",
+        "1, as the full prefix is one key"
+      ],
+      "answer": 2,
+      "explanation": "In a trie each edge is one letter, so you follow c, then a, then t. The number of stored queries does not change the length of that path. This is what makes it fast enough for every keystroke.",
+      "wrongNotes": [
+        "Checking every query is what a plain list would need; the trie skips all other branches.",
+        "At each node you follow only the edge for the typed letter, not every possible one.",
+        "",
+        "That is how a hash table works; a trie spells the prefix letter by letter."
+      ],
+      "takeaway": "In a trie, the walk is as long as the word, not as big as the dictionary."
+    },
+    {
+      "id": "sd.typeahead-trie.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An autocomplete trie finds the node for the prefix \"c\" at once, but building the suggestions for it is slow. What is the best fix?",
+      "options": [
+        "Store the top completions in each node in advance",
+        "Sort all the queries alphabetically inside the trie",
+        "Count the popularity of queries when the user types",
+        "Split the trie so that each letter is on one server"
+      ],
+      "answer": 0,
+      "explanation": "The walk takes one step, but the subtree below \"c\" holds a huge number of queries, and scanning it to find the most popular is slow. If each node already stores its top-k list, a lookup is just the walk plus reading that list.",
+      "wrongNotes": [
+        "",
+        "Alphabetical order does not show which completions are popular, so the scan remains.",
+        "This adds even more work to the slowest moment instead of removing it.",
+        "The subtree under \"c\" would be just as big, only on a different machine."
+      ],
+      "takeaway": "Do the hard ranking work before the user types, not while they wait."
+    },
+    {
+      "id": "sd.typeahead-trie.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why is an autocomplete trie usually rebuilt offline, for example every hour, instead of being updated on every search?",
+      "options": [
+        "A trie cannot be changed once it has been built",
+        "New searches must be approved before they are counted",
+        "An offline build is needed to make counts exactly right",
+        "Serving stays fast, and slightly old counts are fine here"
+      ],
+      "answer": 3,
+      "explanation": "Counting searches is heavy work, so a periodic job does it from the search logs. The servers that answer users only read a finished trie. Suggestions lag until the next rebuild, but nobody needs this minute's counts.",
+      "wrongNotes": [
+        "It can be updated; it is just better not to do that work while serving users.",
+        "The reason is speed: counting is separated from serving.",
+        "The offline trie is slightly out of date, and that is accepted in exchange for speed.",
+        ""
+      ],
+      "takeaway": "Autocomplete can be an hour old, but it cannot be slow."
+    },
+    {
+      "id": "sd.typeahead-trie.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A fast typist enters \"weather\" in under a second, and the app sends 7 requests. How can the app avoid most of them without hurting the user?",
+      "options": [
+        "Send a request only after the user presses Enter",
+        "Wait for a short pause in typing before sending",
+        "Send all 7 requests at once in a single batch",
+        "Store the top suggestions in every trie node"
+      ],
+      "answer": 1,
+      "explanation": "This is called debouncing. While letters keep coming, the earlier prefixes are already out of date, so their answers would never be useful. Waiting for a brief pause sends one request for the prefix that matters.",
+      "wrongNotes": [
+        "This removes the requests, but also removes suggestions while typing, which is the whole feature.",
+        "",
+        "The servers would still do the work for prefixes that no longer matter.",
+        "This makes each lookup cheaper, but the app would still send 7 requests."
+      ],
+      "takeaway": "Debounce: let the typing settle before you ask."
+    }
+  ]
+}

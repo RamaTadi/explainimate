@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.model-compression",
+  "questions": [
+    {
+      "id": "ml.model-compression.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which technique trains a new, smaller model to copy the outputs of a big one?",
+      "options": [
+        "Quantization",
+        "Weight pruning",
+        "Fine-tuning",
+        "Distillation"
+      ],
+      "answer": 3,
+      "explanation": "In distillation a small student is trained to match a big teacher's output probabilities. The student can have a completely different, simpler design. Pruning and quantization shrink the model you already have.",
+      "wrongNotes": [
+        "This stores the same model's numbers in fewer bits; no new model is trained to copy it.",
+        "This removes weak weights from the existing model rather than building a new one.",
+        "This adjusts an existing model's weights; it does not create a smaller copy.",
+        ""
+      ],
+      "takeaway": "Prune it, round it, or teach a smaller one: only distillation makes a new model."
+    },
+    {
+      "id": "ml.model-compression.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Quantization uses a scale of 0.01. The weight 0.337 is stored as an 8-bit integer and then read back. What value is used?",
+      "options": [
+        "0.337, as the scale restores it exactly",
+        "0.34, a small rounding error",
+        "34, as weights are now whole numbers",
+        "0, as small weights are removed"
+      ],
+      "answer": 1,
+      "explanation": "0.337 divided by 0.01 is 33.7, which is stored as 34. Reading it back gives 34 × 0.01 = 0.34. That tiny error is the price of using 8 bits instead of 32, which makes the model 4 times smaller.",
+      "wrongNotes": [
+        "The third decimal was lost when 33.7 was rounded to a whole number.",
+        "",
+        "34 is what is stored, but it is multiplied by the scale before use.",
+        "Removing small weights is pruning, and this weight is not rounded to zero here."
+      ],
+      "takeaway": "Quantization is rounding: a little precision lost, a lot of space saved."
+    },
+    {
+      "id": "ml.model-compression.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "You set the smallest half of a network's weights to zero and accuracy drops slightly. What is the usual next step?",
+      "options": [
+        "Restore the zeros at random until accuracy returns",
+        "Set the largest weights to zero as well, for balance",
+        "Fine-tune briefly so the remaining weights compensate",
+        "Convert the zeros to 32-bit numbers for more precision"
+      ],
+      "answer": 2,
+      "explanation": "Weights near zero hardly change the output, so removing them costs little. The small loss can often be won back with a short round of training that adjusts the weights that are left. Then measure accuracy and speed again.",
+      "wrongNotes": [
+        "This brings back size without choosing the weights that matter.",
+        "The largest weights affect the output most, so this would do serious damage.",
+        "",
+        "A zero is exact at any precision, so this gains nothing."
+      ],
+      "takeaway": "Prune, then let the remaining branches grow into the gaps."
+    },
+    {
+      "id": "ml.model-compression.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Why train a student on a teacher's probabilities, such as cat 0.70, dog 0.25, car 0.05, and not just on the label 'cat'?",
+      "options": [
+        "They also show how the classes relate, such as a cat looking a bit like a dog",
+        "They are always more accurate than the true labels that were given by people",
+        "They take less memory than labels, so the student model becomes smaller",
+        "They let the student skip training and simply copy over the teacher's weights"
+      ],
+      "answer": 0,
+      "explanation": "A hard label says only 'cat'. The teacher's soft probabilities add that this image looks somewhat like a dog and nothing like a car. That richer signal helps a small student learn more from each example.",
+      "wrongNotes": [
+        "",
+        "The teacher can be wrong; the gain is extra information, not perfect truth.",
+        "The student is small because of its design, and three numbers take more space than one label.",
+        "The student still needs a training run, and its different shape means weights cannot be copied."
+      ],
+      "takeaway": "A hard label gives the answer; soft probabilities share the teacher's hunches."
+    }
+  ]
+}

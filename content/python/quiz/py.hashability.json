@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.hashability",
+  "questions": [
+    {
+      "id": "py.hashability.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why does Python refuse to use a list as a dict key?",
+      "options": [
+        "It can hold many items, and a key must be a single value",
+        "Its value can change, so its hash would not stay the same",
+        "It is slow to compare, so dicts would lose their speed",
+        "It can hold mixed types, and keys must all be one type"
+      ],
+      "answer": 1,
+      "explanation": "A dict files each key at a spot chosen by its hash, a number computed from its value. To find the key again, it hashes it and goes to that spot. If the key could change, the hash would point somewhere else and the entry would be lost.",
+      "wrongNotes": [
+        "A tuple also holds many items and works fine as a key; changeability is what matters.",
+        "",
+        "Speed of comparing is not the reason; a key that moves could not be found at all.",
+        "Dict keys may be of different types; that has nothing to do with being hashable."
+      ],
+      "takeaway": "A key that can change is an address that can move: the mail gets lost."
+    },
+    {
+      "id": "py.hashability.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You are counting how often each pair `[x, y]` appears, using a dict. You get `TypeError: unhashable type: 'list'`. What is the best fix?",
+      "options": [
+        "Use `{x, y}` as the key",
+        "Use `[x, y].copy()` as the key",
+        "Use `{x: y}` as the key",
+        "Use `(x, y)` as the key"
+      ],
+      "answer": 3,
+      "explanation": "A tuple cannot change after it is created, so its hash stays fixed. With numbers inside, `(x, y)` is hashable and holds the same pair of values as the list did.",
+      "wrongNotes": [
+        "A set is changeable too, so it is just as unhashable (and it would forget the order).",
+        "A copy of a list is still a list, so it is still unhashable.",
+        "A dict can change in place, so it cannot be a key either.",
+        ""
+      ],
+      "takeaway": "Need a list as a key? Freeze it into a tuple."
+    },
+    {
+      "id": "py.hashability.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Which of these can be used as a dict key?",
+      "options": [
+        "`(1, (2, \"a\"))`",
+        "`(1, [2, \"a\"])`",
+        "`[1, (2, \"a\")]`",
+        "`{1, (2, \"a\")}`"
+      ],
+      "answer": 0,
+      "explanation": "To hash a tuple, Python hashes everything inside it. Here the contents are a number and another tuple of a number and a string, all unchangeable, so the whole value has a fixed hash.",
+      "wrongNotes": [
+        "",
+        "A tuple is only as hashable as its contents, and this one holds a list.",
+        "The outer object is a list, so a tuple inside does not help.",
+        "A set can change in place; its items must be hashable, but the set itself is not."
+      ],
+      "takeaway": "A tuple is hashable only if everything inside it is, all the way down."
+    },
+    {
+      "id": "py.hashability.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Imagine Python allowed list keys. You store `d[key] = 1` with `key = [1, 2]`, then run `key.append(3)`. What would go wrong when you look up `d[key]`?",
+      "options": [
+        "The dict moves the entry to its new spot and returns 1",
+        "The dict checks every key in turn and finds it slowly",
+        "The new hash points to another spot, so the entry is not found",
+        "The entry is deleted from the dict when the list changes"
+      ],
+      "answer": 2,
+      "explanation": "The entry was filed at the spot chosen by the hash of `[1, 2]`. After the append, hashing the list gives a different number, so the lookup goes to a different spot and finds nothing. Python prevents this by refusing to hash lists.",
+      "wrongNotes": [
+        "A dict is not told when a key object changes, so nothing would move the entry.",
+        "Dicts do not search one by one; they jump to the single spot the hash gives.",
+        "",
+        "The entry would still sit in its old spot; it is unreachable, not removed."
+      ],
+      "takeaway": "Same hash in, same spot out: that promise is what makes dict lookups work."
+    }
+  ]
+}

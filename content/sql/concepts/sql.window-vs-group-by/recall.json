@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "two-routes",
+      "prompt": "You need each employee's name, department, salary and their department's average salary. Why does a plain GROUP BY fail, what are the two ways to build it, and which would you choose?",
+      "answer": "GROUP BY dept collapses each department into one row, so name and salary cannot be selected (PostgreSQL: column \"employees.name\" must appear in the GROUP BY clause or be used in an aggregate function). Route 1: compute SELECT dept, AVG(salary) AS avg_salary FROM employees GROUP BY dept in a subquery, then JOIN it back to employees ON d.dept = e.dept so every employee gets their department's average. Route 2: one window function, AVG(salary) OVER (PARTITION BY dept), which keeps every row and puts the group's average beside it. Both return the same six rows. Prefer the window function for row-plus-group-number reports: shorter, no join condition that could multiply or drop rows. Use GROUP BY when you want one row per group; the join route still helps when the group numbers live in another table."
+    }
+  ]
+}

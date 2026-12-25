@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "chmod-755",
+      "prompt": "Explain what chmod 755 deploy.sh does. How does Linux decide whether a given user may write to the file, and what are root and sudo?",
+      "answer": "Every file has an owner (a user), a group, and nine permission bits shown by ls -l as three sets of rwx: one for the owner, one for the group, one for everyone else (others). r means read the contents, w means change them, x means run the file as a program (for a directory: r lists names, w adds or removes entries, x lets you enter it). In the number form each set is one digit, adding r = 4, w = 2, x = 1. So 7 = 4+2+1 = rwx and 5 = 4+0+1 = r-x, and chmod 755 deploy.sh gives the owner read, write and execute, and gives the group and others read and execute but not write: the string becomes rwxr-xr-x. To check access, the kernel picks exactly one set: if you are the file's owner it uses the owner bits; otherwise, if you belong to the file's group, the group bits; otherwise the others bits. Then it checks that the needed bit is on, or returns Permission denied. So a group member trying to write a 755 file is refused. root is the superuser (user ID 0), which bypasses these permission checks. sudo runs a single command as root (if the system's configuration allows your user to), which is safer than logging in as root."
+    }
+  ]
+}

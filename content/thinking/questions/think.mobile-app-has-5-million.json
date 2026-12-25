@@ -1,0 +1,38 @@
+{
+  "id": "think.mobile-app-has-5-million",
+  "title": "Event data volume for an app with 5M daily users",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "estimation",
+    "data-engineering",
+    "pipeline-design"
+  ],
+  "type": "estimation",
+  "prompt": "A mobile app has 5 million daily users. Roughly how much event data does it generate per day, and **what does that tell you about the pipeline you need**?",
+  "modelAnswer": "**About 600 million events and ~300 GB of raw data a day, which is roughly 7,000 events a second on average.**\n\n**Estimate**\n- 5 million daily users × about **3 sessions** a day × about **40 events** per session (taps, screen views, API calls) = **600 million events a day**.\n- An event is a small JSON record with user ID, time, device, and details, about **500 bytes**.\n- 600 million × 500 bytes ≈ **300 GB a day** raw (about 110 TB a year).\n- Per second: 600 million ÷ 86,400 ≈ **~7,000 events/s** on average. Use is peaky, so plan for **3× at peak ≈ 20,000 events/s**.\n\n**What this means for the pipeline**\n- **Not a single database insert per event.** Collect events through a **message queue** (a buffer that holds events briefly) that absorbs bursts, then write in **batches**.\n- **Store in a compact, columnar format** (e.g. Parquet), which usually shrinks data by several times, and **partition by date** so queries read only the days they need.\n- **Plan for retention and cost:** decide how long raw data is kept; keep older data aggregated.\n- **Design for late and duplicate events** (phones go offline), so make processing safe to repeat.\n- **A schema** for events, so a bad app release doesn't break everything.\n- Decide what must be **real-time** (fraud, alerts) and what can be a nightly batch.\n\n**Caveat:** 40 events per session is an assumption; teams often find it is 2–3× off, so measure a sample from the real app first.",
+  "interviewerIsTesting": "Whether you can turn user counts into data volume and then into design decisions (buffering, batching, storage format, retention).",
+  "weakAnswers": [
+    {
+      "answer": "\"5 million rows a day.\"",
+      "whyWrong": "Treats one user as one record, ignoring many events per user per day."
+    },
+    {
+      "answer": "\"It's big, so use big data tools.\"",
+      "whyWrong": "No numbers and no link to design; the estimate should justify the choices."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "Why use a queue between the app and the database?",
+      "a": "It absorbs traffic bursts and decouples producers from consumers, so slow writes don't lose data."
+    },
+    {
+      "q": "How do you handle duplicate events?",
+      "a": "Give each event a unique ID and de-duplicate on it, so replays don't double count."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

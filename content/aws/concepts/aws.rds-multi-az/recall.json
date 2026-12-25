@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "multi-az-how-it-works",
+      "prompt": "What is RDS Multi-AZ, how does failover work, and would you use it to handle more read traffic?",
+      "answer": "RDS Multi-AZ runs a standby instance in a different Availability Zone from the primary. Replication is synchronous: each write is stored on the primary and sent to the standby, and the commit is acknowledged to the application only after the standby has stored it, so the two copies are always identical at the cost of slightly higher write latency. Applications connect through the RDS endpoint, a DNS name that points to the primary. If the primary instance or its whole AZ fails, RDS detects it, promotes the standby to primary and updates the DNS record so the same endpoint name points at the new primary, typically within a minute or two. Open connections drop, so the application must reconnect and retry, and should not cache the old IP address. Because replication was synchronous, no committed transaction is lost, and RDS then creates a new standby. Multi-AZ also reduces downtime during maintenance by patching the standby first and failing over. I would not use it for read traffic: the standby in a classic Multi-AZ deployment does not serve queries. It exists for availability. For read scaling I would add read replicas, which are asynchronous and can lag. Multi-AZ roughly doubles the instance cost."
+    }
+  ]
+}

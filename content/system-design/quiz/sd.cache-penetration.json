@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.cache-penetration",
+  "questions": [
+    {
+      "id": "sd.cache-penetration.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "An app uses cache-aside. Many requests ask for user ids that do not exist, and the database is overloaded. Why doesn't the cache help?",
+      "options": [
+        "The cache is too small, so the real ids are pushed out of it",
+        "A popular id has just expired, so all requests miss together",
+        "The TTL is too long, so the cache keeps giving old answers",
+        "Nothing is stored for a missing id, so each request misses"
+      ],
+      "answer": 3,
+      "explanation": "Cache-aside stores what the database returns. For an id that does not exist there is nothing to store, so the next request misses again and goes to the database. The flood passes straight through the cache.",
+      "wrongNotes": [
+        "The trouble is ids that were never stored, not real ids being removed.",
+        "That is a cache stampede, which involves a key that does exist.",
+        "Old answers would come from the cache and spare the database.",
+        ""
+      ],
+      "takeaway": "The cache can't remember what was never there, unless you tell it to."
+    },
+    {
+      "id": "sd.cache-penetration.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "An attacker sends thousands of requests, each with a different random id that does not exist. Which defence works best?",
+      "options": [
+        "A longer TTL for all of the real ids in the cache",
+        "A Bloom filter of all existing ids, checked first",
+        "A lock so that only one request rebuilds each key",
+        "Storing a \"not found\" marker for each missing id"
+      ],
+      "answer": 1,
+      "explanation": "A Bloom filter can say 'definitely not' for an id that was never added, without asking the cache or the database. It does not matter that each fake id is new. Only real ids and a few false positives pass through.",
+      "wrongNotes": [
+        "The attack uses ids that are not real, so their lifetime does not matter.",
+        "",
+        "This stops a stampede on one popular key, but here every key is different.",
+        "This helps when the same id repeats; here each id is new, so it misses and fills the cache with junk."
+      ],
+      "takeaway": "Same missing key again: cache the no. Random missing keys: Bloom filter."
+    },
+    {
+      "id": "sd.cache-penetration.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team caches \"not found\" for 24 hours. A new user signs up, but their profile page says the user does not exist. What went wrong?",
+      "options": [
+        "The cache is empty, so the lookup has nothing to return",
+        "The new row was not saved, as the cache rejected it",
+        "The old marker for that id is still in the cache",
+        "The Bloom filter returned a false positive for the id"
+      ],
+      "answer": 2,
+      "explanation": "Someone asked for the id before it existed, so 'not found' was stored. Now the cache answers with that old marker and never checks the database. Use a short TTL for such markers, or delete the marker when the key is created.",
+      "wrongNotes": [
+        "An empty cache would send the lookup to the database, where the user exists.",
+        "The cache does not decide what the database saves; the row is there.",
+        "",
+        "A false positive only lets a request through to the real lookup, which would find the user."
+      ],
+      "takeaway": "A cached no goes stale too, so keep it short-lived."
+    },
+    {
+      "id": "sd.cache-penetration.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A Bloom filter holding all existing ids sits in front of the cache. New users are saved to the database but never added to the filter. What happens when their profiles are requested?",
+      "options": [
+        "They are rejected as missing, though they exist",
+        "They load normally, as the filter answers maybe",
+        "They load slowly, as each request skips the cache",
+        "They load once, and the filter then learns the id"
+      ],
+      "answer": 0,
+      "explanation": "The filter only knows ids that were added to it. A new id usually has at least one bit at 0, so the filter says 'definitely not' and the request stops there. Every new id must be added to the filter when it is created.",
+      "wrongNotes": [
+        "",
+        "A maybe needs all the id's bits to be set, and nobody set them for these users.",
+        "The request does not get as far as the cache or the database.",
+        "A check only reads bits; ids must be added in a separate step."
+      ],
+      "takeaway": "A guest list only works if you add the new guests."
+    }
+  ]
+}

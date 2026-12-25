@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "static-vs-dynamic-linking-loader",
+      "prompt": "What does the linker do, and what does the loader do? Compare static and dynamic linking, and say when an \"undefined reference\" error appears.",
+      "answer": "Each source file is compiled on its own into an object file: machine code plus a list of names it defines (main) and names it needs from elsewhere (helper, printf), whose addresses are still unknown holes. The linker takes all the object files and libraries, matches every needed name to the piece that defines it, fills in the addresses and writes a single executable. If no piece defines a needed name, for example util.o was left out, linking fails with \"undefined reference to helper\": a build-time error, so no program is produced. Static linking copies the library code the program uses (printf) into the executable: the file is bigger but self-contained, needs nothing at run time, and must be rebuilt to pick up a library fix. Dynamic linking only records that the program needs a shared library (libc.so on Linux, a .dll on Windows): the file is smaller, one copy of the library on disk and in memory is shared by many programs, and updating the library fixes them all, but the program fails to start if the library is missing or incompatible. The loader is the part of the operating system that runs the executable: it creates the process's memory, maps the program's code and data into it, maps in the shared libraries, fills in their addresses (the dynamic linker's job), and jumps to the program's start, which then calls main."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.read-through-write-through",
+  "questions": [
+    {
+      "id": "sd.read-through-write-through.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the difference between cache-aside and read-through on a cache miss?",
+      "options": [
+        "In read-through, the app reads the database, not the cache",
+        "In read-through, the cache reads the database, not the app",
+        "In read-through, the value is returned but never cached",
+        "In read-through, there are no misses, so nothing is read"
+      ],
+      "answer": 1,
+      "explanation": "Both ways read the database on a miss and keep a copy. The difference is who does it: the app in cache-aside, the cache layer in read-through. With read-through, the app's code becomes a single request to the cache.",
+      "wrongNotes": [
+        "That is cache-aside, where the app does the loading itself.",
+        "",
+        "The cache keeps a copy, so that the next read is a hit.",
+        "The first read of a key is still a miss and is still slow."
+      ],
+      "takeaway": "Same trip to the database; read-through sends the cache instead of the app."
+    },
+    {
+      "id": "sd.read-through-write-through.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "With write-through, an app saves a new name for user 42. When does the app get its confirmation?",
+      "options": [
+        "After the cache has it, while the database is updated later",
+        "After the database has it, while the cache still has the old one",
+        "After both the cache and the database have the new value",
+        "After the next read has checked that both of them agree"
+      ],
+      "answer": 2,
+      "explanation": "Write-through sends the write to the cache, and the cache writes it to the database before it says \"done\". So the two agree as soon as the app hears back. The price is that every write waits for both.",
+      "wrongNotes": [
+        "Then a crash in between could lose the write, and the two would disagree for a while.",
+        "The write passes through the cache, so the cache has the new value too.",
+        "",
+        "No extra read is needed; the confirmation itself means that both have it."
+      ],
+      "takeaway": "Write-through says \"done\" only when both places have it."
+    },
+    {
+      "id": "sd.read-through-write-through.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A system uses write-through and saves millions of log records that are almost never read. The cache is always full. What is the cause, and what helps?",
+      "options": [
+        "Every write also fills the cache; a TTL clears unused entries",
+        "The database is too slow; a faster one would empty the cache",
+        "Reads fill the cache on each miss; fewer reads would fix it",
+        "The cache keeps failed writes; more retries would clear them"
+      ],
+      "answer": 0,
+      "explanation": "In write-through, each written value is also placed in the cache, whether or not anyone reads it. Data that is written often and read rarely just takes up room. A TTL is an expiry timer that removes entries after a while.",
+      "wrongNotes": [
+        "",
+        "The cache fills because each write puts an entry in it, however fast the database is.",
+        "These records are hardly ever read, so the reads cannot be the cause.",
+        "The writes succeed, and it is the successful ones that take up the space."
+      ],
+      "takeaway": "Write-through caches everything you write, even what nobody ever reads."
+    }
+  ]
+}

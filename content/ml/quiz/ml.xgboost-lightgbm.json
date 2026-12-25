@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.xgboost-lightgbm",
+  "questions": [
+    {
+      "id": "ml.xgboost-lightgbm.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why do gradient-boosted trees not need features to be scaled?",
+      "options": [
+        "Each split only compares one feature with a threshold",
+        "Each library rescales every feature before training",
+        "Each tree uses a single feature, so scales never meet",
+        "Each feature is turned into a category before training"
+      ],
+      "answer": 0,
+      "explanation": "A split asks something like: is income above 40,000? Only the order of the values matters for that question. Change the unit and the threshold changes with it, so the same rows still go the same way.",
+      "wrongNotes": [
+        "",
+        "No hidden rescaling is needed, because splits work directly on the raw values.",
+        "One tree can split on many features; they never clash because each split looks at just one.",
+        "Numeric features stay numeric, and splits test them against a threshold."
+      ],
+      "takeaway": "Trees ask above or below, and units don't change the answer."
+    },
+    {
+      "id": "ml.xgboost-lightgbm.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "How does leaf-wise growth (LightGBM) differ from level-wise growth (XGBoost's default)?",
+      "options": [
+        "It splits every node at one depth before it goes any deeper",
+        "It asks the same question at every node of the same level",
+        "It always splits the leaf that reduces the loss most, wherever that is",
+        "It grows all of the trees at the same time instead of in order"
+      ],
+      "answer": 2,
+      "explanation": "Leaf-wise growth spends each split where it helps most. For the same number of leaves it reaches lower training error. The cost is that trees can become deep and lopsided, which can overfit small datasets.",
+      "wrongNotes": [
+        "This describes level-wise growth, which keeps trees balanced.",
+        "That is the symmetric tree used by CatBoost.",
+        "",
+        "Boosting adds trees one after another; leaf-wise describes growth inside a single tree."
+      ],
+      "takeaway": "Level-wise fills a whole floor; leaf-wise digs wherever it pays most."
+    },
+    {
+      "id": "ml.xgboost-lightgbm.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A boosted-tree model scores 99% on training data and 81% on validation data. Which change should help close the gap?",
+      "options": [
+        "Raise the learning rate so that each tree adds more",
+        "Make each tree smaller and require more rows per leaf",
+        "Allow more leaves so that each tree finds finer detail",
+        "Turn off row sampling so that each tree sees all the data"
+      ],
+      "answer": 1,
+      "explanation": "A large gap between training and validation scores means overfitting. Smaller trees ask fewer questions, and a higher minimum per leaf stops them from building rules on just a few rows. Adding sampling or regularization helps as well.",
+      "wrongNotes": [
+        "Each tree would then do more, which makes the model overfit faster.",
+        "",
+        "Finer detail is the problem: the trees already fit quirks of the training rows.",
+        "Sampling keeps trees from all fitting the same quirks, so removing it weakens a safeguard."
+      ],
+      "takeaway": "Big gap? Smaller trees, fuller leaves."
+    },
+    {
+      "id": "ml.xgboost-lightgbm.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You lower the learning rate from 0.3 to 0.03 but keep the number of trees at 100. Training and validation scores both get worse. What is the most likely reason?",
+      "options": [
+        "Each tree now adds more, so 100 trees overfit the data",
+        "Each tree now grows deeper, so 100 trees are too complex",
+        "Each tree now ignores earlier ones, so errors never shrink",
+        "Each tree now adds less, so 100 trees are too few"
+      ],
+      "answer": 3,
+      "explanation": "The learning rate sets how much of each tree is added to the model. At 0.03 every tree corrects only a small part of the remaining error, so 100 trees stop well short. Allow many more trees and let early stopping on a validation set decide when to stop.",
+      "wrongNotes": [
+        "This is reversed: a lower rate shrinks each tree's share, and overfitting would raise the training score.",
+        "Tree size has its own setting; the learning rate only controls how much of each tree is added.",
+        "Every tree still targets the remaining errors; it just corrects a smaller part of them.",
+        ""
+      ],
+      "takeaway": "Smaller steps need more of them: lower the rate, raise the tree count."
+    }
+  ]
+}

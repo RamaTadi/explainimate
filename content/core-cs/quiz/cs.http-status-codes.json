@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.http-status-codes",
+  "questions": [
+    {
+      "id": "cs.http-status-codes.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A user is logged in with a valid token but opens a page only admins may see. Which status code fits?",
+      "options": [
+        "`401 Unauthorized`",
+        "`400 Bad Request`",
+        "`503 Service Unavailable`",
+        "`403 Forbidden`"
+      ],
+      "answer": 3,
+      "explanation": "`401` means not authenticated: log in and try again. `403` means the server knows who you are and the answer is still no. Logging in again would not help this user.",
+      "wrongNotes": [
+        "Despite its name, this means the server does not know who you are, and here it does.",
+        "The request is well formed; the problem is permission.",
+        "The server is working fine and is refusing on purpose.",
+        ""
+      ],
+      "takeaway": "`401`: who are you? `403`: I know you, and no."
+    },
+    {
+      "id": "cs.http-status-codes.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Users see `502 Bad Gateway` from the proxy in front of your app. Where should you look first?",
+      "options": [
+        "At the user's request, which is malformed",
+        "At the app server behind the proxy",
+        "At the user's login, which has expired",
+        "At the page's address, which has moved"
+      ],
+      "answer": 1,
+      "explanation": "A proxy forwards requests to another server. `502` means the proxy itself is up, but it got a broken reply from the server behind it. So the app server is the place to check, for example for a crash.",
+      "wrongNotes": [
+        "A malformed request gives a 4xx code; a 5xx puts the fault on the server side.",
+        "",
+        "An expired login gives `401`, not a gateway error.",
+        "A moved page gives a 3xx redirect such as `301`."
+      ],
+      "takeaway": "`502`: the messenger is fine, but the one behind it is not."
+    },
+    {
+      "id": "cs.http-status-codes.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A client gets an error and wants to resend exactly the same request a little later. For which code is this most likely to work?",
+      "options": [
+        "`400`",
+        "`403`",
+        "`503`",
+        "`404`"
+      ],
+      "answer": 2,
+      "explanation": "A 4xx says that something about the request must change, so an identical one fails again (`429` is the exception: there, waiting helps). `503` means the server is overloaded or down for a while. Trying later, with growing pauses, may work if the request is safe to repeat.",
+      "wrongNotes": [
+        "The request is malformed, so the same bytes will be rejected again.",
+        "The user lacks permission, and waiting does not grant it.",
+        "",
+        "The thing is not at that address, so asking the same way gets the same answer."
+      ],
+      "takeaway": "4xx: fix your request. 5xx: wait and maybe try again."
+    }
+  ]
+}

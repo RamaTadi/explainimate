@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "tls-handshake-walkthrough",
+      "prompt": "Walk through what happens in a TLS handshake when a browser opens https://bank.example. How does it stop an eavesdropper from reading the traffic, and how does it stop someone from impersonating the bank?",
+      "answer": "After the TCP handshake, TLS (Transport Layer Security) runs its own handshake. 1) ClientHello: the browser lists the encryption methods it supports and sends its half of a key exchange (a key share). 2) ServerHello: the server picks a method and sends its own key share. Using key-exchange maths (Diffie-Hellman), both sides compute the same shared secret from the two shares, and someone who copied both shares off the wire still cannot compute it. That secret is turned into symmetric keys, so an eavesdropper sees only encrypted bytes. 3) The server sends its certificate, a statement \"this public key belongs to bank.example\" signed by a certificate authority (CA), plus a signature over the handshake made with its private key. 4) The browser checks that the certificate chains to a CA it trusts, that the name matches bank.example, that it is in date, and that the signature verifies with the certificate's public key; only the holder of the matching private key could produce it, which stops impersonation. 5) Both sides send Finished messages, an encrypted summary of the handshake, so tampering with the hellos is detected. Then HTTP requests and responses flow encrypted with fast symmetric keys; public-key operations are only used in the handshake because they are slow. A man in the middle can relay messages but cannot produce a valid certificate and signature for bank.example, so the browser aborts with a warning."
+    }
+  ]
+}

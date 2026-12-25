@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.hash-function",
+  "questions": [
+    {
+      "id": "dsa.hash-function.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A hash table has 8 buckets and picks a bucket with `hash(key) % 8`. A key's hash is 21. Which bucket does it go to?",
+      "options": [
+        "Bucket 2",
+        "Bucket 21",
+        "The first empty bucket",
+        "Bucket 5"
+      ],
+      "answer": 3,
+      "explanation": "The `%` operator gives the remainder after division. 21 divided by 8 is 2 with 5 left over, so the index is 5. A remainder after dividing by 8 is always between 0 and 7, which is exactly the range of valid bucket numbers.",
+      "wrongNotes": [
+        "That is how many whole times 8 fits into 21; `%` keeps the remainder, not the quotient.",
+        "The hash is only a big number; without the remainder step it would point outside the 8 slots.",
+        "The table does not hunt for space; the bucket is calculated from the key so it can be recalculated later.",
+        ""
+      ],
+      "takeaway": "Hash makes a number; `%` folds that number into the array's range."
+    },
+    {
+      "id": "dsa.hash-function.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Someone writes a hash function that adds a random number to each result, hoping to spread keys out better. What breaks?",
+      "options": [
+        "Too many keys collide in one bucket",
+        "A stored key can no longer be found again",
+        "Hashing becomes too slow to be useful",
+        "The index falls outside the bucket array"
+      ],
+      "answer": 1,
+      "explanation": "A lookup does not search; it recomputes the hash and goes straight to that bucket. That only works if the same key gives the same number every time, which is called being deterministic. With a random part, the lookup is sent to a different bucket from the one used when storing.",
+      "wrongNotes": [
+        "Randomness would actually spread keys; the real damage is that the spot cannot be recomputed.",
+        "",
+        "Adding one number is cheap; speed is not what is lost here.",
+        "The `%` step still keeps any number in range, random or not."
+      ],
+      "takeaway": "You don't search for a key, you recompute its address, so the address must never change."
+    },
+    {
+      "id": "dsa.hash-function.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "All your keys are three-letter words. Which hash function will make the table slowest?",
+      "options": [
+        "The sum of the character codes",
+        "The code of the first letter",
+        "The length of the word",
+        "Python's built-in `hash()`"
+      ],
+      "answer": 2,
+      "explanation": "Every three-letter word has length 3, so every key gets the same hash and lands in the same bucket. Finding a key then means scanning the whole pile one by one. A good hash uses the parts of the key that actually differ.",
+      "wrongNotes": [
+        "It has some collisions, such as `ant` and `tan`, but still gives many different numbers.",
+        "Weak, but words starting with different letters still get different numbers.",
+        "",
+        "Built-in hashes mix all the characters thoroughly, so they spread keys well."
+      ],
+      "takeaway": "A hash that ignores what makes keys different piles them all in one bucket."
+    },
+    {
+      "id": "dsa.hash-function.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A toy hash adds up character codes, so `ant` and `tan` both give 323. What does this mean for a hash table using it?",
+      "options": [
+        "They share a bucket, and the table must handle that",
+        "The second word overwrites the first one",
+        "The hash is not deterministic, so it is invalid",
+        "The table must treat the two words as equal"
+      ],
+      "answer": 0,
+      "explanation": "Two different keys getting the same bucket is a collision. It is normal, because there are far more possible keys than buckets, so every hash table has a way to deal with it. A better hash mixes in the position of letters, which makes collisions rarer but never impossible.",
+      "wrongNotes": [
+        "",
+        "The table compares the actual keys, so two different words are kept apart even in one bucket.",
+        "Deterministic means the same key always gives the same number, which is still true here.",
+        "Equal keys must have equal hashes, but equal hashes do not make keys equal."
+      ],
+      "takeaway": "Same key means same hash, but same hash does not mean same key."
+    }
+  ]
+}

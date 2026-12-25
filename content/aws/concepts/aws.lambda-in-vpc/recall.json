@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "vpc-lambda-no-internet",
+      "prompt": "You attached a Lambda function to your VPC so it can reach a private RDS database, and now its calls to an external API time out. Why, and how do you fix it?",
+      "answer": "By default Lambda runs in a network AWS manages, with internet access but no path into your VPC's private subnets. Attaching it to a VPC makes Lambda place network interfaces (virtual network cards) in the subnets you choose, with your security group, so the function now reaches private resources such as the database. But those interfaces never get a public IP address, so traffic to the internet has no way out: in a private subnet the route table only knows the VPC's own addresses, and even in a public subnet with an internet gateway route the interface has no public IP, so it still fails. Fix: place the function in private subnets whose route table sends 0.0.0.0/0 (everything else) to a NAT gateway in a public subnet; the NAT gateway forwards the traffic out through the internet gateway using its own public IP. For AWS services such as S3 or DynamoDB, add VPC endpoints instead, which give a private path without the NAT gateway's data charges. And only attach a function to a VPC when it actually needs private resources."
+    }
+  ]
+}

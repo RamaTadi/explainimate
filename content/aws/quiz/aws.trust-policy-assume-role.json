@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.trust-policy-assume-role",
+  "questions": [
+    {
+      "id": "aws.trust-policy-assume-role.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "An IAM role has a trust policy and a permission policy. What does each one decide?",
+      "options": [
+        "Trust: what the role may do. Permission: who may use it",
+        "Trust: how long it lasts. Permission: which Region it is in",
+        "Trust: who may use the role. Permission: what it may do",
+        "Trust: rules for AWS staff. Permission: rules for customers"
+      ],
+      "answer": 2,
+      "explanation": "The trust policy names the principals that are allowed to assume the role. The permission policy applies afterwards and says which actions the role can perform. Both are needed for the role to be useful.",
+      "wrongNotes": [
+        "This swaps the two; trust is about people at the door.",
+        "The session length is set when assuming the role, and roles are not tied to a Region.",
+        "",
+        "Both policies are written by the account that owns the role."
+      ],
+      "takeaway": "Trust policy: the guest list. Permission policy: what guests may touch."
+    },
+    {
+      "id": "aws.trust-policy-assume-role.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Carol in account B successfully assumes the role `auditor` in account A. What does STS give her?",
+      "options": [
+        "A permanent key pair for account A",
+        "The password of the role `auditor`",
+        "A new IAM user inside account A",
+        "Temporary credentials that expire"
+      ],
+      "answer": 3,
+      "explanation": "STS checks that the role trusts Carol's account and that her own account lets her make the call. It then returns a key, a secret, a session token and an expiry time. Requests made with them act as `auditor`.",
+      "wrongNotes": [
+        "Avoiding long-lived keys is the reason for using roles.",
+        "A role has no password or permanent keys to hand over.",
+        "No user is created; Carol acts as the role for a while.",
+        ""
+      ],
+      "takeaway": "Assuming a role is borrowing a badge that stops working by itself."
+    },
+    {
+      "id": "aws.trust-policy-assume-role.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A role in account A trusts account B. Dave, a user in account B, still cannot assume it. What is the most likely reason?",
+      "options": [
+        "His own account has not allowed him to assume it",
+        "The role's permission policy doesn't include Dave",
+        "Dave needs a copy of the access keys of account A",
+        "Trusting an account works only for AWS services"
+      ],
+      "answer": 0,
+      "explanation": "Trusting account B means \"account B may decide who comes\". Dave's own account must therefore allow him to call `sts:AssumeRole` on that role. If either side has not agreed, STS refuses.",
+      "wrongNotes": [
+        "",
+        "Permission policies list what the role can do, not who may use it.",
+        "No keys are shared between accounts; STS issues temporary ones.",
+        "Trust can name accounts, roles or services, and accounts are a common case."
+      ],
+      "takeaway": "The host invites the company; the company chooses who goes."
+    }
+  ]
+}

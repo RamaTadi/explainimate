@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "sg-vs-nacl",
+      "prompt": "Security group vs network ACL: what are the differences? A subnet's NACL allows inbound port 443 and outbound port 443 only. Users' HTTPS requests get in but they never get a page back. Why?",
+      "answer": "A security group is attached to each resource (a server's network interface); a network ACL (NACL) is attached to a subnet and checks every packet crossing the subnet's edge. A security group has allow rules only, evaluated all together; a NACL has numbered rules checked from the lowest number up, the first matching rule decides, and rules can allow or deny, ending in a final catch-all deny. Most importantly, a security group is stateful: it remembers allowed connections and lets their replies back automatically. A NACL is stateless: it remembers nothing, so every packet, including a reply, is judged on its own against the rules for its direction. In the scenario, the request from user port 50000 to server port 443 matches the inbound allow. The reply goes from server port 443 back to the user's port 50000. The outbound check looks at the destination port, 50000, which matches no allow rule, so it falls to the final deny and is dropped. The user's side uses a temporary port the client's system picks (an ephemeral port), so the fix is an outbound rule allowing ports 1024-65535. In practice security groups are the primary, fine-grained firewall; NACLs are a coarse subnet-wide backstop, used for things a security group can't do, such as denying a specific bad address range with a low-numbered deny rule."
+    }
+  ]
+}

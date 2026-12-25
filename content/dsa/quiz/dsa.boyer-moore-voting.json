@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.boyer-moore-voting",
+  "questions": [
+    {
+      "id": "dsa.boyer-moore-voting.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why does the majority element (more than half of all items) always survive Boyer-Moore voting?",
+      "options": [
+        "It has more votes than all the other values put together",
+        "It is always the first candidate and is never replaced",
+        "Its votes are counted in a table and the largest count wins",
+        "Its copies always sit next to each other in the array"
+      ],
+      "answer": 0,
+      "explanation": "Each cancellation removes one candidate vote and one different value. Even if every other item were used up against the majority, some majority votes would remain. So it cannot be cancelled completely.",
+      "wrongNotes": [
+        "",
+        "The candidate may change several times; only the one left at the end matters.",
+        "That is the hash map method with O(n) memory; voting keeps just one count.",
+        "The copies can be anywhere; cancelling works in any order."
+      ],
+      "takeaway": "If you outnumber everyone combined, one-for-one trades cannot wipe you out."
+    },
+    {
+      "id": "dsa.boyer-moore-voting.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You run Boyer-Moore voting on `[5, 5, 3, 3, 3]`. The count goes 1, 2, 1, 0. What happens at the last `3`?",
+      "options": [
+        "The count drops to -1, and 5 stays the candidate",
+        "3 becomes the candidate with count 1",
+        "5 stays the candidate, because it came first",
+        "The search stops, because all the votes are cancelled"
+      ],
+      "answer": 1,
+      "explanation": "After four items, the two 5s are cancelled by two 3s and the count is 0. At count 0, the next value takes over as candidate. The final 3 does so, and 3 is indeed the majority with 3 of 5 votes.",
+      "wrongNotes": [
+        "The count never goes below 0, because a value met at 0 becomes the new candidate.",
+        "",
+        "Coming first gives no lasting advantage; both of its votes have been cancelled.",
+        "A count of 0 only means that the items so far balance out; the scan goes on."
+      ],
+      "takeaway": "At zero the seat is empty, and the next value sits down."
+    },
+    {
+      "id": "dsa.boyer-moore-voting.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Boyer-Moore voting returns 3 for `[1, 2, 3]`, although no value appears more than half the time. What should you add?",
+      "options": [
+        "A check that the final count of the candidate is above 0",
+        "A sort before the voting, so that equal values are together",
+        "A second pass that counts how often the candidate appears",
+        "A second candidate, so that ties can be handled as well"
+      ],
+      "answer": 2,
+      "explanation": "The method promises the right answer only if a majority exists. Otherwise, some value is still left at the end by chance. Counting the candidate and checking for more than n/2 settles it, still in O(n) time and O(1) space.",
+      "wrongNotes": [
+        "The final count is 1 here, yet 3 is not a majority, so this check proves nothing.",
+        "Sorting does not create a majority, and the voting would still return some value.",
+        "",
+        "The issue is not a tie; it is that the result was never verified."
+      ],
+      "takeaway": "The survivor is a suspect; count the votes to confirm."
+    }
+  ]
+}

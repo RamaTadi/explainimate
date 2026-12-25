@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lock-free-structures",
+      "prompt": "What does lock-free mean? Walk through how two threads push onto a lock-free stack at the same time, and name the main costs of lock-free code.",
+      "answer": "A lock-free data structure is used by many threads without locks. Each update is prepared privately and published with one atomic compare-and-swap (CAS); if the CAS fails because another thread changed the structure first, the thread re-reads and retries. The guarantee is that at least one thread always makes progress, so a thread that is paused mid-operation cannot block the others, unlike a lock whose paused holder stalls everyone. (Wait-free is stronger: every thread finishes in a bounded number of steps.) Stack push: the stack is a linked list with top pointing at the newest node. To push, create a node, read old = top, set node.next = old, then CAS(top, old, node). With stack B -> A, T1 (pushing X) and T2 (pushing Y) both read top = B and point their nodes at B. T1's CAS succeeds, so top = X. T2's CAS expects B but finds X, so it fails and changes nothing; without that check X would be lost. T2 retries: reads X, sets Y.next = X, CAS succeeds, giving Y -> X -> B -> A. No thread ever waited. Costs: many retries under heavy contention; the code is very hard to get right, for example the ABA problem (top goes B -> C -> B, so a CAS wrongly sees it as unchanged) and safely freeing removed nodes. In practice use well-tested library implementations such as concurrent queues rather than writing your own."
+    }
+  ]
+}

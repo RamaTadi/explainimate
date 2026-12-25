@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.s3-access-control",
+  "questions": [
+    {
+      "id": "aws.s3-access-control.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A brand-new S3 bucket has no bucket policy and its default settings are unchanged. A stranger on the internet requests one of its objects. What happens?",
+      "options": [
+        "The object is returned, as no policy blocks it",
+        "The object is returned, but only over HTTPS",
+        "Access is denied, because nothing allows the request",
+        "Access is denied until the bucket owner logs in"
+      ],
+      "answer": 2,
+      "explanation": "S3 buckets are private by default. Every request needs a matching Allow somewhere, and a stranger has none, so S3 answers 403 Access Denied. This missing-permission refusal is called an implicit deny.",
+      "wrongNotes": [
+        "This assumes access is open until something blocks it, but S3 works the other way round: no allow means no access.",
+        "HTTPS protects data while it travels; it does not grant anyone permission to read.",
+        "",
+        "Whether the owner is signed in never matters; S3 decides each request from policies alone."
+      ],
+      "takeaway": "In S3, silence means no: without an Allow, the door stays shut."
+    },
+    {
+      "id": "aws.s3-access-control.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A bucket policy lets a partner's role in another AWS account read `reports/*`. The partner still gets 403 Access Denied, and no Deny statement exists. What is the likely cause?",
+      "options": [
+        "The bucket must first be made public for outsiders",
+        "ACLs must be enabled to share across accounts",
+        "A bucket policy cannot name a role elsewhere",
+        "The partner's own IAM policy does not allow the read"
+      ],
+      "answer": 3,
+      "explanation": "Across accounts, both sides must agree. The bucket policy says the partner may come in, and the partner's account must also allow its role to make that call with an IAM policy. Within a single account, an allow on either side would be enough.",
+      "wrongNotes": [
+        "Another account is let in by naming it as principal, so the bucket can stay private to everyone else.",
+        "ACLs are an older grant method that should stay disabled; a bucket policy handles cross-account access.",
+        "Naming an outside principal is exactly what a bucket policy is for.",
+        ""
+      ],
+      "takeaway": "Same account: one yes is enough. Cross-account: both sides must say yes."
+    },
+    {
+      "id": "aws.s3-access-control.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A role's IAM policy allows `s3:GetObject` on every object. The bucket policy denies `s3:GetObject` on `private/*` for everyone. The role requests `private/a.txt`. What happens?",
+      "options": [
+        "It is denied, because an explicit Deny always wins",
+        "It is allowed, because IAM is checked before the bucket",
+        "It is allowed, because one Allow in the account is enough",
+        "It is denied, because `s3:GetObject` needs an ACL as well"
+      ],
+      "answer": 0,
+      "explanation": "S3 gathers every policy that applies to the request. If any of them has a matching Deny, the request fails, however many Allows exist. That is why Deny statements work well as guardrails.",
+      "wrongNotes": [
+        "",
+        "There is no \"first policy wins\" order; S3 looks at all matching statements, and any Deny settles it.",
+        "One Allow is enough only when no explicit Deny matches the request.",
+        "Policies alone can grant reads; ACLs are not needed and are normally disabled."
+      ],
+      "takeaway": "A thousand Allows lose to one matching Deny."
+    },
+    {
+      "id": "aws.s3-access-control.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Someone adds a bucket policy with `\"Principal\": \"*\"` that would let anyone read the bucket. Block Public Access is still on. What is the effect?",
+      "options": [
+        "The newest setting wins, so the data becomes public",
+        "The public grant is overridden and the data stays private",
+        "Only listing is blocked, so known objects can be read",
+        "The bucket locks, and even its owner loses all access"
+      ],
+      "answer": 1,
+      "explanation": "Block Public Access is a safety switch above policies and ACLs. When a policy would open data to the whole world, the switch cancels that effect. It exists because one careless policy has leaked data at many companies.",
+      "wrongNotes": [
+        "Policies are not ranked by age; Block Public Access sits above them and overrides public grants.",
+        "",
+        "The switches stop any grant that would make data public, including reads of single objects.",
+        "Only public access is stopped; identities in the account with their own permissions keep working."
+      ],
+      "takeaway": "Block Public Access is the safety catch that stops a careless policy from going off."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.query-optimization-checklist",
+  "questions": [
+    {
+      "id": "sql.query-optimization-checklist.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the first step in optimizing a slow query?",
+      "options": [
+        "Add an index on every column used in `WHERE`",
+        "Rewrite the query so that it has fewer joins",
+        "Run `EXPLAIN ANALYZE` and find the slow step",
+        "Move the whole database to a bigger server"
+      ],
+      "answer": 2,
+      "explanation": "You start from evidence. `EXPLAIN ANALYZE` runs the query and shows where time and rows grow, so you change the part that matters. Without it, every fix is a guess.",
+      "wrongNotes": [
+        "This is a guess: the index may be ignored, or the slow part may be somewhere else.",
+        "Joins may not be the problem, and you cannot tell before you measure.",
+        "",
+        "More hardware hides the cause and costs money before anyone knows what is slow."
+      ],
+      "takeaway": "Measure first, fix second, measure again."
+    },
+    {
+      "id": "sql.query-optimization-checklist.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "You add an index on `ordered_on`, but this filter is as slow as before:\n`WHERE DATE_TRUNC('month', ordered_on) = '2026-01-01'`\nWhat should you do next?",
+      "options": [
+        "Rewrite the filter as a date range on `ordered_on`",
+        "Add a second index on the same `ordered_on` column",
+        "Select `*` so the index has all the columns it needs",
+        "Fetch all the rows and filter the month in the app"
+      ],
+      "answer": 0,
+      "explanation": "The function wraps the column, so the database must compute it for every row, and the index on the plain dates is no use. Writing `ordered_on >= '2026-01-01' AND ordered_on < '2026-02-01'` keeps the column bare, so the index can jump to January.",
+      "wrongNotes": [
+        "",
+        "A copy of an unused index is ignored for the same reason.",
+        "Reading more columns adds work and does not make the filter searchable.",
+        "This moves the whole table over the network and makes things worse."
+      ],
+      "takeaway": "An index can't see through a function: keep the column bare."
+    },
+    {
+      "id": "sql.query-optimization-checklist.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A page runs one query for 100 orders, then one more query per order to get its customer. What is the best fix?",
+      "options": [
+        "Add an index so each of the 100 queries is faster",
+        "Run the 100 customer queries before the orders query",
+        "Load the whole `customers` table on every page",
+        "Fetch orders and customers in one joined query"
+      ],
+      "answer": 3,
+      "explanation": "This is the N+1 problem: one query for the list plus one per row. Every query costs a round trip to the database, so 101 small ones add up. One join returns the same data in a single trip.",
+      "wrongNotes": [
+        "Each query gets quicker, but there are still 101 trips to the database.",
+        "The order of the queries does not change how many there are.",
+        "This removes the repeated queries, but it reads far more rows than the page needs.",
+        ""
+      ],
+      "takeaway": "Don't go to the shop once per item: bring the whole list in one trip."
+    },
+    {
+      "id": "sql.query-optimization-checklist.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Two people tune the same query. Ana makes five changes, then measures once. Ben makes one change, measures, and repeats. Why is Ben's way better?",
+      "options": [
+        "Ben's query is always faster in the end",
+        "Ben knows which change helped and which did not",
+        "Ben's way keeps the cache cold for each run",
+        "Ben's way lets him skip reading the plan"
+      ],
+      "answer": 1,
+      "explanation": "If five changes are made together, a useful one can hide a useless or harmful one. Changing one thing at a time ties each result to its cause. Each timing should also be taken with the cache in the same state.",
+      "wrongNotes": [
+        "Both might reach the same speed; the difference is what they learn on the way.",
+        "",
+        "Repeated runs warm the cache, so Ben must compare runs in the same cache state.",
+        "Reading the plan is how he picks each change, so it is never skipped."
+      ],
+      "takeaway": "One change, one measurement: otherwise you don't know what worked."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.dp-space-optimization",
+  "questions": [
+    {
+      "id": "dsa.dp-space-optimization.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does this print?\n```python\na, b = 1, 1\nfor _ in range(3):\n    a, b = b, a + b\nprint(b)\n```",
+      "options": [
+        "5",
+        "8",
+        "3",
+        "4"
+      ],
+      "answer": 0,
+      "explanation": "The pair slides along: (1, 1), then (1, 2), then (2, 3), then (3, 5). Python works out the whole right side with the old values before assigning, so `a + b` uses the old `a`. After three rounds `b` is 5.",
+      "wrongNotes": [
+        "",
+        "This is what you get if `a` is overwritten first, so `b` simply doubles: 2, 4, 8.",
+        "3 is the value after two rounds; the loop runs three times.",
+        "This adds 1 each round, but each round adds the previous value of `a`."
+      ],
+      "takeaway": "Tuple assignment: read all the old values first, then write."
+    },
+    {
+      "id": "dsa.dp-space-optimization.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Someone rewrites `a, b = b, a + b` as two lines: `a = b` and then `b = a + b`. Starting from `a = 1, b = 2`, what is `b` afterwards, and why?",
+      "options": [
+        "3, because the two forms always do the same thing",
+        "1, because `b` receives the old value of `a`",
+        "4, because `a` was already overwritten with `b`",
+        "2, because `b` cannot use itself on the right side"
+      ],
+      "answer": 2,
+      "explanation": "The first line sets `a` to 2, so the old value 1 is gone. The second line then computes 2 + 2 = 4 instead of 1 + 2 = 3. The value of `b` just doubles at each step.",
+      "wrongNotes": [
+        "3 is the right rolling value, but the two-line form has lost the old `a` by then.",
+        "That would be a swap; the second line adds two numbers.",
+        "",
+        "A variable may appear on both sides; the right side is worked out first."
+      ],
+      "takeaway": "Don't overwrite a value you still need: use a tuple or a temporary variable."
+    },
+    {
+      "id": "dsa.dp-space-optimization.mcq3",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A DP uses `dp[i] = dp[i-1] + dp[i-2]` and only the final value is needed. What is the least you must keep while looping?",
+      "options": [
+        "The whole table from 0 to `i`",
+        "The last two values",
+        "Only the last value",
+        "The first two values"
+      ],
+      "answer": 1,
+      "explanation": "Look at what each cell reads: only the two cells just before it. Keep those in two rolling variables and slide them forward at each step. Time stays O(n), and memory drops from O(n) to O(1).",
+      "wrongNotes": [
+        "Cells further back than two are never read again, so keeping them wastes memory.",
+        "",
+        "The rule also reads `dp[i-2]`, which one value cannot give you.",
+        "The base cases start the process, but later steps read the two most recent cells."
+      ],
+      "takeaway": "Keep only what the next step will read."
+    },
+    {
+      "id": "dsa.dp-space-optimization.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "When should you keep the full DP table instead of rolling variables or a single row?",
+      "options": [
+        "When the input is so large that memory is running short",
+        "When each cell depends only on the row directly above it",
+        "When you want the running time to be lower than O(n)",
+        "When you must show which choices led to the best answer"
+      ],
+      "answer": 3,
+      "explanation": "Rolling storage throws old cells away, so you can still report the best value but not trace how it was reached. Rebuilding a path or a list of chosen items means walking back through the cells. If the question asks for that, keep the table or enough of it.",
+      "wrongNotes": [
+        "That is exactly when a smaller table helps most.",
+        "That is the case where one previous row is enough.",
+        "Keeping the table does not make it faster; both versions compute the same cells.",
+        ""
+      ],
+      "takeaway": "Rolling variables remember the score, not the story."
+    }
+  ]
+}

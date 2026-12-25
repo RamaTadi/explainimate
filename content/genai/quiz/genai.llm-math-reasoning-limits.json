@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.llm-math-reasoning-limits",
+  "questions": [
+    {
+      "id": "genai.llm-math-reasoning-limits.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "Why can an LLM get `4837 × 2569` wrong while its answer still looks right?",
+      "options": [
+        "It runs the calculation but rounds the result to save some tokens",
+        "It looks the answer up in its training text and finds an old value",
+        "It writes digits as likely guesses rather than running the calculation",
+        "It uses a built-in calculator that handles only smaller numbers"
+      ],
+      "answer": 2,
+      "explanation": "The model produces an answer token by token, choosing what seems likely. A rough size estimate gives it the right length and first digits. Without the real algorithm, other digits are plausible guesses.",
+      "wrongNotes": [
+        "It does not carry out an exact multiplication at all, so there is nothing to round.",
+        "Few exact products appear in text, and there is no lookup step.",
+        "",
+        "A model has no calculator unless the app gives it one as a tool."
+      ],
+      "takeaway": "It writes what the answer looks like, not what the answer is."
+    },
+    {
+      "id": "genai.llm-math-reasoning-limits.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An LLM multiplies two large numbers without a tool. Which part of the result is most likely to be wrong?",
+      "options": [
+        "The first digits, as they are the first ones to be written",
+        "The middle digits, as they depend on carries from many others",
+        "The number of digits, as the model cannot judge the size",
+        "Every digit equally, as each one is a random guess"
+      ],
+      "answer": 1,
+      "explanation": "Carries flow from right to left, but the model writes from left to right. Middle digits need the full algorithm, and each token gets only a fixed amount of computation. So they drift, while the start still looks convincing.",
+      "wrongNotes": [
+        "The first digits follow from a rough size estimate, so they are often right.",
+        "",
+        "Size is the easy part: about 4,800 × 2,600 is roughly 12.5 million.",
+        "The guesses are informed, not random, so some positions are much easier than others."
+      ],
+      "takeaway": "Right at the edges, shaky in the middle: check long sums with code."
+    },
+    {
+      "id": "genai.llm-math-reasoning-limits.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "For exact invoice totals, why is a calculator tool better than asking the model to 'think step by step'?",
+      "options": [
+        "The tool improves the model's weights, while written steps do not",
+        "The tool lets the model skip deciding which sum needs to be done",
+        "Written steps make results worse, while the tool leaves them as is",
+        "The tool runs real code, while written steps can still contain slips"
+      ],
+      "answer": 3,
+      "explanation": "Writing out steps gives the model scratch paper, and that helps. But every step is still generated as likely text and may be wrong. With a tool, the model chooses the calculation and code returns the exact result.",
+      "wrongNotes": [
+        "Neither changes the weights; the tool simply returns a computed result.",
+        "The model must still decide what to compute; the tool does only the computing.",
+        "Written steps usually help, because they act as scratch paper; they just give no guarantee.",
+        ""
+      ],
+      "takeaway": "Let the model decide what to compute, and let code compute it."
+    }
+  ]
+}

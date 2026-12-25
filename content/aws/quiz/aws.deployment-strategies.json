@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.deployment-strategies",
+  "questions": [
+    {
+      "id": "aws.deployment-strategies.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Your main requirement is to undo a bad release within seconds, and paying double capacity for a short time is fine. Which strategy fits?",
+      "options": [
+        "Rolling, as it replaces the instances in small batches",
+        "Rolling, as the old and new versions serve users together",
+        "Stopping blue first, then starting green in its place",
+        "Blue/green, as the old fleet is still there to switch back to"
+      ],
+      "answer": 3,
+      "explanation": "Blue/green keeps the old fleet running while a complete new one is tested. Release is just a change in the load balancer's routing, so going back is the same change in reverse. The price is two fleets for a while.",
+      "wrongNotes": [
+        "Undoing a rolling release means rolling through the whole fleet again, which is slow.",
+        "Mixed versions are a drawback to handle, not a fast way back.",
+        "With the old fleet gone, there is nothing to switch back to, and users see downtime.",
+        ""
+      ],
+      "takeaway": "Blue/green keeps the old road open, so a U-turn takes seconds."
+    },
+    {
+      "id": "aws.deployment-strategies.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "During a rolling deployment that is half finished, what do users experience?",
+      "options": [
+        "All requests reach the old version until the last batch",
+        "Some requests reach the old version and some the new one",
+        "All requests reach the new version from the first batch",
+        "All requests wait until every one of the batches is done"
+      ],
+      "answer": 1,
+      "explanation": "Instances are replaced a batch at a time while the rest keep serving. Midway, the load balancer sends requests to both versions. That is why the two versions must be compatible, for example in how they use the database.",
+      "wrongNotes": [
+        "Each batch starts taking traffic once its health check passes, not at the end.",
+        "",
+        "Instances not yet replaced still serve the old version.",
+        "The remaining instances keep serving, so users are not blocked."
+      ],
+      "takeaway": "Rolling means old and new share the stage, so they must get along."
+    },
+    {
+      "id": "aws.deployment-strategies.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want a bug in a new version to reach only a few users and be undone without a person. What do you set up?",
+      "options": [
+        "A blue/green switch that moves all the traffic at once",
+        "A rolling update with an engineer watching the graphs",
+        "A canary with 5% of traffic and an alarm that rolls back",
+        "A canary with 5% of traffic and a manual monthly review"
+      ],
+      "answer": 2,
+      "explanation": "A canary sends a small share of real traffic to the new version. A CloudWatch alarm watches its error rate, and if it fires, CodeDeploy moves the traffic back automatically. Few users see the bug, and nobody has to be awake.",
+      "wrongNotes": [
+        "All users would meet the bug at once, even if switching back is fast.",
+        "This relies on a person, and the bug spreads with each batch.",
+        "",
+        "A review weeks later does not undo a bad release."
+      ],
+      "takeaway": "Send a canary first, and let the alarm pull it back."
+    }
+  ]
+}

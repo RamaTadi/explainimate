@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "nat-vs-igw",
+      "prompt": "What is the difference between a NAT gateway and an internet gateway, and why must a NAT gateway sit in a public subnet?",
+      "answer": "An internet gateway (IGW) is the VPC's two-way door to the internet. Servers in a public subnet that have public IPs use it directly: they can reach the internet, and the internet can start connections to them (limited only by firewall rules). A NAT gateway is for servers in private subnets that must reach out, for example to download patches or call an external API, but must never be reachable from outside. The private subnet's route table sends 0.0.0.0/0 to the NAT gateway. The NAT gateway replaces each packet's private source address with its own public address (an Elastic IP), records the pair in its translation table, and sends the packet on; when the reply comes back it looks up the table and forwards it to the right private server. A connection that starts on the internet matches no entry, so it is dropped: traffic is outbound-initiated only. The NAT gateway must sit in a public subnet because it needs a path to the internet itself: its own subnet's route table sends 0.0.0.0/0 to the internet gateway, and it uses the IGW for the last hop. So the path is private server → NAT gateway → internet gateway → internet. A NAT gateway lives in one Availability Zone, so for high availability you put one in each AZ and point each private subnet at the NAT in its own zone; it is managed and scales automatically, but you pay per hour and per gigabyte it processes."
+    }
+  ]
+}

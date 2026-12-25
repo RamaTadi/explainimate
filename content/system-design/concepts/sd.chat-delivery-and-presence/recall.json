@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "chat-delivery",
+      "prompt": "In a chat app, walk through how a message gets from Ana to Bo with sent, delivered and read states. What happens if Bo is offline, and how do you show whether Bo is online?",
+      "answer": "Each online phone keeps a WebSocket (a two-way connection that stays open) to one of many connection servers, and a registry records which server holds each user. Ana's message goes through her connection server to the chat service, which first stores it with a per-conversation sequence number and acknowledges it, so Ana sees sent: it can no longer be lost. The chat service looks up Bo in the registry, pushes the message to his connection server and on to his phone; Bo's phone acknowledges and Ana sees delivered. When Bo opens the chat his phone sends a read receipt and Ana sees read. Phones display messages sorted by the server's sequence number, not their own clocks, which keeps order consistent. If Bo is offline there is no registry entry: the message stays stored, a push notification alerts his phone, and when his app reconnects it asks for every message after the last sequence number it has and catches up in order. Presence uses heartbeats: each connected phone pings every 30 seconds or so, the presence service stores online with an expiry that each heartbeat renews, and when heartbeats stop the entry expires and Bo shows offline with a last-seen time. Presence updates go only to people currently viewing Bo, to avoid a flood of updates."
+    }
+  ]
+}

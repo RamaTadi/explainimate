@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.metadata-filtering",
+  "questions": [
+    {
+      "id": "genai.metadata-filtering.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "An employee in India asks about the travel allowance, and the RAG bot quotes the US policy. Both policies are indexed. What is the likely cause?",
+      "options": [
+        "The model has learned to prefer US documents",
+        "Both texts have nearly the same meaning",
+        "The Indian policy is too short to be embedded",
+        "Vector search can only hold one policy per topic"
+      ],
+      "answer": 1,
+      "explanation": "Vector similarity compares meaning, and both texts are about a travel allowance. Which country a document belongs to is a fact about it, so it must be stored as metadata and used as a filter.",
+      "wrongNotes": [
+        "The mix-up happened in retrieval, before the model wrote a word.",
+        "",
+        "Short texts can be embedded; the two policies simply score nearly equal.",
+        "It holds as many chunks as you add; it just cannot tell these two apart by meaning."
+      ],
+      "takeaway": "Similarity knows what a text says, not who it is for."
+    },
+    {
+      "id": "genai.metadata-filtering.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A search returns the top 3 chunks: US 2025, India 2025 and India 2022. The filter \"India and 2025\" is applied afterwards. How many chunks reach the model?",
+      "options": [
+        "3, as the search refills the empty places",
+        "2, as both Indian chunks match the filter",
+        "0, as a mixed top 3 is thrown away",
+        "1, even if more matches rank lower down"
+      ],
+      "answer": 3,
+      "explanation": "Filtering afterwards can only remove chunks from the three already chosen. Two of them fail the condition, and matching chunks at rank 4 or below are never looked at. Filtering inside the search would fill all three places.",
+      "wrongNotes": [
+        "A filter applied after the search does not go back for more results.",
+        "The 2022 chunk fails the year condition, and both conditions must hold.",
+        "Chunks are checked one at a time, so the matching one is kept.",
+        ""
+      ],
+      "takeaway": "Filter late and you throw results away; filter early and you fill the list."
+    },
+    {
+      "id": "genai.metadata-filtering.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A company bot must never use salary files in answers to ordinary staff. What is the soundest approach?",
+      "options": [
+        "Store allowed groups on each chunk and filter in the search",
+        "Tell the model in the prompt to keep salaries secret",
+        "Rely on similarity, as staff rarely ask about pay",
+        "Give salary chunks a slightly lower similarity score"
+      ],
+      "answer": 0,
+      "explanation": "With access groups kept as metadata, the search only looks at chunks this user may read. The secret text never enters the prompt, so the model cannot reveal it.",
+      "wrongNotes": [
+        "",
+        "The text would still be in the prompt, and instructions can fail or be tricked.",
+        "Similarity knows nothing about permissions, and a single question would be enough.",
+        "A lower rank is not a block; the chunk can still appear for a close question."
+      ],
+      "takeaway": "What never reaches the prompt can never leak from it."
+    },
+    {
+      "id": "genai.metadata-filtering.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Which need calls for a metadata filter, and not just for better embeddings?",
+      "options": [
+        "Match \"car won't start\" with \"engine fails to turn on\"",
+        "Rank the clearest explanation of a topic first",
+        "Use only the documents for product X from this year",
+        "Find passages that discuss a feeling of unfairness"
+      ],
+      "answer": 2,
+      "explanation": "Product and year are exact facts about a document, so they can be stored as fields and matched as a condition. Better embeddings improve the match by meaning, but two yearly versions of one text still look nearly the same.",
+      "wrongNotes": [
+        "These share a meaning in different words, which is what embeddings are for.",
+        "How well a text fits a question is a matter of meaning, not of a stored field.",
+        "",
+        "This is a search by idea, with no exact field to compare."
+      ],
+      "takeaway": "Exact facts about a document go in a filter; meaning goes in the embedding."
+    }
+  ]
+}

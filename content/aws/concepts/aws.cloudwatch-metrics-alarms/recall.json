@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "alert-on-high-cpu",
+      "prompt": "What is CloudWatch, and how would you set up an alert when an EC2 instance's CPU stays high? Why might you not see the instance's memory usage at all?",
+      "answer": "CloudWatch is AWS's monitoring service. AWS services publish metrics to it automatically: a metric is a named series of numbers over time, such as an EC2 instance's CPUUtilization, which you can graph on dashboards. To alert on high CPU you create a CloudWatch alarm on that metric with a statistic, a period and a threshold, for example: average CPUUtilization above 80% over periods of 5 minutes, for 3 out of 3 consecutive periods. The 'several periods in a row' part matters: a single short spike does not fire it, which avoids noisy alerts. An alarm is always in one of three states: OK, ALARM, or INSUFFICIENT_DATA when there are not enough data points to decide (for example the instance is stopped or just started). On a state change it runs actions: usually it publishes to an SNS (Simple Notification Service) topic that emails or pages the on-call engineer, or it triggers an Auto Scaling policy, or an EC2 action such as reboot or recover. You can also notify on the return to OK so people know it recovered. Memory is not a default EC2 metric because AWS measures the instance from outside, at the virtualisation layer: it can see CPU, network and disk traffic, but how memory is used is only known to the operating system inside the instance. To get memory (or disk-space) metrics you install the CloudWatch agent on the instance, which reads them from the OS and publishes them as custom metrics, which you can then alarm on in the same way."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "late-or-twice",
+      "prompt": "A partner drops a daily orders file into your landing folder. How do you handle a file that arrives late, one that arrives twice, and one that is re-sent with corrected contents?",
+      "answer": "Ask the partner to name each file by the business date it covers, such as orders_2026-12-15.csv, so the pipeline knows which day the data belongs to regardless of when it arrives. Keep a ledger, a small table recording every file already loaded with a fingerprint (a hash computed from its contents). Late: the pipeline does not assume the file is there at a fixed time. It checks the landing folder repeatedly, waits until the file is complete (for example a 'done' marker file), and alerts someone if a deadline passes. When the file lands, it is loaded as the day in its name, even hours later. Twice: before loading, the pipeline looks the file up in the ledger. Same name and same fingerprint means it was already loaded, so the file is moved to an archive of duplicates and not loaded again; otherwise totals would double. Corrected: same name but a different fingerprint means new contents for that day. Do not append; replace that day's data (delete that date's rows, then load the new file) and update the ledger. After processing, every file is moved from landing to an archive, so landing only holds what is still pending and you keep a record of exactly what arrived."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "qlora-what-is-4bit",
+      "prompt": "LoRA vs QLoRA: what is stored in 4-bit, what is trained, and why does it save memory?",
+      "answer": "Both freeze the base model and train only small LoRA adapter matrices (B and A, whose product is added to each frozen weight matrix). In plain LoRA the frozen base is kept in 16-bit, so a 7B model still needs about 14 GB just to hold it. QLoRA (quantized LoRA) stores the frozen base weights in 4-bit, about 3.5 GB for 7B, while the LoRA matrices stay in 16-bit and are the only trainable weights. In the forward pass each layer unpacks (dequantizes) its 4-bit weights to 16-bit just for that multiplication and adds B·A·x; in the backward pass gradients flow through those unpacked frozen weights to reach B and A, but the base never changes, so it needs no gradients or optimizer state. The memory saved is mostly the base weights themselves, so a 7B fine-tune drops from about 15 GB to under 5 GB before activations (illustrative), fitting one modest GPU. The cost: unpacking every layer on every step makes steps slower, and the 4-bit rounding adds a little error to the base, which the full-precision adapters partly absorb; quality is usually close to 16-bit LoRA."
+    }
+  ]
+}

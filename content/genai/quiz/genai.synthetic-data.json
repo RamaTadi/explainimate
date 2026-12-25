@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.synthetic-data",
+  "questions": [
+    {
+      "id": "genai.synthetic-data.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why do teams train models on synthetic data?",
+      "options": [
+        "Model-written examples contain fewer mistakes than human ones",
+        "Training on human-written text always leads to model collapse",
+        "Good human examples are slow, costly and scarce to collect",
+        "Synthetic examples train a model without using any computing power"
+      ],
+      "answer": 2,
+      "explanation": "A strong model can write thousands of examples in minutes, in any format. This helps most for rare skills and specialist fields where human examples are hard to get. The examples still have to be checked before use.",
+      "wrongNotes": [
+        "Models do make mistakes, which is why filtering is an essential step.",
+        "Collapse comes from repeated training on unfiltered model output; human data helps prevent it.",
+        "",
+        "Training costs the same per example, whoever wrote it."
+      ],
+      "takeaway": "Synthetic data buys quantity; filtering buys quality."
+    },
+    {
+      "id": "genai.synthetic-data.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A teacher model writes `23 × 4 = 82` among its training examples. What should a good pipeline do?",
+      "options": [
+        "Recompute the answer, find it is wrong and drop the example",
+        "Keep it, as the student will learn from varied answers",
+        "Keep it, as one error cannot matter among thousands",
+        "Drop all arithmetic, as models cannot be trusted with it"
+      ],
+      "answer": 0,
+      "explanation": "23 × 4 is 92, so the example is wrong. Whatever can be verified should be verified: recompute sums, run code against tests, remove duplicates. Only examples that pass go into training.",
+      "wrongNotes": [
+        "",
+        "The student would learn a wrong fact; variety is only useful among correct examples.",
+        "Errors like this are frequent and cheap to catch, and they add up if ignored.",
+        "Arithmetic is ideal for synthetic data, because a program can check each answer."
+      ],
+      "takeaway": "Generate, filter, train, and never skip the middle."
+    },
+    {
+      "id": "genai.synthetic-data.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A lab trains each new model only on the raw output of the previous one. After several generations, the answers all sound alike and rare topics are gone. What is this?",
+      "options": [
+        "Overfitting: each model memorises the teacher's exact sentences",
+        "Distillation: the student is smaller, so it must forget topics",
+        "Prompt injection: the old output contains hidden instructions",
+        "Model collapse: rare cases shrink a little more each generation"
+      ],
+      "answer": 3,
+      "explanation": "A model slightly under-produces rare cases and over-produces common ones. The next model learns from that thinner data and exaggerates it further. The losses compound until rare cases vanish.",
+      "wrongNotes": [
+        "Memorising is a different problem; here variety is lost step by step across generations.",
+        "Distillation can work well with filtered data; the loop on raw output is the cause.",
+        "No attacker is involved; the data itself gets thinner each round.",
+        ""
+      ],
+      "takeaway": "A copy of a copy of a copy loses the fine detail first."
+    },
+    {
+      "id": "genai.synthetic-data.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which plan best protects against model collapse?",
+      "options": [
+        "Use only model output, but generate much more of it every time",
+        "Mix in real human data, filter each batch and track diversity",
+        "Check only that every example is correct before training on it",
+        "Evaluate each new model on data that the previous model wrote"
+      ],
+      "answer": 1,
+      "explanation": "Real data keeps supplying the rare cases that models under-produce. Filtering stops errors from piling up, and measuring diversity shows shrinkage early. Testing should also use real data that no model wrote.",
+      "wrongNotes": [
+        "More of the same thin data still lacks the rare cases.",
+        "",
+        "Correct examples can still be all alike, so diversity must be measured as well.",
+        "That test has the same gaps as the training data, so it hides the damage."
+      ],
+      "takeaway": "Keep a stream of real data flowing in."
+    }
+  ]
+}

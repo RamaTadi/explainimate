@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.bptt-vanishing",
+  "questions": [
+    {
+      "id": "ml.bptt-vanishing.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In a plain RNN, the gradient is multiplied by about 0.5 at each step back in time. What does this mean for a word 20 steps earlier?",
+      "options": [
+        "It gets almost no gradient, so the link is not learned",
+        "It gets half of the gradient, so the link is learned slowly",
+        "It gets a huge gradient, so training becomes unstable",
+        "It gets the same gradient, since all steps share weights"
+      ],
+      "answer": 0,
+      "explanation": "The factors compound: 0.5 multiplied by itself 20 times is about a millionth. The update that would teach the network to use that early word is almost zero. So the RNN learns mainly from nearby words.",
+      "wrongNotes": [
+        "",
+        "The halving happens at every step, so after 20 steps far less than a half remains.",
+        "That happens with factors above 1; repeated halving shrinks the gradient.",
+        "Sharing weights does not protect the signal; it still passes through 20 multiplications."
+      ],
+      "takeaway": "Halve anything 20 times and nothing is left; that's how RNNs forget."
+    },
+    {
+      "id": "ml.bptt-vanishing.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does 'backpropagation through time' mean for an RNN?",
+      "options": [
+        "Train it again later, when new data has arrived",
+        "Read the sequence from the last word to the first",
+        "Unroll it over the steps, then send the gradient back",
+        "Give each time step its own separate set of weights"
+      ],
+      "answer": 2,
+      "explanation": "Unrolled over a sequence, an RNN looks like a deep network with one layer per time step. All these layers share the same weights. The loss is computed and ordinary backpropagation runs back through every step.",
+      "wrongNotes": [
+        "'Time' here means positions in the sequence, not the calendar.",
+        "The input is still read forwards; it is the gradient that travels backwards.",
+        "",
+        "The unrolled steps all share the same weights, and each step adds to their gradient."
+      ],
+      "takeaway": "Unroll the loop and it's just a very deep network with shared weights."
+    },
+    {
+      "id": "ml.bptt-vanishing.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "While training an RNN, the loss suddenly jumps and then becomes NaN (not a number). Which fix targets this directly?",
+      "options": [
+        "Longer sequences",
+        "Gradient clipping",
+        "A higher learning rate",
+        "Shuffling the words"
+      ],
+      "answer": 1,
+      "explanation": "A sudden jump to NaN is typical of exploding gradients: factors above 1 compound over many steps and give enormous updates. Clipping caps the gradient's size before each update. The step stays manageable.",
+      "wrongNotes": [
+        "More steps mean more multiplications, which makes exploding worse.",
+        "",
+        "This makes the already huge updates even larger.",
+        "This destroys the order the model must learn and does not limit the gradient."
+      ],
+      "takeaway": "Exploding gradient? Put a cap on it."
+    },
+    {
+      "id": "ml.bptt-vanishing.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why does gradient clipping not cure an RNN's forgetting, while LSTM cells help?",
+      "options": [
+        "Clipping cuts the sequence short; LSTMs read it in full",
+        "Clipping works only in testing; LSTMs work in training",
+        "Clipping boosts small gradients; LSTMs shrink the big ones",
+        "Clipping only limits big gradients; LSTMs keep small ones alive"
+      ],
+      "answer": 3,
+      "explanation": "Forgetting comes from gradients that shrink to nothing, and a cap does nothing to a number that is already tiny. LSTM cells add gates and a memory path updated mostly by addition. The gradient can flow along it for many steps without being multiplied away.",
+      "wrongNotes": [
+        "Cutting the sequence is truncated BPTT; clipping changes the gradient's size only.",
+        "Clipping is used in training, just before each weight update.",
+        "Neither is true: a cap never makes a small number larger.",
+        ""
+      ],
+      "takeaway": "A ceiling stops explosions, but only a better path stops fading."
+    }
+  ]
+}

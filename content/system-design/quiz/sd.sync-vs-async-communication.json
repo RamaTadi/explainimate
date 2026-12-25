@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.sync-vs-async-communication",
+  "questions": [
+    {
+      "id": "sd.sync-vs-async-communication.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "In an online checkout, which step is the best fit for asynchronous communication?",
+      "options": [
+        "Charging the customer's bank card",
+        "Checking the user's login details",
+        "Sending the order confirmation email",
+        "Loading the items that are in the cart"
+      ],
+      "answer": 2,
+      "explanation": "Asynchronous work is handed off and finishes later while the caller carries on. The buyer does not need the email before seeing \"Order placed\", so it can wait in a queue. The other steps give answers the page needs right now.",
+      "wrongNotes": [
+        "The page must know whether the payment worked before it can confirm the order.",
+        "The shop cannot continue until it knows who is asking.",
+        "",
+        "The page cannot show or price the order without this answer."
+      ],
+      "takeaway": "Need the answer to continue? Wait. Can it finish later? Hand it off."
+    },
+    {
+      "id": "sd.sync-vs-async-communication.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A checkout calls the email service synchronously. The email service becomes very slow and takes ten seconds per call. What happens to checkout?",
+      "options": [
+        "Checkout also takes about ten seconds",
+        "Checkout stays fast and the email arrives later",
+        "Checkout skips the email and carries on",
+        "Checkout is fast, but only for the first user"
+      ],
+      "answer": 0,
+      "explanation": "In a synchronous call the caller waits, doing nothing else, until the reply arrives. So checkout can only be as fast as the slowest service it waits on. If the email service went down completely, checkout would fail too.",
+      "wrongNotes": [
+        "",
+        "This is what an asynchronous hand-off through a queue would give.",
+        "A caller does not skip a slow call by itself; it waits for the reply.",
+        "Every checkout makes the same call, so every user waits, including the first."
+      ],
+      "takeaway": "A synchronous caller is only as fast and as healthy as what it waits for."
+    },
+    {
+      "id": "sd.sync-vs-async-communication.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A shop puts \"send email\" messages on a queue. The email service goes down for five minutes. What happens to the orders placed in that time?",
+      "options": [
+        "They fail, as the email could not be sent",
+        "They go through, but the emails are lost",
+        "They pause until the email service is back",
+        "They go through, and the emails are sent later"
+      ],
+      "answer": 3,
+      "explanation": "The checkout only has to place a message on the queue, and that still works. The messages wait there until the email service is back and catches up. This is what decoupled means: one side can be down without stopping the other.",
+      "wrongNotes": [
+        "This happens with a synchronous call, where the caller depends on the reply.",
+        "The messages sit in the queue until a worker picks them up, so they are only late.",
+        "The checkout does not wait for the email; it carries on once the message is queued.",
+        ""
+      ],
+      "takeaway": "A queue lets one side rest while the other keeps working."
+    },
+    {
+      "id": "sd.sync-vs-async-communication.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A team moves report creation from a synchronous call to a message queue. What new work does this bring?",
+      "options": [
+        "Keeping the page open and blocked until the report has been created",
+        "Tracking the status and handling failures after the user has left",
+        "Making the report service always run as fast as the web server does",
+        "Making sure that the report service never goes down, even for a moment"
+      ],
+      "answer": 1,
+      "explanation": "With a queue the caller gets no result, only confirmation that the work was handed off. The report may finish or fail minutes later. So the team has to store a status, tell the user when it is ready and decide what to do on failure.",
+      "wrongNotes": [
+        "Waiting is what the synchronous version did; the queue lets the caller go on.",
+        "",
+        "A queue removes this need, because messages wait while a slow worker catches up.",
+        "Messages wait in the queue during a short outage, so it matters less than before."
+      ],
+      "takeaway": "Async frees the caller, but someone must still find out how the story ended."
+    }
+  ]
+}

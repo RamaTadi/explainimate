@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.kv-cache",
+  "questions": [
+    {
+      "id": "genai.kv-cache.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does the KV cache save during text generation?",
+      "options": [
+        "Recomputing whole answers to questions asked before",
+        "Reloading the model's weights before each new token",
+        "Recomputing the keys and values of earlier tokens",
+        "Reading the keys of earlier tokens at every new step"
+      ],
+      "answer": 2,
+      "explanation": "Each new token must attend to all earlier tokens, using their keys and values. Those do not change once computed, so they are stored and reused. Each step then computes only the new token's query, key and value.",
+      "wrongNotes": [
+        "That would be a cache of responses; the KV cache works inside a single generation.",
+        "The weights already stay in GPU memory; the cache holds results for each token.",
+        "",
+        "Those are still read at each step; what is saved is computing them again."
+      ],
+      "takeaway": "Take notes once, and reread them instead of rewriting them."
+    },
+    {
+      "id": "genai.kv-cache.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Why is it safe to reuse an earlier token's key and value at every later step?",
+      "options": [
+        "All tokens share the same key and value, so any copy will do",
+        "Small changes to them are ignored to make generation faster",
+        "The model updates every stored entry as each new token arrives",
+        "A token only looks at earlier tokens, so later ones can't change it"
+      ],
+      "answer": 3,
+      "explanation": "In a decoder, a token can attend only to tokens before it. Adding a new token at the end therefore changes nothing for the earlier ones. Their keys and values are fixed, so caching gives exactly the same result.",
+      "wrongNotes": [
+        "Each token has its own key and value; that is why the cache grows with every token.",
+        "No shortcut is taken; the stored values are exactly what would be recomputed.",
+        "Nothing old is updated; a step only adds one new key and value to the end.",
+        ""
+      ],
+      "takeaway": "The past can't see the future, so the past never needs redoing."
+    },
+    {
+      "id": "genai.kv-cache.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "The cache stores keys and values. Why are queries not stored too?",
+      "options": [
+        "Queries are too large to store next to the keys and the values",
+        "Only the newest token's query is ever used, so old ones have no use",
+        "Queries change at each step, so a stored copy would be out of date",
+        "Queries are the same for all tokens, so one shared copy is enough"
+      ],
+      "answer": 1,
+      "explanation": "At each step the newest token asks a question, its query, of all earlier tokens. It needs their keys to match against and their values to blend. The questions asked by earlier tokens are already answered, so they can be thrown away.",
+      "wrongNotes": [
+        "A query is the same size as a key; it is left out because it is never needed again.",
+        "",
+        "An old query would not change; it is simply never used again.",
+        "Each token has its own query, but it is used only at the step for that token."
+      ],
+      "takeaway": "Keep the notes, not the questions you've already asked."
+    },
+    {
+      "id": "genai.kv-cache.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A server keeps a KV cache for each conversation. What happens to this memory as the conversations get longer?",
+      "options": [
+        "It grows in line with the number of tokens",
+        "It stays fixed, as it is set by the model's size",
+        "It grows with the square of the number of tokens",
+        "It shrinks, as old tokens are merged into new ones"
+      ],
+      "answer": 0,
+      "explanation": "Every token adds one key and one value in each layer and head, so memory grows steadily with length. Many long conversations multiply this. The cache can end up larger than the weights and limit how many users fit on one GPU.",
+      "wrongNotes": [
+        "",
+        "The model sets the cost per token, but each extra token adds another set of keys and values.",
+        "The cache holds one entry per token, not one for every pair of tokens.",
+        "The basic cache merges nothing; it keeps every token's key and value."
+      ],
+      "takeaway": "The KV cache trades repeated work for memory that grows with every token."
+    }
+  ]
+}

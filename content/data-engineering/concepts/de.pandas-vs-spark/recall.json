@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "pandas-or-spark",
+      "prompt": "How do you decide between pandas and PySpark for a job? What happens in each when the data grows past one machine's memory, and why can Spark be slower on small data?",
+      "answer": "pandas loads the whole table into one machine's memory and works there; Spark splits the table into partitions spread across executors on many machines. The deciding question is whether the data fits comfortably in one machine's memory, now and as it grows. pandas needs more memory than the file size: compressed files expand when loaded, text columns are costly and many operations make temporary copies (plan for several times the file size). When it no longer fits, pandas raises a MemoryError, the operating system kills the process, or the machine swaps to disk and crawls. Spark spreads the data over executors, so each holds only its share, and total memory grows by adding machines. But Spark has fixed costs: starting executors, planning the job and coordinating machines, which for small data exceed the work itself, so pandas finishes first; Spark is also harder to operate and debug. Before switching, try reading only needed columns and rows, processing in chunks, or a bigger single machine. Rule: fits comfortably and will stay that way, pandas; bigger than one machine, growing, or part of a distributed lake pipeline, Spark."
+    }
+  ]
+}

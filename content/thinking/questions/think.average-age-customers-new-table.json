@@ -1,0 +1,46 @@
+{
+  "id": "think.average-age-customers-new-table",
+  "title": "Why is the average customer age 212?",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 2,
+  "tags": [
+    "data-quality",
+    "debugging",
+    "hypotheses"
+  ],
+  "type": "case",
+  "prompt": "The average age of customers in a new table comes out as **212**. List the possible reasons, from most to least likely.",
+  "modelAnswer": "**Most likely, a few bad values (placeholder codes or typos) are dragging the average up, or the column is not what its name says.**\n\nA human age cannot average 212, so something is wrong with the data. Ranked from most to least likely:\n\n1. **Placeholder values**, such as 999 or -1 for 'unknown', mixed in with real ages.\n2. **Wrong column or unit:** it may hold birth year, days since signup, or age in months.\n3. **Typos and outliers:** 350 typed for 35, or a test record.\n4. **Bad join or duplicates:** repeated rows or a wrong join inflating a few customers (this changes weights, but not the meaning of each value).\n5. **Parsing or type errors:** dates converted wrongly, so 'age = today minus birth date' is computed in the wrong unit.\n6. **Genuinely unusual group:** for example, ages of organisations or very old accounts. Least likely for 'customers'.\n\nHow to check quickly: look at min, max and the sorted top 20 values; count values above 100; compare median with mean (a mean far above the median points to a few huge values); then read the table's definition.\n\nThe fix depends on the cause: treat placeholders as missing, correct units, and tell the table's owner. Never just delete rows without understanding why they exist.",
+  "interviewerIsTesting": "Whether you form ranked hypotheses and know the cheapest checks, not jump straight to deleting outliers.",
+  "weakAnswers": [
+    {
+      "answer": "\"Remove everything above 100 and move on.\"",
+      "whyWrong": "It hides the cause. If the column is in the wrong unit, every row is wrong, not just the large ones."
+    },
+    {
+      "answer": "\"The data must be correct, so customers are old.\"",
+      "whyWrong": "An average of 212 is impossible for people; trusting it without checking is the main failure."
+    },
+    {
+      "answer": "\"Re-run the query.\"",
+      "whyWrong": "The same data gives the same answer. The problem is in the data or the definition."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "Why compare the mean with the median?",
+      "a": "Placeholders and typos pull the mean far more than the median. A big gap says a few extreme values, not a whole wrong column."
+    },
+    {
+      "q": "What if the median is also wrong?",
+      "a": "Then the whole column is likely wrong in meaning or unit, such as days instead of years."
+    },
+    {
+      "q": "Who should hear about this?",
+      "a": "The owner of the table or pipeline, so it is fixed at the source and others do not use the same bad data."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

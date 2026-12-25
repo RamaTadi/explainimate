@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.wal-and-durability",
+  "questions": [
+    {
+      "id": "sql.wal-and-durability.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What must reach the disk before `COMMIT` returns?",
+      "options": [
+        "The changed pages in the data files",
+        "The log records that describe the change",
+        "A full copy of every changed table",
+        "Nothing, since memory keeps it safe"
+      ],
+      "answer": 1,
+      "explanation": "Each change is appended to the write-ahead log as a small record. `COMMIT` waits until that log is forced onto disk. The log is enough to rebuild the change, so the data page can wait.",
+      "wrongNotes": [
+        "Those pages are written later, in bulk, at a checkpoint.",
+        "",
+        "Copying whole tables would be far too slow; the log holds only small records of changes.",
+        "Memory is wiped by a crash, so a change held only there would be lost."
+      ],
+      "takeaway": "Write it in the diary first; tidy the house later."
+    },
+    {
+      "id": "sql.wal-and-durability.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "T1 changes Asha's balance from 500 to 400, and its `COMMIT` returns. T2 changes Ben's from 200 to 250 but does not commit. Power fails before any data page is written. What are the balances after the restart?",
+      "options": [
+        "Asha 500, Ben 200",
+        "Asha 400, Ben 250",
+        "Asha 500, Ben 250",
+        "Asha 400, Ben 200"
+      ],
+      "answer": 3,
+      "explanation": "On restart, the database reads the log from the last checkpoint. T1 has a commit record, so its change is applied again. T2 never committed, so Ben stays at 200.",
+      "wrongNotes": [
+        "The data files still say 500, but the log holds T1's committed change and it is replayed.",
+        "T2 has no commit record, so its change is treated as if it never happened.",
+        "This is backwards: the committed change survives and the uncommitted one does not.",
+        ""
+      ],
+      "takeaway": "After a crash, the log decides: committed comes back, uncommitted never was."
+    },
+    {
+      "id": "sql.wal-and-durability.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Loading 1,000 rows takes much longer with 1,000 separate transactions than with one transaction. What is the main reason?",
+      "options": [
+        "Every commit waits for its own log flush",
+        "Every commit rewrites all the data files",
+        "Every commit replays the log from the start",
+        "Every commit writes ten times more log"
+      ],
+      "answer": 0,
+      "explanation": "A commit cannot return until its log records are safely on disk, and that wait is most of its cost. A thousand transactions mean a thousand waits. One transaction holding all the inserts needs only one.",
+      "wrongNotes": [
+        "",
+        "Data pages are not written at commit; they are written later, at checkpoints.",
+        "Replaying the log happens after a crash, not during normal commits.",
+        "The log records are about the same size; it is the waiting for the disk that adds up."
+      ],
+      "takeaway": "Commits cost waits, so batch the work and wait once."
+    }
+  ]
+}

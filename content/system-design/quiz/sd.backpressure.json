@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.backpressure",
+  "questions": [
+    {
+      "id": "sd.backpressure.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A producer adds 100 messages a second and the consumer finishes 60. What happens to a queue with no limit?",
+      "options": [
+        "It stays small, as the consumer speeds up to match",
+        "It stays small, as the queue slows the producer down",
+        "It grows for a while, then settles at a fixed size",
+        "It keeps growing, and so does the waiting time"
+      ],
+      "answer": 3,
+      "explanation": "Each second 100 messages arrive and only 60 leave, so 40 more are left waiting. New messages join the back of an ever longer line and wait longer. In the end the queue runs out of memory or disk.",
+      "wrongNotes": [
+        "A consumer already at full speed cannot go faster just because more work is waiting.",
+        "A queue without a limit accepts everything; only a bounded queue pushes back.",
+        "Nothing in the system slows the producer or speeds up the consumer, so there is no point where it settles.",
+        ""
+      ],
+      "takeaway": "If more flows in than out, the tub overflows; the only question is when."
+    },
+    {
+      "id": "sd.backpressure.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Consumers are slower than producers, so a team makes the queue ten times larger. What does this achieve?",
+      "options": [
+        "It drops old messages, which clears the backlog",
+        "It delays the failure and makes waits longer",
+        "It fixes the problem, as more messages now fit",
+        "It speeds up consumers, as they have more to read"
+      ],
+      "answer": 1,
+      "explanation": "The queue still grows at the same rate, because neither the inflow nor the outflow changed. A larger queue just takes longer to fill, and messages wait longer before it does. You need to slow the producers, reject work or raise the outflow.",
+      "wrongNotes": [
+        "A larger queue keeps messages for longer; it does not discard them.",
+        "",
+        "Room is not the issue; the two speeds are unchanged, so the queue still fills up.",
+        "The consumers already have more work than they can handle."
+      ],
+      "takeaway": "A bigger bucket does not fix the tap."
+    },
+    {
+      "id": "sd.backpressure.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which action is load shedding rather than backpressure?",
+      "options": [
+        "Making the producer wait until the queue has some room",
+        "Answering `429` so that callers slow down and retry later",
+        "Rejecting analytics events with `503` during an overload",
+        "Starting extra consumers so that the backlog drains faster"
+      ],
+      "answer": 2,
+      "explanation": "Load shedding refuses work the system cannot finish in time, starting with the least important. Backpressure keeps the work but makes the source slow down. Dropping analytics leaves capacity for things like payments.",
+      "wrongNotes": [
+        "Blocking the producer slows it to the consumer's pace, which is backpressure.",
+        "This asks the source to reduce its pace, which is how an API applies backpressure.",
+        "",
+        "This raises the outflow; no work is refused and no producer is slowed."
+      ],
+      "takeaway": "Backpressure says slow down; load shedding says not today."
+    },
+    {
+      "id": "sd.backpressure.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team doubles its consumers, but the queue drains no faster. What is the most likely reason?",
+      "options": [
+        "All the consumers wait on the same overloaded database",
+        "The producers slow down when more consumers are added",
+        "The queue depth is measured before messages are added",
+        "The queue hands every message to all of the consumers"
+      ],
+      "answer": 0,
+      "explanation": "Adding consumers helps only when the consumers are the bottleneck. If each one spends its time waiting for a database that is already full, more of them just add to the crowd. The outflow is set by the slowest shared part.",
+      "wrongNotes": [
+        "",
+        "Slower producers would make the backlog shrink faster, not stay the same.",
+        "How it is measured does not change how quickly the work gets done.",
+        "In a work queue each message goes to one consumer, so more consumers normally help."
+      ],
+      "takeaway": "More cashiers do not help when they all share one broken till."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.pca",
+  "questions": [
+    {
+      "id": "ml.pca.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does the first principal component (PC1) of a dataset point along?",
+      "options": [
+        "The direction that best separates the labelled classes",
+        "The original feature that has the highest average value",
+        "The direction in which the points vary most",
+        "The direction in which the points are packed most tightly"
+      ],
+      "answer": 2,
+      "explanation": "PCA tries lines through the centre of the data, drops every point onto each line, and measures how spread out the landing spots are. The line with the largest variance (spread) becomes PC1. Knowing where a point sits along that line tells you the most about it.",
+      "wrongNotes": [
+        "PCA never looks at labels, so it cannot search for a class-separating direction.",
+        "A component is a mix of features, and averages are removed by centring before PCA starts.",
+        "",
+        "That is the opposite: the tight direction carries the least information and comes last."
+      ],
+      "takeaway": "PC1 runs along the long side of the cloud: most spread, most information."
+    },
+    {
+      "id": "ml.pca.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "You run PCA on unscaled data with income in dollars (0 to 200,000) and age in years (18 to 90). PC1 turns out to be almost exactly the income axis. Why?",
+      "options": [
+        "Income's large units give it far more variance",
+        "Income is the feature that best predicts the label",
+        "PCA always picks one original feature as PC1",
+        "Income and age are too strongly correlated for PCA"
+      ],
+      "answer": 0,
+      "explanation": "PCA chases variance, and variance depends on units. Income varies by tens of thousands while age varies by tens, so the widest spread is along income whether or not income matters more. Scaling both features first gives each a fair say.",
+      "wrongNotes": [
+        "",
+        "PCA ignores the label completely, so predictive power plays no part in choosing PC1.",
+        "Components are normally weighted mixes of features; it looks like one feature here only because its scale dominates.",
+        "Correlated features on equal scales would give a tilted, mixed PC1, not one glued to a single axis."
+      ],
+      "takeaway": "PCA follows the biggest spread, so scale first or the biggest units win."
+    },
+    {
+      "id": "ml.pca.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "For a 2-feature dataset, PC1 explains 94% of the variance and PC2 explains 6%. You keep only PC1. What do you now have?",
+      "options": [
+        "All the points still in 2D, but with 6% of the rows gone",
+        "One original feature, with the other one deleted",
+        "A model that predicts correctly 94% of the time",
+        "One number per point, with 94% of the spread kept"
+      ],
+      "answer": 3,
+      "explanation": "Each point is now described only by its position along PC1, so two numbers become one. What is lost is the small sideways wobble along PC2, which held 6% of the total variance.",
+      "wrongNotes": [
+        "PCA shrinks the number of columns (features), not the number of rows.",
+        "That would be feature selection; PC1 is a mix of both original features.",
+        "Explained variance measures spread kept, not how accurate any prediction is.",
+        ""
+      ],
+      "takeaway": "Dropping a small component loses only the small wobble it described."
+    },
+    {
+      "id": "ml.pca.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A team keeps PC1 and PC2, which explain 95% of the variance, and trains a classifier on them. Accuracy drops sharply. What is the most likely explanation?",
+      "options": [
+        "Keeping 95% of the variance always costs 5% accuracy",
+        "The classes differed along a direction with little spread",
+        "PC1 and PC2 were correlated, which confused the classifier",
+        "PCA needs the labels, and the team forgot to pass them"
+      ],
+      "answer": 1,
+      "explanation": "PCA ranks directions by variance and never sees the labels. A direction with little spread can still be the one that separates the classes, and it is thrown away with the last 5%. High variance and high usefulness are not the same thing.",
+      "wrongNotes": [
+        "Variance kept and accuracy are different measures, so there is no fixed exchange rate between them.",
+        "",
+        "Components are perpendicular by design, so PCA removes this kind of overlap between its new features.",
+        "PCA never uses labels; that is exactly why it could miss the useful direction."
+      ],
+      "takeaway": "PCA keeps what varies most, not what predicts best."
+    }
+  ]
+}

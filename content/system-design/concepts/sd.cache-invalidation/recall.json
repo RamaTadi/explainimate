@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "keep-cache-consistent",
+      "prompt": "A product's price changes in the database but users still see the old price from the cache. Why does this happen, and how do you keep the cache and database consistent? How do you pick a TTL?",
+      "answer": "The cache holds a copy; when the database row changes, the copy is stale until it is removed or replaced. Options: (1) a TTL (time to live) makes each entry expire after a fixed time, so the next read after expiry reloads from the database; staleness lasts at most the TTL. (2) Invalidate on write: after updating the database, delete the cache key, so the next read misses and loads the fresh value; the stale window shrinks to almost zero. Deleting is usually preferred over writing the new value into the cache, because two concurrent writers updating the cache can finish in the wrong order and leave the older value behind, while a delete is safe to repeat. (3) Keep a TTL anyway as a safety net, so if a delete is lost (for example the app crashes between the database write and the delete) the staleness is still bounded. Picking a TTL is a trade-off: short TTLs mean fresher data but more misses and more database load; long TTLs mean fewer misses but staler data. Choose it from how stale the business can tolerate: seconds for prices or stock, hours for a profile picture."
+    }
+  ]
+}

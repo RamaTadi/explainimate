@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "sqs-vs-sns",
+      "prompt": "What is SNS, how does it differ from SQS, and why do important consumers often subscribe an SQS queue to an SNS topic rather than an HTTP endpoint?",
+      "answer": "SNS (Simple Notification Service) is a managed publish/subscribe service. A publisher sends a message to a topic, and SNS pushes a copy to every subscriber of that topic in parallel: SQS queues, Lambda functions, HTTP/HTTPS endpoints, email, SMS or mobile push. The publisher does not know who is listening, so adding a consumer is just adding a subscription, and filter policies let a subscription receive only matching messages. SQS is a queue: messages are stored until one consumer pulls, processes and deletes each one, so it buffers work for a single group of workers. SNS is push-based fan-out to many receivers and does not store messages for later reading: if a subscriber's HTTP endpoint is down, SNS retries for a while and then drops the message unless that subscription has a dead-letter queue. Subscribing an SQS queue gives each consumer a durable buffer: SNS delivers the copy into the queue, which holds it until the consumer is ready, survives consumer outages and lets it retry at its own pace. In short: SQS = one consumer pulls stored messages; SNS = many subscribers get pushed copies right away."
+    }
+  ]
+}

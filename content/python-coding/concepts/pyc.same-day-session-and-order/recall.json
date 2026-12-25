@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: now list the orders placed on a day when that user had **no session**. They may point to missing tracking data.",
+      "answer": "Use a **left join**, which keeps every order, and ask pandas to mark where each row was found:\n\n```python\ndays = sessions[[\"user\", \"day\"]].drop_duplicates()\nchecked = orders.merge(\n    days, on=[\"user\", \"day\"], how=\"left\", indicator=True)\nmissing = checked[checked[\"_merge\"] == \"left_only\"]\n\nprint(missing[[\"user\", \"day\", \"value\"]])\n# Ben 05-02 45\n# Ana 05-02 15\n```\n\n`indicator=True` adds a column `_merge`. The value `left_only` means the order found no matching session. This is called an **anti-join**: keep the rows of one table that have no match in the other.\n\nRemoving duplicate days is still a good habit: without it, matched orders would be repeated, although the unmatched ones would not."
+    }
+  ]
+}

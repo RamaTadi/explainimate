@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "no-orders-in-a-year",
+      "prompt": "Follow-up: `orders` now also has an `order_date`. List the customers with no order **in 2025**. A customer who ordered only in 2024 must be listed too. Where does the date condition go?",
+      "answer": "The date is part of what counts as a match, so it goes inside the `NOT EXISTS` query:\n\n`SELECT c.customer_id FROM customers AS c WHERE NOT EXISTS (SELECT 1 FROM orders AS o WHERE o.customer_id = c.customer_id AND o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01') ORDER BY c.customer_id;`\n\nWith a `LEFT JOIN`, put the date conditions in `ON`, next to `o.customer_id = c.customer_id`, and keep `WHERE o.order_id IS NULL`.\n\nPutting the date in `WHERE` breaks the query. A customer without a match has a NULL date, and `NULL >= '2025-01-01'` is not true, so exactly the customers we want would disappear."
+    }
+  ]
+}

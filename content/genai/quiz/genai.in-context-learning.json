@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.in-context-learning",
+  "questions": [
+    {
+      "id": "genai.in-context-learning.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In in-context learning, what changes inside the model's weights?",
+      "options": [
+        "Nothing; the examples only affect the current call",
+        "The weights move slightly toward the examples you gave",
+        "The weights are changed, then restored after the reply",
+        "Only the last layer's weights are updated by the prompt"
+      ],
+      "answer": 0,
+      "explanation": "The model reads the examples as part of its input and continues the pattern. The pattern is held in activations, the temporary numbers computed for this one prompt. Once the call ends, nothing is kept.",
+      "wrongNotes": [
+        "",
+        "Moving weights is training or fine-tuning; reading a prompt never does that.",
+        "There is no temporary edit; the pattern lives in the numbers computed for this prompt.",
+        "No layer is updated; every layer just processes the examples as input."
+      ],
+      "takeaway": "The examples are in the prompt, not in the model."
+    },
+    {
+      "id": "genai.in-context-learning.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What will a capable LLM most likely write next?\n\n```text\napple -> zorp\ncar -> blick\nbanana -> zorp\nbus ->\n```",
+      "options": [
+        "`zorp`, because it is the most frequent label",
+        "`blick`, by matching 'bus' with 'car'",
+        "An error, as these made-up labels are unknown",
+        "`bus`, because it has never seen this word labelled"
+      ],
+      "answer": 1,
+      "explanation": "Attention lets 'bus' look back at the earlier lines and the labels beside them. Bus is similar to car, and car has the label 'blick'. The model picks up the rule, fruit or vehicle, from three lines without any training.",
+      "wrongNotes": [
+        "The model compares meanings as well as counts, and a bus is like the car, not like the fruits.",
+        "",
+        "The labels need no known meaning; the examples in the prompt show how to use them.",
+        "It can apply the rule from the other lines to a new word, which is the point of the examples."
+      ],
+      "takeaway": "Show the pattern, and the model continues it."
+    },
+    {
+      "id": "genai.in-context-learning.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A developer sends five labelled examples in one API call. In the next call they send only the new input, and the model has no idea what the labels mean. Why?",
+      "options": [
+        "The model needed more than five examples to store the pattern",
+        "The model was still busy updating its weights from the first call",
+        "The first call must be repeated several times before it is learned",
+        "The learning lasted only for the call that had the examples"
+      ],
+      "answer": 3,
+      "explanation": "In-context learning lives in the temporary numbers computed for one prompt. A new call starts fresh, with no trace of the earlier one. The examples must be sent again every time, or the behaviour must be trained in.",
+      "wrongNotes": [
+        "No number of prompt examples is ever stored, because the weights do not change.",
+        "Calls do not update weights, so there is nothing to wait for.",
+        "Repeating a prompt does not build memory; each call starts from the same model.",
+        ""
+      ],
+      "takeaway": "No examples in the prompt, no memory of the lesson."
+    },
+    {
+      "id": "genai.in-context-learning.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "An app sends the same 40 long examples with each of its millions of daily calls. Why might fine-tuning become the better choice?",
+      "options": [
+        "The model forgets examples in a prompt that has been used too often",
+        "Fine-tuning needs no data, while in-context learning needs examples",
+        "The examples cost tokens on every call; training them in is paid once",
+        "Fine-tuned behaviour can be changed at once by editing the prompt"
+      ],
+      "answer": 2,
+      "explanation": "Prompt examples are paid for in tokens and waiting time on each call, and they use up the context window. Fine-tuning moves the pattern into the weights, so each call gets shorter. The price is preparing data, training and managing a new model version.",
+      "wrongNotes": [
+        "Prompts do not wear out; each call reads the examples afresh.",
+        "Fine-tuning needs data too, usually far more than a prompt holds.",
+        "",
+        "Quick changes are the strength of in-context learning; a fine-tuned model must be retrained."
+      ],
+      "takeaway": "Prompt examples are rent; fine-tuning is a purchase."
+    }
+  ]
+}

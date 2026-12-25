@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.network-attacks",
+  "questions": [
+    {
+      "id": "cs.network-attacks.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "An attacker on a café's Wi-Fi sends your laptop fake replies saying \"the router's IP is at my MAC address\". What is this?",
+      "options": [
+        "A SYN flood",
+        "A DDoS attack",
+        "Port forwarding",
+        "ARP poisoning"
+      ],
+      "answer": 3,
+      "explanation": "ARP links an IP address to a MAC address on the local network, and its replies are not verified. Your laptop believes the fake answer and sends its traffic to the attacker. That puts the attacker in the middle.",
+      "wrongNotes": [
+        "A SYN flood fills a server's queue with half-open connections; it does not redirect your traffic.",
+        "That overloads a service from many machines; here one attacker quietly redirects one victim.",
+        "That is a normal router setting that lets outside traffic in, not an attack.",
+        ""
+      ],
+      "takeaway": "ARP believes whoever answers, so a liar can become your router."
+    },
+    {
+      "id": "cs.network-attacks.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "During a SYN flood, why can't real users connect to the server?",
+      "options": [
+        "Its address has been stolen by the attacker",
+        "Its replies are being read by the attacker",
+        "Its queue of half-open connections is full",
+        "Its files have been changed by the attacker"
+      ],
+      "answer": 2,
+      "explanation": "For each SYN, the server replies and reserves a slot while it waits for the final ACK. The forged senders never answer, so the slots stay taken. Once the queue is full, a real user's SYN is dropped.",
+      "wrongNotes": [
+        "The attacker forges the senders' addresses, not the server's.",
+        "Reading traffic is a man-in-the-middle attack; a flood simply uses up resources.",
+        "",
+        "This attack targets availability; it does not read or alter anything on the server."
+      ],
+      "takeaway": "A SYN flood books every table and never shows up."
+    },
+    {
+      "id": "cs.network-attacks.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An attacker sits between you and your bank and relays all traffic. You use HTTPS. Why can't they pose as the bank?",
+      "options": [
+        "They are slowed down by rate limits on the bank's side",
+        "They lack a valid certificate and key for the bank",
+        "They can't relay encrypted bytes between the two",
+        "They are blocked, as TLS hides your IP from them"
+      ],
+      "answer": 1,
+      "explanation": "In HTTPS the server must prove its identity with a certificate and the matching private key. The attacker has no valid pair for the bank's name, so the browser shows a warning. The relayed bytes stay encrypted, so they are unreadable too.",
+      "wrongNotes": [
+        "Rate limits help against floods; they say nothing about who is genuine.",
+        "",
+        "They can pass the bytes on; they just can't read or fake what is inside.",
+        "TLS protects the contents, not the addresses, and the attacker already sees the packets."
+      ],
+      "takeaway": "A middleman can carry the sealed letter, but can't sign as the bank."
+    }
+  ]
+}

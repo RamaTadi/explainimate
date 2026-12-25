@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "narrow-vs-wide",
+      "prompt": "What is the difference between a narrow and a wide transformation in Spark? Give examples of each and explain why the difference matters for performance.",
+      "answer": "The difference is how many input partitions each output partition depends on. In a narrow transformation each output partition is computed from exactly one input partition: filter, select, withColumn, map, union, and coalesce when it only merges partitions. Each task can work on its own partition with no data from other machines, so Spark chains consecutive narrow steps inside one stage and runs them back to back on the same rows. In a wide transformation an output partition needs rows from many or all input partitions: groupBy with an aggregation, join (unless one side is broadcast), distinct, orderBy, repartition, and window functions with PARTITION BY. For groupBy(\"city\"), Pune rows sit in every input partition, so they must be regrouped by key across the network: a shuffle. Every wide transformation therefore creates a stage boundary, where all tasks of the earlier stage must finish and write shuffle files before the next stage reads them over the network. That makes wide transformations the expensive part of a job, so you filter and select before them and avoid unnecessary ones."
+    }
+  ]
+}

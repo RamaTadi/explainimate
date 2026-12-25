@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "scd1-what-you-lose",
+      "prompt": "What is SCD Type 1, what exactly do you lose when a customer moves city, and when is it still the right choice?",
+      "answer": "SCD Type 1 handles a change in a dimension attribute by overwriting the value in place, for example UPDATE dim_customer SET city = 'Mumbai' WHERE customer_id = 1; in a pipeline this is usually a MERGE that updates matched rows. The dimension keeps one row per key with the current value. What you lose is history: the old value (Pune) is no longer stored anywhere, and because facts find the city by joining to the dimension, all of the customer's past sales are now reported under Mumbai, so revenue by city for past periods silently changes. It is still the right choice for corrections, such as fixing a typo where you want every past fact to show the corrected value, and for attributes nobody analyses over time, such as a phone number or email. If reports need the value as it was when each fact happened, use Type 2 instead."
+    }
+  ]
+}

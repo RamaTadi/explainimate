@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.insert-delete-getrandom",
+  "questions": [
+    {
+      "id": "dsa.insert-delete-getrandom.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Why is a hash map alone not enough for an O(1) `get_random`?",
+      "options": [
+        "Its keys have no numbered positions to pick from",
+        "It cannot tell whether a key is present in O(1)",
+        "It keeps duplicates, so the choice is unfair",
+        "Its keys are sorted, so small keys come up more"
+      ],
+      "answer": 0,
+      "explanation": "A fair random choice needs to say 'give me item number i' for a random i. A hash map finds an item by its key, not by a position, so you would first list all the keys, which is O(n). A packed array provides those positions.",
+      "wrongNotes": [
+        "",
+        "Checking for a key is exactly what a hash map does well.",
+        "A map stores each key once; the trouble is reaching a random one.",
+        "A hash map does not sort its keys at all."
+      ],
+      "takeaway": "A map finds by name, an array finds by number; random choice needs numbers."
+    },
+    {
+      "id": "dsa.insert-delete-getrandom.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`items = [\"a\", \"b\", \"c\", \"d\"]` with a map of positions. After an O(1) `remove(\"a\")`, what is `items`?",
+      "options": [
+        "`[\"b\", \"c\", \"d\"]`",
+        "`[None, \"b\", \"c\", \"d\"]`",
+        "`[\"b\", \"c\", \"d\", \"a\"]`",
+        "`[\"d\", \"b\", \"c\"]`"
+      ],
+      "answer": 3,
+      "explanation": "The last value, `d`, is copied into the hole at index 0, and the end of the array is popped. Popping the end moves nothing, so the work is constant. The order changes, but a set has no order to protect.",
+      "wrongNotes": [
+        "This shifts every later item left, which is the O(n) work the trick avoids.",
+        "Leaving a hole means a random index could land on nothing.",
+        "The removed value must leave the array completely, not move to the end.",
+        ""
+      ],
+      "takeaway": "Fill the hole with the last item, then drop the tail."
+    },
+    {
+      "id": "dsa.insert-delete-getrandom.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A `remove(x)` moves the last value into x's slot, pops the end and deletes `pos[x]`, but forgets to update `pos[last]`. When does this cause trouble?",
+      "options": [
+        "At once, as the array now has a gap",
+        "When `get_random` is next called",
+        "When the moved value is later removed",
+        "When a brand new value is inserted"
+      ],
+      "answer": 2,
+      "explanation": "The map still says the moved value is at its old index, which no longer exists or now holds something else. Removing it would then touch the wrong slot. The array and the map describe the same data, so every move must be recorded in both.",
+      "wrongNotes": [
+        "The array is still packed; it is the map that holds an old index.",
+        "Random choice reads only the array, which is correct.",
+        "",
+        "An insert uses the array's length for its index, which is still right."
+      ],
+      "takeaway": "When an item moves house, update its address in the map."
+    },
+    {
+      "id": "dsa.insert-delete-getrandom.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Why must the array in this design stay packed, with no empty slots in the middle?",
+      "options": [
+        "So that the values stay in sorted order",
+        "So that each random index is a fair pick of a value",
+        "So that the hash map can compute its buckets",
+        "So that lookups by value can use binary search"
+      ],
+      "answer": 1,
+      "explanation": "`get_random` picks an index from 0 to n - 1 and returns what is there. If some slots were empty, it might have to try again, and it would no longer be a single step. With no gaps, every index holds exactly one value, so each has an equal chance.",
+      "wrongNotes": [
+        "The values are never sorted; removal even changes their order.",
+        "",
+        "The map hashes the values themselves and does not care about the array's layout.",
+        "Lookups by value go through the map, not through a search of the array."
+      ],
+      "takeaway": "No gaps means every random number is a winning ticket."
+    }
+  ]
+}

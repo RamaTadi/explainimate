@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-transactions",
+      "prompt": "Moving 100 from Asha (balance 500) to Ben (balance 200) takes two UPDATE statements. Explain what can go wrong without a transaction, what a transaction is, how `BEGIN` and `COMMIT` fix the problem, and what the balances are if the server crashes between the two statements inside a transaction.",
+      "answer": "Without a transaction, each statement takes effect on its own. If the server crashes or the second UPDATE fails after the first one ran, Asha has 400 and Ben still has 200: 100 has vanished and the total dropped from 700 to 600, even though each statement was correct. A transaction is a group of statements the database treats as one unit: all of them take effect or none do. `BEGIN` starts it; changes made inside are provisional; `COMMIT` makes them all permanent together. If anything goes wrong before `COMMIT` (error, crash, lost connection), the database undoes every change since `BEGIN` (you can also undo on purpose with `ROLLBACK`). So a crash between the two statements inside the transaction leaves Asha 500 and Ben 200; a successful COMMIT gives 400 and 300. The total stays 700 either way. Other users also never see the half-done state. Rule of thumb: if failing between two changes would leave the data broken, they belong in one transaction."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.rank-vs-dense-rank",
+  "questions": [
+    {
+      "id": "sql.rank-vs-dense-rank.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Salaries, high to low, are 6000, 5000, 5000, 4000. What does `RANK()` give them?",
+      "options": [
+        "1, 2, 2, 3",
+        "1, 2, 2, 4",
+        "1, 2, 3, 4",
+        "1, 3, 3, 4"
+      ],
+      "answer": 1,
+      "explanation": "A row's rank is 1 plus the number of rows ahead of it. Both 5000 rows have one row ahead, so they get 2. The 4000 row has three rows ahead, so it gets 4 and nobody gets 3.",
+      "wrongNotes": [
+        "This is DENSE_RANK, which leaves no gap after a tie.",
+        "",
+        "This is ROW_NUMBER, which never gives two rows the same number.",
+        "Tied rows take the better place, so two people share 2nd, not 3rd."
+      ],
+      "takeaway": "RANK works like a race: two silver medals, no bronze."
+    },
+    {
+      "id": "sql.rank-vs-dense-rank.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "To find the third-highest salary, a query filters on `RANK() = 3` and returns no rows. The salaries are 6000, 5000, 5000, 4000. What is the fix?",
+      "options": [
+        "Use `ROW_NUMBER() = 3`",
+        "Use `RANK() = 2`",
+        "Use `RANK() = 3` with `PARTITION BY salary`",
+        "Use `DENSE_RANK() = 3`"
+      ],
+      "answer": 3,
+      "explanation": "Two people share 2nd place, and RANK then skips 3. DENSE_RANK counts different values, so 6000 is 1, 5000 is 2 and 4000 is 3, with no gaps.",
+      "wrongNotes": [
+        "This returns a row, but it is the second 5000, not the third different salary.",
+        "This returns the two people who share second place, both earning 5000.",
+        "Every salary would form its own group and get rank 1, so rank 3 still would not exist.",
+        ""
+      ],
+      "takeaway": "RANK leaves holes after ties; DENSE_RANK fills them."
+    },
+    {
+      "id": "sql.rank-vs-dense-rank.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You need exactly one row per customer, their latest order, even when two orders share the same date. Which function should you filter to 1?",
+      "options": [
+        "`ROW_NUMBER()`",
+        "`RANK()`",
+        "`DENSE_RANK()`",
+        "`RANK()`, then `DENSE_RANK()`"
+      ],
+      "answer": 0,
+      "explanation": "ROW_NUMBER never repeats a number inside a partition, so exactly one row per customer gets 1. RANK and DENSE_RANK give both tied orders a 1. Add a tiebreaker such as `id` so the choice is always the same.",
+      "wrongNotes": [
+        "",
+        "Both orders on the latest date would get rank 1, so the customer would appear twice.",
+        "Avoiding gaps does not help: tied first rows still share number 1.",
+        "Both give tied rows the same number, so using both still keeps the tie."
+      ],
+      "takeaway": "Need exactly one winner? ROW_NUMBER never lets two rows share a place."
+    }
+  ]
+}

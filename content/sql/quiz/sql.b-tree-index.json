@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.b-tree-index",
+  "questions": [
+    {
+      "id": "sql.b-tree-index.mcq1",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "A table has millions of rows. Why can a B-tree index find one value in only a few steps?",
+      "options": [
+        "The index keeps only the most often used values, so it is small",
+        "Each node holds hundreds of keys, so the tree is very shallow",
+        "The index goes through the leaves from left to right very fast",
+        "Each node holds one key, so every comparison is very quick"
+      ],
+      "answer": 1,
+      "explanation": "Every node splits the remaining values among many children, and the lookup follows just one of them. With hundreds of keys per node, each level multiplies the number of reachable keys by hundreds. So three or four levels are enough for millions of rows.",
+      "wrongNotes": [
+        "The leaves hold every key; the tree is short because it is wide, not because it is incomplete.",
+        "",
+        "A single lookup starts at the root and goes down; it does not walk along all the leaves.",
+        "With one key per node the tree would be much taller, which means more steps, not fewer."
+      ],
+      "takeaway": "Wide nodes make a short tree, and a short tree means few steps."
+    },
+    {
+      "id": "sql.b-tree-index.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "In a B-tree, the root holds the key 40. Below it on the right is a node with keys 55 and 70. You search for 62. What is the path?",
+      "options": [
+        "Go left at the root, then take the middle child",
+        "Go right at the root, then take the last child",
+        "Go right at the root, then read all three children",
+        "Go right at the root, then take the middle child"
+      ],
+      "answer": 3,
+      "explanation": "At each node, the keys split the values into ranges, with one child per range. 62 is not below 40, so the search goes right. There, 62 is between 55 and 70, so it belongs to the middle child, and the other children are never read.",
+      "wrongNotes": [
+        "Values below 40 go left, and 62 is larger than 40.",
+        "The last child holds values of 70 and above, and 62 is below 70.",
+        "The keys tell you exactly which child can hold 62, so only one is read.",
+        ""
+      ],
+      "takeaway": "At every level: compare, pick one door, ignore the rest."
+    },
+    {
+      "id": "sql.b-tree-index.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "How does a B-tree index on `id` answer `WHERE id BETWEEN 30 AND 60`?",
+      "options": [
+        "It goes down once to 30, then walks along the leaves up to 60",
+        "It goes down from the root again for every id from 30 to 60",
+        "It reads all the leaves and keeps the ones that fit the range",
+        "It cannot help, as a B-tree only finds a single exact value"
+      ],
+      "answer": 0,
+      "explanation": "The leaves hold every key in sorted order, and each leaf is linked to the next one. The database walks down once to the place where 30 would be. Then it follows the links to the right, collecting keys until it passes 60.",
+      "wrongNotes": [
+        "",
+        "One descent is enough, because neighbouring leaves are linked in sorted order.",
+        "The leaves are sorted, so it can start at 30 and stop as soon as it passes 60.",
+        "Sorted leaves make B-trees good at ranges, `<`, `>` and `ORDER BY` too."
+      ],
+      "takeaway": "Find the start of the range once, then just keep walking right."
+    },
+    {
+      "id": "sql.b-tree-index.mcq4",
+      "kind": "recall",
+      "difficulty": 3,
+      "stem": "New rows keep arriving in a table with a B-tree index. Why does one side of the tree not become much deeper than the other?",
+      "options": [
+        "The database rebuilds the whole tree after each insert is made",
+        "New keys always go to the shallow side, wherever there is room",
+        "A full node splits and passes a key up, so all leaves stay level",
+        "Nothing prevents it, so lookups on the deep side get slower"
+      ],
+      "answer": 2,
+      "explanation": "When a node fills up, it splits in two and passes a key up to its parent. If the root itself splits, a new level is added above everything. So the tree grows evenly, and every leaf stays at the same depth.",
+      "wrongNotes": [
+        "Rebuilding for each insert would be far too slow; only the full node needs to split.",
+        "Keys must stay in sorted order, so their value decides where they go, not the free space.",
+        "",
+        "B-trees are always balanced, so every lookup takes the same small number of steps."
+      ],
+      "takeaway": "A B-tree grows from the top, so every leaf stays on the same floor."
+    }
+  ]
+}

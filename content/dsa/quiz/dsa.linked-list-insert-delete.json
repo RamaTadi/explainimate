@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.linked-list-insert-delete",
+  "questions": [
+    {
+      "id": "dsa.linked-list-insert-delete.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "To insert `node` after `prev`, a coder writes:\n`prev.next = node`\n`node.next = prev.next`\nWhat is the result?",
+      "options": [
+        "The insert works, as the order of the lines is free",
+        "`node` points to itself, and the rest of the list is lost",
+        "`node` is placed before `prev` instead of after it",
+        "`node` is added at the very end of the list"
+      ],
+      "answer": 1,
+      "explanation": "After the first line, `prev.next` is `node`. The second line then copies that value, so `node.next` becomes `node`, a loop of one. The correct order links the new node to the rest first, and then redirects `prev`.",
+      "wrongNotes": [
+        "The first line overwrites the only link to the rest before it has been saved.",
+        "",
+        "`prev.next` leads to `node`, so it does come after `prev`.",
+        "It sits right after `prev`, but nothing follows it except itself."
+      ],
+      "takeaway": "Hold on to the rest of the chain before you let go of the old link."
+    },
+    {
+      "id": "dsa.linked-list-insert-delete.mcq2",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "The list is `3 → 8 → 6 → 5`, and `prev` is the node holding 3. What is the list after `prev.next = prev.next.next`?",
+      "options": [
+        "`3 → 6 → 5`",
+        "`3 → 8 → 5`",
+        "`8 → 6 → 5`",
+        "`3 → 6 → 8 → 5`"
+      ],
+      "answer": 0,
+      "explanation": "`prev.next` is 8, and `prev.next.next` is 6. The assignment makes 3 point straight at 6, so the walk no longer passes 8. Nothing refers to 8 any more, and Python frees it.",
+      "wrongNotes": [
+        "",
+        "The node after `prev` is removed, and that is 8, not the one after it.",
+        "`prev` itself stays; only its arrow is changed.",
+        "No values are swapped; one node is simply skipped."
+      ],
+      "takeaway": "To delete a node, make the arrow jump over it."
+    },
+    {
+      "id": "dsa.linked-list-insert-delete.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Inserting into a linked list is called O(1), yet inserting at position k in a long list can be slow. How do both fit together?",
+      "options": [
+        "The rewiring is O(n), as all later nodes must shift",
+        "It is O(1) for short lists and O(n) for long ones",
+        "It is O(1) only if the list is kept in sorted order",
+        "The rewiring is O(1), but walking to the spot is O(n)"
+      ],
+      "answer": 3,
+      "explanation": "Changing two `next` pointers takes the same time in any list. But those lines need a reference to the node before the spot, and the only way to get it is to walk from the head. If you already hold that node, or insert at the head, the whole job is O(1).",
+      "wrongNotes": [
+        "Nodes never shift; that is the cost of inserting into an array.",
+        "The two costs belong to two different steps, not to two sizes of list.",
+        "Sorting does not change how the pointers are rewired or how a node is reached.",
+        ""
+      ],
+      "takeaway": "The surgery is quick; it's the walk to the patient that takes time."
+    },
+    {
+      "id": "dsa.linked-list-insert-delete.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You are given only a node X in the middle of a singly linked list, not the node before it. How can you remove X's value from the list?",
+      "options": [
+        "Set X to `None`, so that the node before it is linked onwards",
+        "Follow `next` from X until you arrive at the node before it",
+        "Copy the next node's value into X, then delete the next node",
+        "Set `X.next` to `None`, so that X drops out of the chain"
+      ],
+      "answer": 2,
+      "explanation": "The node before X cannot be reached, so its arrow cannot be changed. Instead X takes over the next node's value, and then the next node is skipped with `X.next = X.next.next`. It does not work for the last node, since there is no next node to copy from.",
+      "wrongNotes": [
+        "That only changes your variable; the node before still points to X.",
+        "`next` only leads forward, so you would reach the end, not the previous node.",
+        "",
+        "This cuts off everything after X, while X itself stays in the list."
+      ],
+      "takeaway": "If you can't remove the box, swap in the next one's contents and remove that box."
+    }
+  ]
+}

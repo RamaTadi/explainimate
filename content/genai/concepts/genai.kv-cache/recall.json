@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "kv-cache-what-why-cost",
+      "prompt": "What is the KV cache, what work does it save, why are queries not cached, and what does it cost? Estimate its size for a model with 32 layers, 32 heads of size 128, stored in 2-byte numbers, at 4,096 tokens.",
+      "answer": "In decode the model generates one token per forward pass, and attention compares the new token's query with the keys of all earlier tokens and blends their values. Without a cache, every pass would recompute the keys and values of all earlier tokens in every layer, even though they never change: a token can only attend to earlier tokens, so its key and value are fixed once computed. The KV cache stores them: prefill fills it for the prompt, and each decode step computes the query, key and value of the new token only, appends the new key and value, and attends over the whole cache. Queries are not cached because only the newest token's query is ever used. The cost is GPU memory that grows linearly with the number of tokens: per token 2 (key and value) × layers × heads × head size × bytes = 2 × 32 × 32 × 128 × 2 = 524,288 bytes, about 0.5 MB, so about 2 GB for 4,096 tokens, per conversation. With many conversations at once the cache can exceed the model's weights, so it often limits batch size; shared key-value heads (GQA/MQA), paged allocation and lower-precision caches reduce it. It removes recomputation, but attention still reads all cached keys, so per-step cost still grows with length."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "jwt-vs-session",
+      "prompt": "What is inside a JWT, how does a server verify one without a database lookup, and what is the main drawback compared with server-side sessions? How do you deal with it?",
+      "answer": "A JWT (JSON Web Token) has three parts joined by dots: a header (which signing algorithm is used), a payload of claims (for example sub = the user id, role, and exp = the expiry time) and a signature. The header and payload are only base64url-encoded, so anyone can read them; they must not hold secrets. The signature is computed by the issuer over header.payload with a secret key (or a private key). To verify, any server that holds the key recomputes the signature and compares it, then checks the expiry; if the payload was edited the signatures no longer match and the token is rejected. No session-store lookup is needed, which suits many stateless servers. With a server-side session, the server keeps a session id -> user record and must look it up on every request, but it can end a session instantly by deleting the record. The JWT drawback is revocation: after logout, a ban or a stolen token, the token stays valid until it expires because nothing is checked centrally. The usual answer is short-lived access tokens (minutes) plus a longer-lived refresh token that is checked against the database when a new access token is issued and can be revoked there; if instant revocation is required, keep a deny-list of revoked token ids, which brings back a lookup."
+    }
+  ]
+}

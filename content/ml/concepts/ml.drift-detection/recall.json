@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "drift-detection",
+      "prompt": "How would you detect data drift on a model's input features? Explain how PSI and the KS test work, and why you should not alert on the p-value alone.",
+      "answer": "Compare each feature's **live distribution** (for example the last day or week) with its **training distribution** (the reference), summarise the difference as one number, and alert when it crosses a threshold. **PSI (population stability index)**: split the feature into bins (often by training deciles), compute each bin's share of training rows and of live rows, and sum (live − train) × ln(live / train) over the bins. It is 0 when the shares match and grows with the shift; a common rule of thumb is < 0.1 little change, 0.1–0.25 moderate, > 0.25 large. Example: shares 10/20/30/25/15% in training vs 4/10/24/32/30% live give PSI ≈ 0.26. **KS (Kolmogorov–Smirnov) test**: draw both distributions as cumulative curves (share of rows at or below each value); the KS statistic is the largest vertical gap between them; the test adds a p-value, the chance of a gap that large if nothing changed. **p-value trap**: with very large samples even tiny, harmless shifts give p-values near zero, so alerting on p < 0.05 floods you with alerts; use the effect size (PSI or KS statistic) with tuned thresholds, and consider how important the feature is to the model. After an alert, investigate before retraining: real-world change, seasonality, or a pipeline bug; check prediction distributions and, when labels arrive, actual performance."
+    }
+  ]
+}

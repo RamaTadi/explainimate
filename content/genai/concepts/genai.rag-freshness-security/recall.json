@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "fresh-and-secure-index",
+      "prompt": "How do you keep a RAG index fresh when source documents change, and how do you make sure users only get answers from documents they are allowed to read?",
+      "answer": "**Freshness.** The index is a copy of the sources, so a sync job must keep it in step:\n- **Detect changes**: compare each document's last-modified time or a **content fingerprint** (a hash of its text, which changes whenever the text changes) with what was indexed. Run it on a schedule or on change events.\n- **Replace, don't just add**: store a `doc_id` on every chunk; for a changed document **delete all its old chunks**, then chunk, embed and insert the new version. If you only add, the old \"18 days\" and new \"20 days\" chunks are both retrieved and the model sees a contradiction or answers from the stale one.\n- **Handle deletions**: a document removed at the source must have its chunks removed from the index.\n- Re-index only what changed (incremental) instead of rebuilding everything; monitor how far the index lags the sources.\n\n**Access control.**\n- Copy each source document's permissions onto its chunks as metadata, e.g. `allowed: [\"hr\"]` (an access control list, the list of who may read it).\n- At query time look up the user's groups and **filter inside the search**, so only chunks the user may read are ever ranked or put in the prompt.\n- **Never** retrieve everything and instruct the model not to reveal restricted text: once it is in the prompt it can leak through a mistake, a summary or a prompt-injection trick.\n- Permissions change too (a user leaves HR, a document is restricted), so sync permission metadata like content, and use the user's current groups at query time. Test it: an unprivileged account must get \"I don't know\" for restricted facts."
+    }
+  ]
+}

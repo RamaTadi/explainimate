@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "denormalization",
+      "prompt": "What is denormalization, why would you do it in a system design, and what does it cost you on writes?",
+      "answer": "Denormalization means deliberately storing copies of data next to where it is read, instead of storing each fact once and joining at read time. Example: a feed shows posts with author names; normalized, each read joins posts to users, which gets expensive when tables are large or live on different servers. Denormalized, each post row carries an author_name copy, so a feed read is one table with no join. The cost moves to writes: when Ana renames herself, every post she wrote must be rewritten, which for a popular user can be millions of writes, and if that update stops halfway the copies disagree and readers see two different names. It also uses more storage. So I'd denormalize when reads far outnumber writes, the join is the measured bottleneck, and the copied field rarely changes. I'd keep one source of truth (the users table) and update the copies from it, often asynchronously in the background, accepting that copies may be briefly stale. I'd avoid it when the field changes often or the copies must never disagree, such as account balances."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the table now holds **several products**, each with its own prices. What goes wrong with a plain `ffill()`, and how do you fix it?",
+      "answer": "A plain `ffill()` uses whatever row is above, even if it belongs to **another product**. The first empty row of product B would get the last price of product A. Fill each product separately:\n\n```python\nimport pandas as pd\n\ndf = pd.DataFrame({\"product\": [\"A\", \"A\", \"B\", \"B\", \"B\"],\n                   \"day\": [1, 2, 1, 2, 3],\n                   \"price\": [20, None, None, 50, None]})\ndf = df.sort_values([\"product\", \"day\"])\ndf[\"plain\"] = df[\"price\"].ffill()\ndf[\"per_product\"] = df.groupby(\"product\")[\"price\"].ffill()\nprint(df.to_string(index=False))\n# product  day  price  plain  per_product\n#       A    1   20.0   20.0         20.0\n#       A    2    NaN   20.0         20.0\n#       B    1    NaN   20.0          NaN\n#       B    2   50.0   50.0         50.0\n#       B    3    NaN   50.0         50.0\n```\n\nLook at product B on day 1: the plain version says 20, which is A's price. With `groupby(\"product\")` each product starts fresh, so B stays empty until its own first price. The rows must still be in day order within each product."
+    }
+  ]
+}

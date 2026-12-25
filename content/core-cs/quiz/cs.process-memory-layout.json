@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.process-memory-layout",
+  "questions": [
+    {
+      "id": "cs.process-memory-layout.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Where does the variable `x` live while this function runs?\n```c\nvoid f(void) {\n    int x = 5;\n}\n```",
+      "options": [
+        "On the heap",
+        "On the stack",
+        "In the data region",
+        "In the text region"
+      ],
+      "answer": 1,
+      "explanation": "Each function call pushes a stack frame that holds its parameters, local variables and return address. `x` is a local variable, so it is in `f`'s frame. When `f` returns, the frame is popped and `x` is gone.",
+      "wrongNotes": [
+        "The heap holds memory asked for at run time, for example with `malloc`; `x` is an ordinary local.",
+        "",
+        "That is for global and static variables, which exist for the whole run.",
+        "That holds the program's instructions, not its changing values."
+      ],
+      "takeaway": "Locals live on the stack and leave with their function."
+    },
+    {
+      "id": "cs.process-memory-layout.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A function calls `malloc(100)` and returns the pointer, without freeing the block. What happens to those 100 bytes when the function returns?",
+      "options": [
+        "They move to the data region, as they are kept",
+        "They become read-only, as their function is done",
+        "They stay allocated until someone calls `free`",
+        "They are released together with the stack frame"
+      ],
+      "answer": 2,
+      "explanation": "Heap memory isn't tied to the function that asked for it. The frame disappears on return, but the block lives until it is freed. That is why the caller can use it, and must also remember to free it.",
+      "wrongNotes": [
+        "Memory doesn't move between regions; the block stays where it was on the heap.",
+        "The block stays readable and writable for any code that has the pointer.",
+        "",
+        "Only the frame's own contents go, such as the local pointer variable; the block is on the heap."
+      ],
+      "takeaway": "The stack cleans up after itself; the heap waits for you."
+    },
+    {
+      "id": "cs.process-memory-layout.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Why does the usual layout place the heap and the stack at opposite ends of the free space?",
+      "options": [
+        "Neither can be read by other processes",
+        "Both can then grow at the same speed",
+        "Neither can ever run out of memory",
+        "Both can grow into one shared gap"
+      ],
+      "answer": 3,
+      "explanation": "Heap and stack both change size while the program runs, and nobody knows which will need more. The heap grows up and the stack grows down, into the same free space. Whichever needs more can use it.",
+      "wrongNotes": [
+        "Each process has its own address space anyway, wherever its regions are placed.",
+        "Their speed depends on the program; the layout only gives them room.",
+        "Both can still hit a limit, such as a stack overflow or a failed allocation.",
+        ""
+      ],
+      "takeaway": "Two growing piles share one gap when they start at opposite ends."
+    }
+  ]
+}

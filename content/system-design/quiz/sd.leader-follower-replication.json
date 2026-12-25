@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.leader-follower-replication",
+  "questions": [
+    {
+      "id": "sd.leader-follower-replication.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In leader-follower replication, where do writes go?",
+      "options": [
+        "To any copy, which then passes the change to the others",
+        "Only to the leader, which passes changes to the followers",
+        "Only to the followers, which pass changes to the leader",
+        "To all copies at once, sent by the app in parallel"
+      ],
+      "answer": 1,
+      "explanation": "The leader applies each write and adds it to its change log, an ordered list of changes. Followers receive the log and apply it to their own copies. With one writer, there is one clear order of changes.",
+      "wrongNotes": [
+        "Then two copies could accept different changes at the same time, with no single order between them.",
+        "",
+        "This is backwards: followers are read-only and receive changes from the leader.",
+        "The app writes once to the leader, and replication does the rest."
+      ],
+      "takeaway": "One writer, many readers."
+    },
+    {
+      "id": "sd.leader-follower-replication.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A user changes their city to Goa and refreshes the page at once. It still shows Pune, but a second later it shows Goa. Reads go to followers. What happened?",
+      "options": [
+        "The leader rejected the write first and accepted it later",
+        "The follower rejected the write, so the user had to repeat it",
+        "The two copies disagreed, and the newer one won a vote",
+        "The read hit a follower that hadn't applied the change yet"
+      ],
+      "answer": 3,
+      "explanation": "Sending the change log to followers takes a moment, which is called replication lag. The first read reached a follower that was slightly behind. By the second read, it had caught up.",
+      "wrongNotes": [
+        "The write succeeded at once; only the copy that was read was behind.",
+        "The write went to the leader and was never repeated; followers only had to receive it.",
+        "There is no voting between copies; followers simply apply the leader's log in order.",
+        ""
+      ],
+      "takeaway": "Followers tell the truth, just sometimes a moment late."
+    },
+    {
+      "id": "sd.leader-follower-replication.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Why must every follower apply the leader's changes in exactly the leader's order?",
+      "options": [
+        "The same changes in another order can give a different result",
+        "Applying them in order makes each follower faster to read",
+        "The leader waits, and accepts a write only in log order",
+        "Followers would otherwise be promoted to leader by mistake"
+      ],
+      "answer": 0,
+      "explanation": "Suppose the city is set to Pune and then to Goa. A follower that applied those the other way round would end up with Pune, while the leader has Goa. A single fixed order guarantees that all copies end up identical.",
+      "wrongNotes": [
+        "",
+        "Order is about being correct; it doesn't speed up reads.",
+        "The log records the order in which the leader applied writes; it isn't a rule that holds writes back.",
+        "Promotion happens when the leader fails and has nothing to do with the order of entries."
+      ],
+      "takeaway": "Same steps, same order, same result."
+    }
+  ]
+}

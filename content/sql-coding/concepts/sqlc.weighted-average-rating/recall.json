@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "missing-weight",
+      "prompt": "Follow-up: a new rating arrives, Mug size **XL** with rating 1, but `weights` has no row for XL. What does the query do, and how do you make a missing factor count as 1?",
+      "answer": "The inner `JOIN` finds no match for XL, so the new rating **silently disappears** and Mug stays at 3.2.\n\nKeep it with `LEFT JOIN`, and replace the missing factor with `COALESCE` (it returns the first value that is not NULL):\n\n```sql\nSELECT r.product,\n  ROUND(1.0 * SUM(r.rating * COALESCE(w.factor, 1))\n        / SUM(COALESCE(w.factor, 1)), 1) AS weighted_avg\nFROM ratings r\nLEFT JOIN weights w ON w.size = r.size\nGROUP BY r.product\nORDER BY r.product;\n```\n\nNow Mug is (19 + 1) / (6 + 1) = 2.9, and Lamp is still 4.3.\n\n`COALESCE` is needed in **both** sums. The same factor must appear above and below the division line."
+    }
+  ]
+}

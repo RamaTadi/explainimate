@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.garbage-collection-cycles",
+  "questions": [
+    {
+      "id": "py.garbage-collection-cycles.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Object A has an attribute pointing at object B, and B has one pointing at A. You `del` both names. Why does reference counting alone not free them?",
+      "options": [
+        "`del` keeps the objects in case the names are used again",
+        "Each is still pointed at by the other, so no count reaches zero",
+        "Attributes are not counted, so Python cannot tell they are unused",
+        "The counts drop to zero, but objects with attributes are never freed"
+      ],
+      "answer": 1,
+      "explanation": "Reference counting frees an object only when its count hits zero. Deleting the names removes one reference each, but the two attributes still point across, so both counts stay at 1. This loop is called a reference cycle.",
+      "wrongNotes": [
+        "`del` really does remove the name and its reference; nothing is held back for later.",
+        "",
+        "It is the opposite: attribute references do count, and that is what keeps the counts above zero.",
+        "Objects with attributes are freed normally; here the counts simply do not reach zero."
+      ],
+      "takeaway": "Two objects holding hands never reach a count of zero, even when everyone else has let go."
+    },
+    {
+      "id": "py.garbage-collection-cycles.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "How does Python's garbage collector decide that a group of objects can be freed?",
+      "options": [
+        "Nothing outside the group refers to any object in it",
+        "Every object in the group has a count of zero",
+        "The objects in the group have not been used for a long time",
+        "The objects in the group point at each other"
+      ],
+      "answer": 0,
+      "explanation": "The collector subtracts the references that come from inside the group. If nothing is left over for any member, only the group itself keeps the objects alive, so the program can never reach them. The collector then breaks the cycle and frees them.",
+      "wrongNotes": [
+        "",
+        "Objects with a zero count are already freed by reference counting; the collector exists for those that never get there.",
+        "Age or lack of use is not the test; an old object you can still reach is always kept.",
+        "Being in a cycle is not enough: if a name still reaches the group, it is kept."
+      ],
+      "takeaway": "The collector asks one question: can anyone outside still reach this group?"
+    },
+    {
+      "id": "py.garbage-collection-cycles.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "`a.other = b` and `b.other = a` form a cycle. You run `del a`, but the name `b` still exists. The garbage collector runs. What happens?",
+      "options": [
+        "Both objects are freed",
+        "Only the object that `a` named is freed",
+        "Both objects are kept",
+        "The cycle is broken, but both objects stay"
+      ],
+      "answer": 2,
+      "explanation": "The name `b` refers to the second object from outside the group. The first object can still be reached through `b.other`. Anything reachable from a name, directly or through other objects, is kept.",
+      "wrongNotes": [
+        "A cycle alone is not garbage; the name `b` still reaches one object, and through it the other.",
+        "It lost its name, but it is still reachable as `b.other`, so the program can still use it.",
+        "",
+        "The collector never edits objects that are still in use; it only breaks unreachable cycles."
+      ],
+      "takeaway": "Reachable through a friend still counts as reachable."
+    }
+  ]
+}

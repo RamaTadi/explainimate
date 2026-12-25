@@ -1,0 +1,42 @@
+{
+  "id": "think.upstream-issue-experienced-vs-inexperienced",
+  "title": "Handling an upstream issue: senior vs junior approach",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "debugging",
+    "incident-response",
+    "pipelines"
+  ],
+  "type": "experience",
+  "prompt": "How will you handle an **issue with upstream tasks** (earlier steps your work depends on), and where does an experienced engineer look compared to an inexperienced one?",
+  "modelAnswer": "**Contain the damage first, then find the root cause, then prevent a repeat.**\n\nHandling it:\n\n1. **Stop the spread.** Pause downstream jobs or mark data as unreliable so bad numbers do not reach reports.\n2. **Tell people early:** the upstream owner and anyone consuming the data, with what is known and what is not.\n3. **Diagnose:** what failed, when, and what changed. Check logs, row counts and the last good run.\n4. **Recover:** rerun or backfill (reload missing history) once fixed, and verify the results.\n5. **Prevent:** add checks, alerts and a short written review of what happened.\n\n**Where each looks:**\n\n- **Inexperienced:** tends to stare at their own code, rerun repeatedly hoping it passes, or fix symptoms in their own step.\n- **Experienced:** asks \"what changed?\", works backward along the data path, checks inputs (freshness, volume, schema) before logic, looks at the environment (permissions, quotas, schedules, time zones), compares with the last good run, and checks whether the failure is new or recurring. They also think about *impact* and communication, not only the bug.\n\n**Worked example:** a morning job fails. A senior checks that the upstream file arrived with the usual size; it is half the usual rows, because the source team's job timed out. The fix is upstream, plus a row-count check.\n\n**Caveat:** do not blame; share facts.\n\n**Your turn (fill from your own work):** \"In [project], the situation was [___]. I checked [___] first, decided [___], and the result was [___].\" Use only things you really did; if you haven't done this yet, say how you *would* approach it.",
+  "interviewerIsTesting": "Systematic, calm debugging and communication, and awareness of how experience changes where you look.",
+  "weakAnswers": [
+    {
+      "answer": "\"Rerun it until it works.\"",
+      "whyWrong": "May mask a data problem and wastes time."
+    },
+    {
+      "answer": "\"It is upstream's fault, nothing for us to do.\"",
+      "whyWrong": "You still own protecting your consumers and communicating."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What do you check first?",
+      "a": "Whether the input arrived, its size and schema, versus the last good run."
+    },
+    {
+      "q": "How do you stop repeats?",
+      "a": "Add input checks, alerts and dependency monitoring."
+    },
+    {
+      "q": "How do you communicate during it?",
+      "a": "Short, factual updates on impact, status and expected time."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

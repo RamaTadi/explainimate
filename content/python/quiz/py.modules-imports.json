@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.modules-imports",
+  "questions": [
+    {
+      "id": "py.modules-imports.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`greet.py` has `print(\"loading\")` at the top level. `main.py` contains `import greet` twice. How often is \"loading\" printed?",
+      "options": [
+        "Once",
+        "Twice",
+        "Never",
+        "Once per function used from it"
+      ],
+      "answer": 0,
+      "explanation": "The first import finds the file, runs it once and keeps the resulting module object. The second import finds that Python already has it and just reuses it. The same holds if another file imports it.",
+      "wrongNotes": [
+        "",
+        "The second import does not run the file again; Python remembers the loaded module.",
+        "An import runs the whole file from top to bottom, so the print does happen.",
+        "Running the file and calling its functions are separate; calls do not reload the module."
+      ],
+      "takeaway": "Import runs a file once and remembers it."
+    },
+    {
+      "id": "py.modules-imports.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A file contains `from greet import hello` and then calls `greet.hello(\"Ada\")`. This raises a `NameError`. Why?",
+      "options": [
+        "Only `hello` was run, so the rest of `greet` is missing",
+        "`greet` must be imported before `hello` can be used",
+        "Only the name `hello` was bound, not `greet`",
+        "`hello` was copied, so it no longer belongs to a module"
+      ],
+      "answer": 2,
+      "explanation": "Both import forms load the module in the same way. But `from greet import hello` puts only `hello` into your file. Call `hello(\"Ada\")` directly, or use `import greet` if you want the prefix.",
+      "wrongNotes": [
+        "The entire file runs with this form too; the difference is just which name you get.",
+        "`hello(\"Ada\")` works straight away without a separate `import greet`.",
+        "",
+        "Nothing is copied; `hello` refers to the same function that lives in the module."
+      ],
+      "takeaway": "`import x` gives you the toolbox; `from x import y` gives you just the tool."
+    },
+    {
+      "id": "py.modules-imports.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A file starts with several lines like `from tools import *`. What is the main reason to avoid this?",
+      "options": [
+        "Each star import runs the module again from the start",
+        "Star imports load far more code than `import tools`",
+        "Names from star imports cannot be called directly",
+        "You can no longer tell where a name came from"
+      ],
+      "answer": 3,
+      "explanation": "A star import dumps every name from the module into your file. With several of them, a reader who sees `clean(...)` cannot say which module it belongs to. `tools.clean(...)` or an explicit `from tools import clean` makes it clear.",
+      "wrongNotes": [
+        "A module runs only once, whichever form of import is used.",
+        "Every form runs the whole file, so the amount of code loaded is the same.",
+        "They can be called directly, without a prefix; that is what hides their origin.",
+        ""
+      ],
+      "takeaway": "If you can't say where a name comes from, the import is too vague."
+    }
+  ]
+}

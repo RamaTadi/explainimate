@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "sum-case-pivot",
+      "prompt": "`orders(id, customer_id, status)` has one row per order, with status 'paid', 'failed' or 'pending'. Write one query that returns one row per customer with a column counting paid orders and a column counting failed orders, and explain how it works. What changes if you leave out `ELSE 0`?",
+      "answer": "`SELECT customer_id, SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS paid, SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) AS failed FROM orders GROUP BY customer_id;` For every row, each CASE gives 1 if the row matches its condition and 0 otherwise, like a tick box. GROUP BY customer_id then forms one group per customer, and SUM adds up the ticks in each group, which counts the matching orders. Each CASE column becomes one result column, so values that were spread over rows (the statuses) become columns: that is a pivot, done in one pass over the table. You must write one CASE per value you want as a column; a status you do not list (pending) gets no column. Without ELSE 0, a non-matching row gives NULL, which SUM skips; a customer with no paid orders then gets NULL instead of 0. To sum money instead of counting, put the amount in THEN, e.g. `SUM(CASE WHEN status = 'paid' THEN amount ELSE 0 END)`. PostgreSQL also offers `COUNT(*) FILTER (WHERE status = 'paid')` for the same result."
+    }
+  ]
+}

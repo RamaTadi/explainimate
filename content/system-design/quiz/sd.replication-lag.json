@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.replication-lag",
+  "questions": [
+    {
+      "id": "sd.replication-lag.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A user changes their name and reloads the page, but sees the old name. A few seconds later the new name appears. What happened?",
+      "options": [
+        "The save failed at first and was then tried again",
+        "The leader lost the change and then restored it",
+        "The reload was answered by a follower that was behind",
+        "Another user changed the name back for a moment"
+      ],
+      "answer": 2,
+      "explanation": "The write went to the leader, but the reload was read from a follower. With asynchronous replication, the follower gets changes a moment later. It answered with what it had, and that was the old name.",
+      "wrongNotes": [
+        "The leader had already saved it; only the copy was late.",
+        "Nothing was lost, because the change was safe on the leader the whole time.",
+        "",
+        "No second edit is needed to explain this; ordinary lag does."
+      ],
+      "takeaway": "Lag means late, not lost: the leader has it and the copy is catching up."
+    },
+    {
+      "id": "sd.replication-lag.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want users to always see their own changes right away, while followers still handle most reads. What should you do?",
+      "options": [
+        "Send all reads of all users to the leader from now on",
+        "Send a user's reads to the leader for a short time after they write",
+        "Send a user's reads to the follower that is nearest to them",
+        "Send a user's writes to a follower and copy them to the leader"
+      ],
+      "answer": 1,
+      "explanation": "Only the person who just made a change needs to see it at once. Their reads go to the leader until the followers have probably caught up. Everyone else keeps reading from followers, so the leader stays relieved.",
+      "wrongNotes": [
+        "This works, but the followers become useless and the leader gets all the load.",
+        "",
+        "Nearest is not the same as up to date, and it may still be behind.",
+        "Followers do not accept writes; they receive changes from the leader."
+      ],
+      "takeaway": "You must see your own writes at once; others can wait a moment."
+    },
+    {
+      "id": "sd.replication-lag.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A user's last write was change #42, and this number is kept in their session. Their next read reaches a follower that has applied up to #41. What should happen?",
+      "options": [
+        "The follower answers, as it is only one change behind",
+        "The follower applies #42 from the user's session first",
+        "The follower answers, and the page adds a small warning",
+        "The follower must not answer; ask the leader or wait"
+      ],
+      "answer": 3,
+      "explanation": "The stored number shows how fresh a copy must be for this user. A follower at #41 has not seen #42, so its answer would be out of date. Once it has applied #42, it may answer.",
+      "wrongNotes": [
+        "That one missing change is exactly the one this user is looking for.",
+        "The session holds only the number, not the data of the change.",
+        "The promise is that users see their own writes, and a warning does not keep it.",
+        ""
+      ],
+      "takeaway": "Remember your last change number, and trust only copies that have reached it."
+    },
+    {
+      "id": "sd.replication-lag.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What is the difference between replication lag and data loss?",
+      "options": [
+        "With lag the change is safe on the leader and arrives later",
+        "With lag the change is gone from the leader but kept on a copy",
+        "With lag the change has to be sent by the user once again",
+        "With lag the change is missing for good on some followers"
+      ],
+      "answer": 0,
+      "explanation": "Lag is only a delay between saving on the leader and applying on a follower. The follower receives the change a moment later and is then up to date. Nothing has been lost, even if a user briefly sees an old value.",
+      "wrongNotes": [
+        "",
+        "It is the other way round: the leader has it, and the copy is still waiting for it.",
+        "The follower catches up by itself, and the user does nothing.",
+        "The missing part is temporary, because the followers keep receiving changes."
+      ],
+      "takeaway": "A lagging copy is late to the news; the news itself still exists."
+    }
+  ]
+}

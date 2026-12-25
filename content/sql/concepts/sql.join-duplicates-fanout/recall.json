@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "fanout-count",
+      "prompt": "Pune has two customers, Asha (3 orders) and Chen (1 order). `SELECT COUNT(*) FROM customers AS c JOIN orders AS o ON o.customer_id = c.id WHERE c.city = 'Pune';` returns 4, not 2. Explain why, say which kinds of totals over this join are still correct, and give two ways to get the right answer. How would you catch this in a code review?",
+      "answer": "A join returns one row per matching pair. Customers to orders is one-to-many: one customer row matches many order rows, so Asha's row is repeated once per order (3 times) and Chen's once, giving 4 joined rows. COUNT(*) counts rows, so it counts orders, not customers. Values from the 'many' side are still correct, because each order still appears exactly once (SUM(o.amount) over this join is right), but anything taken from the 'one' side (counting customers, summing a customer-level column) is inflated by the fan-out. Fixes: count distinct keys, `COUNT(DISTINCT c.id)`, which gives 2; or don't join when you only need customer facts, e.g. filter customers with a subquery or EXISTS (taught later). In review, ask what one row of the joined result means (here: one order), and compare row counts before and after the join; more rows than the table you meant to count is the warning sign."
+    }
+  ]
+}

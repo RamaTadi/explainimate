@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "readers-writers",
+      "prompt": "What is the readers-writers problem, how does a read-write lock solve it, and what starvation problem can the simple solution cause?",
+      "answer": "Many threads read shared data and some write it. Concurrent reads are safe because they change nothing, but a writer must have exclusive access, otherwise a reader could see a half-updated state. A plain mutex is correct but wasteful, since readers queue behind each other. A read-write lock allows many readers OR one writer at a time. The classic implementation keeps a count of active readers protected by a mutex, plus a semaphore initialised to 1 meaning the room is empty: the first reader to enter acquires that semaphore (shutting writers out), later readers just increment the count, and the last reader to leave releases it; a writer acquires the semaphore, writes, and releases it. In this readers-first version, if new readers keep arriving while others are still inside, the reader count never drops to zero and a waiting writer waits forever: writer starvation. Writers-first variants make new readers wait once a writer is queued (which can starve readers instead), and fair locks serve threads in arrival order so nobody waits forever. Read-write locks pay off when reads greatly outnumber writes and reads take a while; for short reads their extra bookkeeping can make them slower than a plain mutex."
+    }
+  ]
+}

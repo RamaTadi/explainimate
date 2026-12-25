@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.slowly-changing-dimensions",
+  "questions": [
+    {
+      "id": "sql.slowly-changing-dimensions.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Asha had sales of 38.00 while living in Pune. She moves to Mumbai and buys for 20.00. Her city was updated with Type 1. What does revenue by city show?",
+      "options": [
+        "Pune 38.00, Mumbai 20.00",
+        "Pune 58.00",
+        "Mumbai 58.00",
+        "Mumbai 20.00"
+      ],
+      "answer": 2,
+      "explanation": "Type 1 overwrites the one row, so Pune is no longer stored anywhere. All her sales, old and new, point to that row and now count as Mumbai. The history of where she lived is lost.",
+      "wrongNotes": [
+        "This is the Type 2 result, where old sales keep pointing at the old city's row.",
+        "Type 1 overwrites the city, so the old value Pune is gone.",
+        "",
+        "Her old sales still exist and still point to her row, which now says Mumbai."
+      ],
+      "takeaway": "Type 1 rewrites the past: old sales move to the new city."
+    },
+    {
+      "id": "sql.slowly-changing-dimensions.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A customer's name was typed as \"Ahsa\" instead of \"Asha\". Which type of change should you use?",
+      "options": [
+        "Type 1: overwrite the value",
+        "Type 2: add a new dated row",
+        "Type 3: add a \"previous name\" column",
+        "None: dimension rows must never change"
+      ],
+      "answer": 0,
+      "explanation": "The old value was simply wrong, so there is no history to keep. Overwriting corrects every report at once. Type 2 is for real changes, when reports need the value as it was at the time.",
+      "wrongNotes": [
+        "",
+        "This would keep the typo as if it had been a real earlier name.",
+        "A typo is not worth remembering, and the column would exist for every customer.",
+        "Dimension attributes do change now and then; the types describe how to handle it."
+      ],
+      "takeaway": "Fixing a mistake? Overwrite it. Real change with history that matters? Add a row."
+    },
+    {
+      "id": "sql.slowly-changing-dimensions.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "In a Type 2 dimension, why can't `customer_id` from the source system be the primary key?",
+      "options": [
+        "One row can hold several customers after a move",
+        "The source system may delete the customer later",
+        "The old row must be deleted before adding the new one",
+        "One customer can have several rows, one per version"
+      ],
+      "answer": 3,
+      "explanation": "Type 2 adds a new row for each change, so `customer_id` 1 appears on the Pune row and on the Mumbai row. A primary key must be unique, so each version gets a surrogate key, an id made by the warehouse. Facts point to the version that was current at the time.",
+      "wrongNotes": [
+        "Each row still describes one customer; it is the versions that multiply.",
+        "This can happen, but the key fails already when the second version is added.",
+        "Type 2 keeps the old row and closes it with an end date, which is how history survives.",
+        ""
+      ],
+      "takeaway": "Type 2 keeps many versions of one person, so each version needs its own key."
+    },
+    {
+      "id": "sql.slowly-changing-dimensions.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "How much history does Type 3 keep, compared with Type 2?",
+      "options": [
+        "Type 3 keeps every version; Type 2 keeps one previous value",
+        "Type 3 keeps one previous value; Type 2 keeps every version",
+        "Type 3 keeps nothing; Type 2 keeps one previous value",
+        "Both keep every version, but Type 3 uses dates"
+      ],
+      "answer": 1,
+      "explanation": "Type 3 stores the old value in an extra column such as `previous_city`, so a second move would overwrite it. Type 2 adds a new dated row for each change and never loses one. Type 3 suits a one-off before-and-after comparison.",
+      "wrongNotes": [
+        "This is swapped: Type 3 has a single \"previous\" column, and Type 2 adds a row per change.",
+        "",
+        "Keeping nothing is Type 1, which overwrites the value.",
+        "The validity dates belong to Type 2; Type 3 only has an extra column."
+      ],
+      "takeaway": "Type 1 forgets, Type 2 keeps a diary, Type 3 remembers only yesterday."
+    }
+  ]
+}

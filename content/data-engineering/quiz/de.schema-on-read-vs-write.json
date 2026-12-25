@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.schema-on-read-vs-write",
+  "questions": [
+    {
+      "id": "de.schema-on-read-vs-write.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the real difference between schema-on-write and schema-on-read?",
+      "options": [
+        "Whether the data has a shape at all",
+        "Which file format the data uses",
+        "How fast the disk can be read",
+        "When the data's shape is checked"
+      ],
+      "answer": 3,
+      "explanation": "A schema lists the columns and their types. Schema-on-write checks each row as it is stored. Schema-on-read stores the data as it came and applies the schema when someone reads it.",
+      "wrongNotes": [
+        "Both use a schema; schema-on-read just applies it later.",
+        "The same file can be checked on arrival or at query time; format is a separate choice.",
+        "Disk speed plays no part; the terms describe the moment of checking.",
+        ""
+      ],
+      "takeaway": "Same schema, different moment: at the door or at the desk."
+    },
+    {
+      "id": "de.schema-on-read-vs-write.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An orders file with one row where `amount` is `'abc'` is saved to a data lake that uses schema-on-read. When does the bad row cause trouble?",
+      "options": [
+        "When the file is saved to the lake",
+        "When a query treats `amount` as a number",
+        "Never, as the lake repairs the row",
+        "When any other file is added to the lake"
+      ],
+      "answer": 1,
+      "explanation": "The lake stored the bytes with no check, so loading looked fine. The schema is applied only by the reader. The first query that needs a number meets `'abc'` and fails or gets a null.",
+      "wrongNotes": [
+        "That is schema-on-write behaviour; here the save makes no check at all.",
+        "",
+        "Nothing repairs data on its own; the text stays there until someone handles it.",
+        "Files are stored independently, so a new one does not check the old ones."
+      ],
+      "takeaway": "Schema-on-read does not remove the error; it postpones it."
+    },
+    {
+      "id": "de.schema-on-read-vs-write.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Many business users will query a sales table every day and must be able to trust it. Which approach fits, and at what price?",
+      "options": [
+        "Schema-on-write; every reader must check the types again",
+        "Schema-on-read; the schema must be designed before loading",
+        "Schema-on-write; bad rows can block or delay the load",
+        "Schema-on-read; loading takes longer than checking on write"
+      ],
+      "answer": 2,
+      "explanation": "Checking on write means one gate protects every reader, which suits a shared, trusted table. The cost is up front: you must design the schema first, and a bad row stops at the gate. Checking on read is better for raw data whose use is not known yet.",
+      "wrongNotes": [
+        "Checking on write is what frees readers from this; every stored row already fits.",
+        "Designing the schema first is the price of checking on write, not on read.",
+        "",
+        "Skipping checks makes loading faster, and it would leave each user to find the errors."
+      ],
+      "takeaway": "Many readers who need trust? Pay the checking cost once, at the door."
+    },
+    {
+      "id": "de.schema-on-read-vs-write.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A team wants to keep every raw event, including ones with unknown fields, and also offer clean tables for reports. What is a sensible design?",
+      "options": [
+        "Land raw data unchecked, then load checked data into typed tables",
+        "Reject any event with unknown fields as soon as it arrives",
+        "Keep only the raw files and let each report interpret them itself",
+        "Put every event straight into one typed table on arrival"
+      ],
+      "answer": 0,
+      "explanation": "The two approaches work well in sequence. Schema-on-read for the landing zone keeps everything and lets you decide later. Schema-on-write for the final tables gives readers clean, typed data.",
+      "wrongNotes": [
+        "",
+        "This protects the reports but loses raw data the team said it wants to keep.",
+        "Every report would repeat the cleaning work and could disagree with the others.",
+        "Events with unknown fields do not fit a fixed set of columns, so they would be refused."
+      ],
+      "takeaway": "Land it loose, serve it strict."
+    }
+  ]
+}

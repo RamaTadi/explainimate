@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.shallow-vs-deep-copy",
+  "questions": [
+    {
+      "id": "py.shallow-vs-deep-copy.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does this print?\n```python\na = [[1, 2], [3]]\nc = a.copy()\na[0].append(9)\nprint(c)\n```",
+      "options": [
+        "`[[1, 2], [3]]`",
+        "`[[1, 2], [3], 9]`",
+        "`[[1, 2, 9], [3]]`",
+        "`[[1, 2, 9]]`"
+      ],
+      "answer": 2,
+      "explanation": "`a.copy()` is shallow: it makes a new outer list but puts the same inner lists in it. `a[0]` and `c[0]` are one list, so the appended 9 shows in both.",
+      "wrongNotes": [
+        "This would be true for `copy.deepcopy`; a shallow copy shares the inner lists.",
+        "The 9 is added to the first inner list, not to the outer list.",
+        "",
+        "Appending to one inner list does not remove the other one."
+      ],
+      "takeaway": "A shallow copy is a new box with the same things inside."
+    },
+    {
+      "id": "py.shallow-vs-deep-copy.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does this print?\n```python\na = [[1], [2]]\nc = a.copy()\nc[0] = \"new\"\nprint(a)\n```",
+      "options": [
+        "`[[1], [2]]`",
+        "`['new', [2]]`",
+        "`['new', [1], [2]]`",
+        "`[[], [2]]`"
+      ],
+      "answer": 0,
+      "explanation": "The copy has its own outer list with its own slots. `c[0] = \"new\"` points one of those slots at something else, and the slots of `a` are not involved. Only changing a shared inner list would show in both.",
+      "wrongNotes": [
+        "",
+        "This treats `c` as another name for `a`, but `.copy()` made a separate outer list.",
+        "Assigning to a slot replaces it; it does not insert an item.",
+        "Replacing the slot in `c` does not empty the inner list, which `a` still holds."
+      ],
+      "takeaway": "Swapping a slot is private; changing a shared item is not."
+    },
+    {
+      "id": "py.shallow-vs-deep-copy.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`grid = [[0] * 3] * 3`, then `grid[0][0] = 1`. Every row now starts with 1. Why?",
+      "options": [
+        "`grid[0]` selects the whole first column",
+        "The zeros are shared, and one zero became 1",
+        "Assigning to a nested list always updates every row",
+        "All three rows are the same list object"
+      ],
+      "answer": 3,
+      "explanation": "`[row] * 3` repeats the reference to one row list; it does not make three rows. Changing that list shows in every slot. `[[0] * 3 for _ in range(3)]` builds a new list for each row.",
+      "wrongNotes": [
+        "`grid[0]` is the first row; the other rows change because they are that same list.",
+        "Numbers cannot change; the slot in the shared row was pointed at 1.",
+        "With separately built rows, only the chosen row would change.",
+        ""
+      ],
+      "takeaway": "`* 3` on a list of lists gives one row seen three times."
+    },
+    {
+      "id": "py.shallow-vs-deep-copy.mcq4",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "When is a shallow copy enough, so that `deepcopy` is not needed?",
+      "options": [
+        "When the list holds other lists that you will edit",
+        "When the items are numbers or strings",
+        "When the list is very long",
+        "When both lists will be changed in every way"
+      ],
+      "answer": 1,
+      "explanation": "A shallow copy shares its items with the original. Sharing is only a problem if an item can be changed, and numbers and strings never can. For nested lists that you will modify, you need a deep copy.",
+      "wrongNotes": [
+        "This is the case where a shallow copy bites, because the inner lists are shared.",
+        "",
+        "Length does not matter; what matters is whether the items can be changed.",
+        "If that includes changes inside nested items, the shared ones would show in both."
+      ],
+      "takeaway": "Sharing is safe when the shared things cannot change."
+    }
+  ]
+}

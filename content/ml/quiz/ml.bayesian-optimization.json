@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.bayesian-optimization",
+  "questions": [
+    {
+      "id": "ml.bayesian-optimization.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In Bayesian optimization, what does the surrogate model do?",
+      "options": [
+        "Cheaply guesses each setting's score and how unsure it is",
+        "Replaces the real model when it goes into production",
+        "Trains the real model faster on a smaller set of data",
+        "Tries every setting on a grid and then keeps the best"
+      ],
+      "answer": 0,
+      "explanation": "Each real trial is slow, so the surrogate acts as a cheap stand-in. From the trials so far it guesses the score for every setting, with an uncertainty around each guess. The next real trial is chosen from those guesses.",
+      "wrongNotes": [
+        "",
+        "The surrogate only helps with tuning; the real model is still what you train and use.",
+        "It does no training of the real model; it predicts scores from trials already run.",
+        "That is grid search; here the point is to avoid trying most settings."
+      ],
+      "takeaway": "The surrogate is a map drawn from a few visits, with the blank areas marked."
+    },
+    {
+      "id": "ml.bayesian-optimization.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An acquisition function scores each setting as guess + 2 × uncertainty. Setting A has guess 0.80 and uncertainty 0.01. Setting B has guess 0.72 and uncertainty 0.08. Which is tried next?",
+      "options": [
+        "A, as its guessed score is higher",
+        "A, as its guess is more certain",
+        "B, as its possible upside is higher",
+        "Neither, as both are only guesses"
+      ],
+      "answer": 2,
+      "explanation": "A scores 0.80 + 0.02 = 0.82, while B scores 0.72 + 0.16 = 0.88. B's guess is lower, but so little is known about it that it could turn out much better. This is how the method explores unknown regions.",
+      "wrongNotes": [
+        "This looks only at the guess; the rule also rewards settings that might be much better than expected.",
+        "Certainty lowers a setting's score here, since there is little left to learn from it.",
+        "",
+        "The guesses exist to choose the next real trial, which then replaces a guess with a fact."
+      ],
+      "takeaway": "Try next what could be great, not only what already looks good."
+    },
+    {
+      "id": "ml.bayesian-optimization.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "You have 100 machines, and each trial takes one minute. Why might random search suit you better than Bayesian optimization?",
+      "options": [
+        "Random trials learn from one another",
+        "Random trials can all run at once",
+        "Random trials each score better",
+        "Random trials need no validation"
+      ],
+      "answer": 1,
+      "explanation": "In Bayesian optimization each pick depends on the results before it, so trials run mostly one after another. That pays off when each trial is expensive. With cheap trials and many machines, running lots of independent random trials at once is quicker.",
+      "wrongNotes": [
+        "It is the reverse: random search ignores earlier results, which is what lets it run in parallel.",
+        "",
+        "A single random pick is no better; you simply can afford many more of them.",
+        "Every method must score each setting on validation data to compare them."
+      ],
+      "takeaway": "Choosing smartly takes turns; choosing randomly can all go at once."
+    }
+  ]
+}

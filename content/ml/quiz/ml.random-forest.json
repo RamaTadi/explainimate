@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.random-forest",
+  "questions": [
+    {
+      "id": "ml.random-forest.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which two kinds of randomness make the trees in a random forest different from each other?",
+      "options": [
+        "Random labels per tree and random depths at each split",
+        "Random thresholds at each split and random votes at the end",
+        "Random starting weights and a random order of the rows",
+        "Random rows per tree and random features at each split"
+      ],
+      "answer": 3,
+      "explanation": "Each tree trains on its own bootstrap sample, which is rows drawn with replacement. At every split it may only choose among a fresh random subset of the features. Together these push the trees down different paths, so their mistakes differ.",
+      "wrongNotes": [
+        "Changing the labels would teach the trees wrong answers; the labels are left alone.",
+        "Each tree picks the best question among its allowed features, and the final vote is a plain majority or average.",
+        "That is how neural networks vary; trees have no starting weights.",
+        ""
+      ],
+      "takeaway": "Random rows, random features: different trees make different mistakes."
+    },
+    {
+      "id": "ml.random-forest.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "In plain bagging, house size is a very strong feature, and averaging 200 trees helps less than hoped. How does a random forest fix this?",
+      "options": [
+        "It deletes the strongest feature before training starts",
+        "It hides some features at each split, so trees vary",
+        "It grows many more trees, so the errors cancel out",
+        "It gives the tree with the best score the final word"
+      ],
+      "answer": 1,
+      "explanation": "When every tree may use size, nearly all of them ask about it first and end up making similar mistakes. Shared mistakes do not cancel in a vote. Hiding features at random forces some trees to find other routes, so their errors differ and cancel more.",
+      "wrongNotes": [
+        "Size is still used wherever it is in the random subset; it is only hidden some of the time.",
+        "",
+        "More copies of similar trees share the same errors, and averaging cannot remove those.",
+        "All trees vote or are averaged equally; no single tree decides."
+      ],
+      "takeaway": "A vote only helps when the voters make different mistakes."
+    },
+    {
+      "id": "ml.random-forest.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You raise the number of trees in a random forest from 100 to 1,000. What should you expect?",
+      "options": [
+        "More overfitting, since the model has ten times the size",
+        "Much higher accuracy, roughly in line with the tree count",
+        "A slightly steadier answer, and slower training and prediction",
+        "Trees that look more and more alike, so voting stops working"
+      ],
+      "answer": 2,
+      "explanation": "Each tree is one more vote, and averaging more votes makes the result more stable. Extra trees do not make the forest memorise more, so overfitting does not grow. After a point the gain is small and you mainly pay in time.",
+      "wrongNotes": [
+        "Depth makes a single tree overfit, but averaging extra trees only steadies the answer.",
+        "The gain flattens out quickly, because the later trees add little new information.",
+        "",
+        "Each tree still gets its own rows and features, however many trees there are."
+      ],
+      "takeaway": "More trees cost time, not overfitting."
+    },
+    {
+      "id": "ml.random-forest.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "You lower the number of features each split may consider from 10 to 1. What is the trade-off?",
+      "options": [
+        "Trees differ more, but each one is weaker",
+        "Trees differ less, but each one is stronger",
+        "Trees differ more, and each one is also stronger",
+        "Trees stay the same, but training is much slower"
+      ],
+      "answer": 0,
+      "explanation": "With one random feature per split, a tree cannot choose a good question, so each tree predicts less well. In return the trees are very different, and their errors cancel better. A middle value, such as the square root of the feature count, usually balances the two.",
+      "wrongNotes": [
+        "",
+        "This is the effect of allowing more features per split, not fewer.",
+        "Variety comes at a price here: a tree forced to use a random feature often has to ask a poor question.",
+        "The allowed features shape every split, and checking fewer of them makes training faster."
+      ],
+      "takeaway": "Fewer choices per split: more variety, weaker trees. Aim for the middle."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.hdd-vs-ssd-and-raid",
+  "questions": [
+    {
+      "id": "cs.hdd-vs-ssd-and-raid.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Two disks run in RAID 0 (striping). One of them dies. What happens to your files?",
+      "options": [
+        "Everything is lost",
+        "Nothing is lost",
+        "Half of the files are lost",
+        "Files are rebuilt slowly"
+      ],
+      "answer": 0,
+      "explanation": "RAID 0 alternates a file's blocks across the disks, which makes it fast and keeps all the space. But it stores no extra copy and no parity. When one disk dies, part of every file is gone.",
+      "wrongNotes": [
+        "",
+        "That is RAID 1, where each block has a second copy on the other disk.",
+        "Each file is split over both disks, so every file loses some of its blocks.",
+        "Rebuilding needs a mirror or parity, and RAID 0 stores neither."
+      ],
+      "takeaway": "RAID 0: zero safety. One disk dies, everything goes."
+    },
+    {
+      "id": "cs.hdd-vs-ssd-and-raid.mcq2",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "In RAID 5, parity is `P = A1 XOR A2`. A1 is `0101` and P is `0110`. The disk holding A2 dies. What was A2?",
+      "options": [
+        "`0111`",
+        "`0100`",
+        "`0011`",
+        "`1100`"
+      ],
+      "answer": 2,
+      "explanation": "XOR gives 1 where two bits differ, and it can be undone: `A2 = A1 XOR P`. Comparing `0101` with `0110`, the last two bits differ, giving `0011`. That is how one parity block can replace any one missing block.",
+      "wrongNotes": [
+        "This is A1 OR P; XOR gives 0 wherever both bits are 1.",
+        "This is A1 AND P, which keeps only the bits that are 1 in both.",
+        "",
+        "This is the right answer with every bit flipped; XOR gives 1 where the bits differ, not where they match."
+      ],
+      "takeaway": "XOR undoes itself, so parity plus the survivors gives back the lost block."
+    },
+    {
+      "id": "cs.hdd-vs-ssd-and-raid.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A team relies on RAID 1 as its only protection. Someone deletes an important folder by accident. Can the mirror save it?",
+      "options": [
+        "Yes, the second disk still holds the folder as it was",
+        "No, the deletion was copied to both disks at once",
+        "Yes, by rebuilding the folder from the parity blocks",
+        "No, RAID 1 splits each folder over the two disks"
+      ],
+      "answer": 1,
+      "explanation": "RAID protects against a disk dying. A delete is a normal write, so the mirror faithfully repeats it. Going back to an earlier state needs a separate backup.",
+      "wrongNotes": [
+        "A mirror is not a snapshot of the past; every change is written to both disks.",
+        "",
+        "RAID 1 has no parity, and parity would also be updated to match the deletion.",
+        "Splitting is striping, as in RAID 0; RAID 1 keeps full copies."
+      ],
+      "takeaway": "RAID survives broken disks, not broken decisions. Keep backups."
+    },
+    {
+      "id": "cs.hdd-vs-ssd-and-raid.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A program reads thousands of tiny pieces scattered all over the disk. Why is an SSD so much faster than an HDD at this?",
+      "options": [
+        "It keeps scattered pieces next to each other",
+        "It spins its platters many times faster",
+        "It always keeps a second copy to read from",
+        "It has no arm to move or platter to wait for"
+      ],
+      "answer": 3,
+      "explanation": "An HDD must move its head to the right track and wait for the platter to turn, for every scattered read. An SSD stores data in flash chips with no moving parts, so any block is reached almost instantly. The price is a higher cost per gigabyte, and cells that wear out after many writes.",
+      "wrongNotes": [
+        "An SSD does not need them to be neighbours; it can reach any block almost instantly.",
+        "An SSD has no platters at all; it stores data in flash chips.",
+        "Extra copies come from mirroring with RAID 1, not from the type of drive.",
+        ""
+      ],
+      "takeaway": "An HDD has to travel to your data; an SSD is already there."
+    }
+  ]
+}

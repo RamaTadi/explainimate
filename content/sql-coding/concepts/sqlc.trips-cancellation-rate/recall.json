@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "not-exists-and-minimum-trips",
+      "prompt": "Follow-up: write the ban check **without** joining `users` twice, and show only days that have at least 3 valid trips. Where does each condition go?",
+      "answer": "Ask once per trip whether *any* banned user is involved:\n\n`SELECT t.day, ROUND(AVG(CASE WHEN t.status = 'cancelled' THEN 1.0 ELSE 0 END), 2) AS cancel_rate, COUNT(*) AS trips FROM trips t WHERE NOT EXISTS (SELECT 1 FROM users u WHERE u.banned = 'Yes' AND u.id IN (t.client_id, t.driver_id)) GROUP BY t.day HAVING COUNT(*) >= 3 ORDER BY t.day;`\n\n- The ban check is about a **single trip**, so it goes in `WHERE`, before grouping.\n- The minimum number of trips is about a **whole day**, so it goes in `HAVING`, after grouping. It counts only the valid trips, because `WHERE` has already removed the others.\n\nWith the sample data only 2026-03-02 is left, with rate 0.33 and 3 trips. March 1 has just 2 valid trips."
+    }
+  ]
+}

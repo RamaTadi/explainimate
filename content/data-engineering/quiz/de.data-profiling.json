@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.data-profiling",
+  "questions": [
+    {
+      "id": "de.data-profiling.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A `country` column should hold 3 different countries, but its distinct count is 4. What is the most likely finding?",
+      "options": [
+        "One country is written in two ways, such as `IN` and `in`",
+        "One country has far more orders than the others do",
+        "One quarter of the values in the column are missing",
+        "One of the rows in the table has been loaded twice"
+      ],
+      "answer": 0,
+      "explanation": "The distinct count says how many different values appear, and `IN` and `in` are different text. One more than expected suggests a spelling variant. Listing the values confirms it, and the fix is to standardise them before grouping.",
+      "wrongNotes": [
+        "",
+        "That would show up in the top values; it does not change the distinct count.",
+        "Missing values are measured by the null percentage, not by distinct values.",
+        "A repeated row repeats a value that was already counted."
+      ],
+      "takeaway": "Too many distinct values? Look for the same thing spelled twice."
+    },
+    {
+      "id": "de.data-profiling.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is data profiling?",
+      "options": [
+        "Fixing the wrong values in a table before it is used",
+        "Building a description of each customer from their data",
+        "Measuring how long each step of a pipeline takes to run",
+        "Measuring what the columns really contain before trusting them"
+      ],
+      "answer": 3,
+      "explanation": "Profiling computes a few simple numbers for each column: row count, share of nulls, distinct count, min and max, and the most common values. Each number can expose a kind of defect that you would never see by scrolling through a few rows.",
+      "wrongNotes": [
+        "That is cleaning; profiling finds the defects and does not change anything.",
+        "'Profile' can mean this elsewhere, but here it is about columns, not people.",
+        "That is performance profiling of code; data profiling looks at the values.",
+        ""
+      ],
+      "takeaway": "Profile first, clean second: you can't fix what you haven't found."
+    },
+    {
+      "id": "de.data-profiling.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "The null share of `country` is about 2% in each daily load. Today it is 40%. What should the pipeline do?",
+      "options": [
+        "Fill the nulls with the top value and carry on",
+        "Carry on, as nulls are allowed in this column",
+        "Stop or alert, as the source has probably broken",
+        "Update the normal level to 40% and carry on"
+      ],
+      "answer": 2,
+      "explanation": "A single profile shows how the data looks; comparing it with past loads shows what changed. A jump from 2% to 40% overnight is much more likely to come from a broken source than from real behaviour. Stopping early keeps the bad data from spreading.",
+      "wrongNotes": [
+        "This hides a broken source by inventing a country for many orders.",
+        "Some nulls are normal, but a jump this large means something changed.",
+        "",
+        "One odd day is a warning to look into, not a new normal."
+      ],
+      "takeaway": "The number matters less than its jump."
+    }
+  ]
+}

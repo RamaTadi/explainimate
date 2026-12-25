@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "share-of-orders",
+      "prompt": "Follow-up: instead of a count, show in what **percentage of all orders** each pair appears, with one decimal. There are 3 orders. Where does the total come from, and what goes wrong if you write `100 * COUNT(...) / 3`-style whole-number division?",
+      "answer": "Get the total number of orders with a small subquery:\n\n```sql\nSELECT a.product AS p1, b.product AS p2,\n  ROUND(100.0 * COUNT(DISTINCT a.order_id)\n    / (SELECT COUNT(DISTINCT order_id) FROM order_items), 1) AS pct\nFROM order_items a\nJOIN order_items b\n  ON a.order_id = b.order_id\n AND a.product < b.product\nGROUP BY a.product, b.product\nORDER BY pct DESC, p1, p2;\n```\n\nResult: ink-pen 66.7, pad-pen 66.7, ink-pad 33.3.\n\nThe total must come from the original table, not from the joined rows, because an order with only one product makes no pair and would be missing from the total.\n\nIn PostgreSQL, whole number divided by whole number drops the decimals: `100 * 2 / 3` gives 66. Writing `100.0` makes it a decimal calculation."
+    }
+  ]
+}

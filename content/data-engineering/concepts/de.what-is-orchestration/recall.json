@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-not-cron",
+      "prompt": "Your team runs a nightly extract, transform and load as three cron jobs at 01:00, 02:00 and 03:00. A colleague asks why you'd bother with an orchestrator. What goes wrong with cron, and what does an orchestrator add?",
+      "answer": "Cron only starts a command at a clock time. It doesn't know that transform depends on extract, so the schedule is a guess: if extract runs long or fails, transform still starts at 02:00 on missing or yesterday's data and load publishes wrong numbers. Nothing retries the failed step and nobody is told unless you build that yourself, so the failure is silent until a user notices a stale dashboard. There is also no central view of what ran, how long it took or what failed, and rerunning past days means hand-editing commands. An orchestrator (such as Airflow) runs the steps as a workflow with declared dependencies: transform starts only when extract has succeeded, failed tasks are retried automatically after a delay, and if retries run out the downstream tasks are not run and an alert goes to the team. It records every run's state, logs and duration in one place, and can rerun a failed task or backfill past dates. In short: cron schedules commands; an orchestrator manages a workflow — order, retries, alerts and history."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "imdsv2-vs-ssrf",
+      "prompt": "What is the EC2 instance metadata service, and why is IMDSv2 safer than IMDSv1? Walk through the attack it defends against.",
+      "answer": "The instance metadata service is an HTTP endpoint at the link-local address 169.254.169.254, which only code running on the instance itself can reach. It returns facts about the instance, its ID, network settings, user data, and, when an instance profile is attached, the temporary credentials of the instance's IAM role; the AWS SDK reads them from there. With IMDSv1 a plain GET request to the credentials path returns the keys, with no other check. That is dangerous when the app has a server-side request forgery (SSRF) bug: a feature that fetches a URL the user supplies, such as 'load an image from this link'. An attacker supplies the metadata URL, the server fetches it from inside the instance, and returns the role's keys to the attacker, who can then use them from anywhere until they expire, with all the role's permissions. IMDSv2 makes this much harder by requiring a session: the caller must first send a PUT request to the token path with a header asking for a token lifetime, receive a token, and then send that token in a header on every metadata request. A request without a valid token is rejected. Typical SSRF bugs let the attacker choose only the URL of a simple GET; they cannot change the method to PUT or add custom headers, so they never obtain a token. Its token response is also limited by default so it does not travel beyond the instance. The defence only works if IMDSv1 is turned off: set the instance (or account default) to require tokens. Least-privilege roles limit the damage if credentials do leak."
+    }
+  ]
+}

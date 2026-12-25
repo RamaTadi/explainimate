@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "volatile-and-visibility",
+      "prompt": "Thread A sets data = 42 and then done = true; thread B loops while (!done) and then prints data. Why can B hang or print 0, what does declaring done volatile (Java/C#) fix, and what does it not fix?",
+      "answer": "Without synchronisation there is no guarantee when, or in what order, one thread's writes become visible to another. Each core keeps private copies of values (in registers and in a buffer of pending writes), and the compiler may notice that the loop never changes done, read it once, and spin on the stale value forever, so B can hang. Writes may also become visible out of order, so B can see done = true before data = 42 and print 0. Declaring done volatile in Java or C# gives visibility, meaning every read of done gets the latest written value and the compiler may not cache it, and ordering, meaning everything A wrote before the volatile write to done is visible to a thread that reads done as true, so B then prints 42. Volatile does not make compound operations atomic: count++ on a volatile int is still read, add, write and can still lose updates, so use a lock or an atomic counter (AtomicInteger, std::atomic) for that. In C and C++ volatile is for memory-mapped hardware and gives no thread visibility or ordering guarantees; use std::atomic. In any language, locks also provide visibility: writes made before releasing a lock are visible to the next thread that acquires it."
+    }
+  ]
+}

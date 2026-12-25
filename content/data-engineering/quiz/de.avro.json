@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.avro",
+  "questions": [
+    {
+      "id": "de.avro.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In an Avro file with thousands of records, where are the field names stored?",
+      "options": [
+        "In every record, next to each value",
+        "Once, in the footer at the end of the file",
+        "Nowhere, so the reader must guess them",
+        "Once, in the schema in the file's header"
+      ],
+      "answer": 3,
+      "explanation": "Avro writes the schema (field names, types and order) once at the start. Each record after it is only the binary values in that order. The reader uses the header to decode them, so the file explains itself while each record stays small.",
+      "wrongNotes": [
+        "That is how JSON works, and it is what makes JSON files large.",
+        "That is where Parquet keeps its schema; it is written when the file is closed.",
+        "CSV without a header has this problem; an Avro file carries its schema with it.",
+        ""
+      ],
+      "takeaway": "Avro: names once at the top, then nothing but values."
+    },
+    {
+      "id": "de.avro.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "An app produces events one at a time, and each must be saved as it arrives. Why does Avro suit this better than Parquet?",
+      "options": [
+        "Avro files are plain text; Parquet has to convert each event to binary",
+        "Avro can append one record; Parquet must first collect a group of rows",
+        "Avro stores no schema; Parquet has to check the schema of each event",
+        "Avro keeps columns together; Parquet has to rewrite its rows each time"
+      ],
+      "answer": 1,
+      "explanation": "Avro is row-oriented, so a new event is encoded and added to the end. Parquet stores each column's values together, so the writer has to gather many rows in memory before it can write the column chunks, and the footer comes only at the end.",
+      "wrongNotes": [
+        "Both formats are binary, so this is not what separates them.",
+        "",
+        "Avro does store its schema, in the file header.",
+        "This is backwards: Avro is laid out by rows and Parquet by columns."
+      ],
+      "takeaway": "Events arrive as rows, so write them as rows: Avro for the stream."
+    },
+    {
+      "id": "de.avro.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A team keeps years of events as Avro. Analysts often run `SUM(amount)` over all of them, and it is slow. What is the best change?",
+      "options": [
+        "Convert the events to Parquet for the analysts",
+        "Convert the events to JSON for the analysts",
+        "Move the Avro schema to the end of each file",
+        "Split the events into one Avro file per record"
+      ],
+      "answer": 0,
+      "explanation": "To find each `amount` in Avro, the reader must decode every whole record, including fields the query ignores. Parquet stores the amounts together, so the query reads only that column. Landing events as Avro and converting to Parquet for analysis is a common pattern.",
+      "wrongNotes": [
+        "",
+        "JSON is text with repeated names, so there would be even more to read and parse.",
+        "The schema is tiny; the time goes into decoding whole records.",
+        "Many tiny files add opening costs, and each record still has to be read whole."
+      ],
+      "takeaway": "Avro for writing events in, Parquet for asking questions of them."
+    }
+  ]
+}

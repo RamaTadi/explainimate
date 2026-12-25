@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.data-sources-and-sinks",
+  "questions": [
+    {
+      "id": "de.data-sources-and-sinks.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "One pipeline loads the warehouse from the shop database. A second pipeline reads the warehouse to feed a dashboard. What is the warehouse?",
+      "options": [
+        "A sink for both, as warehouses store data",
+        "A sink for the first and a source for the second",
+        "A source for both, as analysts read from it",
+        "Neither, as only the shop database and dashboard count"
+      ],
+      "answer": 1,
+      "explanation": "Source and sink are roles in one pipeline, not kinds of system. The first pipeline writes to the warehouse, so there it is the sink. The second reads from it, so there it is the source.",
+      "wrongNotes": [
+        "This treats 'sink' as a type of system, but the second pipeline only reads from the warehouse.",
+        "",
+        "Who reads it later does not change that the first pipeline writes to it.",
+        "Every system a pipeline reads or writes has a role, including one in the middle of a chain."
+      ],
+      "takeaway": "Source or sink? First ask: for which pipeline?"
+    },
+    {
+      "id": "de.data-sources-and-sinks.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A pipeline calls a payment API once a day with `GET /charges` and stores the JSON it gets back. Every day it saves exactly 100 charges, though the shop makes thousands. What is the likely cause?",
+      "options": [
+        "JSON can hold at most 100 records per file",
+        "APIs return only the rows that changed",
+        "The sink deletes all rows after the first 100",
+        "It reads only the first page of results"
+      ],
+      "answer": 3,
+      "explanation": "Many APIs answer one page of results at a time. The pipeline must keep asking for page 2, page 3 and so on until no pages are left. A suspiciously round, constant count is a typical sign of a missing page loop.",
+      "wrongNotes": [
+        "JSON has no such record limit; the service chose how many results to send per reply.",
+        "Nothing makes an API do that by itself, and it would not give exactly 100 every day.",
+        "A warehouse or lake does not cap a table like that; the missing rows were never fetched.",
+        ""
+      ],
+      "takeaway": "With an API, one answer is often just page one: keep asking until the pages run out."
+    },
+    {
+      "id": "de.data-sources-and-sinks.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A team wants to react to every click on a website. Clicks happen at any moment and never stop. How should the pipeline read this source?",
+      "options": [
+        "Keep listening and handle events as they arrive",
+        "Run one SQL query over the clicks at night",
+        "Wait for a nightly file of clicks to be complete",
+        "Ask for page 1, then page 2, until the last page"
+      ],
+      "answer": 0,
+      "explanation": "An event stream is a source of small messages, each sent when something happens. It has no end, so the pipeline cannot fetch it all and stop. It stays running and processes events as they come.",
+      "wrongNotes": [
+        "",
+        "This is how an application database is read, and it would react hours after the click.",
+        "This fits a partner's file drop, but an endless stream is never complete.",
+        "Paging fits an API with a finite answer, while a stream of clicks has no last page."
+      ],
+      "takeaway": "The source decides how you read: query a database, page an API, pick up files, listen to events."
+    }
+  ]
+}

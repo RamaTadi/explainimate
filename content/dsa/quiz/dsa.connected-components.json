@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.connected-components",
+  "questions": [
+    {
+      "id": "dsa.connected-components.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is a **connected component** of an undirected graph?",
+      "options": [
+        "A group of nodes in which every pair shares a direct edge",
+        "A group of nodes that form a cycle, with no other nodes",
+        "All nodes that can reach each other, with no edge leaving",
+        "A group of just two nodes that are joined by one edge"
+      ],
+      "answer": 2,
+      "explanation": "Within the group there is a path between any two nodes. No edge leads out, so the group is one separate piece of the graph. A node without edges is a component on its own.",
+      "wrongNotes": [
+        "A path is enough; two nodes can be connected through others.",
+        "A simple chain is also a component; no cycle is needed.",
+        "",
+        "Such a pair is connected, but the component contains everything else they can reach too."
+      ],
+      "takeaway": "One component = one island."
+    },
+    {
+      "id": "dsa.connected-components.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A graph has nodes 0 to 6 and edges 0-1, 1-2, 0-3 and 4-5. How many connected components are there?",
+      "options": [
+        "2",
+        "4",
+        "7",
+        "3"
+      ],
+      "answer": 3,
+      "explanation": "Nodes 0, 1, 2 and 3 are linked, and 4 and 5 form a second group. Node 6 has no edges, yet it is still a node, so it counts as a component by itself.",
+      "wrongNotes": [
+        "This misses node 6, which is a component of its own although it has no edges.",
+        "This is the number of edges; several edges can lie in one component.",
+        "That would be the count with no edges at all; each edge here joins two pieces.",
+        ""
+      ],
+      "takeaway": "Lonely nodes count too."
+    },
+    {
+      "id": "dsa.connected-components.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "To count components, a student runs one DFS from node 0 and returns 1 if it finishes. Why is this wrong for some graphs?",
+      "options": [
+        "DFS stops at the first dead end, so parts of the piece are missed",
+        "DFS never leaves the piece it starts in, so others are missed",
+        "DFS can count the same node twice, so the total is too high",
+        "DFS works only on graphs with cycles, so BFS is needed here"
+      ],
+      "answer": 1,
+      "explanation": "DFS follows edges, and no edge leads from one component to another. You need an outer loop over all nodes. Each node that no earlier search has reached starts a new component.",
+      "wrongNotes": [
+        "DFS backs up from dead ends and goes on until everything reachable is visited.",
+        "",
+        "The `seen` set prevents that, and here the total would be too low.",
+        "DFS works with or without cycles, and BFS would miss the other pieces too."
+      ],
+      "takeaway": "One search explores one island; the outer loop finds the rest."
+    },
+    {
+      "id": "dsa.connected-components.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You will get many questions like \"are u and v connected?\" about a graph that does not change. What is the best preparation?",
+      "options": [
+        "Store a component number per node, then compare the two numbers",
+        "Run a new DFS from `u` for each question, and stop at `v`",
+        "Store each node's number of edges, then compare the two numbers",
+        "Count the components once, and answer yes if there are fewer than V"
+      ],
+      "answer": 0,
+      "explanation": "One O(V + E) sweep can label every node with the number of its component. After that, two nodes are connected exactly when their labels match. Each question then takes one comparison.",
+      "wrongNotes": [
+        "",
+        "It gives the right answer, but it can cost O(V + E) every single time.",
+        "Two nodes can have equally many edges and still lie in different pieces.",
+        "The count does not say which nodes belong together."
+      ],
+      "takeaway": "Label the islands once, then just compare labels."
+    }
+  ]
+}

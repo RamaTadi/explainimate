@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "race-condition",
+      "prompt": "Two threads each run `count += 1` a million times on a shared counter, and the final value is less than two million. Explain exactly why, and define race condition and critical section.",
+      "answer": "`count += 1` looks like one step but is three: read the current value of count, add 1 to it in the thread's own working copy, and write the result back. The operating system can switch threads between any of these steps. So one possible order is: thread 1 reads 5, thread 2 reads 5, thread 1 writes 6, thread 2 writes 6. Two increments happened but count only went up by one, so one update is lost; repeated a million times, many updates are lost and the total falls short. A race condition is any bug where the result depends on the timing or interleaving of threads, so the program is sometimes right and sometimes wrong. A critical section is a piece of code that touches shared data and must be run by only one thread at a time; here it is the read-add-write of count. The fix is mutual exclusion: make each critical section run as one indivisible unit, for example by holding a lock (mutex) around it, so the second thread waits, then reads 6 and writes 7. Races also happen on a single CPU core, because the OS can switch threads in the middle of the three steps."
+    }
+  ]
+}

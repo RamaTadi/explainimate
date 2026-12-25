@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.arg-unpacking-in-calls",
+  "questions": [
+    {
+      "id": "py.arg-unpacking-in-calls.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Given `def book(name, nights, room)` and `args = [\"Ada\", 3, \"twin\"]`, what does `book(*args)` do?",
+      "options": [
+        "Passes the whole list as `name`",
+        "Passes a copy of the list to `book`",
+        "Matches items to parameters by their names",
+        "Fills `name`, `nights` and `room` in order"
+      ],
+      "answer": 3,
+      "explanation": "In a call, `*` spreads the list into separate positional arguments before the call happens. So `book(*args)` is exactly the same as typing `book(\"Ada\", 3, \"twin\")`, and the values fill the parameters from left to right.",
+      "wrongNotes": [
+        "That is what `book(args)` without the star would do; the star takes the list apart first.",
+        "The star does not copy the list for the function; it passes the items as separate arguments.",
+        "A list has no names in it, so matching is by position; names come into play with `**` and a dict.",
+        ""
+      ],
+      "takeaway": "In a call, `*` empties the bag onto the table: one item, one argument."
+    },
+    {
+      "id": "py.arg-unpacking-in-calls.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Given `def connect(host, *, timeout=10)`, why does `connect(\"db\", 5)` raise a `TypeError`?",
+      "options": [
+        "`timeout` has a default, so it can't be changed",
+        "`timeout` can only be passed by name",
+        "The `*` collects 5, so `timeout` is given twice",
+        "`*` in a definition expects a list to be passed"
+      ],
+      "answer": 1,
+      "explanation": "A bare `*` in a definition means \"no more positional arguments after this point\". Everything to its right is keyword-only. So `5` has no positional place to go, and the call must be written `connect(\"db\", timeout=5)`.",
+      "wrongNotes": [
+        "A default is only used when you leave the argument out; you can always replace it by name.",
+        "",
+        "A bare `*` has no name and collects nothing; only something like `*args` gathers extra values.",
+        "Spreading a list happens in a call; in a definition the bare `*` is just a dividing line."
+      ],
+      "takeaway": "A bare `*` in a signature is a gate: parameters after it enter only by name."
+    },
+    {
+      "id": "py.arg-unpacking-in-calls.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Given `def book(name, nights, room)` and `opts = {\"nights\": 3, \"rooms\": \"twin\"}`, what does `book(\"Ada\", **opts)` do?",
+      "options": [
+        "Raises a `TypeError` about an unexpected keyword",
+        "Books the room; `**` passes values by position",
+        "Ignores `rooms` and leaves `room` as `None`",
+        "Passes the dict itself as `nights`"
+      ],
+      "answer": 0,
+      "explanation": "`**opts` turns each dict entry into a `key=value` argument, so this is the same as `book(\"Ada\", nights=3, rooms=\"twin\")`. After spreading, the usual checks still apply. No parameter is called `rooms`, so Python raises an \"unexpected keyword argument\" error.",
+      "wrongNotes": [
+        "",
+        "`**` passes each entry by name, so the key has to match a parameter, whatever its position in the dict.",
+        "Python never drops an argument or fills a missing one with `None` on its own; it raises an error.",
+        "That would happen with `book(\"Ada\", opts)`; the two stars split the dict into separate arguments."
+      ],
+      "takeaway": "Spreading only does the typing for you: `**d` must still spell every parameter name correctly."
+    }
+  ]
+}

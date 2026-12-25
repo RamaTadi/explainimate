@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-leakage",
+      "prompt": "What is data leakage? Give three ways it happens, explain why scaling before the train/test split is leakage, and say how you prevent and detect it.",
+      "answer": "Data leakage is when the model, during training or model selection, gets information it would not have when making real predictions, so the evaluation score is better than real-world performance. Common forms: (1) preprocessing fitted on all the data before splitting, such as computing the mean and standard deviation for scaling, fill values, selected features or target encodings over train and test together, so facts about the test set shape training; (2) target leakage, a feature that is only known after or because of the outcome, such as 'cancellation reason' when predicting churn, which gives near-perfect scores and is simply missing in production; (3) split leakage, where the same customer or patient appears in both train and test, or a random split on time-ordered data puts future rows in training. Scaling before the split is leakage because the scaler's mean and spread include the test rows, so the test set is no longer unseen; the effect is often small for plain scaling but the principle is the same and larger for other steps. Prevent it by splitting first (by time or by entity where relevant), fitting every preprocessing step on training data only inside a pipeline, and asking for every feature 'would I have this at prediction time?'. Detect it by distrusting surprisingly high scores, checking which features dominate, and watching for a big gap between offline and production results."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.call-by-sharing",
+  "questions": [
+    {
+      "id": "py.call-by-sharing.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What does this print?\n```python\ndef add(lst):\n    lst.append(4)\n\nnums = [1, 2, 3]\nadd(nums)\nprint(nums)\n```",
+      "options": [
+        "`[1, 2, 3]`",
+        "`[1, 2, 3, 4]`",
+        "`None`",
+        "An error, as `lst` is not defined outside"
+      ],
+      "answer": 1,
+      "explanation": "Calling the function binds the new name `lst` to the list that `nums` refers to. Nothing is copied, so there is one list with two names. `append` changes that one list, and the caller sees it.",
+      "wrongNotes": [
+        "This assumes the function gets a copy, but Python passes the same list object under a new name.",
+        "",
+        "`add` does return `None`, but we print `nums`, which was never set to that result.",
+        "Only the name `lst` is local; the list it refers to is the one the caller owns."
+      ],
+      "takeaway": "A function gets your object itself, not a photocopy."
+    },
+    {
+      "id": "py.call-by-sharing.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does this print?\n```python\ndef reset(lst):\n    lst = []\n\nnums = [1, 2]\nreset(nums)\nprint(nums)\n```",
+      "options": [
+        "`[]`",
+        "`None`",
+        "`[[], 1, 2]`",
+        "`[1, 2]`"
+      ],
+      "answer": 3,
+      "explanation": "`lst = []` is rebinding: it makes the local name `lst` refer to a brand-new list. The caller's name `nums` lives outside the function and still refers to the original list. To empty the caller's list, the function would have to change the object itself.",
+      "wrongNotes": [
+        "This would happen if `lst` were another handle on the name `nums`, but `=` moves only the local name.",
+        "`nums` is never assigned the function's result, so it can't become `None`.",
+        "Assignment doesn't put anything into the old list; it makes `lst` refer to a different one.",
+        ""
+      ],
+      "takeaway": "Changing the object is seen outside; `=` on the parameter only moves a local name tag."
+    },
+    {
+      "id": "py.call-by-sharing.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "How would you best describe how Python passes arguments?",
+      "options": [
+        "Each parameter becomes a new name for the caller's object",
+        "Each parameter receives a full copy of the caller's object",
+        "Each parameter is the caller's variable itself under another name",
+        "Lists are passed by reference and numbers are copied"
+      ],
+      "answer": 0,
+      "explanation": "The call works like the assignment `param = arg`: a new local name for the same object, with no copy. That one rule explains both effects: changing the object is visible to the caller, and rebinding the name isn't. The model is called call-by-sharing.",
+      "wrongNotes": [
+        "",
+        "If this were true, appending to a list inside a function could never affect the caller, but it does.",
+        "If this were true, `param = []` would change the caller's variable, but it doesn't.",
+        "The rule is the same for every type; numbers only look copied because nothing can change them in place."
+      ],
+      "takeaway": "A call is just `param = arg`: a new name, the same object, for every type."
+    },
+    {
+      "id": "py.call-by-sharing.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "This leaves `k` at 5. What is the reason?\n```python\ndef inc(n):\n    n += 1\n\nk = 5\ninc(k)\n```",
+      "options": [
+        "Python copied 5 into a new object for `n`",
+        "`n += 1` changes the object, but `k` was not updated",
+        "`n += 1` makes a new int and rebinds `n`",
+        "Changes inside a function are undone when it ends"
+      ],
+      "answer": 2,
+      "explanation": "Ints can't be changed, so `n += 1` builds a new int, 6, and makes the local name `n` refer to it. The caller's `k` still refers to 5. The function would have to `return` the new value and the caller store it.",
+      "wrongNotes": [
+        "Nothing is copied: until the `n += 1` line, `n` and `k` refer to the very same object.",
+        "An int can't be changed in place; if it could, `k` would show the change too.",
+        "",
+        "Nothing is undone: a list changed inside a function stays changed after it returns."
+      ],
+      "takeaway": "With numbers and strings every \"change\" is a new object, so return it to get it out."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.priority-inversion",
+  "questions": [
+    {
+      "id": "cs.priority-inversion.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is priority inversion?",
+      "options": [
+        "A high-priority task is held up by lower-priority ones",
+        "A low-priority task never runs, as urgent work keeps coming",
+        "A scheduler treats the smallest number as the most urgent",
+        "A high-priority task interrupts a lower-priority one"
+      ],
+      "answer": 0,
+      "explanation": "The high-priority task needs a lock that a low-priority task holds, so it has to wait. If a medium task then keeps the low one off the CPU, the lock is not released. The most urgent task ends up behind less urgent ones.",
+      "wrongNotes": [
+        "",
+        "That is starvation, where the scheduler's order is followed and not turned upside down.",
+        "How priorities are numbered is just a convention and causes no such delay.",
+        "That is normal preemption, the scheduler doing exactly what it should."
+      ],
+      "takeaway": "A lock can leave the most urgent task at the back of the queue."
+    },
+    {
+      "id": "cs.priority-inversion.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "On one core, low-priority L holds a lock that high-priority H is waiting for. Medium-priority M, which doesn't use the lock, becomes ready. Without any fix, what happens?",
+      "options": [
+        "L runs, as the scheduler knows that H needs its lock",
+        "M runs, so L can't release the lock and H waits on",
+        "M waits, as it can't run while a lock is being held",
+        "H runs, as it has the highest priority of the three"
+      ],
+      "answer": 1,
+      "explanation": "The scheduler picks the highest-priority task that is ready. H is blocked, so that is M. While M runs, L can't finish its critical section, so H is really waiting for M, for as long as M wants.",
+      "wrongNotes": [
+        "A plain priority scheduler doesn't look at locks; it only compares ready tasks.",
+        "",
+        "M doesn't use that lock, so nothing stops it from running.",
+        "H is blocked on the lock, so it is not ready and can't be chosen."
+      ],
+      "takeaway": "H waits for L, L waits for M, so H waits for M."
+    },
+    {
+      "id": "cs.priority-inversion.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "With priority inheritance, what changes when H blocks on a lock held by L?",
+      "options": [
+        "M is given L's priority until H has finished",
+        "H runs at L's priority until it gets the lock",
+        "L runs at H's priority until it releases the lock",
+        "L gives up the lock at once, and H takes it over"
+      ],
+      "answer": 2,
+      "explanation": "The holder borrows the waiter's priority, so M can no longer preempt it. L quickly finishes its critical section, releases the lock and drops back to its own priority. H then takes the lock and runs.",
+      "wrongNotes": [
+        "M isn't touched; it simply no longer outranks L.",
+        "Lowering H would make the problem worse; it is the lock holder that must hurry.",
+        "",
+        "Taking a lock away in mid-change could leave the shared data half updated."
+      ],
+      "takeaway": "If the boss is waiting for you, you get the boss's priority."
+    },
+    {
+      "id": "cs.priority-inversion.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Priority inheritance is in place, but H still waits a little when L holds the lock. Why?",
+      "options": [
+        "M still runs once before L gets its turn",
+        "L keeps the lock until its whole job is done",
+        "H must wait for its own priority to grow back",
+        "L must still finish its critical section first"
+      ],
+      "answer": 3,
+      "explanation": "The shared data may be half changed, so the lock can't be given away early. What inheritance removes is the unlimited delay caused by medium tasks. The wait that remains is the length of L's critical section, which is a reason to keep it short.",
+      "wrongNotes": [
+        "L now has H's priority, so M can't get ahead of it.",
+        "It only needs to reach the release, and then it drops back to low priority.",
+        "H's priority never changed; only L's was raised for a while.",
+        ""
+      ],
+      "takeaway": "Inheritance shrinks the wait from \"who knows\" to one critical section."
+    }
+  ]
+}

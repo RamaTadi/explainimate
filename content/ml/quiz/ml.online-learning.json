@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.online-learning",
+  "questions": [
+    {
+      "id": "ml.online-learning.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "How does online learning differ from periodic retraining?",
+      "options": [
+        "The live model is replaced each night by one trained from scratch",
+        "The live model is updated a little with each new labelled example",
+        "The live model uses the internet to look up the right answers",
+        "The live model is refitted only when a drift monitor sets off an alert"
+      ],
+      "answer": 1,
+      "explanation": "In online learning, every new labelled example causes one small gradient step on the model that is serving users. Periodic retraining instead fits a fresh model on a window of recent data, tests it and then swaps it in.",
+      "wrongNotes": [
+        "That is periodic retraining on a schedule.",
+        "",
+        "'Online' here means learning from a stream as it arrives, not using the web.",
+        "That is triggered retraining, which is still a form of periodic retraining."
+      ],
+      "takeaway": "Periodic: a new model now and then. Online: a tiny nudge every time."
+    },
+    {
+      "id": "ml.online-learning.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A bank learns whether a loan was repaid about two years after approving it. Which way of refreshing the model fits?",
+      "options": [
+        "Online learning, because each loan should count at once",
+        "Online learning, because lending changes every minute",
+        "Periodic retraining, because the labels arrive late",
+        "No refreshing, because late labels are of no use at all"
+      ],
+      "answer": 2,
+      "explanation": "Online learning needs the true answer soon after the prediction, as with a click. When labels take months or years, there is no quick feedback to step on. Collecting them and refitting from time to time also lets you test before deploying.",
+      "wrongNotes": [
+        "There is nothing to learn from at once: the true answer is two years away.",
+        "Repayment patterns shift slowly, and the labels are far too slow for this.",
+        "",
+        "Late labels are still valuable; they just suit scheduled refits."
+      ],
+      "takeaway": "No quick labels, no online learning."
+    },
+    {
+      "id": "ml.online-learning.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "With periodic retraining in a slowly changing world, what does accuracy over time look like?",
+      "options": [
+        "A flat line: the model is fixed, so its accuracy is too",
+        "A steady climb: each retrain adds to the one before",
+        "A steady decline: retraining cannot undo any drift",
+        "A sawtooth: slow decay, then a jump at each retrain"
+      ],
+      "answer": 3,
+      "explanation": "Between retrains the model stays the same while the world drifts, so accuracy falls slowly. A fresh model trained on recent data catches up and accuracy jumps back. Online learning keeps the line smoother by adjusting all the time.",
+      "wrongNotes": [
+        "The model is fixed, but the world moves away from it, so accuracy slips.",
+        "Each retrain mostly wins back what was lost; it does not improve without end.",
+        "Fitting on recent data teaches the new patterns, so accuracy recovers.",
+        ""
+      ],
+      "takeaway": "A deployed model goes stale like bread; each retrain is a fresh loaf."
+    },
+    {
+      "id": "ml.online-learning.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A logging bug marks every ad as clicked for an hour. Why does this hurt an online-learning system more than a nightly-retrained one?",
+      "options": [
+        "Bad examples change the live model before anyone checks them",
+        "Online systems keep all past data, so the bad hour can never be removed",
+        "Online systems take larger steps, so a single example can break them",
+        "Nightly systems never see the bad examples, as they use older labels"
+      ],
+      "answer": 0,
+      "explanation": "In online learning the stream goes straight into the model that serves users, with no full evaluation before each update. A nightly retrain is compared with the current model first, so a bad one can be rejected. Online systems need input checks and snapshots to roll back to.",
+      "wrongNotes": [
+        "",
+        "Online learning updates and moves on; the harm is the immediate effect on the model.",
+        "Their steps are deliberately small; it is the untested stream that does the harm.",
+        "They could pick them up too, but a test before the swap can catch the drop."
+      ],
+      "takeaway": "Learning live means mistakes go live too."
+    }
+  ]
+}

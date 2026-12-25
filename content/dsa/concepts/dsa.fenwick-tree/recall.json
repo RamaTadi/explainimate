@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "fenwick-how-and-vs-segment",
+      "prompt": "How does a Fenwick tree (binary indexed tree) answer a prefix sum and handle a point update in O(log n)? Walk through the prefix sum up to index 7, and compare it with a segment tree.",
+      "answer": "A Fenwick tree is a single array t, indexed from 1, where t[i] stores the sum of a block of the original array that ends at i and whose length is the lowest set bit of i (the value of the rightmost 1 in i's binary form, computed as i & -i). So odd slots hold one item, t[2] and t[6] hold two, t[4] holds four, t[8] holds eight. Prefix sum up to i: add t[i], then subtract the lowest set bit (i -= i & -i) to jump to the block ending just before, until i is 0. For 7 (0111): t[7] covers 7, jump to 6; t[6] covers 5-6, jump to 4; t[4] covers 1-4, jump to 0 and stop; the three blocks tile 1..7 exactly. Each jump clears one bit, so at most log n steps. A range sum is prefix(r) - prefix(l - 1). Point update at i: add the change to t[i], then add the lowest set bit (i += i & -i) to reach the next block that also contains i, until past n; for i = 3 that is 3, 4, 8. Also O(log n). Compared with a segment tree: both give O(log n) updates and queries, but the Fenwick tree uses one array of n + 1 numbers and a few lines of code, while a segment tree uses about 2n nodes and more code; the segment tree is more flexible, for example the minimum or maximum over any range, which a prefix-based Fenwick tree cannot answer directly."
+    }
+  ]
+}

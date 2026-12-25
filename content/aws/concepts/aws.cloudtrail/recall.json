@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "who-deleted-it",
+      "prompt": "A production S3 bucket was deleted overnight. How do you find out who did it, and what is the difference between CloudTrail and CloudWatch?",
+      "answer": "Use CloudTrail. Every action in AWS, whether clicked in the console, typed in the CLI or made by code through an SDK, is an API call, and CloudTrail records each call as an event: who made it (the user or role identity, from IAM), what it was (the event name, here DeleteBucket, and its parameters such as the bucket name), when, from which IP address or AWS service, and whether it succeeded or failed with an error. Management events, the calls that create, change or delete resources such as DeleteBucket, are recorded by default and searchable in the event history for the last 90 days, so you can look up events with the name DeleteBucket and read the identity and source IP. For longer retention and for every region you create a trail, which delivers the events as files to an S3 bucket (and optionally to CloudWatch Logs so you can alarm on dangerous calls); data events, such as reading or writing individual S3 objects, are high-volume and must be turned on explicitly. Good practice is an organisation-wide trail delivered to a bucket in a separate, locked-down logging account with log file integrity validation, so an attacker cannot erase their tracks. The difference: CloudWatch is about how systems behave, metrics, logs from applications and alarms on performance and health; CloudTrail is about who did what to your AWS account, an audit record of API calls used for security investigations, compliance and troubleshooting changes."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "incremental-scd2-load",
+      "prompt": "You receive a daily batch of changed customer rows. How do you load them into an SCD Type 2 dimension incrementally, and how do you make sure a rerun of the same batch does no harm?",
+      "answer": "Land the batch in a staging table with one row per natural key (keep only the latest change per key) and a load_date. Compared with the dimension's current rows, each staged row is changed (a tracked attribute differs), new (no current row) or unchanged. Statement 1: MERGE the staging table into the dimension on customer_id AND is_current; WHEN MATCHED AND a tracked column IS DISTINCT FROM the staged value (a null-safe not-equal), UPDATE SET valid_to = load_date, is_current = FALSE. That closes changed versions. Statement 2: INSERT a new row (new surrogate key, staged values, valid_from = load_date, valid_to = 9999-12-31, is_current = TRUE) for every staged key that has NO current row; after statement 1 that is exactly the changed and the new keys, and unchanged keys are skipped. Two statements are used because a changed key needs both an update of its old row and an insert of a new one, and in a MERGE a matched row can only be updated or deleted, not also trigger an insert. Run both in one transaction so readers never see zero or two current rows. A rerun finds nothing different and every key already has a current row, so it closes and inserts nothing: the load is idempotent. Deletes close the current row without inserting a new one."
+    }
+  ]
+}

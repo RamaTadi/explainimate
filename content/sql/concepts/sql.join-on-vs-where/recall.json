@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "on-vs-where-left-join",
+      "prompt": "You want every customer, with their orders over 20.00 if they have any. Why does `FROM customers AS c LEFT JOIN orders AS o ON o.customer_id = c.id WHERE o.amount > 20` lose the customers with no big orders, and how do you fix it? Would the placement matter for an INNER JOIN?",
+      "answer": "The join runs before WHERE. The LEFT JOIN first produces every customer with their orders, keeping customers with no orders once with NULL order columns. WHERE then tests each finished row and keeps only rows where the condition is TRUE: small orders give FALSE, and the NULL-filled rows give `NULL > 20`, which is unknown, so they are dropped too. Customers whose orders are all small, or who have no orders at all, vanish, so the LEFT JOIN behaves like an inner join, with no error. Fix: move the condition into ON: `LEFT JOIN orders AS o ON o.customer_id = c.id AND o.amount > 20`. Now it decides which orders count as a match, and customers with no matching order are still kept once with NULLs. Rule: in an outer join, conditions on the right (optional) table belong in ON; WHERE filters the result after the join. For an INNER JOIN both placements return the same rows, because unmatched rows are dropped either way."
+    }
+  ]
+}

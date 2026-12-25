@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "pipeline-on-aws",
+      "prompt": "Walk through a CI/CD pipeline on AWS for a web service, from a developer's commit to production. Which service does what, and what happens when a test fails?",
+      "answer": "CI (continuous integration) means every commit is built and tested automatically; CD (continuous delivery or deployment) means every commit that passes is automatically made ready for release, or released. On AWS, CodePipeline is the orchestrator: it watches the Git repository and, on each commit, moves the change through ordered stages, passing each stage's output as an artifact stored in S3. In the build stage, CodeBuild starts a fresh container and runs the commands in buildspec.yml: install dependencies, run the tests, and package the app; you pay per build minute and the container is thrown away afterwards. If any test fails, the build stage fails and the pipeline stops, so nothing broken is deployed and the developer is notified. If it passes, CodeDeploy installs the artifact on a staging environment (EC2 instances, an ECS service or a Lambda function), where further automated checks can run. A gate follows, either a manual approval or automated checks, and only then does CodeDeploy release to production, ideally gradually with automatic rollback. The benefits are that every change follows the same path, bugs are caught minutes after the commit that caused them, and production is changed only by the pipeline, never by hand. The same shape works with GitHub Actions or Jenkins."
+    }
+  ]
+}

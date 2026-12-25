@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "partial-dependency",
+      "prompt": "`order_items(order_id, product_id, quantity, product_name)` has the key `(order_id, product_id)`. Which column breaks second normal form and why, what problem does it cause, and how do you fix it? When can a table not have this problem at all?",
+      "answer": "2NF says every non-key column must depend on the whole key; a column depends on another when knowing one tells you exactly one value of the other. quantity depends on the whole key: you need both the order and the product to know how many were bought. product_name depends only on product_id, part of the key; that is a partial dependency, which breaks 2NF. As a result 'Pen' is repeated on every order line for product 7, so renaming it means updating many rows (an update anomaly), and a product with no orders has nowhere to store its name. The fix is to move product_name into `products(product_id, product_name)` and keep `order_items(order_id, product_id, quantity)`. A table whose key is a single column cannot have a partial dependency, so if it is in 1NF it is already in 2NF."
+    }
+  ]
+}

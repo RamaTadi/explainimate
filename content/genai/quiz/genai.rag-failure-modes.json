@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.rag-failure-modes",
+  "questions": [
+    {
+      "id": "genai.rag-failure-modes.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A RAG bot says new staff get 15 vacation days. The correct number is 18. What should you look at first?",
+      "options": [
+        "The wording of the instructions in the prompt",
+        "The temperature setting used by the model",
+        "The size of the model's whole context window",
+        "The chunks retrieved for this question"
+      ],
+      "answer": 3,
+      "explanation": "The retrieved chunks split the problem in two. If they lack the fact, the fault is on the retrieval side. If they contain it and the answer is still wrong, the fault is in generation.",
+      "wrongNotes": [
+        "Tuning the prompt first is the classic wasted effort, because the fact may never have reached the model.",
+        "Temperature changes randomness, and it cannot supply a fact missing from the prompt.",
+        "The window size says how much could fit, not whether the right fact was actually fetched.",
+        ""
+      ],
+      "takeaway": "Wrong answer? Read the retrieved chunks before touching the prompt."
+    },
+    {
+      "id": "genai.rag-failure-modes.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A handbook chunk ends with \"Leave for new staff:\" and the next chunk begins with \"18 days per year\". Questions about leave fail. Which fix targets the cause?",
+      "options": [
+        "A stricter prompt that says to answer only from the context",
+        "Better chunk boundaries or overlap, so the fact stays whole",
+        "A stronger model that is better at reading long prompts",
+        "Adding the missing leave policy to the document store"
+      ],
+      "answer": 1,
+      "explanation": "Neither chunk holds the complete fact, so neither matches the question well. The damage happened in chunking, before any search ran. Smarter boundaries or overlapping chunks keep the label and the number together.",
+      "wrongNotes": [
+        "No single chunk contains the full fact, so a stricter prompt has nothing better to work with.",
+        "",
+        "The fact was broken before retrieval, so a stronger model does not repair the match.",
+        "The policy is already there; it was cut in half when the text was split."
+      ],
+      "takeaway": "A fact cut in half cannot be found whole."
+    },
+    {
+      "id": "genai.rag-failure-modes.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "You search the index by hand and find a chunk with the exact answer. It ranks 9th, and the bot uses the top 3. Which stage failed?",
+      "options": [
+        "Generation: the model saw the chunk and ignored it",
+        "Loading: the file was read into the index incorrectly",
+        "Retrieval: the right chunk was ranked too low",
+        "Content: the documents do not contain the answer"
+      ],
+      "answer": 2,
+      "explanation": "The fact is present and intact, but it falls outside the top-k cut-off. That is a retrieval miss. A larger k, hybrid search, query rewriting or a reranker can bring it into the prompt.",
+      "wrongNotes": [
+        "Only the top 3 chunks reached the prompt, so the model never saw the 9th.",
+        "The chunk contains the exact answer, so loading and chunking worked.",
+        "",
+        "You found the answer in the index, so there is no gap in the documents."
+      ],
+      "takeaway": "In the index but not in the top-k means a retrieval miss."
+    },
+    {
+      "id": "genai.rag-failure-modes.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "The log shows a retrieved chunk saying \"18 days\", and the bot still answered 15. Which change is most likely to help?",
+      "options": [
+        "Send fewer, better chunks with a stricter instruction",
+        "Retrieve many more chunks so the fact has more support",
+        "Switch to hybrid search so the right chunk can be found",
+        "Re-index the handbook in case the document is out of date"
+      ],
+      "answer": 0,
+      "explanation": "The right chunk reached the prompt, so this is a generation failure: the model used its memory or another passage. A stricter instruction and a cleaner context make the correct passage harder to ignore. A stronger model is another option.",
+      "wrongNotes": [
+        "",
+        "The fact already arrived; extra chunks add noise and make it easier to overlook.",
+        "The right chunk was already found, so search is not the stage that failed.",
+        "The retrieved chunk already shows the right number, so the index is current."
+      ],
+      "takeaway": "If the fact was in the prompt, fix the reading, not the search."
+    }
+  ]
+}

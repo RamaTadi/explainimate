@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.three-sum-pattern",
+  "questions": [
+    {
+      "id": "dsa.three-sum-pattern.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In the 3Sum pattern, you sort the array and fix `nums[i]`. What problem is left to solve?",
+      "options": [
+        "Find a pair to the right of `i` that sums to `nums[i]`",
+        "Find a pair to the right of `i` that sums to 0",
+        "Find a pair to the left of `i` that sums to `-nums[i]`",
+        "Find a pair to the right of `i` that sums to `-nums[i]`"
+      ],
+      "answer": 3,
+      "explanation": "The whole triplet must add up to 0, so the other two numbers must add up to `-nums[i]`. Because the array is sorted, that is the familiar two-pointer pair search. Searching only to the right means each triplet is found from its smallest member.",
+      "wrongNotes": [
+        "The sign is wrong: three numbers adding to 0 means the pair has to cancel out the fixed one.",
+        "A pair summing to 0 would leave the total equal to `nums[i]`, not 0.",
+        "The target is right, but looking left would find triplets that earlier fixed values already covered.",
+        ""
+      ],
+      "takeaway": "Fix one number and 3Sum shrinks into a pair-sum problem you already know."
+    },
+    {
+      "id": "dsa.three-sum-pattern.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "For the sorted array `[-1, -1, 0, 1, 2]`, you remove the check that skips a fixed value equal to the one before it. What goes wrong?",
+      "options": [
+        "`[-1, -1, 2]` is no longer found",
+        "`[-1, 0, 1]` is listed twice",
+        "The search never ends",
+        "Nothing, since the second -1 finds no triplets"
+      ],
+      "answer": 1,
+      "explanation": "Fixing the first -1 finds `[-1, -1, 2]` and `[-1, 0, 1]`. Fixing the second -1 searches `[0, 1, 2]` for a sum of 1 and finds 0 + 1 again. The same fixed value can only find triplets that were already found, so it is safe to skip.",
+      "wrongNotes": [
+        "It is still found when the first -1 is fixed; removing a skip can only add results, not lose them.",
+        "",
+        "The pointers still move on every step, so each scan ends when they meet.",
+        "The second -1 still has 0 and 1 to its right, and they add up to 1."
+      ],
+      "takeaway": "Same fixed value, same discoveries: skip it."
+    },
+    {
+      "id": "dsa.three-sum-pattern.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What is the time cost of sort plus fix-one plus two pointers for 3Sum, and which part dominates?",
+      "options": [
+        "O(n log n), from the sort at the start",
+        "O(n³), from three nested positions",
+        "O(n²), from n scans of O(n) each",
+        "O(n), from one two-pointer pass"
+      ],
+      "answer": 2,
+      "explanation": "For each of about n fixed values, the two pointers cross the rest of the array once, which is O(n). That makes O(n²) in total. The O(n log n) sort grows more slowly, so it does not change the result.",
+      "wrongNotes": [
+        "The sort is the smaller part; the n two-pointer scans after it add up to more.",
+        "That is the cost of checking every triplet; the two pointers move together in a single pass.",
+        "",
+        "One pass handles only one fixed value, and there are about n of them."
+      ],
+      "takeaway": "Two pointers turn two of the three loops into one: n³ drops to n²."
+    },
+    {
+      "id": "dsa.three-sum-pattern.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A programmer skips the sort in 3Sum but keeps the two pointers. The code misses some valid triplets. Why?",
+      "options": [
+        "Moving a pointer no longer makes the sum rise or fall as expected",
+        "The two pointers need every value in the array to be different",
+        "The fixed value may appear after the two numbers that go with it",
+        "The pointers can cross and use the same item more than once"
+      ],
+      "answer": 0,
+      "explanation": "The rule 'sum too small, move `l` right' assumes values grow to the right. In an unsorted array the next value might be smaller, so moving a pointer can throw away a number that belongs to an answer. Sorting also puts equal values side by side, which makes duplicates easy to skip.",
+      "wrongNotes": [
+        "",
+        "Repeated values are fine; they only need skipping so that triplets are not listed twice.",
+        "Starting from the earliest position still covers every triplet; the pointer moves are what break.",
+        "The `l < r` check still stops them from crossing, sorted or not."
+      ],
+      "takeaway": "Sorting is what gives each pointer move a meaning: right is bigger, left is smaller."
+    }
+  ]
+}

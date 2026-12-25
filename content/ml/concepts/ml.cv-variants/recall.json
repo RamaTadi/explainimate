@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cv-variants",
+      "prompt": "When would you use stratified, group, or time-series cross-validation instead of plain k-fold, and what goes wrong if you don't?",
+      "answer": "Plain k-fold shuffles rows into folds, assuming each row is independent and from the same population. Pick the splitter that copies how new data arrives. **Stratified k-fold** for classification, especially with a rare class: it splits each class separately so every fold has the same class ratio; otherwise some folds may contain few or no positives, making recall unmeasurable and fold scores very noisy. **Group k-fold** when several rows belong to one entity (customer, patient, device, session): all rows of a group go to the same fold. Without it, the model sees some of a customer's rows in training and is validated on similar rows of the same customer, so it scores well by recognising them, which inflates the score compared with truly new customers. **Time-series split** when data is ordered in time and you will predict the future: always train on earlier data and validate on the block right after, growing the window forward (expanding window). Shuffling would train on the future and validate on the past, leaking information and giving optimistic scores. Combinations exist (stratified group k-fold)."
+    }
+  ]
+}

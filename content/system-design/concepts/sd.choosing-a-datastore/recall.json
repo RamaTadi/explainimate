@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "choose-store",
+      "prompt": "Which datastore would you choose for a bank ledger, a chat app's messages and an analytics dashboard, and how do you reason about the choice?",
+      "answer": "I start from the workload, not from a product: what is written and how often, which queries are asked most, whether several changes must succeed together, and whether queries follow relationships. A bank ledger moves money between accounts, so both balance changes must succeed or fail together; that needs transactions, so a relational (SQL) database. Chat messages arrive at a very high rate and are almost always read as 'the latest messages of this chat', which is a key-plus-time-range query over huge writes, the shape a wide-column store is built for. An analytics dashboard (revenue per month over years of orders) scans and totals millions of rows, so an analytics warehouse that stores each column together fits. Other shapes: always-by-one-key reads such as sessions or carts go to a key-value store; self-contained records of varying shape to a document database; multi-hop relationship queries to a graph database. Real systems usually combine several stores, each part picking for its own workload. My default is relational, because it handles transactions, joins and unplanned queries, and I move a part elsewhere only when a stated requirement, such as write volume or query shape, forces it, and I say that requirement out loud."
+    }
+  ]
+}

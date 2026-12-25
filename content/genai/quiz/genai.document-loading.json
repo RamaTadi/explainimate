@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.document-loading",
+  "questions": [
+    {
+      "id": "genai.document-loading.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the goal of the loading stage in a RAG pipeline?",
+      "options": [
+        "To turn chunks into vectors that can be searched by meaning",
+        "To find the passages that best match the question of a user",
+        "To shorten every document so that it fits in a single prompt",
+        "To turn files into clean text with metadata before chunking"
+      ],
+      "answer": 3,
+      "explanation": "PDFs and web pages hold layout, menus and repeated text as well as content. Loading extracts the real text in the right order and records its source and page. Whatever is mangled here cannot be found later.",
+      "wrongNotes": [
+        "That is embedding, which happens after loading and chunking.",
+        "That is retrieval, which happens when a question arrives.",
+        "Loading keeps the content; choosing what fits is done by chunking and retrieval.",
+        ""
+      ],
+      "takeaway": "Retrieval can only find what loading kept intact."
+    },
+    {
+      "id": "genai.document-loading.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A PDF table becomes \"Plan Days Basic 18 Pro 25\" in the index. Asked \"How many days does Pro include?\", the bot is unreliable. What is the best fix?",
+      "options": [
+        "Make the chunks smaller, so that each number is in its own chunk",
+        "Write each row as labelled text, such as \"Plan: Pro, Days: 25\"",
+        "Add more overlap, so that the table text appears in two chunks",
+        "Delete all tables, so that only full sentences are in the index"
+      ],
+      "answer": 1,
+      "explanation": "Flattening removed the link between each value and its column name. Labelled rows put that link into the text itself. Each row then makes sense on its own, even inside a small chunk.",
+      "wrongNotes": [
+        "Lone numbers would lose their meaning completely.",
+        "",
+        "Repeating flattened text does not restore the link between columns and values.",
+        "This removes the fact, so the question can never be answered."
+      ],
+      "takeaway": "Give every number its label before it leaves the table."
+    },
+    {
+      "id": "genai.document-loading.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "\"ACME Handbook\" and a page number appear on all 300 pages of a PDF, sometimes in the middle of a sentence. What should the loader do?",
+      "options": [
+        "Keep them, as repeated words make the document easier to find",
+        "Drop the first and the last paragraph of every single page",
+        "Drop lines that repeat on every page, and page numbers",
+        "Keep them in the text, as answers need them to cite the page"
+      ],
+      "answer": 2,
+      "explanation": "Headers and footers are layout, not content. Counting which lines repeat across pages is a simple way to detect them. The page number is still worth keeping, but as metadata attached to the text.",
+      "wrongNotes": [
+        "They match everything equally, so they add noise and break up sentences.",
+        "This would delete real content; only the repeated lines should go.",
+        "",
+        "Page and source belong in metadata, where they do not pollute the text."
+      ],
+      "takeaway": "If it is on every page, it is furniture, not content."
+    },
+    {
+      "id": "genai.document-loading.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A two-column PDF is loaded, and the chunks read like nonsense: half-sentences from two topics alternate. Every word is spelled correctly. What went wrong?",
+      "options": [
+        "The text was read line by line across both of the columns",
+        "The pages were scanned images, so letters were read wrongly",
+        "The embedding model mixed the topics when it made the vectors",
+        "The chunks were too large, so they covered more than one topic"
+      ],
+      "answer": 0,
+      "explanation": "A PDF stores pieces of text at positions on a page, not as paragraphs. A naive extractor goes straight across and mixes the columns. An extractor that follows the page layout keeps the proper reading order.",
+      "wrongNotes": [
+        "",
+        "Reading text from images causes wrong letters, but here every word is correct.",
+        "Embedding happens later and never changes the stored text.",
+        "Large chunks hold whole topics one after another, not alternating half-sentences."
+      ],
+      "takeaway": "Right words in the wrong order: suspect the layout, not the letters."
+    }
+  ]
+}

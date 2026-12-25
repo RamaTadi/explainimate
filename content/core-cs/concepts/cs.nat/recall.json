@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "nat-one-public-ip",
+      "prompt": "Two laptops at home, 192.168.1.10 and 192.168.1.11, both open a connection from port 50000 to the same web server. How does the home router let them share one public IP address, and how does each reply reach the right laptop?",
+      "answer": "192.168.x.x is a private range: these addresses are reused inside millions of homes and offices, so internet routers do not carry them. The home router owns one public address, say 203.0.113.5, and performs NAT (network address translation). When laptop A's packet leaves, the router rewrites its source from 192.168.1.10:50000 to 203.0.113.5 with a free port, say 40001, and writes a NAT table entry linking 192.168.1.10:50000 to 40001. Laptop B also uses port 50000, so the router gives it a different public port, 40002, and records that too. Using the port as well as the address (often called PAT, port address translation) is what lets many devices share one IP. To the server both look like 203.0.113.5. A reply comes back to 203.0.113.5:40002; the router looks up 40002, finds 192.168.1.11:50000, rewrites the destination and forwards it to laptop B. A packet from outside that matches no entry is dropped, so devices behind NAT cannot be reached from the internet unless an entry is created by hand (port forwarding). NAT was created to stretch the limited supply of IPv4 addresses; it is not a security feature in itself, although the dropping has a firewall-like effect."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "kafka-vs-rabbitmq",
+      "prompt": "Compare Kafka with RabbitMQ or SQS. How does each work, and when would you choose which?",
+      "answer": "RabbitMQ and SQS are message brokers built around queues. A message goes into a queue (in RabbitMQ an exchange can first route it to one or more queues by rules), the broker hands it to one worker, and when the worker acknowledges it the message is deleted; if the worker dies without acking, it is redelivered to another worker. Each message is tracked individually, so retries, delays and routing per message are easy, and one stuck message doesn't block other workers. Kafka is a log: producers append events to partitions, events are kept for a retention period whether read or not, and consumers pull and track only an offset. That gives replay (re-read past events after a bug fix or for a new consumer), many independent consumer groups reading one stream without extra copies, ordering within a partition, and very high throughput. The cost is that a consumer moves through a partition in order, so a slow event holds up the ones behind it. Choose a broker for task queues where each job is done once by one worker (emails, image resizing, service calls); choose Kafka for high-volume event streams read by several systems and kept for replay (clicks, orders, CDC). Many companies use both."
+    }
+  ]
+}

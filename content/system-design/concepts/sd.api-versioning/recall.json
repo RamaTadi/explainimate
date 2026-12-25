@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "change-without-breaking",
+      "prompt": "Why do APIs need versions? Your user endpoint returns a single name field and you now want separate first and last names. How do you make that change without breaking existing clients?",
+      "answer": "Clients are deployed separately from the server and you cannot force them to update: a phone app version from last year may still be calling you. Their code expects the exact response shape it was written against, so a change to that shape can crash them. Changes fall into two kinds. Backward-compatible (additive) changes, such as adding a new optional field or a new endpoint, are safe as long as clients ignore fields they do not know, which is a rule worth stating in the API contract. Breaking changes, such as renaming or removing a field, changing a field's type or meaning, or making a new input required, are not safe. Replacing name with first_name and last_name is breaking: an old client that reads name finds nothing. Two good options: (1) stay additive, adding first_name and last_name while still returning name, and remove name only once no client reads it; or (2) publish a new version, /v2/users/7 with the new shape, keeping /v1/users/7 unchanged (often both are served by the same code with a small translation layer). New clients move to v2; you announce a deprecation date for v1, watch its traffic fall, and retire it only when it is close to zero. Version in the URL path (/v1/) is the most visible choice; a request header is an alternative."
+    }
+  ]
+}

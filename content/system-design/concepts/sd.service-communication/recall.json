@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "sync-vs-event",
+      "prompt": "How do microservices talk to each other? Compare a synchronous call with publishing an event, and say when you would use each.",
+      "answer": "Services talk either synchronously or asynchronously. In a synchronous call (HTTP or gRPC) the caller sends a request and waits for the reply before continuing. It gives an immediate answer and a simple flow, but it couples availability: both services must be up at the same time, so if the callee is down or slow the caller fails or hangs, and in a chain A to B to C any slow link slows the whole request. In the asynchronous style the caller publishes an event such as \"order placed\" to a message broker, which stores it and delivers it to subscribers; the caller carries on without waiting. This decouples the services: if a consumer is down, the event waits in the broker and is processed when it recovers, and new consumers can be added without changing the producer. The costs are eventual consistency (effects happen a little later), possible duplicate delivery, so consumers must be idempotent, and flows that are harder to trace. Use a synchronous call when you need the answer to continue, such as payment approval or a permission check; use events for work that can happen later, such as emails, indexing or analytics. Most systems use both."
+    }
+  ]
+}

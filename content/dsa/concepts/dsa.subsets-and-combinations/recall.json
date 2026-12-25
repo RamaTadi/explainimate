@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "generate-all-subsets",
+      "prompt": "How many subsets does a set of n items have, and how do you generate all of them with backtracking? What is the time complexity, and how do combinations of size k relate?",
+      "answer": "Each item is independently either in the subset or not, so there are 2 choices per item and 2^n subsets in total, including the empty set and the full set (for [1, 2, 3] that is 8). To generate them, recurse over the items with an index i and one shared path list: when i reaches n, every item has been decided, so append a copy of path (path[:]) to the output; otherwise include nums[i] (path.append), recurse on i + 1, then undo it (path.pop) and recurse on i + 1 again to exclude it. The calls form a binary decision tree of depth n whose 2^n leaves are exactly the subsets. The copy matters because path keeps changing; storing path itself would store one list that ends up empty. Time is O(n * 2^n): 2^n subsets, each copied in up to n steps (the tree itself has about 2^(n+1) calls). Extra space is O(n) for the recursion depth and path, plus the output. A combination of size k is a subset with exactly k items where order does not matter; there are C(n, k) of them, e.g. choosing 2 from [1, 2, 3] gives [1, 2], [1, 3], [2, 3]. Generate them with the same search but record the path as soon as it has k items and stop any branch that already has k items or cannot reach k with the items left."
+    }
+  ]
+}

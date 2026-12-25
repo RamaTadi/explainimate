@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.circuit-breaker",
+  "questions": [
+    {
+      "id": "sd.circuit-breaker.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A circuit breaker is open. A new request to the failing service arrives during the cool-down. What happens?",
+      "options": [
+        "It waits in a queue until the cool-down time has passed",
+        "It is sent once, to check if the service has recovered",
+        "It gets an error or a fallback at once, with no call made",
+        "It is sent as normal, because open means calls can pass"
+      ],
+      "answer": 2,
+      "explanation": "Open means the breaker has seen too many failures and stopped the calls. Failing at once keeps callers responsive, because they do not wait for a timeout. It also gives the sick service a rest so that it can recover.",
+      "wrongNotes": [
+        "Waiting would tie up the callers, which the breaker is meant to prevent.",
+        "The trial request comes after the cool-down, in the half-open state.",
+        "",
+        "In an electrical circuit it is closed that lets current flow; open means broken."
+      ],
+      "takeaway": "Open circuit, no current: the call never leaves."
+    },
+    {
+      "id": "sd.circuit-breaker.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A breaker is half-open and its trial request fails. What does it do next?",
+      "options": [
+        "It opens again for another cool-down",
+        "It stops for good until it is restarted",
+        "It closes, as the trial has been done",
+        "It stays half-open and lets all calls in"
+      ],
+      "answer": 0,
+      "explanation": "Half-open is a careful test with a single request. If it fails, the service has not recovered, so the breaker goes back to open and waits again. If it succeeds, the breaker closes and normal traffic returns.",
+      "wrongNotes": [
+        "",
+        "The breaker keeps checking on its own after each cool-down.",
+        "It closes only if the trial succeeds; doing the trial is not enough.",
+        "Letting everything through would flood a service that is still sick."
+      ],
+      "takeaway": "Half-open means one knock on the door; no answer means wait again."
+    },
+    {
+      "id": "sd.circuit-breaker.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "When is a circuit breaker more useful than simply retrying?",
+      "options": [
+        "When one request is lost in a brief network blip",
+        "When the request itself is wrong and gets refused",
+        "When every call works but the answer is not cached",
+        "When the service has been failing for several minutes"
+      ],
+      "answer": 3,
+      "explanation": "Retries assume that the failure will pass in a moment. During a longer outage they add load to a service that is already struggling, and callers keep waiting. A breaker notices that failures persist and stops the calls, retries included.",
+      "wrongNotes": [
+        "A short retry solves this, and there is no lasting failure to protect against.",
+        "A bad request will fail each time; the service is healthy and needs no break.",
+        "Nothing is failing here, so a breaker would stay closed.",
+        ""
+      ],
+      "takeaway": "Retry a blip; break the circuit on an outage."
+    },
+    {
+      "id": "sd.circuit-breaker.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "One breaker is shared by calls to payments, search and recommendations. Recommendations fail, and then payments stop too. What is the fix?",
+      "options": [
+        "Use a longer cool-down so that it stays open",
+        "Use a separate breaker for each dependency",
+        "Use more retries so that payments get through",
+        "Use a lower threshold so that it trips sooner"
+      ],
+      "answer": 1,
+      "explanation": "A shared breaker counts all failures together. When recommendations fail often enough it opens, and calls to healthy services are refused as well. With one breaker per dependency, only calls to the failing service stop.",
+      "wrongNotes": [
+        "Payments would then be blocked for longer.",
+        "",
+        "An open breaker stops the retries as well, so they never reach payments.",
+        "Tripping sooner would cut off the healthy services even earlier."
+      ],
+      "takeaway": "One breaker per dependency, or one failure turns off the whole house."
+    }
+  ]
+}

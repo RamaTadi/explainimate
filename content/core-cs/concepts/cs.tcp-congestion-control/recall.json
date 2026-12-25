@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "slow-start-aimd",
+      "prompt": "How does TCP decide how fast to send into a network it knows nothing about? Explain slow start, AIMD and the sawtooth, and say what happens on a loss versus a timeout.",
+      "answer": "Many connections share the same links and routers. If they send more than a link can carry, router queues fill and packets are dropped: congestion. TCP cannot see the capacity, so the sender keeps a congestion window (cwnd), the most unacknowledged data it allows itself in flight, and adjusts it from feedback: ACKs mean there is room, losses mean it went too far. Slow start: the window begins small, about one segment, and grows by one segment per ACK, which doubles it every round trip (1, 2, 4, 8, 16): slow only in where it starts, then fast. When it reaches the slow-start threshold, it switches to congestion avoidance and grows by about one segment per round trip. When a loss is detected through repeated duplicate ACKs, the sender halves the window (and sets the threshold to that value) and keeps growing by one: additive increase, multiplicative decrease, or AIMD. Plotted over time this gives a sawtooth that keeps probing just below the capacity. A timeout is a stronger sign of trouble (nothing is getting through), so the window drops back to one segment and slow start begins again up to the new, halved threshold. AIMD is used because gentle increases and sharp backing off keep the network stable and let competing flows converge to a fair share. The sender actually sends at most the smaller of the congestion window and the receiver's advertised window, so congestion control protects the network while flow control protects the receiver. This is the classic scheme; modern variants change the shape of the growth curve but keep the same probe-and-back-off idea."
+    }
+  ]
+}

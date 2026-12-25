@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "spin-vs-sleep",
+      "prompt": "What is the difference between a spinlock and a mutex? When is spinning the better choice, and when is it a bad one?",
+      "answer": "Both give mutual exclusion; they differ in how a thread waits when the lock is taken. With a spinlock the waiting thread busy-waits: it loops checking 'is the lock free yet?' and keeps its CPU core fully busy doing nothing useful, but it takes the lock the instant it is released, with no help from the OS. With a (sleeping) mutex the waiting thread is put to sleep by the operating system: its core is free to run other threads, and when the lock is released the OS wakes the waiter. Sleeping and waking cost two context switches (the OS saving one thread's state and loading another's), so the waiter starts a little later. Spinning is better when the lock is held for less time than that sleep-and-wake cost and the holder is running on another core at the same time, for example very short critical sections inside an OS kernel. Spinning is bad when the wait is long, because it burns a whole core for the entire wait, and on a single core it is pointless: the holder cannot run to release the lock while the spinner occupies the CPU. That is why many mutex implementations are hybrids: they spin for a short while and then go to sleep."
+    }
+  ]
+}

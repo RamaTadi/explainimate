@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-residual-connections-help",
+      "prompt": "What is a residual (skip) connection, and why does it let very deep networks train?",
+      "answer": "A residual block passes its input x through a couple of layers to get F(x), and a skip connection carries x around those layers unchanged; the two are added: output = F(x) + x (followed by an activation such as ReLU). Without it, simply stacking more layers on a plain network often made training error worse, not better: an optimisation problem, not overfitting. Residual blocks fix this for two reasons. First, the layers only have to learn the change, the residual F(x) = desired output − x. If a block is not useful, its weights can go to zero, F(x) = 0, and the block passes its input through unchanged, so extra blocks are easy to make harmless and a deeper network should do at least as well as a shallower one. Second, in backpropagation the derivative of F(x) + x with respect to x is F'(x) + 1, so at every block one copy of the gradient flows back through the shortcut unchanged. There is always a route from the loss to the early layers along which the gradient is not multiplied by many small factors, which fights vanishing gradients. The addition needs matching shapes; when a block changes the number of channels or the size, the shortcut uses a 1 × 1 convolution with the right stride to match. This is what made ResNets with 50 to over 100 layers trainable."
+    }
+  ]
+}

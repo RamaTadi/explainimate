@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "service-scopes",
+      "prompt": "Which AWS services are global, which are regional and which are AZ-scoped? Why does the difference matter when you design for failure?",
+      "answer": "Global: IAM (users, roles, policies), Route 53 (DNS) and CloudFront (CDN) have one configuration for the whole account, the same in every Region. Regional: S3 buckets, DynamoDB tables, SQS queues and Lambda functions live in one Region, and AWS runs them across several AZs of that Region for you, so they keep working when one AZ fails (but not when the whole Region fails). AZ-scoped: EC2 instances and EBS volumes (and subnets) live in exactly one AZ; if that AZ fails they go down with it, so you must run copies in two or more AZs yourself. A practical consequence: an EBS volume can be attached only to an instance in the same AZ; to move it you take a snapshot, which is stored at Region level, and create a new volume from it in the other AZ. Gotcha: S3 bucket names are globally unique and the console lists all buckets together, but each bucket still lives in one Region."
+    }
+  ]
+}

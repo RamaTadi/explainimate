@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ties-for-third-place",
+      "prompt": "Follow-up: two departments share third place. `LIMIT 3` shows only one of them. Rewrite the query so that **all** departments in the top three places are returned.",
+      "answer": "Rank the shares and keep ranks up to 3:\n\n`SELECT dept, share FROM (SELECT dept, share, DENSE_RANK() OVER (ORDER BY share DESC) AS rnk FROM (SELECT dept, AVG(CASE WHEN salary > 100000 THEN 1.0 ELSE 0 END) AS share FROM employees GROUP BY dept HAVING COUNT(*) >= 10) AS s) AS r WHERE rnk <= 3 ORDER BY share DESC, dept;`\n\nThe innermost query computes the shares. `DENSE_RANK` gives equal shares the same place, so both departments get rank 3 and both stay. `LIMIT 3` counts rows, and which of two tied rows it keeps is not fixed.\n\nUse `RANK` instead if a tie for first place should use up second place. Ask the interviewer which one they want."
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "think.critical-nightly-pipeline-fails-at",
+  "title": "First 15 minutes of a 3am pipeline failure",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "incident-response",
+    "data-engineering",
+    "communication"
+  ],
+  "type": "experience",
+  "prompt": "A critical nightly pipeline fails at 3am and the on-call page wakes you. **Walk me through your first 15 minutes, and what you tell stakeholders before you know the cause.**",
+  "modelAnswer": "**Stabilise and inform first, diagnose second: confirm what is broken and who is affected, tell people early with what you know, then look for the cause.**\n\nFirst 15 minutes:\n\n1. **Acknowledge the page** so others know someone is on it.\n2. **Confirm the failure and the impact:** which job, which tables and reports depend on it, and when those are needed (a morning report is due at 8am, so there is time).\n3. **Look at the obvious first:** the error message, recent changes, whether the source data arrived, and disk or permission problems. Most failures are simple.\n4. **Try the safe fix:** if it is a temporary glitch and re-running is safe (the job can run twice without duplicating data), re-run it.\n5. **Decide whether to escalate** if the cause is unclear or outside your area.\n\nMessage to stakeholders (short, honest, no guessing): *\"The nightly sales pipeline failed at 3am. Morning dashboards may show yesterday's data. We are investigating; next update by 4am.\"*\n\nGeneric example: a payments team's load job fails because the input file did not arrive. You confirm the file is missing, tell the report owners it will be late, ask the source team to resend, then re-run.\n\nTemplate: *\"When [pipeline] failed, I first checked [__], told [__] that [__], and fixed it by [__]. Afterwards we [__].\"* Finish with a short write-up and a prevention step.\n\n*Note: the example above is a generic illustration, not a real story. Fill the blanks from your own work.*",
+  "interviewerIsTesting": "Whether you have a calm, ordered approach under pressure and communicate early without guessing the cause.",
+  "weakAnswers": [
+    {
+      "answer": "\"I would dig into the logs until I find the root cause, then tell people.\"",
+      "whyWrong": "Stakeholders are left in the dark; they need early notice of impact even without a cause."
+    },
+    {
+      "answer": "\"Re-run it and hope.\"",
+      "whyWrong": "Re-running blindly can duplicate or corrupt data if the job is not safe to repeat."
+    },
+    {
+      "answer": "\"Wake up the whole team immediately.\"",
+      "whyWrong": "Escalation is right when needed, but first confirm the failure and its impact so the call is useful."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "When is re-running safe?",
+      "a": "When the job is idempotent, meaning running it twice gives the same result as once, for example by replacing a partition instead of appending."
+    },
+    {
+      "q": "What do you do the next day?",
+      "a": "Write a short incident review: what happened, impact, fix, and what will prevent or detect it earlier."
+    },
+    {
+      "q": "How do you reduce 3am pages?",
+      "a": "Better alerts that say what failed, automatic retries for temporary errors, and checks on input data before the job starts."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

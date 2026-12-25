@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.data-pipeline",
+  "questions": [
+    {
+      "id": "de.data-pipeline.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a data pipeline, what does the extract step do to the source database?",
+      "options": [
+        "It moves the data out, so the source is empty afterwards",
+        "It reads a copy of the data and leaves the source unchanged",
+        "It cleans the data inside the source before it is copied",
+        "It writes the finished results back to the source"
+      ],
+      "answer": 1,
+      "explanation": "Extract means reading, for example, today's orders. The source app goes on working with its own data as if nothing had happened. The copy then goes on to be transformed and loaded into the sink.",
+      "wrongNotes": [
+        "The word 'extract' suggests removal, but the shop still needs its orders.",
+        "",
+        "Cleaning belongs to the transform step and happens outside the source.",
+        "Writing results is the load step, and it goes to the sink, such as a warehouse."
+      ],
+      "takeaway": "Extract is a photocopy, not a removal van."
+    },
+    {
+      "id": "de.data-pipeline.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A pipeline extracts 6 order rows. One is a duplicate and one has no amount, so it is rejected. How many rows should be loaded?",
+      "options": [
+        "5",
+        "6",
+        "4",
+        "3"
+      ],
+      "answer": 2,
+      "explanation": "The transform keeps one copy of the duplicated order and drops the extra one. It also sets the row without an amount aside. That leaves 6 - 1 - 1 = 4, and the sum 4 + 1 + 1 = 6 shows that every row is accounted for.",
+      "wrongNotes": [
+        "This removes only one of the two bad rows.",
+        "This would be right for a plain copy, but the transform step removes two rows.",
+        "",
+        "This removes both copies of the duplicate, but one of them should be kept."
+      ],
+      "takeaway": "Drop the extra copy, not the order itself."
+    },
+    {
+      "id": "de.data-pipeline.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A run extracted 1,000 rows and loaded 950. It reports 30 duplicates and 10 rejected rows. No error was raised. How should you treat the run?",
+      "options": [
+        "As successful, as no step reported an error",
+        "As successful, as 95 percent is a normal result",
+        "As failed, as a good run must load all 1,000 rows",
+        "As failed, as 10 rows vanished without a reason"
+      ],
+      "answer": 3,
+      "explanation": "The counts must add up: 950 loaded + 30 duplicates + 10 rejected is 990. Ten rows are missing with no explanation, perhaps because of a filter that is too strict or a failed write. Without counting at each step, nobody would have noticed.",
+      "wrongNotes": [
+        "Pipelines can lose rows silently, and this is just what the counts are meant to reveal.",
+        "There is no normal share of unexplained loss; each row needs a reason.",
+        "Dropping duplicates and rejecting bad rows is expected, so fewer rows are fine if explained.",
+        ""
+      ],
+      "takeaway": "Every row must be loaded or explained."
+    },
+    {
+      "id": "de.data-pipeline.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Rows that break a rule can be deleted or kept in a separate, visible place. Why is keeping them better?",
+      "options": [
+        "You can count them, see why they failed and fix them",
+        "You can load them later without having to check them",
+        "You can make the pipeline run faster by keeping them",
+        "You can leave out the row counts for the other steps"
+      ],
+      "answer": 0,
+      "explanation": "If rejected rows are simply deleted, a missing row could be a planned reject or a bug, and you cannot tell which. Kept rows make the numbers add up and show patterns, such as a source that suddenly sends empty amounts.",
+      "wrongNotes": [
+        "",
+        "They broke a rule, so they need fixing and checking before they are loaded.",
+        "Writing extra rows takes a little more time; the gain is visibility.",
+        "The rejected rows are part of the count; they do not replace it."
+      ],
+      "takeaway": "Set bad rows aside, don't sweep them under the rug."
+    }
+  ]
+}

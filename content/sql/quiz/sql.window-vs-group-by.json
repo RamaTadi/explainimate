@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.window-vs-group-by",
+  "questions": [
+    {
+      "id": "sql.window-vs-group-by.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A report needs one row per department with its average salary, and nothing about single employees. Which tool fits?",
+      "options": [
+        "`GROUP BY dept`, as it collapses each group into one row",
+        "A window function, as it collapses each group into one row",
+        "A window function with `DISTINCT` to remove repeated rows",
+        "`GROUP BY dept` joined back to every row of `employees`"
+      ],
+      "answer": 0,
+      "explanation": "The output has one row per group, which is just what `GROUP BY` produces. A window function would write the average beside every employee. You would then have to remove the repeats.",
+      "wrongNotes": [
+        "",
+        "Window functions keep every row, so each department would appear many times.",
+        "It can give the right rows, but squashing duplicates is a sign that `GROUP BY` was the simpler tool.",
+        "Joining back brings all employees into the result, which the report does not want."
+      ],
+      "takeaway": "One row per group: `GROUP BY`. Every row plus a group number: window."
+    },
+    {
+      "id": "sql.window-vs-group-by.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You need each employee's name and salary beside their department's average. What is the shortest correct way?",
+      "options": [
+        "`AVG(salary)` with `GROUP BY dept`",
+        "`AVG(salary) OVER ()`",
+        "`AVG(salary) OVER (PARTITION BY dept)`",
+        "`AVG(salary)` with `GROUP BY name, dept, salary`"
+      ],
+      "answer": 2,
+      "explanation": "`PARTITION BY dept` does the grouping, and `OVER` keeps all the rows. So each employee stays in the result with the department's average beside them. No join back is needed.",
+      "wrongNotes": [
+        "Grouping collapses the department to one row, so the name cannot be shown and the query fails.",
+        "Empty brackets average the whole company, not each department.",
+        "",
+        "The error goes away, but each group is then about one person, so the average is just their own salary."
+      ],
+      "takeaway": "`PARTITION BY` groups without collapsing."
+    },
+    {
+      "id": "sql.window-vs-group-by.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Someone groups salaries by department in a subquery, then joins it back to `employees`, but with a wrong `ON` condition. What risk does this route have that a window function avoids?",
+      "options": [
+        "The join can change the salaries in the table",
+        "The join can multiply or drop employee rows",
+        "The subquery can return one row per employee",
+        "The subquery can compute the averages too late"
+      ],
+      "answer": 1,
+      "explanation": "The join decides which average meets which employee. If its condition is wrong, an employee may match several departments or none, so rows are repeated or lost. A window function has no join condition to get wrong.",
+      "wrongNotes": [
+        "A join only builds a result; it never edits the stored rows.",
+        "",
+        "Grouping by department returns one row per department; the risk lies in the join.",
+        "The subquery's averages are ready before the join; timing is not the problem."
+      ],
+      "takeaway": "No join, no join mistakes."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.metaclasses",
+  "questions": [
+    {
+      "id": "py.metaclasses.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`type(42)` is `int`. What is `type(int)`?",
+      "options": [
+        "`int`, because a class is its own type",
+        "`type`, because a class is an object too",
+        "`object`, because every class inherits from it",
+        "An error, because only values have a type"
+      ],
+      "answer": 1,
+      "explanation": "Every object has a type, and classes are objects. The type of a class is called its metaclass. For ordinary classes, including `int`, that is the built-in `type`.",
+      "wrongNotes": [
+        "`int` is the type of numbers like 42; the class `int` itself was built by something else.",
+        "",
+        "This mixes up two relations: `int` inherits from `object`, but it is an instance of `type`.",
+        "In Python classes are objects as well, so they have a type like everything else."
+      ],
+      "takeaway": "Objects are made by classes; classes are made by `type`."
+    },
+    {
+      "id": "py.metaclasses.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Python meets `class Point:` with `x = 1` in its body. What does it do to build the class?",
+      "options": [
+        "Calls `type` first, then runs the body for each new object",
+        "Saves the body as text and runs it when `Point()` is called",
+        "Runs the body, then calls `type` with the name, bases and dict",
+        "Copies the class `object` and then adds the names one by one"
+      ],
+      "answer": 2,
+      "explanation": "Python first runs the body and collects the names it defines into a dictionary. It then calls the metaclass, normally `type`, with the class name, the base classes and that dictionary. The result is bound to `Point`.",
+      "wrongNotes": [
+        "The body runs just once, before the class exists; creating objects does not run it again.",
+        "The body runs right when the `class` statement is reached, not when an object is made.",
+        "",
+        "Nothing is copied; a new class object is built from the collected names."
+      ],
+      "takeaway": "A `class` statement is really a call: `type(name, bases, dict)`."
+    },
+    {
+      "id": "py.metaclasses.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You want every subclass of `Plugin` to be added to a registry automatically. What should you try first?",
+      "options": [
+        "`__init_subclass__` on the `Plugin` base class",
+        "A custom metaclass that inherits from `type`",
+        "A class decorator on the `Plugin` base class",
+        "`__init__` on `Plugin`, adding `self` to the registry"
+      ],
+      "answer": 0,
+      "explanation": "Python calls `__init_subclass__` on the base class each time a new subclass is defined. That is exactly the moment you need, with no metaclass involved. Metaclasses are best left to frameworks that really need them.",
+      "wrongNotes": [
+        "",
+        "It works, but it is the heavier tool and is hard to combine with other libraries.",
+        "A decorator affects only the one class it is written on, not later subclasses.",
+        "`__init__` runs for each new object, not for each new subclass."
+      ],
+      "takeaway": "Before writing a metaclass, ask whether `__init_subclass__` already does it."
+    },
+    {
+      "id": "py.metaclasses.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "`class Registered(type)` has a `__new__` that prints the class name. Then come `class Plugin(metaclass=Registered): pass` and `class Csv(Plugin): pass`. No objects are created. What is printed?",
+      "options": [
+        "Nothing, as no object was created",
+        "`Plugin` only, as `Csv` names no metaclass",
+        "`Registered`, `Plugin` and `Csv`",
+        "`Plugin` and `Csv`"
+      ],
+      "answer": 3,
+      "explanation": "A metaclass's `__new__` runs whenever a class that uses it is created. That happens when the `class` statement runs, not when objects are made. `Csv` inherits the metaclass from `Plugin`, so both are printed.",
+      "wrongNotes": [
+        "The classes are the objects being made here, so the metaclass's `__new__` runs for them.",
+        "A subclass inherits its parent's metaclass, so it need not be named again.",
+        "`Registered` is itself built by the ordinary `type`, not by its own `__new__`.",
+        ""
+      ],
+      "takeaway": "A metaclass acts when classes are born, and children inherit it."
+    }
+  ]
+}

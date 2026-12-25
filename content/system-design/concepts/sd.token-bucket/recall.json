@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "token-bucket-mechanism",
+      "prompt": "Explain how a token bucket rate limiter works. What do its two settings control, why does it allow bursts, and how does a leaky bucket differ?",
+      "answer": "A token bucket keeps a count of tokens for each client, up to a fixed capacity. Tokens are added at a steady refill rate, for example one per second, and the count never goes above the capacity. Each request spends one token; if the bucket has a token the request is allowed, if it is empty the request is rejected, usually with HTTP 429 Too Many Requests. The two settings are independent: the capacity is the largest burst allowed at once, and the refill rate is the sustained rate over time. Bursts are allowed because a client that was quiet has saved up tokens, so with capacity 5 it can send 5 requests at the same instant, but the 6th is rejected until a token drips back. Implementations do not need a timer: on each request they add (time since last request x rate) tokens, capped at the capacity. A leaky bucket instead puts requests into a queue of fixed size and lets them out at a constant rate, so the output is perfectly smooth; a burst waits in the queue rather than passing at once, and requests are rejected only when the queue is full. Use a token bucket when short bursts are fine (most APIs), a leaky bucket when the downstream needs a steady flow."
+    }
+  ]
+}

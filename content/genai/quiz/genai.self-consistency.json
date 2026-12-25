@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.self-consistency",
+  "questions": [
+    {
+      "id": "genai.self-consistency.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Five sampled reasoning paths end with the answers 11, 19, 11, 11 and 16. What does self-consistency return?",
+      "options": [
+        "11, the answer that most of the paths agree on",
+        "13.6, the average of the five answers",
+        "16, the answer of the last and most refined path",
+        "19, the largest value that any of the paths reached"
+      ],
+      "answer": 0,
+      "explanation": "Self-consistency takes a majority vote on the final answers. Correct reasoning paths tend to land on the same result, while mistakes scatter. Three of the five paths agree on 11, so 11 wins.",
+      "wrongNotes": [
+        "",
+        "The answers are voted on, not averaged, and an average may match no path at all.",
+        "The paths are independent samples, so a later one is not an improvement on earlier ones.",
+        "Size has nothing to do with it; only the number of votes counts."
+      ],
+      "takeaway": "Right answers agree; wrong answers scatter."
+    },
+    {
+      "id": "genai.self-consistency.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A team runs the same prompt five times at temperature 0 and takes a majority vote. Accuracy does not improve. Why?",
+      "options": [
+        "Five runs are too few for a vote to have any effect",
+        "Temperature 0 makes each of the answers more random",
+        "All five runs follow almost the same path to the answer",
+        "A vote only works when the final answers are free-form text"
+      ],
+      "answer": 2,
+      "explanation": "The vote helps only if the samples can make different mistakes. At temperature 0 every run repeats nearly the same reasoning, so the vote just copies one answer. A temperature above 0 lets the paths differ.",
+      "wrongNotes": [
+        "Even a few varied samples can help; here the samples are not varied.",
+        "It does the opposite and makes each run pick the most likely token.",
+        "",
+        "Voting works best with answers that can be compared exactly, such as numbers."
+      ],
+      "takeaway": "Five copies of one opinion is still one opinion."
+    },
+    {
+      "id": "genai.self-consistency.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "For which case does self-consistency fail even with varied samples?",
+      "options": [
+        "The question is multiple-choice and has a single right letter",
+        "The model makes the same mistake on most of its paths",
+        "The runs are done in parallel and finish at different times",
+        "Some of the paths are wrong and disagree with one another"
+      ],
+      "answer": 1,
+      "explanation": "The method relies on errors being scattered. If the model has a shared misunderstanding, the wrong answer collects the most votes and wins. More samples then only make the wrong result look more certain.",
+      "wrongNotes": [
+        "Letters can be compared exactly, which makes voting easy.",
+        "",
+        "Parallel runs keep the delay low and do not affect the vote.",
+        "That is the good case, since scattered mistakes lose the vote to the agreeing answers."
+      ],
+      "takeaway": "A vote cancels random errors, not shared ones."
+    }
+  ]
+}

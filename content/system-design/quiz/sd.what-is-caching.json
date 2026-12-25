@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.what-is-caching",
+  "questions": [
+    {
+      "id": "sd.what-is-caching.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What happens on a cache miss?",
+      "options": [
+        "The data is read from the database and a copy is cached",
+        "The request fails, and the user has to try it again",
+        "The data is removed from the cache to make some room",
+        "The cache returns an old copy that may be out of date"
+      ],
+      "answer": 0,
+      "explanation": "A miss means the data was not in the cache, so the slower source must be asked. The answer is also stored in the cache, so the next read of the same item can be a hit. That is how the cache fills up with what people read.",
+      "wrongNotes": [
+        "",
+        "A miss is normal and invisible to the user, except that the reply is a bit slower.",
+        "That is an eviction, which happens when the cache is full.",
+        "Returning a stale copy is still a hit; on a miss there is no copy to return."
+      ],
+      "takeaway": "A miss is slow once, so that the next read can be fast."
+    },
+    {
+      "id": "sd.what-is-caching.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "An app reads p7, p7, p3, p7, p3, starting with an empty cache that has plenty of space. What is the hit ratio?",
+      "options": [
+        "2 of 5, or 40%",
+        "5 of 5, or 100%",
+        "3 of 5, or 60%",
+        "3 of 2, or 150%"
+      ],
+      "answer": 2,
+      "explanation": "The first read of p7 and the first read of p3 are misses, because nothing is stored yet. The other three reads find a copy, so they are hits. The hit ratio is hits divided by all requests: 3 / 5.",
+      "wrongNotes": [
+        "This counts the misses, the first reads of p7 and p3, instead of the hits.",
+        "An empty cache cannot answer the first read of an item.",
+        "",
+        "This divides hits by misses, but the ratio uses all requests, so it never passes 100%."
+      ],
+      "takeaway": "Hit ratio = hits divided by all reads, and the first read of an item is a miss."
+    },
+    {
+      "id": "sd.what-is-caching.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why can a cache that holds only 5% of the data still answer most reads?",
+      "options": [
+        "It compresses the other 95% to fit in memory",
+        "A few popular items get most of the reads",
+        "It guesses the items that users will ask for next",
+        "It answers misses as fast as it answers hits"
+      ],
+      "answer": 1,
+      "explanation": "Reads repeat: today's top products or a famous profile are asked for again and again. A cache that keeps just those items catches most requests. If every item were read equally often, a small cache would help very little.",
+      "wrongNotes": [
+        "Items that are not in the cache are simply not there, and reading them is a miss.",
+        "",
+        "A basic cache does not predict; it keeps copies of what was already read.",
+        "A miss still needs the slow trip to the database, so hits must be common."
+      ],
+      "takeaway": "Caches work because popularity is uneven."
+    },
+    {
+      "id": "sd.what-is-caching.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team caches live sensor values that change every second, and each value is read about once. The site does not get faster. Why?",
+      "options": [
+        "The cache is too small to hold all of the sensor values",
+        "The database is faster than memory for very small values",
+        "The hit ratio is too high, so the cache is overloaded",
+        "Almost no read is repeated before the value changes"
+      ],
+      "answer": 3,
+      "explanation": "A cache helps when the same data is read many times between changes. Here each copy is out of date before anyone asks for it again. So nearly every useful read is a miss, and the cache is just one more part to run.",
+      "wrongNotes": [
+        "More space would only store more copies that nobody reads twice.",
+        "Memory is much faster to read; the trouble is that the copies are not reused.",
+        "The ratio is low here, and a high one would be good news.",
+        ""
+      ],
+      "takeaway": "Cache what is read often and changes rarely."
+    }
+  ]
+}

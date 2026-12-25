@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "share-of-returning-users",
+      "prompt": "Follow-up: what **percentage of all buyers** came back within 7 days of their first purchase?",
+      "answer": "Keep the numbered subquery, but count instead of filtering in `WHERE`:\n\n```sql\nSELECT ROUND(100.0\n    * COUNT(*) FILTER (WHERE n = 2 AND day - prev_day <= 7)\n    / COUNT(*) FILTER (WHERE n = 1), 1) AS pct\nFROM (\n  SELECT user_id, day, LAG(day) OVER w AS prev_day,\n    ROW_NUMBER() OVER w AS n\n  FROM (SELECT DISTINCT user_id, day FROM purchases) AS days\n  WINDOW w AS (PARTITION BY user_id ORDER BY day)\n) AS numbered;\n```\n\nResult: 33.3, one user out of three.\n\nEvery buyer has exactly one row with `n = 1`, so that count is the number of buyers. A `WHERE n = 2` would remove users who bought on only one day and make the percentage too high. Mention one more thing: buyers whose first purchase was less than 7 days ago have not had their full chance yet, so you may want to leave them out."
+    }
+  ]
+}

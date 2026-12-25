@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.upsert-merge",
+  "questions": [
+    {
+      "id": "de.upsert-merge.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`customers` holds ids 1, 2 and 3. The staging table holds id 2 with a new city, and id 4. A `MERGE` on `id` updates matches and inserts the rest. What happens to ids 1 and 3?",
+      "options": [
+        "They are deleted",
+        "Their city becomes empty",
+        "They stay as they are",
+        "They are inserted again"
+      ],
+      "answer": 2,
+      "explanation": "`MERGE` goes through the staging rows and looks for each key in the target. Id 2 matches and is updated, and id 4 does not match and is inserted. Target rows that staging does not mention are left alone.",
+      "wrongNotes": [
+        "A missing staging row only means 'no change today'; nothing in this `MERGE` deletes.",
+        "Only matched rows are updated, and these two have no match in staging.",
+        "",
+        "Inserts come from staging rows, and staging has no row for them."
+      ],
+      "takeaway": "Not in the batch means not touched."
+    },
+    {
+      "id": "de.upsert-merge.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A `MERGE` that normally works stops with an error today. The staging table has two rows for customer 2: one says Paris, one says Rome. What is the right fix?",
+      "options": [
+        "Keep only the latest row per customer in staging",
+        "Delete customer 2 from the target and try again",
+        "Run the `MERGE` twice, once for each of the rows",
+        "Replace the `MERGE` with an append of the whole batch"
+      ],
+      "answer": 0,
+      "explanation": "Both rows match the same target row, and the database cannot tell which should win. It stops so that it does not have to guess. Remove duplicates in the batch first, usually by keeping the most recent row for each key.",
+      "wrongNotes": [
+        "",
+        "Both staging rows would then be inserted, leaving two rows for one customer.",
+        "The same batch fails each time, because both rows still match the same target.",
+        "The error goes away, but the table fills up with duplicate customers."
+      ],
+      "takeaway": "One key, one row: clean the batch before you merge."
+    },
+    {
+      "id": "de.upsert-merge.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A load was interrupted, and you are not sure whether it finished. Why is running it again safer with `MERGE` than with a plain append?",
+      "options": [
+        "`MERGE` remembers which batches it has already loaded before",
+        "`MERGE` empties the target table before it loads the batch",
+        "`MERGE` skips the batch when the target table is not empty",
+        "Rows already loaded match and get the same values again"
+      ],
+      "answer": 3,
+      "explanation": "On a second run, every key that was loaded now has a match, so it is updated to the value it already has. Nothing is added twice. A plain append never looks at keys and would add each row again.",
+      "wrongNotes": [
+        "It keeps no list of batches; it only compares keys with the target.",
+        "It leaves other rows alone; emptying first would be a full reload.",
+        "It always processes the batch; matching keys decide what happens.",
+        ""
+      ],
+      "takeaway": "Matching by key turns 'did it run?' into 'just run it again'."
+    }
+  ]
+}

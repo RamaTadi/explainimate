@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.top-n-per-group",
+  "questions": [
+    {
+      "id": "sql.top-n-per-group.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "To find the two highest-paid people in each department, someone writes `ORDER BY salary DESC LIMIT 2`. What does it return?",
+      "options": [
+        "The two highest-paid people in every department",
+        "The two highest-paid people in the whole company",
+        "The two departments with the highest total salary",
+        "One top earner from each of two departments"
+      ],
+      "answer": 1,
+      "explanation": "The query sorts all employees together, then keeps the first two rows of that single list. Departments play no part. If both top earners are in IT, all other departments vanish from the result.",
+      "wrongNotes": [
+        "`LIMIT` knows nothing about departments; it just cuts the final list.",
+        "",
+        "Nothing here adds up salaries or groups by department.",
+        "The two rows may well come from the same department."
+      ],
+      "takeaway": "`LIMIT` cuts one big list; it never restarts per group."
+    },
+    {
+      "id": "sql.top-n-per-group.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which plan returns the top 2 salaries in each department, one row per person?",
+      "options": [
+        "Group rows by department, then keep groups with two or more people",
+        "Number rows by salary across the company, then keep numbers 1 and 2",
+        "Group rows by department, then show the `MAX` salary of every group",
+        "Number rows by salary within each department, then keep numbers 1 and 2"
+      ],
+      "answer": 3,
+      "explanation": "`ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC)` restarts at 1 in each department. The best paid gets 1, the next gets 2. An outer query then keeps the rows numbered 2 or less.",
+      "wrongNotes": [
+        "`HAVING`-style filtering keeps or drops whole groups; it cannot pick rows inside them.",
+        "Without restarting the count per department, you get the company's top two.",
+        "That gives one value per department, not the top two people.",
+        ""
+      ],
+      "takeaway": "Top N per group: number inside each group, then filter outside."
+    },
+    {
+      "id": "sql.top-n-per-group.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Two people in Sales tie for second place at 4000. The query uses `ROW_NUMBER()` with `ORDER BY salary DESC` and keeps numbers up to 2. What happens?",
+      "options": [
+        "One of the two is dropped, and which one is arbitrary",
+        "Both are kept, because tied rows share the same number",
+        "Both are dropped, because the tie cannot be decided",
+        "The query fails, because a tiebreaker column is missing"
+      ],
+      "answer": 0,
+      "explanation": "`ROW_NUMBER` hands out 1, 2, 3 even when salaries are equal. So one tied person gets 2 and the other gets 3 and is filtered out. Add a tiebreaker such as `id` for a stable choice, or use `DENSE_RANK` to keep both.",
+      "wrongNotes": [
+        "",
+        "That is how `DENSE_RANK` behaves; `ROW_NUMBER` always gives different numbers.",
+        "`ROW_NUMBER` never refuses: it numbers tied rows in some order.",
+        "A tiebreaker makes the choice stable, but the query runs without one."
+      ],
+      "takeaway": "`ROW_NUMBER` breaks ties by chance; `DENSE_RANK` lets ties stand together."
+    }
+  ]
+}

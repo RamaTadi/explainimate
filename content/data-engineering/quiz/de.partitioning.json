@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.partitioning",
+  "questions": [
+    {
+      "id": "de.partitioning.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A `sales` table is partitioned by the sale date `dt`. What does that look like in storage?",
+      "options": [
+        "One folder per day, such as `dt=2026-12-02/`",
+        "One file with the rows sorted by date from top to bottom",
+        "One index that lists which rows belong to each date",
+        "One copy of the whole table for each date in the data"
+      ],
+      "answer": 0,
+      "explanation": "Partitioning splits the data files into folders, one for each value of the chosen column. The folder name holds the column and value, written as `column=value`. So tools can tell what is inside without opening a file.",
+      "wrongNotes": [
+        "",
+        "Sorting orders rows inside a file; partitioning puts them into separate folders.",
+        "Partitioning adds no index; the folder names themselves carry the value.",
+        "Each folder holds only its own day's rows, so nothing is copied."
+      ],
+      "takeaway": "The folder name is the filter: `dt=2026-12-02`."
+    },
+    {
+      "id": "de.partitioning.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An `orders` table is mostly queried by date range. Which column is the best one to partition by?",
+      "options": [
+        "`order_id`, with one value per order",
+        "`user_id`, with one value per user",
+        "`order_date`, with one value per day",
+        "`amount`, with one value per price"
+      ],
+      "answer": 2,
+      "explanation": "A good partition column is one that most queries filter on and that has a modest number of values. A date fits both: queries can skip other days, and a year is only 365 folders. Columns with a value per user or order create far too many folders.",
+      "wrongNotes": [
+        "Every order would get its own folder, which gives a huge number of tiny ones.",
+        "Millions of users mean millions of tiny folders, and date queries would still open them all.",
+        "",
+        "Queries here filter by date, so folders split by price would not let them skip anything."
+      ],
+      "takeaway": "Partition by what you filter on, if it has few values."
+    },
+    {
+      "id": "de.partitioning.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Yesterday's sales in a table partitioned by day were loaded wrongly. How does partitioning make the repair easier?",
+      "options": [
+        "The bad rows can be edited inside the files",
+        "Only yesterday's folder has to be replaced",
+        "The wrong rows are found and removed by the engine",
+        "The older folders can be used to rebuild the day"
+      ],
+      "answer": 1,
+      "explanation": "Each day's rows live in their own folder, separate from all other days. So the job can rebuild yesterday and swap just that folder. In an unpartitioned table, yesterday's rows are mixed into many files along with rows that are fine.",
+      "wrongNotes": [
+        "Partitioning does not make files editable; it makes one slice easy to replace.",
+        "",
+        "The engine cannot tell that the values are wrong; you decide to rebuild that day.",
+        "They hold other days' sales, so they cannot supply yesterday's."
+      ],
+      "takeaway": "One bad day, one folder to replace."
+    },
+    {
+      "id": "de.partitioning.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A small table is partitioned by `user_id`, and there are two million users. Listing and reading the table has become very slow. What went wrong?",
+      "options": [
+        "Too few partitions made each folder much too large",
+        "The folder names must hold a date to be skipped",
+        "Partitioning only helps when the files are CSV",
+        "Too many distinct values made too many tiny folders"
+      ],
+      "answer": 3,
+      "explanation": "Partitioning makes one folder for each distinct value, so two million users give two million folders. Each has to be listed and holds only a tiny file, so the overhead is larger than the reading itself. A column with a modest number of values, such as a date, avoids this.",
+      "wrongNotes": [
+        "The trouble is the reverse: there are far too many folders, each with almost nothing in it.",
+        "Any column can be used for folder names; dates are just a common good choice.",
+        "It works with Parquet too, which is the usual format for such tables.",
+        ""
+      ],
+      "takeaway": "One folder per value: count the values before you choose."
+    }
+  ]
+}

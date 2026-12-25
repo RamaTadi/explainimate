@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.join-on-vs-where",
+  "questions": [
+    {
+      "id": "sql.join-on-vs-where.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`customers LEFT JOIN orders ON o.customer_id = c.id WHERE o.amount > 20`. Dana has no orders. Does she appear?",
+      "options": [
+        "Yes, because a `LEFT JOIN` always keeps all left rows",
+        "Yes, because `WHERE` ignores rows that hold a NULL",
+        "No, because her NULL amount fails the `WHERE` test",
+        "No, because the `LEFT JOIN` drops unmatched rows"
+      ],
+      "answer": 2,
+      "explanation": "The join runs first and keeps Dana with NULL order columns. `WHERE` then tests `NULL > 20`, which is not true, so her row is removed. The query ends up behaving like an inner join.",
+      "wrongNotes": [
+        "The join does keep her, but `WHERE` runs afterwards and can still remove her.",
+        "`WHERE` tests every row and keeps only those where the condition is true.",
+        "",
+        "That is an inner join; here the join kept her and the filter removed her."
+      ],
+      "takeaway": "A LEFT JOIN saves the row, and a careless WHERE throws it away."
+    },
+    {
+      "id": "sql.join-on-vs-where.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want every customer, with their orders over 20 if they have any. Where should `o.amount > 20` go?",
+      "options": [
+        "In the `ON` clause of a `LEFT JOIN`",
+        "In the `WHERE` clause after a `LEFT JOIN`",
+        "In the `ON` clause of an `INNER JOIN`",
+        "In the `WHERE` clause after an `INNER JOIN`"
+      ],
+      "answer": 0,
+      "explanation": "In `ON`, the condition helps decide which orders count as a match. A customer without a matching order is still kept by the `LEFT JOIN`, with NULLs. So no customer is lost.",
+      "wrongNotes": [
+        "",
+        "This filters the finished rows and drops customers without a big order.",
+        "An inner join drops unmatched customers, wherever the condition is placed.",
+        "Both the join type and the filter would remove customers without big orders."
+      ],
+      "takeaway": "ON decides who matches; WHERE decides who stays."
+    },
+    {
+      "id": "sql.join-on-vs-where.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "For an `INNER JOIN`, what difference does it make to the result whether a filter is in `ON` or in `WHERE`?",
+      "options": [
+        "In `ON` it keeps unmatched rows and fills them with NULL",
+        "In `WHERE` it is ignored for rows that did not match",
+        "In `ON` it may use only the columns that link the tables",
+        "None, as unmatched rows are dropped either way"
+      ],
+      "answer": 3,
+      "explanation": "An inner join has no protected rows. A pair that fails the condition disappears during the join if the test is in `ON`, or just after it if the test is in `WHERE`. The difference matters for outer joins, where `ON` keeps unmatched rows alive.",
+      "wrongNotes": [
+        "Only outer joins keep unmatched rows.",
+        "An inner join has no unmatched rows left by the time `WHERE` runs.",
+        "`ON` accepts any true-or-false condition, such as `o.amount > 20`.",
+        ""
+      ],
+      "takeaway": "Inner join: ON or WHERE, same rows. Left join: choose with care."
+    }
+  ]
+}

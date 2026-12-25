@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.range-vs-hash-partitioning",
+  "questions": [
+    {
+      "id": "sd.range-vs-hash-partitioning.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "An app often asks for \"orders with ids 5000 to 5200\". Which kind of partitioning makes this cheap, and why?",
+      "options": [
+        "Hash, as the hash finds the matching shard at once",
+        "Hash, as the load is spread evenly over the shards",
+        "Range, as neighbouring keys are stored together",
+        "Range, as every shard holds a copy of all the keys"
+      ],
+      "answer": 2,
+      "explanation": "With range partitioning, each shard owns a continuous stretch of keys in order. The 200 orders sit side by side on one or two shards. Hashing deliberately scatters neighbours, so every shard would have to be asked.",
+      "wrongNotes": [
+        "That works for one key, but the 200 neighbours were scattered over all shards.",
+        "Even load is a real benefit, but this query would then have to ask every shard.",
+        "",
+        "Each shard holds only its own range, not everything."
+      ],
+      "takeaway": "Range keeps neighbours together; hash sends them to different streets."
+    },
+    {
+      "id": "sd.range-vs-hash-partitioning.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Rows have ids that go up by one each time: 1, 2, 3, and so on. The table uses range partitioning. Where do new rows go?",
+      "options": [
+        "Evenly across all of the shards",
+        "All to the shard with the last range",
+        "To whichever shard has the most space",
+        "All to the shard with the first range"
+      ],
+      "answer": 1,
+      "explanation": "Each new id is larger than all earlier ones, so it belongs to the last range. One shard takes every new write while the rest sit idle. This is the classic hot spot of range partitioning.",
+      "wrongNotes": [
+        "That is what hashing does; ranges keep increasing ids together.",
+        "",
+        "The key decides the shard, not the free space.",
+        "New ids are the largest, so they belong at the end."
+      ],
+      "takeaway": "Growing keys plus ranges means everybody queues at the last shard."
+    },
+    {
+      "id": "sd.range-vs-hash-partitioning.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A chat app needs an even load across users and also fast \"messages of this user from last week\" queries. What should decide where a message is stored?",
+      "options": [
+        "Hash the time for the shard, and sort by user id inside it",
+        "Use a range of times for the shard, and sort by user inside",
+        "Hash the user id and time together to choose the shard",
+        "Hash the user id for the shard, and sort by time inside it"
+      ],
+      "answer": 3,
+      "explanation": "Hashing the user id spreads users evenly and keeps each user on one shard. Sorting by time inside that shard keeps last week's messages side by side. A two-part key gives you even load and cheap range reads.",
+      "wrongNotes": [
+        "One user's messages would scatter over every shard, so each query must ask them all.",
+        "All new messages have the latest time, so one shard would take every write.",
+        "This spreads the load well, but it scatters one user's messages everywhere.",
+        ""
+      ],
+      "takeaway": "Hash the \"who\" to choose the shard, sort the \"when\" inside it."
+    },
+    {
+      "id": "sd.range-vs-hash-partitioning.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A table uses `hash(key) % 3` to pick a shard. The query \"keys 5 to 8\" is slow, but \"get key 7\" is fast. Why?",
+      "options": [
+        "Keys 5 to 8 are scattered, so every shard must be asked",
+        "Keys 5 to 8 are all on one shard, and it is overloaded",
+        "The shards must first exchange their keys to sort them",
+        "The hash can be calculated for one key only, not for four"
+      ],
+      "answer": 0,
+      "explanation": "A hash turns nearby keys into unrelated numbers, so neighbours end up on different shards. One key can still be found directly by its hash. A range has no single home, so all the shards are asked and their results are merged.",
+      "wrongNotes": [
+        "",
+        "That could happen with ranges, but hashing puts neighbours on unrelated shards.",
+        "No keys move for a query; each shard just returns what it has.",
+        "Four hashes are cheap; the general cost is that a range has to reach every shard."
+      ],
+      "takeaway": "Hashing is great for finding one key and poor for finding its neighbours."
+    }
+  ]
+}

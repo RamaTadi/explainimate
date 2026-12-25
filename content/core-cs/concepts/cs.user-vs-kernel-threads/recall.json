@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "user-vs-kernel-threads",
+      "prompt": "What is the difference between user-level and kernel-level threads? In a many-to-one model, what happens when one thread makes a blocking call such as reading from disk, and what does the one-to-one model change?",
+      "answer": "The difference is who knows the thread exists. A kernel-level thread is created, scheduled and switched by the operating system's kernel, so the kernel can put it on any CPU core. A user-level thread is created and switched by a library inside the process; the kernel does not see it and only sees the kernel thread(s) underneath. In the many-to-one model many user threads run on one kernel thread: switching between them is very cheap because it happens inside the process without entering the kernel, but when one user thread makes a blocking system call such as read() on a slow disk, the kernel puts that single kernel thread to sleep, so every user thread on it stops, even those with work to do. The kernel also cannot run them on several cores at once, since it sees only one thread. In the one-to-one model each thread is its own kernel thread (Python's threading module works this way on mainstream systems): a blocking call puts only that thread to sleep while the others keep running, and threads can run in parallel on different cores. The cost is that creating and switching threads needs the kernel, which is slower than a library switch, so you cannot cheaply create huge numbers of them. A many-to-many model, as used by Go's goroutines, spreads many user threads over a smaller pool of kernel threads to get cheap threads without one blocking call stopping everything."
+    }
+  ]
+}

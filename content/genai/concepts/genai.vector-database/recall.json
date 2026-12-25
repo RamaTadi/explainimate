@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-vector-db",
+      "prompt": "What is a vector database, and why not just store embeddings in a normal SQL table?",
+      "answer": "A **vector database** stores **records**: an id, the embedding vector, the original text, and metadata (source, date, owner). Its key feature is a **vector index** that answers \"which stored vectors are nearest to this query vector?\" quickly, usually returning the top-k with their scores. It also supports adding, updating and deleting records and **filtering** by metadata (only this user's documents, only this year).\n\n**Why a normal index does not help:** a regular database index (such as a B-tree) keeps rows **sorted by one value**, so it can jump to \"price < 10\" or \"name = 'Bob'\". Nearness in hundreds of dimensions has no single sort order: two vectors can be close in one dimension and far in another. So a plain table can store vectors, but answering a nearest-neighbour query means computing the similarity with **every row** (a full scan). That is fine for a few thousand vectors and too slow for millions at interactive speed.\n\n**A vector index** organises vectors by neighbourhood (for example a graph of near neighbours or groups of similar vectors) so a query looks at a small fraction of them, accepting that it may very rarely miss the exact nearest one.\n\n**Judgment:** \"vector database\" is a capability, not necessarily a separate product. Many ordinary databases and search engines offer a vector index as an add-on, which keeps vectors next to the rest of your data. Pick a dedicated store when scale, filtering speed or operations demand it."
+    }
+  ]
+}

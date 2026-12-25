@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.tree-bfs",
+  "questions": [
+    {
+      "id": "dsa.tree-bfs.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A tree has root A with children B and C. B has a left child D, and C has a right child E. Which order does level-order traversal give?",
+      "options": [
+        "A, B, D, C, E",
+        "A, B, C, D, E",
+        "D, B, A, C, E",
+        "D, E, B, C, A"
+      ],
+      "answer": 1,
+      "explanation": "Level-order visits the root, then all of depth 1 from left to right, then all of depth 2. A queue makes this happen: D joins the back while C is already waiting, so C leaves first.",
+      "wrongNotes": [
+        "This finishes B's branch before moving to C, which is depth-first (preorder).",
+        "",
+        "This is inorder: left subtree, node, right subtree, not level by level.",
+        "This visits the deepest level first, but BFS starts at the root and works down."
+      ],
+      "takeaway": "BFS reads a tree like a page: line by line, left to right."
+    },
+    {
+      "id": "dsa.tree-bfs.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "To group nodes by level, a programmer writes `while len(q) > 0:` as the inner loop, instead of popping `len(q)` nodes counted at the start of the round. What is returned?",
+      "options": [
+        "The correct levels, only a little more slowly",
+        "One separate list for each node of the tree",
+        "Only the root, as the queue is empty after it",
+        "One big list holding every node of the tree"
+      ],
+      "answer": 3,
+      "explanation": "At the start of a round the queue holds exactly one level. Children are pushed while you pop, so a loop that runs until the queue is empty carries on into the next levels. Reading the size once, before popping, fixes where this level ends.",
+      "wrongNotes": [
+        "The level boundary is gone: the inner loop never stops where one level ends.",
+        "That would happen if the loop popped one node per round, but this one keeps popping until it is empty.",
+        "The root's children are pushed during the loop, so the queue is not empty after the first pop.",
+        ""
+      ],
+      "takeaway": "Count the people in the queue before serving, because new ones keep joining behind them."
+    },
+    {
+      "id": "dsa.tree-bfs.mcq3",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Why does a queue make every node at depth 2 come out before any node at depth 3?",
+      "options": [
+        "Children join behind all the nodes already waiting",
+        "A queue keeps its nodes sorted by their depth",
+        "Children join in front of the nodes already waiting",
+        "Nodes at depth 3 are held back until a signal is sent"
+      ],
+      "answer": 0,
+      "explanation": "A queue is first in, first out. A depth-3 node is pushed only when its depth-2 parent is popped, and by then all the other depth-2 nodes are already in line ahead of it. So a whole level always leaves before the next one starts.",
+      "wrongNotes": [
+        "",
+        "A queue never sorts or looks at depth; the order comes only from who joined first.",
+        "That is how a stack behaves, and it would give a depth-first walk.",
+        "No signal exists; depth-3 nodes simply join the line later than depth-2 nodes."
+      ],
+      "takeaway": "Queue: wide first. Stack: deep first. The container decides the walk."
+    },
+    {
+      "id": "dsa.tree-bfs.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Compare the extra space of BFS and recursive DFS on a full, balanced tree with n nodes. Which statement is right?",
+      "options": [
+        "BFS holds about log n nodes; DFS can hold about n/2",
+        "Both hold about log n nodes, as the tree is balanced",
+        "BFS can hold about n/2 nodes; DFS holds about log n",
+        "Both hold all n nodes, as each node is visited once"
+      ],
+      "answer": 2,
+      "explanation": "The BFS queue holds about one level, and the bottom level of a full tree has about half of all the nodes. DFS keeps only the current path from the root, and in a balanced tree that is about log n long. On a chain-shaped tree it is the other way round: BFS holds one node and DFS holds n.",
+      "wrongNotes": [
+        "This swaps them: the queue holds a wide level, while the call stack holds one path down.",
+        "Balance keeps the height small, but it makes the bottom level very wide, and BFS stores that level.",
+        "",
+        "Visiting a node once is about time; nodes leave the queue or the stack when they are done."
+      ],
+      "takeaway": "BFS pays for the tree's width; DFS pays for its height."
+    }
+  ]
+}

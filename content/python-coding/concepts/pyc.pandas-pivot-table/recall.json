@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: now go back. You have the wide table, with one column per product. Turn it into a long table with the columns month, product and sales. Do you get the original rows back?",
+      "answer": "Use `melt`, the opposite of a pivot. It turns column names back into values:\n\n```python\nimport pandas as pd\n\nwide = pd.DataFrame({\"month\": [\"2024-01\", \"2024-02\", \"2024-03\"],\n                     \"mug\": [4, 6, 0], \"pen\": [15, 7, 9]})\nlong = wide.melt(id_vars=\"month\", var_name=\"product\", value_name=\"sales\")\nprint(long.to_string(index=False))\n#   month product  sales\n# 2024-01     mug      4\n# 2024-02     mug      6\n# 2024-03     mug      0\n# 2024-01     pen     15\n# 2024-02     pen      7\n# 2024-03     pen      9\n```\n\n`id_vars` names the column that stays. If you start from the result of `pivot_table`, call `reset_index()` first, because there the month is the row label and not a normal column.\n\n**No, the original rows are not restored.** The two January pen rows, 10 and 5, are now a single 15, and there is a new row with 0 mugs for March. Adding up loses detail that `melt` cannot bring back."
+    }
+  ]
+}

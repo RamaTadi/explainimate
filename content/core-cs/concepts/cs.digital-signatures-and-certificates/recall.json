@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "sign-verify-ca",
+      "prompt": "How does a digital signature prove who sent a message and that it was not changed? Then explain what a certificate is and what a certificate authority does when your browser connects to https://bank.example.",
+      "answer": "To sign, the sender hashes the message (a fixed-length fingerprint that changes completely if even one character changes) and signs that hash with their private key; the result, the signature, is sent along with the message. The receiver hashes the message they received, then uses the sender's public key to check the signature against that hash. If it checks out, two things are proven: only the holder of the private key could have produced it (authenticity, and the sender cannot later deny it), and the message is exactly what was signed (integrity), because any change gives a different hash and the check fails. A signature does not hide the message; that is encryption's job. The remaining problem is trusting the public key itself: an attacker could hand you their own key and claim it is the bank's. A certificate solves this. It is a small document stating a name (bank.example), that name's public key and a validity period, and it is signed by a certificate authority (CA), an organisation that checks who controls the domain before signing. Browsers and operating systems ship with a list of trusted root CA public keys. When you connect, the server sends its certificate (usually with an intermediate CA certificate); the browser checks the CA's signature up the chain to a trusted root, checks the name matches the site you asked for and that it has not expired. Only then does it trust that public key, which HTTPS then uses to set up the encrypted connection."
+    }
+  ]
+}

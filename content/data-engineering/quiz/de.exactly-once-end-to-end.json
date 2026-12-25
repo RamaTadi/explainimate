@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.exactly-once-end-to-end",
+  "questions": [
+    {
+      "id": "de.exactly-once-end-to-end.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What makes a sink idempotent?",
+      "options": [
+        "It never receives the same event more than once",
+        "Writing an event twice leaves the same result",
+        "It deletes each event after writing it one time",
+        "It writes each event faster than new ones arrive"
+      ],
+      "answer": 1,
+      "explanation": "Idempotent means that doing something again changes nothing more. A crash can always cause a message to be delivered again. If the second write has no effect, the final result is still right.",
+      "wrongNotes": [
+        "This is about delivery, which cannot be guaranteed; an idempotent sink copes with repeats.",
+        "",
+        "Deleting events would lose data and has nothing to do with repeated writes.",
+        "Speed is not the point; the point is that repeating a write is harmless."
+      ],
+      "takeaway": "Don't try to stop repeats; make repeats boring."
+    },
+    {
+      "id": "de.exactly-once-end-to-end.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Kafka redelivers payment `p2` after a crash. The table has `payment_id` as its primary key. Which write keeps the total right?",
+      "options": [
+        "`INSERT` into a table that has no unique key",
+        "`UPDATE totals SET total = total + amount`",
+        "`INSERT` with a new random id for each write",
+        "`INSERT ... ON CONFLICT (payment_id) DO NOTHING`"
+      ],
+      "answer": 3,
+      "explanation": "The payment's id is already in the table when the copy arrives. The database sees the conflict and does nothing. However often `p2` is replayed, it is counted once.",
+      "wrongNotes": [
+        "The second copy becomes a second row, so the payment is counted twice.",
+        "Adding to a running total is not repeatable, so each redelivery adds the amount again.",
+        "The copy gets a different id, so the database cannot recognise it as the same payment.",
+        ""
+      ],
+      "takeaway": "Let the event's own id be the bouncer at the door."
+    },
+    {
+      "id": "de.exactly-once-end-to-end.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A job creates a random id for each event while processing it and upserts by that id. After a crash and replay, duplicates appear. Why?",
+      "options": [
+        "The replayed event gets a different id",
+        "Upserts always insert a new row",
+        "Random ids are too long for a primary key",
+        "The replayed event has a different amount"
+      ],
+      "answer": 0,
+      "explanation": "The sink spots repeats by comparing ids. An id made during processing changes on every replay, so the copy looks like a new event. The id must be created once at the source and travel with the event.",
+      "wrongNotes": [
+        "",
+        "An upsert updates when the key exists; here the key never matches.",
+        "Length is not the issue; the id changes each time the event is processed.",
+        "The event's contents are the same; only the id made by the job differs."
+      ],
+      "takeaway": "An id made on arrival can't recognise a returning guest."
+    }
+  ]
+}

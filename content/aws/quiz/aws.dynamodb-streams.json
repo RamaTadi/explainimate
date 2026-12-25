@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.dynamodb-streams",
+  "questions": [
+    {
+      "id": "aws.dynamodb-streams.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "An app saves a new user and then calls the email service itself. Sometimes users exist but never got the email. What does a stream change?",
+      "options": [
+        "The table refuses to save a user until the email was sent",
+        "The app sends both requests at once, so neither can fail",
+        "The stream stores the emails, so users can read them later",
+        "The change record drives the email and is retried on failure"
+      ],
+      "answer": 3,
+      "explanation": "Writing to two places is a dual write: the second step can fail after the first has succeeded. With a stream, the app writes only to the table, and DynamoDB records the change. Lambda reads that record and is retried until the email code succeeds.",
+      "wrongNotes": [
+        "A stream does not block writes; it reports them after they happen.",
+        "Doing both at once is still a dual write, and either one can fail.",
+        "A stream holds records of item changes, not messages for users.",
+        ""
+      ],
+      "takeaway": "Write once, and let the change itself ring the bell."
+    },
+    {
+      "id": "aws.dynamodb-streams.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "One bad record makes a stream's Lambda function fail every time. Newer records from the same part of the stream are not processed. Why?",
+      "options": [
+        "The stream closes itself after the first error in a batch",
+        "The failing batch is retried, and later records wait behind it",
+        "The newer records were dropped to make room for the bad one",
+        "Lambda sends the newer records to another table for safety"
+      ],
+      "answer": 1,
+      "explanation": "Records for the same item must stay in order, so Lambda does not skip past a failing batch. It retries it while later ones wait. A retry limit with a failure destination moves the bad record aside so the rest can continue.",
+      "wrongNotes": [
+        "The stream stays open; records wait because order is preserved.",
+        "",
+        "Records are kept for 24 hours and are not removed because of a failure.",
+        "Nothing is redirected unless you set up a failure destination yourself."
+      ],
+      "takeaway": "Ordered means one stuck record blocks the lane, so give it an exit."
+    },
+    {
+      "id": "aws.dynamodb-streams.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A stream handler adds 1 to a counter for each `INSERT`. After a failed batch is retried, the count is too high. What should you do?",
+      "options": [
+        "Turn off all retries, so that a batch is only ever sent once",
+        "Read the stream less often, so that fewer batches can fail",
+        "Make the handler idempotent, so repeats have no extra effect",
+        "Store the old values in the stream, so the count is correct"
+      ],
+      "answer": 2,
+      "explanation": "When a batch fails partway, the whole batch is sent again, including records already handled. An idempotent handler gives the same result whether it runs once or twice. For example, it can remember which records it has already counted.",
+      "wrongNotes": [
+        "Without retries, a temporary failure would lose changes for good.",
+        "Timing does not stop a retried batch from being processed again.",
+        "",
+        "Old values describe the item's change; they do not stop the handler from counting twice."
+      ],
+      "takeaway": "Retried means repeated: make the second time harmless."
+    }
+  ]
+}

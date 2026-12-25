@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.min-stack",
+  "questions": [
+    {
+      "id": "dsa.min-stack.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A min stack stores pairs (value, minimum so far). You push 4, then 6, then 1. Which pairs does it hold, from bottom to top?",
+      "options": [
+        "(4, 4), (6, 4), (1, 1)",
+        "(4, 1), (6, 1), (1, 1)",
+        "(4, 4), (6, 6), (1, 1)",
+        "(1, 1), (4, 1), (6, 1)"
+      ],
+      "answer": 0,
+      "explanation": "Each push compares the new value with the minimum in the current top pair and stores the smaller. For 6 that is 4, and for 1 it is 1. So every pair describes the stack from the bottom up to itself.",
+      "wrongNotes": [
+        "",
+        "Older pairs are not updated; each records the minimum at the time it was pushed.",
+        "For 6, the minimum so far is 4, as 4 is still below it on the stack.",
+        "The stack is not sorted; the values stay in the order they were pushed."
+      ],
+      "takeaway": "Each plate carries a note: the smallest plate from here down."
+    },
+    {
+      "id": "dsa.min-stack.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A stack keeps one variable `low` that is updated on each push. It holds 5, 3, 7, 2, so `low` is 2. Why does this design fail after a `pop`?",
+      "options": [
+        "`low` becomes 7, the value that is now on top of the stack",
+        "`low` is removed from memory together with the popped item",
+        "`low` is right after a pop, but wrong after the next push",
+        "`low` still says 2, and the new minimum is not known"
+      ],
+      "answer": 3,
+      "explanation": "The variable remembers only the current minimum, not the ones before it. When 2 is gone, the right answer is 3, but finding it would need a scan of the whole stack, O(n). Storing a minimum with each entry keeps the earlier answers.",
+      "wrongNotes": [
+        "The variable does not change on a pop; and the top is not always the minimum.",
+        "It is a separate variable and stays there, with an outdated value.",
+        "It is already wrong after the pop, since the 2 has gone.",
+        ""
+      ],
+      "takeaway": "One variable remembers the winner; a stack must also remember the earlier winners."
+    },
+    {
+      "id": "dsa.min-stack.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "In a min stack with stored pairs, why does `pop` need no work to repair the minimum?",
+      "options": [
+        "The stack is kept in sorted order by each push",
+        "The minimum never changes when an item is removed",
+        "The new top already holds the minimum for what is left",
+        "The next `get_min` call scans for it when needed"
+      ],
+      "answer": 2,
+      "explanation": "A pop can only remove the top, so the stack goes back to the state it had before that push. The pair that is now on top was made in exactly that state. Its stored minimum is therefore right again.",
+      "wrongNotes": [
+        "Values stay in push order; only the note about the minimum is added.",
+        "It does change when the smallest item is the one popped.",
+        "",
+        "`get_min` only reads the top pair, which is why it is O(1)."
+      ],
+      "takeaway": "Popping a stack is going back in time, and each pair kept that moment's answer."
+    }
+  ]
+}

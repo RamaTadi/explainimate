@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "read-write-ratio-design",
+      "prompt": "How does the read/write ratio change a system's design? Compare a read-heavy and a write-heavy system.",
+      "answer": "A read fetches data and a write stores or changes it; the ratio between them says where the load lands. In a read-heavy system, like a news site with about 100 reads per write, the same data is read again and again, so you put a cache in front of the database to serve repeated reads from memory and add read replicas, copies of the database that answer reads while one primary takes the writes; you can also use a CDN for static content. Those tools do not help a write-heavy system, such as one collecting sensor readings or click events: a cache cannot absorb writes, because every write still has to be stored durably, and replicas make writes more expensive, since each copy must apply every write. Instead you put a queue in front to absorb bursts and let workers write in batches, choose storage that is efficient at appends, and shard the data, splitting it by key across several databases so each takes only part of the writes. Many real systems are mixed, so you measure the ratio per feature and apply the matching tools where the load actually is."
+    }
+  ]
+}

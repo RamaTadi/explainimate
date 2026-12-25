@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.regression-trees",
+  "questions": [
+    {
+      "id": "ml.regression-trees.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A new row reaches a leaf of a regression tree. What number does the tree predict?",
+      "options": [
+        "The average target of the training rows in that leaf",
+        "The most common class among the rows in that leaf",
+        "A value from a straight line fitted inside that leaf",
+        "The target of the single closest row in that leaf"
+      ],
+      "answer": 0,
+      "explanation": "The questions send similar training rows into the same leaf. The tree then predicts one flat value there: the average of their targets. Every new row landing in that leaf gets the same number.",
+      "wrongNotes": [
+        "",
+        "A majority class is what a classification tree uses; here the target is a number.",
+        "The prediction is flat within a leaf, with no slope at all.",
+        "That describes a nearest-neighbour method; the tree averages the whole leaf."
+      ],
+      "takeaway": "A regression tree's answer is the average of the neighbours in its leaf."
+    },
+    {
+      "id": "ml.regression-trees.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A regression tree learned ice cream sales from days between 5 °C and 34 °C, with sales rising all the way. What does it predict for a 40 °C day?",
+      "options": [
+        "More than for a 34 °C day, following the trend",
+        "The average of all the training days",
+        "The same as for a 34 °C day",
+        "No value, since 40 °C was never seen"
+      ],
+      "answer": 2,
+      "explanation": "A 40 °C day answers every 'warmer than...?' question the same way as the warmest training days, so it ends in the same leaf. That leaf predicts a fixed average. The tree has no slope to carry the trend further, so it cannot extrapolate.",
+      "wrongNotes": [
+        "A linear model would do this; a tree predicts flat steps and has no trend to extend.",
+        "The row still follows the questions down to the warmest leaf; it does not return to the top.",
+        "",
+        "Any temperature can answer the yes/no questions, so every row reaches some leaf."
+      ],
+      "takeaway": "Past the last step of the staircase, a tree just walks on flat ground."
+    },
+    {
+      "id": "ml.regression-trees.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "How does a regression tree decide between splitting at 12 °C and at 17.5 °C?",
+      "options": [
+        "It keeps the one that puts an equal number of days on each side",
+        "It keeps the one with the lowest squared error around the averages",
+        "It keeps the one that makes the classes on each side the purest",
+        "It keeps the one closest to the average temperature of the days"
+      ],
+      "answer": 1,
+      "explanation": "For each candidate threshold, both sides predict their own average. The tree adds up the squared distances of all points from their side's average. A lower total means the two groups are tidier, so that threshold wins.",
+      "wrongNotes": [
+        "Equal sizes are not the goal; a lopsided split wins if its groups are more alike.",
+        "",
+        "Class purity is the score for classification trees; this target is a number, not a class.",
+        "The tree looks at how sales differ on each side, not at the middle of the temperatures."
+      ],
+      "takeaway": "The best cut leaves each side huddled close around its own average."
+    },
+    {
+      "id": "ml.regression-trees.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A regression tree has training error 0 but does badly on new days. Each leaf holds exactly one training day. What is the best first fix?",
+      "options": [
+        "Let the tree grow deeper so it can learn more detail",
+        "Predict the majority value in each leaf, not the average",
+        "Train on the same days again until the error settles",
+        "Require a minimum number of rows in each leaf"
+      ],
+      "answer": 3,
+      "explanation": "With one day per leaf, the 'average' is just that day's value, noise and all, so the staircase copies every random bump. Forcing several rows into each leaf makes the averages smooth out the noise. Limiting the depth has the same effect.",
+      "wrongNotes": [
+        "The tree already separates every single day; more depth has nothing left to split.",
+        "With one row in each leaf, any summary gives the same number.",
+        "Training error is already 0, and repeating the same rows adds no new information.",
+        ""
+      ],
+      "takeaway": "A leaf with one row does not average, it memorises."
+    }
+  ]
+}

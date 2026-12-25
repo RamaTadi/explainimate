@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "subsets-with-duplicates",
+      "prompt": "The input [2, 1, 2] contains a repeated value. How do you generate all subsets (or combinations) without producing duplicates, and why does the skip condition use i > start?",
+      "answer": "Equal values are different items, so choosing 'the first 2' or 'the second 2' at the same decision point builds identical subsets: plain backtracking returns 8 subsets of [2, 1, 2] but only 6 are different ([2] and [1, 2] appear twice). Fix it in two steps. First sort the input ([1, 2, 2]) so equal values are adjacent. Then, in the loop that picks the next item (for i in range(start, len(nums))), skip nums[i] when i > start and nums[i] == nums[i - 1]. Within one loop, all options are siblings competing to be the next item; once the first 2 has been tried there, every subset that continues with 'a 2' has already been generated, so a second equal sibling would only repeat that whole branch. The i > start part matters because i == start is the first option of a new, deeper loop: taking the second 2 right after the first one is a different subset ([2, 2] or [1, 2, 2]) and must be allowed. So the rule removes repeats across siblings but never down a branch. The result is [[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]. This is better than collecting results in a set, which would still explore every duplicate branch and needs hashable copies; sorting only adds O(n log n). The same sort-and-skip rule works for Combination Sum II and permutations with duplicates (there with a used-marker check)."
+    }
+  ]
+}

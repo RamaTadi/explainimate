@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.cost-optimisation",
+  "questions": [
+    {
+      "id": "genai.cost-optimisation.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which rough formula describes the running cost of an LLM app?",
+      "options": [
+        "Number of users × parameters of the model",
+        "Requests × a fixed price, whatever the length",
+        "Training cost ÷ number of requests per day",
+        "Requests × tokens per request × price per token"
+      ],
+      "answer": 3,
+      "explanation": "Every request is billed by the tokens it reads and writes. So the total is the product of three factors. Each saving method works by shrinking at least one of them.",
+      "wrongNotes": [
+        "Users do not map directly to cost; what counts is the tokens processed for them.",
+        "Longer prompts and outputs cost more, because billing is by token.",
+        "Training is a separate cost; each request is billed by its own tokens.",
+        ""
+      ],
+      "takeaway": "Fewer calls, fewer tokens, cheaper tokens: three ways to save."
+    },
+    {
+      "id": "genai.cost-optimisation.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Every request starts with the same 2,000-token instructions, followed by a different question. Which lever fits this pattern, and how should the prompt be ordered?",
+      "options": [
+        "Prompt caching, with the changing question placed first",
+        "Prompt caching, with the fixed instructions placed first",
+        "Response caching, with the fixed instructions placed first",
+        "Batch processing, with all of the questions in a single prompt"
+      ],
+      "answer": 1,
+      "explanation": "With prompt caching, the provider stores its processing of a repeated prompt start. Later requests with the same start are billed at a discount for that part. Fixed text must come first, because any early change makes the start different.",
+      "wrongNotes": [
+        "The cache matches an identical start, so a changing first line breaks the match.",
+        "",
+        "Response caching reuses whole answers, and these questions are all different.",
+        "Batching is a discount for work that can wait; it does not reuse the repeated start."
+      ],
+      "takeaway": "Fixed first, changing last, so the cache can match."
+    },
+    {
+      "id": "genai.cost-optimisation.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team routes all requests to a cheaper model. The bill falls by 80%, and a week later complaints rise on complex questions. What step did they miss?",
+      "options": [
+        "Raising the maximum output length for the model",
+        "Caching the cheaper model's answers for later use",
+        "Running an eval set before and after the change",
+        "Sending the complex questions twice for safety"
+      ],
+      "answer": 2,
+      "explanation": "A small model can match a large one on easy requests and fail on hard ones. A fixed set of test questions with good answers would have shown the drop before release. The better design keeps the large model for hard cases.",
+      "wrongNotes": [
+        "Longer answers cost more and do not give a small model the ability it lacks.",
+        "Caching would only repeat the poor answers faster.",
+        "",
+        "Asking the same small model again does not turn hard cases into easy ones."
+      ],
+      "takeaway": "Cheaper only counts if the answers are still good."
+    }
+  ]
+}

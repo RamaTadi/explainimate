@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "bayesian-optimization",
+      "prompt": "How does Bayesian optimization choose the next hyperparameter setting, and why can it beat random search?",
+      "answer": "It treats tuning as optimising an expensive black-box function (setting → cross-validated score). After a few random starting trials it fits a **surrogate model**, often a Gaussian process, that predicts for every setting a **guess** of the score and an **uncertainty**: small near tried settings, large in unexplored regions. An **acquisition function** turns guess and uncertainty into a 'how promising' score, e.g. upper confidence bound = guess + κ × uncertainty, or expected improvement. The next trial is the setting that maximises it; run the real training, add the result, refit the surrogate, repeat. This balances **exploitation** (try near the best results so far) and **exploration** (try where the surrogate is unsure, so a better region is not missed). It beats random search when trials are expensive because each trial uses everything learned so far instead of ignoring it, so it typically reaches a good setting in fewer trials. Trade-offs: trials are largely sequential (harder to parallelise), the surrogate adds some overhead, and it struggles with very many or awkward (categorical, conditional) hyperparameters; tools such as Optuna default to a different surrogate (TPE, which models good and bad settings separately) that copes better."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.n-queens",
+  "questions": [
+    {
+      "id": "dsa.n-queens.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "In N-Queens, the backtracking search places exactly one queen in each row and only chooses its column. Why is that safe to do?",
+      "options": [
+        "Queens can only attack along rows",
+        "It makes every column choice safe automatically",
+        "Two queens in one row always attack each other",
+        "The board has more rows than columns"
+      ],
+      "answer": 2,
+      "explanation": "A row can hold at most one queen, because two would attack each other. There are n queens and n rows, so every row must hold exactly one. That leaves a single decision per row: which column.",
+      "wrongNotes": [
+        "Queens also attack along columns and diagonals, which is why the column choice still needs checking.",
+        "One queen per row fixes only row clashes; columns and diagonals can still clash.",
+        "",
+        "The board is n x n, so rows and columns are equal in number."
+      ],
+      "takeaway": "n queens, n rows, no sharing: so each row gets one queen and the only question is its column."
+    },
+    {
+      "id": "dsa.n-queens.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "On a 4 x 4 board there is one queen at row 0, column 1. Which columns in row 1 are safe?",
+      "options": [
+        "Only column 3",
+        "Columns 0 and 2",
+        "Columns 0, 2 and 3",
+        "Only column 0"
+      ],
+      "answer": 0,
+      "explanation": "Column 1 is taken. Columns 0 and 2 are one column away and one row away, so they are on a diagonal. Column 3 is two columns away but only one row away, so it is safe.",
+      "wrongNotes": [
+        "",
+        "These touch the first queen diagonally: the column distance is 1 and the row distance is 1.",
+        "This rules out only the shared column and forgets the diagonals.",
+        "Column 0 is one row down and one column left, so it sits on a diagonal."
+      ],
+      "takeaway": "Same diagonal means column distance equals row distance."
+    },
+    {
+      "id": "dsa.n-queens.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An N-Queens solver fills all n rows first and only then checks whether any queens clash. It gives right answers but is very slow. What is it missing?",
+      "options": [
+        "Placing the queens column by column instead of by row",
+        "Storing the whole board as an n x n grid of cells",
+        "Removing the un-choose step after a dead end",
+        "Rejecting an attacked square before building on it"
+      ],
+      "answer": 3,
+      "explanation": "Checking at the end means every one-queen-per-row board is built, even when the first two queens already clash. Checking before each placement drops the whole branch under that clash. On a 4 x 4 board the early check needs just 8 placements, not 256 full boards.",
+      "wrongNotes": [
+        "Swapping rows and columns gives the same size of search, since the board is symmetric.",
+        "A fuller board takes more memory and does not reduce how many boards are tried.",
+        "Without undoing a queen, the search could not try another column correctly.",
+        ""
+      ],
+      "takeaway": "Check before you place: one early clash found saves every board that would grow from it."
+    },
+    {
+      "id": "dsa.n-queens.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A search has placed queens in rows 0 and 1. Every column in row 2 is attacked. What should backtracking do next?",
+      "options": [
+        "Skip row 2 and go on to place a queen in row 3",
+        "Remove the row 1 queen and try its next column",
+        "Clear the board and restart at a random column",
+        "Report that this board size has no solution"
+      ],
+      "answer": 1,
+      "explanation": "No column in row 2 works, so the problem lies in an earlier choice. The call for row 2 returns `False`, and the row 1 call pops its queen and tries the next column. Only when row 1 runs out does row 0 move.",
+      "wrongNotes": [
+        "Every row needs a queen, so a skipped row can never lead to a full solution.",
+        "",
+        "Backtracking undoes only the latest choice, so it never repeats or loses earlier work.",
+        "One dead end only rules out this pair of early queens, not every arrangement."
+      ],
+      "takeaway": "Dead end? Undo the most recent choice first, not everything."
+    }
+  ]
+}

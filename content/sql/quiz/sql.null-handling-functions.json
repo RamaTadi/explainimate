@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.null-handling-functions",
+  "questions": [
+    {
+      "id": "sql.null-handling-functions.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Dana's `mobile` is `''` (an empty string) and her `landline` is `'22-777'`. What does `COALESCE(mobile, landline, 'none')` return for her?",
+      "options": [
+        "`''`",
+        "`'22-777'`",
+        "`'none'`",
+        "`NULL`"
+      ],
+      "answer": 0,
+      "explanation": "COALESCE reads left to right and returns the first value that is not NULL. An empty string is known text with no characters, so it counts as a value and is returned at once. Using `NULLIF(mobile, '')` first would turn it into NULL and let the landline through.",
+      "wrongNotes": [
+        "",
+        "This assumes COALESCE skips blank text, but an empty string is a real value and only NULL is skipped.",
+        "The last value is used only when every value before it is NULL, which is not the case here.",
+        "COALESCE gives NULL only when all its values are NULL, and the empty string is not NULL."
+      ],
+      "takeaway": "COALESCE skips only NULL; an empty string still counts as an answer."
+    },
+    {
+      "id": "sql.null-handling-functions.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A report computes `sales / visits`, and it crashes when `visits` is 0. Which change gives NULL for those rows instead of an error?",
+      "options": [
+        "`sales / COALESCE(visits, 0)`",
+        "`COALESCE(sales / visits, 0)`",
+        "`sales / NULLIF(visits, 0)`",
+        "`NULLIF(sales, 0) / visits`"
+      ],
+      "answer": 2,
+      "explanation": "`NULLIF(a, b)` returns NULL when the two are equal and `a` otherwise. When visits is 0, the divisor becomes NULL, and dividing by an unknown gives NULL instead of an error. All other rows divide as normal.",
+      "wrongNotes": [
+        "COALESCE replaces NULL with 0, so it can create a division by zero but never prevents one.",
+        "The division runs first and fails, so COALESCE never gets a value to replace.",
+        "",
+        "This guards the wrong number: the divisor is still 0."
+      ],
+      "takeaway": "NULLIF makes a NULL on purpose; COALESCE takes one away."
+    },
+    {
+      "id": "sql.null-handling-functions.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does `COALESCE(bonus, 0)` do for each row?",
+      "options": [
+        "Changes the stored bonus to 0 wherever it is NULL",
+        "Shows the bonus if there is one, and 0 if it is NULL",
+        "Returns NULL when the bonus equals 0",
+        "Returns true if the bonus is NULL and false if not"
+      ],
+      "answer": 1,
+      "explanation": "COALESCE returns the first value in its list that is not NULL. A real bonus comes first and is kept; when it is NULL, the next value, 0, is returned.",
+      "wrongNotes": [
+        "A function in a SELECT only affects the result; the table is untouched.",
+        "",
+        "That is what `NULLIF(bonus, 0)` does, the opposite direction.",
+        "That is the job of `IS NULL`; COALESCE returns a value, not a yes or no."
+      ],
+      "takeaway": "COALESCE is a line of backups: the first one that is not NULL steps forward."
+    }
+  ]
+}

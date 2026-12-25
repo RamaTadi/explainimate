@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "long-running-task",
+      "prompt": "Users upload videos that take minutes to encode. How would you design this so the upload request stays fast, and what must you handle if a worker crashes halfway through a job?",
+      "answer": "Do not encode inside the request: the user would wait minutes, the request could time out, and the web server would be tied up. Instead the web server saves the file, records a job row (status queued), puts a small message with the job id on a job queue, and immediately replies 202 Accepted with the job id. Separate worker processes pull jobs from the queue, mark them processing, do the encoding, store the result and mark them done, then acknowledge the message. The client polls GET /jobs/<id>, which just reads the status row, or receives a notification when it is done. Bursts only lengthen the queue, and you scale by adding workers independently of the web tier. If a worker crashes mid-job it never acknowledged the message, so the queue redelivers it to another worker; the job can therefore run more than once and must be idempotent (for example writing output to a fixed location per job id). Add a retry limit and set aside jobs that keep failing for inspection."
+    }
+  ]
+}

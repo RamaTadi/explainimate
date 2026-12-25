@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.two-d-prefix-sums",
+  "questions": [
+    {
+      "id": "dsa.two-d-prefix-sums.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "With a 2D prefix grid, a query uses: big corner block 50, strip above 12, strip to the left 15, top-left corner 4. What is the rectangle's sum?",
+      "options": [
+        "23",
+        "27",
+        "19",
+        "31"
+      ],
+      "answer": 1,
+      "explanation": "Start with the big block and remove both strips: 50 - 12 - 15 = 23. Both strips contain the top-left corner, so it was subtracted twice. Adding it back once gives 23 + 4 = 27.",
+      "wrongNotes": [
+        "This stops at 50 - 12 - 15, but the corner block was removed twice and must be added back once.",
+        "",
+        "This subtracts the corner a third time instead of adding it back.",
+        "This adds the corner back twice, but it was taken away only one time too many."
+      ],
+      "takeaway": "Big block, minus top, minus left, plus the corner you cut off twice."
+    },
+    {
+      "id": "dsa.two-d-prefix-sums.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does the entry `P[r][c]` hold in a 2D prefix sum grid with an extra row and column of zeros?",
+      "options": [
+        "The sum of row `r` from its first cell up to column `c`",
+        "The sum of row `r` and column `c` added together",
+        "The sum of all cells below `r` and to the right of `c`",
+        "The sum of all cells in rows above `r` and columns left of `c`"
+      ],
+      "answer": 3,
+      "explanation": "Each entry covers the block from the grid's top-left corner: rows `0..r-1` and columns `0..c-1`. The extra zeros mean 'nothing above' and 'nothing to the left', so edge cells need no special case. Any rectangle can then be cut out of these corner blocks.",
+      "wrongNotes": [
+        "That is a 1D prefix sum of one row; the 2D version covers a whole block of rows.",
+        "A cross shape would not let you cut out rectangles; the entry covers a full corner block.",
+        "The block runs from the top-left corner of the grid, not towards the bottom-right.",
+        ""
+      ],
+      "takeaway": "Every entry answers one question: how much is in the block from the top-left corner to here?"
+    },
+    {
+      "id": "dsa.two-d-prefix-sums.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "While building `P`, a programmer writes `P[r+1][c+1] = grid[r][c] + P[r][c+1] + P[r+1][c]`. The totals come out too large. Why?",
+      "options": [
+        "The block above and the block to the left overlap",
+        "The cell `grid[r][c]` is counted in the block above",
+        "The extra row and column of zeros are added in",
+        "The rows were filled before the columns were ready"
+      ],
+      "answer": 0,
+      "explanation": "The block above and the block to the left both contain everything up and to the left of the cell. Adding them counts that shared corner twice. Subtracting `P[r][c]` once removes the extra copy.",
+      "wrongNotes": [
+        "",
+        "The block above stops at the previous row, so it does not contain this cell.",
+        "Adding zeros changes nothing; they are there to avoid special cases at the edges.",
+        "Filling row by row is right, since the entries above and to the left are done by then."
+      ],
+      "takeaway": "Two overlapping blocks count their overlap twice, so take one copy away."
+    },
+    {
+      "id": "dsa.two-d-prefix-sums.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A dashboard asks for thousands of rectangle sums on a grid, and single cells also change between queries. Is a plain 2D prefix sum a good fit?",
+      "options": [
+        "Yes, only one stored total changes when one cell changes",
+        "Yes, queries are O(1), so updates must be O(1) as well",
+        "No, one changed cell makes many stored totals wrong",
+        "No, each query would still loop over the rectangle's cells"
+      ],
+      "answer": 2,
+      "explanation": "Each stored entry is the sum of a whole corner block. Changing a cell changes every block that contains it, which can be most of the grid. Prefix sums pay off when you build once and query many times on data that stays the same.",
+      "wrongNotes": [
+        "Every entry whose block contains that cell is affected, not only the one next to it.",
+        "Fast reading comes from storing sums in advance, and that is exactly what makes changes expensive.",
+        "",
+        "Queries are only four lookups; it is the updates that cause the trouble."
+      ],
+      "takeaway": "Prefix sums are for grids that hold still: build once, ask many times."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "still-running",
+      "prompt": "Follow-up: server B starts again at 16:00 and has not stopped yet. What does the query do with that row? Change it so that running servers count up to a report time of 18:00.",
+      "answer": "The new start is B's last event, so `LEAD` returns NULL. `NULL - at` is NULL, and `SUM` skips it. The total stays 11 hours, with no error.\n\nFill the missing stop with the report time. With events on 1 May 2025:\n\n`SELECT SUM(COALESCE(next_at, TIMESTAMP '2025-05-01 18:00') - at) AS uptime FROM (SELECT status, at, LEAD(at) OVER (PARTITION BY server ORDER BY at) AS next_at FROM server_log) AS paired WHERE status = 'start';`\n\n`COALESCE` takes the first value that is not NULL, so the open run counts as 18:00 - 16:00 = 2 hours. The total is **13:00:00**. In a live report, use the current time instead of a fixed one."
+    }
+  ]
+}

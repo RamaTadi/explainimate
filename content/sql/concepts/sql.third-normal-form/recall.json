@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "zip-decides-city",
+      "prompt": "`customers(id, name, zip, city)` has key `id`, and every zip belongs to exactly one city. Why is this table not in 3NF, what can go wrong, and how do you fix it? In one sentence, what does BCNF add?",
+      "answer": "3NF requires every non-key column to depend on the key and on nothing but the key. Here id decides zip, but city is decided by zip, a non-key column: id → zip → city is a transitive dependency. So the fact \"411001 is Pune\" is repeated in every row of a customer in that zip. The copies can disagree: nothing stops a new row saying 411001 is Mumbai, and changing a city means updating many rows. The fix is to move the dependency into its own table: zips(zip, city) with zip as its key, and customers(id, name, zip). Each zip's city is now stored once, a contradicting second row is rejected by the key, and a join on zip brings the city back. BCNF (Boyce-Codd normal form) is stricter: every column that decides another must itself be a key, which also catches an ordinary column that decides part of the key, such as tutor deciding course in lessons(student, course, tutor)."
+    }
+  ]
+}

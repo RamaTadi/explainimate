@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: characters arrive **one at a time**. After each one, report the first character that is unique so far.",
+      "answer": "Keep the counts and a queue of characters that might still be unique, in arrival order. Remove characters from the front once they have repeated:\n\n```python\nfrom collections import Counter, deque\n\ndef first_unique_stream(chars):\n    counts, waiting = Counter(), deque()\n    for ch in chars:\n        counts[ch] += 1\n        waiting.append(ch)\n        while waiting and counts[waiting[0]] > 1:\n            waiting.popleft()\n        yield waiting[0] if waiting else None\n\nprint(list(first_unique_stream(\"coconut\")))\n# ['c', 'c', 'o', None, 'n', 'n', 'n']\n```\n\nA count never goes down, so a character that has repeated can be thrown away for good. Each character enters and leaves the queue at most once, so the whole stream costs O(n), or O(1) per character on average."
+    }
+  ]
+}

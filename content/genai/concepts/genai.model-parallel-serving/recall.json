@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "mp-serve-70b",
+      "prompt": "How do you serve a 70B model that does not fit on one GPU, and what is the difference between tensor and pipeline parallelism?",
+      "answer": "At 16-bit a 70B model's weights take 70 billion × 2 bytes = 140 GB, more than one GPU holds (say 80 GB), so the model is split across GPUs. Pipeline parallelism splits by depth: GPU 1 holds layers 1–40, GPU 2 holds layers 41–80; a token's activations (the numbers passed from layer to layer) are computed on GPU 1 and handed once to GPU 2. Communication is small, so it works even across servers, but with a single request the GPUs take turns and one sits idle; it needs many requests in flight to keep every stage busy, and it does not make one request faster. Tensor parallelism splits by width: every layer's weight matrices are cut into slices, each GPU holds a slice of every layer and computes its part of the same token at the same time, then the GPUs combine their partial results after each layer. That makes each token faster and uses all GPUs on every token, but it needs a fast exchange many times per token, so it is used among GPUs in one server joined by fast links. Common practice: tensor parallel inside a server, pipeline parallel across servers. Before splitting at all, quantization can shrink the model (70B at 4-bit is about 35 GB) so it fits on fewer GPUs, and the KV cache needs room too."
+    }
+  ]
+}

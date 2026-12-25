@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.efs",
+  "questions": [
+    {
+      "id": "aws.efs.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Three Linux web servers in different AZs must read and write the same folder of uploads. What fits?",
+      "options": [
+        "One EBS volume, attached to all three servers",
+        "Three EBS volumes, as they copy each other",
+        "An instance store, as it is a very fast disk",
+        "EFS, as many servers can mount it at once"
+      ],
+      "answer": 3,
+      "explanation": "EFS is a shared file system reached over the network. Each server mounts it and sees one and the same folder, whichever AZ it is in. A file written by one is visible to all.",
+      "wrongNotes": [
+        "A volume normally attaches to one instance, and only within its own AZ.",
+        "Separate volumes do not stay in step with each other.",
+        "That disk is inside one host and cannot be shared with others.",
+        ""
+      ],
+      "takeaway": "EBS is a private drive; EFS is the shared office folder."
+    },
+    {
+      "id": "aws.efs.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why should a database's own disk normally be on EBS rather than EFS?",
+      "options": [
+        "EFS loses its files when an instance stops",
+        "EFS has higher latency than an EBS volume",
+        "EFS has a fixed size that must be planned",
+        "EFS can be mounted by only one instance"
+      ],
+      "answer": 1,
+      "explanation": "Databases make many small reads and writes and wait for each one. EFS sends them over the network to shared storage in several AZs, which takes longer than an EBS volume. Sharing brings no benefit when only one server uses the disk.",
+      "wrongNotes": [
+        "EFS data is stored across several AZs and does not depend on an instance.",
+        "",
+        "EFS grows and shrinks by itself; it is EBS where you choose the size.",
+        "Many instances can mount EFS, which is its main purpose."
+      ],
+      "takeaway": "Sharing costs speed: don't pay for it if nobody shares."
+    },
+    {
+      "id": "aws.efs.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Your EFS folder holds 50 GB, and users add another 200 GB. What do you have to do?",
+      "options": [
+        "Resize the file system first, or else the new files are refused",
+        "Create a second file system and split the files between the two",
+        "Nothing, as it grows by itself and you pay for what is stored",
+        "Stop the servers, extend the folder, and mount it again on each"
+      ],
+      "answer": 2,
+      "explanation": "With EFS you never choose a size. It grows as files are added and shrinks as they are deleted. You are billed for what is stored rather than for reserved space.",
+      "wrongNotes": [
+        "EFS has no size setting that could fill up in this way.",
+        "One file system can keep growing, so there is no need to split it.",
+        "",
+        "Growth happens while the servers use it, with no unmounting."
+      ],
+      "takeaway": "EBS: buy a box. EFS: a bag that stretches."
+    },
+    {
+      "id": "aws.efs.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A website serves millions of images to browsers over HTTP. A colleague suggests EFS. What is usually the better choice?",
+      "options": [
+        "S3, as files are fetched by key over HTTP at lower cost",
+        "EFS, as only a real folder can hold millions of images",
+        "EBS, as one fast disk can serve all the visitors at once",
+        "S3, as it can be mounted by Linux servers just like a disk"
+      ],
+      "answer": 0,
+      "explanation": "EFS is worth its cost when software expects a real shared folder. Browsers just need to fetch each image by its address. S3 does that directly over HTTP, usually cheaper and with less to manage.",
+      "wrongNotes": [
+        "",
+        "S3 handles huge numbers of files well without being a folder.",
+        "A single volume ties all the images to one server in one AZ.",
+        "The reason to pick S3 here is HTTP access by key, not acting as a mounted disk."
+      ],
+      "takeaway": "Folder for programs: EFS. Files for browsers: S3."
+    }
+  ]
+}

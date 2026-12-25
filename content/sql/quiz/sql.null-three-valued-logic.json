@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.null-three-valued-logic",
+  "questions": [
+    {
+      "id": "sql.null-three-valued-logic.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Bonuses are Asha 0, Ben NULL, Chen 500. Who does `WHERE bonus <> 0` return?",
+      "options": [
+        "Ben and Chen",
+        "Ben only",
+        "Nobody, because the column has a NULL",
+        "Chen only"
+      ],
+      "answer": 3,
+      "explanation": "For Ben, `NULL <> 0` is UNKNOWN, because the missing bonus might or might not be 0. WHERE keeps only TRUE rows, so it drops UNKNOWN just like FALSE. Add `OR bonus IS NULL` to include Ben.",
+      "wrongNotes": [
+        "NULL is not known to be different from 0, so Ben's test is UNKNOWN and he is dropped.",
+        "Chen's 500 is clearly not 0, so Chen passes, and Ben's unknown value does not.",
+        "A NULL affects only its own row; Chen's row is still judged normally.",
+        ""
+      ],
+      "takeaway": "WHERE keeps only TRUE, so \"not equal\" quietly loses the NULL rows."
+    },
+    {
+      "id": "sql.null-three-valued-logic.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the result of `NULL = NULL` in SQL?",
+      "options": [
+        "TRUE",
+        "UNKNOWN",
+        "FALSE",
+        "A type error"
+      ],
+      "answer": 1,
+      "explanation": "NULL means \"unknown\". Two unknown values might be the same or might not, so the honest answer is a third value, UNKNOWN. That is why SQL has `IS NULL` for testing missing values.",
+      "wrongNotes": [
+        "In many languages two empty values are equal, but SQL asks whether two unknown values match, and nobody can say.",
+        "",
+        "FALSE would mean they surely differ, and that is not known either.",
+        "The comparison is allowed; it just cannot give a definite answer."
+      ],
+      "takeaway": "Are two sealed envelopes equal? You can't say, and neither can SQL."
+    },
+    {
+      "id": "sql.null-three-valued-logic.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "For one row, `a = 1` is FALSE and `b = 2` is UNKNOWN because `b` is NULL. What is `a = 1 AND b = 2`?",
+      "options": [
+        "UNKNOWN",
+        "TRUE",
+        "FALSE",
+        "NULL, which counts as TRUE here"
+      ],
+      "answer": 2,
+      "explanation": "Ask whether the unknown part could change the answer. AND is false as soon as one side is false, whatever the other side is, so the result is FALSE. In the same way, `TRUE OR UNKNOWN` is TRUE.",
+      "wrongNotes": [
+        "It seems that one unknown part must spoil the answer, but no value of `b` could make this AND true.",
+        "AND needs both parts to be true, and one part is definitely false.",
+        "",
+        "An unknown result never counts as TRUE, and here the answer is not even unknown."
+      ],
+      "takeaway": "Ask: could the unknown change the answer? If not, the answer is already settled."
+    },
+    {
+      "id": "sql.null-three-valued-logic.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A report adds the people from `WHERE bonus = 0` to the people from `WHERE bonus <> 0`, but the total is smaller than the table. Why?",
+      "options": [
+        "Rows with a NULL bonus are in neither list",
+        "Rows with a bonus of 0 are in neither list",
+        "Rows with equal bonuses are counted only once",
+        "Rows with a negative bonus are in neither list"
+      ],
+      "answer": 0,
+      "explanation": "For a NULL bonus, both `= 0` and `<> 0` give UNKNOWN, and WHERE drops UNKNOWN rows. So those people disappear from both lists without any error. A third condition, `bonus IS NULL`, finds them.",
+      "wrongNotes": [
+        "",
+        "Zero is a known value, so those rows clearly match the first condition.",
+        "WHERE judges each row separately and never removes repeats.",
+        "A negative number is known to differ from 0, so it matches the second condition."
+      ],
+      "takeaway": "\"Equal\" plus \"not equal\" is not everyone: NULL rows fall through the gap."
+    }
+  ]
+}

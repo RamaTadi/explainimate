@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.sweep-line",
+  "questions": [
+    {
+      "id": "dsa.sweep-line.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Meetings run at `[9, 11]`, `[10, 12]`, `[11, 13]`. A meeting ending at 11 frees its room for one starting at 11. How many rooms are needed?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "explanation": "Sweep the events with a counter: +1 at 9, +1 at 10, then at 11 one ends (-1) and one starts (+1), and so on. The counter goes 1, 2, 1, 2, 1, 0. Its peak is 2, and that is the most meetings running at one moment.",
+      "wrongNotes": [
+        "The first two meetings overlap between 10 and 11, so one room cannot hold both.",
+        "",
+        "This gives every meeting its own room, but the third can reuse the room freed at 11.",
+        "This counts moments or events instead of meetings; you never need more rooms than meetings."
+      ],
+      "takeaway": "Rooms needed = the busiest moment, not the number of meetings."
+    },
+    {
+      "id": "dsa.sweep-line.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A sweep-line solution reports 2 rooms for `[1, 6]` and `[6, 9]`, though the second meeting may reuse the first room at 6. What is the likely bug?",
+      "options": [
+        "It forgets to add an event for each meeting's end",
+        "It sorts the events by time instead of by length",
+        "It checks the counter only at events, not between them",
+        "At time 6 it handles the start before the end"
+      ],
+      "answer": 3,
+      "explanation": "Both events happen at time 6. If the +1 is processed first, the counter briefly reaches 2, as if the meetings overlapped. Processing the -1 first frees the room, so the counter goes 1, 0, 1 and the answer is 1. Sorting pairs `(time, change)` does this automatically, because -1 sorts before +1.",
+      "wrongNotes": [
+        "Without end events the counter would never fall, which would break far more than touching meetings.",
+        "Sorting by time is right: the line has to move through the moments in order.",
+        "Nothing changes between events, so checking only at events misses nothing.",
+        ""
+      ],
+      "takeaway": "At a tie, let people leave the room before the next group walks in."
+    },
+    {
+      "id": "dsa.sweep-line.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "You could check the number of active meetings at every single minute of the day. Why is it enough to check only at the starts and ends?",
+      "options": [
+        "The count cannot change between two neighbouring events",
+        "Every meeting has the same length once events are sorted",
+        "The busiest moment is always at the last start of the day",
+        "Minutes between events never have any active meeting"
+      ],
+      "answer": 0,
+      "explanation": "The number of active meetings rises only at a start and falls only at an end. Between two events it stays the same, so any minute in the gap would repeat a count you already saw. That is why 2n events are enough, however long the timeline is.",
+      "wrongNotes": [
+        "",
+        "Sorting only orders the events by time; meetings can still have any length.",
+        "The peak can come at any start, so the maximum must be tracked during the whole sweep.",
+        "Meetings can be running between events; it is the number of them that stays fixed."
+      ],
+      "takeaway": "If nothing starts and nothing ends, the count stays put, so only look at the events."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "deadlock",
+      "prompt": "What is a deadlock? Give a two-lock example that deadlocks, explain step by step how it gets stuck, and say how to prevent it.",
+      "answer": "A deadlock is a situation where a set of threads each hold a resource that another thread in the set is waiting for, so they wait for each other in a cycle and none can ever continue. The program hangs without an error. Example: thread T1 does with lock_a: with lock_b: transfer(), and thread T2 does with lock_b: with lock_a: transfer(). If T1 takes lock_a, then the scheduler switches and T2 takes lock_b, then T1 blocks waiting for lock_b (still holding lock_a) and T2 blocks waiting for lock_a (still holding lock_b). T1 waits for T2 and T2 waits for T1: a cycle, and neither reaches the code that would release its lock. It depends on timing, so it may only show up occasionally. Deadlock requires four conditions at once: mutual exclusion (a lock has one owner), hold and wait (threads keep locks while waiting for more), no preemption (locks cannot be taken away) and circular wait. Breaking any one prevents it. The usual fix is a global lock order: every thread acquires lock_a before lock_b, so the thread that loses the race for lock_a holds nothing while waiting and no cycle can form. Other options are acquiring with a timeout and backing off, or taking all needed locks at once."
+    }
+  ]
+}

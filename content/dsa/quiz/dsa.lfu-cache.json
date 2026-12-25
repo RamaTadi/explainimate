@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.lfu-cache",
+  "questions": [
+    {
+      "id": "dsa.lfu-cache.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A full LFU cache holds a (used 5 times, not recently) and b (used 2 times, just now). A new key arrives. Which key is evicted?",
+      "options": [
+        "b, as it has been used fewer times",
+        "a, as it was used longest ago",
+        "Neither, as both were used more than once",
+        "The new key, as its count is the lowest"
+      ],
+      "answer": 0,
+      "explanation": "LFU stands for least frequently used, so the smallest use count loses. Here b has 2 uses against 5 for a, so b goes, even though it was touched a moment ago. Recency matters only when counts are tied.",
+      "wrongNotes": [
+        "",
+        "That is the rule of an LRU cache; LFU looks at the count first.",
+        "The capacity is fixed, so one key must always leave when the cache is full.",
+        "The eviction happens before the new key goes in, so the new key is not a candidate."
+      ],
+      "takeaway": "LRU asks 'how long ago?'; LFU asks 'how often?'."
+    },
+    {
+      "id": "dsa.lfu-cache.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "In an O(1) LFU cache, two keys share the lowest use count. How does the design find the right one to evict without a search?",
+      "options": [
+        "Each key stores a clock time, and these are compared",
+        "The hash map returns the oldest key first",
+        "Each count's bucket is kept in order of use",
+        "Either of them may go, as their counts are equal"
+      ],
+      "answer": 2,
+      "explanation": "Keys with the same count live in one bucket, which works like a small LRU list. A key is added at the newest end when it arrives in the bucket, so the oldest one always sits at the back. `min_freq` says which bucket to open, and the back item is evicted.",
+      "wrongNotes": [
+        "Comparing times would mean scanning the bucket, which is not O(1).",
+        "A hash map finds a given key; it does not know which one was used longest ago.",
+        "",
+        "LFU has a rule for ties: the least recently used of them goes."
+      ],
+      "takeaway": "An LFU cache is a row of small LRU lists, one for each count."
+    },
+    {
+      "id": "dsa.lfu-cache.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "After inserting a brand new key, an LFU cache forgets to reset `min_freq` to 1. It was 4 before. What can happen at the next eviction?",
+      "options": [
+        "The cache grows past its capacity, as nothing is evicted",
+        "A key used 4 times goes, although the new key was used once",
+        "The new key goes, as it is the only one in bucket 1",
+        "All the counts go back to 1, and the history is lost"
+      ],
+      "answer": 1,
+      "explanation": "`min_freq` tells the cache which bucket to evict from. A new key starts with count 1, and no key can have a lower count, so the minimum must become 1. If it stays at 4, the cache looks in the wrong bucket and removes a more popular key.",
+      "wrongNotes": [
+        "Something is still evicted from bucket 4; it is just the wrong key.",
+        "",
+        "That would be correct, but `min_freq` still points to bucket 4.",
+        "`min_freq` is only a pointer to a bucket; the keys' counts do not change."
+      ],
+      "takeaway": "A newcomer always starts at one, so the minimum does too."
+    }
+  ]
+}

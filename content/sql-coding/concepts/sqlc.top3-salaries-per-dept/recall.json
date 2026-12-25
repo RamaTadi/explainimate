@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "departments-without-employees",
+      "prompt": "Follow-up: the data is now in two tables, `departments(id, dept_name)` and `emp(name, dept_id, salary)`. Show the top three salary levels per department, and also show departments that have **no employees**. Where do you put the `rnk <= 3` test, and why?",
+      "answer": "Rank inside `emp`, then `LEFT JOIN` from `departments`, with the rank test in the `ON` clause:\n\n`SELECT d.dept_name, r.name, r.salary FROM departments d LEFT JOIN (SELECT dept_id, name, salary, DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk FROM emp) AS r ON r.dept_id = d.id AND r.rnk <= 3 ORDER BY d.dept_name, r.salary DESC, r.name;`\n\n`LEFT JOIN` keeps every department. An empty one, such as HR, appears once with NULL for name and salary.\n\nThe test must be in `ON`, not `WHERE`. For HR, `rnk` is NULL, and `NULL <= 3` is not true, so `WHERE r.rnk <= 3` would remove the HR row and undo the `LEFT JOIN`."
+    }
+  ]
+}

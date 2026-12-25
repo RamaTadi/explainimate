@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "imbalanced-data",
+      "prompt": "Your fraud dataset is 1% fraud and the model shows 99% accuracy. What is probably wrong, and how do you handle the imbalance?",
+      "answer": "99% is exactly what predicting 'not fraud' for every row scores, so the model may catch no fraud at all. It happens because training minimises a loss where every row counts equally: fraud rows are only 1% of it, so the cheapest solution is to ignore them (catching a few would cost more false alarms than it saves). Handle it in three layers. (1) **Measure correctly**: recall, precision, F1 and the precision-recall curve (or PR-AUC) instead of accuracy, on stratified splits that keep the real 1% rate. (2) **Make the rare class count more** in training: **class weights** (e.g. 'balanced', weight inversely proportional to class frequency, so the 1% weighs as much as the 99%), **oversampling** the rare class (copies or **SMOTE**, which creates synthetic points between rare neighbours), or **undersampling** the common class; resample only the training data, never validation or test. (3) **Tune the decision threshold** on validation data to the precision-recall trade-off the business needs, such as reviewer capacity versus the cost of missed fraud. Also consider better features and collecting more rare examples."
+    }
+  ]
+}

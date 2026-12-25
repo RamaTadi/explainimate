@@ -1,0 +1,46 @@
+{
+  "id": "think.retrievalbased-assistant-gives-wrong-answers",
+  "title": "Wrong answers from a retrieval assistant: retrieval or generation?",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 4,
+  "tags": [
+    "rag",
+    "debugging",
+    "llm-applications"
+  ],
+  "type": "experience",
+  "prompt": "A retrieval-based assistant gives wrong answers. **How do you work out whether retrieval or generation is at fault?**\n\n(Such an assistant first retrieves relevant documents, then an LLM writes an answer from them.)",
+  "modelAnswer": "**Look at what was retrieved for the failing questions: if the right information was not in the retrieved text, retrieval failed; if it was there and the answer still went wrong, generation failed.**\n\n1. **Collect failing examples** and for each log the question, retrieved passages, and final answer.\n2. **Find the true answer's source.** Does a document containing the correct information exist in your collection at all? If not, it is a content gap.\n3. **Check retrieval:** was a passage with the answer in the top results? Measure this over a set of questions (\"hit rate\"). If not, causes include poor chunking (answers split across pieces), weak search, wrong filters or outdated indexes.\n4. **Check generation, given good passages:** manually give the model the correct passages and see if it answers correctly. If still wrong, the prompt, model limits, too much irrelevant text, or ignoring the context are likely.\n5. **Check for conflict:** old and new documents disagreeing.\n6. **Fix the right part:** improve chunking, search or content for retrieval; tighten instructions, reduce noise, or require quoting sources for generation.\n\n**Example (generic):** Asked about a refund window, the assistant says 14 days. The retrieved text shows the old policy page; the new page was never indexed. That is a retrieval/content issue, not a writing one.\n\n**Caveat:** failures often combine both, so separate test sets for each stage help.\n\n**Template (fill the blanks from your own work):** \"The situation was ___. The risk I saw was ___. I did ___ first because ___. The result was ___, and I would now change ___.\"",
+  "interviewerIsTesting": "Can you isolate the failing stage of a pipeline with evidence instead of guessing or just changing prompts.",
+  "weakAnswers": [
+    {
+      "answer": "\"Rewrite the prompt until it works.\"",
+      "whyWrong": "If the right text was never retrieved, no prompt can fix it."
+    },
+    {
+      "answer": "\"Switch to a bigger model.\"",
+      "whyWrong": "A costly guess that does nothing if retrieval returns the wrong documents."
+    },
+    {
+      "answer": "\"The AI hallucinated; nothing to do.\"",
+      "whyWrong": "Hallucination has diagnosable causes, and the retrieved text shows which."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What is a hit rate here?",
+      "a": "The share of test questions where a passage with the correct information appears in the retrieved results."
+    },
+    {
+      "q": "How would you reduce answers invented beyond the sources?",
+      "a": "Tell the model to answer only from the passages, show citations, and say \"not found\" otherwise."
+    },
+    {
+      "q": "Why does chunk size matter?",
+      "a": "Too small and the answer is split; too large and noise crowds out the useful part."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ranks-without-window-functions",
+      "prompt": "Follow-up: produce the `RANK` and `DENSE_RANK` columns for `reps(name, sales)` **without** window functions. Names are unique.",
+      "answer": "Use the meaning of each rank: join every person to the people with higher sales, and count.\n\n`SELECT r.name, r.sales, 1 + COUNT(h.name) AS rnk, 1 + COUNT(DISTINCT h.sales) AS dense_rnk FROM reps AS r LEFT JOIN reps AS h ON h.sales > r.sales GROUP BY r.name, r.sales ORDER BY r.sales DESC, r.name;`\n\n`COUNT(h.name)` counts the **people** ahead, which gives `RANK`. `COUNT(DISTINCT h.sales)` counts the **different amounts** ahead, which gives `DENSE_RANK`. The `LEFT JOIN` keeps Ana, who has nobody ahead: both counts are 0, so both ranks are 1.\n\nIt compares every row with every other row, so it is much slower than window functions on a big table."
+    }
+  ]
+}

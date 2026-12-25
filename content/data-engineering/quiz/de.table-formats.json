@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.table-formats",
+  "questions": [
+    {
+      "id": "de.table-formats.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What do Delta Lake, Iceberg and Hudi add to a folder of Parquet files?",
+      "options": [
+        "A faster file type that replaces Parquet",
+        "A database server that holds all the rows",
+        "A log of which files make up each version",
+        "A second copy of every file as a backup"
+      ],
+      "answer": 2,
+      "explanation": "In a plain folder, the table is simply 'every file that is there'. A table format keeps a log that says exactly which files count. Readers follow the log, so changes, versions and clean-up become controlled.",
+      "wrongNotes": [
+        "The data files usually stay Parquet; what is new is stored beside them.",
+        "The rows stay in the files; there is no server that must own them.",
+        "",
+        "Old versions come from kept files and a log, not from copying everything."
+      ],
+      "takeaway": "The folder holds the files; the log says which ones are the table."
+    },
+    {
+      "id": "de.table-formats.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A plain Parquet folder has 2 files of 100 rows each. A job should add 3 more such files but crashes after writing 2. How many rows do readers count?",
+      "options": [
+        "They count 400 rows",
+        "They count 200 rows",
+        "They count 500 rows",
+        "They count 0 rows"
+      ],
+      "answer": 0,
+      "explanation": "With a plain folder, readers take every file they find: 2 old and 2 new, so 400 rows. This is neither the old state nor the finished one. A log would keep the 2 new files out of sight, because the write was never committed.",
+      "wrongNotes": [
+        "",
+        "That is what a table format gives, as uncommitted files stay hidden.",
+        "The fifth file was never written, so its rows do not exist.",
+        "The crash does not harm the files that are already in the folder."
+      ],
+      "takeaway": "In a plain folder, half a write is fully visible."
+    },
+    {
+      "id": "de.table-formats.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "The same crash happens on an Iceberg table: new files are written, but the job dies before committing. What do readers see?",
+      "options": [
+        "The previous version plus the new files",
+        "An error until the job is run again",
+        "An empty table until the clean-up is done",
+        "The previous version, unchanged"
+      ],
+      "answer": 3,
+      "explanation": "The commit, a single new log entry, is what makes files part of the table. Without it, the new files are orphans that nobody reads. A cleanup job deletes them later.",
+      "wrongNotes": [
+        "Readers open only the files listed in the log, and these were never listed.",
+        "The last committed version is complete, so reading works as usual.",
+        "Clean-up only deletes the stray files; the good ones are still listed.",
+        ""
+      ],
+      "takeaway": "Not in the log? Then it did not happen."
+    },
+    {
+      "id": "de.table-formats.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "How does a table format delete a few rows that sit inside a large Parquet file?",
+      "options": [
+        "Open the file and blank out the rows in place",
+        "Write a new file without them, then commit the swap",
+        "Delete the whole file from the folder at once",
+        "Add a log note that asks each reader to skip them"
+      ],
+      "answer": 1,
+      "explanation": "The affected file is rewritten with only the rows to keep. One log entry then takes the old file out and puts the new one in. Readers see either the table before the delete or after it, never between.",
+      "wrongNotes": [
+        "Data files are not edited in place, and readers could catch it half done.",
+        "",
+        "The other rows in the file would be lost along with the unwanted ones.",
+        "The approach here is to rewrite the affected files, so readers need no extra rule."
+      ],
+      "takeaway": "Never edit, always replace, and swap in one commit."
+    }
+  ]
+}

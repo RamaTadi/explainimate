@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "clustering-skipping",
+      "prompt": "Why does sorting or clustering data inside files make filters faster, what does Z-ordering add, and how is clustering different from partitioning?",
+      "answer": "Columnar files such as Parquet store the minimum and maximum of each column per file (and per row group). A filter like customer_id BETWEEN 400 AND 450 can skip any file whose min/max range cannot contain matching values. If rows are written in arrival order, every file covers almost the whole range of values, so every range overlaps the filter and nothing is skipped. Sorting by customer_id before writing gives each file a narrow, non-overlapping range (1-250, 251-500, ...), so the filter overlaps one file and the rest are skipped. A single sort only helps that column: other columns still span their full range in every file. Z-ordering (multi-column clustering) mixes several columns into one sort order so rows close in all of them share a file; each file covers a small box of every column, so filters on any of them skip a good share of files, though less than a pure sort on one column. Partitioning splits data into folders by a low-cardinality column such as date and prunes exactly by folder; clustering orders rows within a partition's files for high-cardinality columns and relies on min/max statistics. They are combined, and clustering costs a rewrite, usually during compaction, and must be redone as new unsorted data arrives."
+    }
+  ]
+}

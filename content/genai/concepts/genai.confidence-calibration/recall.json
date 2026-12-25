@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "token-prob-confidence",
+      "prompt": "Are an LLM's token probabilities a reliable confidence signal? How would you check, and how would you detect likely hallucinations in practice?",
+      "answer": "Only partly. The probability the model gave its answer tokens (for example 0.95 for the option \"B\") is a useful rough signal, and low probability on a key token often marks a guess. But it is not reliable on its own: (1) models tuned to be helpful chat assistants are often overconfident, so answers scored 0.9 can be right far less than 90% of the time; (2) the probability rates a particular wording, not the fact, so a true fact that can be phrased many ways can get low probability per wording, and for long answers there is no single number; (3) a confidence the model states in words (\"I'm 90% sure\") is just more generated text, not a measurement. To check: collect questions with known answers, record the model's confidence for each, group them into bins by confidence, and plot each bin's average confidence against its actual accuracy (a reliability plot). A calibrated model lies on the diagonal; points below it mean overconfidence. If needed, recalibrate on held-out data. To detect likely hallucinations in practice, combine signals: low probability on key tokens such as names, numbers and dates; disagreement when the same question is sampled several times (consistent answers are more likely true, scattered ones suggest a guess); and checking claims against retrieved sources. Flag low-confidence answers for review or answer \"I don't know\"."
+    }
+  ]
+}

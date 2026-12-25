@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.data-lineage",
+  "questions": [
+    {
+      "id": "de.data-lineage.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "The app team wants to rename a column in a source table. Which use of data lineage tells you what will break?",
+      "options": [
+        "Tracing upstream from that column",
+        "Tracing downstream from that column",
+        "Tracing upstream from each dashboard",
+        "Counting the rows in that table"
+      ],
+      "answer": 1,
+      "explanation": "Lineage is a map with arrows from each source to whatever uses it. Following the arrows forward from the column lists each table, report and export that depends on it. This is called impact analysis, and it is done before the change.",
+      "wrongNotes": [
+        "Upstream shows where the column comes from, not who depends on it.",
+        "",
+        "It could work after checking them all, but starting at the column answers it directly.",
+        "A row count says nothing about who reads the column."
+      ],
+      "takeaway": "Before a change look downstream; after a wrong number look upstream."
+    },
+    {
+      "id": "de.data-lineage.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A revenue dashboard shows a wrong number this morning. How does lineage help you find the cause?",
+      "options": [
+        "It shows which rows in the table have wrong values",
+        "It corrects the number by running the jobs again",
+        "It shows which tables and sources feed that number",
+        "It shows who has looked at the dashboard today"
+      ],
+      "answer": 2,
+      "explanation": "Starting at the dashboard, you follow the arrows backwards: the table it reads, the job that built it, and the raw tables that job used. Instead of guessing among all tables, you check just the few on that path.",
+      "wrongNotes": [
+        "Lineage maps connections; finding bad rows is the job of data checks.",
+        "Lineage is a map and does not run or repair anything.",
+        "",
+        "Access records come from an audit log, not from lineage."
+      ],
+      "takeaway": "Follow the river back to where the water turned muddy."
+    },
+    {
+      "id": "de.data-lineage.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "What does column-level lineage tell you that table-level lineage does not?",
+      "options": [
+        "Which tables are read by a particular job",
+        "Which team is the owner of a particular table",
+        "Which rows were changed by a particular job",
+        "Which reports use one particular column"
+      ],
+      "answer": 3,
+      "explanation": "Table-level lineage says only that a report reads `raw_orders`. If one column there is renamed, every report on that table looks affected. Column-level lineage shows that only the revenue figure uses `amount_cents`, so you warn the right people.",
+      "wrongNotes": [
+        "Table-level lineage already shows this from the job's inputs.",
+        "Ownership is kept in the data catalog, not in either kind of lineage.",
+        "Both kinds describe the flow between tables or columns, not single rows.",
+        ""
+      ],
+      "takeaway": "Table level says who might break; column level says who will."
+    }
+  ]
+}

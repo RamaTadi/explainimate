@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.deque",
+  "questions": [
+    {
+      "id": "dsa.deque.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What does this code print?\n```python\nd = deque([3, 5])\nd.appendleft(1)\nd.append(7)\nd.popleft()\nprint(list(d))\n```",
+      "options": [
+        "`[1, 3, 5]`",
+        "`[5, 7]`",
+        "`[3, 5, 7]`",
+        "`[3, 5, 1]`"
+      ],
+      "answer": 2,
+      "explanation": "`appendleft(1)` puts 1 at the left and `append(7)` puts 7 at the right, giving 1, 3, 5, 7. `popleft` then removes the leftmost item, which is 1. A deque can add and remove at both ends, so always ask which end each call touches.",
+      "wrongNotes": [
+        "This removes the 7, but `popleft` takes from the left end; plain `pop` takes from the right.",
+        "This assumes 3 was still at the front, but `appendleft(1)` had put 1 there, so 1 is what leaves.",
+        "",
+        "This treats `appendleft` like a normal append, but it adds on the left, not the right."
+      ],
+      "takeaway": "No suffix means the right end; `left` in the name means the left end."
+    },
+    {
+      "id": "dsa.deque.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why is `lst.pop(0)` slow on a long Python list, while `d.popleft()` on a deque is fast?",
+      "options": [
+        "The list shifts every remaining item one slot left; the deque just moves its left handle",
+        "The list searches for the value to remove; the deque already knows the value",
+        "The list copies itself into a bigger block; the deque never needs more memory",
+        "The list walks from the last item to the first; the deque starts at the front"
+      ],
+      "answer": 0,
+      "explanation": "A list keeps its items in consecutive slots starting at index 0, so an empty front slot must be filled by moving everything left: n − 1 moves, O(n). A deque keeps a direct handle on each end. Removing from the left only moves that handle, which is O(1).",
+      "wrongNotes": [
+        "",
+        "`pop(0)` is given a position, not a value, so nothing is searched; the cost comes from closing the gap.",
+        "Growing happens on adding, not removing; here the cost is moving the items that stay.",
+        "A list reaches index 0 in one jump; it is what happens after the removal that costs O(n)."
+      ],
+      "takeaway": "List front removal: everyone in the row shuffles up. Deque: just move the 'start here' sign."
+    },
+    {
+      "id": "dsa.deque.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You need a first-in, first-out queue built on a deque. New items are added with `append`. Which call should take the next item out?",
+      "options": [
+        "`pop()`",
+        "`popleft()`",
+        "`appendleft()`",
+        "`pop()` then `append()`"
+      ],
+      "answer": 1,
+      "explanation": "`append` adds on the right, so the oldest item is always at the left end. First in, first out means the oldest leaves first, so you remove from the left with `popleft`. Adding and removing at the same end would give last in, first out: a stack.",
+      "wrongNotes": [
+        "This is tempting because it pairs with `append` on a list, but it returns the newest item, which makes a stack.",
+        "",
+        "This works on the left end, but it adds an item instead of removing one.",
+        "This removes the newest item and puts it straight back, so the oldest item never leaves."
+      ],
+      "takeaway": "Same end in and out is a stack; opposite ends is a queue."
+    },
+    {
+      "id": "dsa.deque.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A program mostly reads items at random positions in the middle of a long sequence and rarely touches the ends. Is a deque a good replacement for a list?",
+      "options": [
+        "Yes, a deque makes every operation O(1), including the middle",
+        "No, a deque cannot hold more than a few items at once",
+        "Yes, a deque stores items in consecutive slots just like a list",
+        "No, reaching the middle of a deque is slower than indexing a list"
+      ],
+      "answer": 3,
+      "explanation": "A list's items sit in consecutive slots, so any index is one jump. A deque is built like a chain of linked blocks with a handle on each end, so getting to the middle means moving along the chain. It wins only when the work happens at the ends.",
+      "wrongNotes": [
+        "The O(1) promise covers only the two ends, not items in the middle.",
+        "A deque can grow very long; 'keeps the last few items' is just one way people use it.",
+        "A deque is built like a chain of linked blocks, which is why it cannot jump straight to a position.",
+        ""
+      ],
+      "takeaway": "Deque for the ends, list for the middle."
+    }
+  ]
+}

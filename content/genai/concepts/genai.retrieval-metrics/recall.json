@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "measure-retrieval",
+      "prompt": "How do you measure whether the retrieval step of a RAG system works? Define recall@k, precision@k and MRR, and say which matters most for RAG and why.",
+      "answer": "**Set-up:** build a test set of real questions, each labelled with its **gold** chunks (the chunks that contain the answer). Run retrieval on each question and score the ranked list. This isolates retrieval from generation.\n\n- **recall@k** = gold chunks found in the top k ÷ all gold chunks for that question. Example: gold = {d3, d7}, ranking d1, d3, d5, d8, d7 → recall@3 = 1/2 = 0.5, recall@5 = 2/2 = 1.0.\n- **precision@k** = gold chunks in the top k ÷ k. Same example: precision@3 = 1/3 ≈ 0.33, precision@5 = 2/5 = 0.4. As k grows, recall can only rise while precision usually falls.\n- **MRR (mean reciprocal rank)** = the average over questions of 1/rank of the **first** gold chunk (0 if none is found). First gold at ranks 2, 1 and 4 → (1/2 + 1 + 1/4) / 3 ≈ 0.58. It rewards putting a correct chunk near the top.\n\nAverage each metric over all test questions.\n\n**What matters most for RAG: recall@k** at the k you actually send to the prompt. If a gold chunk is not in the top k, the model never sees it and no prompt can fix that. MRR matters when position matters, e.g. judging a reranker or when only the first few chunks are used. Precision@k is secondary: low precision means noise and tokens in the prompt, which hurts less than missing the fact. Track these when you change chunking, embedding models, k, hybrid search or reranking."
+    }
+  ]
+}

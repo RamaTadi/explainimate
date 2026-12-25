@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: you only need the **length**, and the strings are long. Can you use less memory than the full m × n table?",
+      "answer": "Yes. Each cell needs only the row above and the cell to its left, so keep **one previous row** instead of the whole table:\n\n```python\ndef lcs_length(a, b):\n    prev = [0] * (len(b) + 1)\n    for ch in a:\n        row = [0]\n        for j, other in enumerate(b, 1):\n            if ch == other:\n                row.append(prev[j-1] + 1)\n            else:\n                row.append(max(prev[j], row[j-1]))\n        prev = row\n    return prev[-1]\n\nprint(lcs_length(\"STONE\", \"ONSET\"))   # 3\n```\n\nMemory drops from O(m × n) to **O(n)**, where n is the length of `b`. Make `b` the shorter string to save the most. The time stays O(m × n).\n\nThe price: the walk back is no longer possible, because the older rows are gone. This version gives the length, not the letters."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.what-is-an-index",
+  "questions": [
+    {
+      "id": "sql.what-is-an-index.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is a database index?",
+      "options": [
+        "A sorted copy of the whole table that replaces the original",
+        "A saved list of the results from the most frequent queries",
+        "A sorted copy of a column's values, with pointers to the rows",
+        "A number given to each row in the order that it was inserted"
+      ],
+      "answer": 2,
+      "explanation": "An index is like the one at the back of a book: terms in order, each with a page number. Because the values are sorted, one can be found in a few steps. The pointer then leads straight to the row.",
+      "wrongNotes": [
+        "The table stays as it is; the index is an extra structure for the indexed column.",
+        "An index stores column values and row locations, not query results.",
+        "",
+        "That sounds like an `id` column; an index is a lookup structure."
+      ],
+      "takeaway": "Sorted list plus pointers: the back-of-the-book index for your table."
+    },
+    {
+      "id": "sql.what-is-an-index.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You add an index on `email` and rerun `SELECT * FROM customers WHERE email = 'gus@mail.com';`. What changes?",
+      "options": [
+        "The speed only; the rows returned are the same",
+        "The rows returned; they now come sorted by email",
+        "Nothing, until you rewrite the query to use the index",
+        "The columns returned; only `email` is read from the index"
+      ],
+      "answer": 0,
+      "explanation": "Without the index, the database checks every row's email. With it, the database looks the email up in a sorted list and jumps to the row. Both routes reach the same answer.",
+      "wrongNotes": [
+        "",
+        "An index changes how rows are found, not what the query returns or promises.",
+        "The database decides by itself whether to use the index; the query text stays the same.",
+        "`SELECT *` still returns every column, because the pointer leads to the full row."
+      ],
+      "takeaway": "An index changes the route, never the destination."
+    },
+    {
+      "id": "sql.what-is-an-index.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A team puts an index on every column of a busy table. Searches are fast, but inserts have become slow. Why?",
+      "options": [
+        "Each insert must first scan the full table for space",
+        "Each insert must sort all of the table's rows again",
+        "Each insert must wait until all searches are finished",
+        "Each insert must also update every one of the indexes"
+      ],
+      "answer": 3,
+      "explanation": "An index is a separate copy of a column, and it must match the table at all times. So one new row means one new entry in each index. More indexes mean more writing per insert, and more storage.",
+      "wrongNotes": [
+        "Inserting a row does not need a full scan; the extra work is in the indexes.",
+        "The table's rows are not kept sorted; only the indexes are, and each gets one new entry.",
+        "Searches are not the cause; the cost comes from the extra structures to maintain.",
+        ""
+      ],
+      "takeaway": "Every index speeds up some reads and taxes every write."
+    },
+    {
+      "id": "sql.what-is-an-index.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You can add one index to a large `orders` table. The app constantly looks up orders by `customer_id`, shows `note`, and rarely looks at `packed_by`. Which column should you index?",
+      "options": [
+        "`note`, as its long text takes the longest to read",
+        "`customer_id`, as queries search by it all the time",
+        "`packed_by`, as rarely used columns are the slowest",
+        "`note`, as it is part of every result that is shown"
+      ],
+      "answer": 1,
+      "explanation": "An index pays off when the database uses it to find, join or sort rows. `customer_id` is what the frequent queries filter by, so the index saves a full scan each time. Columns that are only displayed gain nothing here.",
+      "wrongNotes": [
+        "An index helps to find rows, not to display a column once the row is found.",
+        "",
+        "An index on a column that is hardly ever searched costs writes and brings little.",
+        "Being shown is not being searched; the index must match the `WHERE`, join or sort."
+      ],
+      "takeaway": "Index what you search by, not what you show."
+    }
+  ]
+}

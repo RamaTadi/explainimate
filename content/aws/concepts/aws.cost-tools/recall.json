@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "spend-per-team",
+      "prompt": "Several teams share one AWS setup and the bill keeps growing. How do you find out which team is spending what, and how do you catch overspending before the month ends?",
+      "answer": "First make spend attributable: put a tag, a key=value label such as team=payments, on every resource, and activate that tag key as a cost allocation tag in the billing settings so AWS records costs by it. Enforce tagging at creation time, for example by defining resources in infrastructure-as-code templates with required tags or with tag policies, because an untagged resource shows up as spend nobody owns. (Separate AWS accounts per team are another strong way to split costs.) Then use Cost Explorer, the AWS tool that charts and filters the bill, to group spend by the team tag (and by service) month by month; this shows which team and which service drove the growth, and how much is still untagged. To catch problems early, create an AWS Budget per team with a monthly limit and alerts at thresholds on both actual and forecast spend, sent by email or a notification topic to the owning team. A forecast alert fires mid-month when the current rate would exceed the limit, while there is still time to act. A budget is an alarm, not a brake: by default it only notifies; automatic budget actions can be added, but the team still has to fix the cause, using the levers such as deleting idle resources and rightsizing."
+    }
+  ]
+}

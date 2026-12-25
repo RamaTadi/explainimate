@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.s3-replication",
+  "questions": [
+    {
+      "id": "aws.s3-replication.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A bucket already holds 10,000 objects. You add a replication rule to a second bucket, then upload one new object. What ends up in the second bucket?",
+      "options": [
+        "All 10,001 objects",
+        "The 10,000 old objects",
+        "Just the one new object",
+        "Nothing until next day"
+      ],
+      "answer": 2,
+      "explanation": "Replication copies objects written after the rule is in place. Objects that were already there are left alone. To copy them as well, you run a separate one-off job, S3 Batch Replication.",
+      "wrongNotes": [
+        "It is natural to expect a full sync, but a rule covers only what is written after it exists.",
+        "This is backwards: the rule looks forward, not back.",
+        "",
+        "Copies normally arrive within seconds to minutes, not on a daily schedule."
+      ],
+      "takeaway": "Replication looks forward: old objects need their own moving van."
+    },
+    {
+      "id": "aws.s3-replication.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A company must be able to recover its S3 data if an entire AWS Region has a major outage. Which option fits?",
+      "options": [
+        "Same-Region Replication (SRR)",
+        "Cross-Region Replication (CRR)",
+        "Standard storage in three zones",
+        "Versioning on the source bucket"
+      ],
+      "answer": 1,
+      "explanation": "A bucket lives in one Region, so its data shares that Region's fate. Cross-Region Replication keeps a second copy in another Region. Same-Region Replication is for needs such as gathering logs or keeping a copy in another account.",
+      "wrongNotes": [
+        "The copy would sit in the Region that has failed.",
+        "",
+        "Those zones all belong to one Region, so a Region-wide outage affects all of them.",
+        "Versions live in the same bucket, so they are out of reach along with it."
+      ],
+      "takeaway": "To survive losing a Region, the copy must live in another one."
+    },
+    {
+      "id": "aws.s3-replication.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A bug overwrites good files with garbage in a replicated bucket. The team turns to the replica for clean copies. What do they find, and what can save them?",
+      "options": [
+        "The garbage was copied too; older versions can save them",
+        "The replica is clean, as replication skips overwrites",
+        "The replica is clean, as copies are made only at night",
+        "The garbage was copied too, and nothing can undo it"
+      ],
+      "answer": 0,
+      "explanation": "Replication faithfully copies every new version, good or bad. What allows a rollback is versioning, which replication requires on both buckets. The good content is still there as an older version.",
+      "wrongNotes": [
+        "",
+        "An overwrite is simply a new version, and new versions are what replication copies.",
+        "Replication usually finishes within seconds to minutes, so the bad data has already arrived.",
+        "Both buckets must have versioning on, so the earlier good versions still exist."
+      ],
+      "takeaway": "Replication copies your mistakes too; versioning lets you undo them."
+    },
+    {
+      "id": "aws.s3-replication.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An attacker permanently deletes specific object versions in the source bucket. With replication on, what happens to the copies in the destination?",
+      "options": [
+        "They vanish within minutes, just as new writes appear",
+        "They are hidden by a marker until the source recovers",
+        "They stay, but become unreadable without the source",
+        "They stay, as version deletes are never replicated"
+      ],
+      "answer": 3,
+      "explanation": "S3 never passes on the deletion of a specific version. That way, a mistaken or malicious permanent delete in the source cannot wipe the destination too. Keeping the copy in a separate account makes it safer still.",
+      "wrongNotes": [
+        "Writes are copied, but S3 deliberately does not copy permanent deletes.",
+        "A plain delete adds a marker in the source, and by default even that is not replicated.",
+        "The copies are full objects of their own and do not depend on the source.",
+        ""
+      ],
+      "takeaway": "Replication shares new versions, never permanent deletes."
+    }
+  ]
+}

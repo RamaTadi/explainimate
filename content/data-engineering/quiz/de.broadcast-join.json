@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.broadcast-join",
+  "questions": [
+    {
+      "id": "de.broadcast-join.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a Spark broadcast join, what is sent across the network?",
+      "options": [
+        "Both tables, regrouped by the join key",
+        "The big table, split evenly over the executors",
+        "Only the join keys of both of the tables",
+        "A full copy of the small table, to every executor"
+      ],
+      "answer": 3,
+      "explanation": "Each executor (worker process) gets its own copy of the small table and turns it into an in-memory lookup from key to row. It then joins the big table's rows it already holds. The big table never crosses the network.",
+      "wrongNotes": [
+        "That is the sort-merge join, which shuffles both sides so matching keys meet.",
+        "The big table stays where it is; not moving it is the whole point.",
+        "Executors need the small table's full rows to complete the join, not just its keys.",
+        ""
+      ],
+      "takeaway": "Bring the small phone book to every worker instead of moving a billion callers."
+    },
+    {
+      "id": "de.broadcast-join.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You need to join three pairs of tables. Which pair suits a broadcast join best?",
+      "options": [
+        "1 billion orders with 800 million payments",
+        "1 billion orders with 200 countries",
+        "500 million users with 500 million addresses",
+        "2 billion clicks with 300 million sessions"
+      ],
+      "answer": 1,
+      "explanation": "The broadcast side must fit in memory on the driver and on every executor. A 200-row table fits easily, and copying it saves a shuffle of a billion rows. Being smaller than the other table is not enough; it must be small in itself.",
+      "wrongNotes": [
+        "Neither side fits in each executor's memory, so this needs a sort-merge join.",
+        "",
+        "Equal sizes do not help; a broadcast needs one side to be small.",
+        "One side is smaller than the other, but it is still far too big to copy everywhere."
+      ],
+      "takeaway": "Broadcast needs small, not just smaller."
+    },
+    {
+      "id": "de.broadcast-join.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Someone adds `F.broadcast(events)` to speed up a join. `events` is 80 GB. The job now crashes. What is the most likely error?",
+      "options": [
+        "Out of memory on the driver or the executors",
+        "A missing key, since broadcasting drops the join column",
+        "Duplicate rows, since every executor holds a copy",
+        "A type mismatch, since the copy is turned into text"
+      ],
+      "answer": 0,
+      "explanation": "The hint forces Spark to collect the table on the driver, send all of it to every executor, and build an in-memory lookup from it there. 80 GB does not fit, so the job runs out of memory. A table this size should go through a sort-merge join.",
+      "wrongNotes": [
+        "",
+        "The full rows are copied, including the key, so nothing is dropped.",
+        "Each executor joins only its own rows of the other table, so matches are not repeated.",
+        "Broadcasting does not change column types; the trouble is the size."
+      ],
+      "takeaway": "A broadcast hint is a promise that the table fits in everyone's memory."
+    },
+    {
+      "id": "de.broadcast-join.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A join between a huge table and a small one shows `SortMergeJoin` in `explain()`. You know that after its filter the small table has 50 rows. Why might Spark not have broadcast it?",
+      "options": [
+        "Spark broadcasts only when you give it a hint",
+        "Filtered tables are never allowed to be broadcast",
+        "Its size estimate for that table was too high",
+        "The join key has to be sorted before a broadcast"
+      ],
+      "answer": 2,
+      "explanation": "Spark decides from an estimated size, made before the job runs. It may not know how many rows the filter removes, so it can still believe the table is large. When you know better, `F.broadcast(df)` overrides the estimate.",
+      "wrongNotes": [
+        "Spark also does it on its own when its estimate is under a threshold.",
+        "A filtered table can be broadcast; Spark just may not know how small it became.",
+        "",
+        "A broadcast join uses a hash lookup and needs no sorting."
+      ],
+      "takeaway": "Spark broadcasts what it thinks is small; a hint tells it what you know is small."
+    }
+  ]
+}

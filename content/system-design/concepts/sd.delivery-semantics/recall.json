@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ack-timing",
+      "prompt": "Explain at-most-once, at-least-once and exactly-once delivery in terms of when a consumer acknowledges a message. Is exactly-once possible?",
+      "answer": "A queue deletes a message only after the consumer acknowledges it (an ack); a message that is not acked within a timeout is delivered again. At-most-once means acking as soon as the message is received and then processing it: if the consumer crashes during the work, the message is already deleted and is lost, but it can never be processed twice, which suits data you can afford to drop such as frequent metrics. At-least-once means processing first and acking afterwards: if the consumer crashes after the work but before the ack, the queue never learns it was done and redelivers it, so nothing is lost but duplicates happen; this is the common default. Exactly-once delivery is not achievable over a network, because after a lost ack the queue cannot know whether the work happened and the consumer cannot make doing the work and telling the queue a single atomic step. What systems provide is an exactly-once effect: at-least-once delivery plus an idempotent consumer that deduplicates, for example by recording processed message ids or the business key (invoice 7 already sent) and skipping repeats. Broker features advertised as exactly-once cover the broker itself; writes to outside systems still need deduplication there."
+    }
+  ]
+}

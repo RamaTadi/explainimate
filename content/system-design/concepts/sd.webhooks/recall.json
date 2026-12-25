@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "reliable-webhooks",
+      "prompt": "What is a webhook and how does it differ from polling? You are building the endpoint that receives payment webhooks: how do you make it reliable and secure?",
+      "answer": "With polling the client repeatedly asks the provider whether anything changed; most requests return nothing and news waits for the next poll. With a webhook you register a URL and the provider sends an HTTP POST to it when the event happens, and your server replies 2xx to acknowledge. Providers retry failed deliveries (endpoint down, error, timeout) with growing waits, and if your acknowledgement is lost they resend an event you already processed, so duplicates are normal and order is not guaranteed. The URL is public, so anyone can post fake events; providers sign each body with a shared secret (an HMAC), and you recompute the signature and reject mismatches (401), using a constant-time comparison. A good handler: (1) verify the signature before trusting the body; (2) deduplicate by event id, for example a table of processed ids, so a repeat is a no-op (idempotent); (3) store the event and reply quickly, letting a background worker do the slow work so you do not time out and cause needless retries. Do not rely on arrival order; check current state when order matters."
+    }
+  ]
+}

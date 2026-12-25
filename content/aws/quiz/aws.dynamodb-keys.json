@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.dynamodb-keys",
+  "questions": [
+    {
+      "id": "aws.dynamodb-keys.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What do the two parts of a composite primary key do?",
+      "options": [
+        "The partition key sets the order; the sort key picks the place",
+        "The partition key picks the place; the sort key sets the order",
+        "The partition key is unique; the sort key may hold anything",
+        "The partition key is for reads; the sort key is for writes"
+      ],
+      "answer": 1,
+      "explanation": "DynamoDB hashes the partition key to choose the partition where the item is stored. Items with the same partition key sit together, sorted by the sort key. That is why reading a range, such as one customer's December orders, is cheap.",
+      "wrongNotes": [
+        "This swaps the jobs: hashing the partition key chooses where the item lives.",
+        "",
+        "With a composite key it is the pair that must be unique, not the partition key alone.",
+        "Both parts are used for every read and write of an item."
+      ],
+      "takeaway": "Partition key: which drawer. Sort key: the order inside it."
+    },
+    {
+      "id": "aws.dynamodb-keys.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A table uses today's date as its partition key, and writes get throttled every day. Why?",
+      "options": [
+        "Dates are too long to be hashed efficiently",
+        "Dates must be used as sort keys, never as strings",
+        "The table must be emptied when a new day starts",
+        "All of the day's writes land in one partition"
+      ],
+      "answer": 3,
+      "explanation": "The same key value always hashes to the same partition. With today's date as the key, all current traffic goes to that single partition while the others sit idle. A key with many evenly used values, such as an order id, spreads the work.",
+      "wrongNotes": [
+        "Any value can be hashed; the problem is that everyone uses the same one.",
+        "A date string is allowed anywhere; the uneven traffic causes the trouble.",
+        "Old items do not cause the throttling; today's concentrated traffic does.",
+        ""
+      ],
+      "takeaway": "One popular key value means one overworked partition."
+    },
+    {
+      "id": "aws.dynamodb-keys.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A table has partition key `customer_id` and sort key `order_date`. You put two items: both for `c42`, one dated 1 December and one dated 5 December. What is the result?",
+      "options": [
+        "Two items, stored together and sorted by date",
+        "One item, as the second replaces the first one",
+        "Two items, in different partitions due to the dates",
+        "An error, as `customer_id` has to be unique here"
+      ],
+      "answer": 0,
+      "explanation": "The pair of partition key and sort key identifies an item, and these pairs are different. Both share `c42`, so they hash to the same partition. Inside it they are kept in date order.",
+      "wrongNotes": [
+        "",
+        "Replacing happens only when both key parts match, and the dates differ.",
+        "Only the partition key is hashed, so both items land in the same partition.",
+        "In a composite key, only the pair has to be unique."
+      ],
+      "takeaway": "With a composite key, the pair is the identity."
+    }
+  ]
+}

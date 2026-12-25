@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.narrow-vs-wide",
+  "questions": [
+    {
+      "id": "de.narrow-vs-wide.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which Spark step is a wide transformation?",
+      "options": [
+        "`df.filter(df.amount > 0)`",
+        "`df.groupBy(\"city\").sum(\"amount\")`",
+        "`df.select(\"city\", \"amount\")`",
+        "`df.withColumn(\"tax\", df.amount * 0.18)`"
+      ],
+      "answer": 1,
+      "explanation": "To total one city, Spark needs all of that city's rows, and they are spread over many input partitions. So rows must be regrouped across the network, which is called a shuffle. The other steps can work on each partition alone, which makes them narrow.",
+      "wrongNotes": [
+        "Each row is judged by itself, so a task needs only its own partition.",
+        "",
+        "Picking columns changes how wide the table is, but \"wide\" here means needing rows from many partitions.",
+        "The new column is computed from the same row, so nothing has to move."
+      ],
+      "takeaway": "Wide means one output needs rows from many inputs."
+    },
+    {
+      "id": "de.narrow-vs-wide.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A job does: read, filter, select, `groupBy` with a sum, then filter. Where does Spark start a new stage?",
+      "options": [
+        "At every step, so there are five stages",
+        "At the first filter, as it changes the row count",
+        "At the `groupBy`, which needs a shuffle",
+        "Nowhere, as steps on one DataFrame form one stage"
+      ],
+      "answer": 2,
+      "explanation": "Read, filter and select are narrow, so Spark runs them together in one stage. The `groupBy` needs rows from all partitions, so all earlier tasks must finish and write their rows out first. That wait is the stage boundary, and the last filter runs after it.",
+      "wrongNotes": [
+        "Narrow steps are chained and run back to back in one task, so they share a stage.",
+        "Removing rows needs no data from other partitions, so the stage continues.",
+        "",
+        "A wide step breaks the chain, because rows must be regrouped before work goes on."
+      ],
+      "takeaway": "Narrow steps chain; a wide step draws a line."
+    },
+    {
+      "id": "de.narrow-vs-wide.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A slow job joins two big tables, then filters to one country, then selects 3 of 40 columns. If you were ordering the steps yourself, what order moves the least data?",
+      "options": [
+        "Filter and select first, then join",
+        "Join first, then select, then filter",
+        "Filter first, then join, then select",
+        "Repartition first, then join, filter and select"
+      ],
+      "answer": 0,
+      "explanation": "A join is usually wide, so its rows are written to disk and sent over the network. Whatever you drop before it never has to travel. Filter and select are narrow and cheap, so doing them first shrinks the costly part.",
+      "wrongNotes": [
+        "",
+        "The join would still move every row and all 40 columns before anything is dropped.",
+        "Better than before, but the join would still move the columns that are dropped afterwards.",
+        "`repartition` is itself a wide step, so this adds a shuffle of the full data."
+      ],
+      "takeaway": "Pack light before the shuffle."
+    }
+  ]
+}

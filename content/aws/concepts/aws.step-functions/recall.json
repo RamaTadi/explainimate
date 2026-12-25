@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "step-functions-vs-chain",
+      "prompt": "When would you use Step Functions instead of having Lambda functions call each other in a chain? What does the service do for you?",
+      "answer": "Use Step Functions when a process has several steps with branches, retries, waits or human/long-running pauses, such as order processing: validate, charge, check stock, then ship or refund. In a hand-made chain, function A calls B which calls C; each caller waits (and is billed) while the next runs, all limited by Lambda's 15-minute timeout, retries and error handling are scattered across the code, and when C fails nobody has a record of how far the process got or which earlier steps must be undone. Step Functions instead runs a state machine defined in JSON (Amazon States Language): Task states call Lambda or other AWS services, Choice states branch on data, Wait, Parallel and Map states handle pauses and fan-out. The service passes each step's output to the next, retries a failing step according to a Retry rule with exponential backoff, sends errors to a fallback step with Catch (for example a refund or compensation), records every step's input and output in an execution history you can inspect, and can run for a long time without anything waiting. Standard workflows suit long-running processes (up to a year) with each step run once; Express workflows suit high-volume, short (up to five minutes) event processing with at-least-once semantics. Each function then stays small and focused on one job."
+    }
+  ]
+}

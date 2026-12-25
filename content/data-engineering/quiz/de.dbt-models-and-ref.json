@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.dbt-models-and-ref",
+  "questions": [
+    {
+      "id": "de.dbt-models-and-ref.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is a dbt model?",
+      "options": [
+        "One raw table loaded by another tool",
+        "One script that creates and fills a table",
+        "One `SELECT` in its own `.sql` file",
+        "One diagram of how the tables are related"
+      ],
+      "answer": 2,
+      "explanation": "You write only the query that describes the result. dbt builds it into one table or view named after the file. Because each model is one small query, models can build on each other.",
+      "wrongNotes": [
+        "That is a source; dbt does not build it, it only reads from it.",
+        "You write no `CREATE` or `INSERT`; dbt adds those around your query.",
+        "",
+        "The graph of dependencies is something dbt derives from the models, not a model itself."
+      ],
+      "takeaway": "One file, one SELECT, one table or view."
+    },
+    {
+      "id": "de.dbt-models-and-ref.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A model contains `from {{ ref('stg_orders') }}`. Ana runs it in her own development schema. What does the warehouse receive?",
+      "options": [
+        "SQL that reads `stg_orders` in Ana's schema",
+        "SQL that reads `stg_orders` in production",
+        "The text `{{ ref('stg_orders') }}` as written",
+        "A copy of the rows, read by dbt first"
+      ],
+      "answer": 0,
+      "explanation": "When compiling, dbt replaces `ref()` with the real table name for the environment, such as `dev_ana.stg_orders`. In production the same code becomes `analytics.stg_orders`. Nobody has to edit the file.",
+      "wrongNotes": [
+        "",
+        "A hardcoded name would do that; `ref()` picks the name for the current environment.",
+        "The warehouse does not know this syntax; dbt fills it in before sending the SQL.",
+        "dbt sends SQL text, and the rows stay in the warehouse."
+      ],
+      "takeaway": "ref() is a signpost that points to the right table wherever you are."
+    },
+    {
+      "id": "de.dbt-models-and-ref.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A developer hardcodes `from analytics.stg_orders` in a dbt model. Some mornings the model shows yesterday's data. What is the likely cause?",
+      "options": [
+        "dbt refuses to read any table with a schema name",
+        "Hardcoded names make the warehouse cache old rows",
+        "`stg_orders` is skipped because no model needs it",
+        "dbt may build it before `stg_orders` is refreshed"
+      ],
+      "answer": 3,
+      "explanation": "dbt learns the run order only from `ref()` calls. With a typed table name it cannot see that this model needs `stg_orders`. It may build the two in any order, or at the same time.",
+      "wrongNotes": [
+        "dbt sends the SQL as written, so the query runs; it just may run too early.",
+        "The name does not change how the warehouse reads; the order of building does.",
+        "dbt still builds it as part of the project; it just does not know that it must come first.",
+        ""
+      ],
+      "takeaway": "No ref(), no arrow in the graph, no guaranteed order."
+    },
+    {
+      "id": "de.dbt-models-and-ref.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "`daily_revenue` refs `stg_orders`. `customer_orders` refs `stg_orders` and `stg_customers`. The staging models ref nothing. In what order does `dbt run` build them?",
+      "options": [
+        "All four one after another, in alphabetical order",
+        "Both staging models together, then the other two",
+        "`daily_revenue` first, as it has the fewest refs",
+        "All four at the same time, as they are separate files"
+      ],
+      "answer": 1,
+      "explanation": "dbt collects every `ref()` into a graph of one-way arrows. Models with no inputs from other models start first and can run in parallel. The other two start once everything they ref has been built.",
+      "wrongNotes": [
+        "File names play no part; only the dependencies decide the order.",
+        "",
+        "It still needs `stg_orders`, so it can never start before that is built.",
+        "Separate files can still depend on each other, and a model must wait for its inputs."
+      ],
+      "takeaway": "You never write the order down: the refs are the order."
+    }
+  ]
+}

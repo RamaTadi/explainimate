@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: real logs are messy. A customer may send `on` twice in a row, send `off` without an `on`, or still be on when the log ends. Handle all three.",
+      "answer": "Decide on a rule for each case, then change three lines. `log_end` is the moment up to which we want to count.\n\n```python\ndef active_hours(log, log_end):\n    on_since, active = {}, defaultdict(float)\n\n    def close(cust, end):\n        for day, h in split(on_since.pop(cust), end):\n            active[cust, day] += h\n\n    for cust, t, state in log:\n        if state == \"on\":\n            on_since.setdefault(cust, t)   # second on: keep the first\n        elif cust in on_since:             # off without on: ignore\n            close(cust, t)\n    for cust in list(on_since):            # still on at the end\n        close(cust, log_end)\n    return active\n```\n\n`setdefault` stores the time only if the customer has none yet, so a repeated `on` does not shorten the stretch. `list(on_since)` makes a copy, because `close` removes entries while we loop.\n\nSay the rules out loud. Another team may prefer to report broken rows instead of ignoring them."
+    }
+  ]
+}

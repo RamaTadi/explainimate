@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-hash-with-eq",
+      "prompt": "You add `__eq__` to a `Point` class so that two points with the same x and y are equal. Why does `{p}` now fail, what `__hash__` should you write, and what rule must the two methods follow?",
+      "answer": "By default an object is equal only to itself and its hash comes from its identity. When a class defines `__eq__` but not `__hash__`, Python sets its hash to None, so instances become unhashable and `{p}` raises `TypeError: unhashable type: 'Point'`. It does this because the old identity-based hash would break the rule that equal objects must have equal hashes. A set or dict uses the hash to pick a bucket and only then compares with `==` inside that bucket, so two equal points with different hashes would land in different buckets and both be kept. The fix is a hash built from the same fields `__eq__` compares: `def __hash__(self): return hash((self.x, self.y))`. Then equal points share a bucket, `==` finds the match, and `len({Point(1, 2), Point(1, 2)})` is 1. Those fields should not change while the object is in a set or used as a dict key."
+    }
+  ]
+}

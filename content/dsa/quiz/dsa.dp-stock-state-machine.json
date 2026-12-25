@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.dp-stock-state-machine",
+  "questions": [
+    {
+      "id": "dsa.dp-stock-state-machine.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Stock trading with a one-day cooldown after selling. Yesterday's best profits were hold = -1, sold = 2, rest = 1. Today's price is 0. What is today's `hold`?",
+      "options": [
+        "2, by buying from sold",
+        "-1, by keeping the old share",
+        "1, by buying from rest",
+        "0, by buying with today's price"
+      ],
+      "answer": 2,
+      "explanation": "`hold = max(hold, rest - price)` = max(-1, 1 − 0) = 1. You either keep the share you had or buy today, and buying starts from rest only. The missing arrow from sold to hold is the cooldown rule.",
+      "wrongNotes": [
+        "Buying straight after a sale is exactly what the cooldown forbids.",
+        "Keeping it is allowed, but buying from rest gives 1 − 0 = 1, which is better.",
+        "",
+        "This forgets the profit already earned, which carries over from the rest state."
+      ],
+      "takeaway": "Rules become arrows: no arrow from sold to hold means you must wait."
+    },
+    {
+      "id": "dsa.dp-stock-state-machine.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A student updates the stock states one line at a time: first `hold = max(hold, rest - p)`, then `sold = hold + p`. What wrong move does this allow?",
+      "options": [
+        "Holding two shares at the same time",
+        "Selling a share before any was ever bought",
+        "Skipping the cooldown and buying after a sale",
+        "Buying and selling on the same day"
+      ],
+      "answer": 3,
+      "explanation": "The second line uses the `hold` just changed today, which may include a share bought a moment ago at price `p`. `sold` must come from the share held yesterday. Updating all the states together from yesterday's values prevents this.",
+      "wrongNotes": [
+        "There is only one hold state, which always stands for a single share.",
+        "The new `hold` does include a purchase; the trouble is that it happened today.",
+        "`hold` still reads only from rest, so the cooldown itself is kept.",
+        ""
+      ],
+      "takeaway": "All states jump together: today reads only yesterday."
+    },
+    {
+      "id": "dsa.dp-stock-state-machine.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In state-machine DP for stock trading, what does the DP keep for each day?",
+      "options": [
+        "The list of every buy and sell made so far, with its price",
+        "The best profit for each possible state, like holding or resting",
+        "The lowest price seen so far, and nothing about past profit",
+        "The one state that looks best today, dropping all the others"
+      ],
+      "answer": 1,
+      "explanation": "At the end of a day you are in exactly one state, and what you may do next depends only on that. So one best number per state is enough. Dropping a state early would be greedy and could miss a better future.",
+      "wrongNotes": [
+        "Only a few numbers are kept; storing every trade history would be far more than needed.",
+        "",
+        "That idea fits a single trade; with many trades, earlier profits matter too.",
+        "A state that looks worse today, such as holding, may lead to the best result later."
+      ],
+      "takeaway": "One best score per situation, updated day by day."
+    }
+  ]
+}

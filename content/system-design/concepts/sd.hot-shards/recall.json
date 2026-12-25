@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "fix-a-hot-shard",
+      "prompt": "Your posts are sharded by a hashed post id. A celebrity's post gets millions of likes and one shard is overloaded. Why doesn't adding shards help, and how do you fix it?",
+      "answer": "This is a hot shard caused by skew: one key gets far more traffic than all the others. The router hashes the key to pick a shard, so every request for that one post id goes to the same shard, while the other shards are mostly idle. Adding shards spreads different keys more thinly, but the hot key still maps to exactly one shard, so its load does not move. Fix the writes by salting: add a small suffix to the hot key, chosen at random on each write (post123#0 to post123#3), so the sub-keys hash to different shards and the writes spread out. The cost is on reads: to get the like count you read all the sub-keys and add the parts, so salt only the keys known to be hot (detected by measuring per-key traffic). For read-heavy hot keys, put a cache in front so most reads never reach the shard. Other options: give an extremely large key its own shard, or split the hot shard. A good shard key prevents general imbalance, but individual extreme keys still need these targeted fixes."
+    }
+  ]
+}

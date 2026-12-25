@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "clients-with-zero-logins",
+      "prompt": "Follow-up: show the weekly average for **every** client, including Dune, a client with no logins at all. What changes?",
+      "answer": "Use `LEFT JOIN`, move the date filter into `ON`, and count a column from `logins`:\n\n```sql\nSELECT c.name, COUNT(l.client_id) / 4.0 AS per_week\nFROM clients c\nLEFT JOIN logins l ON l.client_id = c.client_id\n  AND l.login_date >= '2026-03-02'\n  AND l.login_date <  '2026-03-30'\nGROUP BY c.client_id, c.name\nORDER BY per_week DESC;\n```\n\nResult: Acme 6, Bolt 4, Cora 3, Dune 0.\n\n- `LEFT JOIN` keeps Dune, with NULL in the `logins` columns.\n- In `WHERE`, the date test would be NULL for Dune and remove that row again, so it belongs in `ON`.\n- `COUNT(*)` would count Dune's empty row as 1. `COUNT(l.client_id)` skips NULL and gives 0.\n- The `HAVING` line goes, because we want everyone."
+    }
+  ]
+}

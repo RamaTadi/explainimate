@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.triggers",
+  "questions": [
+    {
+      "id": "sql.triggers.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What makes a trigger run?",
+      "options": [
+        "A `CALL` from the application each time it is needed",
+        "A schedule set in advance, such as once every hour",
+        "A user reading rows from its table with `SELECT`",
+        "A chosen event on its table, such as an insert"
+      ],
+      "answer": 3,
+      "explanation": "A trigger is a rule stored on a table: whenever this event happens, run that function. The database fires it by itself. So the work happens no matter which application made the change.",
+      "wrongNotes": [
+        "`CALL` starts a stored procedure; nobody calls a trigger directly.",
+        "Triggers react to changes in a table, not to the clock.",
+        "Triggers here fire on `INSERT`, `UPDATE` or `DELETE`, which change rows; reading does not.",
+        ""
+      ],
+      "takeaway": "You never call a trigger; the change to the table does."
+    },
+    {
+      "id": "sql.triggers.mcq2",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "An `AFTER INSERT` trigger writes a row to `order_audit` for each new order. An order is inserted, but the audit insert fails. What is saved?",
+      "options": [
+        "The order only, since it was inserted first",
+        "Nothing: neither the order nor the audit row",
+        "The order, and the audit row after a retry",
+        "The order, marked as missing its audit row"
+      ],
+      "answer": 1,
+      "explanation": "The trigger runs inside the statement that fired it, so they share the same fate. If the trigger's work fails, the original insert fails too. This is why triggers are trusted for audit trails.",
+      "wrongNotes": [
+        "Coming first does not help: the trigger is part of the same statement, so its failure undoes the insert.",
+        "",
+        "The database does not retry a trigger; the whole statement fails.",
+        "There is no half-finished state: a statement either works completely or not at all."
+      ],
+      "takeaway": "Trigger and statement sink or swim together."
+    },
+    {
+      "id": "sql.triggers.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A trigger is defined with `AFTER INSERT ON orders FOR EACH ROW` and logs one line. A single `INSERT` adds 3 orders. How many log lines appear?",
+      "options": [
+        "1, one for the whole statement",
+        "0, as only single inserts count",
+        "3, one for every inserted row",
+        "6, one before and one after each"
+      ],
+      "answer": 2,
+      "explanation": "`FOR EACH ROW` tells the database to run the trigger function once for every affected row. Each time, `NEW` holds that particular row. This per-row work is also why triggers slow down bulk loads.",
+      "wrongNotes": [
+        "`FOR EACH ROW` means the function runs per row, not once per statement.",
+        "Any insert fires the trigger, however many rows it adds.",
+        "",
+        "The trigger is defined only for `AFTER`, so it runs once per row."
+      ],
+      "takeaway": "`FOR EACH ROW` means exactly that: more rows, more trigger runs."
+    },
+    {
+      "id": "sql.triggers.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A new developer updates `orders` from the app, and another table changes too. Nothing in the app's code explains it. Which downside of triggers is this?",
+      "options": [
+        "Their logic is hidden from anyone reading the app's code",
+        "Their logic runs only when the app forgets to do the work",
+        "Their logic must be copied into each app that uses the table",
+        "Their logic runs later, so its changes show up in random places"
+      ],
+      "answer": 0,
+      "explanation": "A trigger lives in the database, on the table. Someone reading the application sees only the update, not the extra work it sets off. That surprise is why triggers are best kept few and small.",
+      "wrongNotes": [
+        "",
+        "A trigger always fires on its event, whether or not the app does similar work.",
+        "A trigger is stored once, on the table; no app needs a copy.",
+        "It runs right away, inside the same statement, and does only what its function says."
+      ],
+      "takeaway": "A trigger is invisible glue: handy, until someone wonders why things move together."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.aliases",
+  "questions": [
+    {
+      "id": "sql.aliases.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`SELECT id, amount * 2 AS doubled FROM orders WHERE doubled > 30;` fails with \"column doubled does not exist\". Why?",
+      "options": [
+        "`WHERE` runs before `SELECT` has created the alias",
+        "`AS` can only rename columns that are stored in a table",
+        "`WHERE` can only compare a column with another column",
+        "The alias must be created in the table before it is used"
+      ],
+      "answer": 0,
+      "explanation": "The database runs `FROM`, then `WHERE`, then `SELECT`, then `ORDER BY`. Aliases are born in the `SELECT` step, so `doubled` does not exist yet when `WHERE` tests the rows. Repeating the expression works: `WHERE amount * 2 > 30`.",
+      "wrongNotes": [
+        "",
+        "`AS` can name a calculated column; the result would show the header `doubled`.",
+        "Comparing with a constant such as 30 is completely normal in `WHERE`.",
+        "An alias is never stored in a table; it lives only inside the query."
+      ],
+      "takeaway": "Aliases are born in SELECT, so WHERE is too early and ORDER BY is on time."
+    },
+    {
+      "id": "sql.aliases.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does `SELECT id, amount * 2 AS doubled FROM orders ORDER BY doubled;` do?",
+      "options": [
+        "It fails, as an alias only works in the final output",
+        "It fails, as `ORDER BY` accepts only stored columns",
+        "It sorts the rows by the calculated column",
+        "It sorts by `amount` and ignores the calculated column"
+      ],
+      "answer": 2,
+      "explanation": "`ORDER BY` runs after `SELECT`, once all the result columns have been computed and named. So it can see `doubled` and sort by it. `WHERE` runs before `SELECT`, which is why the same name fails there.",
+      "wrongNotes": [
+        "Sorting happens after `SELECT`, so the alias already exists at that point.",
+        "`ORDER BY` can sort by any column of the result, including a calculated one.",
+        "",
+        "It really sorts by `doubled`; the order would match here only because doubling keeps the order."
+      ],
+      "takeaway": "Written order is not run order: sorting comes last, so it can use every alias."
+    },
+    {
+      "id": "sql.aliases.mcq3",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You join `orders AS o` with `customers AS c`, and both tables have an `id` column. How do you ask for the order's id?",
+      "options": [
+        "`id`",
+        "`o.id`",
+        "`c.id`",
+        "`orders.id`"
+      ],
+      "answer": 1,
+      "explanation": "A table alias is a short name for a table inside one query. Writing `o.` before the column says exactly which table it comes from. That removes the guesswork when two tables share a column name.",
+      "wrongNotes": [
+        "Both tables have an `id`, so the database cannot tell which one you mean.",
+        "",
+        "`c` is the short name for `customers`, so this returns the customer's id.",
+        "Once a table has an alias, the query must use the alias instead of the full name."
+      ],
+      "takeaway": "The prefix before the dot answers \"whose id?\"."
+    }
+  ]
+}

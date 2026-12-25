@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.backups-and-dr",
+  "questions": [
+    {
+      "id": "sd.backups-and-dr.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Backups run at 00:00, 06:00 and 12:00. At 14:00 a bad command deletes a table, and service is restored from backup at 17:00. How much data was lost, and how long was the outage?",
+      "options": [
+        "2 hours of data, 3 hours of downtime",
+        "5 hours of data, 5 hours of downtime",
+        "3 hours of data, 2 hours of downtime",
+        "6 hours of data, 3 hours of downtime"
+      ],
+      "answer": 0,
+      "explanation": "Data loss runs from the last good backup (12:00) to the disaster (14:00). Downtime runs from the disaster (14:00) to working again (17:00). RPO sets a limit on the first and RTO on the second.",
+      "wrongNotes": [
+        "",
+        "This counts from the last backup to the recovery for both, but the service was still up until 14:00.",
+        "This swaps the two: data loss looks back to the last backup, downtime looks forward to the restore.",
+        "Six hours is the gap between backups, the worst case; here only two hours had passed."
+      ],
+      "takeaway": "RPO looks back to the last backup; RTO looks forward to being up again."
+    },
+    {
+      "id": "sd.backups-and-dr.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A team has a live replica and no backups. Someone runs a bad `DELETE` on the main database. Why doesn't the replica save them?",
+      "options": [
+        "The replica can only be used for read queries",
+        "The replica is always several hours out of date",
+        "The replica copies the delete within seconds",
+        "The replica stops when the main database changes"
+      ],
+      "answer": 2,
+      "explanation": "A replica repeats every change made to the main database, whether good or bad. That protects you when a machine fails, because an up-to-date copy is ready. It cannot take you back to before a mistake, which is what a backup does.",
+      "wrongNotes": [
+        "Being read-only is not the issue; the rows are already gone from the replica too.",
+        "Replicas usually follow within seconds, and that speed is what spreads the mistake.",
+        "",
+        "Following every change is its whole job, so it applies the delete like any other."
+      ],
+      "takeaway": "A replica is a mirror; a backup is a photo from before the accident."
+    },
+    {
+      "id": "sd.backups-and-dr.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "The business says: \"We may lose at most 5 minutes of data.\" Backups run every 6 hours. Which change meets this target?",
+      "options": [
+        "Add a second replica so that two copies follow the database",
+        "Keep a log of all changes to replay on top of the last backup",
+        "Store the 6-hourly backups in a data centre far from the database",
+        "Automate the restore so that it finishes in under 5 minutes"
+      ],
+      "answer": 1,
+      "explanation": "The target is an RPO, the most recent data you can afford to lose. With a log of every change, you restore the last backup and replay the log to just before the mistake. This is point-in-time recovery, and it closes the six-hour gap.",
+      "wrongNotes": [
+        "A bad delete reaches every replica, so more of them do not limit the loss.",
+        "",
+        "This protects the backups themselves, but they are still up to six hours old.",
+        "This shortens downtime (RTO), but data written since the last backup is still gone."
+      ],
+      "takeaway": "To lose less, record more often; to be back sooner, restore faster."
+    }
+  ]
+}

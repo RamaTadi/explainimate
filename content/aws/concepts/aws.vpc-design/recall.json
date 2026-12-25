@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "design-a-vpc",
+      "prompt": "Design a production VPC for a web application with a relational database. Walk through the CIDR choice, subnets, routing, NAT and security groups, and explain one trade-off.",
+      "answer": "Choose a large CIDR such as 10.0.0.0/16 (65,536 addresses) that does not overlap the office network or any other VPC you may peer with or attach to a Transit Gateway later, because overlapping ranges cannot be routed. Split it into equal blocks, for example sixteen /20s of 4,096 addresses, use nine and keep the rest for growth. Spread across three Availability Zones, and in each AZ create three subnets. Public subnets hold only the load balancer and a NAT gateway; their route table sends 0.0.0.0/0 to the internet gateway. Private app subnets hold the servers or containers with no public IPs; their route table sends 0.0.0.0/0 to the NAT gateway in the same AZ, so an AZ failure does not cut off the others and traffic does not cross AZs. Private data subnets hold the database (for example an RDS primary in one AZ and its standby in another) and have no internet route at all. Add gateway endpoints for S3 and DynamoDB to the private route tables so that traffic bypasses the NAT. Chain security groups: the load balancer group allows HTTPS from anywhere, the app group allows its port only from the load balancer group, and the database group allows its port only from the app group; network ACLs can add a coarse subnet-level guard. The main trade-off is cost against resilience: one NAT gateway per AZ costs more than a single shared one, so non-production environments often use one NAT and fewer AZs, while production pays for AZ independence."
+    }
+  ]
+}

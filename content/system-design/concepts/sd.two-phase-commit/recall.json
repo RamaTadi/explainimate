@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "2pc-flow-and-blocking",
+      "prompt": "How does two-phase commit make a transaction across two databases atomic, and what is its main weakness?",
+      "answer": "A coordinator runs two phases. In phase 1 (prepare) it asks every participant database to prepare: each one does its part of the work, saves it durably, locks the affected rows and votes YES, which is a promise that it can commit even after a restart, or NO if it cannot. In phase 2 the coordinator decides: if every vote is YES it records the commit decision and sends COMMIT to all participants, which commit and release their locks; if any vote is NO (or a participant does not answer) it sends ABORT and everyone rolls back. So either all parts commit or none do. The main weakness is blocking: if the coordinator crashes after participants voted YES but before they learn the decision, they cannot abort (they promised and the decision may have been commit) and cannot commit (another participant may have voted NO), so they wait holding locks, and other transactions on those rows wait too, until the coordinator recovers. It also costs two network round trips with locks held, needs every participant to support a prepare step, and the coordinator is a critical component. That is why 2PC is used for a few databases inside one system, while independent services usually use sagas with compensating actions."
+    }
+  ]
+}

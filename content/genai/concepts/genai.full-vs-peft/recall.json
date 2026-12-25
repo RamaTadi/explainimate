@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-not-update-all-weights",
+      "prompt": "Why might you not update all the weights when fine-tuning an LLM? Explain where full fine-tuning's memory goes and what parameter-efficient fine-tuning (PEFT) saves.",
+      "answer": "Full fine-tuning updates every weight. Training a weight costs much more than storing it: besides the weight itself you keep its gradient (the nudge it should get) and the optimizer state (Adam keeps two running averages per weight), plus activations computed during the forward pass. For a 7-billion-weight model, just holding it in 16-bit numbers is about 14 GB, but full fine-tuning with Adam needs over 100 GB (order of magnitude), i.e. several large GPUs. PEFT freezes the base weights and trains only small added parts, often under 1% of the total. Frozen weights are only read, so they need no gradients and no optimizer state; training memory drops to roughly the model itself plus a little, often one GPU. Storage also changes: full fine-tuning yields a whole new model copy per task, while PEFT saves only the small trained parts (tens of megabytes), so one base model can serve many tasks by swapping them. Trade-off: PEFT usually comes close to full fine-tuning quality for format, style or narrow-task adaptation and tends to damage old skills less; full fine-tuning can win when the task is far from the model's knowledge and there is lots of data. LoRA is the most common PEFT method."
+    }
+  ]
+}

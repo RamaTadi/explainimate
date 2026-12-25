@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.autoscaling",
+  "questions": [
+    {
+      "id": "sd.autoscaling.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Background workers spend most of their time waiting on a slow database. Which metric should trigger adding more workers?",
+      "options": [
+        "The number of messages waiting in the queue",
+        "The free disk space left on the workers",
+        "The number of users who logged in today",
+        "The average CPU use across the workers"
+      ],
+      "answer": 0,
+      "explanation": "A good metric rises when work starts to fall behind. These workers are idle on CPU while they wait, so CPU looks healthy even when jobs pile up. The queue length shows the backlog directly.",
+      "wrongNotes": [
+        "",
+        "Disk space says nothing about whether the workers are keeping up.",
+        "This is only loosely related to the work waiting right now.",
+        "CPU stays low while workers wait on the database, so this never fires even as the backlog grows."
+      ],
+      "takeaway": "Scale on what shows the pain: CPU for web servers, backlog for workers."
+    },
+    {
+      "id": "sd.autoscaling.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A fleet grows and shrinks every minute, even though traffic is fairly steady. Which change helps most?",
+      "options": [
+        "React to each single reading of the metric",
+        "Remove the maximum limit on server count",
+        "Add a cooldown wait after each scaling change",
+        "Set the grow and shrink thresholds closer"
+      ],
+      "answer": 2,
+      "explanation": "This is called flapping. Each change moves the metric, which immediately triggers the opposite change. A cooldown makes the autoscaler wait and see the effect of one change before making another.",
+      "wrongNotes": [
+        "Reacting to every brief blip is what causes the flapping.",
+        "A maximum caps cost; removing it lets the swings get even larger.",
+        "",
+        "Closer thresholds make it easier to cross from one to the other, so flapping gets worse."
+      ],
+      "takeaway": "Change, wait, look again: a cooldown stops the fleet from flapping."
+    },
+    {
+      "id": "sd.autoscaling.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A team scales out only when CPU reaches 100%. New servers take a few minutes to boot. What will users see in a spike?",
+      "options": [
+        "No change, as new servers start at once",
+        "Timeouts until the new servers are ready",
+        "Slower pages only once traffic drops again",
+        "Logouts, as each new server clears sessions"
+      ],
+      "answer": 1,
+      "explanation": "At 100% CPU the existing servers are already full, and help is still minutes away. Requests queue up and time out during that gap. Scaling at a lower threshold and keeping headroom (spare capacity) covers the boot time.",
+      "wrongNotes": [
+        "Servers need minutes to boot, so capacity arrives after the demand does.",
+        "",
+        "The pain comes at the start of the spike, while capacity is short.",
+        "Adding servers does not clear sessions; removing servers that hold state can."
+      ],
+      "takeaway": "Call for help before you are drowning, because help takes minutes to arrive."
+    }
+  ]
+}

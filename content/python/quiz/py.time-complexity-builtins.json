@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.time-complexity-builtins",
+  "questions": [
+    {
+      "id": "py.time-complexity-builtins.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Why is `x in my_set` fast even for a million items, while `x in my_list` can be slow?",
+      "options": [
+        "The set keeps its items sorted; the list does not",
+        "The set is smaller in memory, so it is read sooner",
+        "The set remembers the answers to earlier searches",
+        "The set jumps to one slot; the list checks items one by one"
+      ],
+      "answer": 3,
+      "explanation": "A set works out a hash of `x`, a number that says which slot it belongs in, and looks only there. A list gives no clue where a value is, so Python compares from the start until it finds a match.",
+      "wrongNotes": [
+        "Sets have no order at all; the speed comes from hashing.",
+        "Size in memory is not the reason; what counts is how many items are checked.",
+        "It stores no past answers; each lookup goes to the slot given by the hash.",
+        ""
+      ],
+      "takeaway": "A set knows where to look; a list has to ask everyone."
+    },
+    {
+      "id": "py.time-complexity-builtins.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A list has a million items. How do `items.append(x)` and `items.insert(0, x)` compare?",
+      "options": [
+        "Both are quick, as each adds only one item",
+        "`insert(0, x)` is quick; `append` must walk to the end",
+        "`append` is quick; `insert(0, x)` shifts every item",
+        "Both shift every item, as the list grows either way"
+      ],
+      "answer": 2,
+      "explanation": "`append` writes after the last item, so its cost does not depend on the length. Putting something at the front means that every existing item moves one place to the right, which is a million moves.",
+      "wrongNotes": [
+        "One item is added in each case, but at the front all of the others must move.",
+        "Python can go straight to the end of a list, so there is no walk.",
+        "",
+        "Adding at the end leaves the existing items where they are."
+      ],
+      "takeaway": "Joining the end of a queue is easy; pushing in at the front moves everyone."
+    },
+    {
+      "id": "py.time-complexity-builtins.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You must check 100,000 names against a fixed list of 50,000 banned names. What is the best first step?",
+      "options": [
+        "Sort the banned list, then use `in` on it",
+        "Build a set from the banned names once",
+        "Build the set again before each check",
+        "Read the banned names by position, as that is quick"
+      ],
+      "answer": 1,
+      "explanation": "Each `in` on the list may compare up to 50,000 names, and you do that 100,000 times. Building the set goes through the list once, and after that each check looks at about one slot.",
+      "wrongNotes": [
+        "`in` still goes through a list item by item, whether it is sorted or not.",
+        "",
+        "Building goes through all 50,000 names, so repeating it is no better than the list.",
+        "Reading by position is quick, but you do not know at which position a name would be."
+      ],
+      "takeaway": "Checking many times? Build the set once."
+    },
+    {
+      "id": "py.time-complexity-builtins.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Items arrive at the back and leave from the front, all day long, and the line may be very long. Which structure fits?",
+      "options": [
+        "`collections.deque`, as both ends are quick",
+        "A list, as `pop(0)` removes only one item",
+        "A set, as adding and removing are quick",
+        "A list used in reverse, as `insert(0, x)` is quick"
+      ],
+      "answer": 0,
+      "explanation": "Taking an item from the front of a list with `pop(0)` moves every other item one place to the left. A `deque` is built for adding and removing at both ends, so its cost does not grow with the length.",
+      "wrongNotes": [
+        "",
+        "It removes one, but all of the remaining items have to shift.",
+        "A set has no order, so it cannot say who is at the front.",
+        "`insert(0, x)` shifts every item, so the slow step just moves to the arrivals."
+      ],
+      "takeaway": "Work at both ends? Reach for a `deque`."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.recursion",
+  "questions": [
+    {
+      "id": "dsa.recursion.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What does `f(3)` return?\n```python\ndef f(n):\n    if n == 0:\n        return 0\n    return n + f(n - 1)\n```",
+      "options": [
+        "3",
+        "0",
+        "6",
+        "5"
+      ],
+      "answer": 2,
+      "explanation": "`f(3)` waits for `f(2)`, which waits for `f(1)`, which waits for `f(0)`. The base case returns 0. Then the waiting calls finish in reverse order: 1 + 0, 2 + 1, 3 + 3 = 6.",
+      "wrongNotes": [
+        "This is only the first call's `n`; the answers of the smaller calls are added to it.",
+        "The base case returns 0, but the waiting calls then add 1, 2 and 3 to it.",
+        "",
+        "This stops one call early and leaves out `f(1)`'s 1."
+      ],
+      "takeaway": "Calls go down to the base case; answers build up on the way back."
+    },
+    {
+      "id": "dsa.recursion.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "This function crashes with a stack overflow for `f(5)`. Why?\n```python\ndef f(n):\n    if n == 0:\n        return 0\n    return 1 + f(n - 2)\n```",
+      "options": [
+        "The calls go 5, 3, 1, -1 and never hit 0",
+        "There is no base case to stop the calls",
+        "The recursive case has to come before the base case",
+        "Five waiting calls are too many for the stack"
+      ],
+      "answer": 0,
+      "explanation": "A base case only helps if the calls actually reach it. Going down by 2 from an odd number jumps from 1 to -1 and carries on forever. A check like `n <= 0` would catch it.",
+      "wrongNotes": [
+        "",
+        "There is one, `n == 0`, but this input never reaches it.",
+        "Checking the base case first is right; otherwise the function would never stop.",
+        "Five calls are nothing; the crash comes from calls that never end."
+      ],
+      "takeaway": "Having a base case is not enough: every input must be able to land on it."
+    },
+    {
+      "id": "dsa.recursion.mcq3",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "While `factorial(4)` is waiting for `factorial(3)` to return, what happens to its own `n`?",
+      "options": [
+        "It is overwritten with 3 by the new function call",
+        "It is lost, and worked out again on the way back",
+        "It is shared, so all calls see the same smallest `n`",
+        "It is kept in its own paused call, still equal to 4"
+      ],
+      "answer": 3,
+      "explanation": "Each call gets its own copy of the variables and waits on the call stack. When `factorial(3)` returns 6, the paused call carries on with its own n = 4. It then returns 4 x 6 = 24.",
+      "wrongNotes": [
+        "Each call has its own `n`, so the new call cannot change the old one.",
+        "Nothing is recomputed; the paused call still holds its value.",
+        "If `n` were shared, the multiplications on the way back would all use 1.",
+        ""
+      ],
+      "takeaway": "Every waiting call remembers its own values, like a bookmark in its own book."
+    },
+    {
+      "id": "dsa.recursion.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You want to write `count_digits(n)` recursively for a number like 5283. Which plan makes a good recursive case?",
+      "options": [
+        "Call it again on the same number, then subtract 1 from the count",
+        "Trust the call on the number without its last digit, then add 1",
+        "Return 1 at once for every number, however many digits it has",
+        "Work through each digit in a loop, then call the function on 0"
+      ],
+      "answer": 1,
+      "explanation": "A good recursive case hands over a smaller version of the same problem. 528 has one digit fewer, so if its count is right, adding 1 gives the count for 5283. A one-digit number is the base case and returns 1.",
+      "wrongNotes": [
+        "The input never gets smaller, so the calls would never reach the base case.",
+        "",
+        "That is only right for a one-digit number, which is the base case.",
+        "The loop would do all the work, so the recursion solves nothing."
+      ],
+      "takeaway": "Trust the smaller answer, then ask: what do I add to finish mine?"
+    }
+  ]
+}

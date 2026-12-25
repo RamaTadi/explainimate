@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "two-opposite-transfers",
+      "prompt": "Follow-up: at the same moment, one transfer goes from account 1 to 2 and another from 2 to 1. Both can get stuck waiting for each other. Why, and how do you change the transaction to prevent it?",
+      "answer": "An `UPDATE` **locks** its row until the transaction ends. The first transfer locks row 1 and waits for row 2. The second has locked row 2 and waits for row 1. Neither can go on: this is a **deadlock**. The database notices it and cancels one of the two.\n\nPrevent it by always locking the rows in the same order, for example by id, before changing anything:\n\n`BEGIN; SELECT id FROM accounts WHERE id IN (1, 2) ORDER BY id FOR UPDATE; UPDATE accounts SET balance = balance - 100 WHERE id = 1 AND balance >= 100; UPDATE accounts SET balance = balance + 100 WHERE id = 2; COMMIT;`\n\n`FOR UPDATE` locks the selected rows. Now both transfers ask for row 1 first, so the second one simply waits until the first has finished. You still check that each update changed one row. The program should also be ready to run a cancelled transaction again."
+    }
+  ]
+}

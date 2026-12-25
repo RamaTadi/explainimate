@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "store-passwords",
+      "prompt": "How should a service store user passwords? Explain what a salt is and why it is needed, why the hash must be slow, and how login is checked.",
+      "answer": "Store neither the password nor an encrypted copy of it (encryption can be reversed by anyone who gets the key). Store only a one-way hash, made with a deliberately slow password-hashing function such as bcrypt, scrypt or Argon2, plus a salt. A salt is a random value generated for each user and stored in plain next to the hash; the hash is computed over the salt and the password together. Without salt, two users with the same password get the same hash, and an attacker who steals the table can look every hash up in a precomputed table of common passwords' hashes. With a unique salt per user, identical passwords get different hashes and precomputed tables are useless, so each user must be attacked separately. The hash must be slow because attackers guess offline: a fast hash lets them try enormous numbers of guesses per second, while a slow hash with a tunable cost makes every guess expensive and can be made slower as hardware improves. At login the server reads that user's salt, hashes the typed password with the same salt and settings, and compares the result with the stored hash using a constant-time comparison; it never needs to recover the original password."
+    }
+  ]
+}

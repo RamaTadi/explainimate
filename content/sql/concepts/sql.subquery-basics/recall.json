@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "subquery-shapes",
+      "prompt": "Write a query for the orders whose amount is above the average order amount, and explain how the database evaluates it. Then name the three shapes a subquery's result can have and where each one can be used.",
+      "answer": "`SELECT id, amount FROM orders WHERE amount > (SELECT AVG(amount) FROM orders);` The bracketed part is a subquery, a complete query inside another. Conceptually it runs first and produces one value, the average (23.875 for amounts 30.00, 12.50, 8.00, 45.00); that value then slots into the outer WHERE as if you had typed `amount > 23.875`, so orders 101 (30.00) and 104 (45.00) are returned. You cannot write `WHERE amount > AVG(amount)` directly because WHERE looks at one row at a time and aggregates are not allowed there. Shapes: (1) one value, a scalar subquery, usable wherever a single value fits, e.g. in a comparison; if it returns more than one row PostgreSQL raises 'more than one row returned by a subquery used as an expression'. (2) one column of many values, a list, used with IN, e.g. `WHERE id IN (SELECT customer_id FROM orders)`. (3) a whole table, placed in FROM and given an alias, e.g. `FROM (SELECT customer_id, SUM(amount) AS total FROM orders GROUP BY customer_id) AS t WHERE t.total > 20`."
+    }
+  ]
+}

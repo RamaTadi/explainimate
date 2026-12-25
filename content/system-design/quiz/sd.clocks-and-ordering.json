@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.clocks-and-ordering",
+  "questions": [
+    {
+      "id": "sd.clocks-and-ordering.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "Server A's clock runs 100 ms fast. A writes `x = 1`, and 50 ms later B writes `x = 2`. The database keeps the write with the latest timestamp. What happens?",
+      "options": [
+        "It keeps `x = 2`, as it really was written later",
+        "It keeps both, as the writes are from two servers",
+        "It rejects both, as the two clocks do not agree",
+        "It keeps `x = 1`, so the newer write is lost"
+      ],
+      "answer": 3,
+      "explanation": "A's write is stamped 100 ms ahead of real time, and B's only 50 ms after the real start. The older write therefore has the larger stamp and wins. B's newer value disappears without any error.",
+      "wrongNotes": [
+        "The database cannot see real time, only the stamps, and A's stamp is larger.",
+        "Last write wins always keeps a single value.",
+        "The database does not know that the clocks disagree.",
+        ""
+      ],
+      "takeaway": "The fastest clock wins, not the latest write."
+    },
+    {
+      "id": "sd.clocks-and-ordering.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A server's Lamport counter is 3. It receives a message carrying the number 7. What is its counter now?",
+      "options": [
+        "4",
+        "8",
+        "10",
+        "7"
+      ],
+      "answer": 1,
+      "explanation": "On receipt the counter becomes max(own, received) + 1, which is max(3, 7) + 1 = 8. Jumping past the message's number makes sure that anything after the receipt is numbered higher than the send. Causes always get smaller numbers than their effects.",
+      "wrongNotes": [
+        "This only adds 1 to its own counter and ignores what the message said.",
+        "",
+        "The rule takes the larger of the two numbers, not their sum.",
+        "The maximum is 7, but receiving is an event of its own, so 1 is added."
+      ],
+      "takeaway": "Take the larger number, then step past it."
+    },
+    {
+      "id": "sd.clocks-and-ordering.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Event P on server A has Lamport number 4. Event Q on server B has 9. The servers exchanged no messages. What can you conclude?",
+      "options": [
+        "P and Q happened at exactly the same moment",
+        "P happened before Q, as its number is smaller",
+        "Nothing about which one really happened first",
+        "P caused Q, as numbers follow cause and effect"
+      ],
+      "answer": 2,
+      "explanation": "Each server counts its own events, so B may simply have been busier. The rule works in one direction: if P could have caused Q, then P's number is smaller. The reverse is not promised for unrelated events.",
+      "wrongNotes": [
+        "Being unrelated does not mean being simultaneous; the numbers do not tell.",
+        "A cause has a smaller number, but a smaller number does not prove a cause or an earlier time.",
+        "",
+        "Without any message between the servers, P could not have influenced Q."
+      ],
+      "takeaway": "Cause means smaller number, but smaller number does not mean cause."
+    },
+    {
+      "id": "sd.clocks-and-ordering.mcq4",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Why can't servers fix the ordering problem by simply syncing their clocks over the network?",
+      "options": [
+        "Network delay makes each correction slightly inexact",
+        "Time servers are only able to correct one clock a day",
+        "Synced clocks stop until the next correction arrives",
+        "Syncing gives every server a different time zone"
+      ],
+      "answer": 0,
+      "explanation": "The answer from a time server takes an unknown moment to arrive, so it is already a little old. Between corrections, each clock also drifts at its own speed. The remaining error can be larger than the gap between two events.",
+      "wrongNotes": [
+        "",
+        "There is no such limit; frequent corrections are possible but still not exact.",
+        "Clocks keep running between corrections, slightly fast or slow.",
+        "Time zones only affect how time is shown, not the order of events."
+      ],
+      "takeaway": "Synced clocks are close, and close is not enough to say who was first."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.lakehouse",
+  "questions": [
+    {
+      "id": "de.lakehouse.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a lakehouse add on top of files in cheap object storage?",
+      "options": [
+        "A second, cleaned copy in a warehouse",
+        "A folder for each team's own files",
+        "A database server that owns the files",
+        "A table format and a catalog"
+      ],
+      "answer": 3,
+      "explanation": "The table format is a small log that records which files make up each version of a table. The catalog lists the tables and where they live. Together they let engines treat plain files as real tables with safe changes and schema checks.",
+      "wrongNotes": [
+        "That is the older two-system setup which the lakehouse tries to replace.",
+        "Folders only organise files; they do not make them behave like reliable tables.",
+        "The files stay open, so many engines can read them; no single server owns them.",
+        ""
+      ],
+      "takeaway": "Lakehouse = lake files + a log that says which files count."
+    },
+    {
+      "id": "de.lakehouse.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A job is halfway through writing new files to a lakehouse table when a dashboard queries it. What does the dashboard see?",
+      "options": [
+        "The old rows plus the new files so far",
+        "An error, because the table is locked",
+        "The table's previous version",
+        "An empty table until the job is done"
+      ],
+      "answer": 2,
+      "explanation": "Readers find a table's files through the log, not by looking in the folder. The new files count only when the job writes its log entry, and that happens all at once. Until then, readers keep seeing the last complete version.",
+      "wrongNotes": [
+        "That happens with a plain folder, where a reader picks up whatever files are there.",
+        "Readers are not blocked; they use the latest version recorded in the log.",
+        "",
+        "The old files are still listed in the current version, so the data remains readable."
+      ],
+      "takeaway": "A file isn't in the table until the log says so."
+    },
+    {
+      "id": "de.lakehouse.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A company copies its cleaned lake data into a separate warehouse for dashboards. Which problem does moving to a lakehouse mainly remove?",
+      "options": [
+        "Keeping two copies in step, with one always behind",
+        "Having to write any SQL for the dashboards",
+        "Having to clean raw data before people use it",
+        "Having to store data in an open file format"
+      ],
+      "answer": 0,
+      "explanation": "With a lake and a warehouse, a pipeline must copy data between them, so the warehouse is hours behind and both must be secured and paid for. A lakehouse lets dashboards, Spark and machine learning read the same files. One copy means there is nothing to sync.",
+      "wrongNotes": [
+        "",
+        "Dashboards on a lakehouse still use SQL; the engine just reads the lake's files.",
+        "Raw data is still messy, and the cleaning steps are still needed.",
+        "Open files such as Parquet are what a lakehouse is built on, not something it removes."
+      ],
+      "takeaway": "One copy, many engines: no sync, no stale twin."
+    },
+    {
+      "id": "de.lakehouse.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team moves to a lakehouse, and a streaming job now writes thousands of tiny files a day. Queries become slow. What does this show?",
+      "options": [
+        "The table format cannot handle data that is updated",
+        "The team still has to manage its file layout",
+        "The catalog must be removed to speed up reading",
+        "The files should be copied to a warehouse after all"
+      ],
+      "answer": 1,
+      "explanation": "A lakehouse gives files table-like reliability, but the data is still files. Opening many tiny files costs more than reading a few larger ones, so they need to be merged regularly. Good layout is still the team's job.",
+      "wrongNotes": [
+        "Updates and deletes are supported; the trouble here is the number of small files.",
+        "",
+        "The catalog only lists tables and their locations; it is not what makes tiny files slow.",
+        "That brings back the two-copy problem, when merging the small files would fix this one."
+      ],
+      "takeaway": "A lakehouse makes files reliable, not self-tidying."
+    }
+  ]
+}

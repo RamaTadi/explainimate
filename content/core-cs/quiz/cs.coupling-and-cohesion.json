@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.coupling-and-cohesion",
+  "questions": [
+    {
+      "id": "cs.coupling-and-cohesion.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What do \"low coupling\" and \"high cohesion\" mean?",
+      "options": [
+        "Few links between modules, one clear job in each",
+        "Many links between modules, one clear job in each",
+        "Few links between modules, many jobs in each",
+        "Few lines in each module, many modules overall"
+      ],
+      "answer": 0,
+      "explanation": "Coupling looks between modules: how much one depends on another's details. Cohesion looks inside one module: how closely its parts belong together. Low coupling with high cohesion keeps a change inside one place.",
+      "wrongNotes": [
+        "",
+        "Many links are high coupling, which makes a change in one module break others.",
+        "Many unrelated jobs in one module is low cohesion.",
+        "These ideas are about dependence and focus, not about counting lines or files."
+      ],
+      "takeaway": "Coupling is between, cohesion is within."
+    },
+    {
+      "id": "cs.coupling-and-cohesion.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A `Utils` class contains `send_email`, `compute_tax` and `parse_csv`. What is the main design problem?",
+      "options": [
+        "High cohesion, as it holds many methods",
+        "Low coupling, as it uses no other class",
+        "Low cohesion, as its jobs are unrelated",
+        "High coupling, as its methods share a file"
+      ],
+      "answer": 2,
+      "explanation": "Email, tax and file parsing have nothing to do with each other. The class has no single purpose, so it changes for many reasons. Splitting it into `Email`, `Tax` and `CsvReader` gives each class one job.",
+      "wrongNotes": [
+        "Cohesion is about how well the parts belong together, not how many there are.",
+        "Low coupling is a good thing, and it is not what is wrong here.",
+        "",
+        "Sitting in one file does not make methods depend on each other's details."
+      ],
+      "takeaway": "A class called Utils is often a junk drawer."
+    },
+    {
+      "id": "cs.coupling-and-cohesion.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "`Orders` works out tax with its own copy of the rule. Which change means that a new tax rule needs an edit in only one class?",
+      "options": [
+        "Have `Orders` read `tax._rate` and multiply",
+        "Copy the rule into every class that needs it",
+        "Move `Orders` and `Tax` into one large class",
+        "Have `Orders` call `tax.tax_for(amount)`"
+      ],
+      "answer": 3,
+      "explanation": "The tax rule lives in one focused class, and others reach it through one small method. When the rule changes, only the inside of `Tax` changes. `Orders` still calls `tax_for` and does not notice.",
+      "wrongNotes": [
+        "This relies on a private detail of `Tax`, so a change in how tax works would still break `Orders`.",
+        "Each copy is another place to find and edit when the rule changes.",
+        "One class would then have two jobs, which lowers cohesion.",
+        ""
+      ],
+      "takeaway": "Ask a class for the answer; do not reach in for the ingredients."
+    },
+    {
+      "id": "cs.coupling-and-cohesion.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A team tries to reach zero coupling by banning every call between classes. What is wrong with this goal?",
+      "options": [
+        "Classes should share fields, as that is not coupling",
+        "Classes must cooperate, so aim for few, narrow links",
+        "Classes must be coupled, so more links are better",
+        "Classes with no links always have low cohesion"
+      ],
+      "answer": 1,
+      "explanation": "A useful program needs its parts to work together, so some coupling always remains. What matters is that the links are few, deliberate and go through small, stable methods. Then a change on one side rarely reaches the other.",
+      "wrongNotes": [
+        "Reading another class's fields is one of the tightest kinds of coupling.",
+        "",
+        "Some links are needed, but every extra one is another path for a change to spread.",
+        "Cohesion is about the inside of one class, so it does not depend on having links."
+      ],
+      "takeaway": "Do not remove all the bridges; keep them few and sturdy."
+    }
+  ]
+}

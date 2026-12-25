@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.lambda-triggers",
+  "questions": [
+    {
+      "id": "aws.lambda-triggers.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "API Gateway calls one Lambda function and an S3 upload triggers another. Which caller waits for the result?",
+      "options": [
+        "Only the S3 upload",
+        "Only API Gateway",
+        "Both of the callers",
+        "Neither of the two"
+      ],
+      "answer": 1,
+      "explanation": "API Gateway invokes synchronously: a client is waiting, so it waits for the function's return value. S3 invokes asynchronously: it gets `202 Accepted` at once, and Lambda runs the function soon after.",
+      "wrongNotes": [
+        "S3 hands over the event and moves on; it has no use for a result.",
+        "",
+        "S3 calls asynchronously and gets an instant acceptance instead of a result.",
+        "An HTTP client needs a response, so API Gateway waits for the function."
+      ],
+      "takeaway": "A phone call waits for an answer; a posted letter does not."
+    },
+    {
+      "id": "aws.lambda-triggers.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "How do messages in an SQS queue reach a Lambda function?",
+      "options": [
+        "SQS pushes each message to the function's address",
+        "The producer calls the function after each send",
+        "Lambda polls the queue and invokes with a batch",
+        "S3 copies the messages and triggers the function"
+      ],
+      "answer": 2,
+      "explanation": "SQS just holds data, so something must read it. Lambda runs a poller that takes messages in batches and invokes your function with each batch. The messages are deleted only after the function succeeds.",
+      "wrongNotes": [
+        "SQS never calls anyone; it only holds messages until someone reads them.",
+        "The producer only talks to the queue and does not know who reads it.",
+        "",
+        "S3 is a separate event source and has no part in this."
+      ],
+      "takeaway": "Queues don't call; Lambda comes to collect."
+    },
+    {
+      "id": "aws.lambda-triggers.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A function triggered by SQS throws an error halfway through a batch. What happens to the messages by default?",
+      "options": [
+        "They stay in the queue and the batch is tried again",
+        "They are already deleted, so the batch is lost",
+        "They are sent back to the producer as an error",
+        "They move to Lambda's own queue for two retries"
+      ],
+      "answer": 0,
+      "explanation": "With a polled source, messages are removed only when the function succeeds. After a failure they become visible again and the batch is retried. Messages already handled in that batch run again too, so the handler must be idempotent, meaning safe to repeat.",
+      "wrongNotes": [
+        "",
+        "Deletion happens only after success, exactly so that failures are not lost.",
+        "The producer finished when the queue accepted the message and is not involved.",
+        "Lambda's internal queue is for asynchronous sources such as S3, not for polled ones."
+      ],
+      "takeaway": "Not deleted until done: a failed batch comes back."
+    },
+    {
+      "id": "aws.lambda-triggers.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A function runs on SNS messages. Failed messages must not disappear silently. What do you add?",
+      "options": [
+        "A longer reply so that SNS can read the error",
+        "A larger memory size so that errors are kept",
+        "A second trigger so that SNS sends it twice",
+        "A dead-letter queue or other failure destination"
+      ],
+      "answer": 3,
+      "explanation": "SNS invokes Lambda asynchronously, so nobody is waiting to see the error. Lambda retries and then gives up. A dead-letter queue collects the events that kept failing, so you can inspect and replay them.",
+      "wrongNotes": [
+        "SNS calls asynchronously and does not wait for or read the function's result.",
+        "Memory affects speed; it does not store failed events.",
+        "Sending twice causes duplicates and still loses events that always fail.",
+        ""
+      ],
+      "takeaway": "When nobody waits for the answer, give failures somewhere to land."
+    }
+  ]
+}

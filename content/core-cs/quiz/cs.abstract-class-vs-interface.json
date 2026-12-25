@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.abstract-class-vs-interface",
+  "questions": [
+    {
+      "id": "cs.abstract-class-vs-interface.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`Animal` is an abstract class with an abstract method `sound`. What happens if you write `new Animal()`?",
+      "options": [
+        "It is refused, because the class is incomplete",
+        "It works, but calling `sound()` does nothing",
+        "It works, and `sound()` picks a child's version",
+        "It is refused, because it has shared code"
+      ],
+      "answer": 0,
+      "explanation": "An abstract method has a name but no body. An object of `Animal` would have a `sound` that cannot run, so the language refuses to create one. Only a child that supplies `sound`, such as `Dog`, is complete enough to become an object.",
+      "wrongNotes": [
+        "",
+        "An abstract method has no body at all, so the language blocks the object up front instead of making a half-working one.",
+        "A parent object knows nothing about its children; only an object of a child class has that child's version.",
+        "Shared code is allowed and is a main reason to use an abstract class; the missing method body is the problem."
+      ],
+      "takeaway": "An abstract class is an unfinished blueprint: children must finish it before anything gets built."
+    },
+    {
+      "id": "cs.abstract-class-vs-interface.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "`Duck`, `Submarine` and `Robot` have nothing in common except that each can swim. You want one function that accepts any of them. What fits best?",
+      "options": [
+        "An abstract class `Swimmer` that each class extends",
+        "An interface `Swimmer` that each class implements",
+        "One class `Swimmer` with a type field to tell them apart",
+        "An abstract class holding a shared `swim` body"
+      ],
+      "answer": 1,
+      "explanation": "The classes share a capability, not data or code. An interface is just a promise to provide `swim()`, so unrelated classes can make it. The function then relies only on that promise and works with all three.",
+      "wrongNotes": [
+        "Extending uses up a class's single parent slot and claims an is-a family these unrelated things do not form.",
+        "",
+        "Merging unrelated things into one class mixes their code and needs an `if` for every kind.",
+        "They swim in different ways, so there is no common code worth sharing through a parent."
+      ],
+      "takeaway": "Shared ability among strangers: interface. Shared family code: abstract class."
+    },
+    {
+      "id": "cs.abstract-class-vs-interface.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Five closely related report classes all need the same `title` field and the same finished `print_header` method. Each writes its own `body`. Why is an abstract class a better fit than an interface?",
+      "options": [
+        "It lets each report extend several parents at once",
+        "It lets reports skip writing the `body` method",
+        "It can hold the shared field and finished method",
+        "It can be created directly when no child fits"
+      ],
+      "answer": 2,
+      "explanation": "An abstract class can mix finished parts (fields, constructors, full methods) with abstract ones. The reports inherit `title` and `print_header` once and only fill in `body`. An interface has no per-object fields, so each report would have to declare `title` itself.",
+      "wrongNotes": [
+        "This is backwards: a class extends only one class, while it may implement many interfaces.",
+        "An abstract `body` must still be written by every concrete child, just as with an interface.",
+        "",
+        "An abstract class can never be created on its own, even if most of it is finished."
+      ],
+      "takeaway": "If the family shares data and code, give it a parent, not just a promise."
+    },
+    {
+      "id": "cs.abstract-class-vs-interface.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "In Java, `Duck` must be an `Animal` and also a `Swimmer`. Both were written as abstract classes, and `class Duck extends Animal, Swimmer` fails. What is the best fix?",
+      "options": [
+        "Make `Animal` and `Swimmer` both normal classes",
+        "Give `Swimmer` a body for every method it has",
+        "Copy the code of `Swimmer` straight into `Animal`",
+        "Make `Swimmer` an interface and implement it"
+      ],
+      "answer": 3,
+      "explanation": "A Java class can extend only one class, abstract or not. It can implement many interfaces, because those are only promises. `Duck` is an `Animal`, which takes the parent slot, and it can swim, which is a capability and belongs in an interface.",
+      "wrongNotes": [
+        "The limit is one parent class of any kind, so removing `abstract` changes nothing.",
+        "Finished methods do not help; `Duck` would still be extending two classes.",
+        "Then every animal would be able to swim, including ones that should not.",
+        ""
+      ],
+      "takeaway": "One parent, many promises: `extends` one class, `implements` as many interfaces as you need."
+    }
+  ]
+}

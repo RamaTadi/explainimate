@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "for-update-queue",
+      "prompt": "T1 runs `BEGIN; SELECT balance FROM accounts WHERE id = 1 FOR UPDATE;` (Asha has 500) and has not finished. Then T2 runs the same `SELECT ... FOR UPDATE`, and T3 runs a plain `SELECT balance FROM accounts WHERE id = 1`. What happens to T2 and T3? T1 then sets 400 and commits: what does T2 read? Finally, explain shared vs exclusive locks and how long a row lock lasts.",
+      "answer": "FOR UPDATE takes an exclusive row lock on Asha's row, held by T1. T2 asks for a conflicting lock on the same row, so it waits in line. T3's plain SELECT takes no row lock in PostgreSQL, so it does not wait and reads the last committed value, 500. When T1 updates to 400 and commits, its lock is released; T2 gets the lock and reads 400, the current value, so its own check-then-write is based on up-to-date data (this is how FOR UPDATE prevents lost updates). Exclusive (write) locks allow one holder: UPDATE and DELETE take them automatically, SELECT ... FOR UPDATE takes one on purpose. Shared (read) locks, from SELECT ... FOR SHARE, can be held by many transactions at once, but a writer wanting an exclusive lock waits for all of them. Row locks last until the transaction ends (COMMIT or ROLLBACK), not until the statement ends, so keep locking transactions short, lock only what you will change, and lock as late as possible."
+    }
+  ]
+}

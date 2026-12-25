@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.cloudfront",
+  "questions": [
+    {
+      "id": "aws.cloudfront.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In CloudFront, what is the origin?",
+      "options": [
+        "The edge location nearest to the user",
+        "The first user who asks for a file",
+        "The domain name that users type in",
+        "The place where the real files live"
+      ],
+      "answer": 3,
+      "explanation": "The origin is the true source: an S3 bucket, a load balancer or any web server. CloudFront keeps copies of its files in caches around the world and contacts the origin only when no cache has a copy.",
+      "wrongNotes": [
+        "The edge holds copies near the user; the origin is where the copies come from.",
+        "That user triggers the first fetch, but the origin is a server or bucket, not a person.",
+        "The domain name leads to the distribution, which sits in front of the origin.",
+        ""
+      ],
+      "takeaway": "The origin is the warehouse; edge locations are the local shops that stock copies."
+    },
+    {
+      "id": "aws.cloudfront.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The first user in Sydney asks for `logo.png`, which no cache has yet. A second user in Sydney asks for it a moment later. What happens for the second user?",
+      "options": [
+        "The Sydney edge serves its copy, and the origin is not contacted",
+        "The request goes to the origin, because each user needs a fresh copy",
+        "The first user's browser passes the file on to the second user",
+        "The request waits until the file has been copied to every edge"
+      ],
+      "answer": 0,
+      "explanation": "The first request was a miss, so the file was fetched from the origin and a copy was kept on the way back. The second request finds that copy at the Sydney edge, which is a hit. It makes a short trip and adds no load to the origin.",
+      "wrongNotes": [
+        "",
+        "Cached files are shared between users, so one fetch can serve many people.",
+        "Copies are kept on CloudFront's servers and are not shared between users' devices.",
+        "Edges are filled only when users ask for a file; there is no worldwide copy to wait for."
+      ],
+      "takeaway": "The first visitor pays for the long trip; the next ones enjoy the copy."
+    },
+    {
+      "id": "aws.cloudfront.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A distribution sends `/api/*` to a load balancer with caching off. A teammate says CloudFront is useless for those requests. Why is that wrong?",
+      "options": [
+        "The edge secretly caches the answers for a few seconds anyway",
+        "The API code is copied to the edge and runs near the user",
+        "Users connect nearby, then travel on AWS's own network",
+        "The regional cache answers the requests that the edge does not"
+      ],
+      "answer": 2,
+      "explanation": "Setting up a secure connection takes several trips back and forth, and here they are short because the edge is nearby. The rest of the journey runs over AWS's private network instead of the public internet. So even requests that always reach the origin become faster.",
+      "wrongNotes": [
+        "With caching off, every request goes to the origin; the gain comes from the network path.",
+        "The edge passes the request on; your API still runs behind the load balancer.",
+        "",
+        "Regional caches also hold only cached files, so they cannot answer uncached API calls."
+      ],
+      "takeaway": "CloudFront helps in two ways: a copy nearby, and a faster road when there is no copy."
+    }
+  ]
+}

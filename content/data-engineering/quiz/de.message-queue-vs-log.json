@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.message-queue-vs-log",
+  "questions": [
+    {
+      "id": "de.message-queue-vs-log.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Two services must each read every order event, at their own speed. Which buffer fits, and why?",
+      "options": [
+        "A queue: each message goes to one worker",
+        "A log: each reader keeps its own offset",
+        "A queue: messages are deleted once they are handled",
+        "A log: messages are handed out in turn to the readers"
+      ],
+      "answer": 1,
+      "explanation": "An event log keeps messages after they are read. Each consumer only remembers the position, or offset, that it should read next. So two services can read the same events independently, and a slow one does not hold up the other.",
+      "wrongNotes": [
+        "One service would take a message and the other would never see it.",
+        "",
+        "Deleting after the first service is done is exactly what would harm the second.",
+        "The tool is right but the reason is wrong: readers of a log each see everything, not a share."
+      ],
+      "takeaway": "A queue shares out the work; a log shares the whole story."
+    },
+    {
+      "id": "de.message-queue-vs-log.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A queue holds `m1 m2 m3`. A worker takes `m1`, finishes it and sends an ack. Tomorrow a new team connects and wants every message. What can it get of these three?",
+      "options": [
+        "Only `m2` and `m3`, at most, as `m1` was deleted",
+        "All three, by moving its position back to the start",
+        "All three, as an ack only marks a message as read",
+        "None, as a queue only ever serves its first reader"
+      ],
+      "answer": 0,
+      "explanation": "An acknowledgement tells the queue that the work is done, and the queue then deletes the message. Late readers can only receive what has not been handled yet. If new teams may need the history, use a log, which keeps messages for a retention period.",
+      "wrongNotes": [
+        "",
+        "Moving a position back works in a log; a queue has no stored history to go back to.",
+        "In a queue the ack means \"you can forget it\", so the message is really removed.",
+        "Any connected worker can take messages that are still waiting, so it depends on what is left."
+      ],
+      "takeaway": "Once acked, a queue forgets."
+    },
+    {
+      "id": "de.message-queue-vs-log.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A billing bug made yesterday's results wrong. The events are in a log with 7-day retention. What is the simplest way to reprocess them?",
+      "options": [
+        "Fix the bug and ask producers to send the events again",
+        "Fix the bug and restore the events that billing deleted",
+        "Fix the bug and reset the offset of every consumer",
+        "Fix the bug and move billing's offset back to yesterday"
+      ],
+      "answer": 3,
+      "explanation": "A log keeps events until retention removes them, so yesterday's are still there. Billing's progress is just a number, its offset. Moving it back makes billing read those events again without disturbing anyone else.",
+      "wrongNotes": [
+        "The log still holds them, and sending them again would give duplicates to every other reader.",
+        "Reading a log deletes nothing, so there is nothing to restore.",
+        "Each consumer has its own offset, so the others can stay where they are.",
+        ""
+      ],
+      "takeaway": "With a log, a redo is just turning your own bookmark back."
+    }
+  ]
+}

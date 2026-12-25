@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.window-rate-limiters",
+  "questions": [
+    {
+      "id": "sd.window-rate-limiters.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A fixed window limiter allows 5 requests per clock minute. A client sends 5 at 12:00:58 and 5 more at 12:01:01. How many pass?",
+      "options": [
+        "5, as both groups fall within the same 60 seconds",
+        "All 10, as a new counter starts at 12:01:00",
+        "6, as one more is allowed for each second passed",
+        "0, as 10 requests in 3 seconds break the limit"
+      ],
+      "answer": 1,
+      "explanation": "A fixed window counts per clock minute. The first 5 use up the 12:00 counter, but at 12:01:00 a fresh counter begins at zero. So 10 requests pass within 3 seconds, twice the intended limit.",
+      "wrongNotes": [
+        "A sliding window would see it this way; a fixed window looks only at the clock minute.",
+        "",
+        "A token refilled over time belongs to a token bucket, not to a window counter.",
+        "The limiter handles requests one by one and never sees them as one group."
+      ],
+      "takeaway": "A fixed window forgets everything at the stroke of the minute."
+    },
+    {
+      "id": "sd.window-rate-limiters.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a sliding window limiter count when a request arrives?",
+      "options": [
+        "The requests since the current clock minute began",
+        "The requests since the client's first ever request",
+        "The requests that are waiting in the server's queue",
+        "The requests in the last 60 seconds before now"
+      ],
+      "answer": 3,
+      "explanation": "The window is measured back from the current moment, so it moves with time. There is no fixed point at which the count drops to zero. A client therefore has no boundary to take advantage of.",
+      "wrongNotes": [
+        "This is the fixed window, whose reset at each minute leaves the gap.",
+        "Old requests must drop out of the count, or a client would be blocked for good.",
+        "A window limiter counts requests that were made; it does not hold any in a queue.",
+        ""
+      ],
+      "takeaway": "Fixed looks at the clock; sliding looks over its shoulder."
+    },
+    {
+      "id": "sd.window-rate-limiters.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A sliding window log is exact. What does it cost compared with a fixed window?",
+      "options": [
+        "It stores a timestamp for each allowed request",
+        "It lets a double burst through at each boundary",
+        "It gives estimates that are sometimes a little off",
+        "It needs a timer that resets all clients at once"
+      ],
+      "answer": 0,
+      "explanation": "To know how many requests fall in the last 60 seconds, it must remember when each one came. A fixed window needs a single number per client. With a high limit and many clients, all these timestamps take a lot of memory.",
+      "wrongNotes": [
+        "",
+        "This is the fixed window's weakness, and the log removes it.",
+        "The estimate belongs to the variant with two counters; the log is exact.",
+        "Nothing is reset; old timestamps are dropped when a request comes in."
+      ],
+      "takeaway": "Exact memory of the last minute means remembering every request in it."
+    },
+    {
+      "id": "sd.window-rate-limiters.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A sliding window counter has a limit of 10 per minute. The previous minute had 8 requests, the current one has 3 so far, and we are 15 seconds into it. What is the estimated count for the last 60 seconds?",
+      "options": [
+        "3",
+        "5",
+        "9",
+        "11"
+      ],
+      "answer": 2,
+      "explanation": "The last 60 seconds cover 15 seconds of this minute and 45 seconds of the previous one, which is 75% of it. So the estimate is 75% of 8, which is 6, plus the current 3. It assumes the earlier requests were evenly spread, so it is approximate.",
+      "wrongNotes": [
+        "This ignores the previous minute, which is the mistake a fixed window makes.",
+        "This counts 25% of the previous minute, but 45 of its 60 seconds are still in the window.",
+        "",
+        "This counts the whole previous minute, though its first 15 seconds have dropped out."
+      ],
+      "takeaway": "Weight the old minute by how much of it you can still see."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.concurrency-anomalies",
+  "questions": [
+    {
+      "id": "sql.concurrency-anomalies.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What separates a non-repeatable read from a phantom read?",
+      "options": [
+        "In the first new rows match; in the second a known row changes",
+        "In the first a known row changes; in the second new rows match",
+        "The first sees uncommitted data; the second sees committed data",
+        "The first happens with writes; the second happens with reads"
+      ],
+      "answer": 1,
+      "explanation": "In a non-repeatable read, you read the same row twice and get two values, because someone updated it in between. In a phantom read, you run the same query twice and extra rows appear, because someone inserted them. One is about a row's value, the other about which rows match.",
+      "wrongNotes": [
+        "This swaps the names: a phantom is a row that suddenly appears in the set.",
+        "",
+        "Seeing uncommitted data is a dirty read; both of these involve committed changes.",
+        "Both are things a transaction notices when it reads for the second time."
+      ],
+      "takeaway": "Same row, new value: non-repeatable. Same query, new row: phantom."
+    },
+    {
+      "id": "sql.concurrency-anomalies.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Two apps both read a balance of 500. One withdraws 100 and writes 400. The other withdraws 50 and writes 450. Both commit. What is the final balance?",
+      "options": [
+        "450, so the 100 withdrawal has vanished",
+        "350, as the database combines both changes",
+        "400, as the first write blocks the second",
+        "500, as the conflict cancels both changes"
+      ],
+      "answer": 0,
+      "explanation": "Both apps computed a new value from the same old read. The second write replaces the first one instead of building on it. This is a lost update, and it comes from the everyday read, compute, write pattern.",
+      "wrongNotes": [
+        "",
+        "The database only sees \"set to 400\" and \"set to 450\"; it cannot know that these were subtractions.",
+        "The second write may wait for the first, but it then overwrites the value with 450.",
+        "Both transactions committed, and nothing here detected a conflict."
+      ],
+      "takeaway": "Read, compute, write: the last writer wins and the first one's work is lost."
+    },
+    {
+      "id": "sql.concurrency-anomalies.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Two withdrawals may hit the same account at once. Which change prevents a lost update?",
+      "options": [
+        "`UPDATE ... SET balance = 450`, computed in the app",
+        "A second `SELECT` just after the update, to check it",
+        "A `COMMIT` after the `SELECT`, before the update",
+        "`UPDATE ... SET balance = balance - 50`"
+      ],
+      "answer": 3,
+      "explanation": "With `balance = balance - 50`, the database does the arithmetic on the current value. The second update waits for the first to commit, then subtracts from the new balance. Both withdrawals are counted, so 500 becomes 350.",
+      "wrongNotes": [
+        "This writes a value based on an old read, which is the cause of the problem.",
+        "Checking your own write afterwards does not bring back the update it overwrote.",
+        "Ending the transaction early leaves an even clearer gap for others to change the balance.",
+        ""
+      ],
+      "takeaway": "Send the change (\"minus 50\"), not the answer (\"450\")."
+    },
+    {
+      "id": "sql.concurrency-anomalies.mcq4",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "T1 sets a balance to 400 but has not committed. T2 reads 400, and then T1 rolls back. What is this called?",
+      "options": [
+        "A lost update",
+        "A phantom read",
+        "A dirty read",
+        "A non-repeatable read"
+      ],
+      "answer": 2,
+      "explanation": "A dirty read means reading another transaction's uncommitted change. T1 rolled back, so 400 never officially existed, and anything T2 did with it is built on nothing. PostgreSQL never allows this.",
+      "wrongNotes": [
+        "No write was overwritten here; T2 only read a value that was then taken back.",
+        "A phantom is a new row that appears when a query is run again.",
+        "",
+        "That needs the same row read twice with a committed change in between."
+      ],
+      "takeaway": "A dirty read trusts a draft that may be thrown away."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "service-discovery",
+      "prompt": "How do microservices find each other when instances keep starting, stopping and moving? Explain how a service registry stays correct.",
+      "answer": "They use service discovery: services look each other up by name at run time instead of hard-coding addresses, because instance addresses change whenever instances crash, are replaced or are added and removed by autoscaling, and a hard-coded address fails as soon as that instance goes away. A service registry keeps a live list of each service name and the addresses of its instances. Each instance registers its address when it starts, then sends a heartbeat every few seconds; if the heartbeats stop, the registry removes the instance after a short timeout, and instances that shut down cleanly deregister. So a lookup returns only live instances, and new instances appear without any caller changing. In client-side discovery the caller queries the registry (usually caching the list briefly) and picks an instance itself; in server-side discovery the caller sends requests to a load balancer or router that consults the registry. DNS is often used as a simple form of it. The registry must be highly available (several copies, callers keep their last known list), and because the list can be briefly stale, callers still need timeouts and retries."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "allow-deny-boundary",
+      "prompt": "A role's identity policy allows s3:* and ec2:*, and it has a permissions boundary that allows only s3:*. It also has a Deny on s3:DeleteBucket. Which of these succeed: s3:GetObject, s3:DeleteBucket, ec2:RunInstances? Explain the order in which AWS evaluates the policies.",
+      "answer": "Only s3:GetObject succeeds. AWS evaluates every request the same way. It starts from deny by default. First it gathers all policies that apply and looks for an explicit Deny that matches: if one exists anywhere (identity policy, resource policy, boundary, organization policy), the request is denied and nothing else matters, which is why s3:DeleteBucket fails even though s3:* is allowed. Next, every ceiling that applies must allow the action: a permissions boundary (a policy attached to a user or role that sets the maximum it can ever do, without granting anything itself) and, in an organization, service control policies (SCPs) on the account. ec2:RunInstances is allowed by the identity policy but not by the boundary, so it is denied. Finally, some policy must actually grant the action, an identity-based or a resource-based Allow; if none does, the result is an implicit deny. s3:GetObject passes all three: no Deny matches, the boundary allows s3, and the identity policy allows it. So the effective permissions are the overlap of what is granted and what the ceilings permit, minus anything explicitly denied. When debugging an access-denied error, walk the same path: look for a Deny, then the boundary and SCPs, then whether anything grants it."
+    }
+  ]
+}

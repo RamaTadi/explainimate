@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: write the same multiplication **without any index variables**.",
+      "answer": "Loop over the rows and columns themselves. `zip(*B)` gives the **columns** of `B`: the `*` passes each row as a separate argument, and `zip` groups the first items, the second items, and so on.\n\n```python\ndef multiply(A, B):\n    cols = list(zip(*B))\n    return [\n        [sum(a * b for a, b in zip(row, col)) for col in cols]\n        for row in A\n    ]\n\nA = [[2, 0, 1], [1, 3, 2]]\nB = [[1, 4], [2, 0], [3, 1]]\nprint(multiply(A, B))   # [[5, 9], [13, 6]]\n```\n\nThe inner `zip(row, col)` pairs the numbers that belong together, and `sum` adds the products. The cost is the same: O(n³) for two n × n matrices.\n\nTwo details: `list(...)` is needed because a bare `zip` can be read only once, and `zip` silently stops at the shorter input. So check the shapes first, or a mismatch gives a wrong answer instead of an error."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "state-across-restarts",
+      "prompt": "A streaming job keeps a running count of page views per page. The machine running it crashes. How does the job come back with correct counts, and why must the counts and the input position be saved together?",
+      "answer": "The running counts are the job's state; they live in a state store on the worker (memory or local disk), so a crash wipes them. To survive, the engine regularly writes a checkpoint to durable storage such as object storage: a snapshot of the state together with the source position it covers, for example the next Kafka offset to read. On restart the job loads the last checkpoint's state and rewinds the source to the offset saved in that same checkpoint, then replays everything after it. Events processed after the checkpoint but before the crash are read again, but they are applied to the older state that did not include them, so each event is counted exactly once in the state. Saving them together matters because a mismatch breaks this: state from offset 4 with input resumed at offset 6 loses events 4 and 5; state that already includes events 4 and 5 with input rewound to 4 counts them twice. Results sent out after the checkpoint may be emitted a second time on replay, so the sink should be idempotent (for example an upsert keyed by page) to keep the output exactly once as well."
+    }
+  ]
+}

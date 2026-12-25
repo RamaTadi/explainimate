@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.bellman-ford",
+  "questions": [
+    {
+      "id": "dsa.bellman-ford.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "When should you pick Bellman-Ford over Dijkstra?",
+      "options": [
+        "When the graph is large and all weights are positive",
+        "When all edges have the same weight",
+        "When some edges have negative weights",
+        "When you need the path to a single goal quickly"
+      ],
+      "answer": 2,
+      "explanation": "Dijkstra declares the nearest node final, which is only safe if no later edge can lower a total. Bellman-Ford never declares anything final. It keeps relaxing every edge, so a cheaper route found late still counts.",
+      "wrongNotes": [
+        "Dijkstra is correct here and faster; Bellman-Ford's O(V · E) would only cost more.",
+        "Plain BFS handles equal weights, so neither algorithm is needed.",
+        "",
+        "Bellman-Ford finds distances to all nodes and is the slower of the two."
+      ],
+      "takeaway": "Negative edges break early promises, so use the method that makes none."
+    },
+    {
+      "id": "dsa.bellman-ford.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "A graph has V nodes and no negative cycles. Why are V - 1 rounds enough for Bellman-Ford?",
+      "options": [
+        "Each round settles exactly one node, and the start is already settled",
+        "Each round relaxes one edge, and a graph has V - 1 edges",
+        "Each round removes one node, so only the start is left at the end",
+        "A shortest path visits no node twice, so it has at most V - 1 edges"
+      ],
+      "answer": 3,
+      "explanation": "After round k, every node whose shortest path uses at most k edges has its correct distance. A path through all V nodes has V - 1 edges, and it cannot be longer without repeating a node. So V - 1 rounds cover the longest possible case.",
+      "wrongNotes": [
+        "That is how Dijkstra works; a Bellman-Ford round can fix many nodes or none.",
+        "Every round relaxes all the edges, and a graph can have many more than V - 1.",
+        "No nodes are removed; the rounds just repeat over the same edges.",
+        ""
+      ],
+      "takeaway": "One round per edge of the path, and a path has at most V - 1 edges."
+    },
+    {
+      "id": "dsa.bellman-ford.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "After V - 1 rounds, you make one more pass and some distance **still** gets smaller. What does this tell you?",
+      "options": [
+        "The graph has a negative edge, so Dijkstra is needed instead",
+        "The graph has a negative cycle reachable from the start",
+        "One more round is needed, and then the distances are final",
+        "Some of the nodes cannot be reached from the start at all"
+      ],
+      "answer": 1,
+      "explanation": "Without a negative cycle, every distance is settled after V - 1 rounds. A further drop means some route keeps getting cheaper the longer it is. That happens only when you can go round a loop whose weights add up below zero.",
+      "wrongNotes": [
+        "A negative edge alone is fine for Bellman-Ford, and it is Dijkstra that fails with one.",
+        "",
+        "With a negative cycle no number of rounds is enough, as the cost keeps dropping.",
+        "Unreachable nodes stay at infinity and never improve."
+      ],
+      "takeaway": "Still falling after V - 1 rounds? You are circling a money machine."
+    }
+  ]
+}

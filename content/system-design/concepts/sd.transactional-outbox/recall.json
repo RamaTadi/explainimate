@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "db-and-event-reliably",
+      "prompt": "An order service saves an order to its database and then publishes an OrderPlaced event to a message broker. What can go wrong, and how does the transactional outbox pattern fix it? What guarantee do consumers end up with?",
+      "answer": "These are two writes to two separate systems with no shared transaction (the dual write problem). If the process crashes after the database commit but before the publish, the order exists but the event is never sent, so downstream services (email, shipping) never react and nothing retries. Publishing first fails the other way: the event announces an order whose insert never happened. The outbox fix: in the same database transaction as the order, insert the event as a row in an outbox table. A transaction commits all or nothing, so the order and its event always agree. A separate relay process reads unsent outbox rows (by polling or by following the database change log), publishes each to the broker, and then marks it sent; if the broker is down the rows wait. If the relay crashes after publishing but before marking the row sent, it publishes the same event again on restart, so delivery is at-least-once: never lost, possibly duplicated. Consumers must be idempotent, typically by recording processed event ids and skipping repeats. Costs: a small delay, an outbox table to clean up, and care to publish in order if order matters."
+    }
+  ]
+}

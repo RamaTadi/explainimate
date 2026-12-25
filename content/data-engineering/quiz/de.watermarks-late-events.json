@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.watermarks-late-events",
+  "questions": [
+    {
+      "id": "de.watermarks-late-events.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A stream job allows a delay of 5 minutes. The latest event time it has seen is 12:12. What is the watermark?",
+      "options": [
+        "12:07",
+        "12:12",
+        "12:17",
+        "12:05"
+      ],
+      "answer": 0,
+      "explanation": "The watermark is the latest event time seen minus the allowed delay: 12:12 minus 5 minutes. It says 'I assume nothing older than 12:07 is still on its way'. It moves forward as newer events arrive.",
+      "wrongNotes": [
+        "",
+        "This forgets the allowed delay, which is subtracted from the latest time.",
+        "The delay is taken away, not added; the watermark trails behind.",
+        "The watermark is not rounded to a window's edge."
+      ],
+      "takeaway": "Watermark = newest event seen minus your patience."
+    },
+    {
+      "id": "de.watermarks-late-events.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The watermark is at 12:07. A click that happened at 12:03 now arrives. Windows are 5 minutes long: 12:00–12:05, 12:05–12:10 and so on. What happens to it?",
+      "options": [
+        "It is counted in the 12:00–12:05 window",
+        "It is counted in the 12:05–12:10 window",
+        "It is dropped, as its window has closed",
+        "It reopens its window and corrects the count"
+      ],
+      "answer": 2,
+      "explanation": "The click belongs to 12:00–12:05. That window closed when the watermark passed 12:05, and its result was sent out. Some engines can send such events to a separate late-data output.",
+      "wrongNotes": [
+        "The watermark has passed 12:05, so that count is already final.",
+        "Events belong to the window of their own time, not to the one that is open.",
+        "",
+        "The window's memory was freed when it closed, so there is nothing to reopen."
+      ],
+      "takeaway": "Late is fine until the watermark passes your window's end."
+    },
+    {
+      "id": "de.watermarks-late-events.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What do you gain and lose by raising the watermark delay from 5 minutes to 1 hour?",
+      "options": [
+        "Results come sooner, but more late events are dropped",
+        "More late events are counted, but results come later",
+        "More late events are counted, and memory use goes down",
+        "Results come sooner, and the windows become longer"
+      ],
+      "answer": 1,
+      "explanation": "A longer delay holds each window open for longer, so stragglers still find it. The price is that each final count comes about an hour after its window ends, and more open windows use memory. The right value depends on how late your events really are.",
+      "wrongNotes": [
+        "That is the effect of making the delay smaller.",
+        "",
+        "Windows stay open longer, so more of them sit in memory.",
+        "The delay sets how long to wait; it does not change the size of a window."
+      ],
+      "takeaway": "More patience: more complete, more delayed, more memory."
+    },
+    {
+      "id": "de.watermarks-late-events.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Events stop arriving for an hour, and the last window's result does not appear until new events come in. Why?",
+      "options": [
+        "The watermark follows the wall clock, which had been stopped",
+        "The window was dropped, because no late events came for it",
+        "The delay grows by itself while the stream is quiet",
+        "The watermark moves only when newer event times are seen"
+      ],
+      "answer": 3,
+      "explanation": "The watermark is worked out from the latest event time seen. With no new events, that time stands still, and so does the watermark. When newer events arrive it moves past the window's end, and the result is sent out.",
+      "wrongNotes": [
+        "If it followed the wall clock, the window would have closed during the silence.",
+        "Windows do not need late events; they need the watermark to pass their end.",
+        "The delay is a fixed value that you choose.",
+        ""
+      ],
+      "takeaway": "No new events, no progress: the watermark's clock runs on data."
+    }
+  ]
+}

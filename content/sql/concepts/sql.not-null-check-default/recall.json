@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "three-guards",
+      "prompt": "`orders` has `customer_id INTEGER NOT NULL`, `amount NUMERIC(10,2) CHECK (amount > 0)` and `ordered_on DATE DEFAULT CURRENT_DATE`. What happens to an insert with a NULL customer_id, one with amount -5, and one that leaves ordered_on out? What if amount is NULL?",
+      "answer": "Each rule is checked when the row is inserted (and again on every update). A NULL customer_id breaks NOT NULL, so the insert fails with an error and nothing is stored. An amount of -5 makes `amount > 0` false, so the CHECK rejects the row. Leaving ordered_on out of the insert is fine: DEFAULT fills it with today's date. An amount of NULL passes the CHECK, because `NULL > 0` is unknown, not false, and CHECK only rejects false; add NOT NULL as well if a value is required. Likewise DEFAULT only fills a column you leave out: writing NULL explicitly stores NULL."
+    }
+  ]
+}

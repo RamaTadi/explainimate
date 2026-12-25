@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "a-vs-cname-vs-alias",
+      "prompt": "Your site runs behind an AWS load balancer and must be reachable at both `example.com` and `www.example.com`. What is a Route 53 hosted zone, and which record types would you use for each name? Explain A vs CNAME vs alias.",
+      "answer": "Route 53 is AWS's DNS service. A hosted zone is the container of records for one domain; the registrar points the domain at the zone's name servers, and each record says name, type and value, with a TTL saying how long resolvers may cache it. An A record maps a name to a fixed IPv4 address. A CNAME maps a name to another name, so the resolver must look up the second name too, and a CNAME is not allowed at the zone apex (the bare domain, which must also hold the zone's NS and SOA records). An alias record is a Route 53 feature that points a name at an AWS resource such as a load balancer, a CloudFront distribution or another record; Route 53 resolves the resource's current IPs itself and answers as if it were an A record. For the load balancer, use an alias record at `example.com` because the apex cannot be a CNAME and the load balancer's IPs change, so a hard-coded A record would break. For `www.example.com`, an alias to the load balancer (or to the apex record) is best; a CNAME would also work but adds a second lookup. Alias queries to AWS resources are not charged."
+    }
+  ]
+}

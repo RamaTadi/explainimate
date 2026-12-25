@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.data-contracts",
+  "questions": [
+    {
+      "id": "de.data-contracts.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is a data contract?",
+      "options": [
+        "A legal document that customers sign before their data can be collected",
+        "A backup of a dataset that consumers can use when the producer fails",
+        "An agreement on a dataset's columns, rules and owner, enforced by a check",
+        "A price list that says what each team pays for using a shared dataset"
+      ],
+      "answer": 2,
+      "explanation": "The team that produces a dataset promises its consumers which columns exist, their types, which are required, and who owns it. An automated check compares every change with that promise, so it is more than a document people may forget.",
+      "wrongNotes": [
+        "The word 'contract' suggests law, but this is a technical agreement between teams.",
+        "It describes the dataset; it does not hold a copy of the data.",
+        "",
+        "It is about structure and responsibility, not about billing."
+      ],
+      "takeaway": "A data contract is a promise with a robot that checks it."
+    },
+    {
+      "id": "de.data-contracts.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A contract lists `order_id`, `amount` and `currency`. Which change by the producer should pass the contract check?",
+      "options": [
+        "Adding an optional `coupon` column",
+        "Renaming `amount` to `total`",
+        "Changing `amount` from decimal to text",
+        "Dropping `currency`, as few teams use it"
+      ],
+      "answer": 0,
+      "explanation": "A change is compatible when existing consumers keep working without doing anything. They never asked for `coupon`, so it does not disturb them. Renaming, retyping or dropping a promised column breaks code that relies on it.",
+      "wrongNotes": [
+        "",
+        "The data is the same, but consumers looking for `amount` no longer find it.",
+        "The name stays, but sums and comparisons on it would break.",
+        "Few is not none, and the contract promises that column to everyone."
+      ],
+      "takeaway": "Adding is usually safe; renaming, retyping and removing are not."
+    },
+    {
+      "id": "de.data-contracts.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why is the contract check run in the producer's CI rather than in the consumer's nightly job?",
+      "options": [
+        "The consumer's job has no way of seeing the producer's data",
+        "A breaking change is then stopped before any data is written",
+        "The producer's CI runs faster than a nightly job",
+        "The consumer would have to pay for the check to run"
+      ],
+      "answer": 1,
+      "explanation": "CI runs on every proposed change before it is merged. The person making the change sees at once that it would break others and can choose differently. A check on the consumer's side finds the same problem at night, with the damage already done.",
+      "wrongNotes": [
+        "The consumer can read the data, but it finds the break only after it has happened.",
+        "",
+        "Speed is not the reason; what matters is where in the process the break is caught.",
+        "Cost is not the issue; the producer makes the change, so the check belongs there."
+      ],
+      "takeaway": "Catch the break where it is made, not where it hurts."
+    },
+    {
+      "id": "de.data-contracts.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "The orders team really must rename `amount` to `total`. How can they do it without breaking the consumers?",
+      "options": [
+        "Rename it at night, when the consumers' jobs are not running",
+        "Rename it and send an email to all consumers the same day",
+        "Switch the contract check off for this one change",
+        "Publish v2 next to v1, let consumers move, then retire v1"
+      ],
+      "answer": 3,
+      "explanation": "A breaking change is allowed, but consumers need a time when both versions exist. While v1 still serves the old name, each team can switch to v2 when it is ready. Only when nobody uses v1 is it removed.",
+      "wrongNotes": [
+        "The jobs will run later and still look for the old name.",
+        "People need time to change their code, and emails get missed.",
+        "The check is only the messenger; without it the consumers still break.",
+        ""
+      ],
+      "takeaway": "Build the new bridge before you close the old one."
+    }
+  ]
+}

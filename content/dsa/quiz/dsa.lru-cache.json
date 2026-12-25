@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.lru-cache",
+  "questions": [
+    {
+      "id": "dsa.lru-cache.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "An LRU cache has capacity 2. You run `put(a)`, `put(b)`, `get(a)`, `put(c)`. Which key is evicted?",
+      "options": [
+        "b",
+        "a",
+        "c",
+        "Neither a nor b"
+      ],
+      "answer": 0,
+      "explanation": "Reading a key counts as using it. After `get(a)`, the order from newest to oldest is a, b. When c arrives, the cache is full, and b is the key used longest ago.",
+      "wrongNotes": [
+        "",
+        "a was inserted first, but the `get` made it the most recently used key.",
+        "The new key goes in after the eviction; it is never the one thrown out.",
+        "The cache can hold only two keys, so one must leave to make room for c."
+      ],
+      "takeaway": "In an LRU cache, looking at something keeps it fresh."
+    },
+    {
+      "id": "dsa.lru-cache.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why does an O(1) LRU cache need a linked list in addition to its hash map?",
+      "options": [
+        "The map cannot tell whether a key is in the cache",
+        "The map cannot store more than one value for each key",
+        "The map becomes slow when keys are deleted from it",
+        "The map does not know which key was used longest ago"
+      ],
+      "answer": 3,
+      "explanation": "A hash map finds a given key quickly but keeps no order of use. Finding the oldest key with the map alone would mean scanning all keys, O(n). The list keeps keys in order of use, so the one to evict is always at the back.",
+      "wrongNotes": [
+        "Checking for a key is exactly what the map does in O(1).",
+        "Each key has just one value here, so that is no limit.",
+        "Deleting from a hash map is O(1) on average as well.",
+        ""
+      ],
+      "takeaway": "The map answers 'where is it?', the list answers 'who is oldest?'."
+    },
+    {
+      "id": "dsa.lru-cache.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An LRU cache removes the back node from its list when full, but forgets to delete that key from the map. What is the effect?",
+      "options": [
+        "The list loses its order, so wrong keys get evicted",
+        "The next `put` fails, as the map has no more room",
+        "A later `get` of that key returns a value that was evicted",
+        "Nothing, as the map cleans up unused keys itself"
+      ],
+      "answer": 2,
+      "explanation": "The map still points from the key to its removed node. A `get` finds it there and treats it as present, although it no longer belongs to the cache. The map also keeps growing beyond the capacity. Both structures must change together.",
+      "wrongNotes": [
+        "The list itself is handled correctly; only the map is out of date.",
+        "A hash map just grows, which is a memory leak and not a failure.",
+        "",
+        "A map keeps each entry until it is deleted explicitly."
+      ],
+      "takeaway": "Two structures, one truth: remove a key from both or it haunts you."
+    },
+    {
+      "id": "dsa.lru-cache.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why is the list in an LRU cache doubly linked instead of singly linked?",
+      "options": [
+        "To let the hash map find each node faster",
+        "To unlink a middle node without a walk",
+        "To store both the key and its value",
+        "To read the keys in both sorted orders"
+      ],
+      "answer": 1,
+      "explanation": "When a key is used, its node moves from its place to the front. To take it out, the node before it must point past it. A `prev` link gives that node at once, while a singly linked list would need a walk from the head, O(n).",
+      "wrongNotes": [
+        "The map jumps to the node in either case; the links do not affect that.",
+        "",
+        "A node can hold several fields, however many links it has.",
+        "The list is in order of use, not sorted, and is not printed both ways."
+      ],
+      "takeaway": "To step out of a line, you need to know who stands before you."
+    }
+  ]
+}

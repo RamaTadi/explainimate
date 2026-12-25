@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.frequency-counting",
+  "questions": [
+    {
+      "id": "dsa.frequency-counting.mcq1",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "To find the first character that appears once in a string, a student counts by looping over the string, and for each character scans the whole string again. How should this be improved?",
+      "options": [
+        "Build a map of counts in one pass, then walk the string once more",
+        "Sort the string, then return the first character with no twin beside it",
+        "Stop each inner scan as soon as a second copy is found",
+        "Store the characters in a set, then return the first one added"
+      ],
+      "answer": 0,
+      "explanation": "The nested scan does n steps for each of n characters, O(n²). A count map does the counting once, and each later question is an O(1) lookup. Two passes one after the other are still O(n).",
+      "wrongNotes": [
+        "",
+        "Sorting destroys the original positions, so 'first' would mean first in the alphabet.",
+        "This helps on some inputs, but a string of mostly unique characters is still O(n²).",
+        "A set records only that a character appeared, not how many times."
+      ],
+      "takeaway": "Count once, ask many times."
+    },
+    {
+      "id": "dsa.frequency-counting.mcq2",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What does this code give for `s = \"level\"`?\n```python\ncounts = {}\nfor ch in s:\n    counts[ch] = counts.get(ch, 0) + 1\nprint(counts)\n```",
+      "options": [
+        "`{'l': 1, 'e': 1, 'v': 1}`",
+        "`{'l': 0, 'e': 1, 'v': 2}`",
+        "A `KeyError` on the first character",
+        "`{'l': 2, 'e': 2, 'v': 1}`"
+      ],
+      "answer": 3,
+      "explanation": "`counts.get(ch, 0)` returns the count so far, or 0 the first time a character is seen. Adding 1 and storing it keeps a running count. `l` and `e` each appear twice, and `v` once.",
+      "wrongNotes": [
+        "This assumes the count restarts each time, but `get` returns the count so far.",
+        "These look like positions in the string; the map stores how often, not where.",
+        "`counts[ch]` alone would fail, but `get(ch, 0)` returns 0 for a missing key.",
+        ""
+      ],
+      "takeaway": "`get(x, 0) + 1`: 'how many so far, or none? Now one more.'"
+    },
+    {
+      "id": "dsa.frequency-counting.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You count letters with a list of 26 zeros instead of a hash map. For which input does this work directly?",
+      "options": [
+        "Any text, as every character has a number code",
+        "Text made only of lowercase letters a to z",
+        "Text with at most 26 characters in total",
+        "A list of prices, as they are already numbers"
+      ],
+      "answer": 1,
+      "explanation": "The slot is `ord(ch) - ord('a')`, which gives 0 for `a` up to 25 for `z`, because those letters have consecutive codes. Any other character would give an index that is out of range or wrong. A hash map handles those cases.",
+      "wrongNotes": [
+        "Codes for other characters fall outside the 26 slots, such as spaces or capitals.",
+        "",
+        "The length does not matter; each slot can count as high as needed.",
+        "Prices could be any size, so 26 slots would not have a place for each value."
+      ],
+      "takeaway": "A small, known set of values can use slots; an open-ended one needs a map."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.window-functions-intro",
+  "questions": [
+    {
+      "id": "sql.window-functions-intro.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`orders` has 4 rows. How many rows does this return?\n`SELECT id, SUM(amount) OVER () AS total FROM orders;`",
+      "options": [
+        "1, holding only the grand total",
+        "5, with a total row added at the end",
+        "4, each with only its own amount as total",
+        "4, each with the grand total beside it"
+      ],
+      "answer": 3,
+      "explanation": "`OVER ()` makes `SUM` a window function. It adds up all the rows, but it does not collapse them. Every order keeps its own row, with the same total written beside it.",
+      "wrongNotes": [
+        "That is what `SUM(amount)` without `OVER` gives, because it collapses the rows.",
+        "The total is added as a column on every row, not as an extra row.",
+        "Empty brackets make the window all rows, not just the current one.",
+        ""
+      ],
+      "takeaway": "`OVER` means: calculate over many rows, but keep every row."
+    },
+    {
+      "id": "sql.window-functions-intro.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You want a list of all orders, each with its share of the total. Why is a window function a better fit than a plain `SUM`?",
+      "options": [
+        "It returns one row per group, which is easier to divide",
+        "It keeps each order's row and puts the total next to it",
+        "It changes the table, so the total is stored for later",
+        "It runs before `WHERE`, so it can use the unfiltered rows"
+      ],
+      "answer": 1,
+      "explanation": "A share needs two numbers on the same row: the order's own amount and the total. A plain `SUM` collapses all orders into one row, so the first number is gone. `SUM(amount) OVER ()` puts both side by side.",
+      "wrongNotes": [
+        "One row per group is what `GROUP BY` gives, and the single orders would be lost.",
+        "",
+        "A window function only adds a value to the result; the table is not changed.",
+        "Window functions run after `WHERE`, so they only see rows that passed the filter."
+      ],
+      "takeaway": "Need the detail and the total together? Reach for `OVER`."
+    },
+    {
+      "id": "sql.window-functions-intro.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Amounts are 30, 12.50, 8 and 45. What does `COUNT(*) OVER ()` show on each row when the query has `WHERE amount > 10`?",
+      "options": [
+        "4, as the window always covers the full table",
+        "1, as each row is counted on its own",
+        "3, as the filter runs before the window function",
+        "3, 2, 1, as the count goes down the list"
+      ],
+      "answer": 2,
+      "explanation": "`WHERE` removes the order of 8 first. Window functions are computed afterwards, during the `SELECT` step. So the window has three rows, and each one shows 3.",
+      "wrongNotes": [
+        "The window covers the rows of the result, and the 8 has already been filtered out.",
+        "Empty brackets mean one window over all remaining rows.",
+        "",
+        "Without `ORDER BY` inside `OVER`, every row gets the same number."
+      ],
+      "takeaway": "The window only sees rows that survived `WHERE`."
+    },
+    {
+      "id": "sql.window-functions-intro.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`WHERE SUM(amount) OVER () > 50` gives an error. How do you filter on a window function's result?",
+      "options": [
+        "Compute it in a subquery, then filter in the outer query",
+        "Compute it in `WHERE`, but with `GROUP BY` added after it",
+        "Give it an alias in `SELECT`, then use that alias in `WHERE`",
+        "Remove the `OVER ()` part, then keep the test in `WHERE`"
+      ],
+      "answer": 0,
+      "explanation": "`WHERE` runs before window functions are computed, so there is nothing for it to test yet. In a subquery, the value is computed first and becomes an ordinary column. The outer `WHERE` can then filter on it.",
+      "wrongNotes": [
+        "",
+        "`WHERE` still runs before window functions, whatever clause follows it.",
+        "The value has not been computed when `WHERE` runs, so an alias does not help.",
+        "That leaves a plain aggregate, which is not allowed in `WHERE` either."
+      ],
+      "takeaway": "Compute the window inside, filter it outside."
+    }
+  ]
+}

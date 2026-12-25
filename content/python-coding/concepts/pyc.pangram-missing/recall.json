@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the text is now a file far too big for memory, and we only want to know whether it is a pangram. How do you avoid loading it all, and can you stop early?",
+      "answer": "Start with the full alphabet and **remove** letters as you meet them, one line at a time. Once nothing is left, you can stop:\n\n```python\nfrom string import ascii_lowercase\n\ndef is_pangram(lines):\n    left = set(ascii_lowercase)\n    for line in lines:\n        left -= set(line.lower())\n        if not left:\n            return True\n    return False\n\nprint(is_pangram([\"Pack my box with five\", \"dozen liquor jugs\", \"more\"]))   # True\nprint(is_pangram([\"Pack my box with six\", \"dozen jugs\"]))                    # False\n```\n\nAn open file works as `lines`, because looping over a file gives one line at a time: `with open(path) as f: is_pangram(f)`.\n\nOnly the current line and at most 26 letters are in memory. The first call never looks at `\"more\"`: the alphabet is complete after the second line. In the worst case it reads the whole file, which is O(n) for n characters."
+    }
+  ]
+}

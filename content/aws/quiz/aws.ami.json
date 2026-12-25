@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.ami",
+  "questions": [
+    {
+      "id": "aws.ami.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does an AMI (Amazon Machine Image) contain?",
+      "options": [
+        "A running server that other instances connect to",
+        "A saved disk copy with the software, plus launch settings",
+        "A script that installs the software each time a server boots",
+        "A list of allowed instance types and the prices of each one"
+      ],
+      "answer": 1,
+      "explanation": "An AMI is the template an EC2 instance boots from. It holds a snapshot of a disk with the operating system and any installed software, along with settings such as which disks to attach. Each instance launched from it starts with that same disk content.",
+      "wrongNotes": [
+        "An AMI is a saved template, not a live machine that anything can connect to.",
+        "",
+        "That describes user data, which does the setup at boot instead of saving a finished result.",
+        "Instance type is chosen separately at launch; the AMI is about what is on the disk."
+      ],
+      "takeaway": "An AMI is a cake mould: every server from it starts out the same shape."
+    },
+    {
+      "id": "aws.ami.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You set up a server by hand for an hour, create the image `web-v1` from it, then launch three instances from `web-v1`. What state are they in when they boot?",
+      "options": [
+        "Plain Linux, waiting for the setup to be repeated",
+        "Configured, but sharing one disk with the original",
+        "Configured only after an hour, as the steps are replayed",
+        "Already configured, each with its own copy of that disk"
+      ],
+      "answer": 3,
+      "explanation": "Creating an image takes a snapshot, a point-in-time copy of the disk after your setup. New instances start from that copied disk, so the web server, app and settings are already there. The hour of work was paid once.",
+      "wrongNotes": [
+        "This treats the image as just an operating system, but it was made after your setup, so it includes it.",
+        "Each instance gets its own disk created from the snapshot, so nothing is shared afterwards.",
+        "The image stores the finished disk, not a recording of the steps that produced it.",
+        ""
+      ],
+      "takeaway": "An image saves the finished result, not the steps, so set up once and launch many."
+    },
+    {
+      "id": "aws.ami.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An image `web-v1` was created in the Mumbai Region. A launch in the Ireland Region says the image cannot be found. What is wrong?",
+      "options": [
+        "The AMI exists only in Mumbai until you copy it",
+        "The original server must still be running in Mumbai",
+        "Custom images can only be launched by the same server",
+        "The AMI must first be published on the Marketplace"
+      ],
+      "answer": 0,
+      "explanation": "AMIs belong to one Region, so Ireland has no image with that ID. You copy the AMI to Ireland, which creates an image there, and then launch from that copy.",
+      "wrongNotes": [
+        "",
+        "An image is independent of the server it came from, which can even be deleted.",
+        "A custom image exists so that many new instances can be launched from it.",
+        "The Marketplace is for vendors selling images; your own images do not need it."
+      ],
+      "takeaway": "AMIs do not travel by themselves: copy the image to each Region that will launch it."
+    },
+    {
+      "id": "aws.ami.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A server needs a large toolset that rarely changes (10 minutes to install) and a small config that changes daily. Auto Scaling must add servers quickly. Which approach is best?",
+      "options": [
+        "Install both with a startup script on every boot",
+        "Bake both into a fresh image whenever the config changes",
+        "Bake the toolset into the image and fetch the config at boot",
+        "Bake the config into the image and install the toolset at boot"
+      ],
+      "answer": 2,
+      "explanation": "Baking means putting software in the AMI, which makes boots fast but needs a new image per change. Bootstrapping means installing at boot, which is flexible but slow. Baking the slow, stable part and bootstrapping the small, changing part gives you the advantage of each.",
+      "wrongNotes": [
+        "This stays up to date, but each new server spends 10 minutes installing just when load is high.",
+        "Boots are fast, but you would have to rebuild the whole image every day for a small change.",
+        "",
+        "This is the reverse of what helps: the slow part runs on each boot and the changing part is frozen."
+      ],
+      "takeaway": "Bake what is slow and stable; bootstrap what is small and changing."
+    }
+  ]
+}

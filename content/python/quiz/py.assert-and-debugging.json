@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.assert-and-debugging",
+  "questions": [
+    {
+      "id": "py.assert-and-debugging.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does `assert len(nums) > 0, \"need a number\"` do when `nums` has items?",
+      "options": [
+        "Prints \"need a number\" and carries on",
+        "Nothing; the program carries on",
+        "Returns `True` to the caller",
+        "Raises `AssertionError` with the message"
+      ],
+      "answer": 1,
+      "explanation": "`assert` states something that must be true at that point. If it is true, the assumption holds and the program moves on silently. Only a false condition raises `AssertionError` with your message, right at that line.",
+      "wrongNotes": [
+        "The message is only used when the condition is false, and then it comes with an error, not a print.",
+        "",
+        "`assert` is a statement, not a `return`: it hands nothing back and doesn't end the function.",
+        "It is easy to flip the rule: the condition says what must be true, so a true condition passes."
+      ],
+      "takeaway": "An `assert` is a silent guard: it speaks up only when your assumption is broken."
+    },
+    {
+      "id": "py.assert-and-debugging.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A web form lets users type their age. You must reject negative numbers. Which approach is right?",
+      "options": [
+        "`assert age >= 0`, as it stops bad data at once",
+        "`breakpoint()`, so you can look at the bad value",
+        "Check with `if` and raise `ValueError`",
+        "`print` a warning when the age is negative"
+      ],
+      "answer": 2,
+      "explanation": "Bad user input is something you expect to happen, so the check must always run. Asserts are for things that should never be false if your code is correct, and running Python with `-O` skips them. An `if` with a proper exception such as `ValueError` can't silently vanish.",
+      "wrongNotes": [
+        "It works in testing, but asserts can be switched off, and then negative ages pass unnoticed.",
+        "A debugger is for finding bugs while you work; it would pause the live program instead of rejecting input.",
+        "",
+        "Printing does not stop the bad value, so the program would carry on using it."
+      ],
+      "takeaway": "`assert` is for your own mistakes; exceptions like `ValueError` are for other people's input."
+    },
+    {
+      "id": "py.assert-and-debugging.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "In `total([5, 3, 2])`, `t` should add up the prices. You pause with `breakpoint()` on each lap, just before `t` is updated, and `p t, p` shows `(0, 5)`, `(5, 3)`, `(3, 2)`. What is the bug?",
+      "options": [
+        "`t` is replaced by each price, not added to",
+        "`t` starts at the wrong value on the first lap",
+        "The loop stops before it reaches the last price",
+        "`t` is reset to 0 at the start of every lap"
+      ],
+      "answer": 0,
+      "explanation": "Compare what you see with what you expected. After the price 5, `t` is 5, which looks fine; but after the price 3 it is 3 instead of 8. So each lap throws away the old value: the code says `t = p` where it needs `t += p`.",
+      "wrongNotes": [
+        "",
+        "The first pause shows `t` as 0, which is the right start for a total.",
+        "The third pause shows the price 2, so the loop does reach the last item.",
+        "If it were reset, `t` would show 0 at each pause, but it shows 5 and then 3."
+      ],
+      "takeaway": "Debugging is comparing: predict the value, look at the real one, and the first mismatch points to the bug."
+    }
+  ]
+}

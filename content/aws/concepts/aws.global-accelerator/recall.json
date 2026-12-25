@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ga-vs-cloudfront",
+      "prompt": "Compare Global Accelerator and CloudFront. Which would you choose for (a) a global image-heavy website, and (b) a real-time UDP game running in two regions whose enterprise customers allow-list your IP addresses? Explain the mechanism that makes your choice work, including what happens when one region fails.",
+      "answer": "Both use AWS edge locations, but they do different jobs. CloudFront is a content delivery network for HTTP(S): edges cache responses and answer from the cache, contacting the origin only on a miss, and uncached requests also benefit from the edge connection and AWS backbone. Global Accelerator caches nothing: it gives you two static anycast IP addresses announced from all edge locations, so users' packets enter AWS's network at the nearest edge and travel over the AWS backbone to the nearest healthy endpoint (an ALB, NLB, EC2 instance or Elastic IP) in your endpoint groups, for any TCP or UDP traffic. (a) The image-heavy website: CloudFront, because cached content served from the edge gives the biggest latency and origin-load win. (b) The UDP game: Global Accelerator, because the traffic is live UDP that cannot be cached, it gives fixed IPs that customers can allow-list, and the backbone path reduces latency and jitter compared with the public internet. When a region fails, Global Accelerator's health checks detect it and traffic moves to the healthy region within seconds; because the anycast IPs do not change, there is no DNS TTL to wait out, unlike Route 53 DNS failover."
+    }
+  ]
+}

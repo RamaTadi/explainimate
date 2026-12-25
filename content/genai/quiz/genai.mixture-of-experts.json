@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.mixture-of-experts",
+  "questions": [
+    {
+      "id": "genai.mixture-of-experts.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An MoE model has 2B shared parameters and 8 experts of 1B each. The router picks 2 experts per token. How many parameters does one token use?",
+      "options": [
+        "10B",
+        "2B",
+        "8B",
+        "4B"
+      ],
+      "answer": 3,
+      "explanation": "Every token uses the shared parts (2B) plus its 2 chosen experts (2 × 1B), giving 4B active parameters. The other 6 experts are stored, but do no work for this token.",
+      "wrongNotes": [
+        "This is the total that is stored, but 6 of the 8 experts sit out each token.",
+        "This leaves out one of the two needed parts: a token uses the shared layers and its experts.",
+        "This counts all the experts and no shared parts, but only 2 experts run.",
+        ""
+      ],
+      "takeaway": "Total parameters fill the memory; active parameters do the work."
+    },
+    {
+      "id": "genai.mixture-of-experts.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An MoE model has 10B total and 4B active parameters per token. How much GPU memory do its weights need?",
+      "options": [
+        "Enough for 4B, as only the active ones are loaded",
+        "Enough for 10B, as any expert may be needed next",
+        "Enough for 14B, as total and active are added",
+        "Enough for 1B, as experts take turns in one place"
+      ],
+      "answer": 1,
+      "explanation": "The router chooses experts afresh for each token, so all of them must be ready in memory. Only the compute per token follows the active count.",
+      "wrongNotes": [
+        "The active set changes with every token, so the rest cannot be left out.",
+        "",
+        "The active parameters are part of the total, so they are not stored twice.",
+        "Swapping experts in for each token would be far too slow; they all stay loaded."
+      ],
+      "takeaway": "MoE saves compute, not memory."
+    },
+    {
+      "id": "genai.mixture-of-experts.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "During MoE training, two experts receive nearly all tokens and six are hardly used. What is the usual remedy?",
+      "options": [
+        "Run all 8 experts for every token instead of two",
+        "Remove the router and pick experts by token position",
+        "Add a balancing penalty that rewards an even spread",
+        "Delete the six quiet experts to save on memory"
+      ],
+      "answer": 2,
+      "explanation": "The router can fall into the habit of using a few favourites, which wastes the other experts' capacity. An extra term in the training loss makes uneven routing costly, so the router learns to spread tokens out.",
+      "wrongNotes": [
+        "That would use every expert, but it gives up the saving that MoE exists for.",
+        "The router's learned choice is what lets experts be useful for different tokens.",
+        "",
+        "This removes the capacity you wanted, when the fault lies in the routing."
+      ],
+      "takeaway": "Routers pick favourites, so training must pay them to share."
+    }
+  ]
+}

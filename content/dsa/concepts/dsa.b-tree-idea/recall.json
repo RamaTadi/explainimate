@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-b-trees-on-disk",
+      "prompt": "Why do databases use B-trees instead of binary search trees for indexes? Explain what a B-tree node looks like, how a search proceeds, and how the tree stays balanced.",
+      "answer": "On disk, each node visited is a separate disk read, which is far slower than memory, and the disk reads a whole block per trip anyway. A binary search tree uses each read for one key and branches only two ways, so it is tall: about 20 levels for a million keys, so about 20 reads per lookup. A B-tree node holds many sorted keys, sized to fill one block, and a node with k keys has k + 1 children; the keys split the value range between the children. A search reads the root, compares the target with its keys in memory, follows the one child whose range contains it, and repeats. Example: root [20, 40], children [5 10 15], [25 30 35], [45 50 60]; finding 35 goes to the middle child, 2 reads. With about 100 children per node, a million keys need only about 3 levels (100^3 = 1,000,000), so about 3 reads. It stays balanced because an overfull node splits and pushes its middle key up into its parent; the tree grows only at the root, so all leaves stay at the same depth. Databases typically use the B+ tree variant, which keeps all values in linked leaves for fast range scans."
+    }
+  ]
+}

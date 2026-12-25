@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "show-users-without-third",
+      "prompt": "With this solution, a user who has only one or two transactions is missing from the result. Change the query so that **every user** appears, with NULL if there is no third transaction.",
+      "answer": "Group the numbered rows by user and pick the third amount with `CASE`:\n\n`SELECT user_id, MAX(CASE WHEN rn = 3 THEN spend END) AS third_spend FROM (SELECT user_id, spend, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY paid_on) AS rn FROM transactions) AS numbered GROUP BY user_id;`\n\n`CASE` without `ELSE` gives NULL for every row except number 3. `MAX` ignores NULLs, so it returns the third amount, or NULL if the user has no row number 3. No `WHERE rn = 3` is used, because it would remove those users.\n\nUsers with no transactions at all are not in this table. To show them too, start from a users table and `LEFT JOIN`."
+    }
+  ]
+}

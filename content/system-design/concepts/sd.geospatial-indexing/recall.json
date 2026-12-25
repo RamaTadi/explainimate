@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "find-nearby-drivers",
+      "prompt": "How would you find the drivers nearest to a rider without scanning every driver? Explain geohash, why you must search neighbouring cells, and when a quadtree is better.",
+      "answer": "Use a geospatial index that groups locations by area. With a geohash, the map is a grid and each cell has a short code made by repeatedly halving the map; each extra character makes the cell smaller, and codes sharing a prefix lie in the same larger cell. Store each driver with its cell code and index that column, so finding the drivers in one cell is a single index lookup instead of a full scan. A rider near a cell edge may have the closest driver just across the border, in a neighbouring cell with a different code, so search the rider's cell plus its 8 neighbours, then compute exact distances for those few candidates and sort them. A fixed grid puts thousands of drivers in a downtown cell and none in rural cells; a quadtree fixes that by splitting any square holding more than a set number of points into 4, recursively, so dense areas get small squares and every square holds a manageable number. Because drivers report locations every few seconds, keep this index in memory and update it on each ping."
+    }
+  ]
+}

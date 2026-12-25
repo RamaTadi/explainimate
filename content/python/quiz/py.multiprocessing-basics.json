@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.multiprocessing-basics",
+  "questions": [
+    {
+      "id": "py.multiprocessing-basics.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A global `count = 0`. A child process runs `count += 1` and ends. The parent waits with `join()` and prints `count`. What is printed?",
+      "options": [
+        "1",
+        "An error, as `count` is in use by two processes",
+        "0",
+        "0 or 1, depending on which finishes first"
+      ],
+      "answer": 2,
+      "explanation": "Each process has its own memory. The child got its own copy of `count` and changed that one to 1. The parent's `count` was never touched, so results must be sent back, for example through a `Pool`.",
+      "wrongNotes": [
+        "This would be true for a thread; a process changes only its own copy of the data.",
+        "Each process has its own `count`, so there is nothing to clash over.",
+        "",
+        "`join()` waits for the child, and even then its change stays in its own memory."
+      ],
+      "takeaway": "Threads share a desk; processes each have their own."
+    },
+    {
+      "id": "py.multiprocessing-basics.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Why can processes speed up heavy pure-Python calculations when threads cannot?",
+      "options": [
+        "Processes start faster than threads, so less time is lost",
+        "Each process has its own GIL, so they compute at the same time",
+        "Processes share their memory, so they can split up the work",
+        "Processes run the code without Python, so no GIL is needed"
+      ],
+      "answer": 1,
+      "explanation": "The GIL lets only one thread per process run Python code at a time. A separate process has its own Python and its own GIL. The operating system can therefore run several of them on different cores at once.",
+      "wrongNotes": [
+        "Starting a process is slower and heavier than starting a thread.",
+        "",
+        "Processes do not share memory, so data has to be copied between them.",
+        "Every process has a full copy of Python, including a GIL of its own."
+      ],
+      "takeaway": "One GIL per process: more processes, more Python running at once."
+    },
+    {
+      "id": "py.multiprocessing-basics.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "In which case are processes likely to be a poor choice?",
+      "options": [
+        "Fetching 200 web pages that take a second each to reply",
+        "Resizing 5,000 photos with heavy calculations",
+        "Testing millions of numbers in a pure-Python loop",
+        "Running a long simulation with four different settings"
+      ],
+      "answer": 0,
+      "explanation": "Fetching pages is mostly waiting, and a waiting thread lets go of the GIL. Threads or asyncio can overlap those waits with much less cost. Processes would add start-up time, memory and copying for no real gain.",
+      "wrongNotes": [
+        "",
+        "This keeps the processor busy, which is precisely what processes are good at.",
+        "This is pure computing, where threads are blocked by the GIL and processes help.",
+        "These are independent heavy calculations, so one process for each works well."
+      ],
+      "takeaway": "Busy processor: processes. Mostly waiting: threads or asyncio."
+    }
+  ]
+}

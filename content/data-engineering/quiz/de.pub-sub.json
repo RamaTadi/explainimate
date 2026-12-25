@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.pub-sub",
+  "questions": [
+    {
+      "id": "de.pub-sub.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Three services subscribe to the topic `orders`. One message is published. Who receives it?",
+      "options": [
+        "All three, each with its own copy",
+        "One of the three, whichever is free first",
+        "The first one, which passes it to the others",
+        "The ones that the publisher has listed"
+      ],
+      "answer": 0,
+      "explanation": "In publish/subscribe, every subscriber of a topic gets its own copy of each message. Sending one message to many receivers is called fan-out. In a plain work queue, only one worker would get it.",
+      "wrongNotes": [
+        "",
+        "That describes a work queue, where the messages are shared out among workers.",
+        "Subscribers do not depend on each other; the topic delivers to each of them.",
+        "The publisher sends to the topic and does not know who is subscribed."
+      ],
+      "takeaway": "Pub/sub is a broadcast; a work queue is a to-do list."
+    },
+    {
+      "id": "de.pub-sub.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A new fraud team wants to react to every order. The shop already publishes orders to a topic. What must change in the shop's code?",
+      "options": [
+        "It must call the fraud service after each order",
+        "It must publish each order twice, once per team",
+        "It must add the fraud team to its list of receivers",
+        "Nothing, as the fraud team just subscribes"
+      ],
+      "answer": 3,
+      "explanation": "The publisher only knows the topic, not its readers. So a new subscriber can start receiving messages without any change on the sending side. This independence is called loose coupling.",
+      "wrongNotes": [
+        "Direct calls are what pub/sub replaces, and they would tie the shop to one more service.",
+        "One message is enough, since each subscriber gets its own copy.",
+        "The shop has no such list; the subscriptions belong to the topic.",
+        ""
+      ],
+      "takeaway": "New listener, same announcement."
+    },
+    {
+      "id": "de.pub-sub.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "The shop team renames a field in its published order messages. Their own tests pass, but another team's service breaks. What does this show about pub/sub?",
+      "options": [
+        "The publisher must wait for every subscriber before it goes on",
+        "The message format is a contract with readers you may not know",
+        "The topic should have turned the new field back into the old one",
+        "The subscribers should have shared one single copy of the message"
+      ],
+      "answer": 1,
+      "explanation": "Pub/sub frees the publisher from knowing who subscribes, but subscribers still depend on the shape of the messages. A renamed field can break a service that the shop has never heard of. So changes to the format need the same care as changes to a public interface.",
+      "wrongNotes": [
+        "Waiting would remove the independence, and it would not have prevented the renaming.",
+        "",
+        "A topic delivers messages as they were published; it does not repair their format.",
+        "Separate copies are not the cause; any reader expecting the old name would break."
+      ],
+      "takeaway": "You may not know your readers, but they rely on your format."
+    }
+  ]
+}

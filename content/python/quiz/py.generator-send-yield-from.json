@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.generator-send-yield-from",
+  "questions": [
+    {
+      "id": "py.generator-send-yield-from.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A generator is paused at `x = yield avg`. The caller runs `g.send(10)`. What happens?",
+      "options": [
+        "`avg` becomes 10, and that value is handed out again",
+        "`x` becomes 10, and the code runs on to the next `yield`",
+        "10 is added to a queue and read at the following `next()`",
+        "The generator restarts from the top with `x` set to 10"
+      ],
+      "answer": 1,
+      "explanation": "The paused `yield` is an expression, and `send(10)` makes it evaluate to 10, so `x = 10`. The generator then runs until its next `yield`. The value handed out there is what `send` returns.",
+      "wrongNotes": [
+        "`avg` is the value going out; the sent value comes in as the result of the `yield` expression.",
+        "",
+        "Nothing is queued: `send` itself wakes the generator immediately.",
+        "Generators resume exactly where they paused; they never restart."
+      ],
+      "takeaway": "`send(v)` turns the paused `yield` into `v`, then runs to the next one."
+    },
+    {
+      "id": "py.generator-send-yield-from.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "You create `g = averager()` and immediately call `g.send(10)`. Python raises `TypeError`. What is missing?",
+      "options": [
+        "A `return` in the generator, so that `send` has a result",
+        "A parameter in `averager`, so that 10 has a place to go",
+        "A `yield from`, as plain `yield` can only hand values out",
+        "A first `next(g)`, so that the generator is waiting at a `yield`"
+      ],
+      "answer": 3,
+      "explanation": "Calling a generator function does not run its body. A fresh generator has not reached any `yield`, so there is nowhere for a sent value to land. `next(g)` runs it up to the first `yield`, and then `send` works.",
+      "wrongNotes": [
+        "What `send` returns comes from the next `yield`, not from a `return`.",
+        "Sent values arrive through the paused `yield`, not through the function's parameters.",
+        "Plain `yield` can receive too; `yield from` is for delegating to another generator.",
+        ""
+      ],
+      "takeaway": "Prime it first: nobody can catch a ball before walking onto the field."
+    },
+    {
+      "id": "py.generator-send-yield-from.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "What does `list(outer())` give?\n```python\ndef inner():\n    yield 1\n    return 'done'\ndef outer():\n    r = yield from inner()\n    yield r\n```",
+      "options": [
+        "`[1, 'done']`",
+        "`['done']`",
+        "`[1]`",
+        "`[1, 'done', 'done']`"
+      ],
+      "answer": 0,
+      "explanation": "`yield from inner()` passes out every value `inner` yields, so 1 comes out first. When `inner` finishes, its `return` value becomes the value of the whole expression, so `r` is `'done'`. `outer` then yields it.",
+      "wrongNotes": [
+        "",
+        "The value yielded by `inner` is not swallowed; `yield from` hands it straight to the caller.",
+        "The `return` value is not lost: it becomes the value of the `yield from` expression and is yielded next.",
+        "`inner`'s `return` value is not handed out itself; it only lands in `r`, which is yielded once."
+      ],
+      "takeaway": "With `yield from`, yields go to the caller and the `return` goes to the delegating generator."
+    }
+  ]
+}

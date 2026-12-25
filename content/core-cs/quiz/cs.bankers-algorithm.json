@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.bankers-algorithm",
+  "questions": [
+    {
+      "id": "cs.bankers-algorithm.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In the banker's algorithm, a process has Max `7 5 3` and Allocation `0 1 0`. What is its Need?",
+      "options": [
+        "`7 6 3`, its maximum plus what it holds",
+        "`7 5 3`, as Need is just another word for Max",
+        "`7 4 3`, what it may still ask for",
+        "`0 1 0`, what it must give back when done"
+      ],
+      "answer": 2,
+      "explanation": "Need = Max − Allocation, worked out for each resource type. The process declared it may use up to `7 5 3` and already holds `0 1 0`. So it can still ask for `7 4 3`.",
+      "wrongNotes": [
+        "Need is what is left to request, so held units are subtracted, not added.",
+        "Max is the total ever wanted; units already held no longer need to be requested.",
+        "",
+        "That is its Allocation, which returns to Available when the process finishes."
+      ],
+      "takeaway": "Need is the promise minus what is already in hand."
+    },
+    {
+      "id": "cs.bankers-algorithm.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Available is `3 3 2`. P1 holds `2 0 0` and needs `1 2 2`. The safety check picks P1 and pretends it finishes. What is Available now?",
+      "options": [
+        "`5 3 2`, as its allocation is returned",
+        "`2 1 0`, as its need is taken away",
+        "`4 5 4`, as its need is added",
+        "`3 3 2`, as pretending changes nothing"
+      ],
+      "answer": 0,
+      "explanation": "P1 borrows `1 2 2`, finishes, and returns everything it has. The borrowed part cancels out, so the net gain is the `2 0 0` it held before. `3 3 2` plus `2 0 0` gives `5 3 2`.",
+      "wrongNotes": [
+        "",
+        "The need is only borrowed: when P1 finishes it returns that as well as what it held.",
+        "Its need came out of Available and goes back in, so only the earlier allocation is a gain.",
+        "The pretend run must update Available, or the check could never reach processes with bigger needs."
+      ],
+      "takeaway": "When a process finishes, the bank gains exactly what it had already lent."
+    },
+    {
+      "id": "cs.bankers-algorithm.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A request is within the process's Need and within Available. The pretend grant leaves a state where no order lets everyone finish. What does the algorithm do?",
+      "options": [
+        "It grants the request, since the units are free",
+        "It makes the process wait, though units are free",
+        "It ends the process, since a deadlock now exists",
+        "It grants the request and takes units from others"
+      ],
+      "answer": 1,
+      "explanation": "The algorithm first pretends to grant the request, then runs the safety check. If the result is unsafe, it undoes the pretend grant and the process waits. This keeps the system in states where everyone can still finish.",
+      "wrongNotes": [
+        "Free units are not enough; the state after the grant must also be safe.",
+        "",
+        "An unsafe state is not a deadlock yet, and the pretend grant is simply undone.",
+        "The algorithm never takes resources away; it only decides whether to grant."
+      ],
+      "takeaway": "Free is not enough: grant only if everyone could still be paid in full."
+    },
+    {
+      "id": "cs.bankers-algorithm.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Why do general-purpose operating systems rarely use the banker's algorithm?",
+      "options": [
+        "It only works when there is one type of resource",
+        "It lets deadlocks happen and then must repair them",
+        "It needs every program to take locks in one order",
+        "Programs seldom know their maximum needs in advance"
+      ],
+      "answer": 3,
+      "explanation": "The Max table must be filled in before the algorithm can judge safety. Ordinary programs cannot say up front the most they will ever need. On top of that, the check has to run for every request, which costs time.",
+      "wrongNotes": [
+        "Handling several resource types is exactly what its tables are for.",
+        "That is detection and recovery; this algorithm avoids deadlock from the start.",
+        "That is lock ordering, a prevention technique; here processes may ask in any order.",
+        ""
+      ],
+      "takeaway": "A cautious banker needs your credit limit first, and most programs cannot name it."
+    }
+  ]
+}

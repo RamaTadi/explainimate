@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "inorder-without-recursion",
+      "prompt": "Write inorder traversal of a binary tree without recursion and explain why it works. Trace the stack for a root 1 with children 2 and 3, where 2 has children 4 and 5. What are the time and space costs?",
+      "answer": "Keep a list `stack` and a pointer `cur = root`. While `cur` or the stack is non-empty: (1) while `cur` is not None, push it and go left (`cur = cur.left`), which pushes the whole left spine; (2) pop a node, append its value to the output; (3) set `cur = node.right` and repeat. It works because inorder is left subtree, node, right subtree: you cannot visit a node until everything to its left is done, so you push the path going left; the popped node is the deepest one still waiting, its left side is finished, so it is visited, and then its right subtree is handled the same way. A node with no right child makes the next pop return to its parent, which is what returning from a recursive call did. Trace: push 1, 2, 4 (stack [1, 2, 4]); pop 4, visit; pop 2, visit, go right to 5; push 5, pop 5, visit (stack [1]); pop 1, visit, go right to 3; push 3, pop 3, visit; stack empty and cur None, so stop. Output 4 2 5 1 3. Each node is pushed and popped once, so O(n) time; the stack holds at most one root-to-node path, so O(h) space for height h. It avoids the recursion-depth limit on very deep trees."
+    }
+  ]
+}

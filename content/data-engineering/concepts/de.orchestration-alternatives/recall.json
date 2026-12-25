@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "airflow-vs-dagster",
+      "prompt": "Besides Airflow, name another orchestrator and explain how it differs. When would you pick Airflow, Dagster, Prefect or a managed cloud service?",
+      "answer": "Every orchestrator runs a DAG (directed acyclic graph) of work on a schedule, retries failures and shows run history; the difference is what the graph is made of. Airflow is task-centric: you define tasks (extract, clean, aggregate) and wire their order explicitly with extract >> clean >> aggregate. It knows that task clean succeeded at 02:14, but the tables those tasks write are side effects it does not track. Dagster is asset-centric: you declare the data assets (tables or files) and the function that builds each one, and the arrows come from function inputs, so def clean_orders(raw_orders) means clean_orders depends on raw_orders. Because it tracks each table, it can show lineage, tell which tables are stale after an upstream change and rebuild only those. Prefect turns ordinary Python functions into a flow and tasks with decorators; the order follows the function calls, which suits dynamic workflows such as one task per file found at run time. Managed cloud services run the scheduler and workers for you (for example a hosted Airflow) or offer their own workflow service, and plain cron is enough for a single script with no dependencies. The choice is usually about the team: Airflow for its huge set of integrations and because many teams already know it; Dagster when the work is mostly building tables and you want lineage and freshness built in; Prefect for Python-heavy, dynamic flows with little ceremony; managed services to avoid running the infrastructure."
+    }
+  ]
+}

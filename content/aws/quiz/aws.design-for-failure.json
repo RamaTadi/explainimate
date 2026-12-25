@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.design-for-failure",
+  "questions": [
+    {
+      "id": "aws.design-for-failure.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is a single point of failure?",
+      "options": [
+        "One failure that happens only once in a system's life",
+        "One part whose loss takes the whole system down",
+        "One server in a group that currently has a fault",
+        "One alarm that reports all failures in one place"
+      ],
+      "answer": 1,
+      "explanation": "If only one server runs your site, losing it means the site is down. Designing for failure removes such parts by running at least two copies, spread across Availability Zones. Then any one copy can disappear without users noticing.",
+      "wrongNotes": [
+        "It is about how much depends on a part, not how often it breaks.",
+        "",
+        "If others in the group carry on, that faulty server is not a single point of failure.",
+        "That is a monitoring choice and says nothing about what depends on what."
+      ],
+      "takeaway": "Ask of each box in the diagram: if this vanishes, does everything stop?"
+    },
+    {
+      "id": "aws.design-for-failure.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A site has two web servers in different AZs behind a load balancer, and one database in one AZ. An AZ failure takes the site down. Why?",
+      "options": [
+        "The load balancer cannot send traffic across AZs",
+        "Two web servers are too few to survive any failure",
+        "The web servers should have been in the same AZ",
+        "The database had no standby copy in another AZ"
+      ],
+      "answer": 3,
+      "explanation": "Every layer needs a copy elsewhere, not just the web servers. Here both servers depended on one database in one AZ. With a standby in another AZ, the database could fail over: the standby would become the new primary.",
+      "wrongNotes": [
+        "Spreading requests over servers in several AZs is exactly what it does.",
+        "Two copies in separate AZs are enough to survive losing one, if capacity allows.",
+        "That would make the web layer fail completely together with that AZ.",
+        ""
+      ],
+      "takeaway": "A chain of redundant links still breaks at the one you didn't double."
+    },
+    {
+      "id": "aws.design-for-failure.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A web server behind a load balancer stops answering its health checks. What happens in a well-designed setup?",
+      "options": [
+        "It gets no more traffic, and Auto Scaling replaces it",
+        "It keeps getting traffic until an engineer removes it",
+        "The load balancer stops all traffic until it recovers",
+        "The load balancer restarts the program on that server"
+      ],
+      "answer": 0,
+      "explanation": "The health check is how failure is detected: no answer means no more requests for that server. Auto Scaling then sees too few healthy servers and launches a new one. Users keep being served by the others.",
+      "wrongNotes": [
+        "",
+        "Health checks exist so that this happens automatically, without a person.",
+        "Only the failing server is skipped; the healthy ones keep serving.",
+        "A load balancer directs traffic and does not repair what runs on a server."
+      ],
+      "takeaway": "Detect, route around, replace: no human needs to wake up."
+    },
+    {
+      "id": "aws.design-for-failure.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You believe your system survives the loss of one server. What is the best way to know?",
+      "options": [
+        "Read the architecture diagram again and count the servers",
+        "Wait for a real failure in production and then learn from it",
+        "Stop a server on purpose and check that users see no errors",
+        "Buy larger servers, so that they are less likely to fail"
+      ],
+      "answer": 2,
+      "explanation": "Redundancy that has never been tested often hides a gap, such as sessions stored on one server. Breaking parts deliberately, called chaos engineering, shows whether detection and recovery really work. You learn at a time you choose.",
+      "wrongNotes": [
+        "A diagram shows the plan, not whether failover really works.",
+        "By then users pay for whatever you got wrong.",
+        "",
+        "Bigger servers fail as well, and this proves nothing about recovery."
+      ],
+      "takeaway": "A fire drill beats discovering the locked exit during a fire."
+    }
+  ]
+}

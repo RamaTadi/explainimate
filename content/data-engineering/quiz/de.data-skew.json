@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.data-skew",
+  "questions": [
+    {
+      "id": "de.data-skew.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A Spark join stage has 200 tasks. 199 finish in seconds and one runs for an hour. What is the most likely cause?",
+      "options": [
+        "The cluster has too few executors for 200 tasks",
+        "The two tables have different column names",
+        "One join key has far more rows than the others",
+        "The join result is too large to show on screen"
+      ],
+      "answer": 2,
+      "explanation": "A shuffle sends every row with the same key to the same partition, and one task handles each partition. If one key owns most of the rows, its task has most of the work. The stage ends only when that slow task, the straggler, ends.",
+      "wrongNotes": [
+        "Too few executors would make tasks queue up, but it would not make one single task run so much longer than the rest.",
+        "A naming mismatch would raise an error or need a rename; it does not make one task slow.",
+        "",
+        "Printing results happens after the stage, so it cannot explain one slow task inside it."
+      ],
+      "takeaway": "One key with a mountain of rows means one task with a mountain of work."
+    },
+    {
+      "id": "de.data-skew.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A stage is slow because customer 42 owns most of the rows. The team doubles the number of executors and shuffle partitions. What happens to the slow task?",
+      "options": [
+        "It stays about as slow, as customer 42 still goes to one partition",
+        "It takes half the time, as two executors now share its rows",
+        "It takes half the time, as customer 42 is split over more partitions",
+        "It fails, as one key cannot exist with that many partitions"
+      ],
+      "answer": 0,
+      "explanation": "The partition is chosen by `hash(key) % N`. Changing N may move customer 42 to another partition, but all its rows still move together. One task must still process them, while the extra executors sit idle.",
+      "wrongNotes": [
+        "",
+        "Executors share partitions, not the rows of one partition; one task still processes the whole partition alone.",
+        "More partitions only spread different keys; the same key always hashes to the same single partition.",
+        "Any key maps to a valid partition number whatever the partition count is, so nothing breaks."
+      ],
+      "takeaway": "More workers can't help when all the work is in one box that only one worker can open."
+    },
+    {
+      "id": "de.data-skew.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A huge `orders` table with one hot customer is joined to a tiny `customers` table. Which fix should you try first?",
+      "options": [
+        "Salt `orders` and copy `customers` once per salt",
+        "Broadcast `orders` to every executor",
+        "Sort `orders` by customer before the join",
+        "Broadcast `customers` to every executor"
+      ],
+      "answer": 3,
+      "explanation": "A broadcast join gives each executor a full copy of the small table, so the big table never needs a shuffle. Its rows stay spread out where they already are, and no partition is overloaded by the hot customer.",
+      "wrongNotes": [
+        "Salting would work, but it adds code and copies that are only worth it when both sides are large.",
+        "Broadcasting copies the whole table to every machine, so it only suits the small side, not the huge one.",
+        "Sorting puts the hot rows next to each other but does not stop the shuffle from sending them to one partition.",
+        ""
+      ],
+      "takeaway": "No shuffle, no skew: if one side is small, broadcast it."
+    },
+    {
+      "id": "de.data-skew.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "To fix a skewed join, a developer adds a random `salt` from 0 to 3 to each big-side row and joins on `(customer_id, salt)`. The small side has one row per customer, always with `salt = 0`. What goes wrong?",
+      "options": [
+        "Every big-side row is matched four times",
+        "Big-side rows with salts 1 to 3 find no match",
+        "All the hot rows still land in one partition",
+        "Nothing, as Spark ignores the salt when matching"
+      ],
+      "answer": 1,
+      "explanation": "Salting turns one hot key into several keys, such as `(42, 0)` to `(42, 3)`. Each needs a partner on the other side. So every small-side row must be copied once per salt value, which is the price of salting.",
+      "wrongNotes": [
+        "Four matches would need four small rows for the same salt; here there is at most one match per row.",
+        "",
+        "The hot key is spread out now, because the four `(key, salt)` pairs hash separately; the problem is on the other side.",
+        "Spark treats the salt as a normal join column, so both values must be equal for rows to match."
+      ],
+      "takeaway": "Salt one side randomly, copy the other side once per salt, or the pairs won't meet."
+    }
+  ]
+}

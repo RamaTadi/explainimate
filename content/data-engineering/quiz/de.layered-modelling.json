@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.layered-modelling",
+  "questions": [
+    {
+      "id": "de.layered-modelling.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a layered warehouse project, what belongs in a staging model?",
+      "options": [
+        "Renaming, casting and unit conversion for one source table",
+        "Joining several source tables into reusable building blocks",
+        "Facts and dimensions that dashboards can read directly",
+        "Business rules shared by several reports in the company"
+      ],
+      "answer": 0,
+      "explanation": "Staging makes one clean copy of each raw table: clear column names, proper types, sensible units. It does no joins and holds no business logic. That keeps it simple, and gives every later model one tidy place to read from.",
+      "wrongNotes": [
+        "",
+        "Joins and reshaping belong to the intermediate layer, which reads from staging.",
+        "These are marts, the business-facing layer at the end.",
+        "Staging is a light clean-up with no business rules, so these come later."
+      ],
+      "takeaway": "Staging is one source in, one tidy copy out."
+    },
+    {
+      "id": "de.layered-modelling.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A source renames `amt_cents` to `amount_cents`. The project follows the layers strictly. How many models must you edit?",
+      "options": [
+        "Every model that uses the amount in any way",
+        "The staging model and every mart that shows amounts",
+        "Only the marts, since they are what dashboards read",
+        "Only the staging model for that table"
+      ],
+      "answer": 3,
+      "explanation": "Only staging reads raw tables, so only one model knows the name `amt_cents`. Once it maps the new raw name to the same clean name, everything after it keeps working. Without staging, the raw name would be copied into many models.",
+      "wrongNotes": [
+        "Later models use the clean name from staging, so they never see the raw column name.",
+        "Marts read a column such as `amount`, which staging still provides under the same name.",
+        "Marts never touch raw tables, so changing them would not repair the broken read.",
+        ""
+      ],
+      "takeaway": "Staging is the shock absorber between the source and everyone else."
+    },
+    {
+      "id": "de.layered-modelling.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A mart reads a raw payments table directly because \"it is quicker to write\". Why is this a problem even though the numbers are right today?",
+      "options": [
+        "A mart cannot run SQL against a raw table, so it will fail",
+        "Raw tables are always slower to read than staging models",
+        "A raw change can break it, and its clean-up is a second copy",
+        "The mart must be in the same layer as the tables it reads"
+      ],
+      "answer": 2,
+      "explanation": "Layers pay off because each raw detail is known in only one place. A mart that skips staging has to repeat the renaming and unit conversion. When the source changes, or the rule changes, someone must find and fix that extra copy.",
+      "wrongNotes": [
+        "The query runs fine; the harm is in maintenance, which is why it is tempting.",
+        "Speed is not the reason for the rule; the layers exist to keep changes in one place.",
+        "",
+        "Each layer reads from the one before it, so a mart normally reads a different layer."
+      ],
+      "takeaway": "Skip a layer today, hunt for copies tomorrow."
+    }
+  ]
+}

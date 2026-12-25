@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.zero-downtime-migrations",
+  "questions": [
+    {
+      "id": "sd.zero-downtime-migrations.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "During a rolling deploy, a team runs `ALTER TABLE users RENAME COLUMN name TO full_name;`. Many requests start to fail. Why?",
+      "options": [
+        "A rename deletes all the values in the column",
+        "New servers can't read a column that was renamed",
+        "Old servers still run code that reads `name`",
+        "A rolling deploy stops the database for a while"
+      ],
+      "answer": 2,
+      "explanation": "In a rolling deploy, old and new code run at the same time against one database. The rename removes `name` at once, so every old server that selects it gets an error. A safe change has to work for both versions.",
+      "wrongNotes": [
+        "The values are kept under the new name; it is the old name that code can't find.",
+        "The new code was written for `full_name`, so it is the part that works.",
+        "",
+        "The database keeps running; it is the servers that are replaced one by one."
+      ],
+      "takeaway": "During a deploy, two versions of your code share one database."
+    },
+    {
+      "id": "sd.zero-downtime-migrations.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "You want to replace the column `name` with `full_name` using expand/contract. Which order is safe?",
+      "options": [
+        "Add new, write both, backfill, read new, drop old",
+        "Add new, read new, backfill, write both, drop old",
+        "Add new, backfill, drop old, write both, read new",
+        "Drop old, add new, write both, backfill, read new"
+      ],
+      "answer": 0,
+      "explanation": "First the new column is added, which old code ignores. Then code writes both, so new rows are complete, and the backfill copies the old rows. Only when the new column is full can reads switch, and the old column goes last, when nothing uses it.",
+      "wrongNotes": [
+        "",
+        "Reads would switch while the new column is still empty, so users would see missing names.",
+        "Dropping the old column early breaks all running code that still reads it.",
+        "The old values are gone before they can be copied to the new column."
+      ],
+      "takeaway": "Expand first, move everyone over, and contract only at the very end."
+    },
+    {
+      "id": "sd.zero-downtime-migrations.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You must copy `name` into `full_name` for 50 million rows on a live database. What is the safest way?",
+      "options": [
+        "Update all the rows with one single `UPDATE`",
+        "Update the rows only when users change their name",
+        "Update all the rows at night, in one transaction",
+        "Update small ranges of ids, with short pauses"
+      ],
+      "answer": 3,
+      "explanation": "A small batch holds its row locks only briefly, so users are hardly blocked. The pauses let the follower databases catch up, which keeps replication lag low. The job takes longer, but nobody notices it.",
+      "wrongNotes": [
+        "One huge update can hold locks for a long time and flood the followers with changes.",
+        "Most users never change it, so most of the rows would stay empty.",
+        "Fewer users are awake, but the long locks and replication lag are just the same.",
+        ""
+      ],
+      "takeaway": "Move a mountain by the spoonful, and nobody feels the ground shake."
+    },
+    {
+      "id": "sd.zero-downtime-migrations.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Reads have been switched to `full_name`. Why should the code keep writing `name` as well for a while?",
+      "options": [
+        "So the backfill can copy the remaining old rows",
+        "So a rollback to the previous version still works",
+        "So reads are faster, with the data in two columns",
+        "So the database can check that both columns match"
+      ],
+      "answer": 1,
+      "explanation": "The previous version reads `name`. If the new version has a bug and you go back, that column must hold up-to-date values, including rows changed since the switch. You stop writing it only when no running code reads it any more.",
+      "wrongNotes": [
+        "The backfill was finished before the reads were switched, or users would see gaps.",
+        "",
+        "Reads use one column only; the second one costs a little extra on each write.",
+        "The database does not compare them; the old column is kept for the older code."
+      ],
+      "takeaway": "Keep the old column fresh until you are sure you won't go back."
+    }
+  ]
+}

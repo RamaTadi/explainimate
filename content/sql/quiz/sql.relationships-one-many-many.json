@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.relationships-one-many-many",
+  "questions": [
+    {
+      "id": "sql.relationships-one-many-many.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "One customer places many orders, and each order has one customer. Where does the foreign key go?",
+      "options": [
+        "In `customers`, as `order_id`",
+        "In `orders`, as `customer_id`",
+        "In both tables, pointing at each other",
+        "In a new table with one row per pair"
+      ],
+      "answer": 1,
+      "explanation": "The foreign key goes on the \"many\" side, because each order has exactly one customer to name. To find a customer's orders, you search `orders` for their id.",
+      "wrongNotes": [
+        "One cell holds one value, so a customer could then have only one order.",
+        "",
+        "One link is enough; the second would repeat it and could disagree.",
+        "A junction table is for many-to-many; here each order has just one customer."
+      ],
+      "takeaway": "The \"many\" side carries the key: each child names its one parent."
+    },
+    {
+      "id": "sql.relationships-one-many-many.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A student can take many courses, and a course has many students. How should you store this?",
+      "options": [
+        "With a `course_id` column in `students` for the course taken",
+        "With `course_1`, `course_2`, `course_3` columns in `students`",
+        "With a `student_id` column in `courses` for the student in it",
+        "In an `enrolments` table, one row per student and course"
+      ],
+      "answer": 3,
+      "explanation": "Neither table has a single value to store, since both sides are \"many\". A junction table holds one row per pair, which turns the relationship into two one-to-many ones. It can also hold facts about the pair, such as a grade.",
+      "wrongNotes": [
+        "One column holds one value, so each student could take only one course.",
+        "This sets a fixed limit, leaves gaps and makes \"who takes this course?\" hard to ask.",
+        "Each course could then record only one student.",
+        ""
+      ],
+      "takeaway": "Many-to-many needs a table in the middle: one row per pair."
+    },
+    {
+      "id": "sql.relationships-one-many-many.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "`loyalty_cards.customer_id` is a foreign key to `customers`, and someone removes its `UNIQUE` rule. What can happen now?",
+      "options": [
+        "One customer can have several cards",
+        "One card can belong to several customers",
+        "A card can point to a customer that does not exist",
+        "Customers without a card can no longer be stored"
+      ],
+      "answer": 0,
+      "explanation": "A one-to-one relationship is a one-to-many with a limit. The foreign key says each card belongs to one customer, and `UNIQUE` says a customer id appears only once. Without the limit it is an ordinary one-to-many.",
+      "wrongNotes": [
+        "",
+        "Each card row still has a single `customer_id` cell, so it names one customer.",
+        "The foreign key is still there, and it is what stops that.",
+        "Nothing in `customers` ever required a card."
+      ],
+      "takeaway": "One-to-one is a foreign key plus UNIQUE; take UNIQUE away and it is one-to-many."
+    }
+  ]
+}

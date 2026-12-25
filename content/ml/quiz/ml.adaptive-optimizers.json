@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.adaptive-optimizers",
+  "questions": [
+    {
+      "id": "ml.adaptive-optimizers.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Plain SGD is training on a loss shaped like a narrow valley: steep across, gentle along. How does it move?",
+      "options": [
+        "It heads straight along the floor to the bottom",
+        "It takes equal-sized steps in both directions",
+        "It stops, because the two gradients cancel",
+        "It bounces across and creeps along the valley"
+      ],
+      "answer": 3,
+      "explanation": "SGD uses one learning rate for every weight. The rate must be small enough for the steep direction, which makes steps in the gentle direction tiny. So it zigzags between the walls while barely moving forward.",
+      "wrongNotes": [
+        "The gradient mostly points across the steep walls, not along the gentle floor.",
+        "That is closer to Adam; SGD's step follows gradient size, so the steep direction dominates.",
+        "The steep and gentle directions are separate weights, so they do not cancel each other.",
+        ""
+      ],
+      "takeaway": "One step size for all weights: too big for the steep way, too small for the gentle way."
+    },
+    {
+      "id": "ml.adaptive-optimizers.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does momentum speed up and smooth out training?",
+      "options": [
+        "It gives each weight a step size of its own",
+        "It adds up recent gradients, so zigzags cancel",
+        "It uses a larger batch, so steps are less noisy",
+        "It lowers the learning rate a little over time"
+      ],
+      "answer": 1,
+      "explanation": "Momentum keeps a running sum of gradients, called the velocity, and steps along that. Pushes that flip sign each step cancel out, while pushes in the same direction build up. The path behaves like a heavy ball rolling down the valley.",
+      "wrongNotes": [
+        "That is RMSProp's idea; momentum still uses one learning rate for all weights.",
+        "",
+        "Batch size is a separate choice; momentum reuses past gradients rather than more data.",
+        "That is a learning-rate schedule; momentum changes the direction being stepped along."
+      ],
+      "takeaway": "Momentum is a heavy ball: wobbles cancel, steady pushes build speed."
+    },
+    {
+      "id": "ml.adaptive-optimizers.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A teammate says: 'Adam combines momentum and per-weight step sizes, so it always beats SGD.' What is the best reply?",
+      "options": [
+        "Right: combining both ideas always gives the best result",
+        "Wrong: Adam uses one step size, exactly like plain SGD",
+        "It is a safe default, but tuned SGD can do better",
+        "Wrong: Adam needs far more tuning than SGD to work"
+      ],
+      "answer": 2,
+      "explanation": "Adam uses momentum for direction and RMSProp's scaling for size, so it works well with little tuning. That does not make it the winner every time. SGD with momentum, when carefully tuned, often generalizes as well or better, especially on image models.",
+      "wrongNotes": [
+        "More machinery is not a guarantee: tuned SGD with momentum often generalizes as well or better.",
+        "Adam does scale each weight's step by its recent gradient size, the part taken from RMSProp.",
+        "",
+        "It is the reverse: Adam is popular because it works well with little tuning."
+      ],
+      "takeaway": "Adam is the safe first choice, not the guaranteed best one."
+    }
+  ]
+}

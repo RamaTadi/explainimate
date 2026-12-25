@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "previous-row",
+      "prompt": "orders (by date): 101 30.00, 102 12.50, 103 8.00, 104 45.00. Write a query that shows each order's change in amount since the previous order. What do orders 101 and 104 get, and how would you compute days since the same customer's previous order?",
+      "answer": "SELECT id, amount, amount - LAG(amount) OVER (ORDER BY ordered_on) AS change FROM orders; LAG reads amount from the previous row in the OVER order, so the changes are 101 NULL, 102 -17.50, 103 -4.50, 104 37.00. Order 101 is first, has no previous row, so LAG is NULL and the change is NULL (use LAG(amount, 1, 0) to default to 0). LEAD(amount) would read the next row instead, and the last row, 104, would get NULL. For days since the same customer's previous order, partition: ordered_on - LAG(ordered_on) OVER (PARTITION BY customer_id ORDER BY ordered_on); customer 1's order 103 gets 37, every customer's first order gets NULL because LAG never crosses a partition edge. Always put ORDER BY inside OVER so 'previous' is well defined."
+    }
+  ]
+}

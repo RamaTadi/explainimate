@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cursor-vs-set-based",
+      "prompt": "What is a cursor? Describe how a cursor loop would give 10% off every order under 20, why that is usually the wrong approach, what you would write instead, and one situation where a cursor is the right tool.",
+      "answer": "A cursor is a bookmark into a query's result: `DECLARE cur CURSOR FOR SELECT ...` (inside a transaction in PostgreSQL), then `FETCH NEXT FROM cur` returns the next row and moves the bookmark forward; `WHERE CURRENT OF cur` refers to the row it is on, and you `CLOSE` it at the end. A cursor loop would fetch each order, check whether its amount is under 20, and run `UPDATE orders SET amount = amount * 0.9 WHERE CURRENT OF cur` for those rows, so it runs one or two small statements per row (eight for four orders, millions for a million), each with overhead and, from an application, a network round trip. The set-based version is one statement, `UPDATE orders SET amount = amount * 0.9 WHERE amount < 20;`, which describes which rows to change and lets the database do them all in one pass. A cursor is right for reading a result too large to hold at once, such as an export, fetched in batches (`FETCH 1000 FROM cur`) to keep memory small."
+    }
+  ]
+}

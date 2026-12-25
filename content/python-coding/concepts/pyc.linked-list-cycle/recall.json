@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: return the node **where the cycle starts**, or `None` if there is no cycle.",
+      "answer": "After `slow` and `fast` meet, start another pointer at the head. Move it and `slow` one node at a time. They meet at the first node of the cycle:\n\n```python\nclass Node:\n    def __init__(self, value):\n        self.value, self.next = value, None\n\ndef cycle_start(head):\n    slow = fast = head\n    while fast and fast.next:\n        slow, fast = slow.next, fast.next.next\n        if slow is fast:\n            start = head\n            while start is not slow:\n                start, slow = start.next, slow.next\n            return start\n    return None\n\nnodes = [Node(v) for v in [4, 7, 2, 7, 5]]\nfor a, b in zip(nodes, nodes[1:]):\n    a.next = b\nnodes[-1].next = nodes[2]\nprint(cycle_start(nodes[0]).value)   # 2\n```\n\n**Why it works.** When they meet, `slow` has walked k steps and `fast` 2k. The extra k steps are whole rounds of the cycle. So walking k more steps from the meeting point returns to the same place. A pointer from the head reaches that place after k steps too. Both move at the same speed, so they must already have come together at the point where the head's path enters the cycle."
+    }
+  ]
+}

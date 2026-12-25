@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.ttl-expiry",
+  "questions": [
+    {
+      "id": "sd.ttl-expiry.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A price is cached at t=0 with a TTL of 60 seconds. The database price changes at t=40. What does a read at t=45 return?",
+      "options": [
+        "The new price, from the cache",
+        "The old price, from the cache",
+        "The new price, from the database",
+        "Nothing, as the entry was removed"
+      ],
+      "answer": 1,
+      "explanation": "The TTL timer started when the entry was stored, so it runs until t=60. The cache is not told about the database change, so it keeps serving its copy. The first read after t=60 misses and fetches the new price.",
+      "wrongNotes": [
+        "The cache holds a copy and nobody updated it, so it cannot know the new price.",
+        "",
+        "The database is asked only on a miss, and at t=45 the entry is still valid.",
+        "The change does not delete the entry; only the timer does, at t=60."
+      ],
+      "takeaway": "A cache does not hear about changes; it only watches the clock."
+    },
+    {
+      "id": "sd.ttl-expiry.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a TTL of 5 minutes on cache entries guarantee?",
+      "options": [
+        "A cached value is always the same as in the database",
+        "A cached value is kept for 5 minutes after its last read",
+        "A database change reaches the cache every 5 minutes",
+        "A database change is visible after 5 minutes at most"
+      ],
+      "answer": 3,
+      "explanation": "In the worst case an entry is stored just before the data changes, and then it lives for its full 5 minutes. After that it expires, and the next read fetches the current value. So the TTL is an upper limit on how old a cached value can get.",
+      "wrongNotes": [
+        "A cached copy can be stale until it expires; the TTL limits this but does not prevent it.",
+        "The timer starts when the entry is stored, and reading it does not restart it.",
+        "Nothing is pushed on a schedule; the entry expires and a later read fetches the value.",
+        ""
+      ],
+      "takeaway": "The TTL is the longest a lie can live in your cache."
+    },
+    {
+      "id": "sd.ttl-expiry.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A team cuts the TTL of its product cache from 1 hour to 10 seconds. What should it expect?",
+      "options": [
+        "Fresher data, but more misses and database load",
+        "Fresher data, and fewer reads on the database",
+        "Older data, but a higher share of cache hits",
+        "Faster replies, as the cache has fewer entries"
+      ],
+      "answer": 0,
+      "explanation": "Entries now expire 360 times as often, so many more reads find nothing and go to the database. In return, a change becomes visible within 10 seconds. That exchange between freshness and load is what choosing a TTL means.",
+      "wrongNotes": [
+        "",
+        "Freshness has a price: each expiry causes another database read.",
+        "This describes a longer TTL, not a shorter one.",
+        "More reads become misses, so the average reply gets slower rather than faster."
+      ],
+      "takeaway": "Short TTL: fresh but busy database. Long TTL: calm database but older data."
+    },
+    {
+      "id": "sd.ttl-expiry.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A cached permission must stop working as soon as an admin removes it. How should the cache be handled?",
+      "options": [
+        "Use a TTL of one hour, as permissions rarely change",
+        "Delete the entry on each change, and never set a TTL",
+        "Delete the entry on each change, with a TTL as backup",
+        "Use a long TTL, and restart it every time it is read"
+      ],
+      "answer": 2,
+      "explanation": "A TTL alone would let the removed permission work until the entry expires. Deleting the entry on every change makes the next read fetch the truth. The TTL stays as a safety net, so a stale copy still disappears if a delete is ever missed.",
+      "wrongNotes": [
+        "How rarely it changes is not the point: after a change, an hour of wrong access does harm.",
+        "This works until one delete is missed, and then the stale copy stays forever.",
+        "",
+        "A permission that is often used would never expire, so the old one could last for ever."
+      ],
+      "takeaway": "For exact data, delete on change and let the TTL catch what you miss."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "route-and-fallback",
+      "prompt": "How would you route requests between a small and a large model, and how would you keep the app working during a provider outage?",
+      "answer": "Routing: most traffic is easy, so send each request to the cheapest model that can handle it. Three options: rules (length, keywords, which app feature sent it); a small classifier trained to label requests easy or hard; or a cascade, where the small model answers first, a check runs on its answer (valid format, a verifier, stated confidence) and only failures escalate to the large model. With 80% easy traffic at cost 1 and 20% hard at cost 10, the average is 2.8 instead of 10, about 72% cheaper (illustrative). Outages: retries with exponential backoff cover brief errors; a real outage needs a fallback chain such as primary model, the same model at a second provider, a different model, then a polite error. A circuit breaker opens after many consecutive failures so requests skip the broken provider without waiting for timeouts, lets an occasional test request through, and closes once it succeeds. Pitfalls and checks: the backup model behaves differently, so test every prompt on every model in the chain; the router misroutes hard questions, so measure quality per route on an evaluation set; and log which route and model answered each request so cost and quality can be traced."
+    }
+  ]
+}

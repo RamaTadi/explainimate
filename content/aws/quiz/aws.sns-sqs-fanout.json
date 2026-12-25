@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.sns-sqs-fanout",
+  "questions": [
+    {
+      "id": "aws.sns-sqs-fanout.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Orders fan out from an SNS topic to three SQS queues: billing, inventory and analytics. The inventory service is down for an hour. What happens?",
+      "options": [
+        "Its copies wait in its queue; the others carry on",
+        "All three stop, since they share the same topic",
+        "Its copies are lost, since SNS does not keep them",
+        "Its copies move to billing, which has free workers"
+      ],
+      "answer": 0,
+      "explanation": "SNS places a copy of each event in every queue. Inventory's copies stay in its queue until the service is back, and it then catches up. Billing and analytics read their own queues and notice nothing.",
+      "wrongNotes": [
+        "",
+        "The topic only makes copies; each service depends only on its own queue.",
+        "That would be true with a direct subscription, but here a queue holds the copies.",
+        "Queues are separate, and messages do not move between consumers."
+      ],
+      "takeaway": "One queue each means one service's bad day stays its own."
+    },
+    {
+      "id": "aws.sns-sqs-fanout.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "To \"send each order to billing and inventory\", a team has both services read from **one** shared SQS queue. Orders are now billed or shipped, but rarely both. Why?",
+      "options": [
+        "A queue sends its messages only to the first service",
+        "Each message in a queue goes to just one consumer",
+        "Two services cannot be connected to the same queue",
+        "The queue drops the messages when two services poll"
+      ],
+      "answer": 1,
+      "explanation": "Consumers of one queue divide the messages between them. Once billing takes and deletes an order, inventory never sees it. To give both services every order, publish to a topic with a separate queue for each service.",
+      "wrongNotes": [
+        "Either service may receive any message; it depends on who asks at the time.",
+        "",
+        "Many consumers can poll one queue, but they share the work instead of each getting a copy.",
+        "Nothing is dropped; each message is simply handled and deleted by one of them."
+      ],
+      "takeaway": "Sharing a queue splits the work; fan-out copies it."
+    },
+    {
+      "id": "aws.sns-sqs-fanout.mcq3",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A shop uses SNS + SQS fan-out for its order events. It now wants a fraud-check service to see every order too. What needs to change?",
+      "options": [
+        "Make the publisher send each order twice",
+        "Let the new service read billing's queue",
+        "Add a new queue and subscribe it to the topic",
+        "Replace the topic with one for each service"
+      ],
+      "answer": 2,
+      "explanation": "The topic copies each event to every subscribed queue. A new queue simply becomes one more receiver. The publisher and the existing consumers do not change at all.",
+      "wrongNotes": [
+        "Every existing consumer would then get duplicates, and the publisher needs no change.",
+        "It would take messages away from billing, as each goes to only one consumer.",
+        "",
+        "The publisher would have to know every consumer, which is what fan-out avoids."
+      ],
+      "takeaway": "New listener? Plug in a new queue and touch nothing else."
+    },
+    {
+      "id": "aws.sns-sqs-fanout.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why place an SQS queue between an SNS topic and a service, instead of subscribing the service directly?",
+      "options": [
+        "The queue makes sure that no message comes twice",
+        "The queue delivers each message sooner than SNS can",
+        "The queue lets SNS skip services that are too slow",
+        "The queue keeps messages until the service is ready"
+      ],
+      "answer": 3,
+      "explanation": "SNS pushes and does not store. If the service is down or overloaded, a direct delivery can be lost after some retries. A queue holds each copy safely and lets the service pull at its own speed.",
+      "wrongNotes": [
+        "A standard queue can still deliver a repeat, so consumers must handle one safely.",
+        "It adds a step; the gain is safety, not speed.",
+        "Slow services still get every message; they just work through them later.",
+        ""
+      ],
+      "takeaway": "SNS spreads the news; SQS makes sure nobody misses it."
+    }
+  ]
+}

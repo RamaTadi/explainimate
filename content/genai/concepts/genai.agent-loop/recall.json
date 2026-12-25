@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "describe-agent-loop",
+      "prompt": "Describe the agent loop. How does it know when to stop, and what would you add so it can't run forever?",
+      "answer": "The loop has three moves. Think: the app calls the model with the goal plus every message so far, and the model decides the next step, usually as a tool request. Act: the app's code runs that tool (read a file, run the tests, search). Observe: the app appends the tool's result to the message list, so the next think step can see it. Then it repeats. The model keeps no memory between calls; the growing message list is the agent's whole picture of the task. It stops in one of two ways: the model replies with plain text and no tool request, which is the final answer, or a limit is reached. Because a confused agent can repeat a failing action forever, I add a maximum number of steps, a cost or token budget and a wall-clock timeout, and I report 'stopped at the limit' honestly instead of pretending success. I'd also verify the result independently (run the tests) rather than trust the model's own 'done', watch for the same tool call repeating, and remember that each turn costs more because the message list grows and can eventually overflow the context window."
+    }
+  ]
+}

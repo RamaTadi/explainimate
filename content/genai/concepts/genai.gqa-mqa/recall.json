@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "gqa-mqa-shrink-cache",
+      "prompt": "How do multi-query attention (MQA) and grouped-query attention (GQA) differ from ordinary multi-head attention, how much do they shrink the KV cache, and what is the trade-off?",
+      "answer": "In multi-head attention every head has its own query, key and value projections, so the KV cache stores one key and one value per head, per layer, per token. MQA keeps all the query heads but makes them share a single key-value head; GQA splits the query heads into groups and gives each group one shared key-value head (multi-head attention and MQA are the two extremes). The number of query heads is unchanged, so each head still computes its own attention pattern, but against shared keys and values. The KV cache shrinks by the ratio of query heads to key-value heads: with 32 query heads, GQA with 8 key-value heads cuts it 4 times (e.g. 512 KB to 128 KB per token for a 32-layer model with head size 128 in 2-byte numbers), MQA with 1 cuts it 32 times. Benefits are at inference: more conversations fit in GPU memory, and since decode is memory-bound, reading a smaller cache each step makes it faster. At attention time the shared key-value heads are simply repeated to line up with the query heads. The trade-off is quality: fewer key-value heads give the model less freedom, so MQA can lose noticeable quality, while GQA keeps quality close to multi-head attention with most of the memory saving, which is why it is widely used."
+    }
+  ]
+}

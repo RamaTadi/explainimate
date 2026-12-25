@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.contextlib-contextmanager",
+  "questions": [
+    {
+      "id": "py.contextlib-contextmanager.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a `@contextmanager` function, when does the code before the `yield` run?",
+      "options": [
+        "As clean-up, after the `with` block ends",
+        "As set-up, before the `with` block starts",
+        "Once, when the function is defined with `def`",
+        "Alongside the block, one line at a time"
+      ],
+      "answer": 1,
+      "explanation": "`with` runs the function up to the `yield`, which is the set-up. The function then pauses there while the block runs. When the block ends, the function resumes and runs the rest as clean-up.",
+      "wrongNotes": [
+        "This swaps the halves: the clean-up is the code after the `yield`.",
+        "",
+        "Defining only stores the function; its code runs each time a `with` uses it.",
+        "The function is paused while the block runs, so the two never mix."
+      ],
+      "takeaway": "Before `yield`: set up. At `yield`: the block. After `yield`: clean up."
+    },
+    {
+      "id": "py.contextlib-contextmanager.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does this print?\n```python\n@contextmanager\ndef tag():\n    print('A')\n    yield 'B'\n    print('C')\nwith tag() as t: print(t)\n```",
+      "options": [
+        "`A`, `C`, `B`",
+        "`B`, `A`, `C`",
+        "`A`, `B`",
+        "`A`, `B`, `C`"
+      ],
+      "answer": 3,
+      "explanation": "`with` runs `tag` up to the `yield`, printing `A`. The yielded `'B'` becomes `t`, and the block prints it. When the block ends, the function carries on after the `yield` and prints `C`.",
+      "wrongNotes": [
+        "The function pauses at the `yield`, so `C` cannot print until the block has finished.",
+        "The block cannot start before the function has reached its `yield`, so `A` comes first.",
+        "The function resumes after the block ends, so the line after `yield` does run.",
+        ""
+      ],
+      "takeaway": "`yield` is the pause where the block fits in."
+    },
+    {
+      "id": "py.contextlib-contextmanager.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "This manager restores a setting, but after an error in the `with` block the setting stays changed. What is wrong?\n```python\nturn_on()\nyield\nturn_off()\n```",
+      "options": [
+        "The `yield` is not in a `try` with `turn_off()` in a `finally`",
+        "The `yield` hands back no value, so the clean-up is skipped",
+        "The `turn_off()` line should be placed before the `yield`",
+        "The error happens outside, so the function can't react to it"
+      ],
+      "answer": 0,
+      "explanation": "When the block fails, Python raises that error at the `yield` line, inside the function. An unprotected function ends right there, so `turn_off()` never runs. With `try`/`finally` around the `yield`, the clean-up runs either way.",
+      "wrongNotes": [
+        "",
+        "A bare `yield` is fine; it only means that `as` would receive `None`.",
+        "Then the setting would be off again before the block even started.",
+        "Python re-raises the block's error at the `yield` line, so the function can react."
+      ],
+      "takeaway": "The block's error lands on the `yield`, so wrap it in `try`/`finally`."
+    }
+  ]
+}

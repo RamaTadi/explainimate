@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.drift-detection",
+  "questions": [
+    {
+      "id": "ml.drift-detection.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What do you compare to detect data drift in a feature?",
+      "options": [
+        "Its live values with the model's outputs",
+        "Its training values with its test values",
+        "Its live values with its training values",
+        "Its average today with a fixed target"
+      ],
+      "answer": 2,
+      "explanation": "The model learned from the training distribution, so that is the reference. You compare it with the recent live distribution and turn the difference into one number. When that number crosses a threshold, you get an alert.",
+      "wrongNotes": [
+        "Drift asks whether the input itself changed, so you compare the feature with its own past.",
+        "Both were collected before launch, so they say nothing about how live data has changed.",
+        "",
+        "A distribution can change shape while its average stays the same, and no target exists."
+      ],
+      "takeaway": "Drift means today's data no longer looks like the data the model grew up on."
+    },
+    {
+      "id": "ml.drift-detection.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A feature's share in every bin is exactly the same live as in training. What is its PSI (population stability index)?",
+      "options": [
+        "0",
+        "1",
+        "0.25",
+        "100%"
+      ],
+      "answer": 0,
+      "explanation": "For each bin, PSI multiplies the difference in shares by the log of their ratio. When the shares match, the difference is zero, so every term and the total are zero. It grows as the shares move apart, and above about 0.25 counts as a large shift.",
+      "wrongNotes": [
+        "",
+        "PSI is not a similarity score where 1 is perfect; it adds up differences.",
+        "This is the common mark for a large shift, not for no shift.",
+        "PSI is a sum over bins, not a percentage of matching rows."
+      ],
+      "takeaway": "PSI measures distance: zero is calm, above a quarter is a storm."
+    },
+    {
+      "id": "ml.drift-detection.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "With millions of live rows, a KS test (which compares two distributions) reports p-values near zero for every feature every day. What should the team do?",
+      "options": [
+        "Retrain every day, since every feature has truly shifted",
+        "Alert only when the p-value is exactly equal to zero",
+        "Stop checking the inputs, since the test must be broken",
+        "Alert on the size of the gap, with a tuned threshold"
+      ],
+      "answer": 3,
+      "explanation": "A p-value says how surprising a gap would be if nothing had changed. With millions of rows even a tiny gap is surprising, so everything looks significant. The KS statistic or PSI measures how large the gap is, which is what matters for the model.",
+      "wrongNotes": [
+        "The shifts may be tiny and harmless; a small p-value does not say that a shift is big.",
+        "With huge samples p-values are near zero anyway, so this still ignores the size of the shift.",
+        "The test works; it is answering 'is there any gap?' when you need 'is the gap large?'.",
+        ""
+      ],
+      "takeaway": "Huge samples make tiny shifts 'significant'; judge the size, not the p-value."
+    },
+    {
+      "id": "ml.drift-detection.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A drift alert fires: this week's transaction amounts have a PSI of 0.4. What is the best next step?",
+      "options": [
+        "Retrain at once on this week's amounts",
+        "Look for the cause, such as a broken pipeline",
+        "Ignore it until customers begin to complain",
+        "Raise the alert threshold to above 0.4"
+      ],
+      "answer": 1,
+      "explanation": "The alert says that the data changed, not why. It could be a real change in the world, a seasonal pattern or a broken data pipeline, and each needs a different response. Checking which features moved and whether performance moved helps you choose.",
+      "wrongNotes": [
+        "If a pipeline bug caused the shift, retraining would teach the model the broken data.",
+        "",
+        "0.4 is above the usual mark for a large shift, so it deserves attention now.",
+        "This silences the alarm without learning whether anything is wrong."
+      ],
+      "takeaway": "A drift alert is a smoke alarm: find the fire before you rebuild the house."
+    }
+  ]
+}

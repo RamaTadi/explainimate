@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "queue-vs-pubsub",
+      "prompt": "What is the difference between a message queue and publish/subscribe, and when would you use pub/sub?",
+      "answer": "In a message queue each message is delivered to exactly one of the consumers reading it, so adding consumers splits the work and raises throughput; it is for sharing out jobs such as sending emails. In publish/subscribe a publisher sends an event to a topic, a named channel, and every subscriber of that topic gets its own copy, so one event can trigger several independent reactions. Use pub/sub when several services care about the same fact, for example an order-placed event that the email, analytics and inventory services each handle differently. Its main benefit is loose coupling: the publisher does not know its subscribers, so a new service (say loyalty points) just subscribes and the publisher does not change. Each subscription keeps its own line of events, so a slow or down subscriber only delays its own copies, and inside one subscriber several workers can share that subscription like competing consumers. Trade-offs: the publisher does not learn when or whether each subscriber finished, new subscribers usually see only events published after they subscribe unless events are kept for replay, and chains of reactions are harder to trace than direct calls."
+    }
+  ]
+}

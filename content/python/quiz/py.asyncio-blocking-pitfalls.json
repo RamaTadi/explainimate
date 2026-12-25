@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.asyncio-blocking-pitfalls",
+  "questions": [
+    {
+      "id": "py.asyncio-blocking-pitfalls.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "One coroutine in an async web server calls `time.sleep(2)`. All users see their requests freeze for 2 seconds. Why?",
+      "options": [
+        "`time.sleep` pauses every thread on the computer",
+        "The loop waits for tasks to finish in order",
+        "The sleeping coroutine keeps the GIL while asleep",
+        "It holds the only thread and never awaits"
+      ],
+      "answer": 3,
+      "explanation": "All asyncio tasks share one thread, and the event loop can switch only when the running task reaches an `await`. `time.sleep(2)` is a normal blocking call: it keeps the thread and never awaits. So the loop has no chance to run any other request.",
+      "wrongNotes": [
+        "It only holds the one thread that calls it; the trouble is that all tasks share that thread.",
+        "The loop can switch between unfinished tasks, but only when the running one reaches an `await`.",
+        "The cause is not a lock: the loop shares this same thread, so it can't run until the call returns.",
+        ""
+      ],
+      "takeaway": "In asyncio, no `await` means no turn for anyone else."
+    },
+    {
+      "id": "py.asyncio-blocking-pitfalls.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A coroutine should pause for 2 seconds while other tasks keep running. Which line should it use?",
+      "options": [
+        "`time.sleep(2)`",
+        "`await asyncio.sleep(2)`",
+        "`await time.sleep(2)`",
+        "`asyncio.sleep(2)` on its own"
+      ],
+      "answer": 1,
+      "explanation": "`await asyncio.sleep(2)` pauses only this task and gives the thread back to the event loop. The loop runs other tasks and wakes this one when the time is up. You need both parts: an async function and the `await`.",
+      "wrongNotes": [
+        "It does pause the coroutine, but it also holds the shared thread, so every other task stops too.",
+        "",
+        "Adding `await` can't fix a blocking call: `time.sleep` has already held the thread for 2 seconds before `await` gets anything.",
+        "Without `await` this only creates a paused coroutine, so there is no wait at all."
+      ],
+      "takeaway": "Async sleep hands the thread back; `time.sleep` sits on it."
+    },
+    {
+      "id": "py.asyncio-blocking-pitfalls.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A coroutine must run a long, heavy calculation in pure Python. Which option keeps the loop free and lets the calculation run at full speed?",
+      "options": [
+        "Run it in a process pool and await the result",
+        "Put `await asyncio.sleep(0)` before the calculation",
+        "Run it with `await asyncio.to_thread(...)`",
+        "Move it into its own `async def` function"
+      ],
+      "answer": 0,
+      "explanation": "Heavy computing never waits, so it has no natural place to `await` and would freeze the loop. A helper thread would still share the GIL, the lock that lets one thread run Python code at a time. A separate process has its own Python, and the coroutine just awaits its answer.",
+      "wrongNotes": [
+        "",
+        "That gives other tasks one quick turn, but the calculation then holds the thread until it is done.",
+        "A thread suits calls that wait, but heavy computing in a thread still has to share the GIL with the loop.",
+        "The word `async` doesn't create new workers: the calculation still runs on the same single thread."
+      ],
+      "takeaway": "Waiting code goes to async or a thread; heavy computing goes to a process."
+    }
+  ]
+}

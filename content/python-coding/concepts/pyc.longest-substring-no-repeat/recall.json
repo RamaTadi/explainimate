@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: change the rule. Find the length of the longest substring with **at most `k` different characters**. Repeats are now allowed. What changes?",
+      "answer": "It is the same window with a different rule. Now you need **how many** of each character are inside, so count them, and shrink from the left while there are too many different ones:\n\n```python\nfrom collections import defaultdict\n\ndef longest_k_distinct(s, k):\n    count = defaultdict(int)\n    left = best = 0\n    for right, ch in enumerate(s):\n        count[ch] += 1\n        while len(count) > k:\n            count[s[left]] -= 1\n            if count[s[left]] == 0:\n                del count[s[left]]\n            left += 1\n        best = max(best, right - left + 1)\n    return best\n\nprint(longest_k_distinct(\"noonday\", 2))   # 4\n```\n\nThe answer 4 comes from `\"noon\"`, which uses only n and o.\n\nDeleting a character when its count reaches 0 matters, because `len(count)` must be the number of different characters **in the window**.\n\nThere is a `while` inside the `for`, but `left` only moves forward, at most n times in total. So it is still O(n)."
+    }
+  ]
+}

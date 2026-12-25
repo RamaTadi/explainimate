@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.guardrails",
+  "questions": [
+    {
+      "id": "genai.guardrails.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In an LLM app, what are guardrails?",
+      "options": [
+        "Safety rules that the model learned during its training",
+        "Checks that your own code runs before and after the model call",
+        "Polite wording in the system prompt that asks for safe replies",
+        "Limits on how many tokens the model may use in each reply"
+      ],
+      "answer": 1,
+      "explanation": "Guardrails wrap the model with checks in your code. An input guard decides whether a message may reach the model, and an output guard decides whether the reply may be shown. They do not depend on the model behaving well.",
+      "wrongNotes": [
+        "Training helps, but guardrails sit outside the model so they still work when it gets things wrong.",
+        "",
+        "A prompt is a request the model may ignore; a check in code acts on the actual text.",
+        "A length cap controls cost, not whether the content is safe or allowed."
+      ],
+      "takeaway": "Guardrails stand beside the road; they don't rely on the driver."
+    },
+    {
+      "id": "genai.guardrails.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A user asks a harmless question, 'Which card do I use?', and the model's reply includes a full card number. Which guard should stop this?",
+      "options": [
+        "The input guard, since every problem starts with the message",
+        "The rate limiter, since the user asked for private data",
+        "The system prompt, since it can ban showing card numbers",
+        "The output guard, since the problem appears only in the reply"
+      ],
+      "answer": 3,
+      "explanation": "Safe-looking questions can still produce unsafe answers. The output guard reads the actual reply and can block it or hide the number, for example with a pattern for card numbers. This is why checking only the input is not enough.",
+      "wrongNotes": [
+        "The message was harmless, so an input check would rightly let it through.",
+        "A rate limiter counts requests; it does not look at what they contain.",
+        "It should say so, but the model can still slip, which is why the reply itself is checked.",
+        ""
+      ],
+      "takeaway": "Check what goes in and what comes out; trouble can start in the middle."
+    },
+    {
+      "id": "genai.guardrails.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "After making the filters much stricter, a team sees fewer harmful replies. What side effect should it look for?",
+      "options": [
+        "More normal requests being refused",
+        "More attackers getting through",
+        "A model that slowly forgets facts",
+        "Fewer checks being run per message"
+      ],
+      "answer": 0,
+      "explanation": "A stricter threshold blocks more of everything, including harmless messages that look slightly suspicious. This is called over-refusal. It is why guardrails should be tested with normal messages as well as bad ones.",
+      "wrongNotes": [
+        "",
+        "Stricter filters block more attacks, not fewer; the cost falls on ordinary users.",
+        "Guardrails sit outside the model and do not change its weights.",
+        "The checks still run each time; only their thresholds became stricter."
+      ],
+      "takeaway": "A gate that stops everyone is safe, but it is no longer a gate."
+    },
+    {
+      "id": "genai.guardrails.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why do apps layer several guardrails instead of relying on one very good filter?",
+      "options": [
+        "Each added check makes the app respond faster than before",
+        "One filter can handle only one user at a time in production",
+        "Each check misses something, and attackers reword to slip past it",
+        "One filter would need to be written inside the model's weights"
+      ],
+      "answer": 2,
+      "explanation": "Rules miss new wording and classifiers make mistakes. If an attack slips past the input guard, the output guard still sees the harmful reply. Logging and human review for risky actions catch more of what remains.",
+      "wrongNotes": [
+        "Every check adds latency and cost; layering is worth it in spite of that.",
+        "Filters can serve many users; the limit is accuracy, not capacity.",
+        "",
+        "Filters are ordinary code or small separate models, however many there are."
+      ],
+      "takeaway": "Stack slices of Swiss cheese: the holes rarely line up."
+    }
+  ]
+}

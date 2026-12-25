@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.order-by",
+  "questions": [
+    {
+      "id": "sql.order-by.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A query has no `ORDER BY`. What does SQL promise about the order of the rows?",
+      "options": [
+        "They come in the order they were inserted",
+        "Nothing: any order is allowed",
+        "They come sorted by the primary key",
+        "They come in the same order on every run"
+      ],
+      "answer": 1,
+      "explanation": "A table is a set of rows, not a list, so it has no built-in order. Without ORDER BY the database returns rows in whatever way is easiest at that moment. If the order matters, you must ask for it.",
+      "wrongNotes": [
+        "It often looks that way, but the order can change as data grows or the plan changes.",
+        "",
+        "The key identifies rows; it does not promise how a result is ordered.",
+        "Repeated runs may look the same for a while, but nothing guarantees it."
+      ],
+      "takeaway": "No ORDER BY, no promise: a tidy order is only luck."
+    },
+    {
+      "id": "sql.order-by.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In what order does `ORDER BY dept, salary DESC` return employees?",
+      "options": [
+        "Departments Z to A; inside each, highest salary first",
+        "Highest salary first; equal salaries by department",
+        "Departments A to Z; inside each, lowest salary first",
+        "Departments A to Z; inside each, highest salary first"
+      ],
+      "answer": 3,
+      "explanation": "Rows are sorted by the first column, `dept`, ascending by default. The second column matters only among rows with the same dept, and `DESC` flips just that column to highest first.",
+      "wrongNotes": [
+        "DESC applies only to the column right before it, so dept keeps the default ascending order.",
+        "The first column listed leads, so dept decides first and salary only breaks its ties.",
+        "Ascending is the default, but `DESC` after salary flips that column.",
+        ""
+      ],
+      "takeaway": "Each column needs its own DESC, and later columns only break ties."
+    },
+    {
+      "id": "sql.order-by.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An app shows a list with `ORDER BY salary`, one page at a time. Some people with equal salaries appear twice and others never. What is the best fix?",
+      "options": [
+        "`ORDER BY salary, id`",
+        "`ORDER BY salary DESC`",
+        "`SELECT DISTINCT` with `ORDER BY salary`",
+        "`ORDER BY salary, dept`"
+      ],
+      "answer": 0,
+      "explanation": "Rows that tie on every sort column can come back in either order, and that order may change between runs. So a person can move between pages. Adding a unique column such as `id` leaves no ties, so the order is fixed.",
+      "wrongNotes": [
+        "",
+        "Flipping the direction leaves the ties just as undecided as before.",
+        "The table has no duplicate rows; the same row is shown twice because its position moved.",
+        "Two people in the same department with the same salary would still tie."
+      ],
+      "takeaway": "For a stable order, end ORDER BY with something unique."
+    }
+  ]
+}

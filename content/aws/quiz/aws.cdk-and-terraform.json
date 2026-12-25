@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.cdk-and-terraform",
+  "questions": [
+    {
+      "id": "aws.cdk-and-terraform.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You write infrastructure in Python with the AWS CDK and run `cdk deploy`. What actually creates the resources in AWS?",
+      "options": [
+        "CloudFormation, using a template that the CDK generated",
+        "The CDK, calling each AWS service directly from Python",
+        "Terraform, using a state file that the CDK wrote",
+        "Your Python code, running on a server inside AWS"
+      ],
+      "answer": 0,
+      "explanation": "The CDK turns your code into an ordinary CloudFormation template and hands it over. CloudFormation then creates the resources in order and rolls back on failure. You gain loops and functions while keeping CloudFormation's behaviour, including being AWS-only.",
+      "wrongNotes": [
+        "",
+        "Calling cloud APIs with its own engine is how Terraform works, not the CDK.",
+        "The CDK and Terraform are separate tools, and the CDK does not produce Terraform state.",
+        "The Python code only describes what you want; it is turned into a template before anything is created."
+      ],
+      "takeaway": "The CDK is a nicer pen; CloudFormation still does the building."
+    },
+    {
+      "id": "aws.cdk-and-terraform.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is Terraform's state file for?",
+      "options": [
+        "Storing the passwords that Terraform uses to sign in",
+        "Listing the cloud providers that Terraform supports",
+        "Recording which resources Terraform has created",
+        "Holding the template that CloudFormation will run"
+      ],
+      "answer": 2,
+      "explanation": "Terraform has its own engine, so it needs its own memory of what it built. `terraform plan` compares the code, this state and the real cloud to work out what must change. Teams keep the file in shared storage with a lock, so two people cannot apply at once.",
+      "wrongNotes": [
+        "State is about resources, not sign-in; Terraform gets credentials separately.",
+        "Providers are plug-ins that let Terraform talk to each cloud; state is a different thing.",
+        "",
+        "Terraform does not use CloudFormation at all; it calls cloud APIs itself."
+      ],
+      "takeaway": "State is Terraform's memory: without it, it cannot tell what it already built."
+    },
+    {
+      "id": "aws.cdk-and-terraform.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Terraform code allows only port 443 on a firewall. An engineer opens port 22 by hand in the console and forgets it. What happens at the next `terraform plan`, then `apply`?",
+      "options": [
+        "Plan shows no changes, since the code was not edited",
+        "Plan shows port 22 as a difference, and apply removes it",
+        "Plan adds port 22 to the code, and apply keeps it open",
+        "Plan fails with an error until port 22 is closed by hand"
+      ],
+      "answer": 1,
+      "explanation": "This is drift: a real resource no longer matches the code. Terraform reads the real firewall during plan, sees the extra port and lists it as a difference. Apply makes the cloud match the code, so the port is closed.",
+      "wrongNotes": [
+        "Plan also reads the real resources, so it notices changes that were not made in the code.",
+        "",
+        "Terraform treats the code as the truth and changes the cloud to fit it, not the reverse.",
+        "Drift is not an error; it simply appears as a change to be made."
+      ],
+      "takeaway": "The code is the truth: Terraform puts back whatever was changed by hand."
+    }
+  ]
+}

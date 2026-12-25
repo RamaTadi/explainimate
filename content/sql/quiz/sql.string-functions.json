@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.string-functions",
+  "questions": [
+    {
+      "id": "sql.string-functions.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does this return?\n`SELECT SUBSTRING('ASHA RAO' FROM 6 FOR 3);`",
+      "options": [
+        "`'RAO'`",
+        "`'AO'`",
+        "`' RA'`",
+        "`'ASHA R'`"
+      ],
+      "answer": 0,
+      "explanation": "SQL counts characters from 1. In `'ASHA RAO'`, A-S-H-A fill positions 1 to 4, the space is 5, and R is 6. Taking 3 characters from there gives `'RAO'`.",
+      "wrongNotes": [
+        "",
+        "This comes from counting from 0; positions start at 1, so position 6 is the R.",
+        "This starts at the space, but the space is position 5, not 6.",
+        "This reads 6 as a length from the start; `FROM 6` is where the cut begins."
+      ],
+      "takeaway": "SQL strings start counting at 1, and spaces count too."
+    },
+    {
+      "id": "sql.string-functions.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A label is built with `name || ' from ' || city`. For one customer the whole label is NULL, although the name is filled in. Why?",
+      "options": [
+        "The `name` has stray spaces, which `||` cannot join",
+        "The `||` operator can only join two strings at a time",
+        "The `city` is NULL, and joining text to NULL gives NULL",
+        "The label needs `UPPER` on both columns to match case"
+      ],
+      "answer": 2,
+      "explanation": "NULL means unknown, and text joined to an unknown is itself unknown. So one NULL piece wipes out the whole label. `CONCAT` treats NULL as empty text, so it keeps the other pieces.",
+      "wrongNotes": [
+        "Spaces are ordinary characters and join without any problem.",
+        "You can chain as many as you like; most rows here built their label correctly.",
+        "",
+        "Joining does not compare the strings, so upper or lower case does not matter."
+      ],
+      "takeaway": "With `||`, one NULL swallows the whole label; `CONCAT` just skips it."
+    },
+    {
+      "id": "sql.string-functions.mcq3",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "You run `SELECT UPPER(TRIM(name)) FROM customers;`. What happens to the names stored in the table?",
+      "options": [
+        "They become upper case for good",
+        "They stay exactly as they were",
+        "They lose their outer spaces only",
+        "They change until you disconnect"
+      ],
+      "answer": 1,
+      "explanation": "A string function runs once per row and gives back a new piece of text. That text goes into the query's result. The stored value is only read, never rewritten.",
+      "wrongNotes": [
+        "The function returns a new value for the result; only a statement such as `UPDATE` changes stored data.",
+        "",
+        "Neither function touches the table; trimming affects only the values shown in the result.",
+        "There is no temporary change to the rows; the table is simply read."
+      ],
+      "takeaway": "Functions in `SELECT` change what you see, not what is stored."
+    }
+  ]
+}

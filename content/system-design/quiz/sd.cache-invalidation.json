@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.cache-invalidation",
+  "questions": [
+    {
+      "id": "sd.cache-invalidation.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A price is cached at second 0 with a 30-second TTL. The database price changes at second 10, and nothing else happens. When do readers first get the new price?",
+      "options": [
+        "Never, until someone clears the cache",
+        "After second 30, when the entry expires",
+        "At second 10, when the database changes",
+        "At second 40, 30 seconds after the change"
+      ],
+      "answer": 1,
+      "explanation": "The cached copy knows nothing about changes in the database. It is served until its timer, started at second 0, runs out at second 30. So staleness can last at most as long as the TTL.",
+      "wrongNotes": [
+        "The TTL removes the entry on its own, and the next read loads the fresh price.",
+        "",
+        "The cache does not watch the database, so it keeps its old copy.",
+        "The timer started when the entry was stored, not when the database changed."
+      ],
+      "takeaway": "A TTL caps how long a lie can live in the cache."
+    },
+    {
+      "id": "sd.cache-invalidation.mcq2",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "An app already deletes the cache key on every write. Why keep a TTL as well?",
+      "options": [
+        "To make each write reach the database faster than before",
+        "To raise the hit ratio by keeping keys for a longer time",
+        "To stop two writers from changing the same row together",
+        "To limit how long data stays stale if a delete is lost"
+      ],
+      "answer": 3,
+      "explanation": "A crash between the database write and the delete leaves the old copy in the cache. Without a TTL it could stay there for ever. With one, the mistake repairs itself when the timer runs out.",
+      "wrongNotes": [
+        "A TTL is a timer on the cached copy and does not affect database writes.",
+        "A TTL removes keys, so it can lower the hit ratio but never raise it.",
+        "Controlling writers to one row is the job of locks in the database.",
+        ""
+      ],
+      "takeaway": "Delete for freshness; keep a TTL for the day the delete goes missing."
+    },
+    {
+      "id": "sd.cache-invalidation.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You must choose cache lifetimes for stock counts and profile pictures. Which choice fits best?",
+      "options": [
+        "Seconds for stock counts, hours for pictures",
+        "Hours for both, to keep the database quiet",
+        "Seconds for both, to keep everything fresh",
+        "Hours for stock counts, seconds for pictures"
+      ],
+      "answer": 0,
+      "explanation": "A TTL trades freshness against database load. Ask how stale each kind of data may be before it does harm. Stock must be nearly current, while a picture can lag for hours and save many reads.",
+      "wrongNotes": [
+        "",
+        "Fewer misses are nice, but stock that is hours old will mislead buyers.",
+        "This works but sends needless reads to the database for pictures that rarely change.",
+        "This is reversed: old stock numbers cause wrong orders, while an old picture harms nobody."
+      ],
+      "takeaway": "Set the TTL by the harm a stale value can do."
+    }
+  ]
+}

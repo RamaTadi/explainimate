@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "row-vs-column",
+      "prompt": "What is the difference between row-oriented and column-oriented storage, and why is columnar storage faster for a query like SELECT SUM(amount) over millions of rows but slower for fetching one whole order?",
+      "answer": "A disk stores one long sequence of bytes and reads it in blocks, so a two-dimensional table must be flattened. Row-oriented storage (CSV files, Avro, OLTP databases) writes each record whole, one after another: all of order 101, then all of order 102. Column-oriented storage (Parquet, ORC, analytical warehouses) writes all values of one column together: every id, then every customer, then every amount. For SUM(amount), row storage has the amounts scattered inside every record, so it must read every block, including all the columns the query never uses. Column storage reads just the amount column, which on a wide table with dozens of columns is a small fraction of the data; the values of one column also have the same type and often repeat, so they compress well, which shrinks reads further. The trade-off runs the other way for fetching or writing one whole record: row storage reads or appends one contiguous piece, while column storage has to touch every column's region. So row storage suits OLTP (many small whole-record reads and writes) and column storage suits OLAP (few large scans of a few columns)."
+    }
+  ]
+}

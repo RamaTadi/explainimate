@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "scd2-columns-and-as-of",
+      "prompt": "Which columns do you add to build an SCD Type 2 customer dimension, what exactly happens when a customer's city changes, and how do you query the city as of a given date?",
+      "answer": "Add a surrogate key (a warehouse-generated id, one per version, which facts reference), keep the natural key from the source (it repeats once per version), the tracked attributes such as city, a validity window valid_from and valid_to, and an is_current flag. The current row has valid_to set to a far-future date such as 9999-12-31. When the city changes, do two writes: close the current row by setting valid_to to the change date and is_current to FALSE, then insert a new row with a new surrogate key, the new city, valid_from = change date, valid_to = 9999-12-31 and is_current = TRUE. Old facts keep the old key, so history stays correct; new facts look up the current row's key. As-of query: WHERE customer_id = X AND valid_from <= :d AND :d < valid_to. With an exclusive valid_to, windows meet without gaps or overlaps, so each date matches exactly one row (if valid_to is stored inclusive, use <= instead, consistently)."
+    }
+  ]
+}

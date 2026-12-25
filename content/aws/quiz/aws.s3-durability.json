@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.s3-durability",
+  "questions": [
+    {
+      "id": "aws.s3-durability.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "During a short AWS network problem, some requests to S3 fail, but no stored object is lost. Which promise was affected?",
+      "options": [
+        "Availability, not durability",
+        "Durability, not availability",
+        "Durability and availability equally",
+        "Consistency, not availability"
+      ],
+      "answer": 0,
+      "explanation": "Availability is the chance you can reach your data right now. Durability is the chance the data is never lost. The copies were safe, so only reaching them was the problem, and a client that retries will usually succeed.",
+      "wrongNotes": [
+        "",
+        "Durability is about data being lost for good, and here every object survived.",
+        "Failed requests feel like lost data, but the objects were safe the whole time.",
+        "Consistency is about reads seeing the latest write, not about whether requests succeed."
+      ],
+      "takeaway": "Durability: is it still there? Availability: can I get to it now?"
+    },
+    {
+      "id": "aws.s3-durability.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A bug in your app deletes an object from a bucket with no versioning, replication or backup. A teammate says \"11 nines will save us.\" Why are they wrong?",
+      "options": [
+        "Durability only covers objects read in the last month",
+        "Eleven nines describes uptime, so it ignores lost data",
+        "S3 repairs deletes, but only if three zones still agree",
+        "Durability covers hardware failure, not your own deletes"
+      ],
+      "answer": 3,
+      "explanation": "S3 keeps extra copies so that a broken disk or data centre does not lose your data. A delete is a valid instruction, so S3 carries it out on all the copies. Undoing mistakes needs versioning, replication to another account, or backups.",
+      "wrongNotes": [
+        "S3 protects objects however rarely you read them.",
+        "Eleven nines is the durability figure; uptime is the separate availability number.",
+        "S3 repairs copies lost to failed disks; a delete you asked for is not damage.",
+        ""
+      ],
+      "takeaway": "Durability guards against broken disks, not against broken code."
+    },
+    {
+      "id": "aws.s3-durability.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A program overwrites `config.json` in S3 and gets a success reply. A second program reads the object straight away. What does it get?",
+      "options": [
+        "The old content for a few seconds",
+        "The old or new content, at random",
+        "The new content",
+        "An error until all zones have synced"
+      ],
+      "answer": 2,
+      "explanation": "S3 is strongly consistent for reads after writes. Once the write succeeds, every later GET or LIST reflects it. You do not need to add a sleep or keep checking.",
+      "wrongNotes": [
+        "This is a common belief about cloud storage, but S3 shows a successful write to every later read.",
+        "That would happen if copies were still catching up, but S3 is strongly consistent.",
+        "",
+        "S3 stores the copies before it answers success, so there is nothing left to wait for."
+      ],
+      "takeaway": "Once S3 says \"success\", everyone sees the new version."
+    },
+    {
+      "id": "aws.s3-durability.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You store thumbnails that can be re-created from the originals, plus the only copy of signed contracts. Which data could reasonably go in One Zone-IA?",
+      "options": [
+        "Only the contracts, as they are read less often",
+        "Only the thumbnails, as losing them is recoverable",
+        "Both, as every S3 class survives losing a zone",
+        "Neither, as one zone means the data can't be read"
+      ],
+      "answer": 1,
+      "explanation": "One Zone-IA keeps data in a single Availability Zone, so destroying that zone destroys the data. That is acceptable for thumbnails you can generate again. Irreplaceable contracts need a class that spreads copies over at least three zones.",
+      "wrongNotes": [
+        "Rare reading suits cheap storage, but losing the one zone would destroy the only copy.",
+        "",
+        "One Zone-IA is the exception: it keeps data in a single zone.",
+        "The data reads normally; the risk is losing it if that zone is destroyed."
+      ],
+      "takeaway": "One zone is fine only for things you can make again."
+    }
+  ]
+}

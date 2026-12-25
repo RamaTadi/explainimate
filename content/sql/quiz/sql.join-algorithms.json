@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.join-algorithms",
+  "questions": [
+    {
+      "id": "sql.join-algorithms.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Two large, unsorted tables are joined with `=` on a customer id, and most rows match. Which algorithm usually fits best?",
+      "options": [
+        "Nested loop: look for matches in one input for every row of the other",
+        "Merge join: sort both of the inputs, then walk through them together",
+        "Index scan: walk the index for each of the two tables in turn",
+        "Hash join: build a hash table on one input, probe with the other"
+      ],
+      "answer": 3,
+      "explanation": "A hash join reads each input just once. It puts the smaller one in an in-memory hash table and then looks up each row of the other in one step. Neither input has to be sorted, and the `=` condition is just what hashing needs.",
+      "wrongNotes": [
+        "With millions of outer rows, even quick lookups add up to far too much work.",
+        "It works, but sorting two big inputs first usually costs more than building a hash table.",
+        "This is a way to read one table, not one of the ways to join two.",
+        ""
+      ],
+      "takeaway": "Big, unsorted, joined by equals: think hash join."
+    },
+    {
+      "id": "sql.join-algorithms.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does a nested loop join work?",
+      "options": [
+        "It sorts both sides and walks through them together, step by step",
+        "For each row on the outer side, it looks up matches on the inner side",
+        "It loads one side into a hash table and probes it with the other",
+        "It joins the two indexes first and then reads the matching tables"
+      ],
+      "answer": 1,
+      "explanation": "It is a loop inside a loop: take one outer row, find its partners on the inner side, then move on to the next. With few outer rows and an index on the inner side, this is very fast. With many outer rows, the lookups pile up.",
+      "wrongNotes": [
+        "This describes a merge join.",
+        "",
+        "This describes a hash join.",
+        "The method works row by row; an index on the inner side only speeds up each lookup."
+      ],
+      "takeaway": "Nested loop: one lookup per outer row, so it's lovely for 10 and painful for 300,000."
+    },
+    {
+      "id": "sql.join-algorithms.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`EXPLAIN ANALYZE` shows a slow nested loop. Its outer side was estimated at 1 row, but 300,000 arrived. What went wrong?",
+      "options": [
+        "The low estimate made the planner choose a plan suited to few rows",
+        "The nested loop returned wrong rows, so the join had to be repeated",
+        "The planner always picks a nested loop when there is an index",
+        "The inner side was not sorted, which a nested loop always requires"
+      ],
+      "answer": 0,
+      "explanation": "The planner chooses from estimates before the query runs. For one outer row, a nested loop with a single lookup is ideal. When 300,000 rows turned up, it had to do 300,000 lookups, and a hash join would probably have been better.",
+      "wrongNotes": [
+        "",
+        "Every join algorithm returns the same rows; only the speed differs.",
+        "An index makes it attractive, but the estimated number of outer rows decides.",
+        "Sorted inputs are needed for a merge join, not for a nested loop."
+      ],
+      "takeaway": "A bad estimate leads to a bad plan: compare estimated and actual rows first."
+    }
+  ]
+}

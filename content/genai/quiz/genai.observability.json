@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.observability",
+  "questions": [
+    {
+      "id": "genai.observability.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In an LLM app, what is the difference between a trace and a span?",
+      "options": [
+        "A trace is one step; a span is the whole request",
+        "A trace follows one request; a span is one timed step in it",
+        "A trace is for errors; a span is for successful calls",
+        "A trace covers all users in a day; a span covers one user"
+      ],
+      "answer": 1,
+      "explanation": "One request passes through steps such as retrieval, prompt building and the LLM call. Each step is a span with its own time and details, and the trace holds them all together.",
+      "wrongNotes": [
+        "These are swapped: spans nest inside a trace.",
+        "",
+        "Both record any request, whether or not it went well.",
+        "Totals over many requests are metrics, while a trace is about one request."
+      ],
+      "takeaway": "The trace is the journey; spans are the stops."
+    },
+    {
+      "id": "genai.observability.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A user asked about refunds and got a wrong answer. The trace shows that retrieval returned the shipping page. What should you fix?",
+      "options": [
+        "The wording of the prompt",
+        "The choice of model",
+        "The safety check",
+        "The search step"
+      ],
+      "answer": 3,
+      "explanation": "The LLM answered from the text it was given, and that text was about the wrong topic. The span shows where the request first went wrong, so you repair that step and do not guess at others.",
+      "wrongNotes": [
+        "A better prompt cannot help when the needed text was never found.",
+        "A stronger model would still be reading the shipping page.",
+        "That step runs on the answer; the fault came much earlier.",
+        ""
+      ],
+      "takeaway": "Find the first step that went wrong, and fix that one."
+    },
+    {
+      "id": "genai.observability.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Average response time looks fine, but some users complain of long waits. Which metric shows the problem best?",
+      "options": [
+        "p95 latency",
+        "Total tokens per day",
+        "Error rate",
+        "Thumbs-down rate"
+      ],
+      "answer": 0,
+      "explanation": "p95 is the time that 95% of requests beat, so it shows how slow the slowest few are. An average mixes them with many fast requests and hides them.",
+      "wrongNotes": [
+        "",
+        "This follows cost and volume, and says little about how long single users wait.",
+        "Slow requests can still succeed, so they need not show up as errors.",
+        "It may rise when users are annoyed, but it does not show that time is the cause."
+      ],
+      "takeaway": "Averages hide the unlucky few; p95 shows them."
+    },
+    {
+      "id": "genai.observability.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You log full prompts and replies to help with debugging. What must you do before storing them?",
+      "options": [
+        "Remove the model and prompt versions to save space",
+        "Keep only failed requests, as good ones have no value",
+        "Redact personal data and limit who can read the logs",
+        "Merge all requests of a day into one record"
+      ],
+      "answer": 2,
+      "explanation": "Prompts often hold names, emails and card details that users typed. Logs last a long time and many people may see them, so personal data should be removed first and access kept small.",
+      "wrongNotes": [
+        "Those are small and vital, since they tell you what produced an answer.",
+        "Wrong answers often look like successes, and you need normal ones to compare with.",
+        "",
+        "You could no longer follow a single request, which is what a trace is for."
+      ],
+      "takeaway": "Logs outlive the chat, so clean them before you keep them."
+    }
+  ]
+}

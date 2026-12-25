@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-to-log",
+      "prompt": "What do you log and monitor for a production LLM app, and how does it help you debug a complaint that an answer was wrong and slow?",
+      "answer": "Record each request as a trace: the record of one request's whole journey, made of spans, each a timed step such as retrieval, prompt building, the LLM call and a safety check. Each span stores its inputs and outputs, latency and errors; the retrieval span stores the query and the ids and scores of documents found; the LLM span stores the model and prompt version, input and output tokens, cost and finish reason. Also log user feedback. For the complaint, open that request's trace: if the LLM span took most of the time, the slowness is the model call (long output, big model); if the retrieval span shows it found the shipping page for a refund question, the wrong answer is a search problem, so you fix retrieval rather than the prompt or model. Monitoring aggregates spans into metrics over time on a dashboard: latency, especially p95 (the time 95% of requests beat, which exposes slow outliers), error rate including timeouts and rate-limit errors, tokens and cost per day and per feature, and quality signals such as thumbs-down rate and blocked answers, with alerts when a metric crosses a threshold (for example cost doubling overnight). Redact personal data before storing logs and restrict who can read them."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cast-value-not-column",
+      "prompt": "Explain what CAST does, why `SELECT 5 / 2` returns 2 and how to get 2.5. Then: zip is a TEXT column with an index. Why is `WHERE CAST(zip AS INTEGER) = 78701` a bad way to find zip 78701, and what should you write instead?",
+      "answer": "CAST(value AS type), or value::type in PostgreSQL, converts a value to another data type. 5 / 2 divides two integers, so the result is an integer and the fraction is dropped; CAST(5 AS NUMERIC) / 2 makes it a decimal division and gives 2.5. The database also converts implicitly when nothing can be lost (1 + 2.5 widens 1 to a decimal), but PostgreSQL refuses risky mixes such as zip = 78701 with 'operator does not exist: text = integer'. CAST(zip AS INTEGER) converts the column in every row before comparing: it errors as soon as a row holds non-numeric text such as 'E1 6AN', and the index on zip stores the original text values, so it cannot be used and the whole table is read. Cast the constant instead, comparing in the column's own type: WHERE zip = '78701'. Also note casting can lose information: CAST('07001' AS INTEGER) is 7001, which is why codes are stored as text."
+    }
+  ]
+}

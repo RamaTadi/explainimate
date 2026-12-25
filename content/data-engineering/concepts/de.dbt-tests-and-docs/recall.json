@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "dbt-tests",
+      "prompt": "How do you test data in dbt, and what happens when a test fails during a run?",
+      "answer": "Tests are declared in a YAML file next to the models: for each model you list columns and the tests they must pass. The built-in generic tests are unique, not_null, accepted_values (the column only holds values from a list) and relationships (every value exists in another model, like a foreign key). You can also write a custom test as a SQL file. Every test compiles into a SELECT that returns the rows breaking the rule, for example the unique test on order_id groups by order_id and keeps groups with count(*) greater than 1. Zero rows returned means pass; any rows means fail. With dbt build, dbt walks the dependency graph and runs each model, then that model's tests, before moving on. If a test on stg_orders fails, every model downstream of stg_orders is skipped, so the bad data does not spread into dashboards, and the run reports which test failed and how many rows. A test can be set to warn instead of error for less critical rules. The same YAML also declares sources, the raw tables loaded by other tools, referenced in SQL with source() so they appear in the graph and can be tested too, and holds descriptions of models and columns, which dbt docs generate turns into a browsable documentation site with a lineage graph."
+    }
+  ]
+}

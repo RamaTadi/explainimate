@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "stop-vs-terminate",
+      "prompt": "What is the difference between stopping and terminating an EC2 instance, and what happens to the instance's data in each case? Where does hibernate fit in?",
+      "answer": "Stopping shuts the instance down but keeps it: you can start it again later. While it is stopped you pay nothing for compute, but you still pay for its EBS volumes, the network disks that hold the operating system and your files, and those volumes keep their data. What a stop loses is everything tied to the running machine: the contents of memory (running programs start fresh on boot), any data on instance store disks (disks physically inside the host computer, because on start the instance usually lands on a different host), and the auto-assigned public IP address (a new one is given on start; the private IP stays, and an Elastic IP would stay too). Terminating deletes the instance for good: it cannot be started again. Its root EBS volume is deleted by default, while other volumes survive if they are set to be kept, so data you need must live on a kept volume, a snapshot or a service like S3. Hibernate is a special stop: before shutting down, the instance writes its memory to its EBS root volume, and on start it reloads that memory, so programs continue exactly where they were. A plain reboot keeps everything, including the public IP, because the instance stays on the same host."
+    }
+  ]
+}

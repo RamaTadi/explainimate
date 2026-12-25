@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "no-id-column",
+      "prompt": "Follow-up: the table has **no id column**, so the copies are completely identical. How do you delete the extra ones in PostgreSQL, and how do you stop duplicates from coming back?",
+      "answer": "PostgreSQL gives every stored row a hidden column called `ctid`, its position in the table. It can stand in for the missing id:\n\n`DELETE FROM contacts WHERE ctid NOT IN (SELECT MIN(ctid) FROM contacts GROUP BY name, city);`\n\nOne copy of each group stays. A `ctid` can change when a row is updated, so use it only inside a single statement and never store it. Other databases have something similar, for example `ROWID` in Oracle and SQLite.\n\nThen add a rule so that it cannot happen again:\n\n`ALTER TABLE contacts ADD CONSTRAINT one_contact UNIQUE (name, city);`\n\nThe database now rejects a second identical row."
+    }
+  ]
+}

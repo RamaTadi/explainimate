@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "fairness-metrics",
+      "prompt": "How do you measure whether a classifier is fair across two groups? Define demographic parity, equal opportunity and equalized odds, and explain why you usually cannot satisfy all of them at once.",
+      "answer": "Build a confusion matrix for each group separately, then compare rates. **Demographic parity**: the share of each group that gets the positive decision (the selection or approval rate) is equal; it ignores who actually qualifies. **Equal opportunity**: among people who truly are positive (qualified), the share the model approves, the true positive rate (TPR), is equal, so qualified people have the same chance in each group. **Equalized odds**: both the TPR and the false positive rate (FPR, the share of truly negative people wrongly approved) are equal, so the model's mistakes are balanced too. Example: group A is 50% qualified, group B 30%. A model with TPR 80% and FPR 20% in both groups satisfies equalized odds, yet approves 50% of A and 38% of B, failing parity. Even a perfect model would approve 50% vs 30%. To force parity you must approve extra B applicants or reject qualified A applicants, which makes the TPR or FPR differ. So **when base rates differ, parity and equalized odds conflict** (similar impossibility results link calibration and equal error rates). In practice: report per-group rates, choose the metric that matches the harm (missed qualified people → equal opportunity; both error types matter → equalized odds; you distrust the labels themselves → parity), and decide with stakeholders."
+    }
+  ]
+}

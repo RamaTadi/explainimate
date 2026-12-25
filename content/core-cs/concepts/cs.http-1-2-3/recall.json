@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "http-versions",
+      "prompt": "A page needs style.css, app.js and logo.png from one server. Explain how HTTP/1.1, HTTP/2 and HTTP/3 each fetch them, what problem each version fixes, and what keep-alive means.",
+      "answer": "HTTP/1.1 uses keep-alive: the TCP connection stays open after a response, so later requests skip a new connection setup. But on one connection it sends one request and must receive the whole response before the next one, so if style.css is slow, app.js and logo.png wait behind it (head-of-line blocking at the HTTP level). Browsers work around this by opening several connections to the same server in parallel, which costs extra setups and memory. HTTP/2 keeps the same methods, headers and status codes but changes how they travel: each message is cut into small binary frames tagged with a stream id, and many streams are interleaved on one TCP connection (multiplexing). All three files download at once and a slow response no longer blocks the others; headers are also compressed. Its weakness is that everything still rides one TCP connection, and TCP delivers bytes strictly in order, so one lost packet makes every stream wait until it is resent. HTTP/3 keeps the HTTP/2 ideas but runs on QUIC, a transport built on UDP that handles reliability per stream: a lost packet only delays the stream it belonged to. QUIC also sets up the connection and the encryption together, so the first request goes out after fewer round trips. In one line: 1.1 reuses connections, 2 multiplexes streams on one TCP connection, 3 moves the streams onto QUIC so losses don't block everyone."
+    }
+  ]
+}

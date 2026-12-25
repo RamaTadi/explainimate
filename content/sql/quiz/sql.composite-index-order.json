@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.composite-index-order",
+  "questions": [
+    {
+      "id": "sql.composite-index-order.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "There is an index on `orders (customer_id, ordered_on)`. Which query can NOT use it to jump straight to the matching rows?",
+      "options": [
+        "`WHERE ordered_on = '2026-02-14'`",
+        "`WHERE customer_id = 1`",
+        "`WHERE customer_id = 1 AND ordered_on >= '2026-02-01'`",
+        "`WHERE customer_id = 1 ORDER BY ordered_on`"
+      ],
+      "answer": 0,
+      "explanation": "The index is sorted by customer first, and by date only within each customer. Entries for one date are therefore scattered, with a few inside every customer's section. With no single place to jump to, the database usually reads the table instead.",
+      "wrongNotes": [
+        "",
+        "The first column alone works well, because all of customer 1's entries sit together.",
+        "Inside customer 1's section the dates are sorted, so it can jump to the first date.",
+        "It jumps to customer 1, whose entries are already in date order."
+      ],
+      "takeaway": "In a phone book sorted by last name, finding everyone called Ana means reading it all."
+    },
+    {
+      "id": "sql.composite-index-order.mcq2",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A frequent query is `WHERE status = 'paid' AND ordered_on >= '2026-02-01'`. Which index lets the database read the narrowest section?",
+      "options": [
+        "`(ordered_on, status)`",
+        "`(ordered_on)` on its own",
+        "`(status, ordered_on)`",
+        "`(status)` on its own"
+      ],
+      "answer": 2,
+      "explanation": "Put columns tested with `=` first and the range column last. All the paid entries then sit together, sorted by date inside that section. The database jumps to the first paid order from 1 February and reads forward.",
+      "wrongNotes": [
+        "With the range first, paid entries are scattered over all the dates since February.",
+        "It finds the date range, but must then check the status of every order in it.",
+        "",
+        "It finds the paid orders, but must then check the date of every one of them."
+      ],
+      "takeaway": "Equality first, range last."
+    },
+    {
+      "id": "sql.composite-index-order.mcq3",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "You already have an index on `(customer_id, ordered_on)`. Which extra index is usually redundant?",
+      "options": [
+        "`(ordered_on)`",
+        "`(customer_id)`",
+        "`(ordered_on, customer_id)`",
+        "`(amount)`"
+      ],
+      "answer": 1,
+      "explanation": "The existing index is sorted by `customer_id` first, so it already keeps each customer's entries together. It serves a search on `customer_id` alone just as an index on that column would. The extra index would only cost space and slow down writes.",
+      "wrongNotes": [
+        "Searching by date alone cannot use the existing index well, so this one adds something.",
+        "",
+        "The order matters: this index is sorted by date first and serves other queries.",
+        "The existing index does not contain amounts at all, so it cannot replace this one."
+      ],
+      "takeaway": "An index on (a, b) is also an index on a, but never one on b."
+    }
+  ]
+}

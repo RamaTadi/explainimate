@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.feed-fanout",
+  "questions": [
+    {
+      "id": "sd.feed-fanout.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "In fan-out on write (push), what makes opening the home feed cheap?",
+      "options": [
+        "The feed is merged from followed accounts on request",
+        "The feed was already built when the posts were written",
+        "The feed is the same list shared by all of the users",
+        "The feed only holds posts from celebrity accounts"
+      ],
+      "answer": 1,
+      "explanation": "With push, each new post's id is added to every follower's own feed list when it is posted. Opening the app is then one lookup of a ready-made list. The work hasn't gone away; it has moved to the moment of posting.",
+      "wrongNotes": [
+        "That is fan-out on read, where the cost falls on opening the app.",
+        "",
+        "Everyone follows different accounts, so each user needs a personal list.",
+        "Push handles ordinary accounts well; celebrities are the ones it struggles with."
+      ],
+      "takeaway": "Push cooks the meal before you are hungry."
+    },
+    {
+      "id": "sd.feed-fanout.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A system uses only fan-out on write. An account with 30 million followers publishes one post. What happens?",
+      "options": [
+        "One write is made, and the post shows up at once",
+        "30 million reads are made, so opening the app is slow",
+        "The post is skipped, as push only covers small accounts",
+        "About 30 million feed writes are queued, so it shows up late"
+      ],
+      "answer": 3,
+      "explanation": "Push makes one feed write for each follower. For this account, a single post becomes around 30 million writes, and the workers fall behind. Followers see the post late, and other people's posts may wait in the same queue.",
+      "wrongNotes": [
+        "Storing the post once is what the pull approach does; push must add it to each follower's list.",
+        "Reads stay a single lookup with push; it is the writing side that explodes.",
+        "Push alone has no such rule; treating big accounts differently is the hybrid design.",
+        ""
+      ],
+      "takeaway": "With push, every follower is one more write."
+    },
+    {
+      "id": "sd.feed-fanout.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Bo follows 200 ordinary accounts and 3 celebrities. In the hybrid design, what does the server do when Bo opens the app?",
+      "options": [
+        "Reads Bo's ready list and merges in 3 celebrities' posts",
+        "Fetches posts from all 203 accounts and merges them",
+        "Reads Bo's ready list, which already has everything",
+        "Pushes the 3 celebrities' posts to all their followers"
+      ],
+      "answer": 0,
+      "explanation": "Ordinary accounts' posts were already pushed into Bo's list. Celebrity posts were not, so the server fetches the latest from those 3 accounts and merges them by time. Bo's read costs a few extra fetches, and no single post causes millions of writes.",
+      "wrongNotes": [
+        "",
+        "That is pure fan-out on read, which makes every feed read expensive.",
+        "Celebrity posts are deliberately not pushed, so the list alone would miss them.",
+        "That would bring back the millions of writes that the hybrid avoids."
+      ],
+      "takeaway": "Push the many, pull the famous few."
+    }
+  ]
+}

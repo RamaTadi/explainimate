@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.webhooks",
+  "questions": [
+    {
+      "id": "sd.webhooks.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "How does a webhook differ from polling?",
+      "options": [
+        "You call the provider, but only once per event",
+        "The provider calls you when something happens",
+        "The provider answers your request much faster",
+        "You keep one connection open to the provider"
+      ],
+      "answer": 1,
+      "explanation": "With polling, your code keeps asking \"any news?\", and most answers are no. With a webhook you register a URL once and the provider sends an HTTP request to it when the event occurs. So you hear about it quickly and without wasted requests.",
+      "wrongNotes": [
+        "You can't know when to call; the point is that the provider starts the request.",
+        "",
+        "You send no request at all; the provider contacts your server.",
+        "A webhook is a separate HTTP request for each event, not a connection held open."
+      ],
+      "takeaway": "Polling is asking \"are we there yet?\"; a webhook is being told on arrival."
+    },
+    {
+      "id": "sd.webhooks.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Your server handles a `payment.succeeded` webhook, but its `200 OK` reply is lost on the way back. What happens next?",
+      "options": [
+        "The provider marks the event as delivered",
+        "The provider cancels the payment itself",
+        "The provider waits for you to ask for it",
+        "The provider sends the same event again"
+      ],
+      "answer": 3,
+      "explanation": "The provider sees no reply, and cannot tell whether you got the event or were down. So it retries to be safe, and you receive a repeat. That is why a handler stores event ids and does nothing the second time.",
+      "wrongNotes": [
+        "Without a `200` it has no proof of delivery, so it assumes the event may be lost.",
+        "The payment has already happened; the webhook only reports it.",
+        "With webhooks the provider starts each delivery, and that includes the retries.",
+        ""
+      ],
+      "takeaway": "No reply means they send it again, so expect every event twice."
+    },
+    {
+      "id": "sd.webhooks.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A webhook handler creates a shipment for every `payment.succeeded` body it receives, skips known event ids, and replies `200`. An attacker who finds the URL gets free goods. What is missing?",
+      "options": [
+        "Checking the signature before trusting the body",
+        "Replying with `200` only after the goods are sent",
+        "Doing the shipment in a background worker instead",
+        "Storing the event ids for a much longer time"
+      ],
+      "answer": 0,
+      "explanation": "The URL is public, so anyone can post a made-up event with a new id. The provider signs each body with a secret only the two of you know. By computing the signature yourself and comparing, you can reject a request that did not come from the provider.",
+      "wrongNotes": [
+        "",
+        "This makes the reply slower and causes retries, but the fake event is still accepted.",
+        "That keeps replies fast, but the worker would ship the fake order too.",
+        "The attacker simply invents a new id, so checking for repeats does not stop it."
+      ],
+      "takeaway": "The URL is public, so trust the signature and not the sender's word."
+    }
+  ]
+}

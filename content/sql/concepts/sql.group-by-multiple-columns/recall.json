@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "groups-are-distinct-combinations",
+      "prompt": "An `employees` table has 2 departments (Sales, IT) and 3 cities (London, Paris, Berlin), but nobody works in IT in Berlin. The data contains 5 different (dept, city) pairs. How many rows does `SELECT dept, city, COUNT(*) FROM employees GROUP BY dept, city;` return, and why not 2 or 6? How would you get totals per year from an `orders.created_at` date column?",
+      "answer": "It returns 5 rows. With several grouping columns, a group is one combination of their values, so rows land in the same group only if they match on dept AND city. The groups are exactly the distinct (dept, city) pairs that occur in the data: 5 here. It is not 2, because that would be grouping by dept alone, and not 2 × 3 = 6, because GROUP BY never invents combinations with no rows: IT in Berlin has no employees, so it has no group (and no row with a count of 0). Listing the columns in a different order gives the same groups. For yearly totals, group by an expression: `SELECT EXTRACT(YEAR FROM created_at) AS yr, SUM(amount) FROM orders GROUP BY EXTRACT(YEAR FROM created_at);` The database computes the year for each row and groups rows by that computed value."
+    }
+  ]
+}

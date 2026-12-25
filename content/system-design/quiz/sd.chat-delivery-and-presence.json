@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.chat-delivery-and-presence",
+  "questions": [
+    {
+      "id": "sd.chat-delivery-and-presence.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a chat app, what does the single tick for \"sent\" safely promise?",
+      "options": [
+        "The other person is now online",
+        "The message is on the other phone",
+        "The other person opened the chat",
+        "The server has stored the message"
+      ],
+      "answer": 3,
+      "explanation": "The service stores the message before it does anything else, and only then tells the sender. From that moment the message cannot be lost, even if the other phone is off. Delivery and reading are later steps with their own signals.",
+      "wrongNotes": [
+        "The message can be sent while they are offline; presence is tracked separately.",
+        "That is 'delivered', which needs an acknowledgement from the other phone.",
+        "That is 'read', shown after a read receipt comes back.",
+        ""
+      ],
+      "takeaway": "Sent means stored; delivered means arrived; read means opened."
+    },
+    {
+      "id": "sd.chat-delivery-and-presence.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A chat sorts messages by the time on each sender's phone. Sometimes a reply appears above its question. What is the best fix?",
+      "options": [
+        "Sort by the time at which each phone displays the message",
+        "Sort by a number the server gives each message in the chat",
+        "Sort by phone time, but round it to the nearest whole minute",
+        "Sort by the sender's name first, and then by the phone time"
+      ],
+      "answer": 1,
+      "explanation": "Phone clocks disagree, so a reply can carry an earlier time than the question. The chat service sees all messages of the conversation and can number them 41, 42, 43. Every phone that sorts by this number shows the same order.",
+      "wrongNotes": [
+        "Each phone shows it at a different time, so people would see different orders.",
+        "",
+        "Rounding hides small differences but does not make the phones' clocks agree.",
+        "This groups people together, which breaks the flow of a conversation."
+      ],
+      "takeaway": "Don't trust many clocks; let one place hand out the numbers."
+    },
+    {
+      "id": "sd.chat-delivery-and-presence.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Bo's phone was off for two hours. How does it catch up when it reconnects?",
+      "options": [
+        "It waits for the server to push only the newest message",
+        "It reads the missed messages from the system alerts",
+        "It asks for all messages after the last number it has",
+        "It asks each sender's phone to send its messages again"
+      ],
+      "answer": 2,
+      "explanation": "Every message is stored with a sequence number for its chat. Bo's phone knows the last one it received, say 41, so it asks for everything after 41. It gets the missing messages in order, with none skipped.",
+      "wrongNotes": [
+        "Bo would miss the messages in between.",
+        "An alert only says that something arrived; the messages are fetched from the server.",
+        "",
+        "Senders may be offline, and the server already stores everything."
+      ],
+      "takeaway": "Remember the last number you saw and ask for everything after it."
+    },
+    {
+      "id": "sd.chat-delivery-and-presence.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Bo's phone loses signal in a tunnel and cannot say goodbye. How does the app come to show Bo as offline?",
+      "options": [
+        "The heartbeats stop, so his online entry expires",
+        "The registry checks each phone's screen every second",
+        "The phone sends an offline message as it drops out",
+        "The next message sent to Bo marks him as offline"
+      ],
+      "answer": 0,
+      "explanation": "Each connected phone sends a small heartbeat at regular intervals, and each one renews an 'online' entry that has an expiry. When the signal is lost, no renewals arrive and the entry runs out. Silence itself becomes the offline signal.",
+      "wrongNotes": [
+        "",
+        "The server cannot look at a phone; it only knows what the phone sends.",
+        "Without signal, no message can leave the phone, which is why goodbyes are unreliable.",
+        "Presence should be right even when nobody writes to Bo."
+      ],
+      "takeaway": "No heartbeat, no presence: silence means offline."
+    }
+  ]
+}

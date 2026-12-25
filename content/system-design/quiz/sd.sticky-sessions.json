@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.sticky-sessions",
+  "questions": [
+    {
+      "id": "sd.sticky-sessions.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does a load balancer usually know which server a user is pinned to when sticky sessions are on?",
+      "options": [
+        "It asks each server in turn whether it knows this user",
+        "It keeps a copy of the user's session in its own memory",
+        "It reads a cookie that was set on the first response",
+        "It picks the server that has the fewest open requests"
+      ],
+      "answer": 2,
+      "explanation": "On the first response a cookie such as `lb=s2` is set in the browser. The browser sends it back with every request, and the load balancer reads it to pick server 2 again. Some balancers use a hash of the client's IP address for the same effect.",
+      "wrongNotes": [
+        "This would add a slow search to every request; the cookie already names the server.",
+        "The session stays on the server; the balancer only needs to know which server.",
+        "",
+        "That is a way to balance load, and it would not bring a user back to the same server."
+      ],
+      "takeaway": "The cookie is a wristband that says which server you belong to."
+    },
+    {
+      "id": "sd.sticky-sessions.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Alice's cart is stored only in server 2's memory, and sticky sessions send her there. Server 2 crashes while she shops. What happens on her next request?",
+      "options": [
+        "She reaches another server, but her cart is gone",
+        "She reaches another server, which has a copy of her cart",
+        "Her request waits until server 2 is running again",
+        "Her cookie contains the cart, so nothing is lost"
+      ],
+      "answer": 0,
+      "explanation": "The load balancer can send her to a healthy server, so the site still answers. But her session existed only in server 2's memory, which was lost in the crash. Stickiness kept finding the data; it never made a second copy.",
+      "wrongNotes": [
+        "",
+        "Sticky sessions do not copy data between servers; the other servers know nothing about her.",
+        "The balancer avoids a dead server, and a restart would not bring back its memory anyway.",
+        "The cookie only names the server; the cart itself was in server memory."
+      ],
+      "takeaway": "Stickiness helps you find the session; it does not keep it safe."
+    },
+    {
+      "id": "sd.sticky-sessions.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What does moving sessions to a shared store give you that sticky sessions do not?",
+      "options": [
+        "Users keep the same server all day",
+        "The app no longer needs a cookie",
+        "Each server keeps its own sessions",
+        "Any server can handle any request"
+      ],
+      "answer": 3,
+      "explanation": "With a shared store the cookie carries only a session id, and every server can look it up. The load balancer is then free to send each request to the least busy server. A server crash also loses no sessions.",
+      "wrongNotes": [
+        "This is what stickiness does, and it is the cause of uneven load.",
+        "A cookie is still used; it now holds a session id instead of a server name.",
+        "Keeping sessions inside one server is what made pinning necessary.",
+        ""
+      ],
+      "takeaway": "Share the sessions, and no user has to be tied to one server."
+    },
+    {
+      "id": "sd.sticky-sessions.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "In which case are sticky sessions a reasonable choice?",
+      "options": [
+        "A server holds the only copy of each cart, so users must return to it",
+        "A server reuses data it already loaded, and a full copy exists elsewhere",
+        "A team wants load spread as evenly as possible across all its servers",
+        "A team adds servers often and wants them to take over existing users"
+      ],
+      "answer": 1,
+      "explanation": "Stickiness is fine as a speed-up. If the user lands on a different server, that server loads the data again and the request is just slower. It becomes a problem only when the pinned server holds the only copy.",
+      "wrongNotes": [
+        "This is the risky case: a crash of that server loses every cart it held.",
+        "",
+        "Pinning users works against this, because long, busy sessions pile up where they landed.",
+        "Existing users stay pinned to their old server, so new servers get none of them."
+      ],
+      "takeaway": "Use stickiness to go faster, never to keep the only copy."
+    }
+  ]
+}

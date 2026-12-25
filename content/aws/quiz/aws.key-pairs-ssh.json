@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.key-pairs-ssh",
+  "questions": [
+    {
+      "id": "aws.key-pairs-ssh.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "You launch an EC2 instance with a key pair. Where does each key live?",
+      "options": [
+        "Private key on the instance, public key with you",
+        "Both keys on the instance, neither one with you",
+        "Public key on the instance, private key with you",
+        "Both keys are stored by AWS for later download"
+      ],
+      "answer": 2,
+      "explanation": "The public key is written to the instance's list of allowed keys, `~/.ssh/authorized_keys`. It can only check signatures, so it is safe to share. The private key makes the signatures and stays on your computer.",
+      "wrongNotes": [
+        "This is reversed: a secret on the server could be stolen by anyone who breaks in there.",
+        "You need the private key to prove who you are when you connect.",
+        "",
+        "AWS hands you the private key once and keeps no copy."
+      ],
+      "takeaway": "Public key = the lock on the server; private key = the key in your pocket."
+    },
+    {
+      "id": "aws.key-pairs-ssh.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What crosses the network when you prove your identity over SSH with a key pair?",
+      "options": [
+        "A random challenge and your signature of it",
+        "Your private key, in encrypted form",
+        "Your password, checked against the public key",
+        "Your private key, which the server then deletes"
+      ],
+      "answer": 0,
+      "explanation": "The server sends a value that is different every time. Your laptop signs it with the private key, and the server checks the signature with the public key. Nothing that crosses the network lets a listener log in later.",
+      "wrongNotes": [
+        "",
+        "The private key is never sent at all, which is the main strength of this method.",
+        "No password is used; the proof is a signature.",
+        "The server never needs to see it, because the public key can check the signature."
+      ],
+      "takeaway": "You prove you hold the key without ever handing it over."
+    },
+    {
+      "id": "aws.key-pairs-ssh.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You lost the `.pem` private key for a running instance. What can you do?",
+      "options": [
+        "Download the private key again from the EC2 console",
+        "Rebuild it from the public key on the instance",
+        "Reboot, so the instance emails you a fresh key",
+        "Get in another way, such as Session Manager"
+      ],
+      "answer": 3,
+      "explanation": "AWS never stored the private key, so it is gone for good. You need another route in: a login service that needs no key, or attaching the disk to another instance and adding a new public key.",
+      "wrongNotes": [
+        "AWS shows it once and keeps no copy, so there is nothing to download.",
+        "A private key cannot be worked out from its public key; that is what makes sharing it safe.",
+        "Rebooting does not create or send any keys.",
+        ""
+      ],
+      "takeaway": "AWS hands you the private key once; lose it and you need another door."
+    },
+    {
+      "id": "aws.key-pairs-ssh.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A laptop holding a private key is stolen. You delete the key pair's entry in the EC2 console. Can the thief still log in to running instances?",
+      "options": [
+        "Yes, until the thief's copy of the private key expires",
+        "Yes, until the public key is removed from each instance",
+        "No, running instances check the console at each login",
+        "No, deleting the entry also breaks the private key file"
+      ],
+      "answer": 1,
+      "explanation": "The instance decides who may enter by reading its own `authorized_keys` file, where the public key was written at launch. As long as that line is there, the matching private key opens the door. So you must remove it on every instance.",
+      "wrongNotes": [
+        "SSH key files like this have no expiry date.",
+        "",
+        "Login is checked against the `authorized_keys` file on the instance itself.",
+        "Nothing done in the console can change a file on someone else's laptop."
+      ],
+      "takeaway": "The guest list is on the instance, so that's where you cross the name out."
+    }
+  ]
+}

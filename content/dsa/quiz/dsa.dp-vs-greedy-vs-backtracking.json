@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.dp-vs-greedy-vs-backtracking",
+  "questions": [
+    {
+      "id": "dsa.dp-vs-greedy-vs-backtracking.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You must print every valid way to place queens on a board, not just count them. Which approach fits?",
+      "options": [
+        "Greedy",
+        "Backtracking",
+        "DP",
+        "Greedy, then DP on the result"
+      ],
+      "answer": 1,
+      "explanation": "To list every solution you have to visit every solution. Backtracking tries a choice, explores it, undoes it and tries the next. It takes exponential time, but pruning dead ends early keeps it manageable.",
+      "wrongNotes": [
+        "Greedy follows one path and never undoes a choice, so it finds at most one arrangement.",
+        "",
+        "DP stores one answer per smaller problem, which suits a best value or a count, not a full listing.",
+        "Neither step explores all the arrangements, so combining them does not list them."
+      ],
+      "takeaway": "'List them all' is backtracking's signal."
+    },
+    {
+      "id": "dsa.dp-vs-greedy-vs-backtracking.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "When is greedy the right choice over DP for finding one best value?",
+      "options": [
+        "When the input is so large that DP would be too slow",
+        "When the same smaller problems keep coming back again",
+        "When the rule gives the right answer on a few test inputs",
+        "When you can argue the local choice is never undone"
+      ],
+      "answer": 3,
+      "explanation": "Greedy commits to one option and never looks back, so it is only correct when that option is provably safe. The usual proof is that swapping it into any best solution keeps it best. Without such a reason, compare the options with DP.",
+      "wrongNotes": [
+        "Speed does not make a wrong answer right; greedy must first be shown to be safe.",
+        "Repeated subproblems are the signal for DP, which saves their answers.",
+        "A few passing tests can miss the failing input; coins 1, 3, 4 work for most small amounts.",
+        ""
+      ],
+      "takeaway": "Greedy needs a reason, not a hunch."
+    },
+    {
+      "id": "dsa.dp-vs-greedy-vs-backtracking.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A backtracking solution for 'fewest coins' is correct but far too slow. You notice it solves 'make 2' many times. What is the smallest useful change?",
+      "options": [
+        "Take the largest coin that fits and stop exploring",
+        "Sort the coins so the search tries small ones first",
+        "Save each amount's answer and reuse it",
+        "Undo each choice earlier so fewer calls are open"
+      ],
+      "answer": 2,
+      "explanation": "The repeats are the waste. With a cache, each amount is worked out once and then looked up, so the work drops from exponential to about amount × coins. Backtracking plus a cache is DP.",
+      "wrongNotes": [
+        "This makes it greedy, which is fast but can be wrong for some coins.",
+        "Reordering the coins does not stop the same amount being solved again and again.",
+        "",
+        "This may reduce how deep it goes, but the repeated subproblems remain."
+      ],
+      "takeaway": "Correct but repeating itself? Add a memory and you have DP."
+    },
+    {
+      "id": "dsa.dp-vs-greedy-vs-backtracking.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A shop always gives change by largest coin first. With coins 1, 5, 10 and 25 this is optimal. The shop now uses coins 1, 3 and 4. What should its program do?",
+      "options": [
+        "Switch to DP, as largest-first is no longer safe",
+        "Keep greedy, as it is a correct algorithm for change",
+        "Keep greedy, but use the smallest coin first",
+        "Switch to listing every combination, as DP also fails"
+      ],
+      "answer": 0,
+      "explanation": "For amount 6, largest-first gives 4 + 1 + 1, but 3 + 3 uses fewer coins. So the local choice is not safe with these coins. Subproblems overlap and best answers build on best answers, which makes DP a good fit.",
+      "wrongNotes": [
+        "",
+        "It was correct for that coin set only; whether it is safe depends on the coins.",
+        "Smallest-first would use only 1s, which is usually the worst answer.",
+        "DP compares every last coin, so it is correct for any coin set, and much faster."
+      ],
+      "takeaway": "Greedy's safety belongs to the input, not to the problem's name."
+    }
+  ]
+}

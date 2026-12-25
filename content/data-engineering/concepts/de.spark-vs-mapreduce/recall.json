@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "spark-faster-than-mapreduce",
+      "prompt": "Why is Spark usually faster than Hadoop MapReduce for a multi-step pipeline? Name the specific disk trips that disappear, where the gap is biggest, and one case where Spark gains little.",
+      "answer": "MapReduce allows one map and one reduce phase per job, so a multi-step pipeline (clean, join, aggregate) becomes a chain of separate jobs. Each job writes its full output to HDFS, which replicates every block across machines, and the next job reads it back from disk; every hand-off costs a full write, network copies and a full read. Spark sees the whole program before running it, plans it as one job (a graph of steps), and passes rows between steps in memory: it reads the input once and writes the final output once. It still writes shuffle files to local disk when rows are regrouped across machines, but not the replicated output of every step. The gap is biggest for iterative work such as machine learning that scans the same data many times: MapReduce rereads from disk every pass, Spark can cache the data in memory after the first read. Spark also has a far richer API (DataFrames, SQL, joins), runs SQL, streaming and ML in one engine, and recovers lost data by recomputing it from its lineage. It gains little for a simple single-pass job, and slows down when data does not fit in memory and spills to disk."
+    }
+  ]
+}

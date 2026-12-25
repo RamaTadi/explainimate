@@ -1,0 +1,42 @@
+{
+  "id": "think.when-randomly-splitting-data-into",
+  "title": "When a random train/test split looks better than reality",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "data-leakage",
+    "evaluation",
+    "time-series"
+  ],
+  "type": "first-principles",
+  "prompt": "When would **randomly splitting** your data into training and test sets give you results that look better than reality? Think about how data arrives in real life.",
+  "modelAnswer": "**When the future differs from the past, or when related rows end up on both sides of the split. A random split lets the model 'peek' at things it won't see in real life.**\n\nIn real life, a model is trained on past data and used on *future* data. A random split mixes time, so the test set contains days before and after the training days.\n\nSituations:\n- **Time trends**: sales, prices or fraud patterns drift. A model trained on random days has seen neighbours of every test day; in production it faces genuinely new days. Fix: split by time (train on earlier months, test on later).\n- **Same person, many rows**: if one customer's rows appear in both sets, the model can recognise the customer instead of learning a general pattern. Fix: split by customer.\n- **Duplicates or near-duplicates**: copies of the same record on both sides.\n- **Features built from the future**: for example an average computed over the entire dataset, including test rows.\n- **Groups that change**: new products, new regions, a new policy.\n\nTest: ask \"At prediction time, what would I really know?\" and build the split to mimic that.\n\nCompare scores: if a random split gives 95% and a time-based split gives 80%, the gap shows how much the random result flattered the model.\n\nCaveat: if data is truly independent and unchanging over time, a random split is fine. The word to check is \"independent\".",
+  "interviewerIsTesting": "Whether you connect evaluation setup to how the model will be used and can spot leakage.",
+  "weakAnswers": [
+    {
+      "answer": "\"Random splits are always the standard.\"",
+      "whyWrong": "Standard for independent data, but misleading for time-ordered or grouped data."
+    },
+    {
+      "answer": "\"Use cross-validation, that fixes it.\"",
+      "whyWrong": "Ordinary cross-validation still mixes time and groups unless it is built to respect them."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What is data leakage?",
+      "a": "Information in training that wouldn't be available at prediction time, or test information leaking into training, inflating scores."
+    },
+    {
+      "q": "How would you split for a monthly demand forecast?",
+      "a": "Train on earlier months, validate on the next ones, and roll forward."
+    },
+    {
+      "q": "How do you detect leakage?",
+      "a": "Suspiciously high scores, a feature that is too predictive, or a score drop when moving to a time-based split."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

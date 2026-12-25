@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-gradient-clipping",
+      "prompt": "What is gradient clipping, how does clipping by norm work, and when do you need it?",
+      "answer": "Gradient clipping caps the size of the gradient before the weight update, so a single exploding gradient cannot throw the weights far away and make the loss spike or become NaN. Clipping by norm treats the whole gradient as one vector: if its length (norm) is above a threshold c, it is rescaled to g × c / length(g), so its length becomes exactly c and its direction is unchanged; gradients below c pass through untouched. For example with c = 5, (30, 40) has length 50 and becomes (3, 4). Clipping by value instead clamps each component to [−c, c], which turns (30, 40) into (5, 5) and changes the direction, so clipping by norm is usually preferred. You need it when gradients can explode: recurrent networks where gradients are multiplied through many time steps, very deep models such as transformers, or whenever the training loss shows sudden spikes or NaN. Logging the gradient norm shows whether it occasionally jumps. Clipping does not help vanishing gradients."
+    }
+  ]
+}

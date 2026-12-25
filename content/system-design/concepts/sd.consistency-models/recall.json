@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ladder-of-guarantees",
+      "prompt": "Walk up the consistency ladder from eventual to linearizable. For each rung, what does it guarantee and what anomaly does it still allow? And how is linearizability different from serializability?",
+      "answer": "Eventual consistency only promises that copies agree once writes stop; meanwhile anything can look odd, for example you post a comment, refresh, and it is gone because the refresh hit a lagging replica. Read-your-writes guarantees you always see your own writes, usually paired with monotonic reads, which guarantees you never see older data than you have already seen (a like count never goes 11 then 10 for you); they still allow causal anomalies across users, such as Bob seeing Carol's reply 'Congrats!' without the post 'I got the job!' it answers. Causal consistency guarantees that if a write was made after seeing another (it depends on it), every reader sees them in that order; it includes read-your-writes and monotonic reads, but unrelated writes can still appear in different orders to different readers, and a read may miss a write that finished a moment ago. Linearizability is the top: the system behaves as if there were one copy and each operation happens at one instant between its start and end, so once a write finishes, every later read by anyone returns it; it allows none of these anomalies but every operation must coordinate, so it is slowest and cannot stay available on both sides of a network partition. Each step up removes an anomaly and costs latency and availability, so you choose the weakest rung your feature can tolerate. Serializability is a different axis: it is about transactions touching many items, promising the result equals running them one at a time in some order, but not necessarily the real-time order; linearizability is about single items and real time. Having both is called strict serializability."
+    }
+  ]
+}

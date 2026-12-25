@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.hash-map",
+  "questions": [
+    {
+      "id": "dsa.hash-map.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What does this print?\n`ages = {}`\n`ages[\"bob\"] = 25`\n`ages[\"bob\"] = 99`\n`print(len(ages), ages[\"bob\"])`",
+      "options": [
+        "`2 99`",
+        "`1 99`",
+        "`1 25`",
+        "`2 25`"
+      ],
+      "answer": 1,
+      "explanation": "Both puts compute the same index because the key is the same. At that bucket the map finds `bob` already stored, so it replaces the value instead of adding a pair. One entry remains, holding 99.",
+      "wrongNotes": [
+        "A map holds one entry per key; the second put does not add another `bob`.",
+        "",
+        "A put on an existing key is not ignored; it replaces the value.",
+        "This imagines both pairs being kept, but keys in a hash map are unique."
+      ],
+      "takeaway": "Same key, same slot: putting again replaces, it never duplicates."
+    },
+    {
+      "id": "dsa.hash-map.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "After `get(key)` jumps to the right bucket, it still compares the stored key with the requested one using `==`. Why is this needed?",
+      "options": [
+        "A different key may have landed in that bucket",
+        "The value may have changed since the put",
+        "The hash may differ between put and get",
+        "The bucket's keys must be kept in sorted order"
+      ],
+      "answer": 0,
+      "explanation": "The bucket number only says where a key would be if it were stored. Different keys can produce the same bucket number, which is a collision. The `==` check confirms that the entry found is really the one you asked for.",
+      "wrongNotes": [
+        "",
+        "The comparison looks at keys, not values, and a changed value is simply returned.",
+        "The same key always hashes to the same number; that is what makes the jump work.",
+        "Hash maps do not sort keys; the comparison only checks equality."
+      ],
+      "takeaway": "The hash finds the door; `==` checks who is behind it."
+    },
+    {
+      "id": "dsa.hash-map.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A hash map grows from 1,000 entries to 1,000,000, with a good hash function. What happens to the average time of one `get`?",
+      "options": [
+        "It grows about 1,000 times",
+        "It grows by about 10 extra steps",
+        "It gets faster, as there are more buckets",
+        "It stays about the same"
+      ],
+      "answer": 3,
+      "explanation": "A `get` computes the key's hash and indexes into an array, and neither step depends on how many entries exist. The map also grows its bucket array as it fills, so each bucket still holds only a few entries. That is what O(1) on average means.",
+      "wrongNotes": [
+        "That is what a list of pairs would do, since it compares entries one by one.",
+        "That is the pattern of halving searches such as a balanced tree, not of a direct jump.",
+        "More buckets only keep pace with more entries; the work per lookup is unchanged.",
+        ""
+      ],
+      "takeaway": "A hash map calculates where to look, so its size hardly matters."
+    }
+  ]
+}

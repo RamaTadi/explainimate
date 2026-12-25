@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.design-hashmap-set",
+  "questions": [
+    {
+      "id": "dsa.design-hashmap-set.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "In your own hash map, `put(9, 'a')` then `put(9, 'z')` leaves two pairs with key 9 in the same bucket. What did `put` forget?",
+      "options": [
+        "To scan the bucket for the key and update its value before appending",
+        "To resize the table so the second pair gets a bucket of its own",
+        "To use a different hash for the second call so the pairs separate",
+        "To check that the bucket is empty before it adds a new pair there"
+      ],
+      "answer": 0,
+      "explanation": "A key should appear once. So `put` first scans the bucket and compares keys with `==`; if it finds the key, it overwrites the value and stops. Only when no key matches does it append a new pair.",
+      "wrongNotes": [
+        "",
+        "A resize would not help, because the same key always picks the same bucket.",
+        "A key must always hash the same way, or `get` could never find it again.",
+        "Buckets may hold several different keys; what matters is whether this same key is already there."
+      ],
+      "takeaway": "`put` means 'update if present, append if not': look before you add."
+    },
+    {
+      "id": "dsa.design-hashmap-set.mcq2",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Your hash map doubles from 4 to 8 buckets. Why must every stored pair be placed again instead of copying the old buckets across?",
+      "options": [
+        "The hash of each key changes at random whenever the table grows",
+        "The pairs have to be sorted by key before the bigger table can be used",
+        "A key's bucket is `hash(key) % size`, so a new size can change the bucket",
+        "Copying the old buckets would lose the pairs that had collided"
+      ],
+      "answer": 2,
+      "explanation": "The bucket is the hash reduced to a valid index by taking the remainder. With 4 buckets key 5 goes to bucket 1, but with 8 buckets it goes to bucket 5. If pairs stayed in their old buckets, `get` would look in the new place and miss them.",
+      "wrongNotes": [
+        "The hash number stays the same; it is the remainder after dividing by the table size that changes.",
+        "Hash maps keep no sorted order; a pair's place comes only from its hash and the table size.",
+        "",
+        "Colliding pairs would copy fine; the trouble is that lookups would now search a different bucket."
+      ],
+      "takeaway": "Change the table size and you change the address: every pair must move house."
+    },
+    {
+      "id": "dsa.design-hashmap-set.mcq3",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A hash map with chaining has 4 buckets, and small integers hash to themselves. Keys 5 and 9 are stored. What happens on `get(9)`?",
+      "options": [
+        "It returns the value of key 5, because both keys share bucket 1",
+        "It scans all 4 buckets in order until key 9 turns up",
+        "It fails, because key 5 was already in bucket 1 when 9 was stored",
+        "It scans bucket 1, passes key 5, and matches key 9 with `==`"
+      ],
+      "answer": 3,
+      "explanation": "5 % 4 and 9 % 4 are both 1, so the two pairs share bucket 1's list. `get` goes straight to that bucket and compares stored keys one by one. That is fast on average because buckets are kept short.",
+      "wrongNotes": [
+        "Sharing a bucket does not merge keys; each pair keeps its key and `==` tells them apart.",
+        "The hash already says which bucket to use, so the other buckets are never touched.",
+        "With chaining a bucket is a small list, so a collision simply adds a second pair to it.",
+        ""
+      ],
+      "takeaway": "The hash picks the bucket; `==` picks the pair."
+    }
+  ]
+}

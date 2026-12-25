@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "find-and-kill",
+      "prompt": "A Python worker is stuck using 100% CPU on a Linux server. How do you find it and stop it, and why should kill -9 not be your first choice?",
+      "answer": "Find it: top (or htop) shows a live list of processes sorted by CPU use, so the busy one appears first with its PID (process ID). Alternatively ps aux lists every process once, as a snapshot, with PID, user, %CPU, %MEM, state and command, and you can filter it (ps aux | grep worker) or use pgrep -f worker.py to print just the matching PIDs. Stop it: kill <PID> sends SIGTERM, the default termination signal. It is a polite request: the program can catch it, finish or roll back what it is doing, close files and connections, delete temporary files and exit. Wait a few seconds and check whether the process is gone (ps -p <PID>). If it ignores or cannot act on SIGTERM, kill -9 <PID> sends SIGKILL, which a process cannot catch, block or ignore: the kernel ends it immediately. kill -9 is the last resort because the program gets no chance to clean up: half-written files, temporary files, locks and child processes can be left behind. pkill -f worker.py does the find-and-signal step by name. You can only signal your own processes unless you use sudo."
+    }
+  ]
+}

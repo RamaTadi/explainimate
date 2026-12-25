@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "correlated-vs-uncorrelated",
+      "prompt": "What is the difference between a correlated and an uncorrelated subquery? Classify `WHERE amount > (SELECT AVG(amount) FROM orders)` and `(SELECT COUNT(*) FROM orders AS o WHERE o.customer_id = c.id)` (inside `SELECT ... FROM customers AS c`), and say how many times each inner query is evaluated for 4 customers.",
+      "answer": "An uncorrelated subquery does not refer to the outer query, so it can run on its own: it is evaluated once and its result is reused for every outer row. `SELECT AVG(amount) FROM orders` is uncorrelated: it runs once, gives 23.875, and every order is compared with that number. A correlated subquery uses a column of the outer query's current row (here `c.id`), so it cannot run alone (PostgreSQL says the table `c` is missing) and its answer changes from row to row. Logically it is evaluated once per outer row, like a loop: 4 customers means 4 evaluations, giving Asha 2, Ben 1, Chen 1 and Dana 0 (COUNT of no rows is 0). The database may optimise how it does this, but the result is always as if the inner query ran for each row."
+    }
+  ]
+}

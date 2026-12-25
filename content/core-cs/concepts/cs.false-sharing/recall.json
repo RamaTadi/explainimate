@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "false-sharing",
+      "prompt": "Two threads each increment their own counter (a and b) in a struct, with no locks and no shared variables, yet the program is slower than with one thread. Explain false sharing and how to fix it.",
+      "answer": "Caches move memory in fixed-size blocks called cache lines (commonly 64 bytes), not single variables. a and b are adjacent, so they sit on the same cache line, and each core holds a copy of that line in its own cache. The hardware keeps copies consistent by requiring a core to hold the only valid copy of a line before it writes to it. So when core 1 writes a, core 2's copy is invalidated; when core 2 then writes b, it must fetch the whole line from core 1, invalidating core 1's copy; and so on. The line ping-pongs between cores on nearly every write, and each transfer is much slower than a local cache hit, so the threads stall each other. It is called false sharing because the threads share no data, only the cache line (true sharing would be writing the same variable). It appears with arrays of per-thread counters or flags and small structs written by several threads; a profiler showing many cache misses on those writes helps confirm it. Fixes: pad or align each hot variable so it occupies its own cache line, or have each thread accumulate into a local variable and combine the results once at the end. Locks or volatile do not help; they only add more work."
+    }
+  ]
+}

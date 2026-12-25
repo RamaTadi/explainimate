@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "overall-conversion",
+      "prompt": "Follow-up: next to the step-to-step percentage, show the **overall** conversion: what share of the users from the very first stage reached this stage? Start from `reached(step, stage, users)` with the counts 5, 4, 2, 1.",
+      "answer": "Divide by the first stage's count instead of the previous one. `FIRST_VALUE` reads it on every row:\n\n```sql\nSELECT stage, users,\n  ROUND(100.0 * users /\n    LAG(users) OVER (ORDER BY step), 1) AS pct,\n  ROUND(100.0 * users /\n    FIRST_VALUE(users) OVER (ORDER BY step), 1) AS pct_of_start\nFROM reached\nORDER BY step;\n```\n\n`pct_of_start` is 100.0, 80.0, 40.0 and 20.0.\n\nThe two numbers answer different questions. Step-to-step shows **where** people leave: checkout and purchase each lose half of the users who came that far. Overall conversion shows how well the whole funnel works: 1 of 5 viewers bought something."
+    }
+  ]
+}

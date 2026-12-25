@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.oob-error",
+  "questions": [
+    {
+      "id": "ml.oob-error.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "For one tree in a random forest, what are its out-of-bag rows?",
+      "options": [
+        "Training rows that it was unable to classify correctly",
+        "Training rows that were never drawn into its bootstrap sample",
+        "Rows set aside as a test set before the forest was trained",
+        "Rows that were drawn more than once into its sample"
+      ],
+      "answer": 1,
+      "explanation": "Each tree trains on rows drawn at random with replacement. Some rows are drawn twice or more, so others are not drawn at all. Those left-out rows, about a third on average, are out of the bag for that tree.",
+      "wrongNotes": [
+        "Being out of the bag depends on the random draw, not on the tree's performance.",
+        "",
+        "No data is set aside; each tree leaves out its own rows by chance.",
+        "Repeated rows are in the bag; they are the reason others are left out."
+      ],
+      "takeaway": "Drawing with replacement always leaves some rows behind."
+    },
+    {
+      "id": "ml.oob-error.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Row E was in the samples of trees 2 and 4, but not in those of trees 1 and 3. Who votes on row E for the OOB score?",
+      "options": [
+        "Trees 2 and 4 only",
+        "All four trees",
+        "Whichever tree is the most accurate",
+        "Trees 1 and 3 only"
+      ],
+      "answer": 3,
+      "explanation": "The OOB score is fair because a row is judged only by trees that never trained on it. Trees 1 and 3 did not see row E, so for them it is like new data. Their votes are combined and compared with the true label.",
+      "wrongNotes": [
+        "They trained on row E, so they would be graded on a question they have already seen.",
+        "That is how the forest predicts new data, but here it would include trees that saw the answer.",
+        "The rule is based on who did not train on the row, not on quality.",
+        ""
+      ],
+      "takeaway": "Only those who have not seen the question may answer it."
+    },
+    {
+      "id": "ml.oob-error.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "The OOB score of a forest is often slightly pessimistic. Why?",
+      "options": [
+        "Each row is judged by only about a third of the trees",
+        "Each row is judged by trees that have already seen it",
+        "Each tree is trained on fewer rows than it would be with a test set",
+        "Each row out of the bag is harder to predict than the other rows"
+      ],
+      "answer": 0,
+      "explanation": "The full forest uses all its trees when it predicts something new. For the OOB score, a row can use only the trees that missed it, which is roughly a third. A smaller team of voters is a bit less accurate, so the estimate comes out slightly low.",
+      "wrongNotes": [
+        "",
+        "That would make the score too good, and OOB is designed to prevent it.",
+        "OOB holds nothing back, so the trees are not short of data for that reason.",
+        "Rows are left out at random, so they are not harder on average."
+      ],
+      "takeaway": "OOB grades a third of the team, so the whole team usually does a bit better."
+    }
+  ]
+}

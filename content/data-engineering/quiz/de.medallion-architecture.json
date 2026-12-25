@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.medallion-architecture",
+  "questions": [
+    {
+      "id": "de.medallion-architecture.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a medallion architecture, which layer holds data exactly as the source sent it, duplicates included?",
+      "options": [
+        "Bronze",
+        "Silver",
+        "Gold",
+        "Quarantine"
+      ],
+      "answer": 0,
+      "explanation": "Bronze stores every record untouched, usually with the time it was loaded. Silver is built from bronze by cleaning, and gold from silver by shaping it for a purpose. Data gets more useful at each step, while the original stays in bronze.",
+      "wrongNotes": [
+        "",
+        "Silver is the cleaned layer, where duplicates are removed and types are fixed.",
+        "Gold is shaped for a business purpose, such as totals for a dashboard.",
+        "A quarantine table holds only the bad rows that were set aside while building silver."
+      ],
+      "takeaway": "Bronze as received, silver cleaned, gold ready to serve."
+    },
+    {
+      "id": "de.medallion-architecture.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A task removes duplicate orders, turns text amounts into numbers and sets bad rows aside. Which layer does it write to?",
+      "options": [
+        "Bronze",
+        "Gold",
+        "The source system",
+        "Silver"
+      ],
+      "answer": 3,
+      "explanation": "Removing duplicates, fixing types and quarantining bad rows are cleaning steps. They read from bronze and produce silver, the layer of detailed rows that people can trust. Totals for a specific dashboard would come after that, in gold.",
+      "wrongNotes": [
+        "Bronze must stay unchanged, so no fixing happens there.",
+        "Gold is built from data that is already clean, often as totals for one purpose.",
+        "The pipeline cleans its own copy; it does not write its changes back to the source.",
+        ""
+      ],
+      "takeaway": "If you are cleaning, you are making silver."
+    },
+    {
+      "id": "de.medallion-architecture.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You learn that `\"N/A\"` amounts meant free orders worth 0, but the silver job has been dropping them for months. The source has since deleted that data. What do you do?",
+      "options": [
+        "Fix the gold query so that it adds the missing free orders",
+        "Fix the rows in bronze by hand, then leave silver as it is",
+        "Fix the silver rule and rebuild silver and gold from bronze",
+        "Accept the loss, since the source can no longer resend them"
+      ],
+      "answer": 2,
+      "explanation": "Bronze keeps everything that arrived, including rows that a cleaning rule later rejected. So when a rule turns out to be wrong, you correct it and run silver and gold again. This is the main reason for keeping a raw layer.",
+      "wrongNotes": [
+        "Gold is built from silver, and those rows were dropped before silver, so gold cannot see them.",
+        "Bronze must stay as received, and silver would still be missing the orders.",
+        "",
+        "The source is not needed, because bronze still has every record as it arrived."
+      ],
+      "takeaway": "Bronze is your undo button for every wrong cleaning rule."
+    },
+    {
+      "id": "de.medallion-architecture.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A data scientist needs reliable individual orders. A dashboard needs revenue per country. Which layers should they read?",
+      "options": [
+        "Data scientist: gold; dashboard: silver",
+        "Data scientist: silver; dashboard: gold",
+        "Data scientist: bronze; dashboard: silver",
+        "Both of them should read from bronze"
+      ],
+      "answer": 1,
+      "explanation": "Silver keeps detailed rows that are already clean, which suits analysis of single orders. Gold holds tables shaped for one use, such as totals per country, so every dashboard shows the same number. Choose the layer by the amount of detail you need.",
+      "wrongNotes": [
+        "This is swapped: gold totals have lost the individual rows, and the dashboard would redo work that gold has done.",
+        "",
+        "Bronze still has duplicates and bad values, so it is not reliable detail.",
+        "Each would have to repeat the cleaning, and their numbers could easily differ."
+      ],
+      "takeaway": "Need clean detail? Silver. Need a ready answer? Gold."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.multi-level-page-tables",
+  "questions": [
+    {
+      "id": "cs.multi-level-page-tables.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is wrong with one flat page table per process for a very large address space?",
+      "options": [
+        "It can only be used by one process at a time",
+        "It needs several memory reads for each lookup",
+        "It needs an entry for each page, used or not",
+        "It cannot record which frame a page is stored in"
+      ],
+      "answer": 2,
+      "explanation": "The page number is used directly as the index, so the table must have a slot for every possible page. Real address spaces have billions of pages, and a process uses only a few regions. Most of that huge table would say \"not used\".",
+      "wrongNotes": [
+        "Each process has its own table in either design; the trouble is the size of each one.",
+        "That is the cost of the multi-level version; a flat table needs only one read.",
+        "",
+        "Each flat entry does hold the frame number; the table works but is far too big."
+      ],
+      "takeaway": "A flat table pays for every empty seat in the stadium."
+    },
+    {
+      "id": "cs.multi-level-page-tables.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Page numbers run from 00 to 99. The first digit indexes a 10-entry top table, and the second indexes a 10-entry lower table. A process uses only pages 20 to 25. How many entries exist?",
+      "options": [
+        "100",
+        "110",
+        "16",
+        "20"
+      ],
+      "answer": 3,
+      "explanation": "The top table always exists, with 10 entries. Pages 20 to 25 all start with 2, so just one lower table is needed, with 10 more. That makes 20, compared with 100 for a flat table.",
+      "wrongNotes": [
+        "That is the flat table; here, lower tables for unused regions are never created.",
+        "This builds every lower table, but nine of the ten regions are empty and need none.",
+        "A lower table is created whole, with all 10 entries, even if only 6 of them are used.",
+        ""
+      ],
+      "takeaway": "Pay for the top table plus one lower table per region in use."
+    },
+    {
+      "id": "cs.multi-level-page-tables.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What is the price of using more levels in a page table?",
+      "options": [
+        "More memory reads when the TLB misses",
+        "More wasted space at the end of each page",
+        "More memory used by a mostly empty process",
+        "More memory reads on each single access"
+      ],
+      "answer": 0,
+      "explanation": "Translating a page means reading one entry per level, so four levels need four reads. The TLB, a small cache of recent translations, usually answers first. The extra reads are paid only when it has no answer.",
+      "wrongNotes": [
+        "",
+        "That waste depends on the page size, not on how the table is arranged.",
+        "Saving memory for mostly empty address spaces is exactly what the levels achieve.",
+        "The TLB caches recent translations and answers almost all lookups, so the full walk is rare."
+      ],
+      "takeaway": "Levels trade table size for a longer walk, and the TLB makes the walk rare."
+    },
+    {
+      "id": "cs.multi-level-page-tables.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Two processes each use 20 pages. P's pages are all next to each other. Q's pages are scattered across the whole address space. Whose two-level page table is larger?",
+      "options": [
+        "P's, as neighbouring pages need more entries",
+        "Q's, as its pages touch more lower tables",
+        "Neither, as both processes use 20 pages",
+        "Neither, as the table covers all pages anyway"
+      ],
+      "answer": 1,
+      "explanation": "A lower table is created for each region that contains at least one used page. Neighbouring pages fall into the same few regions, while scattered pages each may need a different lower table. The saving is greatest when use is clustered.",
+      "wrongNotes": [
+        "Neighbouring pages share a lower table, so they need fewer tables, not more.",
+        "",
+        "The size depends on how many regions are touched, not only on the number of pages.",
+        "That is true of a flat table; a two-level one leaves out the unused regions."
+      ],
+      "takeaway": "It's not how many pages you use but how many regions you touch."
+    }
+  ]
+}

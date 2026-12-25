@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.airflow-retries-and-trigger-rules",
+  "questions": [
+    {
+      "id": "de.airflow-retries-and-trigger-rules.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "An Airflow task has `retries=2` and fails every time it runs. How many times does its code run before the task is marked `failed`?",
+      "options": [
+        "3 times",
+        "1 time",
+        "2 times",
+        "It never stops"
+      ],
+      "answer": 0,
+      "explanation": "`retries` counts the extra tries after the first one, so there is 1 original try plus 2 more. Between tries the task sits in `up_for_retry` and waits `retry_delay`. Only when the last try fails is it marked `failed`.",
+      "wrongNotes": [
+        "",
+        "This treats the first failure as final, but a task with retries left goes to `up_for_retry` instead.",
+        "This counts only the retries and forgets the original try that came before them.",
+        "Retries are a fixed number, so the task gives up once they are used."
+      ],
+      "takeaway": "Total tries = the first one + `retries`."
+    },
+    {
+      "id": "de.airflow-retries-and-trigger-rules.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In `extract >> transform >> load`, all tasks use the default trigger rule. `extract` fails its last retry. What are the states of `transform` and `load`?",
+      "options": [
+        "`transform` runs and fails, then `load` does the same",
+        "`transform` is `upstream_failed` but `load` still runs",
+        "Both wait in the queue until `extract` is fixed",
+        "Both are `upstream_failed` and neither one runs"
+      ],
+      "answer": 3,
+      "explanation": "The default rule is `all_success`: start only if every task directly upstream succeeded. `extract` failed, so `transform` is marked `upstream_failed` without running. `load` then has an upstream that did not succeed, so it gets the same state.",
+      "wrongNotes": [
+        "A failed upstream does not hand over broken input; the default rule stops the next task from starting.",
+        "The failure passes along: `load` needs `transform` to succeed, and it did not.",
+        "They do not wait; Airflow gives them a final state because the default rule can no longer be met.",
+        ""
+      ],
+      "takeaway": "By default, failure flows down the arrows and nothing below it runs."
+    },
+    {
+      "id": "de.airflow-retries-and-trigger-rules.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A final `cleanup` task must delete temporary files whether the tasks before it succeeded or failed. Which trigger rule fits?",
+      "options": [
+        "`all_success`",
+        "`one_failed`",
+        "`all_done`",
+        "`none_failed`"
+      ],
+      "answer": 2,
+      "explanation": "`all_done` waits only for every upstream task to finish and does not care how it finished. That matches cleanup, which has to happen after both good and bad runs. The other rules each leave the files behind in one of those cases.",
+      "wrongNotes": [
+        "This is the default, and it would skip cleanup exactly when a failure leaves files behind.",
+        "This runs only when something failed, so files would pile up after every successful run.",
+        "",
+        "This allows skipped tasks but not failed ones, so a failure would still prevent the cleanup."
+      ],
+      "takeaway": "`all_done` is for the cleaner: comes in after the party, however it went."
+    },
+    {
+      "id": "de.airflow-retries-and-trigger-rules.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A task appends the day's rows to a table and has `retries=3`. After a day with a brief network timeout, the table holds some of that day's rows twice. What is the real problem?",
+      "options": [
+        "The delay between the retries was too short for the network",
+        "The task is not idempotent, so a retry adds the same rows again",
+        "The trigger rule should have been `all_done` on this task",
+        "Retries should start from the last row that was written"
+      ],
+      "answer": 1,
+      "explanation": "A retry reruns the whole task from its start. The first try had written some rows before the timeout, and the second try appended them again. If the task overwrote the day's data instead of appending, running it twice would give the same result as running it once.",
+      "wrongNotes": [
+        "A longer delay may avoid a second timeout, but a rerun would still append rows already written.",
+        "",
+        "Trigger rules decide whether a task starts based on its upstream tasks, not what a retry does.",
+        "It would be convenient, but Airflow reruns the whole task and does not know about rows."
+      ],
+      "takeaway": "Before you add retries, ask: is it safe if this whole task runs twice?"
+    }
+  ]
+}

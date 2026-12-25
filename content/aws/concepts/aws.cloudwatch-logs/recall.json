@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "where-do-logs-go",
+      "prompt": "Where do a Lambda function's logs go, how do EC2 logs get to the same place, and how would you find and alert on errors in them?",
+      "answer": "They go to CloudWatch Logs, AWS's central log store. Its structure has three levels: a log event is one line with a timestamp; a log stream is the sequence of events from one source, such as one EC2 instance or one Lambda execution environment; and a log group holds all the streams of one application, and is where you set retention (how long to keep the logs; by default they never expire, which costs money) and access permissions. A Lambda function needs no setup: whatever it prints or logs is captured and sent to its log group, by default named /aws/lambda/<function-name>, as long as its execution role is allowed to write logs. An EC2 instance does not send log files by itself; you install the CloudWatch agent, which tails the files you choose and ships them to a log group. Central logs matter because servers are disposable: when an Auto Scaling group terminates an instance, logs kept only on its disk are gone. To find errors you search a log group with a filter pattern such as ERROR, or use CloudWatch Logs Insights, a query language that can filter, parse and count across log groups for a time range, for example all ERROR lines around 14:02. To alert, you create a metric filter that counts lines matching a pattern and publishes the count as a CloudWatch metric, then put a normal alarm on that metric, for example more than 5 errors in 5 minutes notifies the on-call SNS topic."
+    }
+  ]
+}

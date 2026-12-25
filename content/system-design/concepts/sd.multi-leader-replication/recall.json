@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "when-multi-leader",
+      "prompt": "When would you use multi-leader replication instead of a single leader, and how are conflicting writes resolved? Use an example where two regions edit the same record at the same time.",
+      "answer": "Multi-leader replication runs a leader in each data centre; users write to the nearest leader and get a fast, local answer, and leaders send their changes to each other asynchronously. Use it when users in several regions need low-latency writes, when each region must keep accepting writes if another region fails, or for offline-capable apps where each device acts as a leader and syncs later. The cost is write conflicts: two leaders can change the same record before hearing from each other. Example: Ana in Europe sets a document title to 'Q3 plan' while Bo in the US sets it to 'Q3 roadmap'. Each leader applies its own edit, then the other's when it arrives, so Europe ends with 'Q3 roadmap' and the US with 'Q3 plan': the copies disagree. A single leader never has this, because it orders all writes. Resolution options: last write wins, where every write carries a timestamp and every leader keeps the newest, which converges but silently loses the other edit and depends on clocks that never agree exactly; avoiding conflicts by giving each record a home leader so all its edits go to one place; or keeping both versions and letting the application merge them or asking the user. Some data types, such as counters and sets, can be designed to merge automatically (CRDTs, conflict-free replicated data types). If one region is enough, prefer a single leader because it is much simpler."
+    }
+  ]
+}

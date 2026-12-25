@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.rag-freshness-security",
+  "questions": [
+    {
+      "id": "genai.rag-freshness-security.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "HR changes the leave policy from 18 to 20 days. A sync job adds chunks for the new version. The bot now sometimes says 18 and sometimes 20. What did the job forget?",
+      "options": [
+        "To delete the document's old chunks first",
+        "To retrain the embedding model on the new policy text",
+        "To raise k so both versions are always retrieved together",
+        "To compute a fingerprint for the new version"
+      ],
+      "answer": 0,
+      "explanation": "The index is a copy, and adding without deleting leaves both versions in it. Retrieval can then return \"18\", \"20\" or both. Storing a `doc_id` on every chunk lets the job remove all old chunks of a changed document first.",
+      "wrongNotes": [
+        "",
+        "The embedding model already handles new text; the problem is that two versions are stored.",
+        "Retrieving both every time guarantees the contradiction instead of removing it.",
+        "The change was detected, since new chunks were added; the clean-up step was missing."
+      ],
+      "takeaway": "Updating an index means replace, not just add."
+    },
+    {
+      "id": "genai.rag-freshness-security.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Only HR may read the salary bands document. Where should a RAG system enforce this?",
+      "options": [
+        "In the prompt, by telling the model not to reveal HR data",
+        "After generation, by checking whether the answer mentions pay",
+        "Inside the search, by filtering on the user's groups",
+        "At indexing, by leaving restricted documents out for everyone"
+      ],
+      "answer": 2,
+      "explanation": "Each chunk carries its document's permissions as metadata. Filtering inside the search means restricted chunks are never ranked and never reach the prompt. The model cannot leak text it has never seen.",
+      "wrongNotes": [
+        "Once the text is in the prompt, a mistake or a trick question can leak it.",
+        "The restricted text has already been read by then, and a reworded leak can pass the check.",
+        "",
+        "That also blocks HR, who are allowed to ask about them."
+      ],
+      "takeaway": "The model can't leak what it never read."
+    },
+    {
+      "id": "genai.rag-freshness-security.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A sync job stores a content fingerprint, a short hash of the text, for each document. What is it used for?",
+      "options": [
+        "To find the chunks whose meaning is closest to a question",
+        "To tell whether a document's text has changed",
+        "To encrypt the document so only allowed users can read it",
+        "To compress the document so the index takes less space"
+      ],
+      "answer": 1,
+      "explanation": "The hash changes whenever the text changes. Comparing the stored fingerprint with a fresh one shows which documents need re-indexing. Everything else can be skipped, which keeps the sync cheap.",
+      "wrongNotes": [
+        "That is what embeddings do; a hash changes completely with any edit and carries no meaning.",
+        "",
+        "A hash is not encryption, and access is controlled by permissions stored on the chunks.",
+        "A fingerprint cannot be turned back into the text, so it does not replace it."
+      ],
+      "takeaway": "Same fingerprint, same text: skip it."
+    }
+  ]
+}

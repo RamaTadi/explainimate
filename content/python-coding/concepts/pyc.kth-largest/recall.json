@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the numbers now arrive **one at a time**, and after each one you must report the kth largest so far. Before `k` numbers have arrived, report `None`.",
+      "answer": "The same heap works, wrapped in a class so that it survives between calls:\n\n```python\nimport heapq\n\nclass KthLargest:\n    def __init__(self, k):\n        self.k = k\n        self.heap = []\n\n    def add(self, x):\n        heapq.heappush(self.heap, x)\n        if len(self.heap) > self.k:\n            heapq.heappop(self.heap)\n        return self.heap[0] if len(self.heap) == self.k else None\n\ntracker = KthLargest(3)\nprint([tracker.add(x) for x in [5, 8, 2, 8, 1, 6]])   # [None, None, 2, 5, 5, 6]\n```\n\nEach `add` costs O(log k), however many numbers have already gone by, and the memory stays at `k` values. A value that was thrown out never has to come back, because new numbers can only push the kth largest up, never down.\n\nSorting does not fit here: you would have to keep every number and sort again, or insert into a sorted list, after each arrival."
+    }
+  ]
+}

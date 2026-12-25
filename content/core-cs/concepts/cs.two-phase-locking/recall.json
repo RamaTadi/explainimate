@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-2pl",
+      "prompt": "What is two-phase locking, why does it guarantee serializability, what does strict 2PL add, and why can 2PL deadlock?",
+      "answer": "Two-phase locking is a locking protocol for transactions. A transaction takes a shared lock before reading an item and an exclusive lock before writing it; conflicting requests wait. Each transaction runs in two phases: a growing phase in which it only acquires locks, and a shrinking phase in which it only releases them; once it releases any lock it may not acquire another. The point where it holds all its locks, just after its last acquire, is its lock point. This guarantees conflict serializability: when two transactions conflict on an item, the second must wait until the first releases it, and by then the first is past its lock point and can never wait for the second on another item, so all conflicts point in the same direction, the precedence graph has no cycle, and the schedule is equivalent to running the transactions serially in the order of their lock points. Plain 2PL may release locks before commit, so another transaction can read a value that is later rolled back and must then also abort (a cascading abort). Strict 2PL holds all exclusive locks until commit or abort, preventing this. 2PL does not prevent deadlock: if T1 holds A and wants B while T2 holds B and wants A, both are still growing and neither can release, so they wait forever. Databases handle this by building a waits-for graph, detecting the cycle and aborting one transaction as the victim, which releases its locks and is retried; alternatives are lock timeouts or always acquiring locks in a fixed order."
+    }
+  ]
+}

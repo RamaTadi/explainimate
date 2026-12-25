@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.feature-scaling",
+  "questions": [
+    {
+      "id": "ml.feature-scaling.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "House size runs from 50 to 250 with a mean of 150 and a standard deviation of 50. What does a size of 200 become after standardization?",
+      "options": [
+        "0.75",
+        "50",
+        "1.0",
+        "4.0"
+      ],
+      "answer": 2,
+      "explanation": "Standardization subtracts the mean and divides by the standard deviation: (200 − 150) / 50 = 1. The result says that this house is one typical distance above the average size.",
+      "wrongNotes": [
+        "This is the min-max result: (200 − 50) / (250 − 50).",
+        "This is only the distance from the mean; you still divide by the standard deviation.",
+        "",
+        "This is 200 / 50, which skips subtracting the mean first."
+      ],
+      "takeaway": "A standardized value answers: how many typical steps from average?"
+    },
+    {
+      "id": "ml.feature-scaling.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which of these models can you safely train without scaling the features?",
+      "options": [
+        "A decision tree",
+        "k-nearest neighbours",
+        "A neural network",
+        "k-means"
+      ],
+      "answer": 0,
+      "explanation": "A tree asks about one feature at a time, such as 'size below 120?'. Scaling only changes the number in that question, not which rows go left or right. Models based on distances or gradient descent mix features, so their ranges matter.",
+      "wrongNotes": [
+        "",
+        "It adds up differences across features, so one with large numbers would dominate.",
+        "It learns by gradient descent, which is slow when the ranges are very different.",
+        "It groups points by distance, so unscaled features would distort the groups."
+      ],
+      "takeaway": "Trees ask one feature at a time, so units don't matter."
+    },
+    {
+      "id": "ml.feature-scaling.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Most incomes lie between 20k and 80k, but one is 50 million. After min-max scaling, almost every value is close to 0. Why?",
+      "options": [
+        "The mean was subtracted before dividing",
+        "The small incomes were removed by the scaler",
+        "Min-max turns most values into 0 on purpose",
+        "The extreme value sets the top of the range"
+      ],
+      "answer": 3,
+      "explanation": "Min-max divides by the largest value minus the smallest. One huge income makes this range enormous, so ordinary incomes end up as tiny fractions near 0. A log transform or standardization copes better with such data.",
+      "wrongNotes": [
+        "That is standardization; min-max subtracts the minimum instead.",
+        "No values are removed; they are just squashed into a tiny part of the range.",
+        "It spreads values evenly over 0 to 1 when there are no extreme values.",
+        ""
+      ],
+      "takeaway": "Min-max lets one giant decide the ruler."
+    },
+    {
+      "id": "ml.feature-scaling.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You standardized the training set. How should you treat a new row that arrives in production?",
+      "options": [
+        "Use the mean and spread of the new rows alone",
+        "Use the mean and spread stored from training",
+        "Leave it unscaled, since it is only one row",
+        "Use a mean and spread from old and new rows"
+      ],
+      "answer": 1,
+      "explanation": "The model's weights were learned for inputs measured with the training ruler. Every later row must use that same ruler, or the same house would look different to the model. It also keeps test data from shaping training.",
+      "wrongNotes": [
+        "The model learned what 'one step above average' means in training; a new ruler changes that meaning.",
+        "",
+        "The learned weights expect scaled inputs, so raw values would give wild predictions.",
+        "The scaling would shift with each new row, so equal inputs would get different values."
+      ],
+      "takeaway": "Fit the ruler once on training data, then never change it."
+    }
+  ]
+}

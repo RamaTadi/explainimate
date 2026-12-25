@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-bpe-builds-vocab",
+      "prompt": "Why do LLM tokenizers use subwords instead of whole words or characters, and how does BPE build its vocabulary? What happens to a word it never saw?",
+      "answer": "A **whole-word** vocabulary cannot hold every word: names, typos and new words would all collapse into one unknown token. **Characters** cover everything but make sequences very long, which costs compute. **Subwords** are the middle ground: frequent words become one token, rare words become a few pieces.\n\n**BPE** (byte pair encoding) learns the pieces from training text: split every word into characters, count every pair of neighbouring tokens (weighted by how often each word occurs), merge the most frequent pair into a new token, add it to the vocabulary, and repeat until the vocabulary reaches a target size (often tens of thousands). The result is the vocabulary plus the **ordered list of merges**.\n\nTo tokenize new text, start from characters and apply the merges in the learned order. An unseen word therefore breaks into known pieces, e.g. \"lower\" → `low` + `er`, instead of becoming an unknown token. The tokenizer is trained separately, before the model, and then stays fixed."
+    }
+  ]
+}

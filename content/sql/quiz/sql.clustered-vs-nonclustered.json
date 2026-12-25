@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.clustered-vs-nonclustered",
+  "questions": [
+    {
+      "id": "sql.clustered-vs-nonclustered.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the main difference between a clustered and a non-clustered index?",
+      "options": [
+        "A clustered index covers several columns; the other covers just one",
+        "A clustered index is kept in memory; the other is stored on disk",
+        "A clustered index's leaves hold the rows; the other's hold pointers",
+        "A clustered index allows repeated values; the other must be unique"
+      ],
+      "answer": 2,
+      "explanation": "Both are B-trees, so the difference is what you find at the bottom. In a clustered index the leaves are the complete rows, stored in key order. In a non-clustered index the leaves hold the key plus a pointer, so the rest of the row needs a second lookup.",
+      "wrongNotes": [
+        "Covering several columns makes an index composite, which is a separate idea.",
+        "Both are stored structures; what differs is what their leaf level contains.",
+        "",
+        "Uniqueness is not the difference, and a city index happily holds repeated values."
+      ],
+      "takeaway": "Clustered: the row is in the leaf. Non-clustered: only its address is."
+    },
+    {
+      "id": "sql.clustered-vs-nonclustered.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Why can a table have only one clustered index?",
+      "options": [
+        "The rows can be physically stored in only one order",
+        "The database allows only one index on each table",
+        "A table can have only one column with unique values",
+        "A second one would make every lookup read both trees"
+      ],
+      "answer": 0,
+      "explanation": "In a clustered index, the rows themselves sit in the leaves, sorted by the key. One set of rows cannot be sorted by id and by city at the same time. Other indexes are therefore separate trees that point to the rows.",
+      "wrongNotes": [
+        "",
+        "A table can have many indexes; the limit applies only to the clustered one.",
+        "Several columns can be unique, for example an id and an email.",
+        "The limit comes from how rows are stored, not from the way lookups choose an index."
+      ],
+      "takeaway": "Books can stand on the shelf in one order, but you can write many catalogues."
+    },
+    {
+      "id": "sql.clustered-vs-nonclustered.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In MySQL InnoDB, `id` is the primary key and `city` has its own index. How does `SELECT name FROM customers WHERE city = 'Pune'` find the names?",
+      "options": [
+        "It gets the names from the city index, which holds the complete rows",
+        "It reads the clustered index in order, as that is where the names are",
+        "It gets a disk position from the city index and jumps right to the row",
+        "It gets ids from the city index, then looks each id up by primary key"
+      ],
+      "answer": 3,
+      "explanation": "The city index is non-clustered, so its leaves hold only the city and a pointer. In InnoDB that pointer is the row's primary key. Each matching id is then looked up in the clustered index to read the name, which makes two lookups per row.",
+      "wrongNotes": [
+        "Only the clustered index holds complete rows; the city index holds the city and the row's key.",
+        "The city index narrows the search first, so there is no need to read every row.",
+        "That is closer to PostgreSQL's heap; in InnoDB the pointer is the primary key value.",
+        ""
+      ],
+      "takeaway": "A city index tells you who; the primary key tells you the rest."
+    },
+    {
+      "id": "sql.clustered-vs-nonclustered.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "How does PostgreSQL store a table's rows, compared with MySQL InnoDB?",
+      "options": [
+        "In primary key order, exactly as InnoDB does it",
+        "In an unordered heap, with every index as a separate tree",
+        "In a heap, but the primary key's leaves hold the rows",
+        "In several copies, one sorted copy for each index"
+      ],
+      "answer": 1,
+      "explanation": "PostgreSQL keeps rows in a heap, which is table storage in no particular order. Every index, including the primary key's, is a separate B-tree pointing at row locations. So in PostgreSQL all indexes are non-clustered in this sense.",
+      "wrongNotes": [
+        "PostgreSQL does not keep its rows sorted, even when the table has a primary key.",
+        "",
+        "In PostgreSQL even the primary key index only points to where the row is.",
+        "Indexes hold keys and pointers, not full copies of the table."
+      ],
+      "takeaway": "InnoDB: the table is the index. PostgreSQL: a heap with signposts."
+    }
+  ]
+}

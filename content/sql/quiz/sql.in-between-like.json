@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.in-between-like",
+  "questions": [
+    {
+      "id": "sql.in-between-like.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which salaries does `WHERE salary BETWEEN 48000 AND 61000` keep?",
+      "options": [
+        "Above 48000 and below 61000, with both ends excluded",
+        "From 48000 to 61000, with both ends included",
+        "From 48000 up to, but not including, 61000",
+        "Only 48000 and 61000, since two values are listed"
+      ],
+      "answer": 1,
+      "explanation": "`BETWEEN x AND y` is short for `>= x AND <= y`. The \"or equal\" on both sides means that a salary of exactly 48000 or exactly 61000 passes.",
+      "wrongNotes": [
+        "In everyday speech \"between\" can leave out the ends, but in SQL both ends count.",
+        "",
+        "Some languages leave out the end of a range, but `BETWEEN` includes it.",
+        "A list of exact values is what `IN` checks; `BETWEEN` describes a range."
+      ],
+      "takeaway": "BETWEEN invites both ends to the party."
+    },
+    {
+      "id": "sql.in-between-like.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The names are Asha, Ben, Chen, Dana and Eli. Which does `WHERE name LIKE '_e%'` keep?",
+      "options": [
+        "Ben and Chen",
+        "Ben, Chen and Eli",
+        "No names at all",
+        "Ben"
+      ],
+      "answer": 3,
+      "explanation": "`_` matches exactly one character, then comes an e, then `%` matches any run of characters. So the pattern means \"the second letter is e\". Only Ben fits.",
+      "wrongNotes": [
+        "Chen has an e in third place, but `_` stands for exactly one character before the e.",
+        "This looks for an e anywhere, which would be closer to `'%e%'`.",
+        "This reads `_` as a literal underscore, but in `LIKE` it is a wildcard.",
+        ""
+      ],
+      "takeaway": "`_` is one blank to fill; `%` is as many as you like, even zero."
+    },
+    {
+      "id": "sql.in-between-like.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`WHERE name = 'A%'` returns no rows, though the table has an Asha. Why?",
+      "options": [
+        "`=` cannot be used to compare text, only numbers",
+        "`%` must stand for at least two characters to match",
+        "`=` treats `%` as an ordinary character, not a wildcard",
+        "`%` works only at the start of a pattern, not the end"
+      ],
+      "answer": 2,
+      "explanation": "`=` asks whether the whole value is exactly the two characters A and %. Asha is not. Only `LIKE` gives `%` and `_` their special meaning, so `name LIKE 'A%'` would find her.",
+      "wrongNotes": [
+        "`=` compares text perfectly well, as in `dept = 'Sales'`.",
+        "`%` matches any run, even an empty one, but only when `LIKE` is used.",
+        "",
+        "`LIKE` accepts it anywhere; the problem here is the operator."
+      ],
+      "takeaway": "Wildcards are wild only inside LIKE."
+    },
+    {
+      "id": "sql.in-between-like.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You need the staff in Sales or HR who earn at least 48000, up to and including 61000. Which condition is right?",
+      "options": [
+        "`dept IN ('Sales', 'HR') AND salary BETWEEN 48000 AND 61000`",
+        "`dept BETWEEN 'HR' AND 'Sales' AND salary BETWEEN 48000 AND 61000`",
+        "`dept IN ('Sales', 'HR') AND salary IN (48000, 61000)`",
+        "`dept LIKE 'Sales, HR' AND salary BETWEEN 48000 AND 61000`"
+      ],
+      "answer": 0,
+      "explanation": "The departments are a list of separate values, which is what `IN` checks. The salary is an inclusive range, which is what `BETWEEN` checks. Each operator fits the shape of its condition.",
+      "wrongNotes": [
+        "",
+        "A text range also accepts everything that sorts between the two names, such as IT.",
+        "`IN` checks for listed values, so it accepts only those two exact salaries.",
+        "`LIKE` takes one pattern, so this looks for a department literally called \"Sales, HR\"."
+      ],
+      "takeaway": "List: IN. Range: BETWEEN. Pattern: LIKE."
+    }
+  ]
+}

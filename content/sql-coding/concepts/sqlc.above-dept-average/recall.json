@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "show-the-average",
+      "prompt": "Follow-up: the report must also show the **department average** and **how far above it** each person is. Rewrite the query for `employees(name, dept, salary)` without a correlated subquery.",
+      "answer": "Use `AVG` as a window function, which puts the group average on every row without merging the rows:\n\n`SELECT name, dept, salary, ROUND(dept_avg) AS dept_avg, ROUND(salary - dept_avg) AS above_by FROM (SELECT name, dept, salary, AVG(salary) OVER (PARTITION BY dept) AS dept_avg FROM employees) AS t WHERE salary > dept_avg ORDER BY name;`\n\nThe result is Ana (IT, 8000, average 7000, above by 1000) and Dev (Sales, 5000, average 4000, above by 1000).\n\nThe subquery is needed because `WHERE` runs before window functions, so `dept_avg` must be computed first and filtered outside. This version also states the average once, instead of repeating the subquery in `SELECT` and in `WHERE`."
+    }
+  ]
+}

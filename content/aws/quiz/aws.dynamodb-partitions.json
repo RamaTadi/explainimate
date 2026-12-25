@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.dynamodb-partitions",
+  "questions": [
+    {
+      "id": "aws.dynamodb-partitions.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A table has plenty of unused capacity overall, yet requests for one item key are throttled. What is the best explanation?",
+      "options": [
+        "The whole table has reached its storage limit",
+        "The key's hash is slow, so its requests time out",
+        "That key's partition has reached its own limit",
+        "The other partitions refuse to share their items"
+      ],
+      "answer": 2,
+      "explanation": "DynamoDB hashes each partition key to one partition, and each partition can serve only so many requests per second. A very popular key sends all its traffic to one of them. Spare room elsewhere cannot lift that ceiling.",
+      "wrongNotes": [
+        "Tables keep growing by adding partitions, and storage is not what throttles requests.",
+        "Hashing is quick for every value; the partition behind it is overloaded.",
+        "",
+        "Items are not shared around; each key value belongs to one place, which has a ceiling."
+      ],
+      "takeaway": "Ten checkouts are no help if everyone queues at the same one."
+    },
+    {
+      "id": "aws.dynamodb-partitions.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "In a voting app, one song gets 1,500 votes a second, above what one partition can write. How does write sharding fix it?",
+      "options": [
+        "Votes go to `song_7-0` to `song_7-9`, which spread out",
+        "Votes are stored under today's date instead of the song",
+        "Votes are first sorted by time, so they arrive in order",
+        "Votes get a sort key, which moves them to new partitions"
+      ],
+      "answer": 0,
+      "explanation": "Adding a random suffix turns one hot key into ten different key values. Each one hashes separately, so the writes spread across partitions. No single partition has to take the full load.",
+      "wrongNotes": [
+        "",
+        "All votes would then share one date value, which is an even hotter key.",
+        "Order does not matter; the number of writes to one key is the problem.",
+        "The partition is chosen from the partition key alone, so a sort key does not spread traffic."
+      ],
+      "takeaway": "Too hot to hold? Split one key into ten."
+    },
+    {
+      "id": "aws.dynamodb-partitions.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "After write sharding a hot key into ten suffixes, what does it cost to read the song's total votes?",
+      "options": [
+        "One query, as the suffixes share one partition",
+        "One full scan, as the suffixes were random",
+        "Nothing extra, as DynamoDB merges the suffixes",
+        "Ten queries, with the results added together"
+      ],
+      "answer": 3,
+      "explanation": "Sharding splits the count over ten separate items. To get the total, you must read all ten and combine them. Writes became easier and reads a little harder, so it is worth it only for keys that are truly hot.",
+      "wrongNotes": [
+        "The suffixes were added so that they would not share a partition.",
+        "The set of suffixes is known, 0 to 9, so each can be queried directly.",
+        "DynamoDB sees ten unrelated keys and does not know they belong together.",
+        ""
+      ],
+      "takeaway": "Sharding spreads the writes and hands the bill to the reads."
+    }
+  ]
+}

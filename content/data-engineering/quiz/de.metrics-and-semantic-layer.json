@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.metrics-and-semantic-layer",
+  "questions": [
+    {
+      "id": "de.metrics-and-semantic-layer.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "The sales dashboard shows revenue of 200 and the finance dashboard shows 130, from the same table. Neither query has a typo. What is the likely cause?",
+      "options": [
+        "Each tool has its own definition of revenue",
+        "One of the dashboards reads data more slowly",
+        "The table must contain some duplicated orders",
+        "Two queries on one table never agree exactly"
+      ],
+      "answer": 0,
+      "explanation": "One dashboard sums every order, while the other sums only completed ones. Both are correct SQL for different meanings of \"revenue\". The root cause is that the definition was copied into each tool, and the copies have drifted apart.",
+      "wrongNotes": [
+        "",
+        "Speed changes how long you wait, not which orders are counted.",
+        "Duplicates would affect both dashboards, since they read the same table.",
+        "SQL is exact: the same formula over the same rows always gives the same answer."
+      ],
+      "takeaway": "Same word, two formulas: that is why dashboards disagree."
+    },
+    {
+      "id": "de.metrics-and-semantic-layer.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A dashboard asks a semantic layer for \"revenue by country\". What does the layer do?",
+      "options": [
+        "It returns the SQL that each dashboard team has saved",
+        "It stores a new revenue table for every dashboard",
+        "It guesses which column the word \"revenue\" refers to",
+        "It builds the SQL from the stored definition and runs it"
+      ],
+      "answer": 3,
+      "explanation": "The layer holds each metric once: what to calculate, which rows count, and which columns you may group by. When a tool asks by name, the layer generates the SQL, with the filter included. Every tool that asks therefore gets the same number.",
+      "wrongNotes": [
+        "Saved copies per team are the problem that the layer removes; it holds one definition.",
+        "It adds shared meaning and no new data; the numbers still come from the warehouse tables.",
+        "Nothing is guessed, because the calculation, filters and dimensions are written down as code.",
+        ""
+      ],
+      "takeaway": "Ask for the metric by name; the layer writes the SQL."
+    },
+    {
+      "id": "de.metrics-and-semantic-layer.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Finance decides that refunded orders now count as revenue. The company has a semantic layer that all dashboards use. What must happen?",
+      "options": [
+        "Each dashboard team changes the filter in its own SQL",
+        "Its owner changes one definition, and it is reviewed",
+        "The refunded orders are marked as completed in the data",
+        "A second metric is added, and each team picks one"
+      ],
+      "answer": 1,
+      "explanation": "The metric is stored once, as code, so one change reaches every dashboard. Being in version control, it can be reviewed and its history kept. The layer still depends on someone owning the definition: a tool cannot decide what revenue should mean.",
+      "wrongNotes": [
+        "Dashboards ask for the metric by name, so they contain no revenue filter to change.",
+        "",
+        "Changing facts to suit a metric makes the data untrue and breaks other uses of it.",
+        "Two metrics called revenue would bring back the disagreement that the layer solved."
+      ],
+      "takeaway": "One definition, one owner, one place to change."
+    }
+  ]
+}

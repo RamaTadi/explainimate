@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.kmp-string-matching",
+  "questions": [
+    {
+      "id": "dsa.kmp-string-matching.mcq1",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "The KMP failure table stores, for each prefix, the length of its longest proper prefix that is also a suffix. What is the entry for `ABAB`?",
+      "options": [
+        "4",
+        "2",
+        "1",
+        "0"
+      ],
+      "answer": 1,
+      "explanation": "The first two characters `AB` are the same as the last two. A length of 3 fails, because `ABA` is not `BAB`. The entry 2 tells the search how much of a match survives when the next character fails.",
+      "wrongNotes": [
+        "The whole string always matches itself, but a proper prefix must be shorter than the whole.",
+        "",
+        "`A` starts the string, but it does not end it; the string ends with `B`.",
+        "`AB` both starts and ends the string, so there is an overlap."
+      ],
+      "takeaway": "The table asks: how much of my end is also my beginning?"
+    },
+    {
+      "id": "dsa.kmp-string-matching.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What does KMP avoid that the simple character-by-character method keeps doing?",
+      "options": [
+        "Comparing the text with the pattern's characters",
+        "Reading every character of the text up to the match",
+        "Doing any work on the pattern before the search",
+        "Going back to re-read text it has already seen"
+      ],
+      "answer": 3,
+      "explanation": "After a mismatch, the simple method moves one place right and starts over, so it reads the same text again. KMP already knows what the matched characters were, because they equal part of the pattern. It uses that knowledge to slide the pattern and keep the text pointer where it is.",
+      "wrongNotes": [
+        "KMP still compares characters; it just never moves back in the text.",
+        "KMP's text pointer still passes each character, but only moves forward.",
+        "It is KMP that does this extra work, when it builds the failure table.",
+        ""
+      ],
+      "takeaway": "KMP never re-reads the text; it re-uses what the match already told it."
+    },
+    {
+      "id": "dsa.kmp-string-matching.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "KMP has matched 4 characters of `ABABC` (table `[0, 0, 1, 2, 0]`), and the next text character does not match `C`. What happens next?",
+      "options": [
+        "The same text character is compared with pattern position 2",
+        "The next text character is compared with pattern position 0",
+        "The text pointer moves back 3 places, and matching restarts",
+        "The same text character is compared with position 4 again"
+      ],
+      "answer": 0,
+      "explanation": "With 4 characters matched, the search looks up entry 3 of the table, which is 2. That means the last two matched characters, `AB`, are already the pattern's first two. So the pattern slides, and position 2 is tested against the same text character.",
+      "wrongNotes": [
+        "",
+        "This gives up the overlap `AB` and also skips a text character that was never matched.",
+        "That is the simple method; in KMP the text pointer never goes back.",
+        "It has just failed there; the pattern has to slide first."
+      ],
+      "takeaway": "On a mismatch the pattern slides and the text pointer waits."
+    },
+    {
+      "id": "dsa.kmp-string-matching.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "KMP has a `while` loop inside its `for` loop over the text, yet the search is O(n). Why?",
+      "options": [
+        "The `while` loop runs at most one time per character",
+        "The pattern is always shorter than the text",
+        "The match length can fall only as much as it has grown",
+        "The failure table makes each comparison free"
+      ],
+      "answer": 2,
+      "explanation": "The matched length `j` grows by at most 1 for each text character, so it grows at most n times in total. Every fallback in the `while` loop makes `j` smaller. It can never fall more often than it rose, so all the fallbacks together are at most n.",
+      "wrongNotes": [
+        "It can run several times for one character, when several fallbacks are needed.",
+        "A shorter pattern alone would still allow O(n·m) work.",
+        "",
+        "Each comparison costs one step; the table limits how many there are."
+      ],
+      "takeaway": "You can only climb down as many steps as you climbed up."
+    }
+  ]
+}

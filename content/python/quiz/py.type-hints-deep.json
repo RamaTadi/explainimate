@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.type-hints-deep",
+  "questions": [
+    {
+      "id": "py.type-hints-deep.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You run this file with Python. What happens?\n```python\ndef label(value: int | str) -> str:\n    return f\"#{value}\"\n\nprint(label(3.5))\n```",
+      "options": [
+        "It raises a `TypeError`, as 3.5 is a float",
+        "It prints `#3.5`",
+        "It prints `#3`, as the value is turned into an int",
+        "It refuses to start until the hint is corrected"
+      ],
+      "answer": 1,
+      "explanation": "Python ignores type hints while a program runs, so nothing checks that 3.5 is an int or a str. A type checker such as mypy, run separately, would report the call.",
+      "wrongNotes": [
+        "It is natural to expect a check, but Python does not enforce hints.",
+        "",
+        "Hints never convert anything; the value passes through unchanged.",
+        "Reporting such a mistake before the run is mypy's job, not Python's."
+      ],
+      "takeaway": "Hints are signs for readers and tools; Python drives straight past."
+    },
+    {
+      "id": "py.type-hints-deep.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does the return type `Optional[int]` tell you?",
+      "options": [
+        "The function returns an int or `None`",
+        "The caller may leave out the argument",
+        "The function returns an int or any other type",
+        "The function may skip its `return` and give 0"
+      ],
+      "answer": 0,
+      "explanation": "`Optional[int]` is exactly the same as `int | None`. It warns the caller that there may be no value, as with a lookup that finds nothing. So check for `None` before using the result.",
+      "wrongNotes": [
+        "",
+        "\"Optional\" sounds like an argument you can skip, but it describes a value that may be `None`.",
+        "Only `None` is added, not every type.",
+        "A missing result is `None`, not 0."
+      ],
+      "takeaway": "`Optional` means: maybe `None`, so look first."
+    },
+    {
+      "id": "py.type-hints-deep.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "mypy complains about `age + 1`, where `age` is `Optional[int]`. What is the proper fix?",
+      "options": [
+        "Change the hint to `int` and leave the code as it is",
+        "Write `age + 1.0`, so the types can mix",
+        "Ignore it, as Python would raise an error only in mypy",
+        "Do it inside `if age is not None:`"
+      ],
+      "answer": 3,
+      "explanation": "`age` might be `None`, and `None + 1` fails. Inside the `if`, mypy narrows the type from `int | None` to `int`, so the sum is accepted. The check also protects the program when it runs.",
+      "wrongNotes": [
+        "This silences the message about the sum but hides the fact that `None` can still arrive.",
+        "Adding a float to `None` fails just the same.",
+        "mypy only reads the code; the real `TypeError` would come when the program runs.",
+        ""
+      ],
+      "takeaway": "Check for `None`, and the checker narrows the type for you."
+    },
+    {
+      "id": "py.type-hints-deep.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "`ages` maps names, as text, to whole-number ages, such as `{\"ana\": 31}`. Which hint describes it?",
+      "options": [
+        "`dict[int, str]`",
+        "`dict[str | int]`",
+        "`dict[str, int]`",
+        "`list[str, int]`"
+      ],
+      "answer": 2,
+      "explanation": "The first slot is the type of the keys and the second is the type of the values. Here the keys are strings and the values are ints. A type with slots for other types is called generic.",
+      "wrongNotes": [
+        "The slots are swapped: this describes numbers that lead to text.",
+        "This lumps both types into one slot, so it does not say which is the key.",
+        "",
+        "It is not a list, and a list hint has just one slot, for its items."
+      ],
+      "takeaway": "`dict[key, value]`: the slots follow the order you write them in."
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "think.colleague-pastes-large-chunk-aigenerated",
+  "title": "Deciding whether to trust a large chunk of AI-generated code",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "code-review",
+    "ai-generated-code",
+    "testing"
+  ],
+  "type": "experience",
+  "prompt": "A colleague pastes in a large chunk of AI-generated code and wants to merge it. **How do you decide whether you trust it?**",
+  "modelAnswer": "**Trust comes from verification, not from where the code came from. Make the change smaller, understood and tested.**\n\n1. **Ask the author to explain it.** If they cannot, it is not ready; the person merging owns it.\n2. **Split it up.** Ask for smaller changes that can be reviewed one at a time.\n3. **Read for intent first:** does it solve the stated problem, with no extra behaviour?\n4. **Run it.** Run tests, then add some that reflect real cases: edge values, empty input, bad input, large input.\n5. **Hunt for typical AI mistakes**: invented functions or options that do not exist, outdated library use, silent error handling, copied code with odd licences, missing security checks (user input in queries, hard-coded secrets), and code that looks right but is subtly wrong.\n6. **Check against the codebase**: style, existing helpers (does it duplicate something?), dependencies added.\n7. **Run automated checks**: linters, type checks, security scanners.\n8. **Roll out carefully**: behind a flag or to a small share first.\n\n**Example (generic):** A pasted function for date ranges passes the author's one test but is off by a day at month end; a test using 31 January catches it.\n\n**Caveat:** the same standard applies to human-written code.\n\n**Template (fill the blanks from your own work):** \"The situation was ___. The risk I saw was ___. I did ___ first because ___. The result was ___, and I would now change ___.\"",
+  "interviewerIsTesting": "Whether you hold AI-written code to the same rigorous standard and know concrete ways to verify it.",
+  "weakAnswers": [
+    {
+      "answer": "\"The AI is usually right, so merge it.\"",
+      "whyWrong": "Plausible-looking code can hide wrong logic; usual correctness is not enough."
+    },
+    {
+      "answer": "\"Reject all AI code.\"",
+      "whyWrong": "Unrealistic; the question is how to verify, not the source."
+    },
+    {
+      "answer": "\"Ask the AI whether the code is correct.\"",
+      "whyWrong": "It can repeat the same mistake; use independent tests and human review."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What is one failure typical of generated code?",
+      "a": "Calling a function or option that does not exist, or one from an older library version."
+    },
+    {
+      "q": "What tests would you demand?",
+      "a": "Ones covering normal cases, edges (empty, huge, malformed) and the exact bug it was meant to fix."
+    },
+    {
+      "q": "Who is responsible if it breaks?",
+      "a": "The people who merged it; so reviewers must understand it."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

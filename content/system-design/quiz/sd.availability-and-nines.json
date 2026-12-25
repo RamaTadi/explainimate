@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.availability-and-nines",
+  "questions": [
+    {
+      "id": "sd.availability-and-nines.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A service improves from 99.9% to 99.99% availability. What happens to its allowed downtime per year?",
+      "options": [
+        "It becomes zero in practice",
+        "It becomes half as long",
+        "It becomes ten times smaller",
+        "It drops by 0.09 hours"
+      ],
+      "answer": 2,
+      "explanation": "Downtime is the missing part of the percentage. Going from 99.9% to 99.99% shrinks the missing part from 0.1% to 0.01%, a tenth. In a year that is about 8.8 hours falling to about 53 minutes.",
+      "wrongNotes": [
+        "99.99% still allows close to an hour of downtime a year.",
+        "Each extra nine changes the missing part from 0.1% to 0.01%, which is far more than half.",
+        "",
+        "This treats the difference in percentages as hours, but 0.09% of a year is almost eight hours."
+      ],
+      "takeaway": "Look at what is missing: each extra nine cuts downtime to a tenth."
+    },
+    {
+      "id": "sd.availability-and-nines.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Each request needs a load balancer, an app server and a database, one after another. Each is 99.9% available. What is the overall availability?",
+      "options": [
+        "About 99.7%, lower than any single part",
+        "Exactly 99.9%, as the parts are all equal",
+        "About 99.99%, as three parts share the risk",
+        "About 97%, as each part removes one percent"
+      ],
+      "answer": 0,
+      "explanation": "The request works only when every part is up, so the availabilities multiply: 0.999 × 0.999 × 0.999 ≈ 0.997. Each extra part in the path is one more thing that can fail. The total is always below the weakest part.",
+      "wrongNotes": [
+        "",
+        "All three must be up at once, so their chances of failing add to each other.",
+        "This is the effect of redundant copies, but here each part is needed, not a spare.",
+        "Each part is missing 0.1%, not 1%, so the loss is about 0.3%."
+      ],
+      "takeaway": "In a chain, every link you add makes the chain weaker."
+    },
+    {
+      "id": "sd.availability-and-nines.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Two copies of a server are each 99% available, so a team claims 99.99%. Both copies share one power supply. Why is the claim wrong?",
+      "options": [
+        "Two copies can only ever match the 99% of a single copy",
+        "Two copies need a third to vote before they count as spare",
+        "Two copies in a row multiply down to about 98% instead",
+        "The copies can fail together, so the chances do not multiply"
+      ],
+      "answer": 3,
+      "explanation": "Multiplying 1% by 1% assumes that one failure tells you nothing about the other. If the shared power supply dies, both servers go down at the same moment. Real redundancy needs copies on separate power, machines and buildings.",
+      "wrongNotes": [
+        "A second independent copy does raise availability; the shared power is what spoils it.",
+        "A vote is needed to agree on data, not for one server to take over from another.",
+        "That applies when both are needed; here either copy alone can serve users.",
+        ""
+      ],
+      "takeaway": "Two copies on one plug are one failure waiting to happen."
+    },
+    {
+      "id": "sd.availability-and-nines.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A service answers every request, day and night, but one answer in ten is wrong. Which quality is it mainly lacking?",
+      "options": [
+        "Availability",
+        "Reliability",
+        "Scalability",
+        "Redundancy"
+      ],
+      "answer": 1,
+      "explanation": "Reliability asks whether the system does the right thing, without errors, over time. This service is always up, but it often gives wrong results. Being reachable is not the same as being right.",
+      "wrongNotes": [
+        "The service is up and responding all the time, so availability is the one thing it does have.",
+        "",
+        "Scalability is about coping with growing load, and nothing here says that load is the cause.",
+        "Redundancy means having spare copies; copies of the same faulty code would give the same wrong answers."
+      ],
+      "takeaway": "Up is not the same as right: reliability is about correct behaviour."
+    }
+  ]
+}

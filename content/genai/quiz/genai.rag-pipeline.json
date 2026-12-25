@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.rag-pipeline",
+  "questions": [
+    {
+      "id": "genai.rag-pipeline.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which work does a RAG pipeline do ahead of time, before any user asks a question?",
+      "options": [
+        "Embed the question and retrieve the nearest chunks",
+        "Chunk and embed documents, then store vectors",
+        "Build prompts with chunks and generate the answers",
+        "Train the language model on the company's documents"
+      ],
+      "answer": 1,
+      "explanation": "Indexing covers loading, chunking, embedding and storing, and it depends only on the documents. Doing it once keeps each question cheap. A question then costs one small embedding, one search and one LLM call.",
+      "wrongNotes": [
+        "The question does not exist yet; these steps run once for every question.",
+        "",
+        "Prompts depend on the question, so they are assembled while answering.",
+        "RAG leaves the model unchanged and supplies documents through the prompt instead."
+      ],
+      "takeaway": "Index once, query many times."
+    },
+    {
+      "id": "genai.rag-pipeline.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A team re-embeds its questions with a new embedding model but leaves the stored chunk vectors from the old model. Search results become nonsense. Why?",
+      "options": [
+        "The new model is slower, so the search stops before it finishes",
+        "The language model was trained to read only the old vectors",
+        "The stored chunks lost their text when the model was changed",
+        "The two models use different spaces, so distances mean nothing"
+      ],
+      "answer": 3,
+      "explanation": "Each embedding model learns its own way of arranging meaning in numbers. A question vector from one model and a chunk vector from another are not comparable. Changing the model means re-embedding every chunk as well.",
+      "wrongNotes": [
+        "Speed does not change which vectors are nearest; the vectors themselves no longer match up.",
+        "The LLM reads chunk text, never the vectors used for searching.",
+        "The stored records are untouched; it is the comparison that is broken.",
+        ""
+      ],
+      "takeaway": "Questions and chunks must share one embedding model."
+    },
+    {
+      "id": "genai.rag-pipeline.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A RAG bot answers a policy question wrongly. You find that the right chunk was in the prompt. Which stage do you work on next?",
+      "options": [
+        "Generation, for example a clearer instruction",
+        "Chunking, for example smaller passages with more overlap",
+        "Retrieval, for example a larger number of chunks",
+        "Loading, for example a better reader for the PDF files"
+      ],
+      "answer": 0,
+      "explanation": "Each stage can fail in its own way, so you debug one stage at a time. The key check is whether the right chunk was retrieved. If it was, everything up to that point worked and the problem lies in the prompt or the model.",
+      "wrongNotes": [
+        "",
+        "The right passage reached the prompt, so chunking kept the fact usable.",
+        "Retrieval already did its job by delivering the right chunk.",
+        "The text was read well enough to be stored, found and sent."
+      ],
+      "takeaway": "Right chunk in the prompt? Then look forward, not back."
+    }
+  ]
+}

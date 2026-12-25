@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "speed-up-fib",
+      "prompt": "Why is the plain recursive `fib(n)` slow, and how does memoization fix it? Show the fix both with a dictionary and with `@lru_cache`, and say when memoization is not safe.",
+      "answer": "`fib(n)` calls `fib(n-1)` and `fib(n-2)`, and `fib(n-1)` again calls `fib(n-2)`, so the same subproblems are recomputed over and over: the call tree repeats whole subtrees and the number of calls grows exponentially (`fib(5)` makes 15 calls for 6 distinct values; `fib(30)` makes millions). Memoization keeps a cache from argument to result: check it first and return the stored value on a hit; otherwise compute, store, then return. With a dict: `memo = {}`; in `fib`, `if n in memo: return memo[n]`, compute `result`, `memo[n] = result`, `return result`. With the standard library: put `@lru_cache` (from `functools`) above `def fib`; it wraps `fib` with a cache keyed by the arguments, and the recursive calls go through the wrapper too. Now each `fib(k)` is computed once, so `fib(30)` runs its body 31 times. It is only safe for functions whose result depends on the arguments alone, with no side effects, and whose arguments can be dictionary keys; it also trades memory for speed."
+    }
+  ]
+}

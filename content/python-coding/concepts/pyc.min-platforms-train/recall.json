@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the station manager also wants to know **which platform** each train gets. How do you change the solution?",
+      "answer": "Now the trains must keep their own departure times, so sort whole trains by arrival. Keep two **heaps** (a heap gives you its smallest item quickly): the busy platforms ordered by departure time, and the free platform numbers.\n\n```python\nimport heapq\n\ndef assign(trains):               # (name, arrives, departs)\n    busy, free, made, plan = [], [], 0, {}\n    for name, a, d in sorted(trains, key=lambda t: t[1]):\n        while busy and busy[0][0] < a:\n            _, p = heapq.heappop(busy)\n            heapq.heappush(free, p)\n        if free:\n            p = heapq.heappop(free)\n        else:\n            made += 1\n            p = made\n        plan[name] = p\n        heapq.heappush(busy, (d, p))\n    return plan\n```\n\nFor the five trains this gives `{'A': 1, 'B': 2, 'C': 3, 'D': 1, 'E': 2}`. The largest platform number is the old answer, 3. The cost stays O(n log n)."
+    }
+  ]
+}

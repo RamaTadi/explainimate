@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "keep-all-tied-users",
+      "prompt": "Follow-up: now the business wants **every** user who shares first place in a region. What do you change?",
+      "answer": "Use `RANK` and remove `user_id` from the window's `ORDER BY`:\n\n```sql\nSELECT region, user_id, total\nFROM (\n  SELECT region, user_id, SUM(amount) AS total,\n    RANK() OVER (PARTITION BY region\n      ORDER BY SUM(amount) DESC) AS rnk\n  FROM orders\n  GROUP BY region, user_id\n) AS ranked\nWHERE rnk = 1\nORDER BY region, user_id;\n```\n\nResult: East has users 3 and 7 with 80 each, and West has user 5 with 90.\n\n`RANK` gives equal values the same number. Both changes are needed: if `user_id` stayed in the window's `ORDER BY`, no two rows would be equal and `RANK` would give 1 and 2 again. For first place only, `DENSE_RANK` gives the same result."
+    }
+  ]
+}

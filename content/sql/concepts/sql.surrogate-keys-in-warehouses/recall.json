@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "warehouse-surrogate-keys",
+      "prompt": "Why does a warehouse give each dimension row its own surrogate key instead of using the source system's customer id as the key? Give two situations where the source id fails, and say what the fact table stores and what happens to the source id.",
+      "answer": "A warehouse surrogate key is a meaningless integer the warehouse assigns to each dimension row (customer_key 1001, 1002, ...); the source system's id is kept as an ordinary column (source, source_id) so you can still trace and look up the record. The source id fails as the key in at least two situations. First, several sources can use the same id for different things: the shop's customer 1 is Asha, the old store system's customer 1 is Priya, so id 1 is ambiguous; the warehouse gives them keys 1001 and 1005. Second, the warehouse keeps history: when Asha moves from Pune to Mumbai it can keep both versions as separate rows, and both carry source id 1, so the source id is no longer unique; each version gets its own key (1001 and 1006). Source systems can also change or reuse their ids. The fact table stores only the surrogate key, looked up during loading (the current row for shop customer 1 at the time of the sale), so Asha's January sale points to 1001 and stays in Pune while her March sale points to 1006 in Mumbai. Small integer keys also keep the large fact table compact and joins fast."
+    }
+  ]
+}

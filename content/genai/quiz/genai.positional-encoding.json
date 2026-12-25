@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.positional-encoding",
+  "questions": [
+    {
+      "id": "genai.positional-encoding.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Self-attention has no position information. How does it treat \"dog bites man\" and \"man bites dog\"?",
+      "options": [
+        "Each word gets the same output vector in both sentences",
+        "The first word always gets the highest weight",
+        "It spots the difference from the grammar of each word",
+        "It fails, as attention needs positions to run at all"
+      ],
+      "answer": 0,
+      "explanation": "The attention weights come only from comparing the contents of vectors. Swapping words swaps rows and columns of the score grid, but each word still mixes the same vectors with the same weights.",
+      "wrongNotes": [
+        "",
+        "Nothing in the calculation says which word is first, so it cannot favour it.",
+        "The words are the same in both, and only their order differs, which it cannot see.",
+        "The calculation runs without trouble; it just gives a result that ignores order."
+      ],
+      "takeaway": "Without positions, a sentence is just a bag of words."
+    },
+    {
+      "id": "genai.positional-encoding.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does basic positional encoding tell the model where a token is?",
+      "options": [
+        "It feeds the tokens in one by one, from left to right",
+        "It adds the number of the position to the text itself",
+        "It adds a position vector to the token's embedding",
+        "It sorts the tokens by importance before attention"
+      ],
+      "answer": 2,
+      "explanation": "Before the first attention layer, a vector that depends only on the position is added to the embedding. The same word at two places then has two different vectors, so attention can tell them apart.",
+      "wrongNotes": [
+        "A transformer reads the tokens together, so order has to be marked in the vectors.",
+        "The change is made to the vectors, and the text stays as it was.",
+        "",
+        "Sorting would lose the original order, which is what must be kept."
+      ],
+      "takeaway": "Token vector + position vector = who and where in one."
+    },
+    {
+      "id": "genai.positional-encoding.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A model with learned position vectors was trained on texts of up to 2,000 tokens. Quality drops badly on a 5,000-token text. Why?",
+      "options": [
+        "Attention ignores order once a text is long",
+        "Positions past 2,000 are ones it never saw in training",
+        "The extra tokens are not in its vocabulary",
+        "The position vectors were used up and must be reset"
+      ],
+      "answer": 1,
+      "explanation": "Position vectors are only meaningful for positions the model has met. Beyond them it has no trained vector or sees unfamiliar patterns, so it cannot use order properly there.",
+      "wrongNotes": [
+        "Order-blindness comes from missing position information, not from length as such.",
+        "",
+        "The words can be perfectly ordinary; their positions are what is new.",
+        "Vectors are not consumed; there are simply no trained ones for later positions."
+      ],
+      "takeaway": "A model knows only the positions it practised on."
+    }
+  ]
+}

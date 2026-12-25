@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "query-vs-scan",
+      "prompt": "What is the difference between a DynamoDB Query and a Scan, and why does adding a filter to a Scan not make it cheap?",
+      "answer": "A Query must name one partition key value, for example customer_id = c42. DynamoDB hashes that value, goes straight to the one partition that holds those items, and reads only them; a sort key condition such as a date range or begins_with narrows it further to one contiguous slice. Its cost and speed grow with the size of the result, not the table. A Scan names no key, so DynamoDB reads every item in the table, page by page. A filter expression on a Scan (or a Query) is applied after the items are read: it shrinks what is returned to you, but the read capacity you pay for and the time taken are for everything read. So a Scan over a million items that returns three still reads a million. Scans are fine for small tables, one-off exports or rare admin jobs. For a question the app asks often, design the partition and sort keys around it, or add a secondary index whose key matches the question, so it becomes a Query."
+    }
+  ]
+}

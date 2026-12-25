@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.time-series-storage",
+  "questions": [
+    {
+      "id": "sd.time-series-storage.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does downsampling do in a time-series store?",
+      "options": [
+        "It deletes all points that are older than a set date",
+        "It replaces many fine points with one summary point",
+        "It collects points less often from busy servers",
+        "It moves old points to a slower, cheaper disk"
+      ],
+      "answer": 1,
+      "explanation": "For example, six 10-second points become one 1-minute point holding the average, minimum and maximum. This cuts storage a lot, while old charts still show the trend. It is used for older data, where full detail is rarely needed.",
+      "wrongNotes": [
+        "That is retention, which decides how long each level of detail is kept.",
+        "",
+        "Collection stays the same; downsampling summarises points already stored.",
+        "Moving data keeps the same number of points; downsampling reduces it."
+      ],
+      "takeaway": "Downsampling keeps the story of the hour and drops the seconds."
+    },
+    {
+      "id": "sd.time-series-storage.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Old CPU charts are built from 1-hour averages only. An engineer knows CPU hit 100% for a minute last month, but the chart shows a calm 35%. What should have been stored as well?",
+      "options": [
+        "The total of all the CPU values in each hour",
+        "The average of each day next to each hour",
+        "The label of the server beside each average",
+        "The maximum (and minimum) of each hour"
+      ],
+      "answer": 3,
+      "explanation": "An average blends one minute at 100% with 59 quiet minutes, so the spike nearly vanishes. Storing the maximum with each summary point keeps the spike visible. This adds two small numbers per point instead of all the raw data.",
+      "wrongNotes": [
+        "A total carries the same information as the average, so it hides the spike too.",
+        "A daily average covers even more quiet time and flattens the spike further.",
+        "Labels say which series a point belongs to, not how high it went.",
+        ""
+      ],
+      "takeaway": "Averages hide spikes; keep the max to see them."
+    },
+    {
+      "id": "sd.time-series-storage.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A team keeps raw 10-second points for 7 days and 1-hour points for a year. What can they no longer do for an incident that happened 3 months ago?",
+      "options": [
+        "See how a metric changed from second to second",
+        "See whether that week was busier than others",
+        "See the metric at all, as raw data has expired",
+        "See which server the metric had come from"
+      ],
+      "answer": 0,
+      "explanation": "After 7 days the raw points were dropped, leaving one summary per hour. That still shows the trend, and the highest value if it was stored. The order of events inside an hour is gone for good, which is the price of keeping storage small.",
+      "wrongNotes": [
+        "",
+        "Hourly points are detailed enough to compare whole weeks.",
+        "Only the raw level expired; the 1-hour points are kept for a year.",
+        "Summaries belong to the same series, so the metric name and labels remain."
+      ],
+      "takeaway": "Retention is a choice about which questions you can still answer later."
+    }
+  ]
+}

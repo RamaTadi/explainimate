@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lambda-vs-kappa",
+      "prompt": "Describe Lambda architecture and Kappa architecture. What is the main drawback of Lambda, and how does Kappa recompute results after a bug fix without a batch layer?",
+      "answer": "Lambda architecture stores every event in a master dataset (an append-only store of raw events) and processes it on two paths. The batch layer periodically recomputes results over all history: slow but accurate and easy to rerun. The speed layer is a stream job over only the events since the last batch run: fresh but possibly approximate, and replaced once the next batch covers those events. The serving layer answers queries by merging the batch view and the real-time view (for example 1,000 orders up to midnight from batch plus 37 since midnight from the speed layer). Its main drawback is that the same business logic is implemented twice, for a batch engine and a stream engine; the two must agree, and every change must be made and tested in both. Kappa architecture drops the batch layer: events go into a replayable log (such as a Kafka topic with long retention) and a single stream job computes results. To fix a bug or change the logic you start a new version of the job reading the log from the beginning into a new output table, switch readers to it once it has caught up, and stop the old version. That gives one codebase, at the cost of keeping enough history in the log and the time it takes to replay large histories."
+    }
+  ]
+}

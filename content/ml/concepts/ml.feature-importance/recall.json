@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "feature-importance",
+      "prompt": "How would you find the most important features of a random forest? Compare impurity-based and permutation importance, and name their pitfalls.",
+      "answer": "**Impurity (mean decrease in impurity) importance**: every time a feature is used for a split, credit it with how much that split reduced impurity (weighted by the rows reaching the node), sum over all trees and scale to 1. It is free (computed during training) but measured on **training** data, so it is biased toward features with many distinct values, such as IDs or continuous noise, which offer many split points and can find splits that only fit the training rows; a random ID column can look important. **Permutation importance**: take a fitted model and held-out (validation) data, record the score, then randomly shuffle one feature's column, which breaks its link to the target while keeping its distribution, and re-score. The drop is that feature's importance; repeat the shuffle a few times and average. It measures how much the model relies on the feature for new data, so a meaningless ID drops near zero. Pitfalls of both: **correlated features** split or hide credit (shuffle one and the model leans on its twin, so both look unimportant; drop or group correlated features first), and importance shows what the model uses, not what **causes** the outcome. Permutation importance also costs extra prediction passes."
+    }
+  ]
+}

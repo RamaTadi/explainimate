@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.s3-encryption",
+  "questions": [
+    {
+      "id": "aws.s3-encryption.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the main difference between SSE-S3, SSE-KMS and SSE-C?",
+      "options": [
+        "Which file types can be encrypted",
+        "Whether S3 or the client encrypts",
+        "How many zones hold the data",
+        "Who holds the encryption key"
+      ],
+      "answer": 3,
+      "explanation": "In all three, S3 encrypts the object as it stores it. With SSE-S3 the key is managed by S3, with SSE-KMS it is a KMS key you control, and with SSE-C you send your own key with each request.",
+      "wrongNotes": [
+        "All three encrypt any object, whatever is in it.",
+        "All three are server-side, so S3 does the encrypting each time.",
+        "Copies across zones depend on the storage class, not on encryption.",
+        ""
+      ],
+      "takeaway": "Same lock, different key holder: S3, KMS or you."
+    },
+    {
+      "id": "aws.s3-encryption.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An object is stored with SSE-KMS. A role has `s3:GetObject` on it but no `kms:Decrypt` on the key. What happens when the role tries to download it?",
+      "options": [
+        "It gets the scrambled bytes",
+        "It gets the readable file",
+        "The request is denied",
+        "It is asked to upload a key"
+      ],
+      "answer": 2,
+      "explanation": "S3 must ask KMS to unlock the object for the caller. The caller lacks permission to use the key, so S3 cannot decrypt the object and refuses. This is the benefit of SSE-KMS: one wrong bucket permission is not enough to leak data.",
+      "wrongNotes": [
+        "It seems logical to hand over the encrypted data, but S3 refuses the request instead.",
+        "That is how SSE-S3 behaves; with SSE-KMS the key has its own permission check.",
+        "",
+        "Sending your own key belongs to SSE-C, not to SSE-KMS."
+      ],
+      "takeaway": "SSE-KMS puts two locks on the door: the object and the key."
+    },
+    {
+      "id": "aws.s3-encryption.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A bucket uses default SSE-S3 encryption. By mistake, its policy lets another team read everything. Someone says \"it's fine, the data is encrypted.\" What is wrong?",
+      "options": [
+        "SSE-S3 encrypts only the file name, not the content",
+        "S3 decrypts automatically for anyone allowed to read",
+        "Encryption with SSE-S3 is off until you enable it",
+        "The other team can ask S3 for a copy of the key"
+      ],
+      "answer": 1,
+      "explanation": "With SSE-S3, the only check is permission to read the object. Anyone who passes it receives plain data, because S3 decrypts it for them. This protects against stolen disks, not against a wrong bucket permission.",
+      "wrongNotes": [
+        "SSE-S3 encrypts the object's data; the problem is who gets it decrypted.",
+        "",
+        "New objects are encrypted with SSE-S3 by default.",
+        "S3 never hands out its keys, and the team does not need one to read the data."
+      ],
+      "takeaway": "SSE-S3 stops disk thieves, not people you let in by mistake."
+    }
+  ]
+}

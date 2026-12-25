@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.atomic-operations-and-cas",
+  "questions": [
+    {
+      "id": "cs.atomic-operations-and-cas.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why can `count += 1`, run by two threads at once, lose an update?",
+      "options": [
+        "It is a read, an add and a write, and threads can mix",
+        "It is one step, but the CPU sometimes skips a write",
+        "It takes a lock, and the slower thread gives up",
+        "It is a single step that only one core may perform"
+      ],
+      "answer": 0,
+      "explanation": "The line looks like one action but is three steps. Both threads can read 5, both compute 6, and both write 6. One increment disappears. An atomic operation prevents this because nothing can slip in halfway.",
+      "wrongNotes": [
+        "",
+        "No write is skipped; both threads write, but they write the same number.",
+        "A plain `count += 1` takes no lock, and that is exactly why it is unsafe.",
+        "It is not a single step, and any core can run it."
+      ],
+      "takeaway": "`count += 1` is three steps wearing one line's clothing."
+    },
+    {
+      "id": "cs.atomic-operations-and-cas.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`count` is 5. Threads T1 and T2 both read 5 and compute 6. T1's `CAS(count, 5, 6)` succeeds first. What does T2's `CAS(count, 5, 6)` do?",
+      "options": [
+        "It succeeds and writes 6 over the existing 6",
+        "It succeeds and adds 1 to give a final 7",
+        "It fails and leaves 6 in memory, so T2 retries",
+        "It sleeps until T1 releases the counter"
+      ],
+      "answer": 2,
+      "explanation": "CAS writes only if memory still holds the expected old value. T2 expected 5 but finds 6, so nothing is written and it returns False. T2 then reads 6, computes 7, and its next CAS succeeds.",
+      "wrongNotes": [
+        "CAS checks for the expected value 5 first; memory holds 6, so no write is made.",
+        "CAS does not add; it writes the given new value only if the compare matches.",
+        "",
+        "Sleeping is what a lock does; a failed CAS returns at once."
+      ],
+      "takeaway": "CAS: 'replace it only if it is still what I last saw'."
+    },
+    {
+      "id": "cs.atomic-operations-and-cas.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Dozens of threads constantly update one shared counter with a CAS retry loop. What cost appears that a thread waiting on a lock would mostly avoid?",
+      "options": [
+        "Failed threads lose their updates for good",
+        "Failed threads can overwrite newer values",
+        "Failed threads block everyone until they wake",
+        "Failed threads keep retrying and burn CPU"
+      ],
+      "answer": 3,
+      "explanation": "A thread that loses a lock goes to sleep, but a thread that loses a CAS tries again immediately. Under heavy fighting for one value, only one CAS wins each round and the rest repeat their work. CAS is therefore best for short updates with modest contention.",
+      "wrongNotes": [
+        "A failed CAS writes nothing and the loop tries again, so no update is lost.",
+        "The compare step exists to prevent this; a stale expected value never matches.",
+        "No thread sleeps while holding anything here; that risk belongs to locks.",
+        ""
+      ],
+      "takeaway": "Lock losers sleep; CAS losers spin and try again."
+    }
+  ]
+}

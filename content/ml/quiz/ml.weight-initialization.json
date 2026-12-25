@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.weight-initialization",
+  "questions": [
+    {
+      "id": "ml.weight-initialization.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "All weights in a hidden layer of 100 neurons start at the same value. What happens during training?",
+      "options": [
+        "All 100 neurons stay identical and act like one",
+        "All 100 neurons slowly drift apart as they learn",
+        "All 100 neurons stop, as their gradients turn to NaN",
+        "All 100 neurons learn different features, but slowly"
+      ],
+      "answer": 0,
+      "explanation": "Neurons with equal weights compute the same output, so backpropagation gives them the same gradient. They make the same update and remain copies after every step. Random starting values break this symmetry, so each neuron can learn something different.",
+      "wrongNotes": [
+        "",
+        "Nothing pushes them apart: equal weights get equal gradients, so each update keeps them equal.",
+        "NaN comes from numbers growing too large, while equal weights cause copying.",
+        "Learning different features needs different starting points, and these have none."
+      ],
+      "takeaway": "Identical twins given identical lessons stay identical; random starts break the tie."
+    },
+    {
+      "id": "ml.weight-initialization.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A deep tanh network starts with very large random weights. Nearly all outputs are stuck at −1 or 1, and it barely learns. Why?",
+      "options": [
+        "Tanh is steepest at those ends, so its slope and the gradients explode",
+        "The weights are random, so the neurons all compute the same output",
+        "Tanh is flat at those ends, so its slope and the gradients are near 0",
+        "The weights are large, so the signal shrinks to 0 layer after layer"
+      ],
+      "answer": 2,
+      "explanation": "Large weights make each neuron's sum huge, and tanh squashes any huge number to nearly −1 or 1. The curve is flat there, so changing a weight hardly changes the output. A slope near 0 means the gradient is near 0, so learning stalls.",
+      "wrongNotes": [
+        "Tanh is steepest around 0 and flattens out towards −1 and 1.",
+        "Random weights make neurons differ; it is equal weights that make them copies.",
+        "",
+        "Shrinking to 0 comes from weights that are too small, and these outputs sit at the extremes."
+      ],
+      "takeaway": "Too large a start pins tanh to its flat ends, where no gradient flows."
+    },
+    {
+      "id": "ml.weight-initialization.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "He initialization uses variance `2 / n`, while Xavier uses `1 / n`. Why does ReLU need the doubled variance?",
+      "options": [
+        "ReLU doubles its positive inputs, so the weights have to match that",
+        "ReLU sets about half its inputs to zero, so the rest must make up for it",
+        "ReLU squashes its inputs into −1 to 1, so it needs a stronger signal",
+        "ReLU neurons have twice as many inputs, so each needs more spread"
+      ],
+      "answer": 1,
+      "explanation": "The goal is to keep the spread of outputs steady from layer to layer. ReLU turns negative inputs into zero, which removes about half the signal. Doubling the variance of the weights makes up for that loss.",
+      "wrongNotes": [
+        "ReLU passes positive inputs through unchanged; it does not double them.",
+        "",
+        "Squashing into −1 to 1 is what tanh does, and tanh is paired with Xavier.",
+        "The number of inputs `n` depends on the layer size, not on the activation."
+      ],
+      "takeaway": "ReLU throws half away, so He starts with double."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.descriptors",
+  "questions": [
+    {
+      "id": "py.descriptors.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What makes an object a descriptor?",
+      "options": [
+        "It is stored on an instance and its name starts with `_`",
+        "It is any attribute that has a docstring describing it",
+        "It is any value that is shared by all the instances",
+        "It is stored on a class and its own class defines `__get__`"
+      ],
+      "answer": 3,
+      "explanation": "When Python finds an attribute on the class, it checks whether that object has a `__get__` method. If so, Python calls it and uses the result. This is how `property` can run code when you read a plain-looking attribute.",
+      "wrongNotes": [
+        "Underscores are only a naming habit, and descriptors work from the class, not the instance.",
+        "The word sounds like \"description\", but it is about controlling access, not documenting.",
+        "A plain number on a class is shared too, but it has no `__get__` to control the lookup.",
+        ""
+      ],
+      "takeaway": "A descriptor is a class attribute that answers for itself through `__get__`."
+    },
+    {
+      "id": "py.descriptors.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does this print?\n```python\nclass Temp:\n    @property\n    def c(self): return 21\nt = Temp()\nt.__dict__['c'] = 99\nprint(t.c)\n```",
+      "options": [
+        "`99`",
+        "`21`",
+        "An error, as `c` now exists twice",
+        "`21`, then `99`"
+      ],
+      "answer": 1,
+      "explanation": "A property is a data descriptor, meaning that it also defines `__set__`. Python checks data descriptors on the class before it looks at the object's own `__dict__`. So the property's `__get__` runs and the 99 is never reached.",
+      "wrongNotes": [
+        "The object's own values usually win, but a property is a data descriptor and is checked first.",
+        "",
+        "Two places can hold the same name; the lookup order simply decides which is used.",
+        "A lookup stops at the first match and never returns both."
+      ],
+      "takeaway": "Data descriptors go first, even before the object's own values."
+    },
+    {
+      "id": "py.descriptors.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "You put a function `f` into `obj.__dict__`, and the class also has a method `f`. Why does `obj.f` find the instance's one, while a property would win?",
+      "options": [
+        "A plain function is not a descriptor at all",
+        "The instance's `__dict__` is always checked first",
+        "A plain function has `__get__` but no `__set__`",
+        "The most recently added attribute always wins"
+      ],
+      "answer": 2,
+      "explanation": "Descriptors with `__set__` are data descriptors and are checked before the object's own `__dict__`. Those with only `__get__` are non-data descriptors and are checked after it. Functions are in the second group, so the instance's value hides the method.",
+      "wrongNotes": [
+        "Functions are descriptors; their `__get__` is what attaches `self`.",
+        "Data descriptors such as `property` are checked before it, which is why the property wins.",
+        "",
+        "Time plays no part; a fixed lookup order decides."
+      ],
+      "takeaway": "Has `__set__`? It beats the instance. Only `__get__`? The instance beats it."
+    },
+    {
+      "id": "py.descriptors.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Where does `self` come from when you call `p.greet()`?",
+      "options": [
+        "Reading `p.greet` calls the function's `__get__`, which attaches `p`",
+        "`greet` looks through the program for the object that called it",
+        "Each object gets its own copy of `greet` with `p` built in",
+        "`__init__` saves `p` as a global name called `self`"
+      ],
+      "answer": 0,
+      "explanation": "A function stored on a class is a descriptor. Reading it through `p` calls its `__get__`, which returns a bound method: the function with `p` attached. Calling that passes `p` as the first argument.",
+      "wrongNotes": [
+        "",
+        "The function does no searching; the object is attached before the call happens.",
+        "The function is stored once on the class and is shared by all the objects.",
+        "`self` is just the first parameter and is never a global name."
+      ],
+      "takeaway": "The dot does the binding: `p.greet` is `greet` with `p` clipped on."
+    }
+  ]
+}

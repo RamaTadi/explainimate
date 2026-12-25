@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.cuped",
+  "questions": [
+    {
+      "id": "ml.cuped.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does CUPED subtract from each user's result in an A/B test?",
+      "options": [
+        "The part their past behaviour already predicts",
+        "The part the new feature was meant to change",
+        "The average result of the control group",
+        "The results of users who spend unusually much"
+      ],
+      "answer": 0,
+      "explanation": "Users differ a lot, and much of that can be predicted from before the test: big spenders usually stay big spenders. CUPED removes this predictable part. What is left is less noisy, so the feature's effect is easier to see.",
+      "wrongNotes": [
+        "",
+        "That would remove the very effect the test is trying to measure.",
+        "This shifts everyone by the same amount, so it does not reduce the noise between users.",
+        "No users are dropped; big spenders are compared with what was expected of them."
+      ],
+      "takeaway": "Judge each user against their own past, not against everyone else."
+    },
+    {
+      "id": "ml.cuped.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "To cut noise, a team adjusts spend using 'number of visits during the test'. Why is this risky?",
+      "options": [
+        "Visits are counted in different units from spend",
+        "Visits during the test are too closely linked to spend",
+        "The feature may have changed the visits too",
+        "Visits must be equal in both groups for this to work"
+      ],
+      "answer": 2,
+      "explanation": "If the feature brings in more visits and visits raise spend, adjusting for visits removes part of the real effect. The lift is then biased. Data from before the test is safe because the feature could not have touched it.",
+      "wrongNotes": [
+        "The fitted slope handles different units; what matters is when the data was recorded.",
+        "A strong link would normally help; the trouble is that the treatment may affect visits.",
+        "",
+        "If they were equal there would be no danger; the point is that the feature can make them differ."
+      ],
+      "takeaway": "Adjust only with the past: the treatment can't reach back in time."
+    },
+    {
+      "id": "ml.cuped.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The link between past spend and spend in the test is strong, with a correlation of 0.7. CUPED multiplies variance by 1 − 0.7². What does that mean for the test?",
+      "options": [
+        "About half the lift will now be measured",
+        "About half the users give the same power",
+        "About 70% of the users can be left out",
+        "About twice the users are now needed"
+      ],
+      "answer": 1,
+      "explanation": "The variance is multiplied by 1 − 0.49 = 0.51, so about half the noise is gone. The sample a test needs is proportional to variance. So half as many users give the same power, or the same users give a narrower interval.",
+      "wrongNotes": [
+        "Variance falls but the expected lift is unchanged, because both groups had the same past on average.",
+        "",
+        "The saving follows the square: 1 − 0.49 leaves about 51% of the variance, so about half the users.",
+        "Less noise means fewer users for the same power, not more."
+      ],
+      "takeaway": "The better the past predicts the present, the fewer users you need."
+    }
+  ]
+}

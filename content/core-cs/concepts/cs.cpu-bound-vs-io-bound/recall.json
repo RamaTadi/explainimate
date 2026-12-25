@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cpu-bound-vs-io-bound",
+      "prompt": "What is the difference between a CPU-bound and an I/O-bound task? How would you tell which one you have, and what would you do to speed up each?",
+      "answer": "A CPU-bound task spends its time computing: the CPU is busy the whole time, as in image resizing, compression or number crunching. An I/O-bound task spends its time waiting for input/output, such as a disk, a network call or a database query: it runs a short burst of CPU work, then sits in the waiting state until the data arrives, then runs another short burst. To tell them apart, compare wall-clock time (elapsed time, e.g. Python's time.perf_counter) with CPU time (time the CPU actually spent on the process, e.g. time.process_time): for CPU-bound work they are about equal; for I/O-bound work the CPU time is a small fraction of the wall-clock time. The fixes are opposite. CPU-bound work gets faster with a faster CPU or by splitting it across several cores (several processes); adding waiting-friendly concurrency does nothing because there is no waiting. I/O-bound work barely improves with a faster CPU, since the CPU was idle most of the time; instead overlap the waits, running other tasks while one waits, using threads or an event loop, and reduce the waiting itself with caching, batching or fewer round trips. Operating systems benefit from a mix: while an I/O-bound process waits, a CPU-bound one can use the core."
+    }
+  ]
+}

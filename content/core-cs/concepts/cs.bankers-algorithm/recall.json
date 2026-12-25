@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "bankers-steps",
+      "prompt": "Walk through the banker's algorithm: what tables does it keep, how does the safety check run, and how does it decide whether to grant a new request?",
+      "answer": "The banker's algorithm is the deadlock-avoidance check for several resource types. Each process declares its maximum need for each type in advance. The system keeps four tables: Available (free units of each type), Allocation (what each process holds now), Max (each process's declared maximum) and Need = Max - Allocation (what each process may still ask for). Safety check: start with Work = Available and every process unfinished. Repeatedly find an unfinished process whose whole Need row is less than or equal to Work, type by type. Pretend it gets its need, runs to completion and returns everything it holds: Work = Work + its Allocation, and mark it finished. If at some point no unfinished process fits, stop. If every process finished, the order in which they finished is a safe sequence and the state is safe; otherwise it is unsafe. Example: Available 3 3 2 with P1 needing 1 2 2 lets P1 finish, Available becomes 5 3 2, then P3, P0, P2, P4 follow, so the state is safe. Request handling: when a process asks for a vector of resources, refuse it as an error if it exceeds its Need; make it wait if it exceeds Available; otherwise pretend to grant it (Available minus request, Allocation and Need updated) and run the safety check. Grant it only if the result is safe; if not, undo the pretend grant and make the process wait. The cost is that every maximum must be known in advance and the check runs on every request, which is why general-purpose operating systems rarely use it."
+    }
+  ]
+}

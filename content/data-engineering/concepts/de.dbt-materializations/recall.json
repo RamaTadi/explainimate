@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "dbt-materializations",
+      "prompt": "Compare dbt's view, table, incremental and ephemeral materializations. When would you choose each?",
+      "answer": "A materialization is the setting, written as config(materialized=...) in a model, that decides how dbt saves the model's result in the warehouse. A view stores only the SELECT, no rows: dbt run is almost free, but every query against it re-runs the SELECT on the underlying tables, so reads are slow if the logic is heavy; good for light models, staging layers and things read rarely. A table runs the SELECT and stores the result: reads are fast, but every dbt run rebuilds the whole table from scratch and it uses storage, and the data is only as fresh as the last run; good for models that many dashboards query. An incremental model is a table that, after its first full build, only processes new rows on later runs: you add a filter such as order_date greater than the latest date already in the table ({{ this }} means the model's own table), and dbt inserts or merges just those rows. Runs are cheap even for huge, growing tables, at the cost of more logic and the risk of missing late or changed rows, which is why full rebuilds are still run occasionally. An ephemeral model creates nothing in the warehouse; dbt pastes its SQL into every model that refs it as a CTE (a named subquery in a WITH clause), useful for small reusable steps nobody queries directly. Typical progression: start with view, switch to table when reads get slow, switch to incremental when the table rebuild gets too slow or expensive."
+    }
+  ]
+}

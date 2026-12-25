@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "free-rooms",
+      "prompt": "Follow-up: a guest wants to stay from 7 May to 10 May 2026. There is also a table `rooms(room)` with every room. Which rooms are **free** for the whole stay? Use the same overlap test.",
+      "answer": "A room is free if it has **no** booking that overlaps the wanted dates:\n\n```sql\nSELECT r.room\nFROM rooms r\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM bookings b\n  WHERE b.room = r.room\n    AND b.check_in < DATE '2026-05-10'\n    AND b.check_out > DATE '2026-05-07'\n)\nORDER BY r.room;\n```\n\nThe two conditions are the same test: the booking starts before the new stay ends, and ends after the new stay starts.\n\nWith rooms R1, R2 and R3, the result is R2 and R3. R1 is taken until 8 May. R2 is free because its guest leaves on 7 May. R3 has no bookings at all, and `NOT EXISTS` keeps it. A normal join to `bookings` would lose R3."
+    }
+  ]
+}

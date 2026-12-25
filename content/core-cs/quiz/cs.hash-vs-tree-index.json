@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.hash-vs-tree-index",
+  "questions": [
+    {
+      "id": "cs.hash-vs-tree-index.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A table is often queried with `WHERE price BETWEEN 10 AND 50`. Which index on `price` helps, and why?",
+      "options": [
+        "A hash index, as it reaches any key in one hop",
+        "A hash index, as nearby prices share one bucket",
+        "Neither one, as ranges always need a full scan",
+        "A tree index, as it keeps the keys in sorted order"
+      ],
+      "answer": 3,
+      "explanation": "A B+ tree keeps keys sorted. The database goes down the tree to 10, then walks along the linked leaves until it passes 50. A hash index has no order, so it would have to look in every bucket.",
+      "wrongNotes": [
+        "One hop works for one exact key, but a range covers many keys in unrelated buckets.",
+        "A good hash function does the opposite: it scatters neighbouring keys on purpose.",
+        "A sorted index avoids that by finding the first match and walking on from there.",
+        ""
+      ],
+      "takeaway": "Ranges need order: trees keep it, hashes destroy it."
+    },
+    {
+      "id": "cs.hash-vs-tree-index.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A cache only ever looks up values by exact key, millions of times per second. Which index suits it best?",
+      "options": [
+        "A tree index: its sorted keys make exact matches faster",
+        "A hash index: it goes straight to the key's bucket",
+        "A tree index: a hash index cannot find an exact key",
+        "A hash index: it can also return the keys in sorted order"
+      ],
+      "answer": 1,
+      "explanation": "A hash function turns the key into a bucket number, so an exact match takes about one hop however large the data is. A tree needs a few steps from root to leaf. With no ranges or sorting to serve, the tree's order would be wasted.",
+      "wrongNotes": [
+        "Sorting helps ranges; for one exact key the tree still needs several steps down.",
+        "",
+        "Exact matches are the very thing that a hash index does best.",
+        "The hash choice is right, but scattering keys means it cannot give sorted order."
+      ],
+      "takeaway": "Only ever \"give me exactly this key\"? Then hash it."
+    },
+    {
+      "id": "cs.hash-vs-tree-index.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A column has only a hash index. The query `WHERE name LIKE 'ab%'` is slow. Why can't the index help?",
+      "options": [
+        "The hash of `ab` leads to a bucket that is now too full",
+        "Hash indexes work only on numbers, and not on text",
+        "Names starting with `ab` are scattered over many buckets",
+        "The database must rebuild the hash index on each search"
+      ],
+      "answer": 2,
+      "explanation": "A hash index needs the whole key to compute the bucket. \"abby\" and \"abe\" hash to unrelated places, so knowing the prefix tells you nothing about where to look. In a sorted tree they sit side by side, so a prefix search is just a small range.",
+      "wrongNotes": [
+        "No single bucket holds these names; the hash of `ab` tells nothing about the hash of `abby`.",
+        "Text can be hashed just as well; the missing thing is order.",
+        "",
+        "The index is not rebuilt; it is simply no use for a prefix search."
+      ],
+      "takeaway": "A hash needs the full key; a tree can work with just the beginning."
+    },
+    {
+      "id": "cs.hash-vs-tree-index.mcq4",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Tree indexes are slightly slower than hash indexes for exact matches. Why are they still the default in most relational databases?",
+      "options": [
+        "They also serve ranges, sorting and prefixes at little extra cost",
+        "They always take less space than hash indexes on the same column",
+        "They find an exact match in one step when the table is large",
+        "They never need to change when new rows are added to the table"
+      ],
+      "answer": 0,
+      "explanation": "An exact match in a B+ tree takes only a few page reads, even for big tables. For that small extra cost, the same index can answer ranges, `ORDER BY` and prefix searches. When you do not know which questions will come, that flexibility wins.",
+      "wrongNotes": [
+        "",
+        "Space is not the deciding factor; the range of questions they can answer is.",
+        "One step is the hash index's strength; a tree takes a few steps that grow slowly.",
+        "Every index must be updated as rows are added, and trees are no exception."
+      ],
+      "takeaway": "Hash is a specialist; the tree is good at almost everything, so it is the default."
+    }
+  ]
+}

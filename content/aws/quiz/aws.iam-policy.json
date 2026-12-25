@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.iam-policy",
+  "questions": [
+    {
+      "id": "aws.iam-policy.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A user's only policy allows `s3:GetObject` on `photos/*`. They try to upload a file with `s3:PutObject`. What happens?",
+      "options": [
+        "Allowed, because no statement denies the upload",
+        "Denied, because no statement allows the upload",
+        "Allowed, because `photos/*` covers every S3 action",
+        "Denied, because of a hidden explicit Deny on uploads"
+      ],
+      "answer": 1,
+      "explanation": "Every request starts denied. AWS looks for a statement whose action and resource match, and the only Allow covers `GetObject`. With no match, the starting deny stands; this is called an implicit deny.",
+      "wrongNotes": [
+        "This assumes access is open by default, but in AWS everything starts denied.",
+        "",
+        "`photos/*` is the Resource (which objects); the allowed calls come only from the Action field.",
+        "Nothing was explicitly denied; the request simply matched no Allow, which is an implicit deny."
+      ],
+      "takeaway": "Silence means no: if nothing allows it, AWS refuses it."
+    },
+    {
+      "id": "aws.iam-policy.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A role is blocked by an implicit deny. A second role is blocked by an explicit deny. An admin attaches a matching Allow to each role. What changes?",
+      "options": [
+        "Only the explicitly denied role gains access",
+        "Both roles gain access, as the newest policy wins",
+        "Only the implicitly denied role gains access",
+        "Neither role gains access until its Deny is removed"
+      ],
+      "answer": 2,
+      "explanation": "An implicit deny only means nobody has allowed the action yet, so adding an Allow fixes it. An explicit deny is a matching statement with `\"Effect\": \"Deny\"`, and it beats every Allow in every attached policy.",
+      "wrongNotes": [
+        "This swaps the two: an explicit Deny is the one no Allow can override.",
+        "Policies have no 'newest wins' rule; a matching Deny wins whatever the order.",
+        "",
+        "An implicit deny has no Deny statement to remove; it is just a missing Allow."
+      ],
+      "takeaway": "Implicit deny is a missing key; explicit deny is a welded door."
+    },
+    {
+      "id": "aws.iam-policy.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In an IAM policy statement, which field says which things, such as the objects in one bucket, the rule covers?",
+      "options": [
+        "`Resource`",
+        "`Action`",
+        "`Effect`",
+        "`Condition`"
+      ],
+      "answer": 0,
+      "explanation": "A statement combines three parts: Effect (Allow or Deny), Action (which API calls) and Resource (which things). The Resource is written as an ARN, the unique address of something in AWS, such as `arn:aws:s3:::photos/*`.",
+      "wrongNotes": [
+        "",
+        "Action lists the API calls, such as `s3:GetObject`, not the things they are used on.",
+        "Effect only says whether the statement allows or denies.",
+        "Condition is an optional extra limit, such as 'only from this network', not the target itself."
+      ],
+      "takeaway": "Read a statement as a sentence: Allow or Deny (Effect) this call (Action) on that thing (Resource)."
+    },
+    {
+      "id": "aws.iam-policy.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A role has two policies. One allows `s3:*` on all buckets. The other denies `s3:DeleteObject` on `photos/*`. Why does deleting `photos/cat.jpg` fail?",
+      "options": [
+        "A narrow resource beats a broad one like `*`",
+        "The wildcard `s3:*` leaves out delete actions",
+        "Two policies on one role cancel each other out",
+        "A matching Deny beats any Allow, however broad"
+      ],
+      "answer": 3,
+      "explanation": "The delete matches both statements. AWS does not weigh which is broader or more specific: one matching explicit Deny settles the answer. That is why explicit Deny is used for guardrails that must never be bypassed.",
+      "wrongNotes": [
+        "AWS does not rank by how specific a statement is; a broad Deny would also beat a narrow Allow.",
+        "`s3:*` covers every S3 action, deletes included; the Deny is what blocks it.",
+        "Policies are combined, not cancelled: this role can still read and upload.",
+        ""
+      ],
+      "takeaway": "One matching Deny outvotes a thousand Allows."
+    }
+  ]
+}

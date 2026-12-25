@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.retrieval-metrics",
+  "questions": [
+    {
+      "id": "genai.retrieval-metrics.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A question has two gold chunks, d3 and d7. Retrieval returns d1, d3, d5, d8, d7 in that order. What is recall@3?",
+      "options": [
+        "1/2",
+        "1/3",
+        "2/5",
+        "2/2"
+      ],
+      "answer": 0,
+      "explanation": "Recall@k is the share of all gold chunks that appear in the top k. The top 3 are d1, d3 and d5, which include only d3. One of the two gold chunks was found, so recall@3 is 1/2.",
+      "wrongNotes": [
+        "",
+        "That is precision@3: one gold chunk among the three results.",
+        "That is precision@5: two gold chunks among all five results.",
+        "That is recall@5; d7 is in fifth place, so it is outside the top 3."
+      ],
+      "takeaway": "Recall divides by the gold chunks; precision divides by k."
+    },
+    {
+      "id": "genai.retrieval-metrics.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which metric matters most for a RAG system that puts the top 5 chunks into the prompt?",
+      "options": [
+        "Precision@5, as one irrelevant chunk makes the answer wrong",
+        "Recall@50, as a larger k gives a higher and safer score",
+        "Recall@5, as a gold chunk outside the top 5 never reaches the model",
+        "MRR, as the model reads only the first chunk in the prompt"
+      ],
+      "answer": 2,
+      "explanation": "Retrieval's job is to put the needed facts in front of the model. A gold chunk outside the top 5 cannot influence the answer, and no prompt can fix that. So recall should be measured at the k you actually use.",
+      "wrongNotes": [
+        "Irrelevant chunks add noise and tokens, but the model can often still use the right one.",
+        "Chunks ranked 6 to 50 are never sent, so counting them hides real misses.",
+        "",
+        "The model reads all five chunks, so finding the needed ones matters more than first place."
+      ],
+      "takeaway": "Measure recall at the k you really send."
+    },
+    {
+      "id": "genai.retrieval-metrics.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "For three test questions, the first gold chunk is at rank 1, rank 2 and rank 4. You add a reranker, and all three move to rank 1. What happens to MRR?",
+      "options": [
+        "It stays the same, as the same gold chunks are still found",
+        "It rises to 1, as every first gold chunk is now on top",
+        "It falls, as the ranks now add up to a smaller number",
+        "It rises to 3, as there are three questions with a perfect rank"
+      ],
+      "answer": 1,
+      "explanation": "MRR averages 1/rank of the first gold chunk. Before, it was (1 + 1/2 + 1/4) / 3, about 0.58. With all three at rank 1 it is exactly 1, which is why MRR is a good way to judge a reranker.",
+      "wrongNotes": [
+        "That is true of recall over the whole list; MRR depends on the position of the first hit.",
+        "",
+        "MRR averages 1 divided by the rank, so smaller ranks give larger scores.",
+        "MRR is an average over the questions, so it can never go above 1."
+      ],
+      "takeaway": "MRR rewards putting a right chunk near the top."
+    }
+  ]
+}

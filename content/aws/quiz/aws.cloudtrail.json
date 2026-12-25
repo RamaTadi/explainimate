@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.cloudtrail",
+  "questions": [
+    {
+      "id": "aws.cloudtrail.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A production bucket was deleted overnight. Where do you look to find out who did it?",
+      "options": [
+        "CloudWatch metrics, by looking for a drop in traffic",
+        "CloudWatch Logs, by searching the app's error lines",
+        "Cost Explorer, by checking whose spend went down",
+        "CloudTrail, by looking up `DeleteBucket` events"
+      ],
+      "answer": 3,
+      "explanation": "Deleting a bucket is an API call, whether it was clicked, typed or coded. CloudTrail records each such call with who made it, when, from which address and whether it worked. Searching for that event name leads to the identity.",
+      "wrongNotes": [
+        "Metrics may show that something changed, but they do not name the identity that did it.",
+        "App logs hold what your program printed, not who called AWS to delete the bucket.",
+        "A bill shows cost by service or tag, not which user or role made a call.",
+        ""
+      ],
+      "takeaway": "CloudTrail is the security camera; CloudWatch is the health monitor."
+    },
+    {
+      "id": "aws.cloudtrail.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Why can one service record actions from the console, the command line and code alike?",
+      "options": [
+        "All three run through a CloudWatch agent on the server",
+        "All three end up as requests to the same AWS APIs",
+        "All three write a line to a shared S3 log file themselves",
+        "All three need the root user, whose actions are tracked"
+      ],
+      "answer": 1,
+      "explanation": "A click in the console, a CLI command and an SDK call are different ways to send the same API request. Because every action passes through those APIs, recording there captures them all. That is why CloudTrail does not care which tool was used.",
+      "wrongNotes": [
+        "No agent is involved; the agent collects logs and metrics from inside an instance.",
+        "",
+        "The tools do not write their own audit records; CloudTrail records the calls as AWS receives them.",
+        "People and programs use many identities, and CloudTrail records which one made each call."
+      ],
+      "takeaway": "Every road into AWS passes the same gate: the API."
+    },
+    {
+      "id": "aws.cloudtrail.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A company has never set up a trail. Someone asks who read a certain S3 object last week, but CloudTrail shows nothing. Why?",
+      "options": [
+        "Read calls are never recorded, as they do not change data",
+        "Event history keeps calls for one day, so it has expired",
+        "Object reads are data events, which are off unless enabled",
+        "S3 is not an AWS API, so its calls fall outside CloudTrail"
+      ],
+      "answer": 2,
+      "explanation": "By default CloudTrail records management events: calls that create, change or delete resources. Reading single objects is a data event, which can happen huge numbers of times, so it is not recorded unless you turn it on. You must enable it before you need it.",
+      "wrongNotes": [
+        "They can be recorded; data events just have to be turned on because there are so many.",
+        "Event history covers the last 90 days, so last week would still be there for recorded calls.",
+        "",
+        "S3 is used through AWS APIs too; deleting a bucket, for example, is recorded by default."
+      ],
+      "takeaway": "Changes to resources are recorded by default; reads of the data inside them are opt-in."
+    },
+    {
+      "id": "aws.cloudtrail.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An attacker who breaks into your production account may try to erase their tracks. Which setup best protects the audit record?",
+      "options": [
+        "Send the trail to a bucket in a separate, locked-down account",
+        "Keep the trail in the production account under a hidden name",
+        "Rely on CloudWatch alarms, as they store every API call",
+        "Turn off the trail at night, when attackers are most active"
+      ],
+      "answer": 0,
+      "explanation": "Someone who controls the production account may be able to delete what is stored in it. Records delivered to another account need a second set of permissions that the attacker does not have. The evidence survives the break-in.",
+      "wrongNotes": [
+        "",
+        "A hidden name is easily found by someone who can list the account's buckets.",
+        "Alarms react to a metric crossing a threshold; they are not a store of API calls.",
+        "This would remove the evidence exactly when it is most needed."
+      ],
+      "takeaway": "Don't keep the security tapes in the room being robbed."
+    }
+  ]
+}

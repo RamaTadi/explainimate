@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.returning-and-affected-rows",
+  "questions": [
+    {
+      "id": "sql.returning-and-affected-rows.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "The database generates `id` for each new order. What is the best way to get the id of the order you just inserted?",
+      "options": [
+        "Add `RETURNING id` to the `INSERT`",
+        "Run `SELECT MAX(id) FROM orders` straight after",
+        "Run `SELECT COUNT(*) FROM orders` straight after",
+        "Read it from the reply `INSERT 0 1`"
+      ],
+      "answer": 0,
+      "explanation": "`RETURNING id` sends back the id of the row this statement inserted, as part of the same statement. No other session can get in between, so the answer is always yours.",
+      "wrongNotes": [
+        "",
+        "Someone else may insert in between, and then you get their order's id.",
+        "Ids can have gaps, so the number of rows is not the newest id.",
+        "The 1 is the number of rows inserted, not the new id."
+      ],
+      "takeaway": "Don't guess the new id afterwards: ask the INSERT to hand it back."
+    },
+    {
+      "id": "sql.returning-and-affected-rows.mcq2",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "No order has id 999. What happens when you run `UPDATE orders SET amount = 0 WHERE id = 999;`?",
+      "options": [
+        "It fails with a \"row not found\" error",
+        "It creates order 999 with amount 0",
+        "It succeeds and changes 0 rows",
+        "It changes the row with the nearest id"
+      ],
+      "answer": 2,
+      "explanation": "UPDATE changes every row that matches the WHERE, and here that is none. The database reports `UPDATE 0` without complaint. Your code must check this count to know whether anything was changed.",
+      "wrongNotes": [
+        "Matching nothing is a normal result, not an error, which is why it is easy to miss.",
+        "UPDATE only changes rows that exist; adding a row needs INSERT.",
+        "",
+        "The condition must be true for a row to change, and no row matches."
+      ],
+      "takeaway": "No error doesn't mean it worked: check how many rows changed."
+    },
+    {
+      "id": "sql.returning-and-affected-rows.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A script should change one customer's order, and the database replies `UPDATE 4200`. What does this most likely tell you?",
+      "options": [
+        "The update took 4200 milliseconds to finish",
+        "The `WHERE` was too wide and changed many extra rows",
+        "The order with id 4200 was the one changed",
+        "The database checked 4200 rows and changed one"
+      ],
+      "answer": 1,
+      "explanation": "The number after `UPDATE` is how many rows were changed. If you expected 1 and see 4200, the condition matched far more than you meant, or was missing. Checking the count catches this early.",
+      "wrongNotes": [
+        "The number after UPDATE is a row count, not a time.",
+        "",
+        "The reply gives how many rows changed, never which ones; `RETURNING` shows which.",
+        "Rows that were only looked at are not counted, just the rows changed."
+      ],
+      "takeaway": "Know the count you expect: 0 means not found, thousands means the WHERE was too wide."
+    }
+  ]
+}

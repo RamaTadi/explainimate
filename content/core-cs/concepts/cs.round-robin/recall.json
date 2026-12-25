@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "round-robin",
+      "prompt": "How does round robin scheduling work, and what happens if the time quantum is too large or too small?",
+      "answer": "Round robin keeps the ready jobs in a first-in-first-out queue and gives the job at the front the CPU for at most one fixed slice of time, the time quantum (for example 2 ms). If the job finishes or blocks within its slice, the next job runs. If the slice runs out first, a timer interrupt takes the CPU away (preemption) and the job goes to the back of the queue with the work it has left. So every ready job gets a turn within roughly (number of jobs × quantum), which gives good response time and fairness: no job can hog the CPU. With jobs of 8, 2 and 1 ms and a 2 ms quantum, the jobs first run at 0, 2 and 4 ms instead of 0, 8 and 10 ms under first come first served. The quantum is the trade-off. If it is too large, longer than most jobs need, every job finishes inside its first slice and round robin behaves exactly like first come first served, convoy effect included. If it is too small, the CPU spends a large share of its time on context switches (saving one job's state and loading the next) instead of real work: with an illustrative switch cost of 0.1 ms, a 0.1 ms quantum wastes half the CPU. A good quantum is long enough that most short interactive bursts finish within one slice, yet short enough that waiting jobs get a turn quickly."
+    }
+  ]
+}

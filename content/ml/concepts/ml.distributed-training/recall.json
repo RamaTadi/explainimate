@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "train-on-many-gpus",
+      "prompt": "How do you train a neural network on many GPUs? Explain data parallelism, how it differs from model parallelism, and what mixed precision adds.",
+      "answer": "In data parallelism every GPU holds a full copy of the model with identical weights. Each step the mini-batch is split across the GPUs; each runs the forward and backward pass on its slice and computes its own gradient. An all-reduce operation, in which every GPU contributes its gradient and receives the combined result, gives every GPU the average gradient, and each applies the same update, so the copies stay identical. This is equivalent to training on one GPU with the full batch, but faster; the cost is communicating gradients every step, and the larger total batch may require retuning the learning rate. Model parallelism instead splits the model itself across GPUs (different layers or parts of layers), passing activations between them; it is needed when the model does not fit in one GPU's memory, is harder to keep efficient, and is often combined with data parallelism for very large models. Mixed precision does most computation in 16-bit floating point, which halves memory and is much faster on modern GPUs, while keeping a 32-bit master copy of the weights for the updates so small updates are not lost, and using loss scaling (multiply the loss before backpropagation, divide the gradients after) so small gradients do not underflow to zero in 16 bits."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.dag",
+  "questions": [
+    {
+      "id": "de.dag.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A DAG has `[a, b] >> c`. Nothing comes before `a` and `b`. What does the orchestrator do?",
+      "options": [
+        "Starts `a`, then `b`, then `c`, in the order written",
+        "Starts `a` and `b` together, then `c` when the first ends",
+        "Starts `a` and `b` together, then `c` when both succeed",
+        "Starts `a`, `b` and `c` together, as they share one line"
+      ],
+      "answer": 2,
+      "explanation": "The orchestrator keeps starting every task whose upstream tasks have all succeeded. `a` and `b` have none, so both can start at once. `c` has two arrows pointing to it, so it waits for both. You never ask for parallel runs; they follow from missing arrows.",
+      "wrongNotes": [
+        "The list order is not a dependency; without an arrow between them, neither waits.",
+        "Both have an arrow into `c`, so `c` needs both to succeed.",
+        "",
+        "The `>>` is an arrow, and it makes `c` wait."
+      ],
+      "takeaway": "No arrow between two tasks means they can run side by side."
+    },
+    {
+      "id": "de.dag.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Someone adds an arrow so that a DAG now contains `a >> b >> c >> a`. Why is it refused?",
+      "options": [
+        "Each task waits for another, so none can ever start",
+        "Task `a` would run twice, so its data would double",
+        "Three tasks in a row are too long for one DAG",
+        "The tasks would repeat forever and never stop"
+      ],
+      "answer": 0,
+      "explanation": "An arrow means 'start only after this has succeeded'. `a` waits for `c`, `c` waits for `b`, and `b` waits for `a`. No task is free to go first, so there is no valid order. This is why the graph must be acyclic: without loops.",
+      "wrongNotes": [
+        "",
+        "It would not even run once, because `a` waits for `c`.",
+        "Long chains are fine; the trouble is that this one closes into a loop.",
+        "A loop looks like endless repetition, but here an arrow means wait, so nothing begins."
+      ],
+      "takeaway": "In a loop, everyone holds the door for someone else and nobody walks through."
+    },
+    {
+      "id": "de.dag.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A pipeline must run every day. How should the repetition be set up?",
+      "options": [
+        "Add an arrow from the last task back to the first one",
+        "Give the DAG a daily schedule, so each day gets a new run",
+        "Copy the tasks once for each day into one long DAG",
+        "Let the last task sleep for a day, then call the first"
+      ],
+      "answer": 1,
+      "explanation": "The graph describes one pass through the work, from start to end. Repeating is a matter for the schedule: the orchestrator creates a new run of the whole DAG each day. Each run has its own states and can be retried by itself.",
+      "wrongNotes": [
+        "This makes a cycle, and an orchestrator refuses to load it.",
+        "",
+        "It avoids a cycle but never ends, and each day would depend on the one before.",
+        "This hides a loop inside a task, where the orchestrator cannot see or manage it."
+      ],
+      "takeaway": "Don't loop inside the graph; run the graph again."
+    }
+  ]
+}

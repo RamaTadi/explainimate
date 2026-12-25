@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.firewalls-and-vpn",
+  "questions": [
+    {
+      "id": "cs.firewalls-and-vpn.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A firewall has these rules, checked in order:\n```\n1  allow TCP port 443 from anywhere\n2  allow TCP port 22 from the office\n3  deny  everything else\n```\nA stranger on the internet tries TCP port 22. What happens?",
+      "options": [
+        "Rule 2 allows it, as the port number matches",
+        "Rule 3 blocks it, as the source is not the office",
+        "Rule 1 allows it, as it accepts any source",
+        "Nothing blocks it, as no rule names strangers"
+      ],
+      "answer": 1,
+      "explanation": "Rules are checked from top to bottom and the first match decides. Rule 1 fails on the port and rule 2 fails on the source address. Rule 3 matches everything, so the packet is dropped.",
+      "wrongNotes": [
+        "A rule must match on every part it names, and the source address here is not the office.",
+        "",
+        "Rule 1 accepts any source only for port 443, and this packet is for port 22.",
+        "The last rule catches whatever was not explicitly allowed, so strangers need no rule of their own."
+      ],
+      "takeaway": "First match wins, and whatever nobody allowed is denied."
+    },
+    {
+      "id": "cs.firewalls-and-vpn.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You use a VPN on café Wi-Fi. What can the café's network see?",
+      "options": [
+        "The names of the sites, but not the pages",
+        "Nothing, not even that traffic is being sent",
+        "All traffic as normal, but not your laptop's address",
+        "Scrambled traffic going to the VPN server"
+      ],
+      "answer": 3,
+      "explanation": "A VPN wraps every packet inside an encrypted packet addressed to the VPN server, which is called a tunnel. The café sees only that outer packet. The VPN server unwraps it and sends it on, so the sites see the VPN server's address.",
+      "wrongNotes": [
+        "With a VPN the packets naming those sites are sealed inside encrypted ones, so the café cannot see them.",
+        "The packets still cross the café's network; only their content and real destination are hidden.",
+        "The café's network gave your laptop its address; what the VPN hides from it is where the traffic goes.",
+        ""
+      ],
+      "takeaway": "On a VPN, the local network sees one sealed pipe to one address."
+    },
+    {
+      "id": "cs.firewalls-and-vpn.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A user sets a plain proxy in the browser. Another turns on a VPN. What is the key difference?",
+      "options": [
+        "The proxy covers one app; the VPN encrypts all device traffic",
+        "The proxy encrypts all traffic; the VPN only forwards it",
+        "The proxy blocks bad packets; the VPN allows all of them",
+        "The proxy hides your address; the VPN shows it to sites"
+      ],
+      "answer": 0,
+      "explanation": "A proxy forwards requests for one application, such as the browser. A VPN works at the network level, so every program's packets go through it, and it encrypts them on the way to the VPN server. Other apps on the first user's device still connect directly.",
+      "wrongNotes": [
+        "",
+        "This is reversed: the VPN encrypts, while a proxy does not by itself encrypt anything.",
+        "Deciding which packets may pass is a firewall's job, not a proxy's.",
+        "Sites reached through a VPN see the VPN server's address, not yours."
+      ],
+      "takeaway": "Proxy: one app's messenger. VPN: a sealed tunnel for the whole device."
+    },
+    {
+      "id": "cs.firewalls-and-vpn.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An admin reorders a firewall's list so that \"deny everything else\" comes first, above \"allow TCP 443 from anywhere\". What happens to the public website?",
+      "options": [
+        "It keeps working, as allow rules beat deny rules",
+        "It keeps working, as the more specific rule wins",
+        "It becomes unreachable, as the deny rule matches first",
+        "It becomes slower, as every packet is checked twice"
+      ],
+      "answer": 2,
+      "explanation": "The list is read from top to bottom, and the first matching rule decides. \"Everything\" matches every packet, so the rule for port 443 is never reached. That is why the catch-all deny belongs at the bottom, as a safety net.",
+      "wrongNotes": [
+        "Allow has no special priority; position in the list decides.",
+        "This kind of firewall stops at the first match and does not look for a more specific one.",
+        "",
+        "Checking ends at the first match, so each packet meets only the deny rule."
+      ],
+      "takeaway": "Put the catch-all deny last, or it catches everything."
+    }
+  ]
+}

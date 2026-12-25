@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.strong-vs-eventual-consistency",
+  "questions": [
+    {
+      "id": "sd.strong-vs-eventual-consistency.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Which piece of data most needs strong consistency?",
+      "options": [
+        "The number of seats left on a flight that is almost full",
+        "The number of likes on a post that is very popular",
+        "The list of customer reviews shown on a product page",
+        "The view counter on a video that is watched a lot"
+      ],
+      "answer": 0,
+      "explanation": "Ask what happens if someone acts on an old value. A stale seat count can sell the same seat twice, which does real damage. A slightly old like count, review list or view count harms nobody.",
+      "wrongNotes": [
+        "",
+        "Popular does not mean critical: seeing 10 instead of 11 likes harms nobody.",
+        "A review that appears a moment late causes no wrong decision or loss.",
+        "It changes often, but a count that is briefly behind does no damage."
+      ],
+      "takeaway": "Ask: what breaks if this value is a few seconds old?"
+    },
+    {
+      "id": "sd.strong-vs-eventual-consistency.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A system with strong consistency writes to a primary and waits for all its replicas. One replica becomes unreachable. What may happen to new writes?",
+      "options": [
+        "They are confirmed, and the replica catches up later",
+        "They go through faster, with one copy fewer to wait for",
+        "They may be refused, to avoid a stale read later",
+        "They are saved on the replicas but not on the primary"
+      ],
+      "answer": 2,
+      "explanation": "A strongly consistent write is confirmed only once the copies have it. If one copy cannot be reached, confirming would allow a later read from it to return old data. So the system may refuse the write, giving up some availability.",
+      "wrongNotes": [
+        "This is eventual consistency, which accepts short periods of stale reads.",
+        "Skipping the copy would break the promise that every read sees the latest write.",
+        "",
+        "The primary takes the write first and passes it on to the replicas."
+      ],
+      "takeaway": "Strong consistency would rather say no than say something old."
+    },
+    {
+      "id": "sd.strong-vs-eventual-consistency.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A post's likes go from 10 to 11 on the primary, and the write is confirmed at once. A moment later one reader sees 11 and another sees 10. What does this show?",
+      "options": [
+        "Strong consistency, as the primary has the right value",
+        "Eventual consistency, as one replica has not caught up yet",
+        "A lost write, as one of the copies never got the change",
+        "A failed write, as confirmed writes must be on every copy"
+      ],
+      "answer": 1,
+      "explanation": "The write was confirmed before the replicas had it. The two readers were answered by different copies, one updated and one still behind. Under strong consistency the confirmation would have waited, so both readers would see 11.",
+      "wrongNotes": [
+        "Strong consistency is about what every read returns, not only what the primary holds.",
+        "",
+        "The change is only delayed; the lagging copy will reach 11 soon.",
+        "This is the rule for strong consistency; with eventual consistency confirming early is normal."
+      ],
+      "takeaway": "Two readers, two answers: they asked copies that were not yet in step."
+    }
+  ]
+}

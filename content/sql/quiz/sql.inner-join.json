@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.inner-join",
+  "questions": [
+    {
+      "id": "sql.inner-join.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Asha has 2 orders, Ben and Chen have 1 each, and Dana has none. How many rows does `customers INNER JOIN orders` on the customer id return?",
+      "options": [
+        "4",
+        "5",
+        "3",
+        "16"
+      ],
+      "answer": 0,
+      "explanation": "Each matching pair of a customer and an order becomes one row. Asha gives two rows, Ben and Chen one each. Dana matches nothing, so she gives none.",
+      "wrongNotes": [
+        "",
+        "This keeps Dana with empty order columns, which is what a `LEFT JOIN` does.",
+        "This counts each customer who ordered once, but Asha forms two pairs.",
+        "This counts every possible pairing, but only pairs where `ON` is true are kept."
+      ],
+      "takeaway": "An inner join counts matching pairs, not customers."
+    },
+    {
+      "id": "sql.inner-join.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "What decides whether a pair of rows appears in the result of an inner join?",
+      "options": [
+        "Whether both rows sit in the same position in their tables",
+        "Whether both tables share a column with the same name",
+        "Whether the `ON` condition is true for that pair",
+        "Whether it is the first match found for the left row"
+      ],
+      "answer": 2,
+      "explanation": "You can picture the database testing each customer row against each order row. If `ON` is true, the pair becomes a result row; if not, it is thrown away. The order of the tables does not change which pairs pass.",
+      "wrongNotes": [
+        "Joins never match by position; rows in a table have no fixed order.",
+        "Column names can differ; the condition says what to compare, such as `o.customer_id = c.id`.",
+        "",
+        "Every match is kept, which is why a customer with two orders appears twice."
+      ],
+      "takeaway": "Picture every possible pair, then let ON be the doorman."
+    },
+    {
+      "id": "sql.inner-join.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A report built with `customers JOIN orders` should list every customer, but Dana is missing. There was no error. Why?",
+      "options": [
+        "Dana's row has an error, and `JOIN` skips rows it cannot read",
+        "Dana has no orders, and plain `JOIN` keeps only matched rows",
+        "Plain `JOIN` keeps all left rows, so Dana must have been deleted",
+        "Dana comes last, and `JOIN` stops at the end of `orders`"
+      ],
+      "answer": 1,
+      "explanation": "`JOIN` on its own means `INNER JOIN`, which returns only pairs that match. No order has Dana's id, so none of her pairs passes the `ON` test. Leaving her out is correct behaviour, so no error is raised.",
+      "wrongNotes": [
+        "Joins do not skip faulty rows; hers is fine but has no partner.",
+        "",
+        "Keeping all left rows is what `LEFT JOIN` does; plain `JOIN` means `INNER JOIN`.",
+        "The join considers all pairs and does not walk through both tables in step."
+      ],
+      "takeaway": "No partner, no row, and no warning."
+    },
+    {
+      "id": "sql.inner-join.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "What changes in the rows returned if you write `orders JOIN customers` instead of `customers JOIN orders`, with the same `ON` condition and selected columns?",
+      "options": [
+        "Customers without orders now appear in the result",
+        "Orders without a customer now appear in the result",
+        "Each customer now appears only once in the result",
+        "Nothing, since the same pairs still match"
+      ],
+      "answer": 3,
+      "explanation": "An inner join keeps the pairs for which `ON` is true. Whether you call a pair \"customer and order\" or \"order and customer\", it is the same pair. The table order matters for `LEFT JOIN`, where one side is protected.",
+      "wrongNotes": [
+        "Swapping an inner join never adds unmatched rows; that needs an outer join.",
+        "Both sides of an inner join need a partner, whichever table is written first.",
+        "A customer with two orders still forms two pairs, so two rows remain.",
+        ""
+      ],
+      "takeaway": "An inner join is a handshake: it doesn't matter who reaches out first."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.replication-basics",
+  "questions": [
+    {
+      "id": "sql.replication-basics.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A user changes their city, the page reloads, and the old city is shown. A few seconds later it is correct. The app reads from replicas. What happened?",
+      "options": [
+        "The primary had not yet saved the change",
+        "The replica rejected the change and tried again",
+        "The update was undone, then run a second time",
+        "The replica had not yet received the change"
+      ],
+      "answer": 3,
+      "explanation": "With asynchronous replication, the primary confirms a commit without waiting for the replicas. For a short time a replica is behind, which is called replication lag. Reading from the primary just after a user's own write avoids this.",
+      "wrongNotes": [
+        "The write was already committed; it is the copy that was behind.",
+        "Replicas replay the primary's changes in order; they do not judge them.",
+        "Nothing was undone; the read simply went to a server that was a moment behind.",
+        ""
+      ],
+      "takeaway": "A replica may be a moment behind, so read your own fresh writes from the primary."
+    },
+    {
+      "id": "sql.replication-basics.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A site's database is overloaded with reads. It has one primary and no replicas. How do replicas help?",
+      "options": [
+        "Writes can be spread over several servers",
+        "Reads can be spread over several servers",
+        "Each server holds fewer rows, so scans are shorter",
+        "Queries need fewer indexes, as copies are quicker"
+      ],
+      "answer": 1,
+      "explanation": "Each replica holds the same data as the primary, so it can answer read queries too. Adding replicas adds capacity for reads. Writes do not scale this way, because one server accepts them all.",
+      "wrongNotes": [
+        "All writes still go to the one primary, so replicas do not add write capacity.",
+        "",
+        "That is sharding; every replica holds a full copy of the data.",
+        "A replica runs the same queries on the same data and needs indexes just as much."
+      ],
+      "takeaway": "Replicas multiply your readers, not your writers."
+    },
+    {
+      "id": "sql.replication-basics.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Someone runs `DELETE FROM orders` on the primary by mistake. Why don't the replicas save you?",
+      "options": [
+        "They only keep the most recent rows",
+        "They cannot be read until the primary fails",
+        "They copy the delete within moments",
+        "They store the change log but not the rows"
+      ],
+      "answer": 2,
+      "explanation": "A replica's job is to follow the primary, and it cannot tell a mistake from a normal change. The delete is streamed and applied like any other. A backup is a separate copy from an earlier time, and that is what you need here.",
+      "wrongNotes": [
+        "Replicas hold all the data, not just the recent part.",
+        "Replicas serve reads all the time; the trouble is that their data is gone too.",
+        "",
+        "They replay the log into real tables, which is how they lost the rows."
+      ],
+      "takeaway": "Replication copies your mistakes too, so you still need backups."
+    },
+    {
+      "id": "sql.replication-basics.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "What do you gain and lose by switching from asynchronous to synchronous replication?",
+      "options": [
+        "A confirmed copy of each commit, but slower writes",
+        "Faster writes, but replicas fall further behind",
+        "More write capacity, but reads must use the primary",
+        "Protection from bad deletes, but more storage used"
+      ],
+      "answer": 0,
+      "explanation": "In synchronous mode, a commit waits until a replica confirms that it has the change. If the primary then dies, that change is safe on the replica. The price is that every write waits for another server.",
+      "wrongNotes": [
+        "",
+        "This is the wrong way round: waiting for a replica slows writes and removes its gap.",
+        "The primary still takes every write, and replicas can still serve reads.",
+        "A bad delete is copied in either mode; only a backup protects you from it."
+      ],
+      "takeaway": "Synchronous means \"wait until the copy says got it\": safer, but slower."
+    }
+  ]
+}

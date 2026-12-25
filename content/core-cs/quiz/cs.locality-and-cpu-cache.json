@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.locality-and-cpu-cache",
+  "questions": [
+    {
+      "id": "cs.locality-and-cpu-cache.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A loop adds each element of an array to a running `total`. Which kind of locality does the repeated use of `total` show?",
+      "options": [
+        "Spatial: data next to it is used soon",
+        "Temporal: data is used in the order it is stored",
+        "Temporal: the same data is used again soon",
+        "Spatial: the data takes up little space"
+      ],
+      "answer": 2,
+      "explanation": "Temporal locality means that what you used recently, you will probably use again soon. `total` is read and written on every step, so it stays in the cache. The array elements show the other kind, spatial, because each step uses the next neighbour.",
+      "wrongNotes": [
+        "That describes the array elements, which are visited one neighbour after another, not `total`.",
+        "Following storage order is about nearby places, which is spatial locality.",
+        "",
+        "\"Spatial\" refers to being close in memory, not to being small."
+      ],
+      "takeaway": "Temporal: same thing again. Spatial: the thing next door."
+    },
+    {
+      "id": "cs.locality-and-cpu-cache.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A big 2D array is stored row after row. Why is summing it column by column much slower than row by row?",
+      "options": [
+        "It uses each element twice, so it loads them twice",
+        "It must first rearrange the array into columns",
+        "It performs more additions than the row version does",
+        "Almost every step lands on a different cache line"
+      ],
+      "answer": 3,
+      "explanation": "The cache loads a whole line of neighbouring values on a miss. Row by row uses all of them, so one miss is followed by several hits. Column by column jumps to another line each time, and in a big array the old lines are thrown out before their neighbours are needed.",
+      "wrongNotes": [
+        "Each element is used once either way; what differs is the order of the visits.",
+        "Nothing is rearranged; the loop just jumps a whole row ahead at every step.",
+        "Both loops visit every element exactly once, so the arithmetic is the same.",
+        ""
+      ],
+      "takeaway": "Walk memory in the order it is stored, and use the whole line you paid for."
+    },
+    {
+      "id": "cs.locality-and-cpu-cache.mcq3",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "The CPU needs one number that is not in the cache. What gets loaded from RAM?",
+      "options": [
+        "That number and a small block of its neighbours",
+        "That number and the values used just before it",
+        "Only that number, to keep the cache free",
+        "The whole array that the number belongs to"
+      ],
+      "answer": 0,
+      "explanation": "Data moves into the cache in cache lines, small blocks of neighbouring bytes. Programs often use the next element soon, so the neighbours are likely to turn into hits. This is how caches exploit spatial locality.",
+      "wrongNotes": [
+        "",
+        "The block is chosen by position in memory, not by what was used recently.",
+        "Loading single values would throw away the benefit of nearby data being used next.",
+        "The cache works in small fixed-size lines and does not know what an array is."
+      ],
+      "takeaway": "One miss brings the whole neighbourhood along."
+    },
+    {
+      "id": "cs.locality-and-cpu-cache.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A Python programmer sums a list of lists row by row and column by column, and sees little difference. What explains it?",
+      "options": [
+        "Python stores its lists of lists column after column",
+        "The lists hold references to objects scattered in memory",
+        "Python programs run without using the CPU's cache",
+        "Python swaps the loops so both visit rows first"
+      ],
+      "answer": 1,
+      "explanation": "The row-order advantage comes from values sitting next to each other in memory. A Python list stores references, and the number objects they point to may be anywhere. NumPy arrays, C and Java keep numbers side by side, so there the effect is clear.",
+      "wrongNotes": [
+        "If that were true, the column loop would clearly win; the real point is that the values are not stored side by side.",
+        "",
+        "The cache is hardware that serves every program; the data layout just gives it less to exploit.",
+        "The loops run in the order written; it is the scattered data that weakens the effect."
+      ],
+      "takeaway": "No neighbours in memory, no neighbour bonus from the cache."
+    }
+  ]
+}

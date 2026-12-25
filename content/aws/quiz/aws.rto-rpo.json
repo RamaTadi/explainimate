@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.rto-rpo",
+  "questions": [
+    {
+      "id": "aws.rto-rpo.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "The last backup was at 04:00, the disaster hit at 06:00, and the app was back at 09:00. How much data and time were lost?",
+      "options": [
+        "3 hours of data and 2 hours of downtime",
+        "5 hours of data and 3 hours of downtime",
+        "2 hours of data and 3 hours of downtime",
+        "2 hours of data and 5 hours of downtime"
+      ],
+      "answer": 2,
+      "explanation": "Data loss is measured back from the disaster to the last good copy: 04:00 to 06:00. Downtime is measured forward from the disaster until users are served: 06:00 to 09:00. RPO limits the first and RTO limits the second.",
+      "wrongNotes": [
+        "This swaps them: data loss looks back to the backup, downtime looks forward to recovery.",
+        "Data loss stops at the disaster; nothing new was being created while the app was down.",
+        "",
+        "The app was still running from 04:00 to 06:00, so that is not downtime."
+      ],
+      "takeaway": "RPO looks back to the last copy; RTO looks forward to recovery."
+    },
+    {
+      "id": "aws.rto-rpo.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A team takes snapshots every 5 minutes, but restoring one takes 6 hours. The business says downtime is too long. What should they improve?",
+      "options": [
+        "The snapshot rate, for example to one every minute",
+        "The recovery speed, for example with a running standby",
+        "The snapshot age, for example by keeping them for longer",
+        "The recovery point, for example by lowering the target"
+      ],
+      "answer": 1,
+      "explanation": "Copy frequency drives RPO, how much data you lose. Recovery speed drives RTO, how long you are down. Here little data is lost, but recovery is slow, so automate it or keep a copy already running.",
+      "wrongNotes": [
+        "More frequent copies reduce lost data, but the restore still takes 6 hours.",
+        "",
+        "Keeping old copies does not make a restore any faster.",
+        "The point is about lost data, and a target alone does not change the system."
+      ],
+      "takeaway": "Copy more often to lose less; recover faster to be down less."
+    },
+    {
+      "id": "aws.rto-rpo.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A monthly report system can lose a day of data and be down for a day. An engineer proposes live copies in two regions. What is the best response?",
+      "options": [
+        "Approve it, as lower RTO and RPO are always better",
+        "Approve it, as every system must have equal targets",
+        "Use no backups at all, as a day of loss is allowed",
+        "Use daily backups, as they meet the targets for less"
+      ],
+      "answer": 3,
+      "explanation": "The business sets the targets from what loss and downtime would cost. You then choose the cheapest design that meets them. Daily backups fit here, while live copies in two regions pay for protection nobody asked for.",
+      "wrongNotes": [
+        "Smaller numbers cost more, and here nobody needs them.",
+        "Targets are set per system, by what loss and downtime would cost.",
+        "Losing up to a day still needs a copy that is at most a day old.",
+        ""
+      ],
+      "takeaway": "Don't chase zero; buy the cheapest design that meets the target."
+    }
+  ]
+}

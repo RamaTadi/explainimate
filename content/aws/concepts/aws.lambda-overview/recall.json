@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lambda-vs-ec2",
+      "prompt": "What is AWS Lambda, how is it billed, and when would you choose EC2 instead?",
+      "answer": "Lambda is AWS's serverless compute service: you upload a function (a handler plus its code and libraries), choose a memory size, and attach an execution role, an IAM role that grants the function its permissions. The function runs only when an event invokes it, such as an HTTP request through API Gateway, a file landing in S3 or a message on a queue. AWS creates execution environments to run it, reuses them for later calls, and runs more copies side by side when requests overlap (one request per environment at a time), so it scales from zero to many without any servers for you to manage. Billing is per request plus duration, measured in milliseconds and multiplied by the memory configured (CPU grows with memory); when nothing calls it, there is no compute charge. Limits shape the choice: one invocation can run at most 15 minutes, the function should be stateless because environments come and go, and the first call into a new environment is slower (a cold start). Choose Lambda for event-driven, spiky or low-traffic work, glue code and short tasks. Choose EC2 for long-running processes, steady high traffic where an always-busy server is cheaper than per-millisecond billing, workloads needing special hardware or full control of the operating system, or software that must keep state in memory."
+    }
+  ]
+}

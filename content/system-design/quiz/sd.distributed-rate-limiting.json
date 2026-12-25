@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.distributed-rate-limiting",
+  "questions": [
+    {
+      "id": "sd.distributed-rate-limiting.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "The limit is 10 requests per minute per user. Each of 4 servers counts in its own memory, and a load balancer spreads requests evenly. How many requests can one user really make per minute?",
+      "options": [
+        "Exactly 10",
+        "About 40",
+        "About 2 or 3",
+        "There is no limit"
+      ],
+      "answer": 1,
+      "explanation": "Each server sees only its own share of the user's requests and allows up to 10 of them. No server knows what the others have counted. With 4 servers the real limit is 4 times 10, and it loosens further with every server added.",
+      "wrongNotes": [
+        "That would need one shared count; separate counters don't add up across servers.",
+        "",
+        "Dividing 10 by 4 would only happen if each server were given a smaller limit, but each one allows the full 10.",
+        "Each server does still enforce its own 10, so the total is larger but not endless."
+      ],
+      "takeaway": "N private counters give N times the limit."
+    },
+    {
+      "id": "sd.distributed-rate-limiting.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Servers share one counter. The code reads the count, checks it is below 10, then writes back count + 1. The count is 9, and two servers handle requests at the same moment. What goes wrong?",
+      "options": [
+        "Both read 9 and reject, so only 9 requests get through",
+        "The second write fails, since the store locks the key",
+        "The count jumps to 11, so later requests are blocked",
+        "Both read 9 and allow, so 11 requests get through"
+      ],
+      "answer": 3,
+      "explanation": "Between one server's read and its write, the other server can read the same old value. Both see 9 and both allow. An atomic increment does read, add and write as one indivisible step, so one server gets 10 and the other gets 11.",
+      "wrongNotes": [
+        "Nine is below the limit, so each server allows its request.",
+        "A plain read followed by a plain write takes no lock, so both writes succeed.",
+        "Both servers write back 10, so the store doesn't even record that an extra request passed.",
+        ""
+      ],
+      "takeaway": "Read-then-write is two steps, and a rival can slip in between."
+    },
+    {
+      "id": "sd.distributed-rate-limiting.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "The shared counter store goes down. The team would rather risk overload than turn away good users. What should the limiter do, and what is this called?",
+      "options": [
+        "Allow requests: fail open",
+        "Reject requests: fail closed",
+        "Reject requests: fail open",
+        "Allow requests: fail closed"
+      ],
+      "answer": 0,
+      "explanation": "With no counts available, the limiter has to pick a side. Failing open lets traffic through, so users are served, but the servers are unprotected for a while. Failing closed rejects traffic, which protects servers but looks like an outage to users.",
+      "wrongNotes": [
+        "",
+        "This protects the servers, but it turns away good users, which is what the team wants to avoid.",
+        "\"Open\" describes the gate being left open, so requests pass through.",
+        "The action matches the goal but the name doesn't; \"closed\" means the gate is shut."
+      ],
+      "takeaway": "Open gate: users get in, and so does the risk. Closed gate: safe but empty."
+    }
+  ]
+}

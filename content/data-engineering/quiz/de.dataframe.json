@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.dataframe",
+  "questions": [
+    {
+      "id": "de.dataframe.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "How does a Spark DataFrame differ from a pandas table?",
+      "options": [
+        "Its rows are split across many machines",
+        "Its columns have no names or types",
+        "It can only be changed with SQL",
+        "It must fit in your program's memory"
+      ],
+      "answer": 0,
+      "explanation": "A Spark DataFrame's rows are cut into partitions held by executors, the worker processes. Each executor works on its own partitions in parallel. A pandas table sits entirely in one program's memory.",
+      "wrongNotes": [
+        "",
+        "A Spark DataFrame always has a schema, which lists every column's name and type.",
+        "SQL is one choice; methods such as `filter` and `select` do the same work.",
+        "That limit applies to pandas, and avoiding it is a main reason to use Spark."
+      ],
+      "takeaway": "pandas: a table in your hands. Spark: a table spread over a team."
+    },
+    {
+      "id": "de.dataframe.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "One developer writes `df.filter(df.amount > 100).select(\"city\")`. Another writes `SELECT city FROM orders WHERE amount > 100` in Spark SQL. How do they compare in speed?",
+      "options": [
+        "SQL is faster, as Spark is a database inside",
+        "The methods are faster, as they skip SQL parsing",
+        "About the same, as both become the same plan",
+        "The methods are slower, as Python handles each row"
+      ],
+      "answer": 2,
+      "explanation": "Both versions only describe what you want. Spark turns each description into the same plan and runs that plan. So choose the one that reads better, and mix them freely.",
+      "wrongNotes": [
+        "Spark is a processing engine, and SQL is only one way to describe the work to it.",
+        "Parsing is a tiny step before the job; both versions run the same plan on the data.",
+        "",
+        "These methods only describe the steps; the executors do the row work without your Python program looping."
+      ],
+      "takeaway": "Two ways to say it, one plan to run it."
+    },
+    {
+      "id": "de.dataframe.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A Parquet table has 80 columns. A Spark job uses only `city` and `amount`. Why can Spark avoid reading the other 78?",
+      "options": [
+        "Executors drop unused columns after loading them all",
+        "The schema tells it which columns exist and are needed",
+        "Each partition holds only two of the columns",
+        "You must first delete the unused columns from the file"
+      ],
+      "answer": 1,
+      "explanation": "A DataFrame has named, typed columns, so Spark knows the shape of the data before running anything. It looks at which columns the steps use and asks the file for only those. That saves most of the reading.",
+      "wrongNotes": [
+        "Dropping them later would still pay for reading them; Spark plans ahead so they are never read.",
+        "",
+        "Partitions split the table by rows, so every partition still covers all the columns.",
+        "No change to the file is needed; Spark simply chooses what to read."
+      ],
+      "takeaway": "Because Spark knows your columns, it can skip the ones you never mention."
+    }
+  ]
+}

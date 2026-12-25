@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-flash-attention-faster",
+      "prompt": "FlashAttention gives exactly the same output as standard attention and does the same number of multiplications. Why is it faster and why does it use less memory?",
+      "answer": "A GPU has a small, very fast on-chip memory (SRAM) and a large but much slower main memory (HBM, high-bandwidth memory). For attention, the arithmetic is cheap compared with moving data between them, so attention is limited by memory traffic. Standard attention computes the full n × n score grid, writes it to main memory, reads it back to apply the row-wise softmax, writes the weights, then reads them again to blend the values: several trips of an n²-sized object through slow memory, plus n² memory to hold it. FlashAttention splits the queries, keys and values into blocks (tiles) small enough to fit on-chip. For each tile it computes the scores in fast memory, uses them immediately and throws them away. The obstacle is that softmax needs the whole row's total; FlashAttention keeps, per row, a running sum of e^score and a running weighted sum of values, updating them tile by tile (with a running maximum for numerical safety) and dividing at the end, which gives exactly the same result. The full n × n grid is never stored, so memory grows linearly with length, and main memory is touched far less, so it runs faster. Compute is still n², so it does not change the quadratic cost; it makes long context practical by removing the memory bottleneck."
+    }
+  ]
+}

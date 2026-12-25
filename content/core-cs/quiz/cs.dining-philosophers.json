@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.dining-philosophers",
+  "questions": [
+    {
+      "id": "cs.dining-philosophers.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Five philosophers each pick up their left fork at the same moment, then reach for the right one. What happens?",
+      "options": [
+        "One gets both forks, as there are five",
+        "All wait forever, as every fork is held",
+        "All of them eat, but one after the other",
+        "They swap forks until each one has two"
+      ],
+      "answer": 1,
+      "explanation": "Each philosopher holds one fork and waits for the one that a neighbour holds. The waiting goes all the way around the table, so it is a circular wait. In code, the philosophers are threads and the forks are locks.",
+      "wrongNotes": [
+        "All five forks are already held, one by each philosopher, so none is left.",
+        "",
+        "Nobody puts a fork down before eating, so nobody can go first.",
+        "No one gives up a fork that they hold; that is the reason they are stuck."
+      ],
+      "takeaway": "Everyone holding one fork means nobody eating."
+    },
+    {
+      "id": "cs.dining-philosophers.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "The rule becomes: always pick up the lower-numbered fork first. Why does this stop the deadlock?",
+      "options": [
+        "The last philosopher reaches the other way round",
+        "Every philosopher now needs only one fork to eat",
+        "Every philosopher now takes turns in number order",
+        "The last philosopher is no longer allowed to eat"
+      ],
+      "answer": 0,
+      "explanation": "Four philosophers behave as before, but the one between fork 4 and fork 0 now takes fork 0 first. That one competes for fork 0 while holding nothing, so fork 4 can stay free for a neighbour. The ring of waiting can never close.",
+      "wrongNotes": [
+        "",
+        "Each still needs both; only the order of picking up has changed.",
+        "No turns are set; they still act whenever they are hungry.",
+        "That philosopher eats as well, but starts with fork 0 instead of fork 4."
+      ],
+      "takeaway": "One person reaching the other way breaks the circle."
+    },
+    {
+      "id": "cs.dining-philosophers.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A waiter lets at most four of the five philosophers reach for forks at once. Why is four enough to prevent deadlock?",
+      "options": [
+        "With four forks in use, the fifth is kept spare",
+        "With four people, nobody has any neighbours",
+        "With five forks, one of the four must get two",
+        "With four permits, each fork can be shared"
+      ],
+      "answer": 2,
+      "explanation": "Even if all four grab one fork, a fifth fork remains. It lies next to one of them, who can then eat and put both forks down. In code, the waiter is a semaphore, a counter of permits, set to four.",
+      "wrongNotes": [
+        "No fork is set aside; the extra fork goes to one of the four philosophers.",
+        "They still sit next to each other and still share forks.",
+        "",
+        "A fork still has one user at a time; the permits limit people, not forks."
+      ],
+      "takeaway": "One fewer person than forks means someone can always eat."
+    },
+    {
+      "id": "cs.dining-philosophers.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "After adding fork ordering, there is no deadlock, but one philosopher hardly ever eats. What does this show?",
+      "options": [
+        "The fork ordering failed, and the cycle is back",
+        "The forks were numbered from the wrong place",
+        "The philosopher is holding a fork while waiting",
+        "No deadlock does not mean the sharing is fair"
+      ],
+      "answer": 3,
+      "explanation": "Preventing deadlock promises that someone can always make progress. It does not promise that each one gets a turn. An unlucky thread can keep losing the race, which is called starvation, and curing it needs a scheme that also takes turns.",
+      "wrongNotes": [
+        "In a deadlock nobody would eat, but here the others go on eating.",
+        "Any fixed numbering prevents the cycle, and none of them promises fair turns.",
+        "That can happen under this rule, but the wait ends, because no cycle can form.",
+        ""
+      ],
+      "takeaway": "Deadlock: nobody eats. Starvation: somebody never gets a turn."
+    }
+  ]
+}

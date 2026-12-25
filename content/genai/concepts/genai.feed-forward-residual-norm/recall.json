@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ffn-residual-norm",
+      "prompt": "Besides attention, what is in a transformer block? Explain what the feed-forward layer does, what the residual connection is for, and what layer norm does.",
+      "answer": "**Feed-forward network (FFN):** a two-layer MLP applied to **each token's vector independently** with the same weights: expand to a wider hidden size (often about 4×), apply a non-linearity (ReLU/GELU-style), project back to the model width. Attention moves information between tokens; the FFN transforms each token using what it gathered, and it holds most of the model's parameters and much of its learned knowledge. **Residual connection:** each sublayer's output is added to its input, x + f(x), so the sublayer only learns a change; if it has nothing to add it can output near zero and the token passes through. The shortcut gives gradients a direct path through dozens of blocks, which makes deep stacks trainable. **Layer norm:** rescales each token's vector to mean 0 and unit spread (then a learned scale and shift), keeping values stable as residual additions accumulate; it is per token, so independent of batch size. In most current LLMs the norm comes first (pre-norm): x = x + Attention(LayerNorm(x)); x = x + FFN(LayerNorm(x))."
+    }
+  ]
+}

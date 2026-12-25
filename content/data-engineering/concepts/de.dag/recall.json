@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-dag",
+      "prompt": "What is a DAG in a tool like Airflow, how does the orchestrator decide what to run next, and why must the graph be acyclic?",
+      "answer": "DAG stands for directed acyclic graph. The nodes are the pipeline's tasks (extract orders, join, load...) and each arrow is a dependency: A >> B means B may start only after A has succeeded. Directed means every arrow points one way. The orchestrator repeatedly looks for tasks whose upstream tasks have all succeeded and starts them; tasks with no unfinished upstream run at the same time, so two independent extracts run in parallel, then the join, then whatever depends on it. The order it ends up with is a topological order: every task comes after everything it depends on. Acyclic means there is no loop. If you add load >> extract_orders to a pipeline where extract_orders already leads to load, extract_orders waits for load, which waits for join, which waits for extract_orders: no task in the loop can ever start, so there is no valid order. Airflow detects the cycle when it loads the file and refuses the DAG with an import error. Repeating work (for example daily) is done by scheduling new runs of the DAG, not by looping inside it."
+    }
+  ]
+}

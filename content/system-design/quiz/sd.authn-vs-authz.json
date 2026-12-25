@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.authn-vs-authz",
+  "questions": [
+    {
+      "id": "sd.authn-vs-authz.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Alice is logged in and sends `DELETE /posts/9`, but post 9 belongs to Bob. What should the server return?",
+      "options": [
+        "`401 Unauthorized`",
+        "`200 OK`",
+        "`500 Server Error`",
+        "`403 Forbidden`"
+      ],
+      "answer": 3,
+      "explanation": "Two gates run in order. Alice passes the first one, because her login proves who she is. She fails the second, because she has no right to delete Bob's post, and that failure is a 403.",
+      "wrongNotes": [
+        "The name misleads: 401 means the server does not know who is calling, and it knows this is Alice.",
+        "Being logged in is not enough; the server must also check that Alice owns this post.",
+        "Nothing broke on the server; it worked correctly by refusing the action.",
+        ""
+      ],
+      "takeaway": "401: who are you? 403: I know you, and no."
+    },
+    {
+      "id": "sd.authn-vs-authz.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A site hides the Delete button from normal users, and does nothing else. Why is this not a permission check?",
+      "options": [
+        "The login cookie is lost when a button is hidden",
+        "Anyone can send the delete request without the button",
+        "The user must be authenticated again on each page",
+        "The button may still appear in slower browsers"
+      ],
+      "answer": 1,
+      "explanation": "The page runs on the user's machine, so they can skip it and send the request directly. Only the server sees every request, whatever produced it. The permission check therefore has to run there, each time.",
+      "wrongNotes": [
+        "Hiding part of a page has no effect on cookies.",
+        "",
+        "Asking who the user is again would not decide what they are allowed to do.",
+        "The flaw does not depend on the browser; the server accepts the request either way."
+      ],
+      "takeaway": "Hiding the button is decoration; the lock has to be on the server."
+    },
+    {
+      "id": "sd.authn-vs-authz.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which of these steps is authorization?",
+      "options": [
+        "Asking the user for a code sent to their phone",
+        "Comparing the typed password with the stored hash",
+        "Checking that the user owns the file they want to edit",
+        "Reading the session cookie to find the user's name"
+      ],
+      "answer": 2,
+      "explanation": "Authorization starts once the identity is known and asks whether this person may do this action on this item. Ownership and roles are the usual rules. Passwords, cookies and phone codes all answer the earlier question of who is calling.",
+      "wrongNotes": [
+        "A second proof of identity is still about who they are, not what they may do.",
+        "This proves who the user is, which is authentication.",
+        "",
+        "This works out who sent the request, so it is still authentication."
+      ],
+      "takeaway": "Authentication ends with a name; authorization ends with yes or no."
+    },
+    {
+      "id": "sd.authn-vs-authz.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Any logged-in user can open `/invoices/12`, `/invoices/13` and so on, and see other people's invoices. Logins work correctly. What is missing?",
+      "options": [
+        "A check that this user may see this particular invoice",
+        "A stronger login, such as a longer password for each user",
+        "A new login prompt each time an invoice page is opened",
+        "A page that lists only the links to the user's own invoices"
+      ],
+      "answer": 0,
+      "explanation": "The server knows who is calling but never asks whether that person may read this item. Permission has to be checked for every request and every item, for example by comparing the invoice's owner with the user. Missing checks like this are among the most common security bugs in web apps.",
+      "wrongNotes": [
+        "",
+        "The login already works; the people reading these invoices are correctly identified.",
+        "Proving the same identity again does not decide which invoices belong to it.",
+        "Hiding links does not help, because anyone can type another number into the address."
+      ],
+      "takeaway": "Logged in is not the same as allowed: check the owner of every item."
+    }
+  ]
+}

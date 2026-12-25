@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.cache-aside",
+  "questions": [
+    {
+      "id": "sd.cache-aside.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In cache-aside, a read finds nothing in the cache. What happens next?",
+      "options": [
+        "The app reads the database, then stores a copy in the cache",
+        "The cache reads the database and returns the value to the app",
+        "The app returns an error, and a background job fills the cache",
+        "The app reads the database, and the cache stays empty until a write"
+      ],
+      "answer": 0,
+      "explanation": "The cache sits beside the app, and the app manages it. On a miss, the app queries the database, saves the result in the cache with an expiry time and returns it. The next read of that key is a hit.",
+      "wrongNotes": [
+        "",
+        "That describes read-through; in cache-aside the application does the work.",
+        "A miss is normal, and the user still gets the value from the database.",
+        "Without storing the copy on a read, the next read would miss again."
+      ],
+      "takeaway": "Look, miss, load, store: the app does all four."
+    },
+    {
+      "id": "sd.cache-aside.mcq2",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "On a write, cache-aside updates the database and deletes the cached key. Why delete it rather than store the new value?",
+      "options": [
+        "A cached key cannot be overwritten before its TTL expires",
+        "Deleting the key also removes the old row in the database",
+        "Two writers could store their values in the wrong order",
+        "Storing a value in the cache is much slower than deleting"
+      ],
+      "answer": 2,
+      "explanation": "If two requests change the same row, the later database value may reach the cache first and then be overwritten by the older one. The cache would then hold a wrong value. A delete is safe in any order, because the next read loads whatever the database holds.",
+      "wrongNotes": [
+        "A key can be overwritten at any time; the TTL only sets when it is removed.",
+        "Deleting from the cache never touches the database row.",
+        "",
+        "Both are quick cache operations; the issue is correctness, not speed."
+      ],
+      "takeaway": "When unsure what is true, throw the copy away and ask the database."
+    },
+    {
+      "id": "sd.cache-aside.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An app uses cache-aside, and the cache server goes down completely. What happens to reads?",
+      "options": [
+        "They work at full speed, as the database holds the same data",
+        "They still work but are slower, as the database answers them",
+        "They all fail, as the app can only reach data in the cache",
+        "They return old values, as the last copies are kept in the app"
+      ],
+      "answer": 1,
+      "explanation": "The app treats a missing answer from the cache as a miss and reads the database. So correctness is not lost, only speed. The danger is the extra load, since the database now gets all the reads the cache used to absorb.",
+      "wrongNotes": [
+        "The data is there, but the database is slower and now receives every read.",
+        "",
+        "In cache-aside the database is asked directly by the app, so it does not depend on the cache.",
+        "The copies lived in the cache that is down; the app reads fresh data from the database."
+      ],
+      "takeaway": "Cache-aside bends when the cache dies: slower, but still correct."
+    }
+  ]
+}

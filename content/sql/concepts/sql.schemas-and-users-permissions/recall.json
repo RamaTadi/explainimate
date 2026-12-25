@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "grant-revoke-schema",
+      "prompt": "What is a schema? A new user `analyst` must read `sales.orders` and nothing else: which statements do you run, what happens if they try to read `sales.refunds` or delete from `sales.orders`, and how do you take the access away? Why grant so little?",
+      "answer": "A schema is a named group of tables inside a database, like a folder; tables are named schema.table (sales.orders and public.orders are different tables), and public is PostgreSQL's default schema. A user is a role that can log in; a new role cannot read other people's tables. Run `GRANT USAGE ON SCHEMA sales TO analyst;` (let it into the schema) and `GRANT SELECT ON sales.orders TO analyst;` (let it read that one table). Reading `sales.refunds` fails with permission denied for table refunds, and a DELETE on sales.orders fails with permission denied for table orders, because rights are separate (SELECT, INSERT, UPDATE, DELETE) and only SELECT on orders was granted. `REVOKE SELECT ON sales.orders FROM analyst;` removes the access. Least privilege, giving each user or app only the rights its job needs, limits the damage from bugs, leaked passwords or SQL injection; in practice rights are granted to group roles that people are added to."
+    }
+  ]
+}

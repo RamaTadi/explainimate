@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.spark-structured-streaming",
+  "questions": [
+    {
+      "id": "de.spark-structured-streaming.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does Spark Structured Streaming treat a stream?",
+      "options": [
+        "As a table that is reloaded in full on each trigger",
+        "As a queue where each event is run by its own job",
+        "As one large file that is read when the stream ends",
+        "As a table that keeps gaining rows"
+      ],
+      "answer": 3,
+      "explanation": "Seeing the stream as an unbounded table lets you write ordinary DataFrame code. On each trigger, Spark takes the newly added rows and updates the result. You swap `read` for `readStream` and `write` for `writeStream`.",
+      "wrongNotes": [
+        "Only new rows are read each time; old ones are not read again.",
+        "By default events are grouped into micro-batches, not run one by one.",
+        "A stream has no end, so waiting for one would never give a result.",
+        ""
+      ],
+      "takeaway": "A stream is just a table that never stops growing."
+    },
+    {
+      "id": "de.spark-structured-streaming.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A streaming query counts clicks per page. Batch 1 has /home twice and /cart once. Batch 2 has /home once and /pay once. The output mode is `update`. What is written after batch 2?",
+      "options": [
+        "/home 1 and /pay 1",
+        "/home 3 and /pay 1",
+        "/home 3, /cart 1 and /pay 1",
+        "/cart 1 only"
+      ],
+      "answer": 1,
+      "explanation": "Spark keeps the running counts as state and adds each batch to them, so /home goes from 2 to 3. `update` mode writes only the rows that changed in this batch. /cart did not change, so it is left out.",
+      "wrongNotes": [
+        "This counts only the new batch and forgets the running counts kept as state.",
+        "",
+        "That is the whole result table, which is what `complete` mode writes.",
+        "This is the one row that did not change, the opposite of what `update` writes."
+      ],
+      "takeaway": "`complete` writes everything, `update` only what changed, `append` only what is final."
+    },
+    {
+      "id": "de.spark-structured-streaming.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A streaming count crashes and is restarted. The source can replay old events. What lets it carry on with correct counts?",
+      "options": [
+        "The trigger, which reruns every batch since the start",
+        "The output mode, which writes the whole table again",
+        "The checkpoint, with saved state and input progress",
+        "The executors' memory, which keeps the counts safe"
+      ],
+      "answer": 2,
+      "explanation": "The checkpoint location records which input each batch covered, plus the running counts. After a restart, Spark restores both and continues from that point. Without it, the job would not know what it had already counted.",
+      "wrongNotes": [
+        "A trigger only says how often to look for new data; it remembers nothing.",
+        "The mode decides what goes to the sink; it does not restore counts.",
+        "",
+        "Memory is lost in a crash, which is why progress is saved elsewhere."
+      ],
+      "takeaway": "The checkpoint is the stream's bookmark and its notebook in one."
+    }
+  ]
+}

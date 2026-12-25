@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.doubly-linked-list",
+  "questions": [
+    {
+      "id": "dsa.doubly-linked-list.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "You already hold a node in the middle of a linked list and want to delete it. Why is this O(1) in a doubly linked list but O(n) in a singly linked one?",
+      "options": [
+        "The doubly linked list can jump to any position by its index",
+        "The doubly linked list stores its nodes side by side in memory",
+        "The singly linked list must shift later nodes to fill the gap",
+        "The node knows its previous neighbour, so no walk from the head is needed"
+      ],
+      "answer": 3,
+      "explanation": "Unlinking a node means changing the node before it. In a doubly linked list, `node.prev` gives you that neighbour directly. In a singly linked list the only way to find it is to walk from the head.",
+      "wrongNotes": [
+        "No linked list can jump by index; both kinds must follow pointers one at a time.",
+        "Nodes can be anywhere in memory; what helps is the extra pointer, not the layout.",
+        "Shifting is an array problem; linked lists only rewire pointers.",
+        ""
+      ],
+      "takeaway": "`prev` is the shortcut: the node can introduce its two neighbours to each other."
+    },
+    {
+      "id": "dsa.doubly-linked-list.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "After deleting 30 from 10 ⇄ 20 ⇄ 30 ⇄ 40, walking forwards gives 10, 20, 40, but walking backwards gives 40, 30, 20, 10. Which line was forgotten?",
+      "options": [
+        "`node.next.prev = node.prev`",
+        "`node.prev.next = node.next`",
+        "`node.next.next = node.prev`",
+        "`node.prev.prev = node.next`"
+      ],
+      "answer": 0,
+      "explanation": "Deleting takes two updates: 20 must point forward to 40, and 40 must point back to 20. The forward walk works, so the first was done. The backward walk still visits 30 because 40's `prev` was never changed.",
+      "wrongNotes": [
+        "",
+        "This is the forward link from 20 to 40, and the forward walk shows it was done.",
+        "This would point 40's forward link at 20 and create a loop, not fix the backward walk.",
+        "This would change 20's backward link, which should still point at 10."
+      ],
+      "takeaway": "Every link has two ends: fix `next` and `prev`, or the two directions tell different stories."
+    },
+    {
+      "id": "dsa.doubly-linked-list.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "An LRU cache must move any item to the front in O(1) when it is used. Why does it pair a hash map with a doubly linked list?",
+      "options": [
+        "The map keeps the items in order of use, and the list stores a backup copy",
+        "The list finds the node quickly, and the map remembers which came last",
+        "The map finds the node, and the list unlinks and moves it without a walk",
+        "The map deletes old items, and the list makes the hash function faster"
+      ],
+      "answer": 2,
+      "explanation": "Each structure covers the other's weakness. A linked list is slow to search, so the hash map jumps straight to the node. A hash map keeps no order of use, so the doubly linked list holds it and can unlink a middle node in O(1).",
+      "wrongNotes": [
+        "It is the other way round: the list holds the order, and the map is only for finding nodes.",
+        "Finding a node in a linked list means walking it, O(n); that is why the map is needed.",
+        "",
+        "Neither is true: the oldest item is taken from the list's end, and hashing is unrelated."
+      ],
+      "takeaway": "Map to find it, doubly linked list to move it."
+    }
+  ]
+}

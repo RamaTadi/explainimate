@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.kafka-fundamentals",
+  "questions": [
+    {
+      "id": "de.kafka-fundamentals.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A fraud check reads an event from a Kafka topic. What happens to the event?",
+      "options": [
+        "It is deleted, as it has been handled",
+        "It is marked as read, so others skip it",
+        "It is moved to the end of the topic",
+        "It stays in the topic for other readers"
+      ],
+      "answer": 3,
+      "explanation": "A topic is a log on disk. A consumer only remembers which position, called the offset, it has reached. The event stays until its retention time is over, so others can read it too.",
+      "wrongNotes": [
+        "Classic work queues behave like this; in Kafka, reading removes nothing.",
+        "Kafka does not mark events; each reader keeps track of its own position.",
+        "Events keep their position, and new ones are only added at the end.",
+        ""
+      ],
+      "takeaway": "Reading Kafka is like reading a book: the page is still there for the next reader."
+    },
+    {
+      "id": "de.kafka-fundamentals.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Three systems read the same topic. The warehouse loader becomes slow and falls far behind. What happens to the live fraud check?",
+      "options": [
+        "It slows down to the loader's pace",
+        "Nothing, as each reader has its own position",
+        "It misses events that the loader has not read",
+        "It has to take over the loader's events"
+      ],
+      "answer": 1,
+      "explanation": "Consumers pull events at their own pace, using their own offset. The loader being at event 3 does not stop the fraud check from being at event 6. This is why many systems can share one stream.",
+      "wrongNotes": [
+        "Readers do not wait for each other; each pulls events when it is ready.",
+        "",
+        "Every reader can get all events, whatever the others have read.",
+        "Separate systems do not share work; each reads the full stream for itself."
+      ],
+      "takeaway": "In Kafka, a slow reader only holds up itself."
+    },
+    {
+      "id": "de.kafka-fundamentals.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A bug made the warehouse loader store wrong values for two days. The topic keeps events for 7 days. After fixing the bug, what is the easiest way to repair the data?",
+      "options": [
+        "Ask every producer to send the two days of events again",
+        "Wait for the topic's 7-day retention time to pass",
+        "Move the loader's offset back two days and re-read",
+        "Copy the right values over from the other consumers"
+      ],
+      "answer": 2,
+      "explanation": "Events stay in the topic for the retention period, even after they are read. A consumer's place is just a number that it can move back. The fixed loader then processes the same events again.",
+      "wrongNotes": [
+        "The events are still in the topic, so the producers need not be involved.",
+        "After that the old events are deleted, and the chance to replay is gone.",
+        "",
+        "They store their own results for other purposes, not the raw events needed here."
+      ],
+      "takeaway": "Kafka lets you rewind, but only as far as the retention time."
+    },
+    {
+      "id": "de.kafka-fundamentals.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "For which need is Kafka a poor fit?",
+      "options": [
+        "Looking up a customer's address with SQL",
+        "Feeding a warehouse from many applications",
+        "Passing database changes to several systems",
+        "Collecting logs and metrics from many servers"
+      ],
+      "answer": 0,
+      "explanation": "Kafka is a log of events that are read in order by position. It is not a database that you search with queries. For lookups, load the events into a database and ask that.",
+      "wrongNotes": [
+        "",
+        "This is a classic use: producers write once and the loader reads the stream.",
+        "Change streams suit Kafka well, because many systems can read them independently.",
+        "These are streams of events with several readers, which is what Kafka is for."
+      ],
+      "takeaway": "Kafka moves events; it doesn't answer questions about them."
+    }
+  ]
+}

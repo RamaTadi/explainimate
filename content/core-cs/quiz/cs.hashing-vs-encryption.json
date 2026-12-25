@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.hashing-vs-encryption",
+  "questions": [
+    {
+      "id": "cs.hashing-vs-encryption.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A site must check passwords at login, but never needs to read them back. How should it store them?",
+      "options": [
+        "As plain, fast hashes",
+        "Encrypted with one secret key",
+        "Encrypted with a key per user",
+        "As salted, slow hashes"
+      ],
+      "answer": 3,
+      "explanation": "A hash is one-way, so the site can hash the typed password and compare, without ever storing the original. A random salt per user makes equal passwords look different. A deliberately slow function such as bcrypt or Argon2 makes each guess expensive.",
+      "wrongNotes": [
+        "Without a salt, equal passwords look equal, and fast hashing makes guessing cheap.",
+        "Encryption can be undone, so one leaked key would expose every password.",
+        "The keys must be stored somewhere, and the site has no need to get passwords back.",
+        ""
+      ],
+      "takeaway": "Need to read it again? Encrypt. Only need to check it? Hash."
+    },
+    {
+      "id": "cs.hashing-vs-encryption.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "In a leaked table of unsalted password hashes, two users have the same hash. What does an attacker learn?",
+      "options": [
+        "Both users share one encryption key",
+        "Both users have the same password",
+        "Both passwords have the same length",
+        "Nothing, as hashes come out randomly"
+      ],
+      "answer": 1,
+      "explanation": "The same input always gives the same hash. So equal hashes mean equal passwords, and precomputed tables of common passwords can be matched against them. A random salt per user is mixed in before hashing, so equal passwords get different hashes.",
+      "wrongNotes": [
+        "Hashing uses no key at all, so there is nothing of that kind to share.",
+        "",
+        "Hash length is always the same whatever the input, so it tells nothing about password length.",
+        "Hashes look random, but the same input gives the same hash every time."
+      ],
+      "takeaway": "No salt: same password, same hash, and the attacker can see it."
+    },
+    {
+      "id": "cs.hashing-vs-encryption.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You hash `\"cat\"` and then a whole book with SHA-256. What is true of the two hashes?",
+      "options": [
+        "The book's hash is longer, as it holds more data",
+        "The book can be recovered from its hash, given time",
+        "They have the same length and look unrelated",
+        "They will be different again each time you run it"
+      ],
+      "answer": 2,
+      "explanation": "A hash function always gives a fixed-length output, whatever the input size. It has no key and no way back. Because it is repeatable, you can compare fingerprints to check whether data is the same.",
+      "wrongNotes": [
+        "A hash is a fingerprint, not a compressed copy, so its size does not follow the input.",
+        "Hashing is one-way; a short fixed-length value cannot contain a whole book.",
+        "",
+        "The same input always gives the same hash, which is why hashes can be compared."
+      ],
+      "takeaway": "A hash is a fingerprint: always the same size, and you can't rebuild the person from it."
+    }
+  ]
+}

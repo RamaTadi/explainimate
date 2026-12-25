@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "gaps-as-ranges",
+      "prompt": "Follow-up: the table has millions of ids and some gaps are very long. Return each gap as **one row** with its first and last missing number, without generating every number.",
+      "answer": "Look at each id next to the following one with `LEAD`, which reads a value from the next row:\n\n`SELECT id + 1 AS gap_start, next_id - 1 AS gap_end FROM (SELECT id, LEAD(id) OVER (ORDER BY id) AS next_id FROM invoices) AS t WHERE next_id > id + 1 ORDER BY gap_start;`\n\nThe result is 103 to 103 and 106 to 107.\n\nIf the next id is exactly one higher, nothing is missing. If it is more than one higher, the gap starts at `id + 1` and ends at `next_id - 1`. For the last id, `next_id` is NULL, the comparison is not true, and the row is left out.\n\nThis reads the table once and returns one row per gap, however long the gap is."
+    }
+  ]
+}

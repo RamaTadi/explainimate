@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "watermark-late-events",
+      "prompt": "Your streaming job counts clicks in 5-minute event-time windows, with a watermark delay of 10 minutes. What is the watermark, when does a window's count get emitted, and what happens to a click that arrives 3 minutes late versus one that arrives 30 minutes late? How would you pick the delay?",
+      "answer": "Event time is when the click happened; clicks reach the job out of order, so the job can never be certain a window has received all its events. The watermark is its estimate of progress in event time: the latest event time seen so far minus the allowed delay (here 10 minutes). It says \"I assume no event older than this will still arrive\". A window is finalised and its count emitted once the watermark passes the window's end; until then it stays open in state and can still be updated. A click 3 minutes late is still newer than the watermark, so its window is open and it is counted. A click 30 minutes late is older than the watermark: its window has already closed and its state was thrown away, so the click is dropped (or routed to a separate late-data output if the engine supports one). Picking the delay is a trade-off: a larger delay catches more late events and gives more complete counts, but every window's result comes out later and the job holds more open windows in memory; a smaller delay gives fast results and less state but drops more. Measure how late real events arrive (for example the 99th percentile of arrival minus event time) and set the delay just above what the business can't afford to lose, handling the rare stragglers with a batch correction."
+    }
+  ]
+}

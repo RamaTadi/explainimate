@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "memory-leaks-and-dangling",
+      "prompt": "What is a memory leak? What is the difference between a dangling pointer and a null pointer, and what causes a segmentation fault?",
+      "answer": "A pointer is a variable that holds the address of some memory, usually a block on the heap. A memory leak is heap memory the program no longer needs but never frees. In C it typically happens when the last pointer to a malloc'd block is overwritten or goes out of scope before free is called: the block can never be freed, because nothing knows where it is. In garbage-collected languages such as Python or Java, the collector frees only unreachable objects, so leaks come from objects that are still referenced but useless, such as a cache or list that only ever grows. A leak does not crash at once; memory use climbs until the program slows down or runs out of memory, which is why long-running servers suffer most. A dangling pointer points at memory that has already been freed (or at a local variable of a function that has returned). The pointer still holds the old address, but the memory may now be reused for something else, so reading through it can return garbage, writing through it can silently corrupt another object, and sometimes it crashes. The behaviour is unpredictable, which makes these bugs hard to find. A null pointer deliberately points at nothing (address 0). Using it is a bug too, but a predictable one: it crashes at once. A common habit is to set a pointer to NULL right after freeing it, turning a dangling pointer into a null one. A segmentation fault is the OS stopping a process that touches memory it is not allowed to use: following a null pointer, touching freed or never-allocated memory, writing to read-only code, or running off the end of the stack."
+    }
+  ]
+}

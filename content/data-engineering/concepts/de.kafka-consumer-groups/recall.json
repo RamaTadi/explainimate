@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "consumer-groups",
+      "prompt": "What is a Kafka consumer group, how are partitions shared within it, and what happens if a group has more consumers than the topic has partitions?",
+      "answer": "A consumer group is a set of consumers that use the same group id to share the reading of a topic. Kafka assigns each partition to exactly one member of the group, and one member can own several partitions; no partition is read by two members of the same group, which preserves per-partition ordering. Adding members spreads the partitions out, so parallelism grows only up to the partition count: with 4 partitions and 5 consumers, four read one partition each and the fifth sits idle as a standby. To scale further you need more partitions. When a member joins, leaves or crashes, Kafka reassigns partitions (a rebalance), and the new owner resumes from the group's last committed offset for that partition, so nothing is skipped but some events may be reprocessed. Offsets are stored per group, so different groups reading the same topic are independent and each gets every event at its own pace: within a group events are split like a work queue, across groups they are copied like publish/subscribe."
+    }
+  ]
+}

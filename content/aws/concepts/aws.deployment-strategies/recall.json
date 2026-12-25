@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "rolling-bluegreen-canary-aws",
+      "prompt": "Your service runs on EC2 instances in an Auto Scaling group behind an Application Load Balancer. Compare rolling, blue/green and canary deployments on this setup, and explain how a bad release gets rolled back in each.",
+      "answer": "All three swap what sits behind the load balancer. Rolling replaces the instances a batch at a time (for example with an Auto Scaling group instance refresh or CodeDeploy in-place): each new instance must pass the load balancer's health check before the next batch starts. It needs no extra capacity, but during the release old and new versions serve users together, so they must be compatible, and rolling back means rolling through the fleet again, which is slow. Blue/green leaves the live fleet (blue) untouched and launches a full second fleet (green) with the new version in its own target group; after testing, the ALB listener is switched from blue to green so all traffic moves at once. Rollback is switching the listener back, which takes seconds; the cost is double capacity during the release, and a bad version briefly hits everyone. Canary sends a small share of real traffic, such as 5%, to the new version, using ALB weighted target groups or CodeDeploy traffic shifting for ECS and Lambda. A CloudWatch alarm watches the canary's error rate or latency; if it fires, CodeDeploy automatically shifts traffic back, so only a small share of users were affected; otherwise traffic moves to 100%. In practice teams use canary or blue/green from the pipeline, with an alarm rather than a person triggering the rollback."
+    }
+  ]
+}

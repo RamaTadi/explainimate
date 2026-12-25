@@ -1,0 +1,38 @@
+{
+  "id": "think.offline-metric-improved-noticeably-but",
+  "title": "Offline metric up, live experiment flat: why?",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "experimentation",
+    "evaluation",
+    "offline-vs-online"
+  ],
+  "type": "first-principles",
+  "prompt": "Your offline metric improved noticeably but the live experiment shows no change. Give **three possible reasons** and how you would tell them apart.",
+  "modelAnswer": "**The offline score and the real world are measuring different things, so there are usually three suspects to separate.**\n\n1. **The offline data is not like live traffic.** The test set may be old, cleaned up, or accidentally contain information the live system won't have (leakage). *How to tell:* re-score the new and old models on a fresh sample of recent live traffic. If the gain shrinks, the offline set was the problem.\n2. **The metric is not what users care about.** Offline we might measure accuracy or ranking quality; live we measure clicks, purchases or retention. A model can get better at the first without moving the second. *How to tell:* check whether past offline gains ever matched live gains. If the link was always weak, the metric is a poor stand-in.\n3. **The experiment can't see the change.** It may be too short, have too few users, or the improvement may only affect a small group (say 5% of requests), so the average barely moves. *How to tell:* run a power check (how big an effect could this test detect?), then look at the affected segment alone. Also confirm an A/A test (two identical versions) shows no difference.\n\nA fourth, easy-to-forget suspect is **a bug in serving**: the live model gets slightly different inputs than the offline one (training-serving skew). Log live inputs and compare them with offline inputs for the same requests.\n\nOrder the checks from cheapest to dearest: experiment power and bugs first, then replay on fresh data, then rethink the metric.\n\n**Caveat:** \"no change\" is not \"no effect\". It may mean the test was too weak to notice one.",
+  "interviewerIsTesting": "Whether you treat offline numbers as a proxy that can fail, and can name checks that separate causes instead of guessing.",
+  "weakAnswers": [
+    {
+      "answer": "\"The experiment is wrong, ship it anyway.\"",
+      "whyWrong": "Dismisses the live result without evidence; live users are the ground truth the offline score is trying to predict."
+    },
+    {
+      "answer": "\"Retrain with more data.\"",
+      "whyWrong": "Doesn't diagnose anything; if the metric or test is the problem, more data changes nothing."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What is an A/A test and why run one?",
+      "a": "Split users into two groups that see the identical version. Any gap you see is pure noise or a setup bug, so it shows how much random difference to expect."
+    },
+    {
+      "q": "The gain is real for one user group only. What now?",
+      "a": "Report it per segment, check the group is big enough to matter for the business, and consider targeting the new model at that group."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

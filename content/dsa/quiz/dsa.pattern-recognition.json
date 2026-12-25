@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.pattern-recognition",
+  "questions": [
+    {
+      "id": "dsa.pattern-recognition.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A robot moves in a grid with walls, and every move costs the same. You need the fewest moves to the exit. Which pattern fits?",
+      "options": [
+        "BFS, exploring level by level with a queue",
+        "Binary search over the grid's rows and columns",
+        "Two pointers moving in from opposite corners",
+        "A sliding window over neighbouring grid cells"
+      ],
+      "answer": 0,
+      "explanation": "BFS explores all places 1 move away, then 2 moves, and so on. The first time it reaches the exit, it has used the fewest moves. That works because every move costs the same.",
+      "wrongNotes": [
+        "",
+        "A maze is not sorted and has no yes/no answer to split on by position.",
+        "Two pointers rely on sorted order to know which side to move, and a maze has none.",
+        "A window handles contiguous stretches of a sequence, not branching paths."
+      ],
+      "takeaway": "\"Fewest steps, equal cost\" is the signal for BFS."
+    },
+    {
+      "id": "dsa.pattern-recognition.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You need two numbers that add to 10. The array is not sorted, and you want a single O(n) pass. What fits best?",
+      "options": [
+        "Two pointers starting from both ends",
+        "A sliding window that grows and shrinks",
+        "A hash map of the values seen so far",
+        "Binary search for each number's partner"
+      ],
+      "answer": 2,
+      "explanation": "For each value x, you ask whether 10 - x has been seen. A hash map answers that in O(1) on average, so one pass is enough. Two pointers would be the choice if the array were sorted.",
+      "wrongNotes": [
+        "Without sorted order, moving a pointer does not predictably raise or lower the sum.",
+        "The two numbers need not be neighbours, so a contiguous window can miss them.",
+        "",
+        "Binary search needs sorted data, and this array is unsorted."
+      ],
+      "takeaway": "Pair in sorted data: two pointers. Pair in unsorted data: hash map."
+    },
+    {
+      "id": "dsa.pattern-recognition.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A sliding window finds the longest run with sum at most 10. It works on `[4, 2, 6]` but gives wrong answers on `[8, 5, -4]`. Why?",
+      "options": [
+        "A sliding window only works when the array is sorted",
+        "With negatives, growing the window can lower its sum",
+        "The window has to have a fixed size to be correct",
+        "An array of three items is too short for a window"
+      ],
+      "answer": 1,
+      "explanation": "The window shrinks when the sum is too big, trusting that adding more items can never bring it back down. Here 8 + 5 = 13 looks hopeless, but adding -4 gives 9, which is valid. Prefix sums with a hash map are the tool for sums with negatives.",
+      "wrongNotes": [
+        "Sorting is the precondition for pair-style two pointers, not for a contiguous window.",
+        "",
+        "Windows can grow and shrink; that is normal for longest or shortest questions.",
+        "The window works at any length; the failing case differs by its negative number."
+      ],
+      "takeaway": "A sum-based window trusts that growing never lowers the sum, so one negative breaks it."
+    },
+    {
+      "id": "dsa.pattern-recognition.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An input can hold 100,000 items, and your first idea compares every pair. What does the input size tell you?",
+      "options": [
+        "The idea is fine, as 100,000 steps run quickly",
+        "Only a constant-time answer can be fast enough",
+        "Input size matters for memory but not for speed",
+        "Look for an O(n) or O(n log n) pattern instead"
+      ],
+      "answer": 3,
+      "explanation": "An O(n²) loop over 100,000 items is about 10 billion steps, which is too slow. O(n log n) is under 2 million steps. So the size alone rules out the pair loop and points to patterns like windows, hash maps or sorting.",
+      "wrongNotes": [
+        "Comparing every pair is about n² work, roughly 10 billion steps, not 100,000.",
+        "You must at least read the input, and O(n) on 100,000 items is quick.",
+        "The number of steps grows with input size, which is what Big-O describes.",
+        ""
+      ],
+      "takeaway": "Before coding, plug n into your Big-O: 100,000 squared is 10 billion."
+    }
+  ]
+}

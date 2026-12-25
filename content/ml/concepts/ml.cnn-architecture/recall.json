@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "walk-through-a-cnn",
+      "prompt": "Walk through a CNN for image classification from input to prediction, and explain why it needs far fewer parameters than an MLP on the same image.",
+      "answer": "Input: an image tensor, for example 32 × 32 × 3. Then repeated blocks of convolution plus ReLU and pooling. Convolution layer 1 slides, say, 16 small 3 × 3 filters over the image and outputs 16 feature maps (32 × 32 × 16 with padding); its filters learn low-level features such as edges and colour blobs. 2 × 2 max pooling halves width and height (16 × 16 × 16). Convolution layer 2 has 32 filters, each looking at all 16 maps, so it combines edges into corners, textures and simple shapes; pooling again gives 8 × 8 × 32. Each step down sees a larger area of the original image, so deeper layers detect larger patterns such as object parts: a feature hierarchy. Spatial size shrinks while the number of channels grows. Then the maps are flattened (2,048 numbers) and one or more dense (fully connected) layers combine the features into class scores, and softmax turns them into probabilities. The conv part is the feature extractor, the dense part the classifier, trained together with backpropagation. Parameters: a conv layer's count depends only on filter size and number of filters, not on image size, because each filter's weights are shared across all positions: 3 × 3 × 3 × 16 + 16 = 448 for layer 1. A dense layer of 1,000 neurons on the 3,072 raw pixels would need over 3 million."
+    }
+  ]
+}

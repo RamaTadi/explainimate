@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.spark-joins-basic",
+  "questions": [
+    {
+      "id": "de.spark-joins-basic.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why does joining two large DataFrames in Spark usually need a shuffle?",
+      "options": [
+        "Rows must be in random order to join fairly",
+        "Both tables must be copied to the driver first",
+        "Matching rows may start on different machines",
+        "The two tables must have the same row count"
+      ],
+      "answer": 2,
+      "explanation": "A task sees only the rows in its own partition. An order for customer 7 and customer 7's row can sit on different executors, so no task could match them. The shuffle brings them together.",
+      "wrongNotes": [
+        "A shuffle groups rows by key; randomness plays no part.",
+        "The join happens on the executors; the driver only coordinates.",
+        "",
+        "Tables of any sizes can be joined."
+      ],
+      "takeaway": "Rows can only match if they are in the same room."
+    },
+    {
+      "id": "de.spark-joins-basic.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Spark sends each row of both tables to partition `hash(key) % N`. Why must both tables use the same N?",
+      "options": [
+        "So a key gets the same partition number from either table",
+        "So that both tables end up with the same number of rows",
+        "So that every partition holds the rows of exactly one key",
+        "So that both tables can be sorted without using any disk"
+      ],
+      "answer": 0,
+      "explanation": "With N = 200 for one table and 100 for the other, key 7 could go to partition 150 on one side and 50 on the other. The task for partition 50 would never see both. The same function and N guarantee they meet.",
+      "wrongNotes": [
+        "",
+        "N sets the number of partitions, not how many rows are in them.",
+        "A partition usually holds many keys; what matters is that each key is in one place.",
+        "Sorting comes later, and it may still need disk."
+      ],
+      "takeaway": "Same hash, same N, same meeting place."
+    },
+    {
+      "id": "de.spark-joins-basic.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You join a huge `orders` table with a tiny `countries` table. What is usually cheaper than shuffling both?",
+      "options": [
+        "Copying `orders` to every executor",
+        "Collecting both tables on the driver",
+        "Sorting both tables before the join",
+        "Copying `countries` to every executor"
+      ],
+      "answer": 3,
+      "explanation": "If every executor has the whole small table, each task can match its orders where they already are. This is a broadcast join. The big table never crosses the network, which is where most of the cost was.",
+      "wrongNotes": [
+        "This is the right idea with the wrong table: the huge one should not move.",
+        "One process would have to hold the huge table, and it would likely crash.",
+        "Sorting across machines needs a shuffle itself, so nothing is saved.",
+        ""
+      ],
+      "takeaway": "Move the small table to the big one, not both to the middle."
+    },
+    {
+      "id": "de.spark-joins-basic.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "The plan from `explain()` shows an `Exchange` and a `Sort` on each side, under a `SortMergeJoin`. What does this tell you?",
+      "options": [
+        "One small table is being broadcast to all executors",
+        "Both tables are shuffled, then sorted, then matched",
+        "Both tables were already split by the join key",
+        "The rows are swapped between the two tables"
+      ],
+      "answer": 1,
+      "explanation": "`Exchange` is the plan's word for a shuffle. One on each side means both whole tables cross the network. After that, each task sorts its two pieces by key and walks them together like a zipper.",
+      "wrongNotes": [
+        "A broadcast join avoids the sort and does not shuffle both sides.",
+        "",
+        "If they were, Spark could skip the shuffle and you would see no `Exchange`.",
+        "`Exchange` means moving rows between machines, not between tables."
+      ],
+      "takeaway": "In a Spark plan, read `Exchange` as 'network bill here'."
+    }
+  ]
+}

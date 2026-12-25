@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: now each coin in the list may be used **at most once**. For example, `[1, 2, 3, 4]` can make 5 in two ways: 1+4 and 2+3. What do you change?",
+      "answer": "Only the direction of the inner loop. Go from the **largest** amount down:\n\n```python\ndef count_ways_once(coins, amount):\n    ways = [1] + [0] * amount\n    for coin in coins:\n        for a in range(amount, coin - 1, -1):\n            ways[a] += ways[a - coin]\n    return ways[amount]\n\nprint(count_ways_once([1, 2, 3, 4], 5))   # 2\n```\n\nGoing up, `ways[a - coin]` has already been updated for the current coin, so the coin can be used again. Going down, `ways[a - coin]` has **not** been touched yet for this coin. It still counts only ways without it, so the coin is added at most once.\n\nThe cost stays O(coins × amount). If the list holds the same value twice, the two coins count as two different ones."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.relational-model",
+  "questions": [
+    {
+      "id": "sql.relational-model.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a relational database, how does an order \"know\" which customer placed it?",
+      "options": [
+        "It stores a hidden pointer to the customer's row",
+        "It is stored inside the customer's row",
+        "It stores the customer's id as an ordinary value",
+        "It stores a copy of the customer's details"
+      ],
+      "answer": 2,
+      "explanation": "`orders.customer_id` holds a value such as 2, and `customers.id` has a row with 2. The matching values are the whole link, and SQL joins the tables by comparing them.",
+      "wrongNotes": [
+        "There are no hidden pointers; the link is just equal values in two columns.",
+        "A cell holds one value, and orders live in their own table.",
+        "",
+        "Copying is what the relational model avoids, because copies can start to disagree."
+      ],
+      "takeaway": "Tables are linked by matching values, nothing more."
+    },
+    {
+      "id": "sql.relational-model.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Each order row stores the customer's city. Asha has 50 orders and moves to Mumbai. What is the main risk?",
+      "options": [
+        "Some rows are missed, so her city contradicts itself",
+        "The database refuses the change, as the city repeats",
+        "Her old orders are deleted when the city changes",
+        "All 50 rows change by themselves, losing the order dates"
+      ],
+      "answer": 0,
+      "explanation": "The same fact is written 50 times, so all 50 copies must change together. Miss one and the data says both Pune and Mumbai. Storing the city once in `customers` means one change, seen by every order.",
+      "wrongNotes": [
+        "",
+        "Repeated values are allowed, so nothing warns you about the copies.",
+        "Updating a value never removes the row it sits in.",
+        "Copies are not connected, so they do not update by themselves."
+      ],
+      "takeaway": "Store each fact once, and it can never disagree with itself."
+    },
+    {
+      "id": "sql.relational-model.mcq3",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the difference between SQL and MySQL?",
+      "options": [
+        "SQL is a database product; MySQL is the language it uses",
+        "SQL is meant for small data; MySQL is meant for large data",
+        "There is none: they are two names for the same database",
+        "SQL is a language; MySQL is a product that understands it"
+      ],
+      "answer": 3,
+      "explanation": "SQL is the language for asking questions of relational databases. MySQL, PostgreSQL, SQL Server and SQLite are RDBMSs, meaning the software that stores the data and runs the SQL.",
+      "wrongNotes": [
+        "This is the wrong way round: you write SQL and MySQL runs it.",
+        "Size has nothing to do with it; every relational product uses SQL.",
+        "MySQL is one database product among several, and all of them accept SQL.",
+        ""
+      ],
+      "takeaway": "SQL is what you speak; MySQL is one of the listeners."
+    },
+    {
+      "id": "sql.relational-model.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "`customers` has one row for Asha with id 1. Orders 101 and 103 have `customer_id` 1. You update Asha's city once in `customers`. What do you see when you join each order to its customer?",
+      "options": [
+        "Order 101 shows the old city, as it was placed first",
+        "Both orders show the new city",
+        "Neither order shows a city until it is updated too",
+        "Both orders show the old city, saved when they were placed"
+      ],
+      "answer": 1,
+      "explanation": "The orders store only `customer_id`, so the join looks up the city at the moment you ask. Both point to the same customer row, which now holds the new city.",
+      "wrongNotes": [
+        "Orders do not keep a snapshot of the city; they hold only the customer's id.",
+        "",
+        "Nothing in the orders needs changing, since their `customer_id` still matches.",
+        "That would need a copy of the city in each order, which this design avoids."
+      ],
+      "takeaway": "Point to a fact instead of copying it, and everyone sees the update."
+    }
+  ]
+}

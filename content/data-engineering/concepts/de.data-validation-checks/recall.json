@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "checks-fail-or-quarantine",
+      "prompt": "What validation checks would you add to a daily orders pipeline, and when a check fails, do you fail the pipeline or quarantine the rows? Explain how you decide.",
+      "answer": "I add two kinds of checks, and both run before the data is published to the table people read. Row checks test each row on its own: required columns are not null (order_id), values are in a valid range or allowed set (amount between 0 and 10,000, status in a known list), and keys are unique (no repeated order_id). Batch checks test the load as a whole: the row count is close to what is normal (say at least 500 when a day usually has about 1,000), the share of rows failing row checks is under a threshold (say 1%), and the data is fresh. The decision follows the scope of the problem. A few bad rows among many good ones are a row problem: move them to a quarantine table with the reason and the run date, publish the good rows, and alert someone to fix and replay them. Quarantine instead of dropping, so nothing is silently lost and the counts still add up (rows in = rows published + rows quarantined). When the batch itself looks wrong, such as 4 rows instead of 1,000, 30% of rows failing, or a missing column, it is a batch problem, usually an upstream outage or a schema change: fail the run before publishing and alert, so yesterday's good data stays in place instead of being overwritten by a broken load. A pipeline that only quarantines can publish an almost empty day that every row-level check passes."
+    }
+  ]
+}

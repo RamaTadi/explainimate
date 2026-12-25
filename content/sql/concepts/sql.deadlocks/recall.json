@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "deadlock-transfers",
+      "prompt": "T1 transfers 100 from Asha (id 1) to Ben (id 2) and T2 transfers 50 from Ben to Asha, at the same moment, each updating the sender first. Walk through how a deadlock forms, what PostgreSQL does about it and what the application must do. Then give the main way to prevent it and explain why it works.",
+      "answer": "Each UPDATE locks the row it changes until the transaction ends. T1 updates Asha and holds her row; T2 updates Ben and holds his row. T1 then tries to update Ben and waits for T2; T2 tries to update Asha and waits for T1. Each waits for a lock the other holds: a cycle, so neither can ever continue (unlike ordinary lock waiting, which ends when the holder commits). PostgreSQL, after a transaction has waited a short while, checks for such a cycle and breaks it by aborting one transaction with 'ERROR: deadlock detected'; that transaction is rolled back and its locks released, so the other continues and commits. Nothing is corrupted, but the application must catch the error and retry the aborted transaction. Prevention: lock rows in a consistent order, for example always update the account with the lower id first. Then T2 also starts with Asha, waits for T1 at its very first step while holding nothing, and no cycle can form. Also keep transactions short and always retry on deadlock errors, since some can still happen in a busy system."
+    }
+  ]
+}

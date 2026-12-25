@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.small-files-problem",
+  "questions": [
+    {
+      "id": "de.small-files-problem.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why is 1 GB stored as 1,000 small files slower to read than the same 1 GB in 8 large files?",
+      "options": [
+        "Small files hold more rows in total",
+        "Each file has a fixed cost to list and open",
+        "Small files cannot be read in parallel",
+        "Small files must be sorted before reading"
+      ],
+      "answer": 1,
+      "explanation": "For each file, the engine must list it, open it, read its footer and schedule work. That cost is the same for a tiny file and a huge one. A thousand files pay it a thousand times for the same bytes.",
+      "wrongNotes": [
+        "The data is identical; only the way it is divided differs.",
+        "",
+        "They can be; the trouble is the overhead paid for each one.",
+        "Reading does not need a sort, whatever the file size."
+      ],
+      "takeaway": "A thousand small parcels mean a thousand doorbells."
+    },
+    {
+      "id": "de.small-files-problem.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A table's folder for yesterday holds 1,440 tiny files, one per minute. What is the standard fix?",
+      "options": [
+        "Split the table into more partitions by minute",
+        "Delete the smallest files to bring the count down",
+        "Add more machines so that all the files open faster",
+        "Run compaction to rewrite them as a few big files"
+      ],
+      "answer": 3,
+      "explanation": "Compaction reads the small files and writes the same rows into a few big ones. Later queries then pay the per-file cost only a few times. Teams usually run it on a schedule, once a partition has stopped receiving data.",
+      "wrongNotes": [
+        "More partitions means even smaller pieces, which makes the problem worse.",
+        "Each file holds real rows, so deleting them loses data.",
+        "The fixed costs remain; you would pay more to do the same wasted work.",
+        ""
+      ],
+      "takeaway": "Compaction: same rows, fewer files."
+    },
+    {
+      "id": "de.small-files-problem.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A team partitions its events table by `user_id`, which has millions of values. Queries over a full day are now very slow. Why?",
+      "options": [
+        "Each folder holds a sliver, giving millions of tiny files",
+        "Partitioning copies the full table into every single folder",
+        "Queries cannot read more than one folder at the same time",
+        "The `user_id` values are too long to be used as folder names"
+      ],
+      "answer": 0,
+      "explanation": "Partitioning makes one folder per value, and each folder needs at least one file. With millions of values, a day's data shatters into tiny pieces. A query over the whole day then has to open them all.",
+      "wrongNotes": [
+        "",
+        "Partitioning divides rows between folders; it does not duplicate them.",
+        "Engines read many folders; the cost comes from how many there are.",
+        "Names are not the issue; the number of different values is."
+      ],
+      "takeaway": "Partition by something with few values, or you build your own small-files problem."
+    },
+    {
+      "id": "de.small-files-problem.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "In Spark, 200 parallel tasks write to a table partitioned by date. Each task holds rows for 10 dates. About how many files can this write create?",
+      "options": [
+        "About 10 files",
+        "About 200 files",
+        "About 2,000 files",
+        "Roughly 210 files"
+      ],
+      "answer": 2,
+      "explanation": "Each task writes its own file into every partition it touches. With 200 tasks touching 10 dates each, that is 200 × 10 files. Grouping the rows into fewer output partitions before writing prevents it.",
+      "wrongNotes": [
+        "That assumes one file per date, but tasks do not share a file.",
+        "That assumes one file per task, but a task needs a separate file for each date folder.",
+        "",
+        "The two numbers multiply, because every task may write into every date."
+      ],
+      "takeaway": "Files written ≈ tasks × partitions each one touches."
+    }
+  ]
+}

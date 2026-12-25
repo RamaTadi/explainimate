@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.spark-fault-tolerance",
+  "questions": [
+    {
+      "id": "de.spark-fault-tolerance.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In Spark, what is the lineage of a partition?",
+      "options": [
+        "The source and steps needed to rebuild it",
+        "A copy of its rows on another machine",
+        "A list of the machines it has been on",
+        "A log of the users who have read it"
+      ],
+      "answer": 0,
+      "explanation": "The driver records where each partition came from and which transformations were applied. If the partition is lost, Spark follows the same steps again. This costs no extra memory while things go well.",
+      "wrongNotes": [
+        "",
+        "Spark avoids keeping copies; lineage is a recipe, not a backup.",
+        "Location history would not help rebuild the lost rows.",
+        "The word sounds like an audit trail, but here it means how the data was built."
+      ],
+      "takeaway": "Lineage: keep the recipe, not a second cake."
+    },
+    {
+      "id": "de.spark-fault-tolerance.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A job has 3 partitions on 3 executors, with no shuffle so far. Executor 2 dies. What does Spark recompute?",
+      "options": [
+        "All three partitions, from the beginning",
+        "Nothing, since a copy is on executor 1 or 3",
+        "Only the partition that was on executor 2",
+        "Only the last step, for all three partitions"
+      ],
+      "answer": 2,
+      "explanation": "The driver sees which partitions vanished and looks up their lineage. It reruns just those tasks on a healthy executor: read the split again, then apply the steps. The cost of recovery matches the work that was lost.",
+      "wrongNotes": [
+        "The others are intact, and each partition has its own recipe.",
+        "Spark does not keep spare copies of partitions in memory.",
+        "",
+        "The lost partition needs all its steps again, and the others need none."
+      ],
+      "takeaway": "Lose one slice, rebake one slice."
+    },
+    {
+      "id": "de.spark-fault-tolerance.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A machine learning job loops 300 times, each pass building on the last. When an executor dies late in the job, recovery takes very long. What helps?",
+      "options": [
+        "Cache the data in executor memory on each pass",
+        "Checkpoint the data to reliable storage at times",
+        "Give the driver more memory to hold the lineage",
+        "Split the data into many more, smaller partitions"
+      ],
+      "answer": 1,
+      "explanation": "After 300 passes, the recipe is hundreds of steps long, and a lost partition must replay them all. A checkpoint saves the data to reliable storage and cuts the chain there. Recovery then starts from the saved point.",
+      "wrongNotes": [
+        "Cached data dies with its executor, so the long recipe must still be replayed.",
+        "",
+        "The recipe fits already; the slow part is redoing hundreds of steps.",
+        "Each lost partition would still have hundreds of steps to repeat."
+      ],
+      "takeaway": "Cache is for speed; a checkpoint is a save point."
+    }
+  ]
+}

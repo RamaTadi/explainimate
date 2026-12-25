@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.bytes-and-encoding",
+  "questions": [
+    {
+      "id": "py.bytes-and-encoding.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`\"café\".encode(\"utf-8\")` gives 5 bytes for 4 characters. Why?",
+      "options": [
+        "An extra byte at the end marks where the text stops",
+        "An extra byte stores which encoding was used",
+        "UTF-8 stores `é` as two bytes",
+        "UTF-8 stores each character as a different size"
+      ],
+      "answer": 2,
+      "explanation": "An encoding decides how each character becomes bytes. UTF-8 uses one byte for simple English letters and two to four for other characters. So `c`, `a` and `f` take one each, and `é` takes two: 3 + 2 = 5.",
+      "wrongNotes": [
+        "Nothing is added at the end; the extra byte belongs to one of the characters.",
+        "Bytes carry no such label, which is exactly why the reader has to know the encoding.",
+        "",
+        "Simple English letters all take one byte each; only `é` needs more here."
+      ],
+      "takeaway": "Characters and bytes are different counts: in UTF-8, plain letters take one byte and others take more."
+    },
+    {
+      "id": "py.bytes-and-encoding.mcq2",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A file was saved as UTF-8, but your program shows `cafÃ©` instead of `café`. What went wrong?",
+      "options": [
+        "The bytes were decoded with a different encoding",
+        "The file was damaged while it was being saved",
+        "Python's `str` can't hold the letter `é`",
+        "The text was encoded, but never decoded"
+      ],
+      "answer": 0,
+      "explanation": "UTF-8 stores `é` as two bytes. A different rule, such as Latin-1, reads each of those bytes as its own character, giving `Ã` and `©`. The data is intact: decode it with the rule that made it, UTF-8, and the text is right.",
+      "wrongNotes": [
+        "",
+        "The bytes are fine; reading them with the right rule would give `café` again.",
+        "A `str` can hold any character; the mistake happened when the bytes were turned into text.",
+        "If it had not been decoded you would see a bytes value such as `b'caf\\xc3\\xa9'`, not garbled letters."
+      ],
+      "takeaway": "Garbled text usually means right bytes, wrong rule."
+    },
+    {
+      "id": "py.bytes-and-encoding.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Your program receives text from the network, changes it, and sends it on. Where should the encoding work happen?",
+      "options": [
+        "Keep everything as `bytes` and edit those directly",
+        "Encode when data comes in, decode when it goes out",
+        "Decode in each function that touches the text",
+        "Decode on the way in, encode on the way out"
+      ],
+      "answer": 3,
+      "explanation": "Networks and files carry bytes, while your program wants to work with characters. So decode incoming bytes into `str` right away, work with `str` in the middle, and encode to bytes only when the data leaves. Name the encoding both times, usually `\"utf-8\"`.",
+      "wrongNotes": [
+        "A character can take several bytes, so editing raw bytes can easily cut a character in half.",
+        "This swaps the words: incoming data is already bytes and has to be decoded into text.",
+        "Decoding all over the place invites mistakes; do it once, at the edge of the program.",
+        ""
+      ],
+      "takeaway": "Bytes outside, text inside: decode at the entrance, encode at the exit."
+    }
+  ]
+}

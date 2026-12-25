@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "missing-year",
+      "prompt": "Follow-up: a product Sofa has rows only for **2022** (500) and **2025** (600). What does the `LAG` query report for 2025, why is that wrong, and how do you compare only with the year directly before?",
+      "answer": "`LAG` takes the previous *row*, whatever its year is. For Sofa 2025 it takes 500 from 2022 and reports 20.0, which is growth over three years, not one.\n\nJoin the table to itself on the exact year instead:\n\n`SELECT c.product, c.year, c.spend, p.spend AS prev, ROUND(100.0 * (c.spend - p.spend) / p.spend, 1) AS yoy_pct FROM yearly_spend c LEFT JOIN yearly_spend p ON p.product = c.product AND p.year = c.year - 1 ORDER BY c.product, c.year;`\n\nSofa 2025 now looks for a 2024 row, finds none, and shows NULL. The `LEFT JOIN` keeps the row. Desk and Lamp give the same results as before.\n\nIf last year's spend could be 0, write `NULLIF(p.spend, 0)` in the division: it turns 0 into NULL and avoids a division-by-zero error."
+    }
+  ]
+}

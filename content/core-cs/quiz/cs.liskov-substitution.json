@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.liskov-substitution",
+  "questions": [
+    {
+      "id": "cs.liskov-substitution.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does the Liskov substitution principle ask of a subclass?",
+      "options": [
+        "It must work wherever its parent is expected",
+        "It must override each method of its parent",
+        "It must match an \"is a\" phrase in the real world",
+        "It must add no methods beyond its parent's"
+      ],
+      "answer": 0,
+      "explanation": "Code written for the parent relies on what the parent promises. A subclass that keeps all those promises can be passed in without the caller noticing. It may not demand more from the caller or deliver less.",
+      "wrongNotes": [
+        "",
+        "A subclass may keep inherited methods as they are; the rule is about keeping promises, not rewriting.",
+        "This is the classic trap: a square \"is a\" rectangle in maths, yet it can still break rectangle code.",
+        "Extra methods are fine, because code written for the parent never calls them."
+      ],
+      "takeaway": "A child must keep every promise its parent made."
+    },
+    {
+      "id": "cs.liskov-substitution.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`Square` inherits from `Rectangle`, and both of its setters change width and height together. What does this return for `Square(1, 1)`?\n```python\ndef resize(r):\n    r.set_width(5)\n    r.set_height(4)\n    return r.area()\n```",
+      "options": [
+        "25",
+        "An error",
+        "20",
+        "16"
+      ],
+      "answer": 3,
+      "explanation": "`set_width(5)` makes the square 5 by 5. Then `set_height(4)` sets both sides to 4, so the area is 16. `resize` relied on the promise that setting the height leaves the width alone, and `Square` broke it.",
+      "wrongNotes": [
+        "This keeps the first call's 5 by 5, but `set_height(4)` then sets both sides to 4.",
+        "Both methods exist, so nothing crashes; the result is just silently wrong for the caller.",
+        "This is the rectangle's answer; it forgets that the square's `set_height` also changes the width.",
+        ""
+      ],
+      "takeaway": "The dangerous LSP break does not crash; it quietly gives the wrong answer."
+    },
+    {
+      "id": "cs.liskov-substitution.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Which of these is a warning sign that a subclass breaks the Liskov substitution principle?",
+      "options": [
+        "It takes different arguments in its constructor",
+        "It overrides a method to compute the area its own way",
+        "It overrides a method only to raise \"not supported\"",
+        "It adds a method that its parent does not have"
+      ],
+      "answer": 2,
+      "explanation": "The parent promises that the method works. A child that refuses to do it delivers less than the parent, so code that calls the method on a parent-typed object breaks. Callers then start adding `isinstance` checks, which is another warning sign.",
+      "wrongNotes": [
+        "Callers receive an object that is already built; the fixed `Square` in the lesson does exactly this.",
+        "Different code behind the same promise is exactly what overriding is for.",
+        "",
+        "Callers of the parent never use the extra method, so no promise is broken."
+      ],
+      "takeaway": "\"Not supported\" in a child is a broken promise in plain sight."
+    },
+    {
+      "id": "cs.liskov-substitution.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "How can you fix the `Square`/`Rectangle` design so that neither class can break the other's promise?",
+      "options": [
+        "Keep the inheritance and check `isinstance(r, Square)` in callers",
+        "Make both children of `Shape`, which only promises `area()`",
+        "Reverse it, so that `Rectangle` inherits from `Square`",
+        "Make `Square`'s setters raise an error when they are called"
+      ],
+      "answer": 1,
+      "explanation": "As siblings, neither class is ever passed off as the other. `Shape` promises only what both can keep, an area, and sizes are set once in the constructor. No setter means no \"width stays put\" promise to break.",
+      "wrongNotes": [
+        "This hides the broken promise in every caller, and needing such checks is itself a sign of the problem.",
+        "",
+        "A square promises equal sides, and a rectangle would break that promise instead.",
+        "The parent promises working setters, so refusing them still breaks code written for rectangles."
+      ],
+      "takeaway": "If a child can't keep the promise, make it a sibling, not a child."
+    }
+  ]
+}

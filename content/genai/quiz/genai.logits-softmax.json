@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.logits-softmax",
+  "questions": [
+    {
+      "id": "genai.logits-softmax.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does softmax do to an LLM's logits?",
+      "options": [
+        "Picks the token with the highest score and drops the rest",
+        "Turns raw scores into probabilities that add up to 1",
+        "Turns each token's text into a vector of numbers",
+        "Removes the tokens whose score is negative"
+      ],
+      "answer": 1,
+      "explanation": "Logits are raw scores, one per token in the vocabulary, and can be any number, even negative. Softmax raises e to each score, which makes them all positive, then divides by the total. The results are shares that sum to 1.",
+      "wrongNotes": [
+        "That is greedy decoding, a later step; softmax keeps a probability for every token.",
+        "",
+        "That is the job of the embedding table at the start, not of softmax at the end.",
+        "A negative score only means a small probability, because e to a negative power is still positive."
+      ],
+      "takeaway": "Logits are raw scores; softmax turns them into shares of 100%."
+    },
+    {
+      "id": "genai.logits-softmax.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Logits 3, 2 and 1 give probabilities 0.67, 0.24 and 0.09. You add 10 to every logit. What are the new probabilities?",
+      "options": [
+        "Closer together, as 13, 12 and 11 are nearly equal",
+        "Further apart, as bigger scores mean more certainty",
+        "All larger, as every token now has a higher score",
+        "Exactly the same: 0.67, 0.24 and 0.09"
+      ],
+      "answer": 3,
+      "explanation": "Adding 10 multiplies every e-value by the same factor. The total grows by that factor too, so it cancels in the division. Only the gaps between logits decide the probabilities.",
+      "wrongNotes": [
+        "This compares ratios of logits, but softmax depends on their differences, which are still 1.",
+        "A logit means nothing alone; raising all of them equally adds no certainty about any one token.",
+        "Probabilities must still sum to 1, so they cannot all grow.",
+        ""
+      ],
+      "takeaway": "Softmax sees only the gaps: lift every logit equally and nothing changes."
+    },
+    {
+      "id": "genai.logits-softmax.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "The true next token is \"mat\". Model A gave it probability 0.66 and model B gave it 0.10. With a loss of −log(probability), how do they compare?",
+      "options": [
+        "B has the larger loss, as it gave the true token less",
+        "A has the larger loss, as 0.66 is the larger number",
+        "Both have zero loss, as each gave \"mat\" some chance",
+        "They tie, as both gave out probabilities that sum to 1"
+      ],
+      "answer": 0,
+      "explanation": "The loss is −log of the probability given to the true next token. A probability near 1 gives a loss near 0, and the loss climbs as that probability shrinks. So 0.10 is punished much more than 0.66.",
+      "wrongNotes": [
+        "",
+        "The minus sign and the log flip the order, so a higher probability gives a smaller loss.",
+        "Loss reaches zero only when the true token gets a probability of 1.",
+        "Every softmax output sums to 1; the loss looks at the share that went to the true token."
+      ],
+      "takeaway": "The less chance you gave the truth, the bigger the loss."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.choosing-partition-key",
+  "questions": [
+    {
+      "id": "de.choosing-partition-key.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which two questions decide whether a column is a good partition key?",
+      "options": [
+        "Do most queries filter on it, and does it have a moderate number of values?",
+        "Is it the primary key of the table, and is it different for each row?",
+        "Is it a number, and is it stored as the first column of the table?",
+        "Is it changed often, and does it hold the largest values in the table?"
+      ],
+      "answer": 0,
+      "explanation": "Partitioning helps by skipping folders, and that works only if the query filters on the partition column. The number of distinct values matters too: too few give huge folders, while too many give tiny files.",
+      "wrongNotes": [
+        "",
+        "A unique column gives one folder per row, which is the worst case for file sizes.",
+        "Type and column position do not matter; what counts is how queries use it.",
+        "Values that change are a drawback, since rows would have to move between folders."
+      ],
+      "takeaway": "A good key is one you filter on, with not too few values and not too many."
+    },
+    {
+      "id": "de.choosing-partition-key.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A `sales` table is partitioned by `user_id`, with 2 million users and about 50 rows each. A query for the last 7 days is very slow. Why?",
+      "options": [
+        "It must first sort all of the users before it can filter on date",
+        "It reads a few giant folders, since each user has too many rows",
+        "It cannot filter on date, since date is not the partition column",
+        "It must open all 2 million tiny folders, since it filters on date"
+      ],
+      "answer": 3,
+      "explanation": "The query filters on date, so no `user_id` folder can be skipped. Each folder holds one tiny file, and listing and opening a file has a fixed cost. Millions of those costs take longer than reading the data itself.",
+      "wrongNotes": [
+        "No sorting is needed; the time goes into listing and opening files.",
+        "It is the other way round: 50 rows per user makes tiny files, not giant ones.",
+        "It can still filter on any column; it just cannot skip folders by doing so.",
+        ""
+      ],
+      "takeaway": "Partition by user and every query pays a two-million-door toll."
+    },
+    {
+      "id": "de.choosing-partition-key.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A table gets only 1 million rows a year, about 2,700 per day. Queries usually filter by date. What is the most sensible partitioning?",
+      "options": [
+        "By day, since queries filter on date",
+        "By hour, so that queries can skip more",
+        "By month, or no partitioning at all",
+        "By customer, so that folders are even"
+      ],
+      "answer": 2,
+      "explanation": "The date passes the filter test, but the grain (day, month, year) must fit the amount of data. A day here is one tiny file. A month collects about 80,000 rows, and a table this small may be read quickly without any partitions.",
+      "wrongNotes": [
+        "The column is right, but 2,700 rows a day is far too little for healthy file sizes.",
+        "Finer slices make the files even smaller, and the cost per file takes over.",
+        "",
+        "Queries filter on date, so customer folders cannot be skipped."
+      ],
+      "takeaway": "Pick the column by the filter, then pick the grain by the size."
+    },
+    {
+      "id": "de.choosing-partition-key.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Most queries ask for the last 7 days of a huge `sales` table. Why is `status`, which has 3 values, a poor partition key?",
+      "options": [
+        "Three folders are too many for a query engine to list",
+        "A date filter would still have to read all three folders",
+        "Each folder would hold just one very small file",
+        "Text columns cannot be used to name the folders"
+      ],
+      "answer": 1,
+      "explanation": "Skipping works only when the filter is on the partition column, and these queries do not mention `status`. Every folder holds sales from every day, so all must be read. Status also changes, for example after a refund, so rows would have to move folders.",
+      "wrongNotes": [
+        "Three is tiny; the problem is too few folders to choose from, not too many.",
+        "",
+        "That happens with too many values; here each folder would be giant.",
+        "Text values such as a region or status can name folders."
+      ],
+      "takeaway": "Folders you never filter on are folders you never skip."
+    }
+  ]
+}

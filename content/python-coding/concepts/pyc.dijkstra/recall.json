@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: return the **route** as well as the distance from `A` to `D`.",
+      "answer": "Carry the path inside each heap item and stop when the goal is popped:\n\n```python\ndef shortest_path(graph, start, goal):\n    heap = [(0, start, [start])]\n    done = set()\n    while heap:\n        d, u, path = heappop(heap)\n        if u == goal:\n            return d, path\n        if u in done:\n            continue\n        done.add(u)\n        for v, w in graph[u]:\n            heappush(heap, (d + w, v, path + [v]))\n    return None\n\nprint(shortest_path(graph, \"A\", \"D\"))   # (7, ['A', 'C', 'B', 'D'])\n```\n\nStopping at the goal's first pop is safe for the same reason as before: that distance is final. `None` means the goal cannot be reached. Copying paths costs memory on a big graph; there, store only the previous place for each place and walk back from the goal at the end."
+    }
+  ]
+}

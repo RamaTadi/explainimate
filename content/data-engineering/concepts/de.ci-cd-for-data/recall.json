@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "deploy-pipeline-safely",
+      "prompt": "How do you deploy changes to a data pipeline safely? Walk through what happens from a code change to production, and how you would roll back.",
+      "answer": "All pipeline code (SQL models, Python transforms, DAG files, configuration) lives in version control, so nobody edits production by hand. A change is made on a branch and opened as a pull request. The pull request triggers CI, continuous integration: automatic checks such as lint, unit tests of the transforms, checking that every DAG file loads, and building the changed models on sample data in a separate CI schema with data tests. A teammate reviews the diff. If any check fails, the merge is blocked, so the broken change never reaches production; you push a fix and the checks run again. After merge to main, CD (continuous delivery or deployment) deploys automatically, first to staging for a full run, then to production. Rolling back means reverting the commit, which redeploys the previous version through the same path. The data-specific catch is that reverting code does not undo data: rows the bad version already wrote must be found and fixed, usually by rerunning (backfilling) the affected dates with the good code, which is safe when the tasks are idempotent."
+    }
+  ]
+}

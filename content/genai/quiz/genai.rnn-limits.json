@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.rnn-limits",
+  "questions": [
+    {
+      "id": "genai.rnn-limits.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "An RNN reads \"the keys to the old shed by the lake ___\" and predicts \"is\" instead of \"are\". What is the likely cause?",
+      "options": [
+        "The trace of \"keys\" has faded from its fixed-size memory",
+        "The word \"keys\" was dropped because the sentence was too long",
+        "The model read the words in parallel and lost their order",
+        "The model compared every pair of words and chose the wrong pair"
+      ],
+      "answer": 0,
+      "explanation": "The hidden state is a fixed-size list of numbers that is rewritten at every word. After eight more words, little of \"keys\" is left. The nearby singular word \"lake\" then has more influence than it should.",
+      "wrongNotes": [
+        "",
+        "No word is skipped; each one updates the memory, and older traces get weaker.",
+        "An RNN reads strictly one word after another, so order is not lost this way.",
+        "Comparing all pairs is what attention does; an RNN has only its single memory."
+      ],
+      "takeaway": "One small notebook, rewritten at every word: early notes fade."
+    },
+    {
+      "id": "genai.rnn-limits.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A lab trains an RNN on powerful GPUs, but the GPUs sit mostly idle. Why?",
+      "options": [
+        "The hidden state is too large to fit into the GPU's memory",
+        "The RNN compares every word with every other word, which blocks the GPU",
+        "Each step must wait for the state from the step before",
+        "RNNs do not use matrix calculations, so GPUs cannot run them"
+      ],
+      "answer": 2,
+      "explanation": "To compute the state at word 9 you need the state at word 8, and so on back to the start. GPUs are fast because they do thousands of calculations at once. A chain of dependent steps leaves them little to do in parallel.",
+      "wrongNotes": [
+        "The hidden state is a small, fixed-size vector, so memory is not the bottleneck.",
+        "That describes attention, which actually runs well in parallel.",
+        "",
+        "RNNs do use them; the trouble is that they must happen one after another."
+      ],
+      "takeaway": "An RNN is a queue; a GPU wants a crowd."
+    },
+    {
+      "id": "genai.rnn-limits.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "What price does a transformer pay for letting every word look directly at every other word?",
+      "options": [
+        "Distant words fade more quickly than they do in an RNN",
+        "The amount of work grows with the square of the text length",
+        "Words must be processed one after another during training",
+        "The whole text must be squeezed into one fixed-size vector"
+      ],
+      "answer": 1,
+      "explanation": "Every word is compared with every other word, so doubling the length gives about four times as many comparisons. That is why long inputs are expensive. In return, nothing fades with distance and training runs in parallel.",
+      "wrongNotes": [
+        "The opposite is true: any word is one hop away, whatever the distance.",
+        "",
+        "Dropping that order is a main benefit; all positions are computed at once.",
+        "That is the RNN's bottleneck; a transformer keeps a vector for every word."
+      ],
+      "takeaway": "Transformers trade a fading memory for a quadratic bill."
+    }
+  ]
+}

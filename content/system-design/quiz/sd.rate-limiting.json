@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.rate-limiting",
+  "questions": [
+    {
+      "id": "sd.rate-limiting.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "The limit is 10 requests per second per API key. Client A sends 50 per second and client B sends 2. What does B experience?",
+      "options": [
+        "Nothing unusual, all of B's requests pass",
+        "Some of B's requests get a 429 response",
+        "B is slowed to share the remaining capacity",
+        "B is blocked until A stops sending requests"
+      ],
+      "answer": 0,
+      "explanation": "Each API key has its own count. A is over its limit, so its extra requests are refused with a 429. B is far below, so it is not affected, and that fairness is a main reason to have limits.",
+      "wrongNotes": [
+        "",
+        "Clients are counted separately, so A's extra requests do not use up B's limit.",
+        "A limiter rejects requests over the limit; it does not slow down those under it.",
+        "Only the client that is over its limit is refused."
+      ],
+      "takeaway": "Each client has its own count, so one greedy client cannot spend yours."
+    },
+    {
+      "id": "sd.rate-limiting.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Where is the best place to enforce a rate limit for a whole API?",
+      "options": [
+        "In the database, just before each query runs",
+        "In the client app, which counts its own requests",
+        "In each service, after the request is finished",
+        "At the gateway that every request passes first"
+      ],
+      "answer": 3,
+      "explanation": "A limiter is there to refuse extra work cheaply. At the edge, the request is dropped before it costs anything further in. The closer to the entrance you say no, the more you save.",
+      "wrongNotes": [
+        "By then the request has already used network, app server and database resources.",
+        "A buggy or hostile client will not limit itself, so the server side must do it.",
+        "Rejecting after the work is done saves nothing.",
+        ""
+      ],
+      "takeaway": "Say no at the front door, before the request has cost you anything."
+    },
+    {
+      "id": "sd.rate-limiting.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "The limit is 100 requests per minute. There are four gateway copies, and each keeps its own count in memory. A client manages to send 400 per minute. Why?",
+      "options": [
+        "The client ignored the `Retry-After` header",
+        "Each copy allows 100, and the counts are not shared",
+        "The limit counts 429 responses as allowed ones",
+        "The client used one API key for every request"
+      ],
+      "answer": 1,
+      "explanation": "The load is spread over four copies, and each sees only its own quarter. Every copy thinks that the client is within the limit. Keeping the counts in one fast shared store makes all the copies enforce the same number.",
+      "wrongNotes": [
+        "Ignoring it only means more rejections; it does not make a request pass.",
+        "",
+        "A rejected request is not served, so this would not give 400 successful ones.",
+        "One key is the normal case and would put all requests under one limit."
+      ],
+      "takeaway": "Four separate counters mean four times the limit, so share the count."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.star-schema",
+  "questions": [
+    {
+      "id": "sql.star-schema.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a star schema for a shop's sales, what sits in the centre and what sits around it?",
+      "options": [
+        "One dimension table, with many fact tables around it",
+        "One customer table, with their orders and items around it",
+        "One fact table, with one table per dimension around it",
+        "One date table, with a separate table per month around it"
+      ],
+      "answer": 2,
+      "explanation": "The fact table holds one row per item sold, with measures such as amount and a foreign key to each dimension. Each key points straight to one descriptive table, such as `dim_product` or `dim_date`. Drawn out, the keys look like the rays of a star.",
+      "wrongNotes": [
+        "This swaps the roles: the measures being analysed sit in the middle, and descriptions surround them.",
+        "This pictures the app's own tables; a warehouse star centres on the event being measured, the sale.",
+        "",
+        "Date is just one of the dimensions, and a dimension is a single table, not one per month."
+      ],
+      "takeaway": "Facts in the middle, descriptions around the edge: that is the star."
+    },
+    {
+      "id": "sql.star-schema.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You need revenue by month and by customer city from a star schema. Which joins does the query need?",
+      "options": [
+        "`fact_sales` to `dim_date`, and `fact_sales` to `dim_customer`",
+        "`fact_sales` to `dim_date`, then `dim_date` to `dim_customer`",
+        "`fact_sales` to `dim_customer`, then on to a `cities` table",
+        "`dim_date` to `dim_customer`, with no need for `fact_sales`"
+      ],
+      "answer": 0,
+      "explanation": "Every dimension is one hop from the fact table, because the fact row holds a key for each. So you add one join per dimension you want to group by. Month comes from `dim_date`, city from `dim_customer`, and the amount from the fact.",
+      "wrongNotes": [
+        "",
+        "Dimensions are not chained to each other; each one links directly to the fact table.",
+        "That is a normalized design; in a star, city is kept inside the customer dimension.",
+        "Dimensions hold only descriptions; the amounts to add up are in the fact table."
+      ],
+      "takeaway": "Star query recipe: start at the fact, then one hop per description you need."
+    },
+    {
+      "id": "sql.star-schema.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A reviewer sees 'Drinks' and 'Grocery' repeated on many rows of `dim_product` and calls it a design mistake. What is the best reply?",
+      "options": [
+        "It is a mistake: every repeated value should move into its own table",
+        "It is harmless: the database stores each repeated text value only once",
+        "It is required: a fact table cannot join to a table with unique values",
+        "It is deliberate: repeating text avoids extra joins, and the table is small"
+      ],
+      "answer": 3,
+      "explanation": "Dimensions in a star are denormalized, meaning facts are repeated on purpose to avoid extra tables. Splitting out category and department would add more joins to every report. Because dimensions are small and change rarely, the repeated text costs little.",
+      "wrongNotes": [
+        "That is the right instinct for an app's database, but a star accepts repetition to keep queries simple.",
+        "The text really is stored on each row; the design accepts that cost rather than avoiding it.",
+        "Joins to normalized tables work fine; the repetition is a choice, not a technical need.",
+        ""
+      ],
+      "takeaway": "A star trades a little repeated text for a lot fewer joins."
+    },
+    {
+      "id": "sql.star-schema.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "What is a real cost of a star schema compared with a normalized design?",
+      "options": [
+        "Grouping sales by category needs a longer chain of joins",
+        "Renaming a category means updating every product row that holds it",
+        "Adding a sale means copying the product's text into the fact",
+        "Reporting tools cannot read the layout without custom queries"
+      ],
+      "answer": 1,
+      "explanation": "Because the category name is stored inline on each product row, one rename touches many rows. A normalized design would store the name once and change one row. In a warehouse loaded by a pipeline, that rare extra work is a fair price for quick, simple reads.",
+      "wrongNotes": [
+        "It is the reverse: category sits inside the product dimension, just one join from the fact.",
+        "",
+        "The fact row stores only a key and measures; the text stays in the dimension.",
+        "Most reporting tools expect exactly this shape, which is one of its strengths."
+      ],
+      "takeaway": "Stored inline means read in one hop, but renamed in many places."
+    }
+  ]
+}

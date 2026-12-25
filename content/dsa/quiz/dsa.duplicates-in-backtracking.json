@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.duplicates-in-backtracking",
+  "questions": [
+    {
+      "id": "dsa.duplicates-in-backtracking.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "To avoid duplicate subsets when the input has repeated values, why do you sort first?",
+      "options": [
+        "Small values come first, so shorter subsets are built first",
+        "Sorting removes the repeated values from the input list",
+        "Equal values become neighbours, so a repeat is easy to spot",
+        "Backtracking works correctly only on a sorted input list"
+      ],
+      "answer": 2,
+      "explanation": "After sorting, equal values sit side by side. The question 'have I already tried this value here?' becomes a simple check against the item just before. Without sorting, equal values could be far apart and the check would miss them.",
+      "wrongNotes": [
+        "The order of the output is not the aim; noticing repeats is.",
+        "Sorting only rearranges; both 2s stay, and `[2, 2]` must still be possible.",
+        "",
+        "Backtracking works on any order; sorting is needed just for this skip check."
+      ],
+      "takeaway": "Sort first, so the twins stand next to each other."
+    },
+    {
+      "id": "dsa.duplicates-in-backtracking.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A student writes the skip test as `if i > 0 and nums[i] == nums[i-1]: continue` instead of `if i > start and ...`. For `[1, 2, 2]`, which subset goes missing?",
+      "options": [
+        "The subset `[1, 2]`",
+        "The subset `[2]`",
+        "The subset `[1]`",
+        "The subset `[2, 2]`"
+      ],
+      "answer": 3,
+      "explanation": "With `i > 0`, the second 2 is always skipped, even in a new, deeper loop right after the first 2 was chosen. `i > start` skips only repeats within the same loop. So the right version allows `[2, 2]` and `[1, 2, 2]`.",
+      "wrongNotes": [
+        "The first 2 differs from the 1 before it, so it can still follow 1.",
+        "The first 2 is not equal to the 1 before it, so it is not skipped.",
+        "1 is the first item, so there is nothing before it to compare with.",
+        ""
+      ],
+      "takeaway": "Skip twins side by side, never parent and child."
+    },
+    {
+      "id": "dsa.duplicates-in-backtracking.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "How many different subsets does `[1, 2, 2]` have, counting the empty one?",
+      "options": [
+        "8",
+        "6",
+        "7",
+        "4"
+      ],
+      "answer": 1,
+      "explanation": "The subsets are `[]`, `[1]`, `[2]`, `[1, 2]`, `[2, 2]` and `[1, 2, 2]`. Plain backtracking makes 8, because picking the first 2 or the second 2 looks like a different choice. The skip rule removes those two repeats.",
+      "wrongNotes": [
+        "8 counts the two 2s as different items, so `[2]` and `[1, 2]` appear twice.",
+        "",
+        "Two subsets are repeated, `[2]` and `[1, 2]`, so 8 drops by two, not one.",
+        "4 is the count for `[1, 2]`; it misses `[2, 2]` and `[1, 2, 2]`."
+      ],
+      "takeaway": "Which 2 you picked doesn't matter; how many 2s you picked does."
+    },
+    {
+      "id": "dsa.duplicates-in-backtracking.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You could also collect all results in a set to drop duplicates. Why is sort-and-skip better?",
+      "options": [
+        "It stops duplicate branches before they are explored",
+        "It finds some subsets that the set method would miss",
+        "It avoids recursion, so it cannot run out of stack",
+        "It keeps the input order, while a set would change it"
+      ],
+      "answer": 0,
+      "explanation": "A set filters at the end, after every duplicate branch has been fully built. The skip rule cuts such a branch at its first step, so everything below it is never made. Sorting costs only O(n log n), which is tiny by comparison.",
+      "wrongNotes": [
+        "",
+        "Both end with the same subsets; they differ in how much work is wasted.",
+        "Sort-and-skip still uses the same recursion, just with fewer branches.",
+        "Sorting does change the input order; the gain is in skipped work."
+      ],
+      "takeaway": "Don't cook a second identical meal just to throw it away."
+    }
+  ]
+}

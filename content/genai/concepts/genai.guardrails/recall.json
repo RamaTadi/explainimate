@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "add-guardrails",
+      "prompt": "You are shipping a customer-support chatbot built on an LLM API. How would you add guardrails, and what are their limits?",
+      "answer": "Guardrails are checks in my own code around the model call, not a property of the model. Before the call, an input guard checks the user's message: rules such as allowed topics, blocklists and length limits, plus a moderation classifier (a small model that scores text for categories like hate, violence or self-harm) and a check for prompt-injection patterns; a flagged message gets a polite refusal or is routed to a human, and the LLM is never called. After the call, an output guard checks the reply, because a safe-looking question can still produce an unsafe answer: moderation again, PII (personal data) detection and redaction, a check that the reply stays on topic and does not promise things policy forbids, and schema validation if the reply must be structured. I would log every block so I can tune the thresholds. Limits: each guard adds latency and cost; too strict and it refuses fine requests (over-refusal), too loose and it misses attacks; classifiers make mistakes and attackers rephrase. So guardrails are layered defence (alongside a good system prompt, least-privilege tools and human review for risky actions), measured on test sets of both bad and normal messages, never a single switch that makes the app safe."
+    }
+  ]
+}

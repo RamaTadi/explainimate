@@ -1,0 +1,42 @@
+{
+  "id": "think.manager-asks-machinelearning-model-predict",
+  "title": "Manager wants an ML model to predict late orders",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 2,
+  "tags": [
+    "ml-or-not",
+    "problem-framing",
+    "baselines"
+  ],
+  "type": "first-principles",
+  "prompt": "A manager asks for a machine-learning model to predict which orders will be late. **What would you check first to decide whether ML is needed at all?**",
+  "modelAnswer": "**Start with the decision the prediction will change, then see whether a simple rule already does the job.**\n\nChecklist, in order:\n1. **What action follows?** If we know an order will be late, what do we do (alert the customer, reroute, prioritise)? If nothing changes, no model is worth building.\n2. **Is lateness already explained by a simple cause?** Look at the data: maybe orders from one warehouse, in one region, or on one day of the week are late 80% of the time. A rule or a table of averages may be enough.\n3. **Do we have data?** Past orders with a clear label (what counts as late?), reliable timestamps, and features known *at prediction time* (not after the fact).\n4. **What baseline do we beat?** Measure a dumb rule first (for example \"orders over 10 km are late\"). ML must clearly beat it to justify the cost.\n5. **Cost of mistakes**: is a false alarm cheap? Is a missed late order costly?\n6. **Upkeep**: someone must monitor and retrain it.\n\nIf a rule gets most of the value, ship it and move on. If patterns involve many interacting factors (weather, load, distance, item type) that a rule can't hold, then ML earns its place.\n\nCaveat: ML isn't wrong; skipping the baseline is. Often the first deliverable is the analysis itself.",
+  "interviewerIsTesting": "Whether you start from the business decision and a baseline instead of jumping to modelling.",
+  "weakAnswers": [
+    {
+      "answer": "\"Yes, let's build a gradient-boosting model.\"",
+      "whyWrong": "Picks a tool before checking the problem or alternatives."
+    },
+    {
+      "answer": "\"ML is overkill, just use rules.\"",
+      "whyWrong": "Dismisses ML without testing; the baseline comparison should decide."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What would you use as a baseline?",
+      "a": "Overall late rate, or a simple rule by region or distance; ML has to beat it."
+    },
+    {
+      "q": "What is 'leakage' here?",
+      "a": "Using information not known when the order is placed, such as the delivery time itself, which makes results look unrealistically good."
+    },
+    {
+      "q": "How would you judge success?",
+      "a": "By the action's value: fewer late deliveries or cheaper interventions, not just model accuracy."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

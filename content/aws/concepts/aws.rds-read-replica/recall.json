@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "read-replica-lag",
+      "prompt": "Your RDS database is overloaded by read queries. How do read replicas help, is their replication synchronous or asynchronous, and what problem should you design for? How do they differ from Multi-AZ?",
+      "answer": "A read replica is a read-only copy of the RDS database with its own endpoint. The application keeps sending all writes to the primary and sends read queries to one or more replicas, directly or through a proxy or connection pool, so the read load is spread out and the primary has capacity for writes. Replication is asynchronous: the primary commits and acknowledges the write immediately, then ships the change to replicas, which apply it shortly after. Writes stay fast, but replicas lag behind the primary, so a read from a replica can return stale data. The classic bug is read-after-write: a user saves a change and the next page, served from a replica, shows the old value. Design for it by reading a user's own recent writes from the primary, sending only staleness-tolerant reads such as listings or reports to replicas, and monitoring replica lag. Replicas can also be created in other regions for nearby reads or disaster recovery and can be promoted to standalone writable databases, but promotion is manual and recent writes not yet replicated may be lost. Multi-AZ is different: its standby is synchronous, serves no reads, and is promoted automatically with a DNS flip, so it provides availability without data loss; read replicas provide read scaling. Many production setups use both."
+    }
+  ]
+}

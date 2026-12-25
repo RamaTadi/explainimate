@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "durability-vs-availability",
+      "prompt": "What does S3's \"11 nines of durability\" mean, how is it different from availability, and what consistency do reads get?",
+      "answer": "Durability is the probability that stored data is not lost; availability is the probability that you can access it at a given moment. S3 Standard is designed for 99.999999999% (11 nines) durability per object per year: it stores each object redundantly on many devices across at least three Availability Zones before acknowledging the write, continuously checks the copies and repairs any lost one from the healthy copies. In practice, storing 10 million objects you would expect to lose one about once every 10,000 years. Availability is separate: S3 Standard is designed for 99.99%, so during an AZ or network problem some requests may fail or slow down (around 53 minutes a year would still meet that), even though the data is safe; clients should retry. One Zone-IA keeps one AZ only, so losing that AZ can lose data. Reads are strongly consistent: after a successful PUT or DELETE, every subsequent GET or LIST reflects it. Durability does not protect against your own mistakes: a bad delete or overwrite is stored just as faithfully, so you need versioning, replication to another account and backups for that."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "does-in-break-too",
+      "prompt": "With the same NULL in `orders.customer_id`, does the **positive** query `SELECT name FROM customers WHERE id IN (SELECT customer_id FROM orders)` also break? And how would you write \"customers without orders\" with a `LEFT JOIN`?",
+      "answer": "`IN` still returns the right rows: Ana and Cara. `1 IN (1, 3, NULL)` means `1 = 1 OR 1 = 3 OR 1 = NULL`, and one TRUE is enough for `OR`. For Ben the result is UNKNOWN instead of FALSE, but `WHERE` drops both, so nothing looks wrong. Only the negated form breaks.\n\nThe `LEFT JOIN` version:\n\n`SELECT c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL;`\n\nIt keeps every customer, and those without an order get NULLs in the order columns. Test the key `o.id`, which is never NULL in a real order. This returns Ben and Dev, like `NOT EXISTS`."
+    }
+  ]
+}

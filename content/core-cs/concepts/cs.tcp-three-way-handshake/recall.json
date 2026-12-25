@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "three-way-handshake",
+      "prompt": "Walk through the TCP three-way handshake. Why does it need three messages rather than two, and how is a connection closed (including TIME_WAIT)?",
+      "answer": "TCP numbers every byte it sends with a sequence number, and each side picks its own starting number. Opening a connection means both sides must learn and confirm each other's starting number. 1) SYN (synchronize): the client sends its starting number, say seq=100. 2) SYN-ACK: the server acknowledges it with ack=101 (\"I got 100; next I expect 101\") and, in the same message, sends its own starting number, seq=300. 3) ACK: the client acknowledges with ack=301. Now both are connected and data can flow. It takes three because there are two numbers, each needing a send and a confirmation: four messages, with the server's confirmation and its own SYN merged into one. With only two messages the server would never know its number arrived, and a delayed duplicate SYN from an old attempt could make the server open a connection nobody wants; the third message lets the client reject that. Closing is done per direction, because each side may still have data to send: the side that is finished sends FIN (finish), the other acknowledges it, and later sends its own FIN, which is acknowledged too: usually four messages. The side that closed first then waits in TIME_WAIT for about twice the maximum time a packet can survive in the network. If its last ACK was lost, the other side resends its FIN and can still be answered, and any stray delayed packets die out before the same addresses and ports are reused for a new connection."
+    }
+  ]
+}

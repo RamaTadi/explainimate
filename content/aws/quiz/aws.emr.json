@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.emr",
+  "questions": [
+    {
+      "id": "aws.emr.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want to cut EMR costs with Spot Instances, without risking the cluster's stored data. Which nodes should use Spot?",
+      "options": [
+        "Task nodes, as they only compute and store nothing",
+        "Core nodes, as they do the work and also hold HDFS",
+        "The primary node, as the cluster needs just one of it",
+        "All of them, as Spot is never reclaimed during a job"
+      ],
+      "answer": 0,
+      "explanation": "Spot capacity is cheap because AWS can take it back. A task node holds no data, so losing it only means that some work is repeated elsewhere. Core nodes also store data in HDFS, the cluster's own file system.",
+      "wrongNotes": [
+        "",
+        "Losing a core node can lose data stored on the cluster's own disks.",
+        "It coordinates everything, so losing it would hurt the whole cluster.",
+        "AWS can take Spot capacity back at short notice, job or no job."
+      ],
+      "takeaway": "Put the workers with empty pockets on Spot."
+    },
+    {
+      "id": "aws.emr.mcq2",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A transient EMR cluster ran overnight and wrote its result to HDFS. In the morning, the result is gone. Why?",
+      "options": [
+        "HDFS deletes results that no one has read yet",
+        "HDFS can hold only input files and no outputs",
+        "HDFS lives on the cluster, which was shut down",
+        "HDFS moved the result to S3 under a new name"
+      ],
+      "answer": 2,
+      "explanation": "A transient cluster ends when its job is done, and its disks go with it. HDFS is stored on those disks. Reading input from S3 and writing output to S3 keeps the data safe when the cluster disappears.",
+      "wrongNotes": [
+        "HDFS does not delete unread files; its disks went away with the cluster.",
+        "It can hold both, but only for as long as the cluster exists.",
+        "",
+        "Nothing is copied to S3 unless the job writes it there."
+      ],
+      "takeaway": "The cluster is a rented workshop: take your work home before it closes."
+    },
+    {
+      "id": "aws.emr.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A team needs a small routine ETL job each night and has nobody to tune clusters. Glue or EMR?",
+      "options": [
+        "Glue, as it gives more control than EMR over Spark",
+        "Glue, as it runs Spark with no cluster to manage",
+        "EMR, as Glue can't process data stored in S3",
+        "EMR, as a routine job always needs task nodes"
+      ],
+      "answer": 1,
+      "explanation": "Glue is serverless: it supplies the workers for the run and takes them away. That suits small routine work and a team without cluster skills. EMR rewards the extra effort for heavy or custom workloads.",
+      "wrongNotes": [
+        "Full control over versions and settings is EMR's strength.",
+        "",
+        "Glue reads and writes S3 data as its normal job.",
+        "Task nodes are an optional way to add compute on a cluster."
+      ],
+      "takeaway": "Glue for convenience, EMR for control."
+    },
+    {
+      "id": "aws.emr.mcq4",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Why is it possible to delete an EMR cluster after each job and lose nothing important?",
+      "options": [
+        "The primary node saves all the files before it stops",
+        "The cluster is only paused and can be resumed later",
+        "The task nodes stay on and keep a copy of the data",
+        "The data is kept in S3, separate from the compute"
+      ],
+      "answer": 3,
+      "explanation": "In this pattern, storage and compute are separate. S3 keeps the inputs and outputs, and the cluster only does the processing. You can start machines when there is work and pay nothing for them afterwards.",
+      "wrongNotes": [
+        "The primary node coordinates jobs and does not back up data.",
+        "A terminated cluster is gone; the next job starts a new one.",
+        "Task nodes store nothing, and they end with the cluster.",
+        ""
+      ],
+      "takeaway": "Data stays, compute comes and goes."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.x-ray-tracing",
+  "questions": [
+    {
+      "id": "aws.x-ray-tracing.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Requests that pass through five services are slow. Which tool shows **where** along the way the time goes?",
+      "options": [
+        "A metric, which shows the average response time",
+        "A log, which shows the messages of one service",
+        "A trace, which times each step of one request",
+        "An alarm, which goes off if response times rise"
+      ],
+      "answer": 2,
+      "explanation": "A trace follows one request through all the services and records when each step started and ended. The steps appear as bars on one timeline, so the longest one stands out. Metrics and logs answer other questions.",
+      "wrongNotes": [
+        "It tells you that things are slow, but not which step causes it.",
+        "It covers one service's own work, not the whole journey.",
+        "",
+        "It warns you about the problem without locating it."
+      ],
+      "takeaway": "Metrics: something's slow. Logs: what happened. Traces: where the time went."
+    },
+    {
+      "id": "aws.x-ray-tracing.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A trace shows: API Gateway 1200 ms, inside it Lambda 1150 ms, and inside that DynamoDB 40 ms and a payments API 980 ms. What should you work on first?",
+      "options": [
+        "The API Gateway step",
+        "The payments call",
+        "The DynamoDB query",
+        "The Lambda code itself"
+      ],
+      "answer": 1,
+      "explanation": "Outer bars contain the time of the calls inside them. Looking inside, 980 of the 1200 ms belong to the payments API. A tighter timeout, a cache or making the call asynchronous would help there.",
+      "wrongNotes": [
+        "Its bar is longest only because it includes all the steps inside it.",
+        "",
+        "It takes 40 ms, so even removing it would hardly be noticed.",
+        "Most of its time is spent waiting for the payments call."
+      ],
+      "takeaway": "In a waterfall, look for the longest bar with nothing inside it."
+    },
+    {
+      "id": "aws.x-ray-tracing.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A customer complains about one failed request. You search X-Ray and find no trace of it, although tracing is on. What is the likely reason?",
+      "options": [
+        "X-Ray records only a sample of the requests",
+        "X-Ray records only requests that are successful",
+        "X-Ray deletes a trace as soon as it is complete",
+        "X-Ray needs the customer to send the trace ID"
+      ],
+      "answer": 0,
+      "explanation": "Tracing every request would add cost and overhead, so X-Ray keeps only some of them. That is enough to show patterns, but one particular request may not be among them. Logs are the better place to look for it.",
+      "wrongNotes": [
+        "",
+        "Traces also show whether a step failed.",
+        "Finished traces are kept so that you can look at them.",
+        "The ID is created when the request enters, not by the customer."
+      ],
+      "takeaway": "Traces are a survey, not a census."
+    }
+  ]
+}

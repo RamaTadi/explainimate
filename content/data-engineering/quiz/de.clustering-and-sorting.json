@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.clustering-and-sorting",
+  "questions": [
+    {
+      "id": "de.clustering-and-sorting.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Rows are written to files in random order. Each file stores the minimum and maximum `customer_id`. A query filters on customers 400 to 450. How many files can be skipped?",
+      "options": [
+        "Almost all, as the statistics show exactly where each customer is",
+        "Almost none, as every file's range covers nearly all customers",
+        "About half, as random order spreads the rows evenly over files",
+        "All of them, as the engine reads only the statistics"
+      ],
+      "answer": 1,
+      "explanation": "A file can be skipped only if its min-to-max range cannot contain the values you want. With random order, every file holds customers from about 1 to 1,000, so every range overlaps 400 to 450. Sorting first gives each file a narrow range.",
+      "wrongNotes": [
+        "Min and max give only a range, and in random order those ranges are all wide.",
+        "",
+        "An even spread is the problem: every file may hold some matching rows.",
+        "The statistics help to choose files, but the matching rows still have to be read."
+      ],
+      "takeaway": "Min/max only helps when each file covers a narrow slice."
+    },
+    {
+      "id": "de.clustering-and-sorting.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A big table is filtered by date in most queries and often by `customer_id` too, which has millions of values. Which layout fits best?",
+      "options": [
+        "Partition by `customer_id`, and cluster by date within each customer",
+        "Partition by both columns, with one folder per customer per day",
+        "Partition by date, and cluster by `customer_id` within each day",
+        "Cluster by neither, as partitions already make all filters fast"
+      ],
+      "answer": 2,
+      "explanation": "Partitioning makes one folder per value, so it suits a column with few values, such as the date. Clustering only orders rows inside the files, so it can handle millions of values. Together, the date picks the folder and the min/max ranges pick the files.",
+      "wrongNotes": [
+        "Millions of customers would create millions of folders with tiny files.",
+        "This multiplies the number of folders and makes the files even smaller.",
+        "",
+        "A date folder still holds all customers, so the second filter would read the whole day."
+      ],
+      "takeaway": "Few values: folders. Many values: sort order inside them."
+    },
+    {
+      "id": "de.clustering-and-sorting.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A table is sorted by `customer_id`, and those filters are fast. Now many queries filter on `product_id` alone and read every file. What helps both kinds of query?",
+      "options": [
+        "Sort the files by `product_id` instead",
+        "Sort by `customer_id`, then by `product_id`",
+        "Add min and max statistics for `product_id`",
+        "Z-order the files on both columns"
+      ],
+      "answer": 3,
+      "explanation": "One sort order gives narrow ranges for one column only. A Z-order mixes both columns, so rows that are close in both land in the same file. Each file covers a small square of the two ranges, and a filter on either column can skip many files.",
+      "wrongNotes": [
+        "This fixes the new queries but makes the `customer_id` ones slow again.",
+        "It looks like both are covered, but every file still spans nearly all products.",
+        "They already exist for each column; they do not help because the ranges are too wide.",
+        ""
+      ],
+      "takeaway": "One sort helps one column; Z-order shares the benefit between several."
+    },
+    {
+      "id": "de.clustering-and-sorting.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A table was clustered by `customer_id` and was fast. New rows were added every day for months without other changes, and it is slowly getting slower. What is the likely reason?",
+      "options": [
+        "New rows arrived unsorted, so the table needs re-clustering",
+        "The old files lost their sort order as they got older",
+        "The statistics are removed after a file has been read often",
+        "The table now has too many customers to be clustered"
+      ],
+      "answer": 0,
+      "explanation": "Clustering is applied when files are written. Daily additions go into new files in arrival order, so each of those covers a wide range of customers and cannot be skipped. Rewriting them in sorted order, usually during compaction, brings the skipping back.",
+      "wrongNotes": [
+        "",
+        "Files do not change after they are written; the old ones are still well sorted.",
+        "Min/max values are part of the file and are not used up by reading.",
+        "Clustering is meant for columns with many values, so more of them is fine."
+      ],
+      "takeaway": "Clustering is like tidying: new arrivals make a mess until you do it again."
+    }
+  ]
+}

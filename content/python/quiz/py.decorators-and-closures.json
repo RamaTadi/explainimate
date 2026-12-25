@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.decorators-and-closures",
+  "questions": [
+    {
+      "id": "py.decorators-and-closures.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is `@timed` above `def load(path): ...` shorthand for?",
+      "options": [
+        "`timed = load(timed)`",
+        "`load = timed(load)`",
+        "`load = timed()`",
+        "`load = load(timed)`"
+      ],
+      "answer": 1,
+      "explanation": "Python creates the original `load`, passes it to `timed`, and binds the name `load` to whatever comes back. That is usually a wrapper around the original. From then on, calling `load` calls the wrapper.",
+      "wrongNotes": [
+        "This is reversed: the decorator receives the function, and the function's name is what changes.",
+        "",
+        "The decorator must receive the original function, otherwise it has nothing to wrap.",
+        "This is reversed: it hands the decorator to `load`, but the decorator must receive the function."
+      ],
+      "takeaway": "`@d` over `f` just means `f = d(f)`."
+    },
+    {
+      "id": "py.decorators-and-closures.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does this print?\n```python\ndef deco(func):\n    print('deco')\n    return func\n@deco\ndef hi(): print('hi')\nhi(); hi()\n```",
+      "options": [
+        "`deco`, `hi`, `deco`, `hi`",
+        "`hi`, `hi`",
+        "`hi`, `hi`, `deco`",
+        "`deco`, `hi`, `hi`"
+      ],
+      "answer": 3,
+      "explanation": "The decorator is applied once, right after `def hi` creates the function. That prints `deco`. It returned the original function, so each later call just prints `hi`.",
+      "wrongNotes": [
+        "This assumes the decorator runs on every call, but it runs only when `def` runs.",
+        "The decorator does run, once, before any call to `hi`.",
+        "Decorating happens when the function is defined, which is before the calls.",
+        ""
+      ],
+      "takeaway": "The decorator runs once at `def`; only the wrapper runs on every call."
+    },
+    {
+      "id": "py.decorators-and-closures.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "After adding `@timed`, `add(2, 3)` gives `None` instead of 5. What is wrong in the wrapper?\n```python\ndef wrapper(*args, **kwargs):\n    start = time.time()\n    func(*args, **kwargs)\n    print(time.time() - start)\n```",
+      "options": [
+        "It never returns the original function's result",
+        "It calls the original with the wrong arguments",
+        "It should call `func` after the `print`, not before",
+        "It needs `functools.wraps` to pass back the value"
+      ],
+      "answer": 0,
+      "explanation": "The name `add` now points to the wrapper, so callers get whatever the wrapper returns. The wrapper calls the original but drops the result. A function without `return` gives `None`, so it needs `result = func(...)` and `return result`.",
+      "wrongNotes": [
+        "",
+        "`*args, **kwargs` passes on exactly what it received, so the call is right.",
+        "Then it would time nothing, and the result would still be lost.",
+        "`wraps` copies the name and docstring; it has no effect on return values."
+      ],
+      "takeaway": "The wrapper stands in for the original, so it must hand back the result."
+    },
+    {
+      "id": "py.decorators-and-closures.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "After decorating, how does the wrapper still reach the original `load`, when the name `load` now points to the wrapper?",
+      "options": [
+        "It looks up the name `load` each time it runs",
+        "Python keeps a hidden backup of each function's old name",
+        "It remembers `func` from the call to the decorator",
+        "It holds a pasted-in copy of the original's code"
+      ],
+      "answer": 2,
+      "explanation": "`func` is a variable of the decorator, and the wrapper uses it. Python keeps that variable alive for the wrapper even after the decorator has returned. A function plus its remembered variables is called a closure.",
+      "wrongNotes": [
+        "That name now points to the wrapper, so it would call itself without end.",
+        "Python keeps no backups of names; the original lives on only because something still refers to it.",
+        "",
+        "No code is copied; the wrapper calls the original function object."
+      ],
+      "takeaway": "The wrapper is a closure: it keeps the original in its pocket."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.payment-ledger-and-reconciliation",
+  "questions": [
+    {
+      "id": "sd.payment-ledger-and-reconciliation.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Ana pays a shop 20 dollars. How does a double-entry ledger record it?",
+      "options": [
+        "One entry, `20` moved from Ana to the shop",
+        "Two entries, `-20` for Ana and `+20` for the shop",
+        "Two entries, `+20` for Ana and `+20` for the shop",
+        "No entries, only two changed account balances"
+      ],
+      "answer": 1,
+      "explanation": "Each transfer takes money out of one account and puts the same amount in another. The entries add up to zero, so money is neither created nor lost. An account's balance is simply the sum of its entries.",
+      "wrongNotes": [
+        "A single line cannot be checked to add up to zero across accounts.",
+        "",
+        "These add up to 40, which means money was created from nothing.",
+        "Changing balances leaves no history of how the numbers came about."
+      ],
+      "takeaway": "Every payment leaves two footprints that add up to zero."
+    },
+    {
+      "id": "sd.payment-ledger-and-reconciliation.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A client sends a payment with the key `k-91`. The server records it, but the reply is lost. The client retries with `k-91`. What happens?",
+      "options": [
+        "A second charge is recorded, as it is a new request",
+        "The first charge is refunded and a new one is made",
+        "The insert is rejected and the first result is returned",
+        "The client gets an error and has to use a new key"
+      ],
+      "answer": 2,
+      "explanation": "The key was saved under a unique constraint in the same transaction as the entries. The retry breaks that constraint, so no second charge can be written. The server returns the original result, and retrying is safe.",
+      "wrongNotes": [
+        "The matching key marks it as the same payment, not a new one.",
+        "Nothing needs undoing, because the first charge was correct.",
+        "",
+        "A new key would look like a new payment and would charge the customer twice."
+      ],
+      "takeaway": "Same key, same payment: retry as often as you like and pay once."
+    },
+    {
+      "id": "sd.payment-ledger-and-reconciliation.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "The ledger adds up to zero every night. Yet one payment in it never reached the bank. Which check would find this?",
+      "options": [
+        "Compare the ledger with the bank's statement, line by line",
+        "Check that the entries of each transaction add up to zero",
+        "Check that every payment has a unique idempotency key",
+        "Add up the account balances and compare with yesterday's"
+      ],
+      "answer": 0,
+      "explanation": "The zero-sum check proves only that your own records agree with each other. Money also moves at the bank, and a timeout can leave the two sides with different stories. Reconciliation matches both lists by reference id and flags whatever is missing on either side.",
+      "wrongNotes": [
+        "",
+        "The payment is balanced inside the ledger; the disagreement is with the outside world.",
+        "Keys prevent double charges; they do not show whether the bank moved the money.",
+        "Balances come from the same ledger, so they repeat its mistake."
+      ],
+      "takeaway": "A ledger can agree with itself and still disagree with the bank, so compare them."
+    }
+  ]
+}

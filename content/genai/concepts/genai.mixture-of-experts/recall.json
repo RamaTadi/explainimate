@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "moe-active-vs-total",
+      "prompt": "How does a mixture-of-experts model use fewer active parameters per token than its total size, and what are the trade-offs?",
+      "answer": "In an MoE transformer, the feed-forward network in a block is replaced by several smaller feed-forward networks called experts (say 8) plus a router: a small layer that gives each expert a score for the current token. Only the top-k experts (say 2) run for that token; their outputs are combined, weighted by a softmax over the chosen experts' scores, e.g. 0.6 × expert 3 + 0.4 × expert 6. Each token in each layer is routed independently, so different tokens use different experts. Attention and embeddings stay shared and dense. So the total parameters (everything stored, e.g. 2B shared + 8 × 1B experts = 10B) are much larger than the active parameters used per token (2B + 2 × 1B = 4B). Compute per token, and so speed and cost per token, tracks the active count, while the model's capacity to store knowledge tracks the total, so an MoE can match a bigger dense model at a fraction of the compute. Trade-offs: all experts must sit in memory, so memory needs follow the total size; the router must keep the load balanced (training adds a balancing loss, otherwise a few experts get most tokens and others go unused); and routing tokens to experts spread across devices adds communication overhead and complexity."
+    }
+  ]
+}

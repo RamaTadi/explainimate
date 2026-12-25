@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.api-gateway-auth-throttling",
+  "questions": [
+    {
+      "id": "aws.api-gateway-auth-throttling.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A throttle has a rate of 2 requests per second and a burst of 5. The bucket is full, and 7 requests arrive at the same instant. What happens?",
+      "options": [
+        "2 pass and 5 get `429`",
+        "All 7 pass, since 2 plus 5 is 7",
+        "All 7 wait in a queue and pass slowly",
+        "5 pass and 2 get `429`"
+      ],
+      "answer": 3,
+      "explanation": "The burst is the bucket's size, so a full bucket has 5 tokens. Each request takes one, so five pass and the last two find it empty and get `429 Too Many Requests`. The rate then refills the bucket at 2 tokens per second.",
+      "wrongNotes": [
+        "This uses only the steady rate, but the full bucket holds 5 tokens that can be spent at once.",
+        "The rate is how fast tokens return over the next second, not extra tokens available now.",
+        "Throttling here does not queue requests; ones without a token are rejected immediately.",
+        ""
+      ],
+      "takeaway": "Burst is how big the bucket is; rate is how fast it refills."
+    },
+    {
+      "id": "aws.api-gateway-auth-throttling.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A signed-in user with a valid token calls an admin route that they are not allowed to use. Which response should they get?",
+      "options": [
+        "`401 Unauthorized`, as they may not use the route",
+        "`403 Forbidden`, as they are known but not permitted",
+        "`429 Too Many Requests`, as the gateway blocked them",
+        "`200 OK`, as a valid token opens every route"
+      ],
+      "answer": 1,
+      "explanation": "The gateway asks two separate questions: do we know you, and are you allowed? A valid token answers the first one. Failing the second gives 403, while missing or invalid credentials would give 401.",
+      "wrongNotes": [
+        "The word 'unauthorized' misleads: 401 means the credentials are missing or invalid, and theirs are valid.",
+        "",
+        "429 is about how often someone calls, not about what they may do.",
+        "A valid token proves who you are; it does not grant permission for everything."
+      ],
+      "takeaway": "401: I don't know who you are. 403: I know you, and the answer is no."
+    },
+    {
+      "id": "aws.api-gateway-auth-throttling.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team protects a private API by giving each client an API key and nothing else. What is the flaw?",
+      "options": [
+        "An API key counts a client's use; it is not a security check",
+        "An API key stops all throttling, so clients can flood the API",
+        "An API key only works on the dev stage, so prod is left open",
+        "An API key makes the function run before the caller is checked"
+      ],
+      "answer": 0,
+      "explanation": "API keys exist so a usage plan can count requests and apply limits per client. They are not meant to prove who the caller is. Access should be decided by an authoriser, such as IAM signing, a JWT or Cognito token, or a Lambda authoriser.",
+      "wrongNotes": [
+        "",
+        "It is the opposite: keys are tied to usage plans so each client can have its own limit.",
+        "Stages are separate deployments with their own settings, and keys are not limited to one of them.",
+        "Gateway checks run before the function; the problem is what the key proves, not the order."
+      ],
+      "takeaway": "An API key is a name tag for counting visits, not a lock on the door."
+    }
+  ]
+}

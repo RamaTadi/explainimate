@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.shortest-path-chooser",
+  "questions": [
+    {
+      "id": "dsa.shortest-path-chooser.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You need the cheapest route from one city to the others. Some legs of a trip pay you a refund, so their cost is negative. Which algorithm fits?",
+      "options": [
+        "Dijkstra with a min-heap",
+        "Breadth-first search",
+        "Prim's algorithm",
+        "Bellman-Ford"
+      ],
+      "answer": 3,
+      "explanation": "There is one start and some weights are negative. Bellman-Ford does not assume that paths only get more expensive, so it stays correct. It is slower, O(V · E), but it also detects negative cycles.",
+      "wrongNotes": [
+        "Dijkstra assumes a settled node can never get cheaper, and a negative edge breaks that.",
+        "BFS finds the fewest edges, which is only cheapest when all edges cost the same.",
+        "Prim builds a cheapest tree joining all nodes; it does not find shortest routes.",
+        ""
+      ],
+      "takeaway": "Negative edge? Dijkstra's promise breaks, so reach for Bellman-Ford."
+    },
+    {
+      "id": "dsa.shortest-path-chooser.mcq2",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Bellman-Ford handles every case that Dijkstra handles, and negative weights as well. Why not always use Bellman-Ford?",
+      "options": [
+        "It is wrong on graphs with only positive weights",
+        "It is slower: O(V · E) against O((V + E) log V)",
+        "It works only when all the edges cost the same",
+        "It needs a V x V table, even for a single start"
+      ],
+      "answer": 1,
+      "explanation": "Dijkstra is fast because it trusts that a settled node can never get cheaper. When no weight is negative, that trust is justified. Bellman-Ford assumes nothing, so it rechecks edges again and again.",
+      "wrongNotes": [
+        "It is correct there too; it simply does more work than needed.",
+        "",
+        "That assumption belongs to BFS; Bellman-Ford accepts any weights.",
+        "The table over all pairs belongs to Floyd-Warshall."
+      ],
+      "takeaway": "Pick the fastest algorithm whose assumption holds for your graph."
+    },
+    {
+      "id": "dsa.shortest-path-chooser.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A map app uses BFS on roads of different lengths and sometimes suggests a longer drive. What went wrong?",
+      "options": [
+        "BFS stops too early and never sees some of the cities",
+        "BFS needs the roads to be sorted by length before it runs",
+        "BFS finds the fewest roads, not the smallest total length",
+        "BFS works on grids, but it cannot run on a road network"
+      ],
+      "answer": 2,
+      "explanation": "BFS counts edges, so a route with two long roads beats one with three short roads. That is right only when each edge costs the same. With non-negative lengths, Dijkstra adds up the real distances.",
+      "wrongNotes": [
+        "BFS reaches every reachable city; it is the order that ignores length.",
+        "Sorting would not help, as BFS still counts each road as one step.",
+        "",
+        "BFS works on any graph; it only assumes that every edge costs the same."
+      ],
+      "takeaway": "BFS counts hops; Dijkstra adds up lengths."
+    }
+  ]
+}

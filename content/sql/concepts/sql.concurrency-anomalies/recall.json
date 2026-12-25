@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "four-anomalies",
+      "prompt": "Name and describe the four classic concurrency anomalies, each with a two-transaction example on `accounts` (Asha 500). Then explain the difference between a non-repeatable read and a phantom read, and why two withdrawals of 100 and 50 can end with Asha at 450 instead of 350, plus one way to prevent that.",
+      "answer": "Dirty read: T2 reads a change T1 has not committed (Asha 400); T1 then rolls back, so T2 used a value that never existed (PostgreSQL never allows dirty reads). Non-repeatable read: T2 reads Asha (500), T1 updates her to 400 and commits, T2 rereads the same row in the same transaction and gets 400. Phantom read: T2 counts accounts with balance >= 100 (2), T1 inserts a new matching row and commits, T2's same query now returns 3. Lost update: T1 and T2 both read 500, compute new values in the application (400 and 450) and write them back; the last write wins, so the balance is 450 and the 100 withdrawal is lost. The difference: a non-repeatable read is an existing row changing value; a phantom is the set of rows matching a condition changing because rows were inserted (or deleted). To prevent the lost update, let the database compute from the current value (`UPDATE accounts SET balance = balance - 50 WHERE id = 1`): the second UPDATE waits for the first to commit and then subtracts from 400, giving 350. Stricter isolation levels or locking the row before reading (SELECT ... FOR UPDATE) also prevent it."
+    }
+  ]
+}

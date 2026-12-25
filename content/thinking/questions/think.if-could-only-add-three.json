@@ -1,0 +1,38 @@
+{
+  "id": "think.if-could-only-add-three",
+  "title": "Three data checks for a new pipeline, and where",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 2,
+  "tags": [
+    "data-quality",
+    "data-engineering",
+    "pipelines"
+  ],
+  "type": "first-principles",
+  "prompt": "If you could **only add three data checks** to a new pipeline, what would they be and where would you place them?",
+  "modelAnswer": "**Choose checks that catch the most damaging failures: data missing, data broken, and data silently wrong.**\n\n1. **Freshness and volume, at the entry point.** Did today's data arrive on time, and is the row count within a normal range (say within 30% of the last few days)? An empty or half-loaded file is the most common failure, and every later step would otherwise build on it. Place it right where raw data lands.\n2. **Structure and key fields, also at the entry point (before transforming).** Do the expected columns exist with the right types? Are the important fields (ID, date, amount) never empty and within sane ranges (no negative ages, no dates in the year 2099)? Stop bad data at the door while it is still cheap to fix.\n3. **Uniqueness and reconciliation, at the exit, before publishing.** Is each ID unique (duplicates inflate totals), and do key totals match the source (e.g. total sales in the output equals total sales in the input, within a small tolerance)? This catches mistakes the pipeline itself introduced, such as a join that duplicated rows.\n\nDecide what happens on failure: **block** the publish for serious checks (so no one reads bad numbers) and only **warn** for mild ones, and make sure someone is alerted.\n\n**Caveat:** three checks are a start, not full coverage. After the first incident, add a check for that exact failure. Checks should also be cheap to run, or people will switch them off.",
+  "interviewerIsTesting": "Whether you prioritise by failure impact and place checks at sensible points, instead of listing every possible test.",
+  "weakAnswers": [
+    {
+      "answer": "\"Check everything on every column.\"",
+      "whyWrong": "Ignores the 'only three' constraint and produces noisy alerts nobody reads."
+    },
+    {
+      "answer": "\"Only test the final output.\"",
+      "whyWrong": "The problem is found late and it is hard to tell where it started; entry-point checks save debugging time."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "Block the pipeline or only warn?",
+      "a": "Block when bad data would mislead decisions (empty table, duplicate keys); warn for small drifts a person should look at."
+    },
+    {
+      "q": "How do you pick the 'normal' row-count range?",
+      "a": "Look at recent history, allow for weekday/weekend patterns, and start loose, then tighten as you learn."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

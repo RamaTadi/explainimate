@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "scale-up-vs-out-with-elb",
+      "prompt": "Traffic to your single-instance web app keeps growing. Compare scaling up and scaling out, explain what an Elastic Load Balancer does in the scale-out design (including what happens when one instance dies), and name the change the app itself may need.",
+      "answer": "Scaling up (vertical) means moving to a bigger instance type with more CPU and memory. It needs no app changes, but resizing requires a stop and start (downtime), there is a maximum instance size, and it remains a single machine and single point of failure. Scaling out (horizontal) means running more instances of the same size behind a load balancer: no practical ceiling, capacity can be added or removed while running, and one failure only removes part of the capacity. An Elastic Load Balancer is AWS's managed load balancer: clients use its single DNS name; it runs in subnets in at least two Availability Zones and distributes requests across registered targets (instances, usually in a target group) in all of them. It health-checks every target with periodic requests such as GET /health; a target that fails is taken out of rotation, so traffic goes only to the remaining healthy instances, and it is put back when it passes again. AWS scales and operates the load balancer itself, so it is not a single point of failure. The app must be stateless: session data must live outside the instances (for example in ElastiCache or DynamoDB) so any instance can serve any request; otherwise you rely on sticky sessions. This setup is the base for Auto Scaling groups. ELB types: ALB for HTTP layer-7 routing, NLB for fast layer-4 TCP/UDP, GWLB for inline security appliances."
+    }
+  ]
+}

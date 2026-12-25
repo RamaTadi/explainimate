@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "secure-and-rate-limit",
+      "prompt": "How do you secure and rate-limit an API built on API Gateway and Lambda? Explain the authoriser options and how throttling decides to return 429.",
+      "answer": "Put both checks in the gateway so bad traffic never reaches the function. Authorisation: choose an authoriser per route. IAM authorisation requires requests signed with AWS credentials, which suits other AWS services or apps holding an IAM role. A JWT or Cognito authoriser checks a signed token issued when the user signed in (for example by a Cognito user pool), which suits web and mobile users. A Lambda authoriser runs your own code to inspect a header or token and return allow or deny, and its answer can be cached for a while so it does not run on every request. Missing or invalid credentials get 401 Unauthorized; valid but not permitted gets 403 Forbidden. Throttling works like a token bucket: the bucket holds up to the burst size in tokens and refills at the steady rate per second; each request takes one token, and a request that finds the bucket empty gets 429 Too Many Requests. Limits exist per account and Region, can be set lower per stage or route, and REST APIs can give each client its own limit and quota through a usage plan tied to an API key (a key identifies a client but is not a security control on its own). Stages such as dev and prod are separate deployments with their own URL and throttling settings."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "gateway-vs-interface-endpoint",
+      "prompt": "An instance in a private subnet needs to read from S3 and send messages to SQS without using the internet. How do you set this up, and what is the difference between a gateway endpoint and an interface endpoint?",
+      "answer": "Use VPC endpoints, private doorways from the VPC to AWS services. For S3, create a gateway endpoint and attach it to the private subnet's route table. AWS adds a route whose destination is a prefix list of S3's address ranges and whose target is the endpoint. Because the router picks the most specific matching route, S3 traffic takes the endpoint instead of the 0.0.0.0/0 route to the NAT gateway, so it never leaves the AWS network and avoids NAT per-GB charges. Gateway endpoints exist only for S3 and DynamoDB, are free, and only work for traffic that starts inside that VPC. For SQS, create an interface endpoint. AWS puts an elastic network interface, a virtual network card with a private IP, in your subnets (one per AZ for availability). With private DNS enabled, the normal SQS hostname resolves to that private IP, so the code does not change. Interface endpoints work for most services and can be reached from peered VPCs or on-premises networks, but they cost an hourly fee per AZ plus a per-GB fee, so for very low traffic a NAT can be cheaper. Both kinds support an endpoint policy to restrict which actions or resources can be reached, and the bucket policy can require requests to come through the endpoint."
+    }
+  ]
+}

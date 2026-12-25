@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.cosine-similarity",
+  "questions": [
+    {
+      "id": "genai.cosine-similarity.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Vector `a` points in exactly the same direction as `q` but is four times longer. What is their cosine similarity?",
+      "options": [
+        "4",
+        "0.25",
+        "0",
+        "1"
+      ],
+      "answer": 3,
+      "explanation": "Cosine similarity measures the angle between two vectors. Here the angle is zero, and the cosine of zero degrees is 1, the highest value. The dot product grows with length, but dividing by both lengths removes that effect.",
+      "wrongNotes": [
+        "Cosine divides by both lengths, so the length ratio cancels out.",
+        "Being longer is not a penalty; length plays no part in the angle.",
+        "Zero means the vectors are at right angles, but these two point the same way.",
+        ""
+      ],
+      "takeaway": "Cosine asks \"which way?\", never \"how far?\""
+    },
+    {
+      "id": "genai.cosine-similarity.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "For query `q = (2, 1.5)`, vector `a = (8, 6)` points the same way, while `b = (1, 3)` points elsewhere but its tip is closer. Which match does each measure prefer?",
+      "options": [
+        "Cosine prefers `b`; Euclidean distance prefers `a`",
+        "Cosine prefers `a`; Euclidean distance prefers `b`",
+        "Both prefer `a`, since it points the same way as `q`",
+        "Both prefer `b`, since its tip is the nearest to `q`"
+      ],
+      "answer": 1,
+      "explanation": "Cosine looks only at direction, so `a` is a perfect match. Euclidean distance measures the straight line between tips, and `a` is far away because it is long. In embeddings, meaning lives mostly in the direction, so cosine is the common choice.",
+      "wrongNotes": [
+        "This swaps them: cosine follows direction, and distance follows how close the tips are.",
+        "",
+        "Distance also depends on length, and the long vector's tip is far away.",
+        "Cosine ignores where the tips are and compares only the angle."
+      ],
+      "takeaway": "Long arrows fool distance, not cosine."
+    },
+    {
+      "id": "genai.cosine-similarity.mcq3",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Why do many systems normalize embedding vectors to length 1 before storing them?",
+      "options": [
+        "The vectors then have fewer numbers, which takes up less storage",
+        "The vectors then point the same way, which makes them easier to match",
+        "The dot product then equals the cosine, which is cheaper to compute",
+        "The dot product then becomes zero, which removes unrelated matches"
+      ],
+      "answer": 2,
+      "explanation": "Cosine is the dot product divided by both lengths. If each length is already 1, there is nothing left to divide by. Search over millions of vectors then needs only the simple dot product.",
+      "wrongNotes": [
+        "Normalizing rescales the values; the count of numbers stays the same.",
+        "Direction is left unchanged, and that is what keeps the meaning.",
+        "",
+        "It becomes the cosine, which is zero only for vectors at right angles."
+      ],
+      "takeaway": "Divide once when storing, and skip the division in every search."
+    },
+    {
+      "id": "genai.cosine-similarity.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team switches its vector database from cosine to Euclidean distance. All their vectors have length 1. They fear the search order will change. What is true?",
+      "options": [
+        "The order stays the same, as length can no longer affect distance",
+        "The order is reversed, as a small distance means a low similarity",
+        "The order changes, as the two measures never agree with each other",
+        "The order becomes random, as all distances are 1 for such vectors"
+      ],
+      "answer": 0,
+      "explanation": "Euclidean distance depends on both direction and length. When all lengths are 1, only direction is left to make a difference. A smaller angle then always means a smaller distance, so the ranking matches cosine.",
+      "wrongNotes": [
+        "",
+        "The database sorts distance from smallest to largest, so the best match still comes first.",
+        "They disagree only when lengths differ, and here all of them are equal.",
+        "Each vector has length 1, but the distances between their tips still vary."
+      ],
+      "takeaway": "Same length for all: cosine, dot product and distance agree on the ranking."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "athena-cost-parquet-partitions",
+      "prompt": "What is Athena and how is it billed? A daily Athena report over a year of CSV order data is slow and expensive: how would you fix it without changing the results?",
+      "answer": "Athena is a serverless SQL engine: it queries files in S3 directly, using table definitions from the Glue Data Catalog, with no servers or clusters to manage. It is billed by the amount of data each query scans, so the storage layout determines both cost and speed. With unpartitioned CSV, a query filtering on one day still has to read every file, the whole year. First, partition the data by the column queries filter on, usually date, storing files under folders like dt=2026-12-01/ and registering the partitions in the catalog; a WHERE filter on dt then lets Athena skip all other folders (partition pruning), so it reads about one day instead of 365. Second, convert the data to a columnar, compressed format such as Parquet, for example with a Glue job; Athena then reads only the columns the query uses, compressed, rather than whole rows of text. Third, select only needed columns instead of SELECT *, and compact many tiny files into fewer larger ones to cut per-file overhead. The results are identical, but the data scanned can drop by orders of magnitude (with illustrative numbers, from about 365 GB to about 0.05 GB), cutting both cost and run time. If the same heavy, join-rich queries run constantly for dashboards, a warehouse such as Redshift may be the better fit."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "savepoint-trace",
+      "prompt": "Trace this and say what is stored at the end: `BEGIN; INSERT INTO orders VALUES (105, 1, 15.00, '2026-03-01'); SAVEPOINT before_discount; UPDATE orders SET amount = 0 WHERE id = 105; ROLLBACK TO SAVEPOINT before_discount; COMMIT;`. How would the result differ with a plain `ROLLBACK` instead of `ROLLBACK TO SAVEPOINT`? Then explain autocommit and one way it can surprise you.",
+      "answer": "BEGIN opens a transaction. The INSERT adds order 105 provisionally (only this session sees it). SAVEPOINT puts a bookmark. The UPDATE sets its amount to 0. ROLLBACK TO SAVEPOINT undoes only the changes after the bookmark, so the amount is back to 15.00 and the transaction stays open. COMMIT makes the insert permanent: order 105 is stored with amount 15.00. A plain ROLLBACK would undo everything since BEGIN, so order 105 would not exist and the transaction would be over. Autocommit: when you have not typed BEGIN, each statement is its own transaction and is committed as soon as it succeeds, so a lone UPDATE in a SQL console is permanent at once with no undo. Some client libraries do the opposite and open a transaction for you, waiting for an explicit commit; if you forget it, the changes disappear when the connection closes. Also, in PostgreSQL an error inside a transaction makes later statements fail until you roll back, and rolling back to a savepoint is a way to recover and continue."
+    }
+  ]
+}

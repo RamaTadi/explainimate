@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "signals",
+      "prompt": "What is a signal? Walk through what happens when you press Ctrl+C in a terminal, and explain the difference between SIGTERM and SIGKILL, including how you should stop a process cleanly.",
+      "answer": "A signal is a small notification the kernel delivers to a process to tell it that something happened; it carries no data beyond which signal it is (each has a name and a number). When a signal arrives, the kernel interrupts what the process was doing and either runs the handler function the process installed for that signal (after which the process continues), ignores it if the process asked for that, or takes the default action, which for most common signals is to terminate the process. Pressing Ctrl+C makes the terminal send SIGINT (interrupt) to the program running in the foreground; with no handler the default action ends it, and Python's built-in handler turns it into a KeyboardInterrupt exception that stops the program unless caught. SIGTERM is a polite request to terminate and is what kill <pid> sends by default; a program can catch it to save work, close files and exit cleanly. SIGKILL (kill -9) cannot be caught, blocked or ignored: the kernel ends the process directly, so no handler runs and there is no chance to clean up, which is exactly why it always works on a stuck process. The clean way to stop a process is to send SIGTERM first, give it a few seconds to shut down, and only send SIGKILL if it is still running. Other common signals include SIGCHLD, which tells a parent that a child finished."
+    }
+  ]
+}

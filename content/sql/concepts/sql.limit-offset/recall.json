@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "top-n-and-page-2",
+      "prompt": "Write a query for the 3 highest-paid employees, then for the next 3 (page 2). Why does the query need ORDER BY, and what is a cost of a large OFFSET?",
+      "answer": "Top 3: `SELECT name, salary FROM employees ORDER BY salary DESC LIMIT 3;`. Page 2: `... ORDER BY salary DESC LIMIT 3 OFFSET 3;`, where OFFSET 3 skips the first 3 rows and LIMIT 3 keeps the next 3. LIMIT and OFFSET are applied after ORDER BY: the database sorts first and then cuts a slice. Without ORDER BY there is no defined order, so LIMIT 3 returns some 3 rows, not the top 3, and they can change between runs. For stable pages the sort should also be unambiguous (add a unique tiebreak such as id). A large OFFSET is slow because the database still has to find and step over all the skipped rows. In SQL Server the same idea is `SELECT TOP 3 ...`, and the SQL standard spelling is `FETCH FIRST 3 ROWS ONLY`."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: now you get one long text, such as a support ticket, and must **pull out** every email address in it. Which function do you use, and what goes wrong if you reuse the same pattern unchanged?",
+      "answer": "Use `re.findall`, which returns every match in the text. But the round brackets need a small change:\n\n```python\nimport re\n\nEMAIL = r\"[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\"\nnote = \"Write to mia@mail.com or omar@shop.co.in.\"\nprint(re.findall(EMAIL, note))   # ['mia@mail.com', 'omar@shop.co.in']\n```\n\nWith plain brackets, `findall` returns only the text caught by the **brackets**, here `['.com', '.in']`, not the whole address. Writing `(?:...)` groups the pieces without catching them, so `findall` returns full matches again.\n\n`fullmatch` is wrong for this job: it asks whether the **entire** ticket is one email address. And the full stop at the end of the sentence is not included, because the ending needs a word after each dot."
+    }
+  ]
+}

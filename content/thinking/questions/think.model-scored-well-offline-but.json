@@ -1,0 +1,46 @@
+{
+  "id": "think.model-scored-well-offline-but",
+  "title": "Model good offline but poor after launch: where to look first",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 4,
+  "tags": [
+    "machine-learning",
+    "debugging",
+    "train-serve-gap"
+  ],
+  "type": "experience",
+  "prompt": "Your model scored well offline but performed poorly after launch. **Walk me through where you would look first, and in what order.**",
+  "modelAnswer": "**Start with the cheapest, most likely causes: is the live system even running the model on the data you think it is? Then check data differences, then the evaluation itself.**\n\nOrder:\n1. **Is it working at all?** Check errors, timeouts, fallbacks (the system may be using a default rule when the model fails) and version (is the new model deployed?).\n2. **Input mismatch (train-serve skew).** Compare live feature values with training ones: same units, same encoding, same missing-value handling, same code path. Log live inputs and compare distributions.\n3. **Data freshness and availability.** Features computed offline from complete history may not exist yet at prediction time.\n4. **Leakage in offline testing.** Did the offline score use information not available at decision time (future data, the answer in disguise)?\n5. **Population change (drift).** Are live users or conditions different from training period?\n6. **Metric mismatch.** Offline metric (say accuracy) may not reflect the business outcome measured live.\n7. **Feedback and measurement.** Is the live measurement itself right, with enough data and a fair comparison group?\n\n**Example (generic):** Offline a model used the \"days since last purchase\" computed with the full table; live, that column is blank for new users, so predictions collapse for them.\n\n**Caveat:** change one thing at a time while investigating.\n\n**Template (fill the blanks from your own work):** \"The situation was ___. The risk I saw was ___. I did ___ first because ___. The result was ___, and I would now change ___.\"",
+  "interviewerIsTesting": "Whether you debug systematically from cheap/likely to deep/rare, and know the classic train-serve and leakage traps.",
+  "weakAnswers": [
+    {
+      "answer": "\"Retrain the model with more data.\"",
+      "whyWrong": "Jumps to a fix before finding the cause; the cause might be a pipeline bug."
+    },
+    {
+      "answer": "\"The model is overfit; add regularisation.\"",
+      "whyWrong": "Overfitting is one possible cause, but a good test score argues against it; check skew and leakage first."
+    },
+    {
+      "answer": "\"The users changed; nothing we can do.\"",
+      "whyWrong": "Gives up without checking data and pipeline differences."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What is train-serve skew?",
+      "a": "A difference between how features are produced in training and in live use, so the model sees inputs it never learned on."
+    },
+    {
+      "q": "How would you detect drift?",
+      "a": "Compare live feature distributions to training ones over time, with statistics or simple plots, and alert on big shifts."
+    },
+    {
+      "q": "How would you avoid this next time?",
+      "a": "Use the same feature code for both, test on time-based splits, and run a shadow or small trial before full launch."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

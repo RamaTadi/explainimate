@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.kinesis-firehose",
+  "questions": [
+    {
+      "id": "aws.kinesis-firehose.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Your only need is to land click events in S3 files for later queries, with as little code as possible. Which service fits best?",
+      "options": [
+        "Kinesis Data Streams, which writes files to S3 by itself",
+        "Data Firehose, which batches and delivers records for you",
+        "Managed Apache Flink, which is needed before any S3 write",
+        "Data Firehose, with a consumer app that you write and run"
+      ],
+      "answer": 1,
+      "explanation": "With Firehose you create a delivery stream, choose a destination and send records. It buffers, retries, scales and writes the files. Data Streams is the choice when you need custom real-time processing.",
+      "wrongNotes": [
+        "Data Streams only holds records; you would write a consumer to create the files.",
+        "",
+        "Flink is for analysing a stream as it flows, not required for simple delivery.",
+        "The point of Firehose is that there is no consumer code to write."
+      ],
+      "takeaway": "Data Streams is for processing; Firehose is for delivering."
+    },
+    {
+      "id": "aws.kinesis-firehose.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A Firehose stream has buffer limits of 5 MB or 60 seconds. Data arrives slowly: 1 MB in 60 seconds. When is a file written to S3?",
+      "options": [
+        "After 5 minutes, once 5 MB has arrived",
+        "Immediately, one file for each record",
+        "Never, as the size limit was not reached",
+        "At 60 seconds, with 1 MB in it"
+      ],
+      "answer": 3,
+      "explanation": "Firehose writes a batch as soon as either limit is reached. On a quiet stream the time limit comes first, so a small file is written. On a busy stream the size limit would come first.",
+      "wrongNotes": [
+        "Both limits need not be met; whichever comes first triggers the write.",
+        "Firehose groups records in a buffer rather than writing each one.",
+        "The time limit exists exactly so that quiet streams still get delivered.",
+        ""
+      ],
+      "takeaway": "Size or time: whichever limit is hit first ships the batch."
+    },
+    {
+      "id": "aws.kinesis-firehose.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A fraud check must react to each payment in under a second, and be able to re-read old records after a bug fix. Why is Firehose alone a poor choice?",
+      "options": [
+        "It delivers in batches with a delay and has no replay",
+        "It needs a fixed number of shards to be sized by hand",
+        "It deletes records that a consumer has not yet confirmed",
+        "It can only deliver to databases and not to storage"
+      ],
+      "answer": 0,
+      "explanation": "A record may wait in the buffer up to the time limit, so delivery is near real time, not instant. Firehose also does not keep records for readers to rewind. Kinesis Data Streams offers both low delay and replay.",
+      "wrongNotes": [
+        "",
+        "Firehose has no shards to size; that is a job for provisioned Data Streams.",
+        "Firehose has no consumers of its own that confirm records; it pushes to a destination.",
+        "S3 is one of its most common destinations."
+      ],
+      "takeaway": "Firehose is a delivery truck: it leaves when full or on schedule, and never drives back."
+    }
+  ]
+}

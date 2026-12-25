@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.chunk-overlap-strategies",
+  "questions": [
+    {
+      "id": "genai.chunk-overlap-strategies.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why do people let neighbouring chunks share a few words?",
+      "options": [
+        "So the total amount of stored text becomes smaller",
+        "So each chunk gets exactly the same vector as its neighbour",
+        "So a sentence cut at one boundary is whole in the next chunk",
+        "So the model can see which chunk comes from which document"
+      ],
+      "answer": 2,
+      "explanation": "A fixed-size cut can land in the middle of a sentence, and then neither chunk holds the full fact. Starting the next chunk a little earlier repeats those words. The sentence survives whole in at least one chunk.",
+      "wrongNotes": [
+        "Overlap repeats text, so storage grows rather than shrinks.",
+        "Identical vectors would be useless; the shared words are only a small part of each chunk.",
+        "",
+        "That is the job of metadata, not of repeated words."
+      ],
+      "takeaway": "Overlap is a safety margin around every cut."
+    },
+    {
+      "id": "genai.chunk-overlap-strategies.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A team raises the overlap from 10% to 60% of the chunk size \"to be safe\". What is the most likely side effect?",
+      "options": [
+        "Near-identical chunks fill the top results and storage grows",
+        "Cut sentences become more common because the chunks are shorter",
+        "Search gets more exact because each of the facts is found twice",
+        "The number of chunks falls because every chunk covers more text"
+      ],
+      "answer": 0,
+      "explanation": "With a large overlap, each chunk moves forward only a little, so many chunks repeat almost the same words. They match the same questions and crowd out other passages. They also cost more to embed and store.",
+      "wrongNotes": [
+        "",
+        "The chunk size has not changed, and more overlap rescues more cut sentences, not fewer.",
+        "Finding the same fact twice adds nothing and pushes out other useful chunks.",
+        "Each chunk starts sooner after the last one, so more chunks are needed."
+      ],
+      "takeaway": "A little overlap saves sentences; a lot just makes copies."
+    },
+    {
+      "id": "genai.chunk-overlap-strategies.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Your documents have clear headings and paragraphs. Which way of splitting is the sensible default, and why?",
+      "options": [
+        "Semantic: comparing sentence vectors always gives better chunks",
+        "Fixed-size: equal chunks always give the most accurate matches",
+        "No splitting: headings let one vector stand for a whole document",
+        "Structure-aware: it follows the author's own boundaries cheaply"
+      ],
+      "answer": 3,
+      "explanation": "Headings and paragraphs already mark where topics change. Structure-aware splitting uses them first, then falls back to sentences to respect the size limit. Semantic chunking is worth testing, but a measured gain must justify its cost.",
+      "wrongNotes": [
+        "It is not always better, and it needs an embedding per sentence and gives uneven sizes.",
+        "Equal size is simple, but the cuts ignore meaning and can slice sentences.",
+        "One vector for many topics is a blur, with or without headings.",
+        ""
+      ],
+      "takeaway": "The author already marked the best places to cut."
+    }
+  ]
+}

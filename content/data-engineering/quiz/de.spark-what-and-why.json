@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.spark-what-and-why",
+  "questions": [
+    {
+      "id": "de.spark-what-and-why.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the main idea that lets Spark process very large data?",
+      "options": [
+        "Compress it until it fits on one machine",
+        "Keep only a sample and estimate the rest",
+        "Split it into chunks and process them in parallel",
+        "Load it into the memory of one large server"
+      ],
+      "answer": 2,
+      "explanation": "Spark divides the data into partitions that can be processed on their own. Many machines work on them at the same time, and the partial results are then combined. If you need more speed, you add machines.",
+      "wrongNotes": [
+        "Compression helps, but Spark's strength is using many machines.",
+        "Spark processes all the data and gives exact results by default.",
+        "",
+        "One server is the limit Spark was designed to get past."
+      ],
+      "takeaway": "Many hands, each with its own pile."
+    },
+    {
+      "id": "de.spark-what-and-why.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "One machine needs about 80 minutes to read a dataset. Spark spreads it evenly over 4 similar workers. Roughly how long does reading take?",
+      "options": [
+        "A little over 20 minutes",
+        "Still about 80 minutes",
+        "Exactly 20 minutes, with no extra",
+        "About 320 minutes"
+      ],
+      "answer": 0,
+      "explanation": "Each worker reads a quarter of the data, and all of them read at once. That gives about 80 / 4 = 20 minutes. Coordinating the workers adds a little on top.",
+      "wrongNotes": [
+        "",
+        "That would mean each worker reads everything, but each has only a quarter.",
+        "The split gives 20, but planning and combining always add something.",
+        "The workers read at the same time, so their times do not add up."
+      ],
+      "takeaway": "N workers: about 1/N of the time, plus the cost of teamwork."
+    },
+    {
+      "id": "de.spark-what-and-why.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You have a 50 MB file and need one simple total. A teammate suggests starting a Spark cluster. What is the best advice?",
+      "options": [
+        "Use Spark, as it is faster for data of any size",
+        "Use Spark, as single-machine tools cannot do totals",
+        "Use a bigger cluster, so the overhead is shared out",
+        "Use a single-machine tool, as the data fits easily"
+      ],
+      "answer": 3,
+      "explanation": "A cluster has costs: machines start up, work is planned and results are gathered. With 50 MB those costs are larger than the job itself. Spark pays off when data is too big or too slow for one machine.",
+      "wrongNotes": [
+        "For small data, starting and coordinating a cluster takes longer than the work.",
+        "Any database or script can add up a column.",
+        "More machines add more coordination, which makes the overhead worse.",
+        ""
+      ],
+      "takeaway": "Do not hire a moving company to carry one box."
+    },
+    {
+      "id": "de.spark-what-and-why.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "One of the machines dies while a Spark job is running. You did nothing, and the job still finishes with a correct result. Why?",
+      "options": [
+        "Every machine holds all of the data",
+        "Spark reruns the lost pieces on other machines",
+        "The lost pieces are left out of the total",
+        "The dead machine finishes after it restarts"
+      ],
+      "answer": 1,
+      "explanation": "Spark keeps track of which piece of work went to which machine. When one disappears, its pieces are given to the others. You never wrote code for this, and that is a large part of Spark's value.",
+      "wrongNotes": [
+        "Each machine holds only its share; that is the whole point of splitting.",
+        "",
+        "The result is complete, because lost work is redone and not skipped.",
+        "Spark does not wait for it; the work moves elsewhere."
+      ],
+      "takeaway": "You describe the result; Spark handles the failures."
+    }
+  ]
+}

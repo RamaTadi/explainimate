@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.baseline-model",
+  "questions": [
+    {
+      "id": "ml.baseline-model.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "For a problem where you predict house prices, what is the standard baseline?",
+      "options": [
+        "Always predict the most common price",
+        "Always predict the average training price",
+        "Predict with the best model you have so far",
+        "Predict a price of zero for every house"
+      ],
+      "answer": 1,
+      "explanation": "A baseline is the score of the simplest possible rule, with no learning. For numbers, that rule is to predict the average of the training labels every time. A model is only worth what it adds beyond this.",
+      "wrongNotes": [
+        "That is the idea for classes; exact prices rarely repeat, so the average is the simplest sensible guess.",
+        "",
+        "A baseline involves no learning at all; it is what every model is compared against.",
+        "This is simple but silly, so beating it would prove nothing about the model."
+      ],
+      "takeaway": "Classes: guess the most common. Numbers: guess the average. Then beat that."
+    },
+    {
+      "id": "ml.baseline-model.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "In a dataset, 90% of customers stay. A model that predicts who leaves is 92% accurate. How should you report this?",
+      "options": [
+        "As a strong result, since 92% is close to perfect",
+        "As proof that it finds most customers who leave",
+        "As a failure, since it should beat 90% by far more",
+        "As a gain of 2 points over always saying 'stay'"
+      ],
+      "answer": 3,
+      "explanation": "The rule 'nobody leaves' already scores 90%, so that part of the score is free. The model's own contribution is the 2 points on top. Since so much comes free, you should also ask how many leavers it actually catches.",
+      "wrongNotes": [
+        "92% sounds high only until you see that a rule with no learning already gets 90%.",
+        "Accuracy hides that: most of the 92% could come from customers who stay.",
+        "It does beat the baseline; whether 2 points is worth it depends on the cost and the need.",
+        ""
+      ],
+      "takeaway": "Report the gain over the lazy rule, not the raw score."
+    },
+    {
+      "id": "ml.baseline-model.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A model for the same data scores 71%, while the majority baseline scores 90%. What should you suspect first?",
+      "options": [
+        "A bug, such as labels out of line with their rows",
+        "A hard problem that no model could ever do well on",
+        "A model that needs more training time to catch up",
+        "A baseline that is unfair because it uses no features"
+      ],
+      "answer": 0,
+      "explanation": "A model can always do about as well as the trivial rule by copying it. Falling far below means it learned something misleading. Usual causes are misaligned labels, a broken feature or a wrong split.",
+      "wrongNotes": [
+        "",
+        "On a hard problem a model should still roughly match the trivial rule, not fall far below it.",
+        "Learning 'mostly say stay' is easy, so falling well short points to broken data or code.",
+        "That is the point of a baseline: a rule with no features should never win."
+      ],
+      "takeaway": "Losing to a rule that never looks at the data? Look for a bug."
+    },
+    {
+      "id": "ml.baseline-model.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "You shuffle the training labels at random and retrain. The model still scores far above the baseline on held-out data. What does that suggest?",
+      "options": [
+        "The model is strong enough to learn from noise",
+        "The baseline was computed on too little data",
+        "Information about the answer is leaking in",
+        "The features are excellent at predicting the label"
+      ],
+      "answer": 2,
+      "explanation": "Shuffling destroys any true link between features and training labels, so there is nothing real to learn. The score should fall to about the baseline. If it does not, the answer is reaching the model some other way.",
+      "wrongNotes": [
+        "It can memorise noise in training, but that could not help on held-out rows.",
+        "A slightly noisy baseline would not explain a score far above it.",
+        "",
+        "Shuffling cut the link between features and labels, so good features should no longer help."
+      ],
+      "takeaway": "Scramble the answers: if the model still knows them, it's cheating somewhere."
+    }
+  ]
+}

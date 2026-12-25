@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.tuple-immutability-gotcha",
+  "questions": [
+    {
+      "id": "py.tuple-immutability-gotcha.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`t = ([1], 2)`. What happens on `t[0].append(3)`?",
+      "options": [
+        "A `TypeError`, as nothing in a tuple can change",
+        "It works on a copy, so `t` stays `([1], 2)`",
+        "It works, and `t` is now `([1], 2, 3)`",
+        "It works, and `t` is now `([1, 3], 2)`"
+      ],
+      "answer": 3,
+      "explanation": "The tuple's slots must always point at the same objects. `append` changes the list that slot 0 points at, and the slot still points at that same list. So the tuple's rule is not broken.",
+      "wrongNotes": [
+        "Only the slots are fixed; a list inside can still grow.",
+        "No copy is made; `t[0]` is the real list inside the tuple.",
+        "`append` is called on the inner list, so the tuple gets no new slot.",
+        ""
+      ],
+      "takeaway": "The tuple fixes the arrows, not what they point at."
+    },
+    {
+      "id": "py.tuple-immutability-gotcha.mcq2",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "`t = ([1, 3], 2)`. You run `t[0] += [4]`. What is the outcome?",
+      "options": [
+        "A `TypeError`, and the list is unchanged",
+        "No error, and the list now holds the 4",
+        "A `TypeError`, but the list now holds the 4",
+        "No error, and the list is unchanged"
+      ],
+      "answer": 2,
+      "explanation": "`+=` runs in two steps. First the list extends itself in place, which works. Then Python stores the result back into `t[0]`, which a tuple forbids. The error comes after the change was already made.",
+      "wrongNotes": [
+        "It is natural to think an error means nothing happened, but the extending came first.",
+        "The storing step still runs, and a tuple slot cannot be assigned.",
+        "",
+        "Neither half is right: the list is extended, and the storing step fails."
+      ],
+      "takeaway": "On a list inside a tuple, `+=` changes first and complains second."
+    },
+    {
+      "id": "py.tuple-immutability-gotcha.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Using `([1], 2)` as a dict key raises a `TypeError`. Why, when `(1, 2)` works?",
+      "options": [
+        "Dict keys must be single values, so a tuple can't be a key",
+        "It holds a list, which can change, so it cannot be hashed",
+        "The two items have different types, which a key can't mix",
+        "A tuple with a list inside it is turned into a list"
+      ],
+      "answer": 1,
+      "explanation": "A dict key must never change, because its hash decides where it is stored. A tuple of numbers can never change, but one that holds a list could. So Python refuses to hash it.",
+      "wrongNotes": [
+        "Tuples of unchangeable values, such as `(1, 2)`, are fine as keys.",
+        "",
+        "Mixed types are allowed in a key; a list is the problem.",
+        "It stays a tuple; it just cannot be hashed."
+      ],
+      "takeaway": "A tuple is only as hashable as the things inside it."
+    }
+  ]
+}

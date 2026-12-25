@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "catalyst-explain",
+      "prompt": "What does Spark's Catalyst optimizer do with a DataFrame query, and what do you look for when you read the output of explain()?",
+      "answer": "Because Spark is lazy, it sees the whole query before running it, and Catalyst turns it into a plan in phases. It builds a logical plan (what to compute) from the DataFrame or SQL code, analyzes it by resolving every table and column name and its type, then optimizes it with rewrite rules: for example predicate pushdown moves a filter written after a join down to the table scan so fewer rows are read and joined, and column pruning reads only the columns the query uses. It then builds a physical plan (how to compute it), choosing concrete operators such as a sort-merge join or a broadcast hash join from size estimates. Tungsten executes that plan efficiently, storing rows in a compact binary format and generating code that fuses several operators into one function. df.explain() prints the physical plan (explain(True) also prints the logical plans). Read it from the bottom up, as data flows from the scans: check the scans' column lists and PushedFilters, find Exchange operators (each is a shuffle), and check which join algorithm was chosen."
+    }
+  ]
+}

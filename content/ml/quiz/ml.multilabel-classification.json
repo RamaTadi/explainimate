@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.multilabel-classification",
+  "questions": [
+    {
+      "id": "ml.multilabel-classification.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which of these is a multi-label problem?",
+      "options": [
+        "Deciding which digit from 0 to 9 an image shows",
+        "Deciding whether an email is spam or not spam",
+        "Tagging a photo with everything that appears in it",
+        "Deciding which one of five teams gets a ticket"
+      ],
+      "answer": 2,
+      "explanation": "The test is whether more than one label can be true at the same time. A photo can contain a dog, a beach and a sunset, so any number of tags may apply. In multi-class problems, exactly one answer is right.",
+      "wrongNotes": [
+        "Exactly one digit is right, so this is multi-class.",
+        "There is a single yes/no answer, so this is binary.",
+        "",
+        "There are several options but only one winner, so this is multi-class."
+      ],
+      "takeaway": "Ask: can two labels be true at once? If so, it is multi-label."
+    },
+    {
+      "id": "ml.multilabel-classification.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A photo tagger uses softmax and predicts every tag above 0.5. It never returns more than one tag per photo. Why?",
+      "options": [
+        "Softmax returns only its largest score and drops the others",
+        "Softmax probabilities sum to 1, so only one can pass 0.5",
+        "The threshold of 0.5 is too low, so weak tags are filtered out",
+        "The network has only one output unit, so it can give one tag"
+      ],
+      "answer": 1,
+      "explanation": "Softmax makes the tags share a total of 1, so raising one lowers the rest. Two tags cannot both exceed 0.5. A separate sigmoid for each tag judges each on its own, so several can score highly.",
+      "wrongNotes": [
+        "Softmax gives a probability for every tag; it is the shared total that squeezes them.",
+        "",
+        "A lower threshold lets more tags through, not fewer.",
+        "Softmax needs one unit per tag; the limit comes from the competition between them."
+      ],
+      "takeaway": "Softmax shares one cake; sigmoids give each label its own."
+    },
+    {
+      "id": "ml.multilabel-classification.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Three independent sigmoids give dog 0.90, beach 0.83 and cat 0.12. The threshold is 0.5. What is predicted?",
+      "options": [
+        "Dog and beach",
+        "Dog only",
+        "Dog, beach and cat",
+        "Nothing, as they sum to more than 1"
+      ],
+      "answer": 0,
+      "explanation": "In multi-label classification every label is judged separately against its threshold. Dog and beach pass 0.5 and cat does not. The scores add up to 1.85, which is fine because each answers its own yes/no question.",
+      "wrongNotes": [
+        "",
+        "Picking just the largest is the softmax habit for multi-class problems.",
+        "Cat is below the threshold, so it is not predicted.",
+        "Independent probabilities have no shared total, so they need not sum to 1."
+      ],
+      "takeaway": "Multi-label: everyone above the bar gets in, not just the winner."
+    },
+    {
+      "id": "ml.multilabel-classification.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You switch a tagger from softmax to one sigmoid per tag. Which loss goes with it?",
+      "options": [
+        "Cross-entropy on the one tag with the highest score",
+        "Mean squared error on the number of tags predicted",
+        "Cross-entropy after scaling the outputs to sum to 1",
+        "Log loss for each tag, averaged over the tags"
+      ],
+      "answer": 3,
+      "explanation": "Each sigmoid is an independent yes/no prediction, so each one is scored like a binary classifier with log loss. Averaging over the tags gives one number to minimise. The target is multi-hot, such as [1, 1, 1, 0].",
+      "wrongNotes": [
+        "This assumes a single correct class, but several tags can be true.",
+        "The count says nothing about whether the right tags were chosen.",
+        "Scaling to 1 brings back the competition that you just removed.",
+        ""
+      ],
+      "takeaway": "Many yes/no questions, many small log losses, one average."
+    }
+  ]
+}

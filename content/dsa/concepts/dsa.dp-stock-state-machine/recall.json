@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "stock-cooldown-states",
+      "prompt": "Best time to buy and sell stock with cooldown: you may trade many times, hold at most one share, and after a sale you must skip one day before buying again. How do you model it with state-machine DP, and what is the answer for prices [1, 2, 3, 0, 2]?",
+      "answer": "Define three states for the end of each day and keep the best profit for each: hold (I own a share), sold (I sold today, so tomorrow is a forced cooldown) and rest (I own nothing and am free to buy). Transitions from yesterday's values with today's price p: hold = max(hold, rest - p), either keep holding or buy today, and buying is only allowed from rest, which enforces the cooldown; sold = hold + p, sell the share held yesterday; rest = max(rest, sold), keep resting or finish the cooldown. Start with hold = sold = minus infinity (impossible) and rest = 0. Update all three from yesterday's values at once, otherwise you could buy and sell on the same day. For [1, 2, 3, 0, 2] the (hold, sold, rest) values are: day 0 (-1, -inf, 0), day 1 (-1, 1, 0), day 2 (-1, 2, 1), day 3 (1, -1, 2), day 4 (1, 3, 2). Answer max(sold, rest) = 3: buy at 1, sell at 2, cool down, buy at 0, sell at 2. O(n) time and O(1) space. The same pattern handles a transaction fee (subtract it on sell) or at most k transactions (add the count to the state)."
+    }
+  ]
+}

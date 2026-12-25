@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.constrained-decoding",
+  "questions": [
+    {
+      "id": "genai.constrained-decoding.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does constrained decoding make sure the output fits a format?",
+      "options": [
+        "It removes tokens that would break the format before one is picked",
+        "It checks the finished text and asks again if the format is broken",
+        "It adds a strict instruction to the prompt about the needed format",
+        "It fine-tunes the model on many examples of the needed format"
+      ],
+      "answer": 0,
+      "explanation": "At every step a grammar lists the tokens that may come next. All the others get a score of minus infinity, so their probability becomes 0. An invalid token can never be chosen, so the finished text always fits.",
+      "wrongNotes": [
+        "",
+        "That is validate-and-retry, which reacts to bad output instead of preventing it.",
+        "A prompt makes the right format likely, but the model can still ignore it.",
+        "Training raises the odds of a good format but blocks nothing."
+      ],
+      "takeaway": "Do not ask for valid JSON; make invalid JSON impossible."
+    },
+    {
+      "id": "genai.constrained-decoding.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The grammar allows only `true` or `false` next. The model's top choice is `\"yes\"`, then `true`, then `false`. What can happen?",
+      "options": [
+        "`\"yes\"` is picked, as it has the highest raw score",
+        "`true` or `false` is picked, each with equal chance",
+        "`true` or `false` is picked, with `true` more likely",
+        "Nothing is picked, as the top choice is not allowed"
+      ],
+      "answer": 2,
+      "explanation": "The mask removes `\"yes\"` and every other disallowed token. Softmax then rescales the remaining two so they sum to 1. Because `true` had the higher score, it keeps the larger share.",
+      "wrongNotes": [
+        "Its score is replaced by minus infinity, so it has no chance at all.",
+        "The mask keeps the allowed tokens' own scores, so the model's preference still counts.",
+        "",
+        "Softmax simply shares all the probability among the tokens that remain."
+      ],
+      "takeaway": "The grammar sets the menu; the model still chooses from it."
+    },
+    {
+      "id": "genai.constrained-decoding.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "With constrained decoding on, a model returns `{\"in_stock\": true}` for a product that is sold out. How is this possible?",
+      "options": [
+        "The grammar was wrong, as it should have allowed only `false`",
+        "The format is guaranteed, but the content is not",
+        "The masking failed, as a wrong value should have had probability 0",
+        "The schema was too simple, as larger schemas prevent wrong values"
+      ],
+      "answer": 1,
+      "explanation": "The grammar only knows which tokens keep the text valid. Both `true` and `false` are valid there, and the model picked the wrong one. Facts still need good input data and checks.",
+      "wrongNotes": [
+        "The grammar describes valid shapes; it does not know the facts about each product.",
+        "",
+        "Both values fit the format, so masking correctly allows either one.",
+        "A larger schema constrains more fields, but it still cannot check the truth."
+      ],
+      "takeaway": "Perfectly formed can still be perfectly wrong."
+    }
+  ]
+}

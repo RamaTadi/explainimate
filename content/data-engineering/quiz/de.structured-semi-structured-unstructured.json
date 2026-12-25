@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.structured-semi-structured-unstructured",
+  "questions": [
+    {
+      "id": "de.structured-semi-structured-unstructured.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What makes JSON semi-structured and not structured?",
+      "options": [
+        "Values have no labels, so their meaning is unknown",
+        "Records must all have the same fields and types",
+        "Records are stored as text, and text has no structure",
+        "Values have keys, but records can differ in shape"
+      ],
+      "answer": 3,
+      "explanation": "Keys tell you what each value means, so there is some structure. But one record may have a `coupon` and the next may not, and values can nest. There is no fixed set of columns as in a table.",
+      "wrongNotes": [
+        "JSON names every value with a key; data without labels is unstructured.",
+        "That fixed shape is what defines structured data.",
+        "CSV is text too, yet with fixed columns it is structured.",
+        ""
+      ],
+      "takeaway": "Labelled but not uniform: that is semi-structured."
+    },
+    {
+      "id": "de.structured-semi-structured-unstructured.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You load JSON orders like `{\"id\": 1, \"customer\": {\"name\": \"Ravi\"}}` into a SQL table. Some records have no `customer`. What is the usual approach?",
+      "options": [
+        "Reject all the records that have no `customer` field",
+        "Make a `customer_name` column, NULL where it is missing",
+        "Put each whole record as plain text into one column",
+        "Run a machine-learning model to find the missing name"
+      ],
+      "answer": 1,
+      "explanation": "Semi-structured data is prepared by parsing the keys and flattening nested ones into columns. `customer.name` becomes `customer_name`. When a record lacks the key, the column is simply empty.",
+      "wrongNotes": [
+        "Missing fields are normal in semi-structured data, so good orders would be lost.",
+        "",
+        "It would be stored, but nobody could easily filter or group by customer.",
+        "The key already labels the name; a model is for data with no labels."
+      ],
+      "takeaway": "Parse the keys, flatten the nests, let gaps be NULL."
+    },
+    {
+      "id": "de.structured-semi-structured-unstructured.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You have (1) an orders table, (2) JSON click events and (3) recorded phone calls. Which needs the most work before you can ask 'how many are complaints?'",
+      "options": [
+        "The orders table",
+        "The JSON click events",
+        "The phone calls",
+        "All need the same work"
+      ],
+      "answer": 2,
+      "explanation": "Audio has no labelled fields at all. Someone must first turn speech into text and then pull out a field such as 'is this a complaint'. The less structure data has, the more work comes before the query.",
+      "wrongNotes": [
+        "It already has rows and typed columns, so SQL can query it at once.",
+        "They need parsing, but every value already carries a label.",
+        "",
+        "The effort depends on how much of the meaning is already labelled."
+      ],
+      "takeaway": "Less structure on arrival means more work before the first query."
+    },
+    {
+      "id": "de.structured-semi-structured-unstructured.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team stored thousands of product photos in a bucket. They now want to find 'photos uploaded in May over 5 MB', but have no quick way to query this. What should they have added?",
+      "options": [
+        "A small table of facts about each photo",
+        "A fixed set of columns inside each photo",
+        "A JSON version of every photo's pixels",
+        "A model that describes what each photo shows"
+      ],
+      "answer": 0,
+      "explanation": "Unstructured files are usually stored as they are, next to a structured table with name, size and upload time. That table can be queried with plain SQL. Questions about what is inside the photo need a further extraction step.",
+      "wrongNotes": [
+        "",
+        "A photo's content is pixels, so it cannot be given table columns.",
+        "This would be huge and would still not say when a photo was uploaded.",
+        "It would help to search the content, but size and date are not in the picture."
+      ],
+      "takeaway": "Cannot query the file? Query a table about the file."
+    }
+  ]
+}

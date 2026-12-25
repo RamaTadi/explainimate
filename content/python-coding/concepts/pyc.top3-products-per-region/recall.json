@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: products with **equal totals** should share a place, and nobody in the top three places may be dropped. How do you change the solution?",
+      "answer": "Give each row a rank inside its region, then filter on the rank:\n\n```python\ntotals[\"rank\"] = (\n    totals.groupby(\"region\")[\"revenue\"]\n    .rank(method=\"dense\", ascending=False)\n    .astype(int)\n)\ntop3 = totals[totals[\"rank\"] <= 3].sort_values([\"region\", \"rank\"])\n```\n\n`method=\"dense\"` gives equal totals the same rank, and the next different total gets the very next number. A region can now return more than three rows, which is what we want when there is a tie. It works like `DENSE_RANK() OVER (PARTITION BY region ORDER BY revenue DESC)` in SQL. With our data there are no ties, so the result is the same as before: mug, pen, bag for the North and bag, pen for the South."
+    }
+  ]
+}

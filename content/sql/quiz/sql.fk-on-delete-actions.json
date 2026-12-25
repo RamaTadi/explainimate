@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.fk-on-delete-actions",
+  "questions": [
+    {
+      "id": "sql.fk-on-delete-actions.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`orders.customer_id` references `customers (id)` with `ON DELETE CASCADE`. Customer 1 has two orders. What happens on `DELETE FROM customers WHERE id = 1`?",
+      "options": [
+        "The customer and both orders are deleted",
+        "The delete is rejected because orders exist",
+        "The customer is deleted and the orders lose their owner",
+        "The orders are deleted but the customer stays"
+      ],
+      "answer": 0,
+      "explanation": "`CASCADE` passes the delete from the parent row to every child row that points at it. No order can be left pointing at a missing customer, because those orders are removed too.",
+      "wrongNotes": [
+        "",
+        "That is what `RESTRICT` or the default does; `CASCADE` carries the delete onwards.",
+        "Keeping the orders with an empty reference is `SET NULL`.",
+        "The customer is the row you asked to delete; the cascade removes the children as well."
+      ],
+      "takeaway": "CASCADE: when the parent goes, the children go with it."
+    },
+    {
+      "id": "sql.fk-on-delete-actions.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Finance must keep old orders even after a customer's account is deleted. Which rule on `orders.customer_id` allows the deletion and keeps the orders?",
+      "options": [
+        "`ON DELETE CASCADE`, with the orders restored later",
+        "`ON DELETE RESTRICT`, with the orders left as they are",
+        "`ON DELETE SET NULL`, with a column that allows NULL",
+        "`ON DELETE SET NULL`, with a column declared `NOT NULL`"
+      ],
+      "answer": 2,
+      "explanation": "`SET NULL` suits children that still make sense without their parent. The orders stay with their amounts, and `customer_id` becomes NULL, meaning no customer. That can only work if the column accepts NULL.",
+      "wrongNotes": [
+        "`CASCADE` deletes the orders themselves, which is exactly the data finance needs.",
+        "`RESTRICT` protects the orders by blocking the customer's deletion, so the account could not be removed.",
+        "",
+        "The rule is right, but a `NOT NULL` column cannot take the NULL it needs to write."
+      ],
+      "takeaway": "Child can live alone? Use SET NULL, and make sure the column allows it."
+    },
+    {
+      "id": "sql.fk-on-delete-actions.mcq3",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "A foreign key is declared with no `ON DELETE` rule. What happens when you delete a parent that still has children?",
+      "options": [
+        "The children are deleted with the parent",
+        "The delete fails with a foreign key error",
+        "The children stay and point at a missing row",
+        "The children's reference is set to NULL"
+      ],
+      "answer": 1,
+      "explanation": "The default is `NO ACTION`, which in everyday use behaves like `RESTRICT`. The database refuses to leave children pointing at nothing, and it will not guess whether you want them deleted. So nothing changes and you get an error.",
+      "wrongNotes": [
+        "Cascading never happens by default, because it can wipe out data; you must ask for it.",
+        "",
+        "Preventing such orphans is the whole purpose of a foreign key.",
+        "This happens only if `SET NULL` is written in the constraint."
+      ],
+      "takeaway": "No rule means the safe choice: the database says no."
+    },
+    {
+      "id": "sql.fk-on-delete-actions.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Deleting one customer reported `DELETE 1`, but many order lines are now missing too. The tables are `customers`, `orders` and `order_lines`. What is the likely cause?",
+      "options": [
+        "Both foreign keys use `SET NULL`, which removes rows two levels down",
+        "The foreign keys had no rule, so the children were cleaned up later",
+        "The delete's `WHERE` matched order lines as well as the one customer",
+        "Both foreign keys cascade, and the count covers only the customers row"
+      ],
+      "answer": 3,
+      "explanation": "A cascade can travel: deleting the customer deletes the orders, and deleting each order deletes its lines. PostgreSQL reports only the rows you directly asked to delete. That is why a chain of `CASCADE` rules can remove a lot without any visible sign.",
+      "wrongNotes": [
+        "`SET NULL` empties a reference and keeps the row, so no lines would vanish.",
+        "Without a rule the delete would have been rejected, and there is no later cleanup.",
+        "A `DELETE` names one table; its `WHERE` cannot select rows of another table for deletion.",
+        ""
+      ],
+      "takeaway": "CASCADE is a row of dominoes, and the count reports only the first one."
+    }
+  ]
+}

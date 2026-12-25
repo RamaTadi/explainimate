@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.dp-bitmask",
+  "questions": [
+    {
+      "id": "dsa.dp-bitmask.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In bitmask DP for the travelling salesman problem, what does `dp[mask][last]` store?",
+      "options": [
+        "The cheapest cost to go directly from city `mask` to city `last`",
+        "The cheapest cost to visit exactly the cities in `mask`, ending at `last`",
+        "The full order in which the cities in `mask` were visited",
+        "The number of routes that visit the cities in `mask` before `last`"
+      ],
+      "answer": 1,
+      "explanation": "To finish the trip well you need two facts: which cities are done, and where you are standing. The mask records the first and `last` the second. The cell then keeps only the cheapest way to reach that situation.",
+      "wrongNotes": [
+        "`mask` is not one city; it is a set of visited cities packed into one integer.",
+        "",
+        "The point of this state is to forget the order, because it does not affect the rest of the trip.",
+        "The problem wants the smallest cost, so each cell keeps a minimum, not a count."
+      ],
+      "takeaway": "Remember where you've been and where you are, not how you got there."
+    },
+    {
+      "id": "dsa.dp-bitmask.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A visited set is stored as a bitmask, where bit i is 1 when item i is in the set. What number represents the set {0, 1, 3}?",
+      "options": [
+        "The number 13",
+        "The number 4",
+        "The number 11",
+        "The number 7"
+      ],
+      "answer": 2,
+      "explanation": "Each item i adds 2 to the power i: item 0 adds 1, item 1 adds 2, item 3 adds 8. The total is 11, which is binary 1011. Read from the right, the 1s sit at positions 0, 1 and 3.",
+      "wrongNotes": [
+        "13 is binary 1101, which is {0, 2, 3}; this mixes up bits 1 and 2.",
+        "This adds the item numbers, 0 + 1 + 3, but a mask adds a power of two for each item.",
+        "",
+        "7 is binary 111, which is {0, 1, 2}: the first three items, not item 3."
+      ],
+      "takeaway": "A bitmask is a row of on/off switches read as one number."
+    },
+    {
+      "id": "dsa.dp-bitmask.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Two partial routes have both visited cities {0, 1, 2, 3} and stand in city 1. One cost 70, the other 85. What should bitmask DP do?",
+      "options": [
+        "Keep only the 70, as both routes have the same choices left",
+        "Keep both, as they visited the cities in different orders",
+        "Keep both until the end, as the 85 route may finish cheaper",
+        "Drop both, as neither has returned to city 0 yet"
+      ],
+      "answer": 0,
+      "explanation": "The future depends only on which cities are visited and where you are now. Those match, so any ending works for both routes at the same extra cost. The cheaper start always wins, and this merging is what cuts down the n! orders.",
+      "wrongNotes": [
+        "",
+        "The order is already paid for; it changes nothing about the remaining trip.",
+        "Any way of finishing is open to both routes, so the 70 one always stays 15 ahead.",
+        "These are partial routes; the return to city 0 is added at the end."
+      ],
+      "takeaway": "Same visited set, same city: same future, so keep only the cheaper past."
+    },
+    {
+      "id": "dsa.dp-bitmask.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "In this TSP loop, the first condition should skip cities already visited. What does the code do instead?\n```python\nfor nxt in range(n):\n    if mask | (1 << nxt):\n        continue\n```",
+      "options": [
+        "It skips only the unvisited cities, because `|` flips the test",
+        "It works correctly, because `|` and `&` both check one bit",
+        "It adds every city to `mask`, because `|` changes the mask",
+        "It skips every city, because the result of `|` here is never 0"
+      ],
+      "answer": 3,
+      "explanation": "`|` turns the bit on, so the result always contains at least that bit and is never 0. Python treats any non-zero number as true, so every city is skipped. Use `mask & (1 << nxt)`, which is non-zero only if the bit is already set.",
+      "wrongNotes": [
+        "`|` does not reverse the test; it gives a non-zero number for visited and unvisited cities alike.",
+        "`&` checks a bit, but `|` sets it, so they give different answers.",
+        "`mask | ...` only computes a new number; `mask` changes only if you assign the result.",
+        ""
+      ],
+      "takeaway": "`&` asks 'is it on?'; `|` turns it on."
+    }
+  ]
+}

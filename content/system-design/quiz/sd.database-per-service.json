@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.database-per-service",
+  "questions": [
+    {
+      "id": "sd.database-per-service.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "The orders service runs `SELECT email FROM users` directly on the users team's tables. The users team renames the column to `email_address`, and orders breaks. What is the root cause?",
+      "options": [
+        "The users team should never rename a database column",
+        "Orders depended on another service's private table layout",
+        "Orders used SQL where it should have used an ORM",
+        "The two services were not deployed at the same time"
+      ],
+      "answer": 1,
+      "explanation": "When one service reads another's tables, the column names become a hidden contract between the teams. The owner can't change them without breaking readers it may not even know about. Going through the users service's API would have hidden the rename.",
+      "wrongNotes": [
+        "Teams need freedom to change their own schema; the problem is that outsiders relied on it.",
+        "",
+        "A different query tool would still read the same table and break on the same rename.",
+        "Shipping together would hide the symptom, but losing independent deploys is the very cost of a shared database."
+      ],
+      "takeaway": "A table someone else reads is a contract you never signed."
+    },
+    {
+      "id": "sd.database-per-service.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Orders needs customer emails very often and must keep working when the users service is down. Slightly old emails are acceptable. Which approach fits, with one database per service?",
+      "options": [
+        "Call `GET /users/7` on the users API for every order",
+        "Read the `users` table with a read-only account",
+        "Join the two databases inside one SQL query",
+        "Keep a local copy, updated from `user-updated` events"
+      ],
+      "answer": 3,
+      "explanation": "The users service publishes an event whenever a user changes, and orders updates its own copy. Reads are then local and fast, and they work even when users is down. The price is that the copy can be out of date for a moment.",
+      "wrongNotes": [
+        "This respects ownership, but each read needs the users service to be up, which breaks the requirement.",
+        "Read-only access prevents bad writes, but orders still depends on the private table layout and on that database.",
+        "The databases are separate, so there is no cross-service `JOIN` to use.",
+        ""
+      ],
+      "takeaway": "Ask the API for fresh data; keep an event-fed copy for fast, independent reads."
+    },
+    {
+      "id": "sd.database-per-service.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Placing an order must update data in both the orders and payments services, each with its own database. How do you keep the two consistent?",
+      "options": [
+        "Use a saga: local steps, with undo steps on failure",
+        "Wrap both updates in one database transaction",
+        "Let orders write to the payments tables itself",
+        "Merge the two databases but keep two services"
+      ],
+      "answer": 0,
+      "explanation": "Two separate databases can't share one ordinary database transaction. A saga runs one local transaction in each service, one after another. If a later step fails, it runs undo steps for the earlier ones.",
+      "wrongNotes": [
+        "",
+        "This is what you would do with a shared database, but a transaction doesn't stretch across two services' databases.",
+        "That breaks the ownership rule and brings back the hidden contract between teams.",
+        "A shared database brings the transaction back, but the services can no longer change and deploy independently."
+      ],
+      "takeaway": "Separate databases mean no shared transaction: go step by step, with an undo for each."
+    }
+  ]
+}

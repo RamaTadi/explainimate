@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.dataclasses",
+  "questions": [
+    {
+      "id": "py.dataclasses.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which work does `@dataclass` save you when you list the fields `x: int` and `y: int`?",
+      "options": [
+        "Writing checks that `x` and `y` really are ints",
+        "Writing the class itself, as fields are enough",
+        "Writing code that saves the object to a file",
+        "Writing `__init__`, `__repr__` and `__eq__`"
+      ],
+      "answer": 3,
+      "explanation": "The decorator reads the field lines and creates the repetitive methods from them. `__init__` stores the values, `__repr__` gives a readable form and `__eq__` compares the fields. The result is still an ordinary class.",
+      "wrongNotes": [
+        "The types are only labels, so a dataclass does not check them.",
+        "You still write a class; the decorator only adds methods to it.",
+        "A dataclass holds data in memory, and the word \"data\" has nothing to do with files.",
+        ""
+      ],
+      "takeaway": "List the fields once; `@dataclass` writes the boring methods."
+    },
+    {
+      "id": "py.dataclasses.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`Point` is a dataclass with the fields `x: int` and `y: int`. What does `Point(\"a\", None)` do?",
+      "options": [
+        "It raises a `TypeError`, as `\"a\"` is not an int",
+        "It creates the object without complaint",
+        "It turns both of the values into 0",
+        "It creates the object but leaves out both fields"
+      ],
+      "answer": 1,
+      "explanation": "The generated `__init__` simply stores each argument on `self`. The `int` in `x: int` tells the decorator that `x` is a field and tells readers what is intended. Nothing compares the real value with it.",
+      "wrongNotes": [
+        "This treats hints as checks, but Python does not enforce them when the code runs.",
+        "",
+        "No conversion takes place; the values are stored exactly as given.",
+        "Both values are stored; their types have no influence on that."
+      ],
+      "takeaway": "In a dataclass, types are labels on the box, not guards at the door."
+    },
+    {
+      "id": "py.dataclasses.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "`A` is a plain class whose `__init__` stores `x`. `B` is a dataclass with the field `x: int`. What do `A(1) == A(1)` and `B(1) == B(1)` give?",
+      "options": [
+        "`True`, then `True`",
+        "`False`, then `False`",
+        "`False`, then `True`",
+        "`True`, then `False`"
+      ],
+      "answer": 2,
+      "explanation": "Each side creates two separate objects. A plain class has no `__eq__` of its own, so Python asks whether they are the same object. `@dataclass` generates an `__eq__` that compares the fields, and those match.",
+      "wrongNotes": [
+        "A plain class does not compare its attributes; without `__eq__`, an object equals only itself.",
+        "They are separate objects, but the dataclass has an `__eq__` that compares fields.",
+        "",
+        "This is the wrong way round: the dataclass is the one that gets a generated `__eq__`."
+      ],
+      "takeaway": "Dataclasses are equal by their values; plain objects are equal only to themselves."
+    }
+  ]
+}

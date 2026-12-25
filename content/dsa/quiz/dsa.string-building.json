@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.string-building",
+  "questions": [
+    {
+      "id": "dsa.string-building.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You build a long text from thousands of pieces in a Python loop. What is the efficient way?",
+      "options": [
+        "Add each piece with `+=`, as strings can grow",
+        "Append the pieces to a list, then join them once",
+        "Join the text with the new piece in every step",
+        "Insert each piece at the start, then reverse it all"
+      ],
+      "answer": 1,
+      "explanation": "Appending to a list only adds a reference, which is O(1) on average. One final `\"\".join(parts)` creates the string and copies each character once. The total is O(n).",
+      "wrongNotes": [
+        "Strings cannot grow in place; each `+=` can copy everything built so far.",
+        "",
+        "Joining each time copies the whole text again, just like `+=`.",
+        "Inserting at the front shifts or copies everything, which is also O(n²)."
+      ],
+      "takeaway": "Collect first, glue once."
+    },
+    {
+      "id": "dsa.string-building.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Building a 4-letter word with `s += ch` creates a new string each time. How many characters get written in total?",
+      "options": [
+        "4, one for each letter",
+        "4 + 4 + 4 + 4 = 16",
+        "2 x 4 = 8",
+        "1 + 2 + 3 + 4 = 10"
+      ],
+      "answer": 3,
+      "explanation": "The first step makes a string of 1 letter, the next one of 2, then 3, then 4. Each is written from scratch, because the old one cannot be extended. For n letters the sum is about n²/2, which is O(n²).",
+      "wrongNotes": [
+        "That would be true if strings could grow in place, but each step copies the old text.",
+        "The early strings are shorter, so they need fewer copies than the last one.",
+        "About 2n steps is the cost of the list-and-join method.",
+        ""
+      ],
+      "takeaway": "Every `+=` rewrites the whole story so far."
+    },
+    {
+      "id": "dsa.string-building.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Both ways add n pieces in a loop. Why is appending to a list cheap when adding to a string is not?",
+      "options": [
+        "A list has room to grow; a string is copied each time",
+        "A list stores its text in a compressed, shorter form",
+        "A list delays the work, and `join` then takes O(n²)",
+        "A list keeps its pieces sorted, so adding is quick"
+      ],
+      "answer": 0,
+      "explanation": "A list is a dynamic array, so a new item goes into a free slot and the rest usually stays put. A string is immutable, so adding even one letter means a fresh copy. Over n steps that is O(n) against O(n²).",
+      "wrongNotes": [
+        "",
+        "A list holds references to the pieces; nothing is compressed.",
+        "`join` knows the total length and copies each character once, so it is O(n).",
+        "A list keeps the pieces in the order they were added, unsorted."
+      ],
+      "takeaway": "Lists are made to grow; strings are made to stay the same."
+    },
+    {
+      "id": "dsa.string-building.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A Java program builds a report with `report += line` inside a loop over 100,000 lines, and it is very slow. What is the right fix?",
+      "options": [
+        "Keep `+=`, but build the report from the last line backwards",
+        "Call `toString()` on the report after adding each of the lines",
+        "Append to a `StringBuilder`, then call `toString()` once",
+        "Move to Python, where strings can be changed while in memory"
+      ],
+      "answer": 2,
+      "explanation": "Java strings are immutable, so each `+=` copies the whole report so far, giving O(n²) copying. A `StringBuilder` adds to a growable buffer instead. `toString()` then creates the final string once.",
+      "wrongNotes": [
+        "The direction does not matter; each step still copies the whole text.",
+        "That would create a full new string every time, which is the same problem.",
+        "",
+        "Python strings are immutable as well, so `+=` in a loop has the same cost."
+      ],
+      "takeaway": "In a loop, use a builder: `StringBuilder` in Java, list plus `join` in Python."
+    }
+  ]
+}

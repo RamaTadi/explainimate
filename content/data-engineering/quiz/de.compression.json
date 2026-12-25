@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.compression",
+  "questions": [
+    {
+      "id": "de.compression.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Why can a query on compressed files be faster, even though they must be decompressed first?",
+      "options": [
+        "Compressed files leave out rows that the query does not need",
+        "Compressed files are always kept in memory by the engine",
+        "Reading fewer bytes saves more time than decompressing costs",
+        "Decompressing takes no CPU time when the codec is modern"
+      ],
+      "answer": 2,
+      "explanation": "Pulling bytes from disk or over the network is usually the slow part of a scan. Smaller files mean fewer bytes to pull. Decompression costs CPU time, but with a fast codec that is less than the time saved.",
+      "wrongNotes": [
+        "Compression is lossless and keeps every row; nothing is filtered out.",
+        "Compression changes the size of files, not where they are kept.",
+        "",
+        "Even fast codecs use some CPU; it just costs less than the reading they save."
+      ],
+      "takeaway": "Compression swaps a little CPU for a lot less waiting."
+    },
+    {
+      "id": "de.compression.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Data is read many times a day. The team wants files nearly as small as gzip's, without gzip's slow speed. Which codec fits best?",
+      "options": [
+        "zstd",
+        "snappy",
+        "gzip at a higher level",
+        "No compression"
+      ],
+      "answer": 0,
+      "explanation": "The choice is a trade between file size and CPU time. Snappy is fast with larger files, gzip is small but slow, and zstd gets close to gzip's size at close to snappy's speed. Its level setting lets you shift the balance further.",
+      "wrongNotes": [
+        "",
+        "It is the fastest of the three, but its files are noticeably larger than gzip's.",
+        "It would squeeze a bit more but use even more CPU, making the speed problem worse.",
+        "This avoids the CPU cost but gives the largest files and the most bytes to read."
+      ],
+      "takeaway": "Snappy for speed, gzip for size, zstd for nearly both."
+    },
+    {
+      "id": "de.compression.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "The same table is saved as rows of mixed values and as a columnar file. Why does the columnar one compress better?",
+      "options": [
+        "Columns hold fewer values in total than the rows do",
+        "Similar values sit side by side, so patterns repeat more",
+        "Columnar files drop the values that appear twice",
+        "Row files cannot be compressed by any of the codecs"
+      ],
+      "answer": 1,
+      "explanation": "Compression works by replacing repetition with short codes. A column of countries reads `PT PT PT US US`, which is full of repeats. A row reads `101, Ana, PT, 30.00`, where each value differs from its neighbour, so there is little to shorten.",
+      "wrongNotes": [
+        "Both layouts hold exactly the same values; only their order differs.",
+        "",
+        "Nothing is dropped; repeats are written as short codes and fully restored.",
+        "They can be compressed, just less well, because neighbours are different."
+      ],
+      "takeaway": "Repetition is what shrinks, and columns put the repeats together."
+    },
+    {
+      "id": "de.compression.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A 50 GB CSV is stored as one gzip file. A job has 100 workers, but only one of them is busy reading it. Why?",
+      "options": [
+        "A CSV has no types, so one worker must first guess them for the others",
+        "A gzip file is locked while it is open, so the others wait for their turn",
+        "A 50 GB file is too small, so the engine decides to use a single worker",
+        "A gzip file can only be decompressed from the start, so it can't be split"
+      ],
+      "answer": 3,
+      "explanation": "To read the middle of a gzip stream you must first decompress everything before it. The other 99 workers cannot begin at their own part. Parquet compresses each column chunk separately, so many workers can read different chunks at once.",
+      "wrongNotes": [
+        "Guessing types is a CSV weakness, but it does not stop a plain CSV from being split.",
+        "Many programs can open a file at once; they just cannot start in the middle of this one.",
+        "50 GB is plenty for 100 workers; the format prevents the sharing.",
+        ""
+      ],
+      "takeaway": "One big gzip is a scroll: unroll from the start, one reader at a time."
+    }
+  ]
+}

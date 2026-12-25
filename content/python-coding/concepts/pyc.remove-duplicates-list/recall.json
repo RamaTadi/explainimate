@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the items are themselves lists, such as `[[1, \"a\"], [2, \"b\"], [1, \"a\"]]`. `seen.add(x)` now fails with `TypeError: unhashable type: 'list'`. Why, and how do you fix it?",
+      "answer": "A set can only hold **hashable** values. In practice that means values that cannot change, such as numbers, strings and tuples of those. A list can change, so it is refused. Turn each row into a tuple and use that as the key:\n\n```python\ndef unique_rows(rows):\n    seen = set()\n    result = []\n    for row in rows:\n        key = tuple(row)\n        if key not in seen:\n            seen.add(key)\n            result.append(row)\n    return result\n\nprint(unique_rows([[1, \"a\"], [2, \"b\"], [1, \"a\"]]))\n# [[1, 'a'], [2, 'b']]\n```\n\nThe result still contains the original lists. Only the check uses the tuple. The same pattern removes duplicates by one field: use `key = row[0]` instead."
+    }
+  ]
+}

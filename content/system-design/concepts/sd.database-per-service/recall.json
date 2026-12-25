@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "database-per-service",
+      "prompt": "Should microservices share a database? Explain the database-per-service pattern, how a service gets another service's data, and what it costs.",
+      "answer": "No. In the database-per-service pattern each service owns its data: only the owning service reads and writes its tables, and other services reach that data through its API or the events it publishes. A shared database turns table layouts into hidden contracts between teams: if the users team renames a column that the orders service reads directly, orders breaks; schema changes need everyone's agreement, services can no longer deploy independently, and one service's heavy queries slow the others. With a database per service, orders asks the users API (GET /users/7) for the email, so users can change its schema freely as long as the API stays the same; or orders keeps a local copy updated from user-updated events, which is fast and survives users being down but can be briefly stale. The costs are no joins across services (compose through API calls or local copies), no single database transaction across services (use sagas: local steps with compensating undo steps), and duplicated data to keep in sync. If two services constantly need each other's tables, the boundary is probably wrong."
+    }
+  ]
+}

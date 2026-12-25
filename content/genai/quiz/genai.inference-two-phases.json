@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.inference-two-phases",
+  "questions": [
+    {
+      "id": "genai.inference-two-phases.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What are the two phases of LLM inference?",
+      "options": [
+        "Prefill writes a rough answer; decode rewrites it in better wording",
+        "Prefill reads the prompt word by word; decode writes the answer at once",
+        "Prefill trains on the prompt; decode uses what was learned from it",
+        "Prefill reads the whole prompt; decode writes the answer token by token"
+      ],
+      "answer": 3,
+      "explanation": "The prompt is fully known, so prefill processes all of it in one parallel pass and produces the first answer token. Decode then needs one pass for each further token. These two phases explain most speed questions about LLMs.",
+      "wrongNotes": [
+        "There is no draft-and-polish step; each answer token is generated once, in order.",
+        "This is reversed: the prompt is read in parallel and the answer is written step by step.",
+        "No training happens in inference, so the weights stay the same throughout.",
+        ""
+      ],
+      "takeaway": "Read all at once, write one at a time."
+    },
+    {
+      "id": "genai.inference-two-phases.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Why can't decode generate all the answer tokens in parallel, as prefill does with the prompt?",
+      "options": [
+        "The GPU has too little memory to hold several answer tokens",
+        "Answer tokens are longer than prompt tokens, so they need more time",
+        "Each new token depends on the ones generated before it",
+        "The provider slows decoding down so that the text can be streamed"
+      ],
+      "answer": 2,
+      "explanation": "The model predicts the next token from everything before it. For the prompt, all of that is already known. For the answer, token 5 cannot be computed until token 4 has been chosen, so the passes must run in order.",
+      "wrongNotes": [
+        "Memory is not the barrier; the earlier tokens simply do not exist yet.",
+        "They are the same kind of token; what differs is whether they are known in advance.",
+        "",
+        "Streaming shows tokens as they are made; it is not why they are made one by one."
+      ],
+      "takeaway": "You can read a page in one glance, but you can't write word five before word four."
+    },
+    {
+      "id": "genai.inference-two-phases.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Request A has a 1,000-token prompt and a 10-token answer. Request B has a 10-token prompt and a 1,000-token answer. Which usually takes longer?",
+      "options": [
+        "B, since each answer token needs its own pass in sequence",
+        "A, since the long prompt must be read one token at a time",
+        "Neither, since both handle 1,010 tokens in total",
+        "A, since reading takes more arithmetic than writing does"
+      ],
+      "answer": 0,
+      "explanation": "Request A needs one large pass plus a few small ones. Request B needs about 1,000 passes in a row, and each must read all the model's weights from memory. So long answers usually cost far more time than long prompts.",
+      "wrongNotes": [
+        "",
+        "The prompt is read in one parallel pass, so its length costs far less than answer length.",
+        "Total tokens hide the difference: prompt tokens run in parallel, answer tokens do not.",
+        "Prefill does do a lot of arithmetic, but the GPU does it at once and quickly."
+      ],
+      "takeaway": "To make an LLM faster, first make its answers shorter."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.scope-basics",
+  "questions": [
+    {
+      "id": "py.scope-basics.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does this print?\n```python\ncount = 0\ndef g():\n    count = 99\ng()\nprint(count)\n```",
+      "options": [
+        "`99`",
+        "`0`",
+        "An `UnboundLocalError`",
+        "A `NameError`, as `count` was removed"
+      ],
+      "answer": 1,
+      "explanation": "Assigning to `count` inside `g` creates a new local name that lives only during the call. The global `count` is a different name and is never touched, so it is still 0.",
+      "wrongNotes": [
+        "The assignment looks like it changes the global, but it makes a local `count` instead.",
+        "",
+        "That happens when a local is read before it has a value; here it is only assigned.",
+        "Only the local `count` vanishes after the call; the global one stays."
+      ],
+      "takeaway": "Assign inside a function and you get a private name."
+    },
+    {
+      "id": "py.scope-basics.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Why does calling `bump()` raise an `UnboundLocalError`?\n```python\ncount = 0\ndef bump():\n    count = count + 1\n```",
+      "options": [
+        "The assignment makes `count` local everywhere in `bump`",
+        "Functions can never see any names from outside them",
+        "`count` must be defined after the function, not before",
+        "A number held in a global name can never be changed"
+      ],
+      "answer": 0,
+      "explanation": "If a function assigns to a name anywhere in its body, Python treats that name as local for the whole function. So the right side tries to read the local `count`, which has no value yet.",
+      "wrongNotes": [
+        "",
+        "They can read globals; only assigning changes how the name is treated.",
+        "The order of the two definitions is fine; the global exists when `bump` is called.",
+        "It can be, with `global count`, though passing values in is usually better."
+      ],
+      "takeaway": "One assignment makes the name local in the whole function."
+    },
+    {
+      "id": "py.scope-basics.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A function `f` runs `x = 5`. After the call, the main program runs `print(x)`, and no other `x` exists. What happens?",
+      "options": [
+        "It prints `5`, as `f` has already run",
+        "It prints `None`, the default for unknown names",
+        "It prints `0`, as the value was reset",
+        "A `NameError`, as `x` lived only inside the call"
+      ],
+      "answer": 3,
+      "explanation": "`x` is a local name: it is created when `f` runs and thrown away when `f` returns. Code outside never sees it. To use the value outside, the function should return it.",
+      "wrongNotes": [
+        "Running the function does not leave its names behind; they disappear with the call.",
+        "Python has no default for unknown names; it raises an error.",
+        "Nothing is reset to zero; the name simply does not exist outside.",
+        ""
+      ],
+      "takeaway": "Local names leave when the function does."
+    },
+    {
+      "id": "py.scope-basics.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A function should add one to a counter kept by the main program. Which design is usually best?",
+      "options": [
+        "`def bump(): global count` followed by `count += 1`",
+        "`def bump(n): n += 1` with no return, then `bump(count)`",
+        "`def bump(n): return n + 1`, then `count = bump(count)`",
+        "`def bump(): count += 1`, then `bump()` in the main code"
+      ],
+      "answer": 2,
+      "explanation": "Values go in through the parameter and come out through `return`, so everything the function affects is visible in the call. That makes it easy to test and to reason about, unlike hidden changes to a global.",
+      "wrongNotes": [
+        "It works, but it changes an outside name quietly, which is hard to test and follow.",
+        "This moves only the local `n`; nothing is returned, so `count` stays the same.",
+        "",
+        "The assignment makes `count` local, so this raises an `UnboundLocalError`."
+      ],
+      "takeaway": "Pass in, return out, and leave no hidden changes."
+    }
+  ]
+}

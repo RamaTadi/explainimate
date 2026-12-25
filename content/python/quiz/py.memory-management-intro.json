@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.memory-management-intro",
+  "questions": [
+    {
+      "id": "py.memory-management-intro.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "When does Python free the memory of an object?",
+      "options": [
+        "When nothing refers to the object any more",
+        "When the program calls a function to free it",
+        "When the whole program has come to an end",
+        "When the object has not been used for a while"
+      ],
+      "answer": 0,
+      "explanation": "An object lives in the private heap as long as something refers to it: a name, or a slot in another object. When the last reference goes away, the program can no longer reach it. Python then frees it and reuses the space.",
+      "wrongNotes": [
+        "",
+        "That is how C works; in Python freeing happens automatically.",
+        "Objects are freed all the time while the program runs, and their space is reused.",
+        "Time does not matter; an object with a reference is kept however long it sits idle."
+      ],
+      "takeaway": "No arrows left pointing at it: the object goes."
+    },
+    {
+      "id": "py.memory-management-intro.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`def total(): data = list(range(1000)); return sum(data)`. What happens to the big list when the call ends?",
+      "options": [
+        "It stays until `total` is called again and replaces it",
+        "It is freed, as the only name for it disappears",
+        "It stays, as the returned sum was computed from it",
+        "It is moved out to the main program's frame"
+      ],
+      "answer": 1,
+      "explanation": "The name `data` lives in the frame of that call. When the function returns, the frame and its names disappear. That was the only reference to the list, so Python frees it.",
+      "wrongNotes": [
+        "Each call has its own frame, and that frame is gone when the call ends.",
+        "",
+        "The sum is a separate number and keeps no reference to the list.",
+        "Only the returned object is handed back, and objects live in the heap, not in frames."
+      ],
+      "takeaway": "When a call ends its names vanish, and whatever only they held goes too."
+    },
+    {
+      "id": "py.memory-management-intro.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A Python web server appends every request to a global list, and its memory keeps growing. Why does Python's automatic memory management not help?",
+      "options": [
+        "Global objects are kept outside the memory Python manages",
+        "Automatic freeing only works inside functions, not globally",
+        "The list still refers to every request, so none can be freed",
+        "Python waits for the program to ask before freeing lists"
+      ],
+      "answer": 2,
+      "explanation": "Python frees only what nothing refers to. Each request has a slot in the global list pointing at it, so to Python it is still in use. You must drop the references yourself, for example by removing old entries.",
+      "wrongNotes": [
+        "All objects live in Python's heap; being reachable is what keeps these alive.",
+        "A global name can lose its object as well, for example when it is rebound.",
+        "",
+        "Freeing needs no request; it only needs the last reference to go away."
+      ],
+      "takeaway": "Python takes out the rubbish, but never what you are still holding."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "mvcc-versions",
+      "prompt": "T2 runs `UPDATE accounts SET balance = 400 WHERE id = 1` (Asha had 500) and has not committed. At that moment T1 runs `SELECT balance FROM accounts WHERE id = 1`. Using MVCC, explain what is stored, what T1 sees, and whether anyone waits. What changes after T2 commits, for a new query and for a repeatable-read transaction that started earlier? What does MVCC not solve, and what does it cost?",
+      "answer": "MVCC (multi-version concurrency control) keeps several versions of a row. The UPDATE does not overwrite the old row: it writes a new version (400, made by T2) and marks the old version (500) as replaced by T2. Each transaction reads through a snapshot recording which transactions had committed when it was taken, and sees the version that was current in that snapshot. T2 has not committed, so T1 reads 500 immediately: readers do not wait for writers and writers do not wait for readers (and no dirty read is possible). After T2 commits, a new query takes a new snapshot and sees 400; a repeatable-read transaction whose snapshot was taken earlier keeps seeing 500 until it ends (read committed takes a fresh snapshot per statement). MVCC does not stop two writers of the same row from conflicting: a second UPDATE of Asha waits for T2's row lock. The cost is that old versions stay on disk until no snapshot can need them; they then become dead rows that vacuum cleans up, and long-open transactions keep old versions alive so tables grow."
+    }
+  ]
+}

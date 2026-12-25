@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.median-and-percentiles",
+  "questions": [
+    {
+      "id": "sql.median-and-percentiles.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "The salaries are 2000, 3000, 4000, 5000, 5000 and 6000. If the top salary becomes 60000, what happens to the average and the median?",
+      "options": [
+        "The median jumps and the average stays the same",
+        "The average jumps and the median stays the same",
+        "The average and the median jump by the same amount",
+        "The average and the median stay the same"
+      ],
+      "answer": 1,
+      "explanation": "The average adds every value, so one huge salary pulls it up. The median looks only at the middle of the sorted list, here 4000 and 5000. Making the largest value larger does not change the middle.",
+      "wrongNotes": [
+        "This swaps them: the average uses the size of every value, the median only the middle.",
+        "",
+        "The two middle values did not change, so the median cannot move.",
+        "The total grew a lot, so the average must rise."
+      ],
+      "takeaway": "One billionaire walks in: the average soars, the median shrugs."
+    },
+    {
+      "id": "sql.median-and-percentiles.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "For 2000, 3000, 4000, 5000, 5000, 6000, `PERCENTILE_CONT(0.5)` gives 4500 and `PERCENTILE_DISC(0.5)` gives 4000. Why do they differ?",
+      "options": [
+        "`CONT` ignores repeated values; `DISC` counts each of them",
+        "`CONT` returns the average of all the values; `DISC` the median",
+        "`CONT` sorts in descending order; `DISC` in ascending order",
+        "`CONT` blends the two middle values; `DISC` picks a real one"
+      ],
+      "answer": 3,
+      "explanation": "Six values have no single middle. `PERCENTILE_CONT` interpolates, which means it calculates a point between the neighbours 4000 and 5000. `PERCENTILE_DISC` returns the first existing value that covers at least half of the rows, which is 4000.",
+      "wrongNotes": [
+        "Both of them use all six values, including both 5000s.",
+        "The average of all six is about 4167, so 4500 is not the average.",
+        "Both use the same `ORDER BY` in `WITHIN GROUP`.",
+        ""
+      ],
+      "takeaway": "CONT may invent a value in between; DISC picks one that's really in the data."
+    },
+    {
+      "id": "sql.median-and-percentiles.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You need the median salary for each department in PostgreSQL. Which approach works?",
+      "options": [
+        "`PERCENTILE_CONT(0.5) OVER (PARTITION BY dept ORDER BY salary)`",
+        "`AVG(salary)` with `GROUP BY dept`, taking the mean as the middle",
+        "`PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary)` with `GROUP BY dept`",
+        "`(MIN(salary) + MAX(salary)) / 2` as the midpoint, with `GROUP BY dept`"
+      ],
+      "answer": 2,
+      "explanation": "`PERCENTILE_CONT` is an aggregate: it collapses many rows into one answer, like `AVG`. So it works with `GROUP BY`, giving one median per department. `WITHIN GROUP (ORDER BY salary)` says which values to sort.",
+      "wrongNotes": [
+        "It looks like a window function, but in PostgreSQL it is an aggregate and does not support `OVER`.",
+        "This gives the mean, which extreme salaries can pull away from the middle.",
+        "",
+        "Halfway between the extremes is not the middle of the sorted list."
+      ],
+      "takeaway": "Median is an aggregate: GROUP BY for each group, WITHIN GROUP to say what to sort."
+    },
+    {
+      "id": "sql.median-and-percentiles.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A report must show the median order date, and that date must be one on which an order was really placed. Which function is the safe choice, and why?",
+      "options": [
+        "`PERCENTILE_DISC(0.5)`, as it returns a value from the data",
+        "`PERCENTILE_CONT(0.5)`, as it is the more exact median",
+        "`PERCENTILE_CONT(0.5)`, as it rounds to the nearest real value",
+        "`PERCENTILE_DISC(0.5)`, as it averages the two middle values"
+      ],
+      "answer": 0,
+      "explanation": "`PERCENTILE_DISC` walks up the sorted list and returns the first value that reaches the requested share of rows. The answer is therefore always an actual date from the table. An interpolated point might be a day with no orders.",
+      "wrongNotes": [
+        "",
+        "It can land between two dates, on a day when no order was placed.",
+        "It interpolates between neighbours and does not snap to an existing value.",
+        "The function is right but the reason is wrong: it picks a value and never averages."
+      ],
+      "takeaway": "Must the answer exist in the data? Choose DISC."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "when-partitioning-helps",
+      "prompt": "An `orders` table holds five years of rows and is partitioned by month on `ordered_on`. Explain what partitioning is, which of these two queries gets faster and why: (a) total sales for February 2026, (b) all orders of customer 1. Then name one other benefit and one thing partitioning is not.",
+      "answer": "Partitioning stores one logical table as several smaller physical tables (partitions), each holding one range of the partition key, here one month of `ordered_on`. Queries and inserts still use the name `orders`; the database routes each new row to the partition whose range contains its date. Query (a) filters on the partition key (`ordered_on >= '2026-02-01' AND ordered_on < '2026-03-01'`), so the planner skips every partition that cannot contain matching rows and reads only February: this is partition pruning. Query (b) filters on `customer_id`, which says nothing about the month, so every partition must be searched; it is no faster and can be a little slower, and it needs an index on `customer_id` like any other table. Another benefit: removing old data is cheap, because dropping or detaching a whole month's partition is one quick step, while `DELETE` removes rows one by one. Partitioning is not an index (it only narrows which pieces to read, and you still index inside each piece) and it is not sharding: all partitions live on the same database server. It pays off for very large tables whose queries almost always filter on the key, usually time."
+    }
+  ]
+}

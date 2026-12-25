@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.glue-catalog",
+  "questions": [
+    {
+      "id": "aws.glue-catalog.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does the Glue Data Catalog store about a table?",
+      "options": [
+        "Its rows, copied out of S3 into a faster kind of storage",
+        "Its columns, types, format, S3 location and partitions",
+        "Its most common queries and the results they gave earlier",
+        "Its access passwords and the list of users who may read it"
+      ],
+      "answer": 1,
+      "explanation": "The catalog holds metadata, which is data about data. It tells an engine which columns exist, how the files are formatted and where they are. The files stay in S3, so deleting a table there does not delete the data.",
+      "wrongNotes": [
+        "The files never move; the catalog only describes them.",
+        "",
+        "Query engines such as Athena run the queries; the catalog does not keep results.",
+        "The catalog's job here is to describe data, not to hold passwords."
+      ],
+      "takeaway": "The catalog is the library's index card, not the book."
+    },
+    {
+      "id": "aws.glue-catalog.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Files for today landed in a new folder `dt=2026-12-03/`, but Athena returns no rows for today. What is the most likely reason?",
+      "options": [
+        "The files must be moved into the catalog before queries",
+        "The table must be deleted and created again for each day",
+        "The new files must have the same name as yesterday's files",
+        "The new partition has not been registered in the catalog"
+      ],
+      "answer": 3,
+      "explanation": "The engine asks the catalog which partitions, or sub-folders, exist. A folder that is not registered is invisible to queries. Re-running the crawler or adding the partition makes it appear.",
+      "wrongNotes": [
+        "The catalog never holds the files; it only needs to know where they are.",
+        "Registering the one new partition is enough, and the table stays.",
+        "File names do not matter; the engine looks at registered folders.",
+        ""
+      ],
+      "takeaway": "Data that is not in the catalog does not exist for the query."
+    },
+    {
+      "id": "aws.glue-catalog.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A production pipeline has a well-known, stable schema. Why might you define the table yourself rather than rely on a crawler?",
+      "options": [
+        "A crawler guesses, and may get a type or a table wrong",
+        "A crawler reads just CSV, so other formats would fail",
+        "A crawler moves the files, which can break a pipeline",
+        "A crawler's table can be used only by Glue and no others"
+      ],
+      "answer": 0,
+      "explanation": "A crawler looks at a sample and infers the columns and types. An odd file can lead it to pick the wrong type or create an extra table. When you already know the schema, writing it down removes the guesswork.",
+      "wrongNotes": [
+        "",
+        "Crawlers recognise formats such as JSON and Parquet too.",
+        "A crawler only reads a sample and writes definitions to the catalog.",
+        "Athena, EMR and Redshift Spectrum read the same definition."
+      ],
+      "takeaway": "Crawlers are for exploring; contracts are for production."
+    },
+    {
+      "id": "aws.glue-catalog.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You delete the table `orders` from the Glue Data Catalog. What happens to the order files in S3?",
+      "options": [
+        "They are deleted, as the table contained the files",
+        "They stay, and Athena can query `orders` as before",
+        "They stay, but engines lose the description of them",
+        "They are moved to an archive until a crawler runs"
+      ],
+      "answer": 2,
+      "explanation": "The catalog and the data are separate things. Deleting a table removes only the description: columns, types, format and location. Running a crawler on the same S3 path can write the definition again.",
+      "wrongNotes": [
+        "The table contains only metadata, and the files were never inside it.",
+        "Without the definition, Athena no longer knows the columns or the location.",
+        "",
+        "Neither the catalog nor a crawler ever moves files."
+      ],
+      "takeaway": "Tear up the index card, and the book is still on the shelf."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.git-merge-vs-rebase",
+  "questions": [
+    {
+      "id": "cs.git-merge-vs-rebase.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "`feature` and `main` have both gained new commits. You run `git merge feature` on `main`. What does Git create?",
+      "options": [
+        "New copies of every `feature` commit",
+        "One new commit with two parents",
+        "One new commit that replaces the old ones",
+        "A straight line of commits with new IDs"
+      ],
+      "answer": 1,
+      "explanation": "A merge ties the two branches together with a merge commit whose parents are the tips of both. No existing commit changes. History shows truthfully that the work happened in parallel, at the cost of a branching graph.",
+      "wrongNotes": [
+        "Copying commits onto a new base is what rebase does; merge leaves them as they are.",
+        "",
+        "Nothing is replaced; the merge commit points back to both lines of work.",
+        "That is the result of a rebase; merge keeps the fork visible in history."
+      ],
+      "takeaway": "Merge adds a knot that ties two lines together; it rewrites nothing."
+    },
+    {
+      "id": "cs.git-merge-vs-rebase.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You run `git rebase main` on `feature`, which has commits D and E. Why do they come out with new IDs?",
+      "options": [
+        "Their changes were edited to match `main`",
+        "They were joined together into a single commit",
+        "They now belong to `main`, which numbers its own",
+        "They have a new parent, so they are new commits"
+      ],
+      "answer": 3,
+      "explanation": "Rebase replays each of your commits on top of the other branch. D' makes the same change as D, but its parent is now the tip of `main`. A commit includes a pointer to its parent, so a different parent makes a different commit.",
+      "wrongNotes": [
+        "The change usually stays the same; it is what the commit sits on that differs.",
+        "Rebase replays each commit one by one, so there are still two of them.",
+        "Commit IDs do not depend on branches, and rebase here moves only `feature`.",
+        ""
+      ],
+      "takeaway": "Same change, new parent, new commit."
+    },
+    {
+      "id": "cs.git-merge-vs-rebase.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You rebased a branch that a teammate had already pulled, and pushed the result. After pulling, they see the same changes twice. Why?",
+      "options": [
+        "Their copy still has the old commits beside your new ones",
+        "Their copy applied each new commit twice during the merge",
+        "Your rebase left the old commits in the new branch as well",
+        "Your rebase made a merge commit that repeats every change"
+      ],
+      "answer": 0,
+      "explanation": "Rebase abandons your old commits and creates new ones with new IDs. Your teammate still holds the old ones. Git sees different commits, not the same work, so combining both histories shows each change twice.",
+      "wrongNotes": [
+        "",
+        "Each commit is applied once; there are simply two sets, the originals and your replayed ones.",
+        "The rebased branch holds only the new versions; the old ones live on in the teammate's copy.",
+        "Rebase makes no merge commit; it creates new commits with the same changes."
+      ],
+      "takeaway": "Golden rule: never rebase commits that other people already have."
+    },
+    {
+      "id": "cs.git-merge-vs-rebase.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You have five messy local commits on your own branch, never pushed. `main` has moved on, and you want a straight-line history. What fits best?",
+      "options": [
+        "Merge `main` into your branch",
+        "Merge your branch into `main`",
+        "Rebase your branch onto `main`",
+        "Rebase `main` onto your branch"
+      ],
+      "answer": 2,
+      "explanation": "Rebase replays your commits on top of the latest `main`, so history becomes one straight line. It rewrites commits, which is fine here because nobody else has them. Afterwards `main` can simply fast-forward to your work.",
+      "wrongNotes": [
+        "This is safe, but it adds a merge commit, so history would not be a straight line.",
+        "Both sides have new commits, so this creates a merge commit and a fork in the graph.",
+        "",
+        "That rewrites commits on `main`, which the rest of the team already has."
+      ],
+      "takeaway": "Rebase your private work; merge what others share."
+    }
+  ]
+}

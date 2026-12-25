@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "methods-idempotency",
+      "prompt": "Compare GET, POST, PUT, PATCH and DELETE. Which are idempotent, what does idempotent mean, and why does it matter when a client retries after a timeout?",
+      "answer": "GET reads a resource and changes nothing, so it is safe and idempotent. POST asks the server to create something new (or run an action) under a collection, for example POST /notes; each call can create another item, so it is neither safe nor idempotent. PUT replaces the whole resource at a known URL with the body sent, for example PUT /notes/3; sending the same PUT twice leaves the same state, so it is idempotent. PATCH changes part of a resource; it is not guaranteed to be idempotent: 'set text to X' is, 'add 1 to count' is not. DELETE removes the resource; the second call may return 404 instead of 204, but the server state is the same (the item is gone), so it is idempotent. Idempotent means doing the request once or many times leaves the server in the same state; it is about the state, not identical responses. It matters for retries: when a request times out the client does not know whether it ran, so it can safely retry GET, PUT and DELETE, but a blind POST retry may create a duplicate order or note. APIs protect POST with an idempotency key the server uses to detect repeats."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "streams-use",
+      "prompt": "What is a DynamoDB stream, and why is reacting to it safer than having the app write to the table and then call a second service (for example a search index)?",
+      "answer": "A DynamoDB stream is an ordered log of item-level changes to a table. Every insert, update or delete adds one record holding the item's key and, depending on the chosen view, its old and/or new values; records are kept for 24 hours, and changes to the same item appear in the order they happened. Lambda reads the stream as a poll-based event source, receiving records in batches. If the app writes to the table and then calls a second system itself (a dual write), the second call can fail after the first succeeded, leaving the two out of sync. With a stream, the table write is the only thing the app does; the change record is produced by DynamoDB as part of that write, and Lambda keeps retrying it until it is processed. Typical uses: welcome emails on INSERT, keeping a search index or cache in sync, aggregates, auditing. Caveats: a failing batch is retried and holds up later records from that part of the stream, so set a retry limit and a failure destination, and make the handler idempotent because a record can be processed more than once."
+    }
+  ]
+}

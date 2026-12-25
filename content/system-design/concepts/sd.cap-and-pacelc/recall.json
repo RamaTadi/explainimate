@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cap-explained",
+      "prompt": "State the CAP theorem, explain with an example why you can't have all three, why \"pick any two\" is misleading, and what PACELC adds.",
+      "answer": "CAP is about a data store copied across nodes. C, consistency, means every read returns the latest write, as if there were one copy. A, availability, means every request to a node that is up gets a normal answer, not an error. P, partition tolerance, means the system keeps working when the network splits the nodes into groups that can't talk. Example: replicas N1 and N2 both hold x = 1; a partition cuts them apart; a client writes x = 2 on N1; another client asks N2 for x. N2 cannot know about x = 2, so it can either refuse or time out, staying consistent but not available (a CP choice), or answer x = 1, staying available but returning stale data (an AP choice). No third option exists, which is the theorem. \"Pick any two\" is misleading because in a distributed system partitions happen whether you like it or not, so you can't give up P; CA only describes a single machine. The real statement is: during a partition, choose C or A; when there is no partition you can have both. PACELC extends it: if there is a Partition, choose Availability or Consistency; Else, in normal operation, choose Latency or Consistency, because staying consistent means waiting for replicas to confirm every write even when nothing is broken. Systems are described like PC/EC (for example coordination services such as ZooKeeper or etcd, or a database with synchronous replicas) or PA/EL (Dynamo-style stores that answer fast and reconcile later), and many databases let you choose per operation."
+    }
+  ]
+}

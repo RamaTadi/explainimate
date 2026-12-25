@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.selectivity-and-cardinality",
+  "questions": [
+    {
+      "id": "sql.selectivity-and-cardinality.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`status` is `'paid'` in 99% of a million orders and has an index. What will the planner most likely do for `WHERE status = 'paid'`?",
+      "options": [
+        "Use the index, as the column has one",
+        "Use the index for half and scan the rest",
+        "Read the whole table and ignore the index",
+        "Refuse to run until the index is dropped"
+      ],
+      "answer": 2,
+      "explanation": "Each match found in an index costs a separate jump to where the row is stored. With 99% of rows matching, that is far more work than reading the table once from start to end. The planner knows this from its statistics.",
+      "wrongNotes": [
+        "Having an index does not force its use; here it would mean almost a million separate jumps.",
+        "The planner compares whole approaches by cost, and reading everything once is cheapest here.",
+        "",
+        "An index that doesn't help is just not used; it never stops a query."
+      ],
+      "takeaway": "If you need nearly every page of the book, don't use the index: just read the book."
+    },
+    {
+      "id": "sql.selectivity-and-cardinality.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the difference between cardinality and selectivity?",
+      "options": [
+        "Cardinality counts distinct values; selectivity is the share of rows matched",
+        "Cardinality is the share of rows matched; selectivity counts distinct values",
+        "Cardinality counts all rows in a table; selectivity counts distinct values",
+        "Cardinality applies to number columns; selectivity applies to text columns"
+      ],
+      "answer": 0,
+      "explanation": "Cardinality belongs to a column: `status` with two values has low cardinality. Selectivity belongs to a condition: `id = 42` matches one row in a million, so it is very selective. Selectivity decides whether an index helps.",
+      "wrongNotes": [
+        "",
+        "These are swapped: cardinality describes a column, and selectivity describes a condition.",
+        "Cardinality is about how many different values a column has, not how many rows.",
+        "Both ideas apply to any type of column."
+      ],
+      "takeaway": "Cardinality: how many different values? Selectivity: how few rows match?"
+    },
+    {
+      "id": "sql.selectivity-and-cardinality.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "`status` has only two values: `'paid'` (99%) and `'refunded'` (1%). Which query can an index on `status` speed up?",
+      "options": [
+        "`WHERE status = 'paid'`",
+        "Neither, because two values is too few",
+        "Both, because each one uses `=`",
+        "`WHERE status = 'refunded'`"
+      ],
+      "answer": 3,
+      "explanation": "An index pays off when few rows match. The rare value matches 1% of rows, so jumping to them is cheap, while the common value matches almost all of them. The same index is useful for one value and not for the other.",
+      "wrongNotes": [
+        "This matches almost every row, so one read of the whole table is cheaper.",
+        "This rule of thumb assumes evenly spread values; what counts is how many rows this value matches.",
+        "Equality can use an index, but that only pays off when few rows match.",
+        ""
+      ],
+      "takeaway": "Few distinct values can still hide a rare one, and rare is where an index shines."
+    },
+    {
+      "id": "sql.selectivity-and-cardinality.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Why does each match found through an index cost more than a row read in a full table scan?",
+      "options": [
+        "Each match makes the database sort the whole index again",
+        "Each match may need its own jump to another place in the table",
+        "Each match makes the database read the full index from the start",
+        "Each match has to be checked against every other row in the table"
+      ],
+      "answer": 1,
+      "explanation": "The index gives the location of each row, and those rows can be scattered around the table. A full scan reads the table straight through, which is much cheaper per row. So the index wins only when there are few jumps.",
+      "wrongNotes": [
+        "The index is kept sorted all the time; reading it needs no new sorting.",
+        "",
+        "The database goes straight to the matching part, which is the point of an index.",
+        "Finding a match does not involve comparing it with the rest of the table."
+      ],
+      "takeaway": "An index is a list of addresses: great for a few visits, tiring for a million."
+    }
+  ]
+}

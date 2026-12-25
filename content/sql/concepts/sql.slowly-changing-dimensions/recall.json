@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "type1-vs-type2",
+      "prompt": "Customer Asha moves from Pune to Mumbai on 2026-03-01. Her January and February sales are already in the fact table. Explain what Type 1, Type 2 and Type 3 slowly changing dimensions do to dim_customer, what a \"revenue by city\" report shows afterwards in each case, and when you would choose each.",
+      "answer": "A slowly changing dimension is a dimension attribute, here the customer's city, that changes occasionally, so the warehouse must decide whether to keep its history. Type 1 overwrites: the one row for Asha now says Mumbai. History is lost, so her January and February sales, made while she lived in Pune, now appear under Mumbai in revenue by city (Mumbai 58.00 instead of Pune 38.00 and Mumbai 20.00). Use it to fix mistakes, such as a misspelled name, or when nobody needs the old value. Type 2 keeps full history: the existing row is closed (valid_to = 2026-02-28, is_current = false) and a new row is inserted with a new surrogate key, say 5, city Mumbai, valid_from 2026-03-01 and is_current = true. Old facts still point at key 1 (Pune) and new facts get key 5 (Mumbai), so the report shows Pune 38.00 and Mumbai 20.00, each sale under the city she lived in when it happened. Because customer_id 1 now has two rows, the dimension needs a surrogate key as its primary key, and loads must look up the current row for new facts. It is the usual choice when reports must reflect the value at the time. Type 3 adds a column such as previous_city: one row with city = Mumbai and previous_city = Pune. It keeps only one step of history and all facts still group under the current city, so it suits a one-off before-and-after comparison, such as an old versus new sales region. The interview point: choose per attribute, based on whether reports need the value as it was at the time of each fact."
+    }
+  ]
+}

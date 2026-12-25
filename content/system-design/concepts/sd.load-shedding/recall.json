@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "overload-shed",
+      "prompt": "Your service receives 50% more traffic than it can handle. What happens if you accept everything, what is load shedding, and what would you shed first?",
+      "answer": "If the server accepts everything, the extra requests pile up in a queue. The queue keeps growing, so every request waits longer, until waits exceed the clients' timeouts. Clients give up, often retry (adding even more load), and the server still spends its capacity on requests nobody is waiting for. Useful, on-time responses can drop towards zero for everyone, including the most important requests. Load shedding is deliberately rejecting some requests when overloaded, as early and as cheaply as possible (for example a fast 503 Service Unavailable with a Retry-After header), so the requests you keep finish on time. You decide using a load signal measured at the server, such as the number of in-flight requests or how long requests have waited in the queue, rather than a fixed per-client limit. Shed by priority: first drop sheddable traffic such as analytics, prefetching, background jobs and some retries; then normal traffic such as browsing; protect critical paths like login, checkout and payments last. Also drop requests whose deadline has already passed, since their client has given up. Rate limiting caps each client; load shedding protects the server as a whole when total demand exceeds capacity."
+    }
+  ]
+}

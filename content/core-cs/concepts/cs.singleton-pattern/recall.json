@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "singleton-thread-safe",
+      "prompt": "Implement a thread-safe singleton. Why is the simple \"if the instance is None, create it\" version unsafe, and why does the safe version check the instance twice?",
+      "answer": "A singleton is a class with exactly one shared instance, reached through one access function such as get_config(). The simple version checks `if _instance is None:` and then creates the object. Those are two separate steps, so it is a race condition: thread T1 can pass the check, get paused, and thread T2 can pass the same check before T1 stores its object. Both build an object, so the program ends up with two instances that can disagree. The safe version puts the check and the creation inside a lock (a mutex, which only one thread can hold): `if _instance is None: with _lock: if _instance is None: _instance = Config()`. The inner check is needed because a thread that waited for the lock may find that the thread before it already created the object; it must then reuse it instead of building a second one. The outer check lets every later call return the existing object without taking the lock at all, which keeps the common path cheap. This is called double-checked locking. Trade-off: a singleton is global state, so it hides dependencies and makes tests harder; often it is better to create one object and pass it in, and in Python a module-level object already exists once, because a module is run only once."
+    }
+  ]
+}

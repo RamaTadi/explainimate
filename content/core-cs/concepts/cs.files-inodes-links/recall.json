@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "hard-vs-soft",
+      "prompt": "What is an inode, and what is the difference between a hard link and a soft link? If you delete the original file, what happens to each?",
+      "answer": "A file system splits a file into three parts. Its data lives in data blocks, fixed-size chunks of the disk. Its inode is a record holding everything about the file except its name: owner, permissions, size, timestamps, a link count, and where its data blocks are. Its name lives in a directory, which is just a table mapping names to inode numbers. A hard link (ln a.txt hard.txt) adds a second directory entry pointing at the same inode, so both names are equally real and the inode's link count becomes 2; neither is the original. A soft or symbolic link (ln -s a.txt soft.txt) is a separate tiny file with its own inode whose content is a path, \"a.txt\"; opening it makes the system follow that path. If you then rm a.txt, rm only removes that name from the directory and lowers the link count to 1. The inode and data survive, so cat hard.txt still prints the content. But soft.txt still holds the path a.txt, which no longer exists, so it is a dangling link and cat soft.txt fails with \"No such file or directory\". Data is freed only when the link count reaches 0 and no program still has the file open. Trade-offs: hard links must stay on the same file system (inode numbers are local to it) and normally cannot point to directories; soft links can cross file systems and point to directories, but break if the target is moved or deleted."
+    }
+  ]
+}

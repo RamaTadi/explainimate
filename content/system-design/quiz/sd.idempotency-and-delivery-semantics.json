@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.idempotency-and-delivery-semantics",
+  "questions": [
+    {
+      "id": "sd.idempotency-and-delivery-semantics.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A consumer adds 10 points, commits, and crashes before it records the message id. The queue then redelivers the message. What happens?",
+      "options": [
+        "The points stay the same, because the crash undid the update",
+        "The message is skipped, because the points show it was handled",
+        "The message is lost, because the consumer already received it",
+        "The points are added again, because no record of it exists"
+      ],
+      "answer": 3,
+      "explanation": "The consumer decides by looking for the message id in its table. The crash left the points changed but the id unrecorded, so the message looks new. Doing both in one transaction would have undone the points as well, and the retry would then apply them once.",
+      "wrongNotes": [
+        "The update was already committed, and a crash doesn't undo committed work.",
+        "The consumer checks the table of ids; a points total can't show which messages produced it.",
+        "It was never acknowledged, so the queue delivers it again.",
+        ""
+      ],
+      "takeaway": "Work and record in one transaction: both happen, or neither does."
+    },
+    {
+      "id": "sd.idempotency-and-delivery-semantics.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A consumer sees that a message's id is already in its `processed` table. What should it do?",
+      "options": [
+        "Skip the work and leave it unacknowledged",
+        "Do the work again and acknowledge the message",
+        "Skip the work and acknowledge the message",
+        "Delete the id from the table and start over"
+      ],
+      "answer": 2,
+      "explanation": "The id shows the work was already done, so doing it again would double the effect. The queue still needs an acknowledgement before it will delete the message. Without one, the same duplicate would keep coming back.",
+      "wrongNotes": [
+        "Then the queue assumes it wasn't handled and sends it again and again.",
+        "Repeating the work is what the table is there to prevent.",
+        "",
+        "Removing the record would make the duplicate look new and apply it twice."
+      ],
+      "takeaway": "Seen it? Skip the work, but still say \"done\"."
+    },
+    {
+      "id": "sd.idempotency-and-delivery-semantics.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Which message can be handled safely more than once, even without a table of processed ids?",
+      "options": [
+        "\"Set order 9 to PAID\"",
+        "\"Add 10 points to Ana\"",
+        "\"Email Ana a receipt\"",
+        "\"Refund Ana 5 dollars\""
+      ],
+      "answer": 0,
+      "explanation": "Setting a value gives the same final state however often it runs: the order is still PAID. That makes the work naturally idempotent. The others add or send something each time, so a repeat has a visible effect.",
+      "wrongNotes": [
+        "",
+        "Each run adds 10 more, so two deliveries give 20 points.",
+        "Every run sends another email, so Ana would get two.",
+        "Each run pays out again, so a duplicate refunds 10 dollars."
+      ],
+      "takeaway": "\"Set to\" is safe to repeat; \"add\", \"send\" and \"pay\" are not."
+    }
+  ]
+}

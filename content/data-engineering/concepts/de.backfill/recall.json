@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "backfill-safely",
+      "prompt": "A bug made your daily sales pipeline wrong for all of last month. How do you reprocess that month safely, and what property of the job makes it safe?",
+      "answer": "Fix the code, then run a backfill: rerun the pipeline for each past date, one daily partition (or a small batch) at a time. It is safe because the job is idempotent: it takes the date as a parameter instead of using \"today\", reads only that day's input and overwrites only that day's partition. So running a day twice gives the same result as running it once, and if the backfill fails on day 17 you can simply restart it without doubling days 1 to 16. If the job appended rows instead, every rerun would duplicate that day's data. Before and after, compare row counts and totals and spot-check a day, and make sure the live daily run is not writing the same partitions at the same time."
+    }
+  ]
+}

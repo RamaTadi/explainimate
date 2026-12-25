@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "db-is-slow-what-next",
+      "prompt": "Your database is getting slow as traffic grows. What do you try, in what order, and how do you decide which step fits?",
+      "answer": "Climb from cheapest and least complex to most complex, and only as far as the measured bottleneck requires. 1) Measure first: find the slow queries and fix them, usually with the right index or a better query; this costs almost nothing. 2) Scale up: a bigger machine with more memory and CPU buys time with no code change, but it costs money and has a ceiling. 3) Cache hot reads (cache-aside, for example in Redis) so repeated reads never reach the database; the cost is stale data and invalidation logic. 4) Add read replicas, copies that serve reads; the cost is replication lag, so a user may not see their own write. 5) Partition the data: move a busy table or feature to its own database, or split a huge table by date, so writes spread a little and tables shrink. 6) Shard: split rows across many primaries by a shard key, which finally spreads writes, at the price of cross-shard queries, resharding and much more operational work. The key decision rule: steps 3 and 4 only relieve reads, because every write still goes to the one primary; if writes are the bottleneck, only splitting the data (partitioning, then sharding) helps. So I would look at the read/write mix and the slow-query data before picking a step, and stop at the lowest rung that fixes it."
+    }
+  ]
+}

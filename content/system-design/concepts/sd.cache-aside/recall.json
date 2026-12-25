@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cache-aside-flow",
+      "prompt": "Walk through cache-aside for a read that misses, the next read, and a write. Why delete the cached key on a write instead of updating it?",
+      "answer": "In cache-aside the application manages the cache, which sits beside it rather than in front of the database. On a read the app calls cache.get(key). On a miss (nothing there) it queries the database, stores the result in the cache with a TTL, and returns it. The next read of the same key is a hit: the copy is returned and the database is not queried. On a write the app updates the database first, then deletes the cached key, so the next read misses and loads the fresh value. Deleting is preferred because it is simple and idempotent; writing the new value into the cache can go wrong when two writers interleave and leave the older value cached. Benefits: only data that is read gets cached, and a cache outage only makes things slower. Costs: every key's first read misses (a cold cache sends a burst to the database), a failed or racing delete leaves stale data until the TTL expires, and the logic lives in application code."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.stacking",
+  "questions": [
+    {
+      "id": "ml.stacking.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In stacking, what does the meta-model take as its inputs?",
+      "options": [
+        "The errors left over by the previous model",
+        "A random sample of rows for each base model",
+        "The predictions made by the base models",
+        "The learned weights inside the base models"
+      ],
+      "answer": 2,
+      "explanation": "Each base model predicts every row, and those predictions become new columns. The meta-model trains on these columns to predict the label. In this way it learns how much to trust each base model.",
+      "wrongNotes": [
+        "That is boosting, where each model corrects the one before it.",
+        "That is bagging, and it describes how models are trained, not what the meta-model sees.",
+        "",
+        "The meta-model sees only what they predict, not how they work inside."
+      ],
+      "takeaway": "The meta-model listens to the experts, then decides whom to trust."
+    },
+    {
+      "id": "ml.stacking.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Base models predict the same rows they were trained on, and the meta-model learns from those predictions. In production the stack is worse than the best single model. Why?",
+      "options": [
+        "It learned to trust whichever model memorised the rows best",
+        "It was given too few base models to combine them well",
+        "It was too simple, and a deeper meta-model was needed",
+        "It gave every base model the same weight in the final vote"
+      ],
+      "answer": 0,
+      "explanation": "A forest can nearly memorise its training rows, so its predictions there look almost perfect. The meta-model decides to follow it completely. On new data the forest is far less reliable, and the trust was misplaced.",
+      "wrongNotes": [
+        "",
+        "The number of models is not the trouble; their predictions were unrealistically good.",
+        "A more flexible meta-model would latch on to the leaked labels even more.",
+        "That is a plain average; here the weight went mostly to the overfit model."
+      ],
+      "takeaway": "Judge the experts on questions they have not already seen."
+    },
+    {
+      "id": "ml.stacking.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "How do you create out-of-fold predictions for a stack?",
+      "options": [
+        "Train on all the rows, then predict each fold separately",
+        "Train on one fold, and then predict that same fold",
+        "Train on the test set, then predict the training rows",
+        "Train on the other folds, predict the held-out fold, and repeat"
+      ],
+      "answer": 3,
+      "explanation": "The rows are cut into k parts. For each part, the base models train on all the others and predict the one left out. In the end every row has a prediction from models that never saw it, which is what they will face in real use.",
+      "wrongNotes": [
+        "The models have still seen every row they predict, so nothing has been fixed.",
+        "Predicting the rows you trained on is exactly the leak to avoid.",
+        "The test set must stay sealed for the final check and never be used for training.",
+        ""
+      ],
+      "takeaway": "Out-of-fold: every row is predicted by models that never met it."
+    },
+    {
+      "id": "ml.stacking.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "How does blending differ from stacking with out-of-fold predictions?",
+      "options": [
+        "It averages the base models, so no meta-model is trained",
+        "It uses one held-out slice, so the meta-model gets less data",
+        "It predicts the training rows themselves, so it always leaks",
+        "It uses more folds, so it is slower but more accurate"
+      ],
+      "answer": 1,
+      "explanation": "In blending, base models train on, say, 80% of the training data and predict the other 20%. The meta-model learns from that slice only. It is simpler and faster than rotating through folds, but there are fewer rows to learn from.",
+      "wrongNotes": [
+        "Blending still trains a meta-model; it only gets its training rows in a simpler way.",
+        "",
+        "The slice was held out from the base models, so its predictions are honest.",
+        "Blending uses no folds at all, and its appeal is that it is quicker."
+      ],
+      "takeaway": "Blending is one held-out slice; stacking takes turns so every row counts."
+    }
+  ]
+}

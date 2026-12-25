@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.strongly-connected-components",
+  "questions": [
+    {
+      "id": "dsa.strongly-connected-components.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A graph has the arrows A→B, B→C, C→A and C→D. Why is D not in the same strongly connected component as A?",
+      "options": [
+        "There is no path from A to D",
+        "D is not directly joined to A",
+        "D has fewer arrows than A has",
+        "There is no path from D back to A"
+      ],
+      "answer": 3,
+      "explanation": "In a strongly connected component, every node must be able to reach every other one. A reaches D, but D has no arrows leading out. So A, B and C form one group, and D is a group by itself.",
+      "wrongNotes": [
+        "There is one: A→B→C→D. The missing part is the way back.",
+        "Direct arrows are not needed; A and C share a group through a path.",
+        "The number of arrows does not matter, only who can reach whom.",
+        ""
+      ],
+      "takeaway": "Strongly connected means a round trip: there and back again."
+    },
+    {
+      "id": "dsa.strongly-connected-components.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Kosaraju's algorithm runs one depth-first search (DFS), then prepares a second one. What changes in between?",
+      "options": [
+        "All arrows are sorted by weight, and the cheapest go first",
+        "All arrows are reversed, and nodes go in reverse finish order",
+        "All arrows inside a finished group are removed from the graph",
+        "All arrows are made two-way, and nodes go in alphabetical order"
+      ],
+      "answer": 1,
+      "explanation": "The first DFS records the order in which nodes finish. Then every arrow is flipped, and the second DFS starts from the node that finished last. Each search in this second pass collects exactly one component.",
+      "wrongNotes": [
+        "SCCs have nothing to do with weights; that sounds like a spanning tree method.",
+        "",
+        "The groups are not known yet; finding them is the job of the second search.",
+        "Two-way arrows would merge groups that only connect in one direction."
+      ],
+      "takeaway": "Record finish order, flip the arrows, search again from the last finisher."
+    },
+    {
+      "id": "dsa.strongly-connected-components.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Why does Kosaraju's second search, on the reversed arrows, stay inside a single component when it starts from the last finisher?",
+      "options": [
+        "The last finisher is always a node that has no arrows at all",
+        "Reversing the arrows cuts every link between different groups",
+        "No other group points into its group, so reversed, none lead out",
+        "The search stops by itself after visiting as many nodes as before"
+      ],
+      "answer": 2,
+      "explanation": "The node that finishes last lies in a group that no other group has arrows into. After reversing, arrows into the group become arrows out, and there were none. The cycles inside still work backwards, so the search finds the whole group and nothing else.",
+      "wrongNotes": [
+        "It can have many arrows; in a graph it often reaches everything.",
+        "The links between groups remain; they only point the other way.",
+        "",
+        "A DFS has no such counter; it stops when nothing new can be reached."
+      ],
+      "takeaway": "Flip the arrows and the first group becomes a room with no exit."
+    }
+  ]
+}

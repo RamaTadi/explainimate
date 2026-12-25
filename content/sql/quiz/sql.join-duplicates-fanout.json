@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.join-duplicates-fanout",
+  "questions": [
+    {
+      "id": "sql.join-duplicates-fanout.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Asha has 3 orders and Chen has 1. What does `SELECT COUNT(*) FROM customers JOIN orders ON ...`, matched on the customer, return?",
+      "options": [
+        "2",
+        "4",
+        "3",
+        "6"
+      ],
+      "answer": 1,
+      "explanation": "A join returns one row per matching pair. Asha matches three orders and Chen matches one, which makes four rows. Each row now stands for an order, not a customer.",
+      "wrongNotes": [
+        "This counts customers, but `COUNT(*)` counts joined rows and Asha's row is repeated.",
+        "",
+        "This is the largest number of orders for one customer; Chen's order adds one more row.",
+        "This adds customers and orders together, but each matching pair is a single row."
+      ],
+      "takeaway": "After a join, COUNT(*) counts pairs, not people."
+    },
+    {
+      "id": "sql.join-duplicates-fanout.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You join `customers` to `orders` for a report, but also need the number of customers in it. Which expression gives that?",
+      "options": [
+        "`COUNT(*)` of joined rows",
+        "`COUNT(ALL c.id)`",
+        "`SUM(DISTINCT c.id)`",
+        "`COUNT(DISTINCT c.id)`"
+      ],
+      "answer": 3,
+      "explanation": "The join repeats each customer once per order. `DISTINCT` counts each customer id only once, however many rows it appears on. So the repeats no longer affect the total.",
+      "wrongNotes": [
+        "This counts the joined rows, so a customer with three orders is counted three times.",
+        "The id is repeated on every joined row, and `ALL` (the default) counts all the repeats.",
+        "This adds up id numbers, which are labels and not amounts.",
+        ""
+      ],
+      "takeaway": "Repeated by a join? Count the distinct keys, not the rows."
+    },
+    {
+      "id": "sql.join-duplicates-fanout.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Each customer row stores a `credit_limit`, and each order row stores an `amount`. After joining customers to their orders, which total can you trust?",
+      "options": [
+        "`SUM(c.credit_limit)`, as each customer appears once",
+        "`SUM(o.amount)` and `SUM(c.credit_limit)` alike",
+        "`SUM(o.amount)`, as each order appears once",
+        "Neither total, as joins repeat the rows of both tables"
+      ],
+      "answer": 2,
+      "explanation": "One customer matches many orders, so the customer's values are copied onto each of those rows. An order has only one customer, so it appears once. Sums of order values are right, while sums of customer values are inflated.",
+      "wrongNotes": [
+        "A customer with three orders appears three times, so the limit is added three times.",
+        "Only the \"many\" side is safe; values from the \"one\" side are repeated.",
+        "",
+        "In this one-to-many join, each order has one customer and is never repeated."
+      ],
+      "takeaway": "In a one-to-many join, trust sums from the \"many\" side and distrust the \"one\"."
+    },
+    {
+      "id": "sql.join-duplicates-fanout.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A joined report shows more rows than the `customers` table has. Which question best helps you find out whether that is a bug?",
+      "options": [
+        "What does one row of the joined result stand for now?",
+        "Which of the two tables was written first in the join?",
+        "Which index did the database use to run the join?",
+        "Which rows in the `customers` table are stored twice?"
+      ],
+      "answer": 0,
+      "explanation": "Joining customers to orders gives one row per order, so more rows than customers is normal. It is a bug only if the report treats each row as a customer. Naming what a row means, and comparing row counts before and after the join, reveals this.",
+      "wrongNotes": [
+        "",
+        "For an inner join, the order of the tables does not change which rows come back.",
+        "An index affects speed and never the number of rows returned.",
+        "The table can be perfectly clean, because the join itself repeats a row once per match."
+      ],
+      "takeaway": "Before you count, ask: one row is one what?"
+    }
+  ]
+}

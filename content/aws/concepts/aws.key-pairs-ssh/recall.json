@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-key-pair-ssh-works",
+      "prompt": "How does SSH into an EC2 instance with a key pair actually work? What is stored where, what crosses the network, and what happens if you lose the private key?",
+      "answer": "A key pair is two matched keys: anything signed with the private key can be checked with the public key, but the public key cannot be used to produce such a signature. When you create a key pair in EC2, AWS keeps the public key and gives you the private key file once to download; AWS keeps no copy of it (you can also import a public key you made yourself). When you launch an instance with that key pair, the public key is written into the default user's authorized_keys file on the instance, the list of keys allowed to log in. When you connect with ssh -i my-key.pem ec2-user@<address>, the server sends a random challenge, your SSH client signs it with the private key, and the server checks the signature with the public key from authorized_keys. If it matches, the shell opens. Only the challenge and the signature cross the network; the private key never leaves your laptop, and no password is sent that could be guessed or reused. If you lose the private key, you cannot download it again and cannot log in with that key. You get back in another way, for example with a browser-based or agent-based login service such as Session Manager, or by stopping the instance, attaching its disk to another instance and adding a new public key to authorized_keys. If a private key leaks, anyone with it can log in, so remove its public key from authorized_keys on every instance."
+    }
+  ]
+}

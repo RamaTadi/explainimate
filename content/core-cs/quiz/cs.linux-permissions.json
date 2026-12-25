@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.linux-permissions",
+  "questions": [
+    {
+      "id": "cs.linux-permissions.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "You run `chmod 755 deploy.sh`. What can users who are neither the owner nor in the group do with it?",
+      "options": [
+        "Read and change it, but not run it",
+        "Run it, but not read or change it",
+        "Read and run it, but not change it",
+        "Read, change and run it"
+      ],
+      "answer": 2,
+      "explanation": "The third digit is for others. 5 is 4 + 1, meaning read plus execute, with write (2) missing. So they may read and run the script, but only the owner, with 7, may edit it.",
+      "wrongNotes": [
+        "That would be 6 (4 + 2); the last digit is 5, which is 4 + 1.",
+        "Execute alone is 1; the 5 also includes 4, which is read.",
+        "",
+        "That is 7, which this command gives only to the owner."
+      ],
+      "takeaway": "Read 4, write 2, execute 1: add them up, one digit each for owner, group, others."
+    },
+    {
+      "id": "cs.linux-permissions.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want the owner to read and write `notes.txt`, the group to read it, and others to have no access. Which command fits?",
+      "options": [
+        "`chmod 604 notes.txt`",
+        "`chmod 620 notes.txt`",
+        "`chmod 740 notes.txt`",
+        "`chmod 640 notes.txt`"
+      ],
+      "answer": 3,
+      "explanation": "Take one digit per set, in the order owner, group, others. Read plus write is 4 + 2 = 6, read alone is 4, and nothing is 0. That gives 640.",
+      "wrongNotes": [
+        "The digits go owner, group, others, so this blocks the group and lets others read.",
+        "2 is write, not read, so the group could change the file but not read it.",
+        "7 also adds execute for the owner, which was not asked for.",
+        ""
+      ],
+      "takeaway": "Digits go owner, group, others, from closest to the file to furthest."
+    },
+    {
+      "id": "cs.linux-permissions.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A file shows `----rw-r--` with owner `alice` and group `dev`. Alice is also a member of `dev`. She is not root. What happens when she tries to read it?",
+      "options": [
+        "Denied, as only the owner bits are checked for her",
+        "Allowed, as others may read, and that includes everyone",
+        "Allowed, as her group membership gives her read access",
+        "Allowed, as the owner can always read their own file"
+      ],
+      "answer": 0,
+      "explanation": "The kernel picks exactly one set of bits. Alice is the owner, so it uses the owner set, which is `---`, and stops there. It does not add up the sets or look for a more generous one.",
+      "wrongNotes": [
+        "",
+        "\"Others\" means everyone who is neither the owner nor in the group, so it does not cover Alice.",
+        "The kernel does not try the next set when one fails; as the owner, her group bits are never looked at.",
+        "Owners can change a file's permissions, but the owner bits still apply when they open it."
+      ],
+      "takeaway": "Linux picks one set and stops: owner first, then group, then others."
+    },
+    {
+      "id": "cs.linux-permissions.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why is `sudo` usually preferred over logging in as root?",
+      "options": [
+        "It makes root obey the file's permission bits",
+        "Only the one command runs with root's power",
+        "It gives root's power without needing permission",
+        "It changes the file's owner to you before running"
+      ],
+      "answer": 1,
+      "explanation": "root skips permission checks entirely, so any mistake made as root can do serious damage. `sudo` limits that power to a single command, and only for accounts that are allowed to use it. The rest of your work stays under your normal account.",
+      "wrongNotes": [
+        "A command run through `sudo` runs as root, so it still skips the permission checks.",
+        "",
+        "Your account must be allowed to use `sudo`; it is not a way around the rules.",
+        "`sudo` changes who the command runs as, not who owns any file."
+      ],
+      "takeaway": "`sudo` borrows the master key for one door, then gives it back."
+    }
+  ]
+}

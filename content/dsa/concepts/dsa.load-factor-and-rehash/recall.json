@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "load-factor-why-resize",
+      "prompt": "What is the load factor of a hash table, why does a hash table resize, and why must every key be rehashed when it does? What does resizing cost?",
+      "answer": "The load factor is the number of stored items divided by the number of buckets, for example 3 items in 4 buckets is 0.75. It measures how crowded the table is. The higher it gets, the more keys share buckets: with chaining the lists get longer, with open addressing the probe runs get longer, so get and put compare more keys and drift away from O(1). To prevent that, the table watches the load factor and, when it passes a threshold (0.75 is a common choice for chaining; open-addressing tables usually resize earlier), it allocates a new bucket array, typically twice as big, and inserts every existing key again. That is rehashing. It is necessary because a key's bucket is hash(key) % number_of_buckets: change the number of buckets and the index changes (for example key 9 is in bucket 1 of 4 buckets but bucket 1 of 8, while key 13 moves from bucket 1 to bucket 5), so copying chains across unchanged would put keys where lookups will never find them. A single rehash touches all n keys, O(n). But because the size doubles, rehashes become rarer as the table grows, just like a dynamic array, so inserts stay O(1) amortized and the load factor stays low, which keeps lookups O(1) on average."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.threading-basics",
+  "questions": [
+    {
+      "id": "py.threading-basics.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "You write `threading.Thread(target=download(\"a\"))`, and the main program stops at that line until the download is done. What is wrong?",
+      "options": [
+        "`join()` was not called before the thread was created",
+        "`download(\"a\")` is called right there, not handed over",
+        "Threads always block the main program while they run",
+        "`target` accepts only functions with no arguments"
+      ],
+      "answer": 1,
+      "explanation": "Brackets call a function immediately, here in the main thread. `target` needs the function itself, with its arguments given separately: `Thread(target=download, args=(\"a\",))`. The new thread then does the calling.",
+      "wrongNotes": [
+        "`join()` waits for a thread that has started; it plays no part in creating one.",
+        "",
+        "A started thread runs alongside the main one, which carries straight on.",
+        "Functions with arguments are fine; the arguments go in `args`."
+      ],
+      "takeaway": "Hand the thread the function, not its result: no brackets."
+    },
+    {
+      "id": "py.threading-basics.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Three threads each wait 1 second on the network. You start all three, then join all three. About how long does it take?",
+      "options": [
+        "1 second, as the waits overlap",
+        "3 seconds, as only one thread can run at a time",
+        "3 seconds, as `join()` runs them one after the other",
+        "No time, as the main thread does not wait"
+      ],
+      "answer": 0,
+      "explanation": "`start()` returns at once, so all three begin almost together. A waiting thread lets go of the GIL, the lock that allows one thread at a time to run Python code. So they can all wait at the same time.",
+      "wrongNotes": [
+        "",
+        "The GIL limits running Python code, but a waiting thread releases it.",
+        "`join()` does not run anything; the threads are already running when it waits for them.",
+        "`join()` makes the main thread wait until each one has finished."
+      ],
+      "takeaway": "Waiting can be shared; three waits at once cost one."
+    },
+    {
+      "id": "py.threading-basics.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which job would NOT get faster by splitting it over several threads in ordinary Python?",
+      "options": [
+        "Downloading fifty web pages from a slow site",
+        "Reading many small files from a slow disk",
+        "A long calculation in a pure-Python loop",
+        "Asking ten different servers for their status"
+      ],
+      "answer": 2,
+      "explanation": "Only one thread at a time can hold the GIL and run Python code. In CPU-heavy work no thread ever waits, so the threads just take turns. Separate processes are the tool for that.",
+      "wrongNotes": [
+        "Most of the time is spent waiting on the network, and waits can overlap.",
+        "Waiting for the disk releases the GIL, so other threads can go on.",
+        "",
+        "Each request is mostly waiting, which is where threads help."
+      ],
+      "takeaway": "Threads speed up waiting, not thinking."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.ebs-volume-types",
+  "questions": [
+    {
+      "id": "aws.ebs-volume-types.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A database jumps between many small rows all over the disk. Which measure matters most for its volume?",
+      "options": [
+        "Throughput, the megabytes moved in each second",
+        "Size, the total gigabytes the volume can store",
+        "IOPS, the number of reads and writes per second",
+        "Durability, the chance that data is never lost"
+      ],
+      "answer": 2,
+      "explanation": "Small random reads move little data each, but there are a great many of them. The limit is how many separate operations the disk can do per second, called IOPS. SSD types are good at this because they have no moving parts.",
+      "wrongNotes": [
+        "Throughput matters for long sequential reads, not for many small scattered ones.",
+        "Room for the data does not say how fast small operations are served.",
+        "",
+        "Durability is about safety, not about the speed of random access."
+      ],
+      "takeaway": "Many small jumps: count operations. One long run: count megabytes."
+    },
+    {
+      "id": "aws.ebs-volume-types.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A data pipeline reads huge log files from start to end each day, and cost matters. Which type fits best?",
+      "options": [
+        "st1, a cheap HDD for big sequential reads",
+        "io2, an SSD with reserved high IOPS",
+        "sc1, the cheapest HDD for large data",
+        "gp3, as only an SSD can read in order"
+      ],
+      "answer": 0,
+      "explanation": "A spinning disk is slow when it has to jump, but good at reading long runs in order. st1 offers high throughput at a low price per gigabyte. That matches big files read front to back every day.",
+      "wrongNotes": [
+        "",
+        "Reserved IOPS help random access and would be wasted money on long runs.",
+        "sc1 is meant for data that is rarely read, and these files are read daily.",
+        "HDDs read long sequential runs well; it is jumping around that slows them."
+      ],
+      "takeaway": "Long straight road: a cheap truck beats a sports car."
+    },
+    {
+      "id": "aws.ebs-volume-types.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "You try to use an st1 volume as the boot disk of a new instance, and it is not accepted. Why?",
+      "options": [
+        "An st1 volume must be larger than the instance's memory",
+        "An st1 volume can be attached only after a snapshot exists",
+        "Boot volumes have to be io2, to be fast enough to start",
+        "The HDD types st1 and sc1 cannot be boot volumes"
+      ],
+      "answer": 3,
+      "explanation": "Booting an operating system means many small scattered reads, which HDDs do badly. AWS does not allow st1 or sc1 as boot volumes. The usual choice is gp3, with an HDD volume added for bulk data.",
+      "wrongNotes": [
+        "Volume size compared with memory is not the rule; the type itself is not bootable.",
+        "No snapshot is needed to attach a data volume.",
+        "The usual boot disk is gp3; reserved IOPS are not required.",
+        ""
+      ],
+      "takeaway": "Boot from SSD; keep HDDs for the big boring files."
+    },
+    {
+      "id": "aws.ebs-volume-types.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A team is unsure what its new app's disk needs, but plans to buy io2 \"to be safe\". What is the better plan?",
+      "options": [
+        "Start on io2, watch the metrics, and never change the type",
+        "Start on gp3, watch the metrics, and move only if needed",
+        "Start on sc1, as it is cheapest, and accept slow access",
+        "Start on gp3, but make it huge, since size sets all speed"
+      ],
+      "answer": 1,
+      "explanation": "gp3 is the general default, with a solid baseline that suits most apps and databases. Its IOPS and throughput can be raised if needed. io2 makes sense once metrics show a need for high, steady IOPS.",
+      "wrongNotes": [
+        "You would pay for reserved IOPS before knowing that you need them.",
+        "",
+        "sc1 suits data that is rarely read and is poor at the random access of an app.",
+        "With gp3, IOPS and throughput can be raised separately from the size."
+      ],
+      "takeaway": "gp3 until the graphs prove otherwise."
+    }
+  ]
+}

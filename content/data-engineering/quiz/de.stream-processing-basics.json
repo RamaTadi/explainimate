@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.stream-processing-basics",
+  "questions": [
+    {
+      "id": "de.stream-processing-basics.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which of these stream operations is stateful?",
+      "options": [
+        "Counting purchases per page",
+        "Keeping only the purchases",
+        "Renaming a field in each event",
+        "Converting each price to euros"
+      ],
+      "answer": 0,
+      "explanation": "To give the next count, the job must know the count so far. That memory between events is called state. An operation that can handle each event alone is stateless.",
+      "wrongNotes": [
+        "",
+        "A filter looks at one event at a time and remembers nothing.",
+        "The new event depends only on the old one, so no memory is needed.",
+        "Each price is converted by itself, without looking at earlier events."
+      ],
+      "takeaway": "If it needs yesterday's answer to give today's, it is stateful."
+    },
+    {
+      "id": "de.stream-processing-basics.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A stream job filters purchases, then counts them per page. It crashes and restarts with empty memory at the right input position. What is the result?",
+      "options": [
+        "Both are right, as the input position is correct",
+        "Both are wrong, as all memory was lost",
+        "The filter is right, but the counts are too low",
+        "The counts are right, but the filter is wrong"
+      ],
+      "answer": 2,
+      "explanation": "The filter judges each event by itself, so a restart changes nothing. The count depends on all earlier purchases, and those totals are gone, so it starts from zero. That is why state must be saved regularly.",
+      "wrongNotes": [
+        "The position does not bring back the counts built up from earlier events.",
+        "The filter had no memory to lose, so it carries on correctly.",
+        "",
+        "This swaps them: the count needs history, and the filter does not."
+      ],
+      "takeaway": "Stateless steps shrug off a crash; stateful steps need a save point."
+    },
+    {
+      "id": "de.stream-processing-basics.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "How does a stream job differ from a batch job?",
+      "options": [
+        "It runs once a day over a fixed set of input",
+        "It runs all the time over input that never ends",
+        "It handles only small inputs, as events are small",
+        "It cannot count or sum, as the input never ends"
+      ],
+      "answer": 1,
+      "explanation": "A batch job has a start, an end and a finished input. A stream is unbounded, meaning there is no last event. So the job keeps reading and updates its results as each event arrives.",
+      "wrongNotes": [
+        "That describes a batch job, which waits for data to collect.",
+        "",
+        "Each event is small, but streams can carry huge volumes.",
+        "It can, by keeping running results and often by using time windows."
+      ],
+      "takeaway": "Batch waits for the pile; streaming handles each item as it lands."
+    },
+    {
+      "id": "de.stream-processing-basics.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A job removes duplicates by remembering every event id it has ever seen. Memory use climbs every day. What is the best fix?",
+      "options": [
+        "Forget all ids at every restart",
+        "Remember only the most recent id",
+        "Save the ids to durable storage",
+        "Forget ids after a set time"
+      ],
+      "answer": 3,
+      "explanation": "The stream never ends, so a memory of everything never stops growing. Duplicates usually arrive close together, so old ids can expire safely. Keeping state bounded is part of designing any stateful step.",
+      "wrongNotes": [
+        "Duplicates would then slip through after a restart, and memory still climbs between them.",
+        "A duplicate rarely follows directly after the original, so most would be missed.",
+        "This helps after a crash, but the set of ids still grows for ever.",
+        ""
+      ],
+      "takeaway": "Endless stream, limited memory: every state needs an expiry date."
+    }
+  ]
+}

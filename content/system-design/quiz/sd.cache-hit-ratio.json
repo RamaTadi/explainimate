@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.cache-hit-ratio",
+  "questions": [
+    {
+      "id": "sd.cache-hit-ratio.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A cache's hit ratio rises from 90% to 99% while traffic stays the same. How does the database load change?",
+      "options": [
+        "It falls to about a half",
+        "It stays about the same",
+        "It falls to about a tenth",
+        "It falls by about 9 percent"
+      ],
+      "answer": 2,
+      "explanation": "Only misses reach the database. At 90% hits, 10 of every 100 reads miss; at 99%, only 1 does. The hit ratio moved a little, but the misses fell ten times.",
+      "wrongNotes": [
+        "The misses did not halve; they dropped from 10 in 100 to 1 in 100.",
+        "The database serves every miss, so far fewer misses means far less work.",
+        "",
+        "This compares the hits, but the database only sees the misses, which went from 10% to 1%."
+      ],
+      "takeaway": "Watch the misses: 90 to 99 percent hits is ten times less database work."
+    },
+    {
+      "id": "sd.cache-hit-ratio.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A shop caches whole product pages under `page:<product>:<user>`. The hit ratio is terrible, even for best-sellers. Why?",
+      "options": [
+        "Each user has a separate copy, so views rarely share one",
+        "Product pages change too often to be cached at all",
+        "Best-sellers are too popular to be kept in a cache",
+        "The key is too long for the cache to look up quickly"
+      ],
+      "answer": 0,
+      "explanation": "The user id in the key makes each person's page a new entry, so everyone's first view is a miss. Most of the page is the same for all users. Caching the shared product data under one key lets every later viewer hit it.",
+      "wrongNotes": [
+        "",
+        "Product data changes rarely; the user-specific key is the issue.",
+        "Popular items are the best candidates, because the same data is asked for again and again.",
+        "Key length is not what makes the lookup miss; the user part makes each key unique."
+      ],
+      "takeaway": "Cache the shared part under a shared key."
+    },
+    {
+      "id": "sd.cache-hit-ratio.mcq3",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Which data is the best candidate for caching?",
+      "options": [
+        "A one-time password sent to a single user",
+        "A search result for a long and unusual phrase",
+        "A sensor reading that is replaced every second",
+        "Today's front-page headlines, read by everyone"
+      ],
+      "answer": 3,
+      "explanation": "Good cache data is read often, changes rarely and is the same for many users. Headlines meet all three, so one copy answers thousands of reads. The others are either read only once or change too fast.",
+      "wrongNotes": [
+        "It is used once by one person, so a stored copy would never be read again.",
+        "Almost nobody repeats it, so the copy would expire without a hit.",
+        "The copy goes out of date almost as soon as it is stored.",
+        ""
+      ],
+      "takeaway": "Read often, changes rarely, same for many: cache it."
+    },
+    {
+      "id": "sd.cache-hit-ratio.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A cache starts empty with room for everything. The reads are: `p1 p2 p1 p1 p3 p2`. What is the hit ratio?",
+      "options": [
+        "67%",
+        "50%",
+        "100%",
+        "33%"
+      ],
+      "answer": 1,
+      "explanation": "The first read of each key misses because nothing is stored yet: p1, p2 and p3. The other three reads (p1, p1, p2) find a copy. That is 3 hits out of 6 reads, or 50%.",
+      "wrongNotes": [
+        "This treats one first read as a hit, but p1, p2 and p3 each miss once.",
+        "",
+        "Even with plenty of room, the first read of each key has to go to the database.",
+        "This counts two hits, but p1 is found twice and p2 once, which makes three."
+      ],
+      "takeaway": "Every key pays for its first read; the repeats are where a cache earns its keep."
+    }
+  ]
+}

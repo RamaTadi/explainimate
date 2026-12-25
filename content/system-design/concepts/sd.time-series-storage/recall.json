@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "time-series",
+      "prompt": "How would you store CPU and memory metrics from a million servers? Explain how downsampling and retention work and why they are needed.",
+      "answer": "Metrics are time-series data: each point is a series (metric name plus labels such as host), a timestamp and a value, arriving continuously and almost always queried by time range. I'd use a time-series store, which appends points into blocks by time window, so writes are cheap appends that never modify old data, and a query like 'web1 CPU for the last hour' reads only the blocks covering that hour. The challenge is volume: one point every 10 seconds is 8,640 points per series per day, times every metric on a million servers. So I'd define a retention plan with tiers, for example raw 10-second points for 7 days, 1-minute points for 30 days and 1-hour points for a year. Downsampling builds the coarser tiers by replacing many fine points with one summary point holding the average plus min and max (so spikes stay visible). Retention removes expired data cheaply because data is grouped by time: everything past the cut-off lives in whole blocks that are dropped at once instead of deleting points one by one. For one series over a year that keeps about 112 thousand points instead of about 3.15 million, roughly 28 times fewer, while recent data stays detailed for debugging and old data still shows the trend."
+    }
+  ]
+}

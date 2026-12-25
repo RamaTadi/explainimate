@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.natural-using-join",
+  "questions": [
+    {
+      "id": "sql.natural-using-join.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does `NATURAL JOIN` decide which rows match?",
+      "options": [
+        "It compares the primary keys of the two tables",
+        "It compares the columns linked by a foreign key",
+        "It compares the first column of each of the tables",
+        "It compares all columns that share a name in both tables"
+      ],
+      "answer": 3,
+      "explanation": "`NATURAL JOIN` takes no condition from you. The database looks for every column name found in both tables and requires all of those columns to be equal. So the match depends on names that the query does not show.",
+      "wrongNotes": [
+        "Keys play no part in it; only column names are used.",
+        "It ignores foreign keys, although many people expect it to follow them.",
+        "Position does not matter; only the names do.",
+        ""
+      ],
+      "takeaway": "NATURAL JOIN matches on whatever names happen to be the same."
+    },
+    {
+      "id": "sql.natural-using-join.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`orders NATURAL JOIN addresses` worked for months, matching on `customer_id`. After someone added an `id` column to `addresses`, it returns no rows. `orders` also has an `id`. Why?",
+      "options": [
+        "The join now uses `id` in place of `customer_id` to match",
+        "The join now also requires the two `id` columns to be equal",
+        "The join fails with an error because two `id` columns clash",
+        "The join must be created again after a table is changed"
+      ],
+      "answer": 1,
+      "explanation": "The tables now share two names, so the join requires both `customer_id` and `id` to be equal. An order's id and an address's id are unrelated numbers, so no row meets both conditions. The query's meaning changed without anyone editing it.",
+      "wrongNotes": [
+        "The old condition is still there; the new one was added to it.",
+        "",
+        "There is no error, which is exactly what makes the problem hard to notice.",
+        "The query reads the current columns every time it runs, and that is why it changed."
+      ],
+      "takeaway": "With NATURAL JOIN, a new column can quietly rewrite your join."
+    },
+    {
+      "id": "sql.natural-using-join.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "When can you write `USING (customer_id)` instead of an `ON` condition?",
+      "options": [
+        "When both tables have a column with that name and you want them equal",
+        "When only one of the tables has a column with that exact name",
+        "When the join compares two values with `>` or some other operator",
+        "When the tables share other names that should be matched as well"
+      ],
+      "answer": 0,
+      "explanation": "`USING (customer_id)` is short for \"equal `customer_id` on both sides\". It names the column, so later changes to other columns cannot affect it. For different names or other conditions, write `ON`.",
+      "wrongNotes": [
+        "",
+        "`USING` needs the name on both sides; otherwise you need `ON`.",
+        "`USING` always means equality; other comparisons need `ON`.",
+        "`USING` matches only the columns you list, unlike `NATURAL JOIN`."
+      ],
+      "takeaway": "USING is shorthand for \"same name, equal value\"; for anything else, write ON."
+    }
+  ]
+}

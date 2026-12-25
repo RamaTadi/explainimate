@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.subquery-basics",
+  "questions": [
+    {
+      "id": "sql.subquery-basics.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why does `SELECT id FROM orders WHERE amount > AVG(amount);` fail, while a subquery for the average works?",
+      "options": [
+        "`WHERE` can only compare text values, never calculated numbers",
+        "`AVG` works only if the column is also listed in the `SELECT`",
+        "`WHERE` tests one row at a time, so it has no average to use",
+        "`AVG` needs a sorted table, and only a subquery sorts its rows"
+      ],
+      "answer": 2,
+      "explanation": "An average needs all the rows, but `WHERE` looks at a single row and decides whether to keep it. A subquery does the averaging as a separate step. Its one value then slots into the outer condition like a typed number.",
+      "wrongNotes": [
+        "`WHERE` compares numbers all the time; the problem is using an aggregate there.",
+        "Listing `amount` in `SELECT` would not help; aggregates are still not allowed in `WHERE`.",
+        "",
+        "An average does not depend on order, and subqueries do not sort by themselves."
+      ],
+      "takeaway": "First find the number, then compare to it: the subquery does step one."
+    },
+    {
+      "id": "sql.subquery-basics.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Orders have amounts 30, 12.50, 8 and 45, and the average is about 23.88. Which amounts does this return?\n`SELECT amount FROM orders WHERE amount > (SELECT AVG(amount) FROM orders);`",
+      "options": [
+        "30 and 45",
+        "Only 45",
+        "Only 23.88",
+        "8 and 12.50"
+      ],
+      "answer": 0,
+      "explanation": "Think of the inner query running first and producing one value, about 23.88. The outer query then reads as `WHERE amount > 23.88`. Only 30 and 45 pass that test.",
+      "wrongNotes": [
+        "",
+        "This treats the subquery like a maximum; every amount above the average passes.",
+        "The subquery's value is used for comparing; it is not itself the output.",
+        "These are below the average, so the `>` test is false for them."
+      ],
+      "takeaway": "Mentally replace the brackets with their answer, then read the outer query."
+    },
+    {
+      "id": "sql.subquery-basics.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`WHERE id = (SELECT customer_id FROM orders)` fails with \"more than one row returned by a subquery used as an expression\". What fits the goal \"customers who have orders\"?",
+      "options": [
+        "Add an alias after the brackets, so the list has a name",
+        "Move the subquery to the `SELECT` list, so it runs later",
+        "Add `LIMIT 1` inside, so only one order's row is returned",
+        "Change `=` to `IN`, so the id is checked against a list"
+      ],
+      "answer": 3,
+      "explanation": "`=` compares with exactly one value, but this subquery returns one value per order. `IN` checks whether the id appears anywhere in a list, which matches the question. The shape of the inner result decides where it can be used.",
+      "wrongNotes": [
+        "An alias is needed for a subquery in `FROM`; it does not make `=` accept many values.",
+        "A subquery used as a single value has the same one-row limit in `SELECT`.",
+        "The error goes away, but you then find only one customer instead of all with orders.",
+        ""
+      ],
+      "takeaway": "One value takes `=`; a list of values takes `IN`."
+    },
+    {
+      "id": "sql.subquery-basics.mcq4",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "A subquery in `FROM` acts as a whole table. What must you add to it?",
+      "options": [
+        "A primary key column",
+        "An alias that names it",
+        "An `ORDER BY` at its end",
+        "A `LIMIT` of one row"
+      ],
+      "answer": 1,
+      "explanation": "The outer query treats the subquery's result like a stored table. It needs a name so that you can refer to its columns, as in `t.total`. You give it one with an alias, such as `(...) AS t`.",
+      "wrongNotes": [
+        "Results do not need keys; only stored tables usually have one.",
+        "",
+        "Order is not needed for the outer query to read the rows.",
+        "That limit belongs to the single-value shape; a table in `FROM` may have many rows."
+      ],
+      "takeaway": "A table in `FROM` needs a name, even one you just made up."
+    }
+  ]
+}

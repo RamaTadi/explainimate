@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-mcp",
+      "prompt": "What is MCP (Model Context Protocol), what problem does it solve, and how does it relate to function calling?",
+      "answer": "MCP is an open standard protocol (an agreed set of messages) for connecting LLM applications to external tools and data. The problem is integration work: without a standard, every app writes a custom connector for every tool, so N apps and M tools need N × M integrations (3 apps and 4 tools means 12), each slightly different, and every new tool multiplies the work. With MCP, a tool provider wraps its tools once as an MCP server, and each app implements one MCP client; that is N + M pieces of work (7), and any client can use any server. When the client connects, it asks the server for its tools (tools/list) and gets back names, descriptions and argument schemas. The app passes these to the model as ordinary function-calling tools; when the model writes a tool request, the client sends it to the server (tools/call), the server runs it and returns the result, which goes back to the model as a tool message. So MCP does not change how the model chooses tools; it standardises how tools are discovered and called. Servers can also expose resources (data to read) and prompts (templates). Risks: a server is code running with your permissions, and its tool descriptions are text the model reads, so a malicious server can leak data or inject instructions. Use only trusted servers, least privilege and approval for risky tools."
+    }
+  ]
+}

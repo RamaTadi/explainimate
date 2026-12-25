@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "pruning-and-pushdown",
+      "prompt": "Explain column pruning and predicate pushdown on a Parquet file for SELECT customer, amount FROM orders WHERE amount > 500. What does each skip, and when does predicate pushdown fail to help?",
+      "answer": "Column pruning (also called projection pushdown) means the reader fetches only the columns the query uses, here customer and amount, and never reads the column chunks of the other columns; Parquet's columnar layout and footer, which records where each chunk sits, make that possible. Predicate pushdown means the filter (the predicate, amount > 500) is pushed down from the query engine to the file reader, so it is applied before data is loaded. The Parquet footer stores the minimum and maximum of each column chunk per row group; any row group whose max amount is 500 or less cannot contain a match, so it is skipped without reading it. Only the remaining row groups are read, and their rows are then checked one by one, because statistics skip whole groups, not individual rows. Pushdown helps only when the min/max ranges are narrow: if large amounts are scattered through every row group, every group's max exceeds 500 and nothing is skipped. Sorting or clustering the data by the commonly filtered column before writing makes the ranges tight, so most groups can be skipped."
+    }
+  ]
+}

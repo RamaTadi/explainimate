@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.async-job-processing",
+  "questions": [
+    {
+      "id": "sd.async-job-processing.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A web server replies `202 Accepted` to a video upload. What does this tell the client?",
+      "options": [
+        "The server is too busy and dropped the upload",
+        "The work was received but is not finished yet",
+        "The video is encoded and ready to be watched",
+        "The upload failed and should be sent once more"
+      ],
+      "answer": 1,
+      "explanation": "The server only saves the file, records a job and puts a message on the queue. The slow work is still ahead, so it answers 'received, not finished' and returns a job id. The client uses that id to check progress.",
+      "wrongNotes": [
+        "Being overloaded has its own error codes; 202 means the job was taken on.",
+        "",
+        "This reads 202 as 'done', but the encoding happens later in a worker.",
+        "A 202 is a success answer; sending again would create a second job."
+      ],
+      "takeaway": "202 is a coat-check ticket: we have it, come back later."
+    },
+    {
+      "id": "sd.async-job-processing.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A worker takes a job off the queue and crashes halfway, before sending the ack. What happens to the job?",
+      "options": [
+        "The job is lost, as it already left the queue",
+        "The web server notices and does the job itself",
+        "The job is marked done, as a worker took it",
+        "The queue gives the job to another worker"
+      ],
+      "answer": 3,
+      "explanation": "The ack means 'I finished this message'. Without it, the queue assumes the work was not completed and hands the message out again. That is how a crash does not lose the job, but it also means a job may run twice.",
+      "wrongNotes": [
+        "The queue keeps track of the message until it gets the ack, so taking it is not the end.",
+        "The web server replied long ago and is not watching the worker.",
+        "Only the worker sets the done status after finishing, and it never got that far.",
+        ""
+      ],
+      "takeaway": "No ack means not done, so the queue hands the job out again."
+    },
+    {
+      "id": "sd.async-job-processing.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A background job emails an invoice. Sometimes customers get it twice after a worker crash. Which fix addresses the cause?",
+      "options": [
+        "Make the job safe to repeat by checking if it was already sent",
+        "Add more workers, so that each job is only picked up once",
+        "Send the email in the web request, so that no queue is needed",
+        "Ack the message before sending, so that it is never redelivered"
+      ],
+      "answer": 0,
+      "explanation": "A crash between the send and the ack causes the queue to deliver the job again. Redelivery is what protects you from lost work, so the job itself must cope with it. An idempotent job checks a record for that job id and skips work already done.",
+      "wrongNotes": [
+        "",
+        "The number of workers does not matter; the job is redelivered because the ack was missing.",
+        "This makes the request slow again and still leaves retries to handle after a timeout.",
+        "This avoids most repeats, but a crash after the ack would mean the invoice is never sent."
+      ],
+      "takeaway": "Queues may deliver twice, so write jobs that can safely run twice."
+    }
+  ]
+}

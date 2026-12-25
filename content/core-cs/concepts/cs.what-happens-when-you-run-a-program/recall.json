@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "run-a-program",
+      "prompt": "Walk through what happens, from the shell to main() and back, when you type ./a.out and press Enter on Linux.",
+      "answer": "1) The shell reads the line and finds the program file ./a.out. 2) It calls fork(), creating a child process that is a copy of the shell (copy-on-write, so nothing is really copied yet). The parent shell calls wait() and sleeps until the child finishes. 3) The child calls exec() with the path a.out. The kernel checks the file exists and is executable, throws away the copied shell's memory, and builds a fresh, empty address space for the same process (same PID). 4) The kernel reads the executable's header, which says where the code and data go, and maps those sections into the address space: page-table entries are created but marked not present, so nothing is read from disk yet. If the program uses shared libraries, the dynamic loader is mapped and run first; it maps libraries such as the C library the same way and fills in the addresses of the functions the program calls. 5) The kernel sets up the stack with the command-line arguments and environment variables, then starts the CPU at the program's entry point in user mode. 6) The very first instruction fetch touches a code page that is not in RAM, causing a page fault; the OS reads that page from disk into a free frame, updates the page table and re-runs the instruction. This repeats lazily for every new page touched (demand paging). 7) Start-up code from the C library prepares things and calls main(). 8) When main returns, exit() flushes output and ends the process with an exit status; the kernel frees its memory and wakes the parent. The shell's wait() returns the status (available as $?) and the shell prints the next prompt."
+    }
+  ]
+}

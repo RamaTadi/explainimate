@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.oltp-vs-olap",
+  "questions": [
+    {
+      "id": "sql.oltp-vs-olap.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Which task is a typical OLAP (online analytical processing) job?",
+      "options": [
+        "Finding total sales per month over five years",
+        "Saving a new order as a customer checks out",
+        "Looking up order 105 to show its details",
+        "Lowering the stock count after one sale"
+      ],
+      "answer": 0,
+      "explanation": "OLAP studies the business: a few big, read-only queries that read some columns across a huge number of rows. Monthly totals over years need exactly that. The other tasks each touch a row or two and must finish at once.",
+      "wrongNotes": [
+        "",
+        "Writing one order right now is running the business, which is OLTP work.",
+        "This touches one row and must be instant, so it is an OLTP query.",
+        "A tiny write to one row is the everyday work of an OLTP system."
+      ],
+      "takeaway": "OLTP runs the shop, one order at a time; OLAP studies the shop, all orders at once."
+    },
+    {
+      "id": "sql.oltp-vs-olap.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Every month end, checkouts slow down while a big sales report runs on the same database. What is the usual fix?",
+      "options": [
+        "Normalize the checkout tables further to speed the report",
+        "Denormalize the checkout tables so one database suits both",
+        "Copy the data to a separate warehouse and report there",
+        "Run each checkout as part of one large batch at night"
+      ],
+      "answer": 2,
+      "explanation": "The report and the checkouts compete for the same disk and processor. Copying the data on a schedule into a data warehouse, a separate database for analysis, lets the report scan everything without slowing any customer.",
+      "wrongNotes": [
+        "More normalization means more joins, which makes a big report slower, not faster.",
+        "This makes checkout writes harder to keep correct, and the report still competes for the same machine.",
+        "",
+        "Customers need their orders saved now; batches suit loading a warehouse, not checkouts."
+      ],
+      "takeaway": "Don't count the stock in the checkout lane: give big reports their own database."
+    },
+    {
+      "id": "sql.oltp-vs-olap.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Why do analytics databases often store each column separately, while a checkout database keeps whole rows together?",
+      "options": [
+        "Reports write many columns; checkouts read just one",
+        "Reports read few columns of many rows; checkouts need whole rows",
+        "Storing columns separately makes single-row inserts faster",
+        "Storing columns separately keeps the data normalized"
+      ],
+      "answer": 1,
+      "explanation": "`SUM(amount)` over millions of orders needs only one column, so storing that column on its own avoids reading everything else. A checkout reads or writes one full order, so having the whole row in one place is best.",
+      "wrongNotes": [
+        "Analytics queries are mostly read-only, and it is the checkout side that writes constantly.",
+        "",
+        "It is the opposite: one new row would have to be written into many separate places.",
+        "Normalization is about storing each fact once in the right table, not about how columns lie on disk."
+      ],
+      "takeaway": "Match storage to the question: whole rows for one order, single columns for a million."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.shell-pipes-and-redirection",
+  "questions": [
+    {
+      "id": "cs.shell-pipes-and-redirection.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`log.txt` already has 100 lines. What does it hold after `echo done > log.txt`?",
+      "options": [
+        "The 100 old lines, then `done`",
+        "The line `done`, then the 100 old lines",
+        "The 100 old lines, plus an error on screen",
+        "Only the line `done`"
+      ],
+      "answer": 3,
+      "explanation": "With `>`, the shell opens the file and empties it before the command starts, then makes it the command's stdout (standard output). The old lines are already gone when `echo` writes. To keep them, use `>>`, which adds to the end.",
+      "wrongNotes": [
+        "That is what `>>` does; a single `>` does not append.",
+        "Redirection never inserts at the top of a file.",
+        "The shell does not protect an existing file here; it empties it without complaint.",
+        ""
+      ],
+      "takeaway": "One arrow replaces, two arrows append."
+    },
+    {
+      "id": "cs.shell-pipes-and-redirection.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A user runs `grep ERROR missing.log > out.txt`. The error \"No such file\" still shows on the screen. Why?",
+      "options": [
+        "The shell prints it, since the command never started",
+        "The file `out.txt` cannot be written, so output falls back",
+        "Errors go to stderr, and `>` redirects only stdout",
+        "The `>` takes effect only once the command succeeds"
+      ],
+      "answer": 2,
+      "explanation": "Every program has two output channels: stdout for normal output and stderr for error messages. Both normally go to the terminal. `>` moves only stdout, so the message on stderr still reaches the screen; `2>` would move it.",
+      "wrongNotes": [
+        "`grep` did start; it reported the missing file itself.",
+        "`out.txt` is created normally; it simply ends up empty.",
+        "",
+        "The shell rewires the output before the command starts, whatever its result."
+      ],
+      "takeaway": "Two output channels: `>` moves stdout, `2>` moves stderr."
+    },
+    {
+      "id": "cs.shell-pipes-and-redirection.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "In `producer | consumer`, the producer prints one line per second for a minute. When does the consumer get the first line?",
+      "options": [
+        "Soon after it is written, as both run at the same time",
+        "After a minute, once the producer has finished",
+        "After a minute, as the shell starts them one by one",
+        "Only once the pipe's buffer is completely full"
+      ],
+      "answer": 0,
+      "explanation": "A pipe is a small kernel buffer joining the first program's stdout to the second's stdin. The shell starts both programs, and they run together. Once a line is written into the pipe, the consumer can read it.",
+      "wrongNotes": [
+        "",
+        "This imagines a temporary file; a pipe is a live link between two running programs.",
+        "The shell starts both programs, and neither waits for the other to end.",
+        "The buffer's size limits how far ahead the producer can get; a reader need not wait for it to fill."
+      ],
+      "takeaway": "A pipe is a conveyor belt between two running workers, not a parcel handed over at the end."
+    },
+    {
+      "id": "cs.shell-pipes-and-redirection.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A script should run `./deploy` only if `./test` succeeds. Why does `./test && ./deploy` do this?",
+      "options": [
+        "`&&` continues only if the exit code was 1",
+        "`&&` continues only if the exit code was 0",
+        "`&&` continues only if nothing was printed",
+        "`&&` feeds the test's output into the deploy"
+      ],
+      "answer": 1,
+      "explanation": "Every command ends with an exit code, and 0 means success while anything else means failure. `&&` looks at that code and runs the next command only after a 0. A failing test returns a non-zero code, so the deploy is skipped.",
+      "wrongNotes": [
+        "In many languages 1 means true, but for exit codes 0 is the one that means success.",
+        "",
+        "The shell looks at the exit code; what the program printed does not matter.",
+        "That describes the pipe `|`, which would run both regardless of the result."
+      ],
+      "takeaway": "Exit code 0 is the good one: zero problems."
+    }
+  ]
+}

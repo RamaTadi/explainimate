@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-elasticache-redis-vs-memcached",
+      "prompt": "Why would you put ElastiCache in front of an RDS database, and how do you choose between Redis and Memcached?",
+      "answer": "ElastiCache is a managed in-memory data store: AWS runs the cache nodes inside your VPC, patches them and replaces failed ones. Because data is held in memory (RAM) rather than read from disk, reads take well under a millisecond. The usual pattern is cache-aside: the app first asks the cache for a key; on a hit it returns the stored copy and the database is not touched; on a miss it reads RDS, stores the result in the cache with a TTL (time to live, an expiry time), and returns it. Repeated reads of popular data then come from memory, so pages get faster and the database handles far fewer queries, which can avoid buying a bigger instance or more read replicas. The costs: cached data can be stale until it expires or is deleted on write, and the cache is a copy, never the source of truth. Choose a Redis-compatible engine (Redis OSS or Valkey) for most cases: it offers data structures such as hashes, lists, sets and sorted sets (leaderboards, counters, sessions), replicas with automatic failover across Availability Zones, and optional backups. Choose Memcached only for a plain, simple key-value cache where losing a node's data is acceptable, since it has no replication or persistence; it is multi-threaded and spreads keys across nodes."
+    }
+  ]
+}

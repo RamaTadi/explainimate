@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lambda-connection-storm",
+      "prompt": "Why can a traffic spike on a Lambda function exhaust a Postgres or MySQL database's connections, and how does RDS Proxy (and what else) fix it?",
+      "answer": "Each Lambda execution environment handles one request at a time and opens its own database connection, usually kept outside the handler for reuse. When traffic rises, Lambda scales to hundreds of environments, so the database sees hundreds of connections. A relational database spends memory and a worker on every open connection and has a maximum; past it, new connections fail with 'too many connections', and even before that the database slows down. Opening connections is also slow, which hurts cold starts. RDS Proxy is a managed connection pool between the functions and the database: functions connect to the proxy, and the proxy keeps a small pool of real database connections, lending one to a client only while its query or transaction runs and then returning it, so many clients share few connections. It also queues briefly when the pool is busy and keeps client connections open during a database failover. Complementary fixes: cap the function with reserved concurrency, reuse the connection across warm invocations, and buffer writes through a queue such as SQS so a spike becomes a steady stream."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "sse-s3-vs-kms-vs-c",
+      "prompt": "Compare SSE-S3, SSE-KMS and SSE-C for encrypting objects in S3. Which would you choose for sensitive customer data, and why?",
+      "answer": "All three are server-side encryption: you upload plain data and S3 encrypts it before storing it and decrypts it for allowed readers. They differ in who holds the key. With SSE-S3, S3 creates and manages the keys itself; it is free, needs no setup and is the default for new objects, but anyone with s3:GetObject reads the plain data, so it only protects against someone getting the physical storage. With SSE-KMS, S3 uses a KMS key you choose and control. A reader then needs both s3:GetObject on the object and kms:Decrypt on the key, so a storage permission mistake alone does not expose the data, you control the key policy and rotation, and every use of the key is logged in CloudTrail for auditing; the trade-off is extra KMS calls that are billed and rate-limited. With SSE-C, you send your own key with every request over HTTPS; S3 uses it and then discards it, so you must store and manage the key yourself and losing it means the data is unrecoverable. For sensitive customer data I would choose SSE-KMS with a customer managed key: it gives separation between storage access and key access plus an audit trail. I would use SSE-C (or client-side encryption) only if a requirement says the key must never be held by AWS."
+    }
+  ]
+}

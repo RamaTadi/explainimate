@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-gbdt-wins",
+      "prompt": "Why do gradient-boosted tree libraries such as XGBoost and LightGBM win so often on tabular data, how do level-wise and leaf-wise tree growth differ, and which hyperparameters would you tune first if the model overfits?",
+      "answer": "Tabular data mixes numeric and categorical columns with different scales, missing values and interactions between features. Tree splits handle all of that naturally: a split only compares a value with a threshold, so no scaling is needed; missing values can be sent down a learned default branch; and a path of splits captures interactions. Boosting adds many small trees, each fixing the remaining errors, so it builds a flexible model with low bias, and the libraries add regularization, row and column sampling, and fast histogram-based training. The libraries share that core and differ in engineering. XGBoost grows trees level-wise by default: it splits every node at one depth before going deeper, giving balanced trees. LightGBM grows leaf-wise: each time it splits whichever leaf reduces the loss most, so for the same number of leaves it reaches lower training loss, but trees can become deep and lopsided and overfit small datasets, so you cap num_leaves and set a minimum number of rows per leaf. CatBoost uses symmetric trees (the same question at every node of a level) and handles categorical columns natively. Key hyperparameters: number of trees, learning rate, tree size (max_depth or num_leaves), minimum rows or weight per leaf, row and column subsampling, and L1/L2 regularization of leaf values. If it overfits: reduce tree size, raise the minimum leaf size or regularization, subsample rows and columns, and use a smaller learning rate with more trees, stopping early on a validation set."
+    }
+  ]
+}

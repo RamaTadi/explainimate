@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cluster-rate-limit",
+      "prompt": "You must limit each user to 10 requests per minute, but your API runs on 3 servers behind a load balancer. Why doesn't a per-server limiter work, how do you build a correct one, and what are the trade-offs?",
+      "answer": "If each server keeps its own counter in memory, the load balancer spreads the user's requests across all three, so each server sees only a third of them and the user gets up to 30 requests per minute: N servers give N times the limit. Instead keep the count in one shared store that every server checks, usually a fast in-memory store, with one key per user per window, for example user42:12:01. The update must be atomic: if a server reads the counter, adds one, and writes it back, two servers can both read 9 at the same moment, both decide 9 is under 10, both allow, and both write 10, so 11 requests pass. An atomic increment does read, add and write as one indivisible step inside the store and returns the new value, so one server gets 10 (allow) and the other 11 (reject). Set an expiry on the key so old windows disappear. A token bucket works the same way: store the tokens and last-refill time per user and run the refill-and-spend logic as one atomic script inside the store. Trade-offs: every request now needs a network round trip to the store, and the store becomes a critical dependency, so decide whether to fail open (allow traffic) or fail closed (reject) when it is down, and replicate it. To cut the cost, servers can keep small local counts and sync with the store periodically, accepting a slightly approximate limit."
+    }
+  ]
+}

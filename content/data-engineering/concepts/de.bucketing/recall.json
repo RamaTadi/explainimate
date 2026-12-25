@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "bucketing-join",
+      "prompt": "What is bucketing, how does a row decide which bucket it goes to, and why can two bucketed tables be joined without a shuffle?",
+      "answer": "Bucketing splits a table into a fixed number N of files (buckets) by hashing one column: bucket = hash(key) % N. Because the hash of a key never changes, every row with the same key lands in the same bucket, and the number of files stays N no matter how many distinct keys there are, which makes it suitable for high-cardinality keys like customer_id. A normal join of two big tables needs a shuffle: rows are sent across the network so equal keys meet on the same machine, which is usually the slowest step. If both tables are bucketed on the join key with the same hash and the same N, a given key sits in the same bucket number on both sides, so bucket i of one table only needs bucket i of the other. Each pair is joined locally and no rows move. The conditions: same key, same bucket count, and the engine must know the layout from the table's metadata (in Spark, tables written with saveAsTable). The cost: N is fixed at write time, so changing it means rewriting the table."
+    }
+  ]
+}

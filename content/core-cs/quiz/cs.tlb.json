@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.tlb",
+  "questions": [
+    {
+      "id": "cs.tlb.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What is the difference between a TLB miss and a page fault?",
+      "options": [
+        "A TLB miss needs the disk; a page fault needs the page table",
+        "They are the same event, seen by the hardware and by the OS",
+        "A TLB miss ends the program; a page fault only slows it",
+        "A TLB miss needs the page table; a page fault needs the disk"
+      ],
+      "answer": 3,
+      "explanation": "The TLB only remembers recent translations. If one is missing, the page table in RAM is read and work goes on. A page fault means that the table itself says the page is not in RAM, so the OS must fetch it from disk, which is far slower.",
+      "wrongNotes": [
+        "The two are swapped: on a TLB miss the page is still in RAM.",
+        "After a TLB miss the page is usually found in RAM, so no fault follows.",
+        "A TLB miss is routine, and the program never notices it.",
+        ""
+      ],
+      "takeaway": "TLB miss: the shortcut is missing. Page fault: the page is missing."
+    },
+    {
+      "id": "cs.tlb.mcq2",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A program touches page 7 for the first time, and page 7 is in RAM. Then it touches page 7 again. What does the TLB do?",
+      "options": [
+        "Misses the first time, then hits",
+        "Hits both times, as the page is in RAM",
+        "Misses both times, as it is too small to help",
+        "Hits the first time, then misses"
+      ],
+      "answer": 0,
+      "explanation": "The TLB is a small cache of recent page-to-frame translations. On the first touch it has no entry for page 7, so the page table is read and the result is stored. The second touch finds it and skips the page table.",
+      "wrongNotes": [
+        "",
+        "The TLB holds translations, and this one has not been looked up before.",
+        "The translation is stored after the first miss, so the second lookup finds it.",
+        "An entry is not used up by a hit; it stays until something pushes it out."
+      ],
+      "takeaway": "First touch fills the TLB; the next ones fly."
+    },
+    {
+      "id": "cs.tlb.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Right after the CPU switches from process A to process B, B's first memory accesses are slower than usual. How does the TLB explain this?",
+      "options": [
+        "A's entries are still used, so B reads A's memory first",
+        "B's page table is copied into the TLB before it can start",
+        "A's entries are wrong for B, so B starts with misses",
+        "B's pages must all be loaded from disk after a switch"
+      ],
+      "answer": 2,
+      "explanation": "Each process has its own page table, so page 2 of A and page 2 of B are in different frames. When the TLB is emptied at the switch, B has no stored translations. Its first access to each page walks the page table, and then hits return.",
+      "wrongNotes": [
+        "The TLB is emptied or its entries are tagged by process, to prevent exactly that.",
+        "The table is not copied; the TLB fills one translation at a time as pages are used.",
+        "",
+        "The pages can still be in RAM; only the cached translations are missing."
+      ],
+      "takeaway": "New process, new map: the shortcuts have to be learned again."
+    }
+  ]
+}

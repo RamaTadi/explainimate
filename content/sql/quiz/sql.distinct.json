@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.distinct",
+  "questions": [
+    {
+      "id": "sql.distinct.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Rows: (Sales, Pune), (Sales, Pune), (Sales, Delhi), (IT, Delhi). How many rows does `SELECT DISTINCT dept, city` return?",
+      "options": [
+        "2",
+        "4",
+        "3",
+        "1"
+      ],
+      "answer": 2,
+      "explanation": "`DISTINCT` compares the whole result row, not each column by itself. (Sales, Pune) and (Sales, Delhi) are different rows, so both stay. Only the exact repeat of (Sales, Pune) is dropped.",
+      "wrongNotes": [
+        "That is the number of different departments, but `DISTINCT` compares both columns together.",
+        "The pair (Sales, Pune) appears twice, so one copy is removed.",
+        "",
+        "No single row stands for all of these; three different pairs exist."
+      ],
+      "takeaway": "DISTINCT looks at the whole row, not at one column."
+    },
+    {
+      "id": "sql.distinct.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "After adding a join, a query suddenly returns repeated rows. A teammate adds `DISTINCT` and the repeats vanish. What is the concern?",
+      "options": [
+        "It may hide a mistake in the join that should be fixed",
+        "It sorts the rows, so the result is now in the wrong order",
+        "It also removes the repeated rows from the stored tables",
+        "It keeps the first column only, so some data may be missing"
+      ],
+      "answer": 0,
+      "explanation": "Unexpected repeats usually mean that something earlier in the query is wrong, such as a join condition. `DISTINCT` covers up the symptom and adds the extra work of comparing rows. Find out why the repeats appear, and fix that first.",
+      "wrongNotes": [
+        "",
+        "`DISTINCT` promises no order at all; use `ORDER BY` if the order matters.",
+        "`DISTINCT` changes only the result of the query, never the stored data.",
+        "It keeps all the selected columns and drops only rows that are fully identical."
+      ],
+      "takeaway": "DISTINCT is a tool, not a carpet to sweep bugs under."
+    },
+    {
+      "id": "sql.distinct.mcq3",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "You want each department once, together with the number of employees in it. Should you use `DISTINCT` or `GROUP BY`?",
+      "options": [
+        "`DISTINCT`, as it counts the repeats that it removes",
+        "`DISTINCT`, as `GROUP BY` would keep the repeated rows",
+        "Neither, as one query cannot list and count together",
+        "`GROUP BY`, as it can compute a value for each group"
+      ],
+      "answer": 3,
+      "explanation": "Both can list each department once. Only `GROUP BY` is made to calculate something per group, such as a count or a total. Use `DISTINCT` when removing repeats is all that you need.",
+      "wrongNotes": [
+        "`DISTINCT` drops repeats without telling you how many there were.",
+        "`GROUP BY dept` also gives one row for each department.",
+        "`SELECT dept, COUNT(*) ... GROUP BY dept` does exactly that.",
+        ""
+      ],
+      "takeaway": "Just the list: DISTINCT. A list with numbers: GROUP BY."
+    }
+  ]
+}

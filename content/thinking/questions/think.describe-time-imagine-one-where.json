@@ -1,0 +1,46 @@
+{
+  "id": "think.describe-time-imagine-one-where",
+  "title": "Model looks too good to be true: spotting and confirming leakage",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 4,
+  "tags": [
+    "data-leakage",
+    "machine-learning",
+    "validation"
+  ],
+  "type": "experience",
+  "prompt": "Describe a time, or imagine one, where a model looked too good to be true. **How do you suspect target leakage, and how do you confirm it?**\n\n(Target leakage means the model has access to information that would not be available when making real predictions.)",
+  "modelAnswer": "**Be suspicious of near-perfect scores, then look for features that reveal the answer or come from the future. Confirm by removing them and checking realistic splits.**\n\nSigns:\n- Very high accuracy on a hard problem.\n- One feature dominates the importance ranking.\n- Performance drops sharply after launch or on newer data.\n\nHow to check:\n1. **List each feature and ask:** \"Would I know this at the moment of prediction?\" Fields created after the outcome (a cancellation reason, a refund flag, a \"days overdue\") are red flags.\n2. **Check the top features** for suspiciously strong links with the target.\n3. **Remove the suspect feature** and see how the score changes; a collapse confirms leakage.\n4. **Use a time-based split**: train on the past, test on the future. Random splits can mix leaks and near-duplicate rows.\n5. **Check for duplicates** between train and test, and for preprocessing (like scaling or filling gaps) done before the split.\n6. **Ask a domain expert** how each field is created.\n\n**Worked example (generic):** Predicting hospital readmission with a feature \"discharge follow-up booked\" which is only recorded after readmission is planned. Remove it; the score falls from 0.99 to 0.78, which is the honest figure.\n\n**Caveat:** a strong but legitimate signal also exists; confirm through timing, not just surprise.\n\n**Template (fill the blanks from your own work):** \"The situation was ___. The risk I saw was ___. I did ___ first because ___. The result was ___, and I would now change ___.\"",
+  "interviewerIsTesting": "Whether you have scepticism about great results and a concrete, time-aware method for detecting leakage.",
+  "weakAnswers": [
+    {
+      "answer": "\"Great, 99% accuracy! Let's deploy.\"",
+      "whyWrong": "Unusually high scores usually indicate a flaw, not brilliance."
+    },
+    {
+      "answer": "\"Add more regularisation.\"",
+      "whyWrong": "Regularisation does not fix leakage; the information itself is the problem."
+    },
+    {
+      "answer": "\"Randomly shuffle and split again.\"",
+      "whyWrong": "Random splits can hide time leakage and duplicates."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "Give a simple leakage example.",
+      "a": "Predicting if a customer will leave using a column recording the cancellation date."
+    },
+    {
+      "q": "Why does a time-based split help?",
+      "a": "It mimics real use, where the model predicts the future from the past."
+    },
+    {
+      "q": "Can preprocessing leak?",
+      "a": "Yes, if you scale or fill missing values using the whole dataset before splitting, test information leaks into training."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

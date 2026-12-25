@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "sqs-standard-vs-fifo",
+      "prompt": "Walk through what happens to one message in SQS from send to delete. Then explain Standard vs FIFO queues and when you would pick each.",
+      "answer": "A producer calls SendMessage and SQS stores the message redundantly. Consumers poll with ReceiveMessage; SQS never pushes. Receiving does not remove the message: it is hidden from other consumers for a while, and the consumer must call DeleteMessage with the receipt handle from that receive once the work is done. If the consumer crashes or never deletes it, the message becomes visible again and is handed to another consumer, so work is not lost. Each message is processed by one consumer at a time, so you scale by adding consumers. A Standard queue offers nearly unlimited throughput but delivers at least once (a message can occasionally arrive twice) and orders messages only on a best-effort basis. A FIFO queue delivers messages in exactly the order sent and drops duplicates sent within a short deduplication window, at the cost of lower throughput. Pick Standard by default, for work where order does not matter such as sending emails or resizing images; pick FIFO when order matters, such as the sequence of updates to one account. In both cases consumers should be idempotent, meaning a repeated message does no extra harm."
+    }
+  ]
+}

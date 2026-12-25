@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "dbms-vs-files",
+      "prompt": "Why use a DBMS instead of storing application data in plain files? Explain with one concrete failure that files allow and a DBMS prevents.",
+      "answer": "A file system only stores bytes; it does not know what the data means, so each program has to manage duplication, crashes and concurrent access itself. Concrete failure: a billing program keeps customers.csv and a shipping program keeps addresses.csv, both holding the customer's address (redundancy). When the customer moves, an update program changes the first file and crashes before changing the second, so the two copies now disagree (inconsistency) and nothing detects it. Other problems with files: two programs that rewrite the same file at once can silently erase each other's change (lost update); every new question needs new parsing code; permissions are per file, not per row or column; and a half-written file stays half-written after a crash. A DBMS (database management system) fixes these: the address is stored once in one table used by both programs; changes are grouped into transactions that are applied all or nothing and undone on restart if interrupted; concurrency control coordinates simultaneous writers; a query language such as SQL answers new questions; and it provides fine-grained access control, backup and recovery. The trade-off is extra software, setup and overhead, so simple single-program data such as logs or config files can stay in files."
+    }
+  ]
+}

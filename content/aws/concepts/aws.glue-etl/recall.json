@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "glue-job-flow",
+      "prompt": "Describe what happens when a nightly AWS Glue ETL job turns raw CSV orders in S3 into a clean table. How is it billed, and how do you stop it reprocessing old files?",
+      "answer": "A Glue job is a Spark script that AWS runs serverlessly: you choose the number of workers, Glue starts them for the run and stops them afterwards, and you pay per second of worker time with no cluster to manage. On each run the script extracts data by asking the Glue Data Catalog for the raw table; the catalog gives the S3 location, format and columns, and Spark splits the files so each worker reads a different slice in parallel. It then transforms the data on every worker: dropping broken rows, removing duplicates such as repeated order IDs, and fixing types. Finally it loads the result by writing Parquet, a compressed columnar format, partitioned into one folder per date in the clean zone, so engines such as Athena can query it cheaply. To avoid reprocessing, enable job bookmarks: Glue records which files previous runs already read, so each nightly run processes only new files. Jobs can be triggered by a schedule, by events such as a file arriving, or as part of a workflow of jobs. Glue trades control for convenience; if you need full control of Spark, other frameworks, or cheaper long-running heavy workloads, EMR is the better fit."
+    }
+  ]
+}

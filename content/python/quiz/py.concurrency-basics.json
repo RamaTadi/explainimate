@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.concurrency-basics",
+  "questions": [
+    {
+      "id": "py.concurrency-basics.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "One cook chops vegetables while the water boils. Two cooks each make a dish at the same moment. Which terms fit?",
+      "options": [
+        "First is parallelism, second is concurrency",
+        "First is concurrency, second is parallelism",
+        "Both are parallelism, as two things progress",
+        "Both are I/O-bound work, as both have to wait"
+      ],
+      "answer": 1,
+      "explanation": "Concurrency means making progress on several tasks over the same stretch of time by switching between them, which one worker can do. Parallelism means doing them at the very same instant, which needs several workers.",
+      "wrongNotes": [
+        "This swaps them: parallelism needs several workers acting at the same instant, and the first case has one cook.",
+        "",
+        "Two things making progress is not enough; a single worker who switches between them is only concurrent.",
+        "I/O-bound describes why a task is slow, not how many workers share the tasks."
+      ],
+      "takeaway": "One cook juggling is concurrency; two cooks cooking is parallelism."
+    },
+    {
+      "id": "py.concurrency-basics.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Three downloads each spend 1 second waiting for the network. One worker starts all three and overlaps the waits. About how long does it take in total?",
+      "options": [
+        "3 seconds",
+        "1/3 of a second",
+        "2 seconds",
+        "1 second"
+      ],
+      "answer": 3,
+      "explanation": "While the first download waits, the worker is free to start the second and third. All three waits then happen during the same second. No single wait became shorter; they just stopped queuing behind each other.",
+      "wrongNotes": [
+        "That is the time when each wait begins only after the last one ends.",
+        "Overlapping does not shorten a wait; each download still needs its full second.",
+        "The waits don't overlap in pairs; all three can run during the same second.",
+        ""
+      ],
+      "takeaway": "Waits can overlap, so three waits can cost the time of one."
+    },
+    {
+      "id": "py.concurrency-basics.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A program resizes images and keeps one core at 100%. A developer switches between the resizes on that one core, and it is no faster. Why?",
+      "options": [
+        "There are no idle waits to fill, only computing",
+        "The switching only pays off with more images",
+        "Resizing is I/O-bound, so it needs a faster disk",
+        "Tasks must be the same size for switching to help"
+      ],
+      "answer": 0,
+      "explanation": "Switching helps when a task is waiting, because the worker can use the idle time. CPU-bound work has no idle time, so switching only shuffles the same amount of computing. Finishing sooner needs several cores working at once.",
+      "wrongNotes": [
+        "",
+        "More images just means more computing, and one core still has to do all of it.",
+        "A core at 100% shows that the time goes on computing, not on waiting for a disk.",
+        "Equal size is not the issue; switching helps only when tasks spend time waiting."
+      ],
+      "takeaway": "Switching fills idle time; a busy core has none to fill."
+    }
+  ]
+}

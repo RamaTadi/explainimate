@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "second-run-faster",
+      "prompt": "A colleague says: \"My query took 4 seconds the first time and 0.2 seconds the second time, so my fix worked.\" Using pages and the buffer pool, explain what probably happened, what happens on a hit, a miss and when the pool is full, and how you would measure the query fairly.",
+      "answer": "The database reads whole pages (fixed-size blocks of rows), and it keeps pages it has read in a memory cache called the buffer pool. On the first run the needed pages were not in memory: each was a miss and had to be read from disk, which is far slower than memory. That loaded them into the pool, so the second run found them there: hits, no disk reads, much faster. The speed-up came from a warm cache, not necessarily from the fix. The pool has a fixed number of slots; when it is full, loading a new page evicts one that has not been used recently, so frequently used pages stay and pages read once by a big scan get pushed out. To measure fairly: run the query several times and state whether the cache was cold or warm, compare before and after under the same conditions, and in PostgreSQL use `EXPLAIN (ANALYZE, BUFFERS)` to see `shared hit` (pages found in memory) versus `read` (pages fetched). A real improvement usually shows up as fewer pages touched overall, not just more hits."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "structure-a-project",
+      "prompt": "How would you structure the models of a warehouse transformation project (for example a dbt project)? What does each layer do, and why bother with layers at all?",
+      "answer": "I split it into three layers. Staging: one model per raw source table, a light 1:1 clean-up that renames columns to clear names, casts types and converts units (for example cents to currency), with no joins and no business logic. Intermediate: models that join and reshape staging models into reusable building blocks, such as orders joined with their payments. Marts: the business-facing tables, usually facts and dimensions in a star schema (fct_orders, dim_customers), which dashboards and analysts read. Each layer only reads from the layer before it, using ref(), and only staging reads the raw sources. The payoff: when a source renames or changes a column, I fix one staging model and everything downstream keeps working; logic is written once and reused instead of copied into every report; and each layer has a clear contract, which makes the project easy to test and navigate. It maps onto medallion: raw is bronze, staging and intermediate are silver, marts are gold."
+    }
+  ]
+}

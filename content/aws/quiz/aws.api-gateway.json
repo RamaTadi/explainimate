@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.api-gateway",
+  "questions": [
+    {
+      "id": "aws.api-gateway.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a serverless API, what is the main job of Amazon API Gateway?",
+      "options": [
+        "It runs your business code each time a request arrives",
+        "It stores the API's data so functions can stay stateless",
+        "It turns HTTP requests into calls to your backend",
+        "It keeps copies of your files close to users worldwide"
+      ],
+      "answer": 2,
+      "explanation": "Browsers and apps speak HTTP, while a Lambda function receives events. API Gateway sits between them: it matches the method and path to a route, runs checks, calls the backend and turns the result into an HTTP response.",
+      "wrongNotes": [
+        "The business code runs in the backend, usually a Lambda function; the gateway only calls it.",
+        "Data belongs in a database or S3; the gateway is an entrance, not storage.",
+        "",
+        "That describes a content delivery network such as CloudFront."
+      ],
+      "takeaway": "API Gateway is the receptionist: it greets, checks and directs each visitor, but does not do the work."
+    },
+    {
+      "id": "aws.api-gateway.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A route `GET /orders/{id}` uses a Lambda proxy integration. A client calls `GET /orders/42`. How does the function get the value 42?",
+      "options": [
+        "It reads it from the `event` path parameters",
+        "Python passes it as an extra argument named `id`",
+        "It makes a second HTTP call to the gateway to ask",
+        "It parses it from the function's own public address"
+      ],
+      "answer": 0,
+      "explanation": "With a proxy integration the gateway passes the whole request, including path, query string, headers and body, as the `event` dict. The `{id}` part of the route is filled in as a path parameter. So the code reads `event[\"pathParameters\"][\"id\"]` and gets \"42\".",
+      "wrongNotes": [
+        "",
+        "The handler always has the same two arguments; request details are packed inside the event.",
+        "Nothing needs fetching, because the gateway already sent the whole request to the function.",
+        "The public address belongs to the gateway, which matches the path before the function runs."
+      ],
+      "takeaway": "Proxy integration means the entire HTTP request arrives in one parcel: the event."
+    },
+    {
+      "id": "aws.api-gateway.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A report takes about 2 minutes to build in a Lambda function behind API Gateway with default settings. Clients always get an error, though the report does finish later. What is the best fix?",
+      "options": [
+        "Give the function more time before it is stopped",
+        "Ask clients to wait longer for the response",
+        "Add a second route pointing to the same function",
+        "Return a job id and finish in the background"
+      ],
+      "answer": 3,
+      "explanation": "The gateway calls the function synchronously, meaning it waits for the answer, and gives up after about half a minute by default. The function may continue, but its result has nobody left to receive it. Replying quickly with \"accepted, here is a job id\" lets the long work finish separately.",
+      "wrongNotes": [
+        "The function already finishes; it is the waiting gateway that gives up, not the function.",
+        "The client's patience is not the limit, because the gateway ends the wait first.",
+        "A new route goes through the same gateway and has the same limit on waiting.",
+        ""
+      ],
+      "takeaway": "The front door will not wait for long jobs: hand over a ticket and work in the background."
+    },
+    {
+      "id": "aws.api-gateway.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You are building a simple Lambda-backed API that needs JWT sign-in checks and nothing special. Which kind of API Gateway API should you choose?",
+      "options": [
+        "REST API, because only it can check sign-in tokens",
+        "HTTP API, because it covers this need at lower cost",
+        "REST API, because HTTP APIs cannot call Lambda",
+        "HTTP API, because it adds usage plans and caching"
+      ],
+      "answer": 1,
+      "explanation": "HTTP APIs are the simpler, cheaper and faster kind, and they include Lambda integrations and JWT checks. REST APIs cost more because they add features such as API keys with usage plans, request validation and response caching. Without a need for those, the extra price buys nothing.",
+      "wrongNotes": [
+        "HTTP APIs can check JWT tokens too, so this is no reason to pay more.",
+        "",
+        "Calling Lambda is the most common use of an HTTP API.",
+        "The choice is right but the reason is reversed: those extras belong to REST APIs."
+      ],
+      "takeaway": "Start with HTTP API; move to REST API only when you can name the extra feature you need."
+    }
+  ]
+}

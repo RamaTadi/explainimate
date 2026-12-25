@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.contention-and-locking",
+  "questions": [
+    {
+      "id": "sd.contention-and-locking.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "Two users book seat 12A at the same moment, and both are told it is theirs. The code reads the seat, checks that it is free, then writes. What went wrong?",
+      "options": [
+        "The second write failed, and its error was hidden",
+        "The database stored two owners in the same row",
+        "Both read the seat as free before either one wrote",
+        "The seat was read from an old copy in the cache"
+      ],
+      "answer": 2,
+      "explanation": "There is a gap between checking and writing. If both users read during that gap, both see a free seat and both go on to write. The result depends on timing, which is called a race condition.",
+      "wrongNotes": [
+        "Both writes worked; the second one silently replaced the first.",
+        "The row holds one owner, the last to write, though both were told yes.",
+        "",
+        "No cache is needed; the gap between the read and the write is enough."
+      ],
+      "takeaway": "Check-then-act leaves a gap, and two people can fit through it."
+    },
+    {
+      "id": "sd.contention-and-locking.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "User A has run `SELECT ... FOR UPDATE` on a seat row and has not committed. User B runs the same statement. What happens to B?",
+      "options": [
+        "B waits until A's transaction ends",
+        "B gets an error and must try again",
+        "B takes the lock, and A is cancelled",
+        "B reads the row and sees it is free"
+      ],
+      "answer": 0,
+      "explanation": "`FOR UPDATE` takes an exclusive lock on the row until the transaction ends. B stands in line and only then reads the row, so it sees A's booking. This is why such transactions should be short.",
+      "wrongNotes": [
+        "",
+        "By default the statement waits for the lock; it does not fail at once.",
+        "A keeps the lock until A's own transaction is finished.",
+        "A plain read could do that, but `FOR UPDATE` needs the lock that A is holding."
+      ],
+      "takeaway": "`FOR UPDATE` means: I'm changing this, wait for your turn."
+    },
+    {
+      "id": "sd.contention-and-locking.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Two users read a row at version 3. A runs this and succeeds, then B runs the same with their own name. What does B's update do?\n```sql\nUPDATE seats SET booked_by = :user, version = version + 1\nWHERE id = '12A' AND version = 3;\n```",
+      "options": [
+        "It changes the row and sets the version to 5",
+        "It changes 1 row, so B replaces A as the owner",
+        "It waits for A, and then it changes the row",
+        "It changes 0 rows, so B knows the seat is gone"
+      ],
+      "answer": 3,
+      "explanation": "A's update raised the version to 4. B's update still looks for version 3, finds no such row and changes nothing. The app sees '0 rows changed' and can tell B, or read again and retry.",
+      "wrongNotes": [
+        "The condition asks for version 3, so nothing is changed at all.",
+        "The version is now 4, so the condition no longer matches.",
+        "A has already finished; optimistic locking checks and does not wait.",
+        ""
+      ],
+      "takeaway": "Version moved on? Then you were too late, and nothing was overwritten."
+    },
+    {
+      "id": "sd.contention-and-locking.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Thousands of fans try to buy the same few front-row seats within seconds. Why is pessimistic locking usually the better choice here?",
+      "options": [
+        "Conflicts are rare, so holding a lock will hardly slow anyone",
+        "Conflicts are likely, so optimistic attempts would mostly fail",
+        "Pessimistic locking lets all fans read and write at one time",
+        "Optimistic locking would let two fans end up in the same seat"
+      ],
+      "answer": 1,
+      "explanation": "With optimistic locking everyone does the work and then all but one must start again. Under heavy contention that means many failures and retries. A lock makes fans take turns, which works well as long as each transaction is short.",
+      "wrongNotes": [
+        "Rare conflicts are the case for optimistic locking, and here they are common.",
+        "",
+        "It does the opposite: it makes them take turns.",
+        "It is also safe, as the loser changes 0 rows; the issue is wasted attempts."
+      ],
+      "takeaway": "Crowded door: form a queue. Quiet door: just walk in and check."
+    }
+  ]
+}

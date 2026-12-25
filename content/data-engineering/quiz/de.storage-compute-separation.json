@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.storage-compute-separation",
+  "questions": [
+    {
+      "id": "de.storage-compute-separation.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a system that separates storage and compute, where does the data live?",
+      "options": [
+        "On the local disks of the query machines, in slices",
+        "In one shared place, apart from the query machines",
+        "In the memory of the largest query machine",
+        "In a full copy on each of the query machines"
+      ],
+      "answer": 1,
+      "explanation": "All data sits once in a shared layer, usually object storage. The machines that run queries read it over the network. Because they own no data, they can start, grow or stop freely.",
+      "wrongNotes": [
+        "That is the classic coupled design, where each machine owns part of the data.",
+        "",
+        "Memory is temporary; the data must survive when machines stop.",
+        "Copies would have to be kept in step; one shared copy avoids that."
+      ],
+      "takeaway": "One library, many readers who can come and go."
+    },
+    {
+      "id": "de.storage-compute-separation.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Nobody runs queries at the weekend, so the team stops all compute clusters. Storage and compute are separate. What happens to the data and the bill?",
+      "options": [
+        "The data goes offline, and nothing is paid",
+        "The data is lost and must be reloaded on Monday",
+        "The data stays, and the bill does not change",
+        "The data stays, and only storage is paid for"
+      ],
+      "answer": 3,
+      "explanation": "The data lives in the shared storage layer, which does not depend on any cluster. Stopping compute stops its cost. On Monday, a new cluster can read the same data at once.",
+      "wrongNotes": [
+        "This is only half the picture: storage keeps running and is still billed.",
+        "Compute machines do not own the data, so stopping them removes nothing.",
+        "Compute is billed on its own, so stopping it lowers the cost.",
+        ""
+      ],
+      "takeaway": "Turn off the lights and the books are still on the shelf."
+    },
+    {
+      "id": "de.storage-compute-separation.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Heavy nightly loads slow down the dashboards, which read the same tables. With separated storage and compute, what is the natural fix?",
+      "options": [
+        "Run loads and dashboards on separate clusters",
+        "Copy the tables so that each has its own data",
+        "Move the tables onto the loading cluster's disks",
+        "Stop the dashboards while the loads are running"
+      ],
+      "answer": 0,
+      "explanation": "The two jobs compete because they share processors and memory, not because they share data. Give each its own cluster and that competition ends. Both still read the one copy in storage.",
+      "wrongNotes": [
+        "",
+        "No copy is needed, since many clusters can read the same storage.",
+        "That returns to the coupled design and ties the data to one cluster.",
+        "It works, but users lose access for no reason."
+      ],
+      "takeaway": "Share the data, not the engine."
+    },
+    {
+      "id": "de.storage-compute-separation.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "After moving to separated storage, the first run of a query is slower than on the old local disks. Repeat runs are fast. Why?",
+      "options": [
+        "First it copies the whole table; later it uses that full copy",
+        "First the cluster is small; later it grows to the right size",
+        "First it reads over the network; later from a local cache",
+        "First the data is on slow disks; later it moves to faster ones"
+      ],
+      "answer": 2,
+      "explanation": "Object storage is reached over the network, which is slower than a local disk. That is the main cost of this design. Engines soften it by keeping recently used files on the compute machines' own disks.",
+      "wrongNotes": [
+        "The engine keeps only recently used files, not a full copy of the table.",
+        "A cluster's size is set by you or a rule; it does not explain faster repeats.",
+        "",
+        "The data does not move; storage stays the single source of truth."
+      ],
+      "takeaway": "Distance is the price of separation; a cache pays part of it back."
+    }
+  ]
+}

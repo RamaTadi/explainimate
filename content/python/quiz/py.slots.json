@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.slots",
+  "questions": [
+    {
+      "id": "py.slots.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does `__slots__ = ('x', 'y')` change about a class's objects?",
+      "options": [
+        "They become read-only, so `x` and `y` cannot be changed",
+        "They all share a single `x` and a single `y` between them",
+        "They store `x` and `y` in fixed places, with no dict each",
+        "They get default values for `x` and `y` when created"
+      ],
+      "answer": 2,
+      "explanation": "A normal object keeps its attributes in its own dictionary. With `__slots__`, Python reserves one field per listed name inside the object instead. That makes each object smaller, which matters when there are millions.",
+      "wrongNotes": [
+        "Slotted attributes can still be assigned; only names that are not listed are refused.",
+        "Each object has its own fields; sharing would be a class attribute.",
+        "",
+        "`__slots__` lists only names; values still come from `__init__` or assignment."
+      ],
+      "takeaway": "Slots swap a flexible bag for labelled pockets."
+    },
+    {
+      "id": "py.slots.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What happens on the last line?\n```python\nclass Point:\n    __slots__ = ('x', 'y')\n\np = Point()\np.x = 1\np.z = 3\n```",
+      "options": [
+        "An `AttributeError`, as `z` has no slot",
+        "`z` is added, as objects accept any attribute",
+        "`z` replaces `y`, which was still unused",
+        "The line is ignored, and `p.z` stays undefined"
+      ],
+      "answer": 0,
+      "explanation": "The object has fixed fields only for `x` and `y`, and no dictionary to take in other names. So there is nowhere to put `z`. As a bonus, this catches misspelt attribute names.",
+      "wrongNotes": [
+        "",
+        "That is true for ordinary objects, which have a dictionary; slotted ones do not.",
+        "Each slot belongs to its own name and cannot be taken over by another.",
+        "Python does not skip it silently; it raises an error."
+      ],
+      "takeaway": "No slot, no dict, no place to put it."
+    },
+    {
+      "id": "py.slots.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`Child` declares `__slots__`, but its objects still accept any new attribute. What is the likely cause?",
+      "options": [
+        "`Child` must list the parent's names again",
+        "A parent class does not declare `__slots__`",
+        "Slots only take effect after the first object is made",
+        "`__slots__` only checks names inside `__init__`"
+      ],
+      "answer": 1,
+      "explanation": "If any class in the inheritance chain lacks `__slots__`, objects get a dictionary from that parent anyway. Then undeclared names go into it, and the memory saving is lost as well.",
+      "wrongNotes": [
+        "A child lists only its new names; repeating the parent's would not remove a dictionary.",
+        "",
+        "The fields are set up when the class is created, before any object exists.",
+        "The rule applies to any assignment, wherever it is written."
+      ],
+      "takeaway": "Slots are a chain: one class without them brings the dict back."
+    },
+    {
+      "id": "py.slots.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Where is `__slots__` most worth using?",
+      "options": [
+        "In a settings class with just one object",
+        "In a class whose attributes vary from object to object",
+        "In every class, as a standard habit",
+        "In a program with millions of small point objects"
+      ],
+      "answer": 3,
+      "explanation": "The saving per object is small, so it matters when there are a great many objects with a fixed set of fields. Ordinary classes gain little and lose the freedom to add attributes.",
+      "wrongNotes": [
+        "Saving one small dictionary makes no difference.",
+        "Slots need a fixed list of names, so this is the case they fit worst.",
+        "Most classes gain nothing noticeable and lose flexibility.",
+        ""
+      ],
+      "takeaway": "Slots pay off by the million, not by the dozen."
+    }
+  ]
+}

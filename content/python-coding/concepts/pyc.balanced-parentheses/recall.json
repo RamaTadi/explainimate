@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the text is code with other characters in it, such as `\"f(a[0)\"`. Return the **index of the first problem**, or -1 if the brackets are balanced. For brackets that are never closed, return the index of the innermost one.",
+      "answer": "Store the index together with the expected closer, and skip everything that is not a bracket:\n\n```python\ndef first_error(s):\n    closer = {\"(\": \")\", \"[\": \"]\", \"{\": \"}\"}\n    expect = []                  # (closer, index of its opener)\n    for i, ch in enumerate(s):\n        if ch in closer:\n            expect.append((closer[ch], i))\n        elif ch in closer.values():\n            if not expect or expect.pop()[0] != ch:\n                return i\n    return expect[-1][1] if expect else -1\n\nprint(first_error(\"f(a[0])\"))   # -1\nprint(first_error(\"f(a[0)\"))    # 5\nprint(first_error(\"f(a[0]\"))    # 1\n```\n\nA wrong closer is reported where it stands. If the text ends while brackets are still open, the top of the stack holds the position of the innermost unclosed one. It is still O(n) time and space."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.exists-vs-in",
+  "questions": [
+    {
+      "id": "sql.exists-vs-in.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`WHERE id NOT IN (SELECT customer_id FROM orders)` returns no rows, although Dana has no orders. One order has a NULL `customer_id`. Why?",
+      "options": [
+        "The NULL makes the subquery fail, so the list is empty",
+        "The NULL matches every id, so Dana seems to have an order",
+        "`NOT IN` works for lists typed by hand, not for subqueries",
+        "Comparing with NULL is UNKNOWN, so no row is ever TRUE"
+      ],
+      "answer": 3,
+      "explanation": "`NOT IN` means \"different from every value in the list\". For Dana, the test includes `4 <> NULL`, which is UNKNOWN, so the whole condition can never become TRUE. `WHERE` keeps only TRUE rows, so nobody is returned.",
+      "wrongNotes": [
+        "The subquery works fine; an empty list would in fact let every customer through.",
+        "NULL equals nothing, not even another NULL; the result is unknown, not a match.",
+        "It works with subqueries too, as long as there is no NULL in the list.",
+        ""
+      ],
+      "takeaway": "One NULL in the list, and NOT IN goes silent."
+    },
+    {
+      "id": "sql.exists-vs-in.mcq2",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "`orders` has a guest order with a NULL `customer_id`. What does `NOT EXISTS (SELECT 1 FROM orders AS o WHERE o.customer_id = c.id)` give for a customer with no orders?",
+      "options": [
+        "UNKNOWN, so the customer is dropped",
+        "TRUE, so the customer is returned",
+        "FALSE, as the guest order counts as a match",
+        "An error, as the subquery finds no row"
+      ],
+      "answer": 1,
+      "explanation": "`EXISTS` only asks whether any row was found. The guest order's NULL does not equal the customer's id, so it is not found. No row is found at all, `EXISTS` is FALSE, and `NOT EXISTS` is TRUE.",
+      "wrongNotes": [
+        "`EXISTS` answers only TRUE or FALSE, so the NULL cannot leak out of it.",
+        "",
+        "A NULL never equals an id, so the guest order does not match anyone.",
+        "Finding no row is a normal outcome; it is just what makes `NOT EXISTS` true."
+      ],
+      "takeaway": "EXISTS only says yes or no, never \"unknown\"."
+    },
+    {
+      "id": "sql.exists-vs-in.mcq3",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What different questions do `IN` and `EXISTS` ask?",
+      "options": [
+        "`IN`: is there any matching row? `EXISTS`: is my value in this list?",
+        "`IN`: how many rows match? `EXISTS`: which rows are the matching ones?",
+        "`IN`: is my value in this list? `EXISTS`: is there any matching row?",
+        "`IN`: does the column exist? `EXISTS`: does the table exist?"
+      ],
+      "answer": 2,
+      "explanation": "`IN` builds a list of values and checks whether yours is there. `EXISTS` looks for at least one matching row and can stop at the first one. For finding matches, both return the same rows.",
+      "wrongNotes": [
+        "This is reversed: `IN` compares a value with a list, `EXISTS` checks for rows.",
+        "Neither counts or returns the matches; both only decide if the outer row stays.",
+        "",
+        "`EXISTS` is about rows found by a subquery, not about tables or columns."
+      ],
+      "takeaway": "IN checks the guest list; EXISTS asks \"is anybody there?\"."
+    }
+  ]
+}

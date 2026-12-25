@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-rope",
+      "prompt": "What is RoPE, why does it give relative position information, and why do models struggle beyond their trained context length?",
+      "answer": "**RoPE (rotary position embedding)** encodes position inside attention instead of adding a vector to the input. Each query and key is split into pairs of numbers; in every attention layer the pair belonging to the token at position m is **rotated by an angle m·θ** (each pair has its own θ, from fast to slow). A dot product between two rotated vectors depends on their lengths and the angle between them, which is the original angle plus **(m − n)·θ**: the absolute positions cancel and only the **relative distance** m − n remains. So \"cat sat\" scores the same at positions 2–3 or 50–51. Fast-rotating pairs resolve nearby order, slow ones distinguish long distances; values are not rotated. **Long context**: during training the model only sees the angles produced by distances up to its training length. Beyond it, especially the slow pairs reach angles it has never seen, so attention scores become unreliable and quality drops. Common fixes rescale or interpolate positions so long inputs map into the trained range of angles, then fine-tune briefly on long documents."
+    }
+  ]
+}

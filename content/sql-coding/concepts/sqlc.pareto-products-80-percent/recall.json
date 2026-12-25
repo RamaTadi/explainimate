@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "percent-of-products-needed",
+      "prompt": "Follow-up: do not list the products. Return one number: **what percentage of the products** is needed to reach 80 percent of sales?",
+      "answer": "Keep the same CTE and the same condition, but count the products that pass instead of listing them:\n\n`WITH t AS (SELECT sales, SUM(sales) OVER (ORDER BY sales DESC, product) AS running, SUM(sales) OVER () AS total FROM product_sales) SELECT ROUND(100.0 * SUM(CASE WHEN running - sales < 0.8 * total THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct_of_products FROM t;`\n\nThe `CASE` gives 1 to each needed product and 0 to the others, so its sum is the number of needed products. `COUNT(*)` is the number of all products. The condition must not go into `WHERE`, because that would remove the other products and `COUNT(*)` would be too small.\n\nWith our data, 3 of the 6 products are needed, so the answer is 50.0. Multiplying by `100.0` first avoids whole-number division."
+    }
+  ]
+}

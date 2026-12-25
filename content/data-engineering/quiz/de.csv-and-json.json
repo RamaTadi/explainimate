@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.csv-and-json",
+  "questions": [
+    {
+      "id": "de.csv-and-json.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A reader takes the third value on each CSV line as the amount. The source adds a new column in second position. What happens?",
+      "options": [
+        "It silently loads a wrong column as the amount",
+        "It stops with an error, as the header has changed",
+        "It still finds the amount, as the header names it",
+        "It loads an empty amount for each of the lines"
+      ],
+      "answer": 0,
+      "explanation": "In CSV, a value's meaning comes from its position on the line. A new column shifts everything after it, so the third value is now something else. No error is raised, which makes it dangerous: the numbers are simply wrong.",
+      "wrongNotes": [
+        "",
+        "A reader that goes by position does not check the header, so nothing complains.",
+        "The name would help only if the reader looked it up, and this one counts positions.",
+        "There is a value in third place; it is just the wrong one."
+      ],
+      "takeaway": "CSV trusts position, so a moved column lies to you quietly."
+    },
+    {
+      "id": "de.csv-and-json.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Why does a reader that uses `rec[\"amount\"]` keep working when the source adds a new field to its JSON records?",
+      "options": [
+        "New fields are always added at the end",
+        "JSON files reject fields that are not expected",
+        "Values keep the same position in each record",
+        "Each value is stored next to its name"
+      ],
+      "answer": 3,
+      "explanation": "JSON labels every value with a key, so each record describes itself. The reader asks for `amount` by name and gets it wherever it stands. The extra key is just ignored.",
+      "wrongNotes": [
+        "Position does not matter in JSON, so the field could be anywhere.",
+        "JSON has no built-in schema check, so any field can appear.",
+        "That is how CSV readers work; a JSON reader does not count positions.",
+        ""
+      ],
+      "takeaway": "JSON values wear name tags; CSV values just stand in line."
+    },
+    {
+      "id": "de.csv-and-json.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "The same million orders are saved as CSV and as JSON. Which file is usually larger, and why?",
+      "options": [
+        "CSV, as it stores every value as text",
+        "JSON, as it stores numbers in binary form",
+        "JSON, as it repeats every key in every record",
+        "CSV, as it repeats its header on each line"
+      ],
+      "answer": 2,
+      "explanation": "CSV names its columns once in the header and then lists only values. JSON writes `order_id`, `customer` and the other keys again in each record. That makes records self-describing, and the price is more space.",
+      "wrongNotes": [
+        "Both formats are text, so this does not make CSV the larger one.",
+        "JSON is plain text too; what adds size is the repeated names.",
+        "",
+        "The header appears once, at the top, and that is what keeps CSV compact."
+      ],
+      "takeaway": "JSON pays for its name tags a million times over."
+    },
+    {
+      "id": "de.csv-and-json.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Analysts often total one column over a very large dataset stored as CSV. Why does moving it to a columnar format such as Parquet help so much?",
+      "options": [
+        "The query can skip the header, which slows CSV down",
+        "The query can read just that column, not every line",
+        "The query gets rounded numbers, which add up faster",
+        "The query needs no engine, as Parquet adds up by itself"
+      ],
+      "answer": 1,
+      "explanation": "In a text file the values of one column are scattered along every line, so the reader has to go through every character of the file and turn text into numbers. A columnar format keeps each column together and typed, so the rest can be left unread.",
+      "wrongNotes": [
+        "The header is a single line, so it makes no real difference.",
+        "",
+        "Parquet stores typed values exactly; nothing is rounded to save time.",
+        "A program still has to do the sum; the format only makes the reading cheaper."
+      ],
+      "takeaway": "Text formats are for exchanging data; columnar formats are for analysing it."
+    }
+  ]
+}

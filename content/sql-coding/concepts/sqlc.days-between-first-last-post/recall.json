@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "longest-gap-between-posts",
+      "prompt": "Follow-up: instead of first to last, return each user's **longest gap between two neighbouring posts** in 2021, again only for users with at least two posts.",
+      "answer": "Use `LAG`, which reads the previous row, to get the gap before each post, then take the maximum per user:\n\n`SELECT user_id, MAX(gap) AS longest_gap FROM (SELECT user_id, post_date - LAG(post_date) OVER (PARTITION BY user_id ORDER BY post_date) AS gap FROM posts WHERE post_date >= '2021-01-01' AND post_date < '2022-01-01') AS g GROUP BY user_id HAVING COUNT(*) >= 2;`\n\nIn the lesson's data, user 1 gets 40 (January 20 to March 1) and user 3 gets 10. The first post of each user has no previous row, so its gap is NULL, and `MAX` ignores NULLs."
+    }
+  ]
+}

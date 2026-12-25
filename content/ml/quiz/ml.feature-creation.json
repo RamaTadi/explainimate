@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.feature-creation",
+  "questions": [
+    {
+      "id": "ml.feature-creation.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Orders peak every evening. The only time column is a raw timestamp. Which new feature helps a model most?",
+      "options": [
+        "The timestamp scaled to 0–1",
+        "The timestamp in seconds",
+        "The row number of the order",
+        "The hour of the day"
+      ],
+      "answer": 3,
+      "explanation": "To a model, a timestamp is one big number that only grows. Every evening has a different value, so the pattern is hidden. Taking out the hour gives all evenings the same value, and the peak becomes easy to see.",
+      "wrongNotes": [
+        "Scaling keeps one ever-growing number, so the daily rhythm stays hidden.",
+        "A new unit is still one growing number with no sign of evening.",
+        "This only repeats the order of time; it does not show the time of day.",
+        ""
+      ],
+      "takeaway": "If a rhythm repeats, give the model the clock, not the calendar count."
+    },
+    {
+      "id": "ml.feature-creation.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "What is the goal of feature engineering?",
+      "options": [
+        "To give the model as many new columns as possible",
+        "To make the useful pattern easy for the model to see",
+        "To remove the need for checking on held-back data",
+        "To let the model use facts recorded after the event"
+      ],
+      "answer": 1,
+      "explanation": "A model only sees the numbers you hand it. A well-chosen column, such as debt divided by income, states a relationship directly that a simple model could not build on its own. This often helps more than a fancier model.",
+      "wrongNotes": [
+        "Extra columns that do not help add noise; keep one only if the validation score improves.",
+        "",
+        "Every new feature should be judged by its effect on the validation score.",
+        "That is leakage, which looks great in testing and then fails in production."
+      ],
+      "takeaway": "Good features hand the model the clue instead of the haystack."
+    },
+    {
+      "id": "ml.feature-creation.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You add 'customer's average spend', computed from all their orders. The test score jumps, but production is poor. What went wrong?",
+      "options": [
+        "The average should have been a sum of all the orders",
+        "The average hides how the orders were spread out",
+        "The average included the current and later orders",
+        "The average was linked too weakly to the target"
+      ],
+      "answer": 2,
+      "explanation": "At prediction time, only past orders exist. An average over all orders secretly contains the value you want to predict, plus later ones. Compute it only from orders strictly before the current one, and the test score becomes honest.",
+      "wrongNotes": [
+        "A sum over all orders would contain the same future information.",
+        "That may lose some detail, but it does not explain a great test and a poor live score.",
+        "",
+        "A weak feature would not have made the test score jump."
+      ],
+      "takeaway": "Summaries of history must stop just before now."
+    },
+    {
+      "id": "ml.feature-creation.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A straight-line model predicts how risky a loan is from debt and income. Which added feature gives it something it cannot build itself?",
+      "options": [
+        "Debt divided by income",
+        "Debt multiplied by 100",
+        "Debt plus income",
+        "Income minus its mean"
+      ],
+      "answer": 0,
+      "explanation": "A linear model can only weigh columns and add them up. A ratio is a different kind of combination, so the model cannot form it from the two columns. Adding it as its own column makes the relationship available.",
+      "wrongNotes": [
+        "",
+        "The model can already do this by changing the weight of debt.",
+        "A weighted sum of columns is exactly what a straight-line model computes.",
+        "Shifting a column by a constant is absorbed by the model's intercept."
+      ],
+      "takeaway": "Linear models can add but not divide; do the dividing for them."
+    }
+  ]
+}

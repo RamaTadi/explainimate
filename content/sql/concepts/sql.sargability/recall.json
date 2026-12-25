@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "function-defeats-index",
+      "prompt": "`orders.ordered_on` has an index, yet `SELECT * FROM orders WHERE EXTRACT(YEAR FROM ordered_on) = 2026;` reads the whole table. Why? Rewrite it so the index is used, fix `WHERE amount * 2 > 60` the same way, and say what you would do for `WHERE LOWER(email) = 'asha@mail.com'`. How do you confirm the fix?",
+      "answer": "The index on `ordered_on` is sorted by the stored dates. The condition asks about `EXTRACT(YEAR FROM ordered_on)`, a computed value the index does not store or sort by, so the database cannot jump to the matches: it must compute the year for every row and compare, a full table scan (EXPLAIN shows `Seq Scan` with `Filter: (EXTRACT(year FROM ordered_on) = 2026)`). A condition the index can search is called **sargable** (from search argument): the column stands alone on one side and the other side is a value. Rewrite as a range on the bare column: `WHERE ordered_on >= DATE '2026-01-01' AND ordered_on < DATE '2027-01-01'` (half-open, so the last day of 2026 is included and no time-of-day issue arises); the index jumps to the first 2026 date and reads until 2027. For arithmetic, move it to the constant side: `amount * 2 > 60` becomes `amount > 30`. When the expression cannot be moved, such as `LOWER(email)` for case-insensitive search, create an **expression index**, `CREATE INDEX ON customers (LOWER(email));`, which is sorted by the computed value; the query must use the same expression. A leading wildcard (`LIKE '%ne'`) is also not searchable with a B-tree. Confirm with EXPLAIN: the plan should change from `Seq Scan` to an index scan (Index Scan or Bitmap Index Scan) on that index."
+    }
+  ]
+}

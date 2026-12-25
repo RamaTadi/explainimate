@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.max-tokens-stop",
+  "questions": [
+    {
+      "id": "genai.max-tokens-stop.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A reply ends in the middle of a sentence and the finish reason is `length`. What happened?",
+      "options": [
+        "The model decided that it was finished",
+        "A stop sequence appeared in the reply",
+        "The reply hit the `max_tokens` cap",
+        "A penalty removed the last few words"
+      ],
+      "answer": 2,
+      "explanation": "After each token the server checks whether the cap has been reached. If so, it cuts the reply wherever it is, and reports `length`. A natural finish or a stop sequence would report `stop`.",
+      "wrongNotes": [
+        "A natural end comes from the model's end token and is reported as `stop`.",
+        "That also ends the reply, but the finish reason would be `stop`.",
+        "",
+        "Penalties change scores before a token is picked; they never delete written text."
+      ],
+      "takeaway": "`length` means cut off; `stop` means finished."
+    },
+    {
+      "id": "genai.max-tokens-stop.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A chat model keeps writing the user's next message for them, starting with `User:`. Which setting fixes this most directly?",
+      "options": [
+        "A much lower `max_tokens` value",
+        "A high presence penalty",
+        "A high frequency penalty",
+        "A stop sequence of `\"\\nUser:\"`"
+      ],
+      "answer": 3,
+      "explanation": "Generation ends as soon as the text contains a listed stop sequence, and that text is trimmed off. The model is stopped just as it begins the fake turn, however long the real answer was.",
+      "wrongNotes": [
+        "A cap counts tokens and ignores meaning, so it would also cut good long answers.",
+        "This nudges the model towards new words, but does not end the reply at a set place.",
+        "This lowers words that repeat often, and `User:` may appear only once.",
+        ""
+      ],
+      "takeaway": "A stop sequence says: when you are about to write this, stop."
+    },
+    {
+      "id": "genai.max-tokens-stop.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The token \"very\" has a score of 2.0 and has already appeared 3 times. What is its score with a frequency penalty of 0.5 (and no presence penalty)?",
+      "options": [
+        "1.5",
+        "0.5",
+        "2.0",
+        "−1.0"
+      ],
+      "answer": 1,
+      "explanation": "A frequency penalty is subtracted once for each earlier use: 2.0 − 3 × 0.5 = 0.5. The more often a word has appeared, the harder it is pushed down.",
+      "wrongNotes": [
+        "This subtracts 0.5 only once, which is how a presence penalty works.",
+        "",
+        "The penalty applies to the score before the next pick, so it does change.",
+        "This subtracts 1.0 for each use, twice the penalty that was set."
+      ],
+      "takeaway": "Frequency penalty charges per repeat; presence penalty charges one entry fee."
+    },
+    {
+      "id": "genai.max-tokens-stop.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "To stop repetition, a team sets a very large frequency penalty. Reports about \"Maria\" now start to use odd names for her. Why?",
+      "options": [
+        "Each use of the name lowers its score",
+        "The name was trimmed off, as stop text is",
+        "The penalty blocks any word after its first use",
+        "The model forgets a name once it is far back"
+      ],
+      "answer": 0,
+      "explanation": "The penalty cannot tell bad repetition from needed repetition. Each time \"Maria\" appears, its score drops again, until a less suitable token scores higher. That is why penalties should stay small.",
+      "wrongNotes": [
+        "",
+        "Trimming happens to stop sequences; a penalty only lowers scores.",
+        "It subtracts an amount per use and does not ban a word outright.",
+        "The name is still in the text it reads; its score has been pushed down."
+      ],
+      "takeaway": "Penalties punish every repeat, even the words you need."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.url-shortening-ids",
+  "questions": [
+    {
+      "id": "sd.url-shortening-ids.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Why can a code made by writing a unique counter value in base62 never collide with another code?",
+      "options": [
+        "Each code is looked up in the table before it is saved",
+        "Each code is long enough that repeats are very unlikely",
+        "Each number is used once and has its own base62 form",
+        "Each code is made from its long URL, which is unique"
+      ],
+      "answer": 2,
+      "explanation": "Base62 is just another way to write a number, using digits and letters. Different numbers always look different when written this way. As the counter never repeats a number, no code repeats, and there is nothing to check before saving.",
+      "wrongNotes": [
+        "That check is what the hash approach needs; the counter makes it unnecessary.",
+        "It is not a matter of luck: two different numbers cannot give the same code.",
+        "",
+        "That describes hashing the URL; the counter does not look at the URL at all."
+      ],
+      "takeaway": "Unique number in, unique code out: no checking needed."
+    },
+    {
+      "id": "sd.url-shortening-ids.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A shortener uses the first 7 characters of a hash of the long URL as the code, and saves it without looking it up first. What can go wrong?",
+      "options": [
+        "Two different URLs can get the same code",
+        "The same URL can get a different code each time",
+        "The long URL can be worked out from its short code",
+        "The codes can be guessed by counting up from one"
+      ],
+      "answer": 0,
+      "explanation": "A hash is long, but only 7 characters are kept, so two URLs may share them. This is a collision, and saving blindly would give one code to two URLs. So each write must look the code up and, if another URL owns it, add a salt and try again.",
+      "wrongNotes": [
+        "",
+        "A hash always gives the same result for the same input, so this does not happen.",
+        "The code cannot be turned back into the URL; the table has to be asked.",
+        "That is the weakness of a plain counter; hashes do not follow each other in order."
+      ],
+      "takeaway": "Cut a hash short and collisions become your job to catch."
+    },
+    {
+      "id": "sd.url-shortening-ids.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A shortener makes codes from a counter in base62. Someone notices that `Q1O` is followed by `Q1P` and starts opening everyone's links. What is a simple fix?",
+      "options": [
+        "Add more characters to the 62 that are used now",
+        "Start the counter from a much larger number",
+        "Look up every code in the table before saving it",
+        "Scramble the number before writing it in base62"
+      ],
+      "answer": 3,
+      "explanation": "Consecutive numbers give consecutive codes, which makes them easy to guess. If each number is first mapped to a different, scattered number, neighbours no longer look alike. Every number still maps to its own result, so codes stay unique.",
+      "wrongNotes": [
+        "A larger alphabet makes codes shorter, but the next one still follows the last.",
+        "The codes would start elsewhere, but still follow each other one by one.",
+        "The check is for collisions, which a counter does not have, and does not hide the order.",
+        ""
+      ],
+      "takeaway": "Counters are unique but guessable: shuffle first, then encode."
+    },
+    {
+      "id": "sd.url-shortening-ids.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "In base62, `200000` is written `Q1O`. About how many different codes can you make with one more character, compared with 3 characters?",
+      "options": [
+        "62 extra codes",
+        "62 times as many",
+        "2 times as many",
+        "A third more codes"
+      ],
+      "answer": 1,
+      "explanation": "Each position can hold any of 62 characters. Adding a position means every existing code can be followed by 62 different characters. This is why codes stay so short: 7 characters already give trillions.",
+      "wrongNotes": [
+        "The choices multiply rather than add, because each old code gets 62 new endings.",
+        "",
+        "Doubling is what one more binary digit gives; a base62 character has 62 values.",
+        "This compares the code lengths, 4 and 3, instead of the number of combinations."
+      ],
+      "takeaway": "Each extra character multiplies the choices by 62."
+    }
+  ]
+}

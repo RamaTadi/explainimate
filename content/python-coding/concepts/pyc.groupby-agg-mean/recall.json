@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: show the average **and** how many grades it is based on, and keep only students with **at least 2** grades.",
+      "answer": "Compute both numbers in one `agg` call, then filter:\n\n```python\nstats = grades.groupby(\"name\", as_index=False).agg(\n    mean_grade=(\"grade\", \"mean\"),\n    tests=(\"grade\", \"count\"),\n)\nprint(stats[stats[\"tests\"] >= 2])\n# Ana, mean_grade 90.0, tests 3\n```\n\nEach `new_name=(\"column\", \"function\")` creates one result column.\n\n`\"count\"` counts only grades that are present, so Ben has 1, not 2. `\"size\"` would count rows, including the missing one, and Ben would wrongly pass the filter. Filtering after the grouping is what `HAVING` does in SQL."
+    }
+  ]
+}

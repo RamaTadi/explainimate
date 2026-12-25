@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.alb-vs-nlb",
+  "questions": [
+    {
+      "id": "aws.alb-vs-nlb.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the core difference between an Application Load Balancer (ALB) and a Network Load Balancer (NLB)?",
+      "options": [
+        "An ALB balances across zones; an NLB stays in one zone",
+        "An ALB runs your application; an NLB runs your network",
+        "An ALB reads HTTP requests; an NLB sees IPs and ports",
+        "An ALB handles security; an NLB handles ordinary traffic"
+      ],
+      "answer": 2,
+      "explanation": "The ALB works at layer 7, the application layer, so it understands the path, host and headers of a web request. The NLB works at layer 4, the transport layer, so it sees addresses and ports but never the contents. Every other difference follows from how much each one reads.",
+      "wrongNotes": [
+        "The word 'network' may suggest a smaller scope, but the two differ in what they read, not in zone support.",
+        "The names mislead here: neither runs your code, and both only forward traffic to servers.",
+        "",
+        "Passing traffic through security appliances is the job of a Gateway Load Balancer."
+      ],
+      "takeaway": "An ALB opens the letter and reads it; an NLB looks only at the address on the envelope."
+    },
+    {
+      "id": "aws.alb-vs-nlb.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "One domain must send `/api/*` to API servers and `/img/*` to image servers. Which load balancer can do this, and why?",
+      "options": [
+        "An ALB, because it can read the path of each request",
+        "An NLB, because it forwards connections with less delay",
+        "An NLB, because each path can be given its own port",
+        "A GLB, because it can sit in front of several fleets"
+      ],
+      "answer": 0,
+      "explanation": "Routing by path requires reading the HTTP request, and only the ALB does that. You attach rules to it, such as one for `/api/*` and one for `/img/*`. An NLB would forward the whole connection without ever seeing the path.",
+      "wrongNotes": [
+        "",
+        "An NLB is fast precisely because it does not look inside, so it never sees the path.",
+        "Paths live inside the HTTP request and do not map to ports, which are all an NLB sees.",
+        "A GLB passes traffic through firewalls and similar appliances; it does not route web paths."
+      ],
+      "takeaway": "To route on something, you must be able to read it: path rules need an ALB."
+    },
+    {
+      "id": "aws.alb-vs-nlb.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A partner's firewall only allows traffic to IP addresses on a fixed list. Your service speaks a custom TCP protocol, not HTTP. What should you put in front of it?",
+      "options": [
+        "An ALB with a host-name rule for the partner",
+        "An ALB with an HTTPS redirect switched on",
+        "A GLB with the partner's firewall behind it",
+        "An NLB with a static IP address"
+      ],
+      "answer": 3,
+      "explanation": "An NLB forwards raw TCP or UDP connections unchanged, so it does not matter that the protocol is custom. It can also have a fixed IP address, which the partner can add to the allow-list. An ALB understands only web requests, so it fails on the protocol alone.",
+      "wrongNotes": [
+        "Host rules read HTTP requests, and this service does not speak HTTP.",
+        "A redirect is an HTTP feature, so it does nothing for custom TCP and gives no fixed IP.",
+        "A GLB is for inspecting traffic with your own appliances, not for serving partners.",
+        ""
+      ],
+      "takeaway": "Not HTTP, or needs a fixed IP? Think NLB."
+    }
+  ]
+}

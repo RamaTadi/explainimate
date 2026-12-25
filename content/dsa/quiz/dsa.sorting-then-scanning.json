@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.sorting-then-scanning",
+  "questions": [
+    {
+      "id": "dsa.sorting-then-scanning.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Why does sorting a list make it easy to find duplicates in one pass?",
+      "options": [
+        "Equal values are removed while the list is sorted",
+        "Equal values are all moved to the end of the list",
+        "Equal values get the same index in the sorted list",
+        "Equal values end up right next to each other"
+      ],
+      "answer": 3,
+      "explanation": "In sorted order nothing can stand between two equal values. So each item needs comparing only with the one before it. That replaces about n²/2 pair checks with n - 1 neighbour checks.",
+      "wrongNotes": [
+        "Sorting keeps every item; it only changes their order.",
+        "Each value goes to its own sorted place, wherever that is.",
+        "Every item has its own index; equal ones have neighbouring indexes.",
+        ""
+      ],
+      "takeaway": "Sort first, and questions about pairs become questions about neighbours."
+    },
+    {
+      "id": "dsa.sorting-then-scanning.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "To find duplicates you can sort and scan, or use a hash set. When is sort-and-scan the better choice?",
+      "options": [
+        "When you want the fastest average time on a huge list",
+        "When there is little spare memory and order may change",
+        "When the list has to stay in its original order",
+        "When the items arrive one by one and need instant answers"
+      ],
+      "answer": 1,
+      "explanation": "A hash set is faster, but it stores up to n values. Sorting needs no set, at the price of O(n log n) time and a changed order. So it suits tight memory when the original order does not matter.",
+      "wrongNotes": [
+        "The hash set wins here: O(n) on average against O(n log n).",
+        "",
+        "Sorting reorders the data; a hash set leaves it alone.",
+        "Sorting needs all the items first; a set can check each one as it arrives."
+      ],
+      "takeaway": "A set spends memory to save time; sorting spends time to save memory."
+    },
+    {
+      "id": "dsa.sorting-then-scanning.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A function sorts the caller's list in place and scans it for duplicates. The answer is right, but another part of the program now misbehaves. What is the likely cause?",
+      "options": [
+        "The caller's duplicates were removed by the scan",
+        "The scan is O(n²), so the rest runs out of time",
+        "The caller's list was reordered; sort a copy instead",
+        "The sort was not stable, so values were lost"
+      ],
+      "answer": 2,
+      "explanation": "Sorting in place changes the very list the caller is still using. If other code relied on the original order, it now breaks. `sorted(a)` returns a new list and leaves the original as it was.",
+      "wrongNotes": [
+        "The scan only reads and compares neighbours; it deletes nothing.",
+        "Comparing neighbours takes n - 1 steps; sorting costs O(n log n).",
+        "",
+        "An unstable sort may reorder ties, but it never loses values."
+      ],
+      "takeaway": "Sorting someone else's list rearranges their desk: work on a copy."
+    }
+  ]
+}

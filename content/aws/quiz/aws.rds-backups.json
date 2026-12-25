@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.rds-backups",
+  "questions": [
+    {
+      "id": "aws.rds-backups.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A bad deploy deletes half of a table. The database has a Multi-AZ standby. Why doesn't the standby help?",
+      "options": [
+        "It copies data only once every day",
+        "It holds only the table names, not rows",
+        "It copied the delete almost at once",
+        "It is locked until the zone has failed"
+      ],
+      "answer": 2,
+      "explanation": "A standby is always identical to the primary, mistakes included. It protects against a failed machine or zone. To undo a mistake you need a copy from before it happened, which is a backup.",
+      "wrongNotes": [
+        "That describes snapshots; a standby copies every change as it happens.",
+        "The standby is a complete copy of the database.",
+        "",
+        "Even if you could open it, the rows would already be gone there too."
+      ],
+      "takeaway": "A standby mirrors your mistakes; a backup remembers life before them."
+    },
+    {
+      "id": "aws.rds-backups.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "RDS has a daily snapshot from 03:00 and has saved the transaction log since then. You restore to 14:32:09. How is that state built?",
+      "options": [
+        "It takes a snapshot at 14:32:09 and undoes the later changes",
+        "It loads the 03:00 snapshot and replays the log to 14:32:09",
+        "It loads the 03:00 snapshot, so the changes after it are lost",
+        "It replays the log alone, back to the day it was created"
+      ],
+      "answer": 1,
+      "explanation": "The snapshot gives a full starting point, and the transaction log is a record of every change after it. Replaying the log up to the chosen second rebuilds the data at that moment. This is a point-in-time restore.",
+      "wrongNotes": [
+        "Snapshots cannot be taken in the past; RDS moves forward from an older one.",
+        "",
+        "The log exists precisely to bring back the changes since the snapshot.",
+        "The log is only the changes since the snapshot, so it needs that starting point."
+      ],
+      "takeaway": "Snapshot plus log is a saved game plus every move since."
+    },
+    {
+      "id": "aws.rds-backups.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You restored a production RDS database to a time before a mistake, but the app still shows the damaged data. What did you forget?",
+      "options": [
+        "To delete the old backups so that the restore could finish",
+        "To wait until the restore had overwritten the old database",
+        "To take a manual snapshot, which a restore always requires",
+        "To point the app at the new instance the restore created"
+      ],
+      "answer": 3,
+      "explanation": "A restore always creates a new instance with a new endpoint and leaves the old one untouched. You must switch the app to the new one, or copy the missing rows back. Plan this step before you need it.",
+      "wrongNotes": [
+        "Restores do not wait for old backups to be removed.",
+        "A restore never overwrites the running database.",
+        "A point-in-time restore uses automated backups and needs no manual snapshot.",
+        ""
+      ],
+      "takeaway": "A restore builds a new house; you still have to move in."
+    }
+  ]
+}

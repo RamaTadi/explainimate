@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "zero-for-empty-days",
+      "prompt": "`orders(id, amount, ordered_on)` has orders on 5 and 7 January only. A daily report for 5 to 8 January must show every day, with 0 for days without orders. Why does `GROUP BY ordered_on` not do this, and what query does? Why should the order count use `COUNT(o.id)` rather than `COUNT(*)`?",
+      "answer": "GROUP BY can only make groups from rows that exist; 6 and 8 January have no order rows, so they produce no groups and are silently missing. Fix: generate every day first (a date spine) and LEFT JOIN the orders to it: `WITH days AS (SELECT generate_series(DATE '2026-01-05', DATE '2026-01-08', INTERVAL '1 day')::date AS day) SELECT d.day, COALESCE(SUM(o.amount), 0) AS sales, COUNT(o.id) AS orders FROM days AS d LEFT JOIN orders AS o ON o.ordered_on = d.day GROUP BY d.day ORDER BY d.day;` The calendar is the left table, so the LEFT JOIN keeps every day; a day with no matching order gets one row whose order columns are NULL. SUM over only NULLs is NULL, so COALESCE turns it into 0. COUNT(*) counts rows, and the empty day still has that one joined row, so it would wrongly show 1; COUNT(o.id) skips NULLs and gives 0. Any filter on the orders (for example status = 'paid') belongs in the ON clause, because a WHERE on order columns would remove the NULL rows and lose the empty days again."
+    }
+  ]
+}

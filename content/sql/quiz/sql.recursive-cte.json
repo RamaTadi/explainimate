@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.recursive-cte",
+  "questions": [
+    {
+      "id": "sql.recursive-cte.mcq1",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "In a `WITH RECURSIVE` query on an org chart, what does each round of the recursive part join to `employees`?",
+      "options": [
+        "Only the starting rows from the anchor",
+        "All rows found in every round so far",
+        "All the rows of `employees`, each time",
+        "Only the rows found in the previous round"
+      ],
+      "answer": 3,
+      "explanation": "Each round takes the people just found and looks for their direct reports, going one level deeper. Those new rows become the input for the next round. All rounds are stacked together to form the result.",
+      "wrongNotes": [
+        "Joining to the anchor every time would keep finding the same first level.",
+        "It is easy to assume this, but old rows would find their reports again and again.",
+        "That would pair people regardless of level; the CTE's name stands for the last round's rows.",
+        ""
+      ],
+      "takeaway": "Each round asks only the newest people: \"who reports to you?\""
+    },
+    {
+      "id": "sql.recursive-cte.mcq2",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What makes a recursive CTE stop?",
+      "options": [
+        "Reaching the last row of the table",
+        "A round that finds no new rows",
+        "Running as many rounds as there are rows",
+        "Finding a row whose parent is NULL"
+      ],
+      "answer": 1,
+      "explanation": "Each round looks for children of the previous round's rows. At the bottom of the tree nobody has children, so a round comes back empty. With no rows to start from, there is nothing left to do and the recursion ends.",
+      "wrongNotes": [
+        "The rounds follow links between rows, not the position of rows in the table.",
+        "",
+        "The number of rounds depends on the depth of the hierarchy, not on the table size.",
+        "That is usually where the anchor starts, at the top, not where the rounds end."
+      ],
+      "takeaway": "Recursion ends when a round comes back empty-handed."
+    },
+    {
+      "id": "sql.recursive-cte.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A recursive CTE over `manager_id` never finishes. What is the most likely cause in the data?",
+      "options": [
+        "Two people share one and the same manager",
+        "The top boss has a NULL in `manager_id`",
+        "Two people are listed as each other's manager",
+        "One person has nobody at all reporting to them"
+      ],
+      "answer": 2,
+      "explanation": "The rounds stop only when no new rows are found. If A manages B and B manages A, each round finds the other one again, forever. A limit such as `WHERE org.level < 20` protects against such loops.",
+      "wrongNotes": [
+        "This is normal: one round simply finds both of them.",
+        "This is the usual starting row for the anchor, and it causes no loop.",
+        "",
+        "Such a person ends a branch, which helps the recursion stop."
+      ],
+      "takeaway": "A loop in the data is a loop in the query, so set a depth limit."
+    },
+    {
+      "id": "sql.recursive-cte.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want everyone below Ana in the org chart, at any depth, but not people elsewhere. Which part of the recursive CTE do you change?",
+      "options": [
+        "The anchor, so it starts from Ana's row",
+        "The recursive part, so it joins on Ana's name",
+        "The `UNION ALL`, so it keeps only Ana's rows",
+        "The final `SELECT`, so it keeps level 2 only"
+      ],
+      "answer": 0,
+      "explanation": "The anchor gives the starting rows, and every later round grows from them. Starting at Ana means the rounds reach only her reports, their reports and so on. The recursive part stays the same.",
+      "wrongNotes": [
+        "",
+        "The recursive part must work for every manager it reaches, not just for Ana.",
+        "UNION ALL just stacks the rounds; it does not choose people.",
+        "This cuts the result to one level instead of following Ana's whole branch."
+      ],
+      "takeaway": "The anchor picks the root of the tree; the rounds grow the branches below it."
+    }
+  ]
+}

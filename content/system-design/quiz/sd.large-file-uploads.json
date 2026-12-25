@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.large-file-uploads",
+  "questions": [
+    {
+      "id": "sd.large-file-uploads.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why give the client a presigned URL instead of letting it send a 5 GB video through your API server?",
+      "options": [
+        "The file gets compressed by the link, so it is smaller",
+        "The file goes straight to storage and skips your server",
+        "The file becomes public, so anyone can upload to it",
+        "The file is held by your server until storage is ready"
+      ],
+      "answer": 1,
+      "explanation": "The API server would spend minutes just passing gigabytes along. A presigned URL is a short-lived signed link that lets the client upload one specific file directly to object storage. Your server handles only the tiny request for the link.",
+      "wrongNotes": [
+        "The link only grants permission; it does nothing to the file.",
+        "",
+        "The link is limited to one file and a short time, to keep access tight.",
+        "That is the design being avoided, where your server sits in the middle of the transfer."
+      ],
+      "takeaway": "Hand out a ticket, not a ride through your server."
+    },
+    {
+      "id": "sd.large-file-uploads.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A video is uploaded as 10 parts using a multipart upload. Part 7 fails because of a network drop. What must the client do?",
+      "options": [
+        "Send part 7 again, then finish the upload",
+        "Start again from part 1, as one part is missing",
+        "Send parts 7 to 10 again, as they come in order",
+        "Finish the upload, as storage fills the gap itself"
+      ],
+      "answer": 0,
+      "explanation": "Storage remembers which parts have arrived. Each part is its own small upload, so only the failed one is repeated. When all parts are there, a final \"complete\" call joins them into one file.",
+      "wrongNotes": [
+        "",
+        "That is the weakness of a single-request upload, which splitting into parts removes.",
+        "Parts are uploaded separately and in parallel, so parts 8 to 10 don't depend on part 7.",
+        "Storage doesn't have those bytes, so only the client can supply them."
+      ],
+      "takeaway": "Lose a part, resend a part."
+    },
+    {
+      "id": "sd.large-file-uploads.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "To make direct uploads work, a developer puts the storage service's secret keys in the mobile app. What is the right fix?",
+      "options": [
+        "The app keeps the keys but encrypts them first",
+        "The server emails the keys to users when they sign up",
+        "The server keeps the keys and signs a short-lived URL",
+        "The app sends the file to the server, along with the keys"
+      ],
+      "answer": 2,
+      "explanation": "Anything inside the app can be extracted, and those keys open the whole storage. The server can check the user and then sign a link that permits one upload for a few minutes. The app gets just enough access and never sees the keys.",
+      "wrongNotes": [
+        "The app must be able to decrypt them to use them, so a determined person can get them too.",
+        "This still puts powerful, long-lived keys in the hands of every user.",
+        "",
+        "The keys are still in the app, and the server is again streaming huge files."
+      ],
+      "takeaway": "Keep the master key; lend out a ticket that expires."
+    },
+    {
+      "id": "sd.large-file-uploads.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "All the parts of a video have been uploaded, but the video never appears and storage costs keep growing. Which step was probably missed?",
+      "options": [
+        "The presigned URL that lets each part be uploaded",
+        "The retry that sends every part a second time for safety",
+        "The step where your API server downloads the file",
+        "The \"complete\" call that joins the parts into one file"
+      ],
+      "answer": 3,
+      "explanation": "Uploaded parts are just separate pieces until the client says the upload is complete. Only then does storage join them and tell your server that the file is ready. Abandoned parts still take up space, so unfinished uploads should be cleaned up.",
+      "wrongNotes": [
+        "The parts did arrive, so the upload permission must have worked.",
+        "Only failed parts need a retry; sending all of them again would just waste data.",
+        "Your server doesn't need to handle the file for it to exist in storage.",
+        ""
+      ],
+      "takeaway": "Parts are only a pile of pieces until someone says \"complete\"."
+    }
+  ]
+}

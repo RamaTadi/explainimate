@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.stateless-conversation",
+  "questions": [
+    {
+      "id": "genai.stateless-conversation.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A user says \"Hi, I'm Ada.\" In the next call, the app sends only \"What's my name?\" to the model. What happens?",
+      "options": [
+        "The model says \"Ada\", as it saw the name a moment ago",
+        "The model says \"Ada\", as chatting updated its weights",
+        "The model cannot know the name, as this call lacks it",
+        "The model asks the provider for the earlier messages"
+      ],
+      "answer": 2,
+      "explanation": "Each call is stateless: the model reads its input, replies and keeps nothing. The name was not in the second call's input. The app must send the earlier messages again for the model to \"remember\".",
+      "wrongNotes": [
+        "Nothing is kept between calls, however recent the last one was.",
+        "The weights are fixed after training and do not change during a chat.",
+        "",
+        "The model has no hidden session store it can turn to; it reads only its input."
+      ],
+      "takeaway": "If it isn't in this call, the model never heard it."
+    },
+    {
+      "id": "genai.stateless-conversation.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A chatbot gets slower and more expensive the longer a conversation goes on. Why?",
+      "options": [
+        "Every call sends the whole history again as input tokens",
+        "The model's memory of the user grows inside its weights",
+        "The model re-reads its training data for each new message",
+        "The provider raises the token price for longer conversations"
+      ],
+      "answer": 0,
+      "explanation": "The app keeps the list of messages and re-sends all of it on every turn. Each call therefore has more input tokens than the last. You pay for and wait for the whole history each time.",
+      "wrongNotes": [
+        "",
+        "The weights never change while chatting, so nothing grows there.",
+        "Training data is not consulted when answering; only the input is read.",
+        "The price per token is the same; the number of tokens is what grows."
+      ],
+      "takeaway": "A chatbot doesn't remember; it re-reads everything, every time."
+    },
+    {
+      "id": "genai.stateless-conversation.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Where should a developer store the conversation so that a chatbot can continue it tomorrow?",
+      "options": [
+        "In the model, by asking it to remember the conversation",
+        "In the system prompt, shared by all users of the app",
+        "In the model's weights, by keeping the connection open overnight",
+        "In the app's own database, kept separately for each user"
+      ],
+      "answer": 3,
+      "explanation": "The memory of a chatbot lives in the application. The app saves each user's message list and sends it again when the user returns. Keeping histories separate prevents one user's words from appearing in another's chat.",
+      "wrongNotes": [
+        "The model may say yes, but it keeps nothing once the call ends.",
+        "Sharing one history would leak one person's chat to everyone else.",
+        "An open connection does not change the weights or create any memory.",
+        ""
+      ],
+      "takeaway": "The app is the memory; the model is only the reader."
+    },
+    {
+      "id": "genai.stateless-conversation.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A long chat is about to exceed the model's context window. What is the sensible way to continue?",
+      "options": [
+        "Send only the newest message, as the model knows the rest",
+        "Shorten the history, for example by summarising older turns",
+        "Keep sending everything, as the window grows with the chat",
+        "Start a second model that reads the part that does not fit"
+      ],
+      "answer": 1,
+      "explanation": "The context window caps how many tokens fit in one call. Since the history is re-sent every time, it must fit too. Trimming, summarising or retrieving only relevant old turns keeps the important parts within the limit.",
+      "wrongNotes": [
+        "The model kept nothing, so all earlier context would be lost.",
+        "",
+        "The window is a fixed limit on how much the model can read at once.",
+        "The model writing the reply still would not see that part, unless a shorter version is sent to it."
+      ],
+      "takeaway": "When the history outgrows the window, compress it; don't drop it blindly."
+    }
+  ]
+}

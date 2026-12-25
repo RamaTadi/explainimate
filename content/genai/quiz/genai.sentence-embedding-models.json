@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.sentence-embedding-models",
+  "questions": [
+    {
+      "id": "genai.sentence-embedding-models.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does \"1536 dimensions\" mean for a text embedding model?",
+      "options": [
+        "Every text may contain at most 1536 tokens",
+        "Every word in the text gets its own 1536-word definition",
+        "Every text becomes a list of 1536 numbers",
+        "Every text is compared with 1536 stored documents"
+      ],
+      "answer": 2,
+      "explanation": "The dimension is the length of the output vector. It is fixed by the model, so three words and a full paragraph both give 1536 numbers. That fixed size is what makes any two texts comparable.",
+      "wrongNotes": [
+        "Maximum input length is a separate limit; dimension is the size of the output.",
+        "No definitions are produced; the output is one vector of numbers for the whole text.",
+        "",
+        "How many documents are searched depends on your data, not on the model's dimension."
+      ],
+      "takeaway": "Dimension is the size of the output vector, not of the input text."
+    },
+    {
+      "id": "genai.sentence-embedding-models.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An embedding model has produced one vector per token for the sentence \"a budget trip to Rome\". How does it usually get a single vector for the sentence?",
+      "options": [
+        "It pools them into one, for example by averaging them",
+        "It keeps the vector of the longest word and drops the others",
+        "It joins them end to end into one very long vector",
+        "It asks a chat model for a summary and embeds that instead"
+      ],
+      "answer": 0,
+      "explanation": "Averaging the token vectors number by number gives one vector of the same size. Each token vector already reflects its context, so the average captures the sentence as a whole. Some models use one special summary token instead.",
+      "wrongNotes": [
+        "",
+        "Word length does not show importance, and dropping vectors would lose most of the meaning.",
+        "The size would then depend on the text length, and texts could no longer be compared.",
+        "Pooling is simple arithmetic inside the model, with no text generation."
+      ],
+      "takeaway": "Many token vectors in, one pooled vector out."
+    },
+    {
+      "id": "genai.sentence-embedding-models.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You need to find which of 10,000 articles best match a user's query. Why pick an embedding model over a chat model for the matching?",
+      "options": [
+        "It writes shorter answers, so users can read the results faster",
+        "It has read all 10,000 articles during its training",
+        "It needs no tokens, so articles of any length are free to embed",
+        "It gives comparable vectors, cheaply and without writing text"
+      ],
+      "answer": 3,
+      "explanation": "An embedding model turns a text into one vector in a single pass. Article vectors can be stored once and compared with each query's vector. A chat model generates text token by token, which is a poor fit for comparing thousands of items.",
+      "wrongNotes": [
+        "An embedding model writes no text at all.",
+        "It does not need to have seen them; it can embed new text in one pass.",
+        "It also splits text into tokens and has a maximum input length.",
+        ""
+      ],
+      "takeaway": "Chat models write; embedding models place text on a map."
+    },
+    {
+      "id": "genai.sentence-embedding-models.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "How does an embedding model learn that \"cheap flights to Rome\" belongs near a paragraph about a budget trip to Rome?",
+      "options": [
+        "It is given a dictionary that lists all synonyms by hand",
+        "It is trained to pull matching text pairs together",
+        "It counts how many letters the two texts have in common",
+        "It is trained to predict the length of the matching text"
+      ],
+      "answer": 1,
+      "explanation": "Training uses pairs that belong together, such as a question and its answer. The model is adjusted so that their vectors move closer while unrelated texts move apart. After many pairs, texts with similar meaning end up near each other.",
+      "wrongNotes": [
+        "No list is supplied; closeness is learned from many examples of pairs.",
+        "",
+        "Meaning is not spelling, and texts with few shared letters can still match.",
+        "Length says nothing about meaning and is not the training goal."
+      ],
+      "takeaway": "Pull pairs together, push strangers apart."
+    }
+  ]
+}

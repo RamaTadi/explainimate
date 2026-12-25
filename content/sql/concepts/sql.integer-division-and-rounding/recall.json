@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "share-is-zero",
+      "prompt": "A report computes the share of large orders as `large_count / total_count` and shows 0 when 3 of 4 orders are large. Why, and how do you fix it to show 75.0? Then give the results of ROUND(2.5), ROUND(-2.5), CEIL(-2.1) and FLOOR(-2.1) in PostgreSQL.",
+      "answer": "Both counts are integers, and an integer divided by an integer gives an integer with the fraction thrown away (truncated toward zero), so 3 / 4 is 0, silently. Make one side a decimal so the division keeps its fraction: 100.0 * large_count / total_count, or CAST(large_count AS NUMERIC) / total_count. NUMERIC stores digits exactly, then ROUND(100.0 * 3 / 4, 1) gives 75.0 for display. ROUND(2.5) is 3 and ROUND(-2.5) is -3, because for NUMERIC values PostgreSQL rounds ties (values exactly halfway) away from zero. CEIL always rounds up to the larger whole number, so CEIL(-2.1) is -2; FLOOR always rounds down to the smaller one, so FLOOR(-2.1) is -3."
+    }
+  ]
+}

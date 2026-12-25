@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.pagination",
+  "questions": [
+    {
+      "id": "sd.pagination.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A newest-first feed shows posts 10, 9 and 8 for `limit=3&offset=0`. Post 11 is then published. What does `limit=3&offset=3` return?",
+      "options": [
+        "Posts 7, 6 and 5",
+        "Posts 11, 10 and 9",
+        "Posts 8, 7 and 6",
+        "Posts 9, 8 and 7"
+      ],
+      "answer": 2,
+      "explanation": "An offset counts positions, not posts. The list is now 11, 10, 9, 8, 7, 6, so skipping three lands on post 8. The reader sees post 8 twice.",
+      "wrongNotes": [
+        "This would be right if nothing had changed, but post 11 pushed every post down one place.",
+        "These are the three posts that the offset now skips.",
+        "",
+        "One new post shifts the list by one place, not two."
+      ],
+      "takeaway": "Offsets count places in line, and the line moves when someone joins at the front."
+    },
+    {
+      "id": "sd.pagination.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why does cursor pagination not repeat or skip items when new posts are added at the top?",
+      "options": [
+        "It locks the feed so that no posts can be added",
+        "It continues after the last item seen, not from a position",
+        "It downloads the entire feed when it is first opened",
+        "It removes repeated posts before showing the page"
+      ],
+      "answer": 1,
+      "explanation": "The cursor is a bookmark that names the last item, such as \"after post 8\". The next request asks for items older than that one. New posts at the top do not change what comes after post 8.",
+      "wrongNotes": [
+        "Nothing is locked; new posts simply appear above the bookmark.",
+        "",
+        "That is what pagination avoids; it fetches a few items at a time.",
+        "There are no repeats to remove, because the query starts at the right place."
+      ],
+      "takeaway": "An offset says \"skip 3\"; a cursor says \"carry on after this one\"."
+    },
+    {
+      "id": "sd.pagination.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A back-office page lists 200 products that rarely change. Staff want numbered pages and need to jump straight to page 7. Which method fits?",
+      "options": [
+        "Cursor, as it is always better than using an offset",
+        "Cursor, as offsets are too slow for any real list",
+        "Neither, as jumping needs the full list each time",
+        "Offset, as it can jump and the list is small and stable"
+      ],
+      "answer": 3,
+      "explanation": "Offset pagination works out where page 7 starts by counting, so it can jump to it. Its weak points are changing lists and very deep pages, and neither applies here. A cursor suits a busy feed or endless scrolling.",
+      "wrongNotes": [
+        "A cursor only moves page by page, so it cannot jump straight to page 7.",
+        "Offsets get slow when very deep, and 200 rows are not deep.",
+        "An offset jumps with simple arithmetic: skip six pages, then take one.",
+        ""
+      ],
+      "takeaway": "Use a cursor for busy feeds; an offset for small, steady lists with page numbers."
+    },
+    {
+      "id": "sd.pagination.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A log viewer uses `LIMIT 20 OFFSET 2000000` and is very slow, although it shows only 20 rows. Why?",
+      "options": [
+        "The database must walk past all of the skipped rows",
+        "The database sends all the skipped rows to the browser",
+        "The limit is too small, so many requests are needed",
+        "The rows have changed, so the page is built again"
+      ],
+      "answer": 0,
+      "explanation": "An offset says how many rows to skip, and the database has to step over each of them to count. The deeper the page, the longer it takes. A cursor with an index jumps straight to the bookmark, so deep pages are as fast as the first.",
+      "wrongNotes": [
+        "",
+        "Only 20 rows are sent; the time is lost inside the database.",
+        "This single request is slow already, because of its large offset.",
+        "Changing rows can cause repeats or gaps, but they are not the reason for the slowness."
+      ],
+      "takeaway": "With an offset you pay for every row you skip; a cursor jumps right there."
+    }
+  ]
+}

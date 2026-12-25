@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.partitioning",
+  "questions": [
+    {
+      "id": "sql.partitioning.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "`orders` is partitioned by month on `ordered_on`. Which query benefits most from partition pruning (skipping partitions that cannot match)?",
+      "options": [
+        "All orders placed by customer 1",
+        "Total sales for February 2026",
+        "The largest order ever placed",
+        "The order with id 104"
+      ],
+      "answer": 1,
+      "explanation": "Only a filter on the partition key, here the date, tells the database which pieces could hold matches. For February it reads one partition and skips the rest. Other filters give no clue about the month.",
+      "wrongNotes": [
+        "A customer can order in any month, so every partition has to be searched.",
+        "",
+        "\"Ever\" covers every month, so no partition can be skipped.",
+        "The id says nothing about the month, so the database cannot rule out any partition."
+      ],
+      "takeaway": "Pruning works only if your filter names the partition key."
+    },
+    {
+      "id": "sql.partitioning.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the main difference between partitioning and sharding?",
+      "options": [
+        "Partitions are full copies; shards are smaller pieces",
+        "Partitions split columns; shards split rows",
+        "Partitions need new table names in queries; shards do not",
+        "Partitions share one server; shards are on several servers"
+      ],
+      "answer": 3,
+      "explanation": "Partitioning splits a big table into pieces that all stay on one server, under one table name. Sharding spreads the rows over several servers. So partitioning helps date-range queries and clean-up, but it does not add machines.",
+      "wrongNotes": [
+        "Full copies are replication; a partition holds only its own slice of the rows.",
+        "Partitioning by date splits rows too: each piece holds a range of rows.",
+        "You keep using the single table name, and the database finds the right partition.",
+        ""
+      ],
+      "takeaway": "Partitioning is drawers in one cabinet; sharding is several cabinets in different rooms."
+    },
+    {
+      "id": "sql.partitioning.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Orders are partitioned by month, and you must remove all of January 2024. Why is dropping that partition better than `DELETE ... WHERE`?",
+      "options": [
+        "It removes the whole piece in one step, not row by row",
+        "It keeps the rows in a backup, so they can be restored",
+        "It lets the database reuse January for new orders",
+        "It deletes only the index, which is quicker"
+      ],
+      "answer": 0,
+      "explanation": "Each partition is its own physical table. Dropping it throws the whole piece away in one quick step, while DELETE has to find and remove every row one at a time.",
+      "wrongNotes": [
+        "",
+        "Dropping a table really removes it; a backup has to be made separately.",
+        "New rows are routed by date; dropping an old month does not change where they go.",
+        "The partition holds the rows themselves, and dropping it removes those rows."
+      ],
+      "takeaway": "Old data in its own drawer? Take out the drawer, don't empty it piece by piece."
+    }
+  ]
+}

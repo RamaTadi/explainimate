@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-temperature-does",
+      "prompt": "What does the temperature setting do to an LLM's output, mechanically? Compare temperature 0 and temperature 1, and say whether temperature 0 guarantees identical output.",
+      "answer": "At each step the model produces logits (raw scores) for every token; softmax turns them into probabilities, and a token is sampled. Temperature T divides the logits before softmax: p = softmax(logits / T). With T below 1 the gaps between logits are stretched, so the top token's probability grows (logits 3, 2, 1, 0.5 give the top token 0.63 at T = 1 but 0.86 at T = 0.5); as T approaches 0, all the probability goes to the top token and sampling behaves like greedy decoding, so output is predictable and focused. With T above 1 the gaps shrink and the distribution flattens (0.44 for the top token at T = 2), so less likely tokens are sampled more often: more varied, more 'creative', but also more likely to wander or make mistakes. Temperature 1 leaves the model's own probabilities unchanged. Temperature changes randomness, not knowledge: a high temperature does not make the model know more. Use low temperature for extraction, classification, code and factual answers, and higher for brainstorming or creative writing. Temperature 0 makes output nearly repeatable but does not strictly guarantee it: tiny numerical differences on the serving hardware (for example from how requests are batched) can flip a near-tie between two tokens, after which the rest of the reply diverges."
+    }
+  ]
+}

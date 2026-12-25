@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.rds-read-replica",
+  "questions": [
+    {
+      "id": "aws.rds-read-replica.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A user saves a new name, reloads the page at once and sees the old name. The reload read from a read replica. What happened?",
+      "options": [
+        "The save failed, so the name was never stored",
+        "The replica refused to show a changed row",
+        "The replica had not received the change yet",
+        "The primary waits for a reload before saving"
+      ],
+      "answer": 2,
+      "explanation": "Replication to a read replica is asynchronous: the primary commits and answers first, then ships the change. For a short time the replica still has the old value. This delay is called replica lag.",
+      "wrongNotes": [
+        "The primary stored it; the replica was just a moment behind.",
+        "Replicas show whatever they have; they do not block changed rows.",
+        "",
+        "The primary commits straight away, without waiting for anyone."
+      ],
+      "takeaway": "A replica is always reading yesterday's news, even if yesterday was 50 ms ago."
+    },
+    {
+      "id": "aws.rds-read-replica.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which query is the safest one to send to a read replica?",
+      "options": [
+        "The product list on the shop's home page",
+        "The balance shown right after a payment",
+        "The update that lowers an item's stock",
+        "The profile page just after an edit"
+      ],
+      "answer": 0,
+      "explanation": "Replicas can be slightly behind, so they suit reads that can be a little stale, such as product lists and search results. Reads of a user's own recent changes should come from the primary.",
+      "wrongNotes": [
+        "",
+        "The user expects to see their own fresh change, which a replica may not have yet.",
+        "Replicas are read-only, so writes must go to the primary.",
+        "This is the classic case where lag shows the old value."
+      ],
+      "takeaway": "Browse from the replica; check your own changes on the primary."
+    },
+    {
+      "id": "aws.rds-read-replica.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "How does a read replica differ from a Multi-AZ standby?",
+      "options": [
+        "It takes over automatically; a standby is promoted by hand",
+        "It is always in sync; a standby is a little behind the primary",
+        "It accepts writes from apps; a standby accepts only read queries",
+        "It serves reads and may lag; a standby only waits, in sync"
+      ],
+      "answer": 3,
+      "explanation": "A read replica is copied asynchronously, has its own endpoint and answers queries, so it is for read scaling. A Multi-AZ standby is copied synchronously and takes over on failure, so it is for availability. Many systems use both.",
+      "wrongNotes": [
+        "This is reversed: failover to a standby is automatic, and you promote a replica yourself.",
+        "This is reversed: the standby is synchronous and the replica is asynchronous.",
+        "A replica is read-only, and this standby answers no queries.",
+        ""
+      ],
+      "takeaway": "Replicas share the reading; a standby waits for disaster."
+    },
+    {
+      "id": "aws.rds-read-replica.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A primary database is destroyed and the team promotes its read replica. A few of the newest orders are missing. Why?",
+      "options": [
+        "They were removed when the replica became writable",
+        "They were committed before being copied to the replica",
+        "They were stored in the replica's read-only section",
+        "They were rejected, since replicas accept only updates"
+      ],
+      "answer": 1,
+      "explanation": "With asynchronous copying, the primary confirms a write before the replica has it. If the primary is lost at that moment, the last changes exist nowhere else. A synchronous standby avoids this loss.",
+      "wrongNotes": [
+        "Promotion deletes nothing; those orders had never arrived.",
+        "",
+        "A replica has no such section; it is one full copy.",
+        "Replicas replay every kind of change that the primary sends."
+      ],
+      "takeaway": "Asynchronous copies can always miss the last few pages."
+    }
+  ]
+}

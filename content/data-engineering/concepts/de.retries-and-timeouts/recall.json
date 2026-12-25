@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "retries-safe",
+      "prompt": "How should a pipeline retry a failing call, what do timeouts, backoff and jitter each do, and when are retries dangerous?",
+      "answer": "Retries are for transient errors such as network blips, busy services or restarts, which often succeed a moment later. Each attempt needs a timeout, the longest you wait for a reply, so a hung call turns into an error instead of stalling the pipeline forever. Between attempts use exponential backoff: wait longer after each failure (for example 1, 2, 4 seconds) so a struggling service can recover instead of being hammered, and add jitter, a small random extra wait, so many clients that failed together don't retry in lockstep. Cap the number of attempts, then fail loudly and alert. Don't retry permanent errors (bad credentials, invalid data, missing table): they fail the same way every time and retrying hides the cause. The danger is retrying a write that is not idempotent. A timeout means the outcome is unknown, not that the write failed: the database may have saved the row and only the reply was lost, so a retry inserts it again and creates a duplicate. Make writes idempotent first, for example an upsert keyed on a unique id or an idempotency key, so a repeated attempt has no extra effect."
+    }
+  ]
+}

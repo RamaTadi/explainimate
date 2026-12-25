@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-rewrite-query",
+      "prompt": "Why would you rewrite the user's question before retrieval in a RAG system? Describe standalone rewriting, multi-query and HyDE, and the cost of doing it.",
+      "answer": "**Why:** retrieval embeds whatever text you give it, and the user's raw message is often a poor search query: a chat follow-up that only makes sense with history, a vague or multi-part question, or a question worded very differently from the documents that answer it.\n\n- **Standalone rewriting:** an LLM reads the chat history and rewrites the last message as a self-contained question. \"what about contractors?\" alone retrieves contractor *invoices*; rewritten as \"How many vacation days do contractors get?\" it retrieves the right policy.\n- **Multi-query:** an LLM writes several focused queries for one vague or multi-part question (e.g. laptop allowance for remote staff, shipping equipment home, laptop replacement). Each is searched, and the results are merged and de-duplicated (or fused by rank), so one bad phrasing can't sink retrieval.\n- **HyDE (Hypothetical Document Embeddings):** an LLM writes a short **fake answer**, and you embed that instead of the question. Questions and answers are phrased differently, so a question can sit far from its answer in embedding space; a fake answer is shaped like the real answer chunks and lands among them. Its facts may be wrong; it is used only to search and never shown to the user.\n\n**Cost:** each technique adds at least one LLM call before retrieval, so it adds latency and money, and a bad rewrite can drift from what the user meant. Measure retrieval quality (e.g. recall@k on real questions) with and without, and keep it only where it helps."
+    }
+  ]
+}

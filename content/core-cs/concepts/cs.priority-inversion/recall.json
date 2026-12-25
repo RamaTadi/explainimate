@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "priority-inversion",
+      "prompt": "What is priority inversion? Walk through the three-task scenario that causes it, explain why the delay can be unbounded, and describe how priority inheritance (and one other technique) solves it.",
+      "answer": "With a preemptive priority scheduler the highest-priority ready task always runs. Priority inversion is when a high-priority task is effectively made to wait for a lower-priority one. Scenario on one CPU: a low-priority task L takes a lock. A high-priority task H arrives, preempts L, and then needs the same lock, so H blocks until L releases it. That alone is expected and short, as long as L can finish its critical section. But now a medium-priority task M arrives that does not need the lock at all. M has higher priority than L, so it preempts L; L cannot run, so it cannot release the lock, so H keeps waiting. H is now waiting for M, a task of lower priority that has nothing to do with the lock: the priorities are inverted. The delay is unbounded because it lasts as long as M (or any number of medium-priority tasks) keeps running. Fix: priority inheritance. When H blocks on a lock held by L, L temporarily runs at H's priority, so M cannot preempt it; L finishes the critical section quickly, releases the lock, drops back to its own priority, and H runs. Another fix is the priority ceiling protocol: each lock is given the priority of the highest task that ever uses it, and any task holding it runs at that priority. Keeping critical sections short and not sharing locks between tasks of very different priorities also helps."
+    }
+  ]
+}

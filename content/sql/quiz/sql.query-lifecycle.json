@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.query-lifecycle",
+  "questions": [
+    {
+      "id": "sql.query-lifecycle.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You misspell a column: `SELECT nme FROM customers`. At which stage does the database stop?",
+      "options": [
+        "Parse, before any data is read",
+        "Plan, while comparing the costs",
+        "Execute, on reaching the first row",
+        "After execute, when rows are sent back"
+      ],
+      "answer": 0,
+      "explanation": "Parsing checks the grammar and also that the tables and columns exist. `nme` does not exist, so the query fails there. Planning and executing never start.",
+      "wrongNotes": [
+        "",
+        "The planner starts only once the query is known to be valid.",
+        "Names are checked up front, so the table is not read at all.",
+        "No rows are ever produced, because the query never gets past the first check."
+      ],
+      "takeaway": "Typos die at the door: parsing checks the words and names before any data is read."
+    },
+    {
+      "id": "sql.query-lifecycle.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "The same SQL text is fast on Monday and slow on Friday, after the table grew a lot. Which part of the process could have changed its choice?",
+      "options": [
+        "The parser, which reads the text of the query",
+        "The `SELECT` list, which decides how rows are found",
+        "The planner, which picks a way to get the rows",
+        "The logical order, which now runs `SELECT` first"
+      ],
+      "answer": 2,
+      "explanation": "SQL says what you want, not how to get it. The planner estimates the cost of each way from statistics, such as row counts, so new numbers can lead to a different plan. `EXPLAIN` shows the plan that was chosen.",
+      "wrongNotes": [
+        "The text is the same, so it is read the same way every time.",
+        "The list says what you want back, not how the database should find it.",
+        "",
+        "The logical order describes what a query means, and it does not change with data size."
+      ],
+      "takeaway": "Same SQL, different plan: the text says what, the planner decides how."
+    },
+    {
+      "id": "sql.query-lifecycle.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A plan reads:\n`Sort (name)`\n`  -> Seq Scan on customers (Filter: city = 'Pune')`\nWhat runs first?",
+      "options": [
+        "The sort, which then passes its rows down to the scan",
+        "The scan, which passes the filtered rows up to the sort",
+        "The filter, as a separate step before any row is read",
+        "Both together, on two separate copies of the table"
+      ],
+      "answer": 1,
+      "explanation": "The executor works the plan tree from the bottom up. The scan reads the rows and its filter keeps those in Pune; then the sort puts them in order. The top step produces the final result.",
+      "wrongNotes": [
+        "Plans print from the top, but they run from the inside out, and there is nothing to sort until rows are read.",
+        "",
+        "The filter tests rows as the scan reads them, so it cannot come before reading.",
+        "The sort has no table of its own; it works on the rows the scan gives it."
+      ],
+      "takeaway": "Read a plan from the bottom up: rows flow from the deepest step to the top."
+    }
+  ]
+}

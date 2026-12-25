@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.name-main",
+  "questions": [
+    {
+      "id": "py.name-main.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does `if __name__ == \"__main__\":` achieve?",
+      "options": [
+        "The block runs only when the file is imported",
+        "The block runs first, before the rest of the file",
+        "The block runs only if there is a `main()` function",
+        "The block runs only when the file is run directly"
+      ],
+      "answer": 3,
+      "explanation": "Python sets `__name__` in every file. In the file you run it is `\"__main__\"`, so the condition is true. In an imported file it is the module's name, so the block is skipped.",
+      "wrongNotes": [
+        "It is the other way round: on import, `__name__` is the module's own name.",
+        "The file still runs from top to bottom; the `if` changes no order.",
+        "The test looks at `__name__` only; having a `main()` function is just a habit.",
+        ""
+      ],
+      "takeaway": "Run me and I perform; import me and I just lend you my tools."
+    },
+    {
+      "id": "py.name-main.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`circle.py` contains the line `print(__name__)`. Another file, `app.py`, does `import circle`, and you run `python app.py`. What does that line print?",
+      "options": [
+        "`circle`",
+        "`__main__`",
+        "`app`",
+        "Nothing, as imported files do not run their prints"
+      ],
+      "answer": 0,
+      "explanation": "Each module has its own `__name__`. `app.py` was run directly, so its value is `\"__main__\"`. `circle.py` was imported, so its value is its own name, `\"circle\"`.",
+      "wrongNotes": [
+        "",
+        "That is the value in the file you run, `app.py`, not in the imported one.",
+        "`__name__` belongs to the file it is written in, not to the file that imports it.",
+        "Importing runs all the top-level code, so the print does happen."
+      ],
+      "takeaway": "Only the file you start is `__main__`; all others keep their own names."
+    },
+    {
+      "id": "py.name-main.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Every time a program does `import circle`, the text \"demo: 12.56\" appears. What is the cause and the fix?",
+      "options": [
+        "`area` prints its result; make it return the value instead",
+        "The module is imported too often; import it just once",
+        "`circle.py` prints at top level; move it under the `__name__` check",
+        "The whole module was imported; use `from circle import area`"
+      ],
+      "answer": 2,
+      "explanation": "Importing a module runs all of its top-level code, including a demo at the bottom. Under `if __name__ == \"__main__\":` that code is skipped on import, but still runs with `python circle.py`. Importers can still use `area`.",
+      "wrongNotes": [
+        "The function was not even called by the importer; the demo line at the bottom called it.",
+        "A module's code runs on its first import, so even a single import shows the text.",
+        "",
+        "That form also runs the entire file, so the demo would still print."
+      ],
+      "takeaway": "Import runs everything that is not behind the `__main__` door."
+    },
+    {
+      "id": "py.name-main.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Your file `report.py` defines `build()` and should also work as a script that builds a report at once. Other files import `build`. How should you arrange it?",
+      "options": [
+        "Both `def build()` and the call to it in the `__main__` block",
+        "`def build()` at top level, the call `build()` in the `__main__` block",
+        "Both at top level, so that every user gets a finished report",
+        "`def build()` in the `__main__` block, the call at top level"
+      ],
+      "answer": 1,
+      "explanation": "Definitions belong at the top level, so that they exist whether the file is run or imported. The action belongs in the block, so that it happens only when the file is started as a script.",
+      "wrongNotes": [
+        "Then the function would not exist at all when another file imports the module.",
+        "",
+        "Then each import would build a report as an unwanted surprise.",
+        "On import the block is skipped, so the top-level call would fail with a missing name."
+      ],
+      "takeaway": "Definitions outside, actions inside the `__main__` block."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.service-mesh-and-sidecar",
+  "questions": [
+    {
+      "id": "sd.service-mesh-and-sidecar.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a service mesh, what is a sidecar?",
+      "options": [
+        "A proxy beside each service instance that carries its traffic",
+        "A shared library that each service imports into its own code",
+        "One central proxy that every service in the system calls",
+        "A spare copy of a service that takes over when it crashes"
+      ],
+      "answer": 0,
+      "explanation": "A sidecar is a small program that forwards network traffic, deployed on the same machine as one service instance. Because all incoming and outgoing calls pass through it, it can add timeouts, retries, encryption and metrics while the service just makes a plain call.",
+      "wrongNotes": [
+        "",
+        "A library also shares code, but a sidecar is a separate process, so it works for any language without touching the service.",
+        "This pictures a single gateway; sidecars are many, one next to every instance.",
+        "That is a standby for redundancy; a sidecar runs alongside the service all the time."
+      ],
+      "takeaway": "The service speaks plainly; its sidecar handles the network."
+    },
+    {
+      "id": "sd.service-mesh-and-sidecar.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`orders` calls `payments` through a mesh whose rule is \"2 retries\". The first attempt gets a temporary error and the second succeeds. What does the `orders` code see?",
+      "options": [
+        "An error, which its own code must then retry",
+        "Two replies, first the error and then the success",
+        "One successful reply that took slightly longer",
+        "An error, because retries need a redeploy first"
+      ],
+      "answer": 2,
+      "explanation": "The orders sidecar sits between the code and the network, so it receives the temporary error and retries by itself. Only the final result is passed back to the code. That is how a mesh gives every service the same retry behaviour without any retry code in it.",
+      "wrongNotes": [
+        "This is how it works without a mesh; here the retry logic lives in the sidecar.",
+        "The code made one call and gets one answer; the attempts are hidden inside the sidecar.",
+        "",
+        "Retry rules are pushed to running sidecars by the control plane, with no service redeployed."
+      ],
+      "takeaway": "In a mesh, the sidecar absorbs temporary failures before your code hears about them."
+    },
+    {
+      "id": "sd.service-mesh-and-sidecar.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An operator wants every call to `payments` to use a 1-second timeout instead of 3, across 40 services in a mesh. What do they do?",
+      "options": [
+        "Edit the timeout in each service and redeploy all 40 of them",
+        "Change one rule in the control plane, which updates every sidecar",
+        "Log in to each sidecar and change its settings there by hand",
+        "Send all calls through the control plane so it can time them"
+      ],
+      "answer": 1,
+      "explanation": "The control plane is the central service that configures the sidecars. The operator sets the rule once and it is pushed to all of them. The sidecars, called the data plane, then apply it to the real requests, so no service code changes.",
+      "wrongNotes": [
+        "That is the repeated work a mesh removes, because timeouts no longer live in service code.",
+        "",
+        "Sidecars are configured centrally, so nobody has to visit them one at a time.",
+        "The control plane only sends configuration; requests travel through the sidecars."
+      ],
+      "takeaway": "Control plane decides the rules; data plane carries the requests."
+    },
+    {
+      "id": "sd.service-mesh-and-sidecar.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A team has 4 services, all in Python, and wants consistent retries and timeouts. Why might a shared library suit them better than a service mesh?",
+      "options": [
+        "A mesh cannot apply retries or timeouts to Python code",
+        "A library can be updated without redeploying the services",
+        "A mesh only works when services use different languages",
+        "It gives the same behaviour without extra proxies to run"
+      ],
+      "answer": 3,
+      "explanation": "A mesh adds two proxy hops per call, a process beside every instance, and a system that must be installed and upgraded. Those costs pay off with dozens of services in several languages. With a few services in one language, one library already gives consistent behaviour.",
+      "wrongNotes": [
+        "Sidecars work on network traffic, so the language of the service does not matter.",
+        "It is the reverse: a library change needs every service redeployed, while a mesh rule does not.",
+        "Mixed languages make a mesh more valuable, but it works perfectly well with one.",
+        ""
+      ],
+      "takeaway": "A mesh earns its cost with many services and many languages, not with a handful."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.spark-vs-mapreduce",
+  "questions": [
+    {
+      "id": "de.spark-vs-mapreduce.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A pipeline cleans, joins and then totals data. What is the main difference in how MapReduce and Spark hand data from step to step?",
+      "options": [
+        "MapReduce writes it all to disk; Spark passes it on in memory",
+        "MapReduce uses one machine; Spark uses many machines at once",
+        "MapReduce passes it on in memory; Spark writes it all to disk",
+        "MapReduce handles only text data; Spark handles only tables"
+      ],
+      "answer": 0,
+      "explanation": "In MapReduce each step is its own job, which saves its full output to replicated disk for the next job to read. Spark plans all the steps as one job and lets rows flow on in memory. The disk trips between steps disappear.",
+      "wrongNotes": [
+        "",
+        "Both split work over a cluster; the difference is between the steps.",
+        "This is the right idea with the two names swapped.",
+        "Both can process many kinds of data, and this does not explain the speed."
+      ],
+      "takeaway": "MapReduce saves its work after every step; Spark keeps it on the desk."
+    },
+    {
+      "id": "de.spark-vs-mapreduce.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "For which job would moving from MapReduce to Spark bring the biggest speed-up?",
+      "options": [
+        "Counting the lines of one file, once",
+        "Copying files unchanged to another folder, once",
+        "Training a model that scans the same data 50 times",
+        "Filtering one table in a single pass over the data"
+      ],
+      "answer": 2,
+      "explanation": "MapReduce would read the data from disk on all 50 passes. Spark can cache it in memory after the first read, so 49 disk reads disappear. The more often data is reused, the larger the gain.",
+      "wrongNotes": [
+        "A single pass has no hand-offs between steps, so there is little to save.",
+        "Reading and writing dominate here, and Spark cannot remove either.",
+        "",
+        "With only one step, there is no intermediate output to keep in memory."
+      ],
+      "takeaway": "The more passes over the data, the more Spark wins."
+    },
+    {
+      "id": "de.spark-vs-mapreduce.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A colleague says: 'Spark never touches disk between steps.' Why is this wrong?",
+      "options": [
+        "Every step's full output goes to replicated storage",
+        "A shuffle still writes files to local disk",
+        "The driver saves each partition to disk for safety",
+        "Spark reads the input again before every step"
+      ],
+      "answer": 1,
+      "explanation": "When rows must be regrouped across machines, Spark writes shuffle files to the executors' local disks. It also spills to disk when data does not fit in memory. What it avoids is writing every step's full output with copies.",
+      "wrongNotes": [
+        "That is MapReduce's behaviour, and the very cost Spark avoids.",
+        "",
+        "Spark protects data by remembering how to rebuild it, not by saving copies.",
+        "Within a job the input is read once and rows flow through the steps."
+      ],
+      "takeaway": "Spark uses less disk, not no disk."
+    }
+  ]
+}

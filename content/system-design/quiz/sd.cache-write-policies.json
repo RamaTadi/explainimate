@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.cache-write-policies",
+  "questions": [
+    {
+      "id": "sd.cache-write-policies.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A cache uses write-back. A write is confirmed to the user, and the cache crashes before saving it to the database. What happens to the write?",
+      "options": [
+        "It is undone, and the user is told that it failed",
+        "It is safe, as the database had received it first",
+        "It is lost, although the user was told it succeeded",
+        "It is safe, as the database asks the cache for it"
+      ],
+      "answer": 2,
+      "explanation": "Write-back confirms as soon as the cache has the value, which makes it fast. Until the value is flushed to the database, the cache holds the only copy. A crash in that window loses it.",
+      "wrongNotes": [
+        "The user already got a success answer, and nothing is left that remembers the write.",
+        "That is true of write-through or write-around; write-back saves to the database later.",
+        "",
+        "The database does not know the write exists, and the cache's memory is gone."
+      ],
+      "takeaway": "Write-back is fast because it promises first and saves later."
+    },
+    {
+      "id": "sd.cache-write-policies.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "An audit log is written constantly and hardly ever read. Which write policy fits best?",
+      "options": [
+        "Write-around: write only to the database",
+        "Write-through: write to the cache and database",
+        "Write-back: write to the cache and save later",
+        "Read-through: let the cache load each new entry"
+      ],
+      "answer": 0,
+      "explanation": "Data that is rarely read gains nothing from sitting in the cache. Write-around sends it straight to the database, so it is safe and the cache keeps room for popular data. The price is a miss on the rare read.",
+      "wrongNotes": [
+        "",
+        "This is safe but fills the cache with entries that nobody will read.",
+        "A crash could lose audit records, which must be kept.",
+        "This is a rule for reads and does not say where writes should go."
+      ],
+      "takeaway": "If nobody will read it soon, let it go around the cache."
+    },
+    {
+      "id": "sd.cache-write-policies.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What do you pay for write-through compared with write-back?",
+      "options": [
+        "Lost writes, as a cache crash removes data that was never saved",
+        "Extra misses, as the new value is never placed in the cache at all",
+        "Stale reads, as the cache is only updated some time after the write",
+        "Slower writes, as each one waits for the cache and the database"
+      ],
+      "answer": 3,
+      "explanation": "Write-through confirms a write only after both places have it. That keeps the cache fresh and the data safe, but the user waits for the slower database each time. Write-back removes that wait and accepts the risk of losing data.",
+      "wrongNotes": [
+        "That is the risk of write-back; write-through has already saved to the database.",
+        "That is the cost of write-around, which skips the cache.",
+        "Write-through updates the cache during the write, so the next read is fresh.",
+        ""
+      ],
+      "takeaway": "Write-through pays in time; write-back pays in risk."
+    },
+    {
+      "id": "sd.cache-write-policies.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team uses write-around but does not touch the cache on writes. Users keep seeing the old price. What step is missing?",
+      "options": [
+        "Waiting for the cache to confirm before the database",
+        "Deleting the old cached copy when the price is written",
+        "Writing the new price to the database a second time",
+        "Flushing the dirty entries from cache to database"
+      ],
+      "answer": 1,
+      "explanation": "The write goes only to the database, so any copy already in the cache becomes out of date. Reads still hit that copy and return the old price. Deleting it forces the next read to miss and load the new price.",
+      "wrongNotes": [
+        "Write-around does not write to the cache, so there is nothing to confirm.",
+        "",
+        "The database already has the right price; the wrong one is in the cache.",
+        "Dirty entries exist in write-back, where the cache is newer than the database."
+      ],
+      "takeaway": "If you go around the cache, take the old copy out on your way."
+    }
+  ]
+}

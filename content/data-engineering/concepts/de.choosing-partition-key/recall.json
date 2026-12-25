@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "good-partition-column",
+      "prompt": "What makes a good partition column? Why is partitioning a sales table by user_id a bad idea?",
+      "answer": "Two tests. First, it must be a column that most queries filter on, because pruning only skips folders when the filter is on the partition column. Second, its cardinality, the number of distinct values, should be in the middle: high enough that a typical filter skips most of the data, low enough that each folder still holds a good amount of data in a few large files. Take 100 million sales rows a year (illustrative) where most queries ask for the last 7 days. status has 3 values, so there are 3 huge folders of about 33 million rows and a date query still reads all of them; its values also change, so rows would have to move between folders. user_id has about 2 million values, so there are 2 million folders of about 50 rows each: each holds a tiny file, the engine spends more time listing folders and opening files than reading data, and a 7-day query still has to open every folder because it does not filter on user_id. The date has 365 values, about 274,000 rows per day, and a 7-day query reads 7 of 365 folders, about 2%. Adjust the grain to the size: a small table partitions by month or not at all, a very large one by day plus a second low-cardinality column such as region."
+    }
+  ]
+}

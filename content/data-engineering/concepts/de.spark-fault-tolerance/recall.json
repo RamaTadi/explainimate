@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "spark-fault-tolerance",
+      "prompt": "What is lineage in Spark, and how does Spark recover when an executor dies in the middle of a job? What are the limits of this recovery?",
+      "answer": "Lineage is the recipe for each partition: which source data it came from and which transformations were applied, recorded by the driver as the plan is built. Spark keeps data in executor memory without copying it, so when an executor dies, the partitions it held are simply gone. The driver notices, looks up the lineage of just those partitions, and reruns their tasks on the remaining executors: for example, re-read input split 2 from storage, filter it, map it. Other partitions are untouched, so recovery costs only the lost work. If the lost executor also held shuffle files written by an earlier stage, the driver reruns the earlier-stage tasks that produced them before continuing. Limits: a very long lineage, such as an iterative job with hundreds of steps, makes recomputation slow, so you checkpoint, which writes the data to reliable storage and cuts the chain so recovery starts from there. Cached data on a dead executor is lost too and is rebuilt from lineage. Lineage lives in the driver, so if the driver dies the whole application fails and must be restarted. Recovery also assumes the source can be read again and gives the same data."
+    }
+  ]
+}

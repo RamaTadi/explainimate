@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "operator-task-instance-sensor",
+      "prompt": "In Airflow, what is the difference between an operator, a task and a task instance? What is a sensor, and what goes wrong if a sensor waits for hours in the default mode?",
+      "answer": "An operator is a reusable template for one kind of work, written as a Python class: BashOperator runs a shell command, PythonOperator runs a Python function, SQL operators run a query. A task is an operator instantiated inside a DAG with a task_id and arguments, for example BashOperator(task_id=\"extract\", bash_command=\"python extract.py\"); one operator class can produce many tasks. A task instance is one execution of a task for one DAG run (one date): extract for 18 December is a different task instance from extract for 17 December, and each has its own state, such as queued, running, success or failed, plus its own logs and retries. A sensor is a special operator whose job is to wait: it checks a condition, such as \"does this file exist\" or \"has this partition landed\", every poke_interval, succeeds as soon as it is true so downstream tasks can start, and fails after its timeout. In the default poke mode the sensor holds a worker slot the whole time it waits, so many long-waiting sensors can fill every slot and block real work. Setting mode=\"reschedule\" makes it release the slot between checks. XCom is the mechanism for passing small values such as a file path or row count from one task to another."
+    }
+  ]
+}

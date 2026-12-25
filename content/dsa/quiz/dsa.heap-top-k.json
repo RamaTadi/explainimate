@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.heap-top-k",
+  "questions": [
+    {
+      "id": "dsa.heap-top-k.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "To find the 3 largest numbers in a stream, why do you keep a min-heap rather than a max-heap?",
+      "options": [
+        "The number to throw out next is always on top",
+        "A min-heap returns its items already sorted",
+        "A min-heap uses less memory than a max-heap",
+        "The largest number is always on top"
+      ],
+      "answer": 0,
+      "explanation": "With K items kept, the only question each new number raises is whether it beats the weakest of them. A min-heap keeps that weakest value at the root, readable in O(1) and replaceable in O(log K). A max-heap would show the strongest, which you never need to evict.",
+      "wrongNotes": [
+        "",
+        "No heap is sorted; only its top item is guaranteed.",
+        "Both hold the same K items and use the same space.",
+        "That describes a max-heap, and the strongest item is never the one to remove."
+      ],
+      "takeaway": "To keep the best, watch the weakest: put it on top of the heap."
+    },
+    {
+      "id": "dsa.heap-top-k.mcq2",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A size-3 min-heap holds 7, 8 and 9, the 3 largest so far. The next value is 2. What happens?",
+      "options": [
+        "2 replaces 7, as 2 is the new minimum",
+        "2 is added, and the heap grows to 4 items",
+        "2 is skipped, and the heap is unchanged",
+        "2 replaces 9, as 9 is the largest"
+      ],
+      "answer": 2,
+      "explanation": "The root, 7, is the weakest member of the current top 3. Since 2 is less than 7, at least three larger values already exist, so 2 cannot belong. This check reads only the root, which is O(1).",
+      "wrongNotes": [
+        "A new value must be bigger than the root to enter; a smaller one cannot be in the top 3.",
+        "The heap never holds more than K items; that limit keeps it cheap.",
+        "",
+        "9 is the strongest of the top 3 and would be the last one to remove."
+      ],
+      "takeaway": "Can't beat the root? You're not in the top K."
+    },
+    {
+      "id": "dsa.heap-top-k.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "After scanning all the numbers with a min-heap of size K, how do you read the Kth largest value?",
+      "options": [
+        "Take the last item in the heap's list",
+        "Take the root of the heap",
+        "Pop K times and take the final value",
+        "Sort the original list and compare"
+      ],
+      "answer": 1,
+      "explanation": "At the end the heap contains exactly the K largest values. The Kth largest is the smallest of that group, and a min-heap keeps its smallest at the root. So `heap[0]` is the answer.",
+      "wrongNotes": [
+        "The last slot is some leaf; a heap promises nothing about which one.",
+        "",
+        "The final value popped is the largest of all, since a min-heap gives up its smallest first.",
+        "That works but wastes the heap, which already holds the answer on top."
+      ],
+      "takeaway": "The weakest of the top K is, by definition, the Kth largest."
+    },
+    {
+      "id": "dsa.heap-top-k.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "You need the top 10 of 50 million values that arrive one at a time. What is the main gain of a size-10 heap over sorting?",
+      "options": [
+        "It looks at only some values and skips the others",
+        "It gives the exact top 10, while sorting is approximate",
+        "It finds the top 10 in O(1) time in total",
+        "It stores 10 values and works at O(log 10) per value"
+      ],
+      "answer": 3,
+      "explanation": "Sorting needs all the data stored first and spends O(n log n) putting everything in order, even values that are never shown. The heap keeps only K items, so it uses O(K) space and O(n log K) time. It also has an up-to-date answer at every moment.",
+      "wrongNotes": [
+        "Every value must be compared with the root, or a large one could be missed.",
+        "Sorting is exact too; it just does more work and needs all the data.",
+        "All n values still pass by, so the total is O(n log K).",
+        ""
+      ],
+      "takeaway": "Don't rank everyone when you only need the podium."
+    }
+  ]
+}

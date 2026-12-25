@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "broadcast-join-when",
+      "prompt": "What is a broadcast join in Spark, how does it differ from a sort-merge join, and when should you use it?",
+      "answer": "In a sort-merge join, Spark shuffles both tables by a hash of the join key so matching keys land in the same partition, then sorts each side and walks them together; both whole tables cross the network. In a broadcast join, the driver collects the small table and sends a full copy to every executor; each executor builds an in-memory hash table (a lookup by key) from that copy and probes it with the rows of the big table it already holds. The big table is never shuffled or sorted, so the join is much faster. Use it when one side is small enough to fit comfortably in memory on the driver and on every executor, such as a dimension or lookup table joined to a large fact table. Spark chooses it automatically when its size estimate for a table is under a configurable threshold (10 MB by default), and you can force it with F.broadcast(small_df) or a SQL hint. Broadcasting a table that is too large can run the driver or executors out of memory, and the copies multiply network use by the number of executors. In explain() it shows as BroadcastExchange and BroadcastHashJoin."
+    }
+  ]
+}

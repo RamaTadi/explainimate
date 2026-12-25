@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.left-join",
+  "questions": [
+    {
+      "id": "sql.left-join.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Asha has 2 orders, Ben and Chen have 1 each, and Dana has none. How many rows does `customers LEFT JOIN orders` on the customer id return?",
+      "options": [
+        "5",
+        "4",
+        "1",
+        "8"
+      ],
+      "answer": 0,
+      "explanation": "First come the same four matched pairs that an inner join finds. Then Dana, who has no match, is added once with NULL in the order columns. That makes five rows.",
+      "wrongNotes": [
+        "",
+        "This leaves out Dana, as an inner join would.",
+        "This counts only the unmatched customer, but matched rows are kept as well.",
+        "This adds the rows of both tables, but matching rows are combined, not stacked."
+      ],
+      "takeaway": "LEFT JOIN = inner join + the left rows that found nobody."
+    },
+    {
+      "id": "sql.left-join.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "In the result of `customers LEFT JOIN orders`, what does NULL in `o.id` tell you?",
+      "options": [
+        "This order has no matching customer",
+        "This customer has an order whose id was not stored",
+        "This customer has no matching order",
+        "This customer appears more than once"
+      ],
+      "answer": 2,
+      "explanation": "Every left row is kept, even without a partner. For a customer with no match there are no order values to show, so the join fills those columns with NULL. In this result, the NULL means \"no order was found\".",
+      "wrongNotes": [
+        "Such orders are dropped, because only the left table, `customers`, is fully kept.",
+        "An order's id is its primary key and is never NULL; the join itself added this NULL.",
+        "",
+        "Repeats come from having several orders, and each of those rows has a real order id."
+      ],
+      "takeaway": "A NULL on the right side of a LEFT JOIN is an answer: \"I looked, and there was nothing.\""
+    },
+    {
+      "id": "sql.left-join.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which join returns the same rows as `customers LEFT JOIN orders`, given the same `ON` condition and selected columns?",
+      "options": [
+        "`customers RIGHT JOIN orders`",
+        "`orders RIGHT JOIN customers`",
+        "`orders LEFT JOIN customers`",
+        "`orders INNER JOIN customers`"
+      ],
+      "answer": 1,
+      "explanation": "`LEFT JOIN` keeps all rows of the table written before it, and `RIGHT JOIN` all rows of the table written after it. Swap both the tables and the word, and `customers` is still the protected table.",
+      "wrongNotes": [
+        "This keeps every order; the table that needs protecting is `customers`.",
+        "",
+        "Swapping the tables but keeping `LEFT` now protects the orders.",
+        "This drops customers who have no orders."
+      ],
+      "takeaway": "LEFT and RIGHT just point at the table whose rows are all kept."
+    },
+    {
+      "id": "sql.left-join.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "`customers` has 4 rows. Without looking at `orders`, what is the fewest rows that `customers LEFT JOIN orders` can return?",
+      "options": [
+        "0, as `orders` could turn out to be empty",
+        "1, as a single match is enough for a result",
+        "4, as each customer gives exactly one row",
+        "4, as every customer gives at least one row"
+      ],
+      "answer": 3,
+      "explanation": "A left row with matches gives one row per match, and a left row without any gives one NULL-filled row. So no customer can give fewer than one row. The result can be longer than the left table, but never shorter.",
+      "wrongNotes": [
+        "With no orders, every customer is unmatched, but each is still kept once with NULLs.",
+        "The rows kept do not depend on finding a match; all four customers stay.",
+        "The number is right but the reason is wrong: a customer with several orders gives several rows.",
+        ""
+      ],
+      "takeaway": "A LEFT JOIN can grow the left table, but it can never shrink it."
+    }
+  ]
+}

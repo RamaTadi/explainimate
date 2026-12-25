@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.custom-exceptions",
+  "questions": [
+    {
+      "id": "py.custom-exceptions.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "What is the smallest correct way to create your own error type called `PaymentError`?",
+      "options": [
+        "`class PaymentError(Exception): pass`",
+        "`class PaymentError: pass`",
+        "`PaymentError = 'payment failed'`",
+        "`def PaymentError(): raise Exception`"
+      ],
+      "answer": 0,
+      "explanation": "An exception is a class that inherits from `Exception`. Inheriting gives you everything needed to raise and catch it, so the body can be empty. The new name is the useful part, because callers can catch exactly that problem.",
+      "wrongNotes": [
+        "",
+        "A plain class is not an exception, so Python refuses to `raise` it.",
+        "This is just a string, and only exception objects can be raised.",
+        "This is a function that raises a general error, so callers have no type of their own to catch."
+      ],
+      "takeaway": "Your own error is just a named child of `Exception`."
+    },
+    {
+      "id": "py.custom-exceptions.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`DeclinedError` inherits from `PaymentError`, which inherits from `Exception`. The code raises a `DeclinedError`. Which clause would NOT catch it?",
+      "options": [
+        "`except PaymentError`",
+        "`except Exception`",
+        "`except ValueError`",
+        "`except DeclinedError`"
+      ],
+      "answer": 2,
+      "explanation": "An `except` clause matches when the error is an instance of the named class, which includes child classes. `DeclinedError` has `PaymentError` and `Exception` above it. `ValueError` is on another branch, so it does not match.",
+      "wrongNotes": [
+        "A `DeclinedError` is a kind of `PaymentError`, so the parent's clause does catch it.",
+        "`Exception` is the grandparent, and an `except` clause catches every class below it.",
+        "",
+        "This names the exact class that was raised, so it matches directly."
+      ],
+      "takeaway": "`except` catches the named class and its descendants, never its cousins."
+    },
+    {
+      "id": "py.custom-exceptions.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "`print(e)` shows nothing useful for this error. What is missing?\n```python\nclass DeclinedError(Exception):\n    def __init__(self, need):\n        super().__init__()\n        self.need = need\n```",
+      "options": [
+        "A `return` of the message from `__init__`",
+        "A message passed to `super().__init__(...)`",
+        "A `print` of the message in `__init__`",
+        "A second attribute, since `print(e)` lists attributes"
+      ],
+      "answer": 1,
+      "explanation": "`Exception` stores the message it receives in its own `__init__` and shows it when the error is printed. Here nothing is passed, so there is no text. `super().__init__(f\"need {need}\")` would fix it, and the attribute can stay for code to use.",
+      "wrongNotes": [
+        "`__init__` sets up the object and must not return a value; the text is set through the parent.",
+        "",
+        "Printing when the error is made does not set the text the error carries with it.",
+        "Attributes are for code to read; printing an error shows the message given to the parent class."
+      ],
+      "takeaway": "Attributes are for the code; the message to `super().__init__` is for the human."
+    }
+  ]
+}

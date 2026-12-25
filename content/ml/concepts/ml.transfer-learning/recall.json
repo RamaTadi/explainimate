@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "transfer-learning-when-how",
+      "prompt": "What is transfer learning, how do you apply it to a pretrained CNN, and how do you decide how much of the network to fine-tune?",
+      "answer": "Transfer learning reuses a model trained on one large task as the starting point for a new task, instead of training from random weights. A CNN trained on a big, general image dataset (for example ImageNet, over a million labelled photos in 1,000 classes) has already learned a feature hierarchy: early layers detect edges, colours and textures that are useful for almost any photo, later layers detect more task-specific parts and objects, and the final layer maps them to the original 1,000 classes. Recipe: remove that final layer and attach a new head with one output per new class (randomly initialised). Freeze the pretrained layers, so their weights do not change, and train only the head on your data; with a few hundred images this works well and resists overfitting because only a few weights are learned. If you have more data, or the new images look different from the original ones, fine-tune: unfreeze the later blocks (or eventually all of them) and keep training with a small learning rate, so the useful pretrained features are adjusted rather than destroyed. Rule of thumb: little data and a similar domain, train only the head; more data, fine-tune more layers; a very different domain, such as medical scans, with lots of data, fine-tune most or all. Use the same input preprocessing the model was pretrained with, and compare against the frozen baseline on a validation set. You use it whenever labelled data is scarce or compute is limited."
+    }
+  ]
+}

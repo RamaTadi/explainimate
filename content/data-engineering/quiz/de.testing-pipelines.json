@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.testing-pipelines",
+  "questions": [
+    {
+      "id": "de.testing-pipelines.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An upstream system starts sending every order twice. All unit tests still pass, yet revenue doubles. Why did the unit tests not notice?",
+      "options": [
+        "They run after the data has been published",
+        "They use small hand-made inputs, not today's data",
+        "They only check that the code has no spelling errors",
+        "They need more test cases to reach the right number"
+      ],
+      "answer": 1,
+      "explanation": "Unit tests ask whether the code does the right thing for inputs you made up. The code did not change, so they pass. A data test such as '`order_id` is unique', run on the real output each time, would have caught it.",
+      "wrongNotes": [
+        "They run when the code changes; timing is not why they missed it.",
+        "",
+        "They check real logic, and here the logic is still right for its inputs.",
+        "More fixed cases would still not look at what arrived today."
+      ],
+      "takeaway": "Unit tests check your code; data tests check your day."
+    },
+    {
+      "id": "de.testing-pipelines.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which kind of test should run on every pipeline run and check the real output?",
+      "options": [
+        "Unit tests",
+        "Staging runs",
+        "Manual checks",
+        "Data tests"
+      ],
+      "answer": 3,
+      "explanation": "Data changes every day, even when code does not. So each run's output needs checks such as no missing keys, unique ids and a normal row count. If one fails, the run stops before the data is published.",
+      "wrongNotes": [
+        "They run on tiny made-up input whenever the code changes.",
+        "They are full trial runs in a copy of production before a release.",
+        "People are too slow and forgetful to check every run by hand.",
+        ""
+      ],
+      "takeaway": "Data changes daily, so test it daily."
+    },
+    {
+      "id": "de.testing-pipelines.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A new release passes its unit tests. In production it fails because one task lacks permission to read a table that another task writes. Which layer should have caught this?",
+      "options": [
+        "A full run in a staging environment",
+        "More unit tests for each transform",
+        "A data test for missing values",
+        "A row count check against yesterday"
+      ],
+      "answer": 0,
+      "explanation": "Permissions, table names and mismatched columns only show up when the steps run together. A staging environment is a separate copy of production where the whole pipeline runs before release. Such runs are slow, so you do only a few.",
+      "wrongNotes": [
+        "",
+        "Each transform works alone; the fault lies between the steps.",
+        "The output was never produced, so there were no values to check.",
+        "It might show that data is missing, but only after production had failed."
+      ],
+      "takeaway": "Parts can pass alone and still fail together, so rehearse the whole show."
+    }
+  ]
+}

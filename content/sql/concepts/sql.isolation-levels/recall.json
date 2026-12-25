@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "levels-and-anomalies",
+      "prompt": "List the four SQL isolation levels from weakest to strictest and say which of dirty, non-repeatable and phantom reads each prevents. What does read committed show a statement, and what does repeatable read show a whole transaction? What is PostgreSQL's default, how does PostgreSQL differ from the standard table, and what must an application do when it uses a stricter level?",
+      "answer": "Read uncommitted (prevents none), read committed (prevents dirty reads), repeatable read (prevents dirty and non-repeatable reads; the standard still allows phantoms), serializable (prevents all three; the result equals some one-at-a-time order of the transactions). Read committed: each statement sees data committed before that statement started, so two reads in one transaction can differ. Repeatable read: the whole transaction reads from one snapshot of committed data taken at its first query, so rereading gives the same answer. PostgreSQL defaults to read committed; its read uncommitted behaves like read committed (never dirty reads) and its repeatable read also prevents phantoms. The cost of stricter levels is more conflicts: at repeatable read or serializable, if another transaction changed a row after your snapshot and you try to update it, PostgreSQL fails your transaction with 'could not serialize access due to concurrent update' (serializable can also fail at commit). The application must catch that error and retry the whole transaction. Judgment: read committed plus safe single-statement updates or row locks fits most work; repeatable read for consistent reports; serializable where correctness depends on several reads together, always with retries."
+    }
+  ]
+}

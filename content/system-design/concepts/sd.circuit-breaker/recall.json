@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "breaker-states",
+      "prompt": "What is a circuit breaker, what are its closed, open and half-open states, and how does it differ from simply retrying?",
+      "answer": "A circuit breaker wraps calls to a dependency and stops calling it when it keeps failing. Closed: requests pass through normally while the breaker counts recent failures (or a failure rate over a window). When failures cross a threshold (say 5 in a row) it trips to open: every request fails fast with an error or a fallback (for example hiding the recommendations panel) without calling the service, so callers do not tie up threads waiting on timeouts and the sick service gets a break from traffic to recover. After a cool-down (say 30 s) it moves to half-open and lets one trial request through: if it succeeds the breaker closes and resets the count; if it fails it opens again for another cool-down. Retries are for brief transient blips and add load; a breaker detects that a failure is persistent and stops the calls, including the retries. Use both, with one breaker per dependency so one failing service does not block calls to healthy ones."
+    }
+  ]
+}

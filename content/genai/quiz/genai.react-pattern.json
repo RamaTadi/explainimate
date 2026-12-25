@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.react-pattern",
+  "questions": [
+    {
+      "id": "genai.react-pattern.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a ReAct transcript, who writes the **Observation** line?",
+      "options": [
+        "The app, using the real output of the tool",
+        "The model, using its best guess of the tool's output",
+        "The user, after checking what the tool returned",
+        "The tool's author, as a fixed description of the tool"
+      ],
+      "answer": 0,
+      "explanation": "The model writes a Thought and an Action, then stops. The app runs the tool and adds its output as the Observation. Because the app writes it, the next thought is based on a real fact.",
+      "wrongNotes": [
+        "",
+        "That would be an invented result, which is exactly what ReAct avoids by stopping the model after the Action.",
+        "The user is not part of each step; the app runs the tool and pastes in the result.",
+        "A description says what a tool does, while an observation is the result of this particular call."
+      ],
+      "takeaway": "Model thinks and asks; the app acts and reports."
+    },
+    {
+      "id": "genai.react-pattern.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Asked \"Is it above 30°C in the city where the Taj Mahal is?\", an agent immediately calls `get_weather(\"Taj Mahal\")`, which fails. What would ReAct add to prevent this?",
+      "options": [
+        "An observation before the action, with the expected weather",
+        "A second weather tool to try when the first one fails",
+        "A thought before the action, working out that the city is Agra",
+        "A higher temperature, so the model tries other arguments"
+      ],
+      "answer": 2,
+      "explanation": "Acting without reasoning sends bad arguments to tools. A short thought first works out what is really needed: the Taj Mahal is in Agra, so ask for Agra's weather. The thought chooses the action and its argument.",
+      "wrongNotes": [
+        "The observation comes from running the tool, so it cannot exist before the action.",
+        "Another tool given the same bad argument would fail the same way.",
+        "",
+        "Random variation is not planning; the model needs to reason about which city is meant."
+      ],
+      "takeaway": "Think first, so the tool gets the right question."
+    },
+    {
+      "id": "genai.react-pattern.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Chain-of-thought alone also reasons in steps. What does ReAct add that lets it answer questions about today's weather?",
+      "options": [
+        "Longer reasoning, so the model can estimate more precisely",
+        "Real tool results that feed the next reasoning step",
+        "A vote over several answers to pick the most common one",
+        "Retraining on the latest data before each answer"
+      ],
+      "answer": 1,
+      "explanation": "Reasoning alone can work out that the city is Agra, but it must guess the current temperature. ReAct lets the model request a tool and then reason over the real result. That grounds each next step in a fact.",
+      "wrongNotes": [
+        "However long it reasons, the model cannot know a live temperature; it can only guess.",
+        "",
+        "That is self-consistency, and agreeing guesses are still guesses.",
+        "The model's weights do not change; fresh facts arrive through tool results."
+      ],
+      "takeaway": "Thoughts choose the action; observations keep the thoughts honest."
+    }
+  ]
+}

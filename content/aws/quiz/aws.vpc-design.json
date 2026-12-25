@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.vpc-design",
+  "questions": [
+    {
+      "id": "aws.vpc-design.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You design a VPC for a web app. Which subnet should hold the application servers?",
+      "options": [
+        "A private one with a route out through a NAT gateway",
+        "A public one, so that users can connect to them",
+        "The one that holds the NAT gateway and load balancer",
+        "The data one, which has no route to the internet"
+      ],
+      "answer": 0,
+      "explanation": "App servers receive traffic from the load balancer, so they need no public address. They still make outbound calls, which go through a NAT gateway. Nobody on the internet can start a connection to them.",
+      "wrongNotes": [
+        "",
+        "Users connect to the load balancer, so the servers need not be exposed.",
+        "That public subnet is only for things that must face the internet.",
+        "App servers often need to fetch updates or call outside services."
+      ],
+      "takeaway": "Balancer in front, servers behind, NAT for the way out."
+    },
+    {
+      "id": "aws.vpc-design.mcq2",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "To save money, a design uses three zones but only one NAT gateway, placed in zone A. Zone A fails. What happens to the app servers in zones B and C?",
+      "options": [
+        "They stop too, as a VPC can't work without its NAT",
+        "They keep running, but lose outbound internet access",
+        "They are not affected, as NAT gateways span all zones",
+        "They switch over to the internet gateway for outbound"
+      ],
+      "answer": 1,
+      "explanation": "The private subnets in B and C send their outbound traffic to the NAT in A. When A fails, calls to outside services from every zone fail too. One NAT per zone costs more, but keeps the zones independent.",
+      "wrongNotes": [
+        "A NAT only handles outbound internet traffic; the servers don't depend on it to run.",
+        "",
+        "Each NAT gateway sits in one zone, which is why the design asks for one per zone.",
+        "Private subnets have no such route, and nothing switches it automatically."
+      ],
+      "takeaway": "A shared exit makes everyone depend on one door."
+    },
+    {
+      "id": "aws.vpc-design.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why does a standard VPC design repeat the same three subnet tiers in several Availability Zones?",
+      "options": [
+        "So each tier gets its own separate zone",
+        "So that each zone serves other countries",
+        "So the app survives when one zone fails",
+        "So the VPC can hold many more addresses"
+      ],
+      "answer": 2,
+      "explanation": "A zone is a separate site that can fail as a whole. If each zone holds public, app and data subnets, the other zones can carry on without it. The database standby in another zone takes over in the same way.",
+      "wrongNotes": [
+        "Every tier is copied into each zone; giving each its own zone would make each a weak point.",
+        "Zones in a Region are close together and are not meant for different countries.",
+        "",
+        "The number of addresses comes from the VPC's range, not the number of zones."
+      ],
+      "takeaway": "Copy the whole stack per zone, not one tier per zone."
+    },
+    {
+      "id": "aws.vpc-design.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Private servers read large amounts from S3, and the NAT gateway bill is surprisingly high. What should be added to the design?",
+      "options": [
+        "A second NAT gateway, so that they share the traffic",
+        "A public address on each server, so they skip the NAT",
+        "A bigger address range, so S3 fits inside of the VPC",
+        "A gateway endpoint for S3 on the private route tables"
+      ],
+      "answer": 3,
+      "explanation": "Without an endpoint, S3 traffic leaves through the NAT, which charges for each gigabyte. A gateway endpoint adds a route that takes S3 traffic straight to S3. It is free and keeps that traffic off the NAT.",
+      "wrongNotes": [
+        "The same gigabytes would still be processed and billed.",
+        "This would expose servers that are meant to stay private.",
+        "S3 lives outside your VPC, whatever size your range is.",
+        ""
+      ],
+      "takeaway": "Give S3 its own free door, and the NAT bill drops."
+    }
+  ]
+}

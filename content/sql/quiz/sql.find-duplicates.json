@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.find-duplicates",
+  "questions": [
+    {
+      "id": "sql.find-duplicates.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which query lists only the emails that appear on more than one row of `customers`?",
+      "options": [
+        "`SELECT email FROM customers WHERE COUNT(*) > 1 GROUP BY email`",
+        "`SELECT DISTINCT email FROM customers ORDER BY email`",
+        "`SELECT email FROM customers GROUP BY email, id HAVING COUNT(*) > 1`",
+        "`SELECT email FROM customers GROUP BY email HAVING COUNT(*) > 1`"
+      ],
+      "answer": 3,
+      "explanation": "Grouping by email puts all rows with the same email into one group, and `COUNT(*)` counts each group. `HAVING` then checks the count once per group. Only groups with more than one row survive, and those are the duplicates.",
+      "wrongNotes": [
+        "`WHERE` tests single rows before any groups exist, so there is no count for it to check.",
+        "`DISTINCT` hides repeats and lists every email once, including those that were never duplicated.",
+        "Adding the unique `id` puts every row in its own group, so no count ever exceeds 1.",
+        ""
+      ],
+      "takeaway": "Same value, same bucket: any bucket holding more than one row is a duplicate."
+    },
+    {
+      "id": "sql.find-duplicates.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Emails by id are: 1 asha, 2 ben, 3 asha, 4 chen, 5 ben, 6 asha. Rows are numbered with `ROW_NUMBER() OVER (PARTITION BY email ORDER BY id)` and those above 1 are deleted. Which ids remain?",
+      "options": [
+        "Only id 4",
+        "1, 2 and 4",
+        "4, 5 and 6",
+        "Only id 1"
+      ],
+      "answer": 1,
+      "explanation": "The numbering restarts for each email, and the lowest id in each group gets number 1. So 1 (asha), 2 (ben) and 4 (chen) are numbered 1. Ids 3, 5 and 6 are numbered 2 or more and are deleted.",
+      "wrongNotes": [
+        "This removes every copy of a repeated email, but the first row in each group is numbered 1 and kept.",
+        "",
+        "This keeps the newest copy, which would need `ORDER BY id DESC`.",
+        "This forgets `PARTITION BY`, which restarts the numbering for each email."
+      ],
+      "takeaway": "Number the copies within each group, keep number 1, delete the rest."
+    },
+    {
+      "id": "sql.find-duplicates.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You removed the duplicate emails yesterday with a correct `DELETE`. Today the table has new duplicates. What was missed?",
+      "options": [
+        "Adding a `UNIQUE` constraint on `email` after the cleanup",
+        "Running the `DELETE` inside a transaction before committing",
+        "Changing the `ORDER BY` so that the newest row was kept",
+        "Grouping by `email` again to refresh the stored groups"
+      ],
+      "answer": 0,
+      "explanation": "A `DELETE` fixes the rows that exist now, but it sets no rule for later rows. A `UNIQUE` constraint makes the database check every new or changed email and reject a repeat. It must come after the cleanup, because existing duplicates would break the rule.",
+      "wrongNotes": [
+        "",
+        "A transaction lets you undo a mistaken delete, but it does not stop future inserts.",
+        "This only decides which copy survives, not whether another copy can arrive.",
+        "`GROUP BY` works only while a query runs; it stores no groups that could block duplicates."
+      ],
+      "takeaway": "Deleting duplicates mops the floor; a `UNIQUE` constraint turns off the tap."
+    }
+  ]
+}

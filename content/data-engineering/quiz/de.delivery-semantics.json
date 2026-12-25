@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.delivery-semantics",
+  "questions": [
+    {
+      "id": "de.delivery-semantics.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A consumer commits its offset first and then processes the message. It crashes between the two steps. What happens to that message after a restart?",
+      "options": [
+        "It is read and processed again",
+        "It is processed exactly once",
+        "It is sent again by the producer",
+        "It is skipped and never processed"
+      ],
+      "answer": 3,
+      "explanation": "Committing tells Kafka \"I am done up to here\". The restart resumes after that point, although the work was never done. This is at-most-once: messages can be lost but are not repeated.",
+      "wrongNotes": [
+        "That happens in the opposite order, when the message is processed before the commit.",
+        "It would be, without a crash; here the processing never happened.",
+        "The producer already did its job, and it does not know about the consumer's crash.",
+        ""
+      ],
+      "takeaway": "Commit first, and a crash loses it; process first, and a crash repeats it."
+    },
+    {
+      "id": "de.delivery-semantics.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A producer sends order 42, and Kafka stores it. The \"got it\" reply is lost on the network, so the producer sends it again. What is the result with plain at-least-once delivery?",
+      "options": [
+        "Order 42 is stored twice",
+        "Order 42 is stored once, as Kafka compares contents",
+        "Order 42 is lost, as the reply never came",
+        "The producer stops, as the order is in doubt"
+      ],
+      "answer": 0,
+      "explanation": "The producer cannot tell a lost message from a lost reply. At-least-once chooses to resend, so nothing is ever lost. The price is a possible duplicate, which the consumer must be able to handle.",
+      "wrongNotes": [
+        "",
+        "Plain Kafka does not compare message contents; removing copies needs an extra mechanism.",
+        "The first send did arrive; only the confirmation was lost.",
+        "At-least-once means the opposite: when in doubt, send again."
+      ],
+      "takeaway": "When the reply gets lost, \"send again\" risks a double and \"don't\" risks a gap."
+    },
+    {
+      "id": "de.delivery-semantics.mcq3",
+      "kind": "recall",
+      "difficulty": 3,
+      "stem": "How do systems normally achieve an exactly-once effect?",
+      "options": [
+        "They use a reliable network that never repeats a message",
+        "They send each message only once and never retry a send",
+        "They retry until confirmed and make duplicates harmless",
+        "They commit the offset before the processing starts"
+      ],
+      "answer": 2,
+      "explanation": "Retrying makes sure nothing is lost, but it can create copies. Removing or ignoring copies fixes that second half. Together, each message changes the result exactly once.",
+      "wrongNotes": [
+        "No network can promise this, because a lost reply always leaves the sender unsure.",
+        "This is at-most-once, where a message that did not arrive is lost for good.",
+        "",
+        "This also gives at-most-once, since a crash after the commit skips the message."
+      ],
+      "takeaway": "Exactly-once = at-least-once + deduplication."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "log-vs-query-cdc",
+      "prompt": "Compare timestamp polling, triggers and log-based CDC. A row is deleted in the source: which methods see it, and why? What is a database transaction log?",
+      "answer": "Timestamp polling (query-based CDC) regularly runs SELECT ... WHERE updated_at > last_run. It is simple and needs only read access, but a deleted row no longer exists, so no query can return it; it also only sees the latest state of each row between polls and depends on updated_at always being maintained. Triggers are code the database runs automatically on each insert, update or delete; they copy every change, deletes included, into a change table, but each application write now does an extra write in the same transaction, slowing the source. Log-based CDC reads the transaction log: the append-only record of every committed change that the database writes before applying changes, for crash recovery and replication (the write-ahead log in PostgreSQL, the binlog in MySQL). Reading it sees every insert, update and delete in commit order with little extra load, because the log is written anyway, at the cost of setup (permissions, configuration) and a CDC tool to run. So triggers and log-based CDC see the delete; polling misses it."
+    }
+  ]
+}

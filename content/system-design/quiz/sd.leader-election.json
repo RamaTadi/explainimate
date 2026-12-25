@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.leader-election",
+  "questions": [
+    {
+      "id": "sd.leader-election.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does a follower decide that it should start an election?",
+      "options": [
+        "The old leader names it as the successor before crashing",
+        "It has the lowest server number of those still running",
+        "Heartbeats stop, and its random timer runs out first",
+        "A user's write fails, and the user picks a new leader"
+      ],
+      "answer": 2,
+      "explanation": "The leader regularly sends heartbeats, small \"I am alive\" messages, and each one resets the followers' timers. When they stop, the timers keep running. The first follower whose timer ends becomes a candidate and asks for votes.",
+      "wrongNotes": [
+        "A crashed leader can't send anything, so elections can't depend on its help.",
+        "No fixed ranking is used; the random timers decide who tries first.",
+        "",
+        "The servers handle this among themselves, and clients take no part."
+      ],
+      "takeaway": "Silence from the leader starts the clock on a new one."
+    },
+    {
+      "id": "sd.leader-election.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "In a cluster of 5 servers, how many votes does a candidate need to become leader, counting its own?",
+      "options": [
+        "3",
+        "2",
+        "4",
+        "5"
+      ],
+      "answer": 0,
+      "explanation": "A winner needs a majority, which means more than half of all the servers. For 5 servers that is 3. Any two groups of 3 must share a server, and each server votes only once per term, so two candidates can't both win.",
+      "wrongNotes": [
+        "",
+        "Two is less than half, so two candidates could each collect 2 votes and both claim to have won.",
+        "One vote for everybody except the old leader isn't required; more than half is enough.",
+        "Needing every vote would mean that a single crashed server blocks all elections."
+      ],
+      "takeaway": "More than half can only happen once per term."
+    },
+    {
+      "id": "sd.leader-election.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Server A led term 1, crashed, and now returns still believing it is the leader. The cluster is in term 2 with a new leader. What happens?",
+      "options": [
+        "A takes over again, as it was the leader first",
+        "Both of them lead until the next election is held",
+        "A is locked out and can never rejoin the cluster",
+        "A sees the higher term and becomes a follower"
+      ],
+      "answer": 3,
+      "explanation": "Every message carries its sender's term. When A contacts the others, they answer with term 2, which shows that A's leadership is out of date. A server that sees a higher term steps down at once, and writes from term 1 are rejected.",
+      "wrongNotes": [
+        "Being first gives no rights; the higher term always wins.",
+        "That would be split brain, and the term check exists to prevent it.",
+        "It doesn't need to leave; it simply carries on as a follower.",
+        ""
+      ],
+      "takeaway": "The higher term wins, so yesterday's leader steps aside."
+    },
+    {
+      "id": "sd.leader-election.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A network fault cuts a 5-server cluster into a group of 3 and a group of 2. The old leader is in the group of 2. Which group can elect a leader and accept writes?",
+      "options": [
+        "Only the group of 2, since the old leader is still in it",
+        "Only the group of 3, since it has a majority of all 5",
+        "Both groups, since each can elect a leader of its own",
+        "Neither group, since all 5 servers must be reachable"
+      ],
+      "answer": 1,
+      "explanation": "A leader needs votes from more than half of the whole cluster, not just of the servers it can reach. The group of 2 can never get 3 votes. It stops making progress, which is safer than having two leaders accepting different writes.",
+      "wrongNotes": [
+        "Having the old leader doesn't help, because it can no longer reach a majority.",
+        "",
+        "Two leaders would let the copies drift apart, which is why a majority is required.",
+        "Only a majority is needed, so the cluster survives losing contact with 2 of the 5."
+      ],
+      "takeaway": "No majority, no leader: better to pause than to split."
+    }
+  ]
+}

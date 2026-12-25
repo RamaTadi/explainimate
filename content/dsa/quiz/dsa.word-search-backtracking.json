@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.word-search-backtracking",
+  "questions": [
+    {
+      "id": "dsa.word-search-backtracking.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A word-search solution marks each cell it uses but never restores the letter. It sometimes returns `False` for a word that is in the grid. Why?",
+      "options": [
+        "A failed path leaves cells blocked for later paths",
+        "The mark lets one path use the same cell twice",
+        "The search stops as soon as the first path fails",
+        "The marked cells make the search leave the grid"
+      ],
+      "answer": 0,
+      "explanation": "A mark should mean 'in use on the current path'. When a path hits a dead end and backs up, its cells are free again. If they stay marked, a later path that could spell the word through those same cells is blocked.",
+      "wrongNotes": [
+        "",
+        "It is the opposite: the mark is what stops a path from using a cell again.",
+        "It still tries other neighbours and starts; the trouble is that the cells they need are gone.",
+        "The bounds check handles the edges, and marks do not change it."
+      ],
+      "takeaway": "Backtracking means tidying up: put back every letter before you leave."
+    },
+    {
+      "id": "dsa.word-search-backtracking.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "The grid has rows `CAT` and `XXX`. Can the word `CATA` be found, using each cell at most once in the word?",
+      "options": [
+        "Yes, as the path can step back from `T` to `A`",
+        "Yes, as the search unmarks `A` before the last step",
+        "No, it would need to use the only `A` twice",
+        "No, as a path may only move right or down"
+      ],
+      "answer": 2,
+      "explanation": "The path C → A → T uses the only `A` in the grid. The next letter needed is `A` again, and the only `A` next to `T` is marked as in use. So every branch fails, and the answer is no.",
+      "wrongNotes": [
+        "Stepping back is a legal direction, but that cell is already in use in this word.",
+        "A cell is unmarked only when the search backs out of it, and here the path is still using it.",
+        "",
+        "Left and up are allowed too; the block is that the `A` cell is already used."
+      ],
+      "takeaway": "While a cell is on your current path, it is taken."
+    },
+    {
+      "id": "dsa.word-search-backtracking.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "In a plain graph search, a visited mark stays forever. In word search it is removed on the way back. What explains the difference?",
+      "options": [
+        "Word search has no cycles, so it can manage without marks",
+        "Word search cares about each path; graph search about reaching",
+        "Word search runs out of memory if the marks are kept",
+        "Graph search visits each vertex many times, unlike word search"
+      ],
+      "answer": 1,
+      "explanation": "A plain graph search asks 'can I get here at all?', so once is enough. Word search asks whether some path spells the word, and different paths may need the same cell. So its mark means 'on this path', and it goes away when the path backs out.",
+      "wrongNotes": [
+        "A grid is full of cycles, such as four cells in a square, and so marks are needed on the path.",
+        "",
+        "Marks take little space; keeping them gives wrong answers, not a memory problem.",
+        "This is reversed: graph search handles each vertex once, while word search may revisit cells."
+      ],
+      "takeaway": "Graph search: 'seen ever'. Backtracking: 'in use right now'."
+    }
+  ]
+}

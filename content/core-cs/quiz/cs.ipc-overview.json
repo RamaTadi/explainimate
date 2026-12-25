@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.ipc-overview",
+  "questions": [
+    {
+      "id": "cs.ipc-overview.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "Process A sets a variable `x = 5`. Process B, already running, looks at its own `x` and does not see the change. Why?",
+      "options": [
+        "Process B must wait for A to finish first",
+        "The variable must first be marked as global",
+        "A lock is needed before B can read `x`",
+        "Each process has its own private memory"
+      ],
+      "answer": 3,
+      "explanation": "Processes are kept apart, so one cannot read another's variables. To exchange data they need a channel from the operating system, which is called inter-process communication (IPC). Pipes, message queues and shared memory are the classic ones.",
+      "wrongNotes": [
+        "Even after A ends, its memory never becomes visible to B.",
+        "Global means visible across one program's code, not across separate processes.",
+        "Locks coordinate access to memory that is already shared, and this is not.",
+        ""
+      ],
+      "takeaway": "Processes live in separate houses; they need the OS to pass notes."
+    },
+    {
+      "id": "cs.ipc-overview.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Two processes on one machine must exchange huge images as fast as possible. Which channel fits, and what is the price?",
+      "options": [
+        "Shared memory, but each image is copied by the kernel",
+        "Shared memory, but they must coordinate with a lock",
+        "A pipe, but it can carry only short text messages",
+        "A message queue, but the images may arrive out of order"
+      ],
+      "answer": 1,
+      "explanation": "Shared memory maps one region into both processes, so a write by one is visible to the other at once, with no copying. But nothing stops both from touching it at the same moment. They need a lock or semaphore to avoid race conditions.",
+      "wrongNotes": [
+        "Not copying through the kernel is exactly why shared memory is the fastest.",
+        "",
+        "A pipe carries any bytes; it is slower because data is copied into the kernel and back out.",
+        "A queue keeps messages in order; its real cost for large data is the copying."
+      ],
+      "takeaway": "Shared memory: fastest, but you bring your own lock."
+    },
+    {
+      "id": "cs.ipc-overview.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Process A writes `\"hello\"` and then `\"world\"` into a pipe. Process B reads later. What can B rely on?",
+      "options": [
+        "Two separate reads, each giving exactly one of the messages",
+        "The bytes of both messages, but perhaps in a different order",
+        "The bytes come in order, but with no gap between the messages",
+        "Only `\"world\"`, as the second write replaces the first"
+      ],
+      "answer": 2,
+      "explanation": "A pipe is a one-way stream of bytes. The kernel keeps them in order, but does not remember where one write ended and the next began. B may read `helloworld` in one go, so programs add their own separators, such as newlines.",
+      "wrongNotes": [
+        "That is a message queue; a pipe has no message boundaries.",
+        "A pipe is an ordered stream, so what goes in first comes out first.",
+        "",
+        "Writes add to the stream; the kernel holds the bytes until B reads them."
+      ],
+      "takeaway": "A pipe is a hose of bytes; a message queue delivers separate parcels."
+    },
+    {
+      "id": "cs.ipc-overview.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Two processes exchange data today on one machine, but may later run on two different machines. Which channel should you choose?",
+      "options": [
+        "A socket",
+        "A pipe",
+        "Shared memory",
+        "A signal"
+      ],
+      "answer": 0,
+      "explanation": "A socket works like a pipe in that data flows through it, but it also works across a network. The same code can then talk to a process on this machine or on another. The other channels here depend on both processes sharing one OS.",
+      "wrongNotes": [
+        "",
+        "A pipe lives inside one machine's kernel, so it cannot reach another machine.",
+        "Two machines have no common memory for the OS to map into both.",
+        "A signal is only a small notification and carries no data."
+      ],
+      "takeaway": "Might move to another machine? Use a socket."
+    }
+  ]
+}

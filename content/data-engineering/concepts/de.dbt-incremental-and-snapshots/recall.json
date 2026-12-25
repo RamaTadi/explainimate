@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "incremental-vs-snapshot",
+      "prompt": "How does a dbt incremental model work, and how do dbt snapshots implement SCD Type 2? When would you use each?",
+      "answer": "An incremental model is built in full on its first run. On later runs the is_incremental() block adds a filter, usually updated_at greater than the largest updated_at already in the model's own table ({{ this }}), so only new or changed source rows are processed. With a unique_key, rows whose key already exists are updated and the rest are inserted (a merge). The table ends up holding the latest state of each row, for a fraction of the cost of a full rebuild; a full refresh rebuilds it from scratch when the logic changes. A snapshot is for history. It reads a source whose rows get overwritten, such as a customers table. On each run it compares each row with the current version in the snapshot table, using a timestamp column (the timestamp strategy) or a list of columns (the check strategy). For a changed row it sets dbt_valid_to on the old version and inserts a new version with dbt_valid_from set and dbt_valid_to empty, which marks it current. That is exactly SCD Type 2. Use incremental models to make large fact tables cheap to keep up to date, and snapshots to keep the history of mutable sources. Snapshot early, close to the raw source, because history you did not capture cannot be rebuilt, and remember a snapshot only sees the state at each run: two changes between runs show up as one."
+    }
+  ]
+}

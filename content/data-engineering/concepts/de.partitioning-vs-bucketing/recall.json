@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "partitioning-vs-bucketing",
+      "prompt": "Compare partitioning and bucketing: how each splits a table, which column suits each, which queries each speeds up, and can you use both?",
+      "answer": "Partitioning writes one folder per distinct value of a column (for example dt=2025-01-02/), so the number of folders grows with the number of distinct values. A filter on that column reads only the matching folders and skips the rest (partition pruning). It suits columns with few distinct values that queries filter on, usually a date; partitioning on a many-valued column such as customer_id would create millions of tiny folders. Bucketing hashes a column into a fixed number N of files, bucket = hash(key) % N, so every row with the same key lands in the same bucket and the file count stays N. It suits many-valued keys that are joined or grouped often: two tables bucketed on the same key with the same N can be joined bucket by bucket without a shuffle (moving rows across the network so equal keys meet). Each layout does not help the other's query: a date filter must read every bucket, and a join on customer_id over date folders still needs a shuffle. They combine well: partition by date, then bucket by customer_id inside each partition."
+    }
+  ]
+}

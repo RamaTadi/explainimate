@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.deadlock",
+  "questions": [
+    {
+      "id": "cs.deadlock.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a deadlocked program usually look like from outside?",
+      "options": [
+        "It crashes with an error that names the lock",
+        "It hangs with no crash and no error message",
+        "It finishes, but with a wrong final result",
+        "It keeps running, but uses far more memory"
+      ],
+      "answer": 1,
+      "explanation": "Each thread is waiting for a lock that another one in the group holds. Waiting is legal, so no error is raised. Since none can continue, none ever releases its lock.",
+      "wrongNotes": [
+        "Waiting for a lock is normal, so nothing fails; it just never ends.",
+        "",
+        "That is typical of a race condition; deadlocked threads never finish.",
+        "The stuck threads are asleep and do nothing, so memory does not grow."
+      ],
+      "takeaway": "Deadlock is silent: everyone politely waits forever."
+    },
+    {
+      "id": "cs.deadlock.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "T1 holds `lock_a` and wants `lock_b`. T2 holds `lock_b` and wants `lock_a`. What happens next?",
+      "options": [
+        "T1 gets `lock_b`, since it asked for it first",
+        "The system takes a lock away from one of them",
+        "Both wait forever, since neither lets go",
+        "Both continue once a short time limit passes"
+      ],
+      "answer": 2,
+      "explanation": "T1 cannot reach the code that releases `lock_a` until it gets `lock_b`. T2 is stuck in the mirror image of this. The waiting forms a cycle, which is the signature of a deadlock.",
+      "wrongNotes": [
+        "Asking first does not help; T2 owns `lock_b` and has not released it.",
+        "Ordinary locks cannot be taken away; only the owner may release them.",
+        "",
+        "A plain lock waits without a time limit unless the code sets one."
+      ],
+      "takeaway": "Each holds the key the other one needs."
+    },
+    {
+      "id": "cs.deadlock.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A function locks A then B. Another locks B then A. What is the simplest change that makes this deadlock impossible?",
+      "options": [
+        "Make both functions release B before A",
+        "Make both functions sleep before locking",
+        "Make each function use a lock of its own",
+        "Make both functions lock A first, then B"
+      ],
+      "answer": 3,
+      "explanation": "With one agreed order, whichever thread loses the race for A waits without holding B. The other can take B, finish and release both. No cycle of waiting can form.",
+      "wrongNotes": [
+        "The order of releasing does not matter; the order of taking the locks creates the cycle.",
+        "This only changes the timing, so the deadlock becomes rarer but is still possible.",
+        "Then they would not protect the shared data from each other at all.",
+        ""
+      ],
+      "takeaway": "Same locks, same order, no cycle."
+    },
+    {
+      "id": "cs.deadlock.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Code with two locks taken in opposite orders passed thousands of test runs, then froze in production. Why did testing miss it?",
+      "options": [
+        "It needs a thread switch at just the wrong moment",
+        "It needs a lock to break after being used heavily",
+        "It needs more memory than the test machine has",
+        "It needs more than two threads to run at once"
+      ],
+      "answer": 0,
+      "explanation": "The freeze happens only if the switch falls between one thread's two lock calls while the other takes its first. Most runs miss that tiny window. Passing tests therefore show that it is rare, not that it is impossible.",
+      "wrongNotes": [
+        "",
+        "Locks do not wear out; the code had the flaw from the start.",
+        "A deadlock comes from the waiting pattern, not from the amount of memory.",
+        "Two threads are enough for a deadlock with two locks."
+      ],
+      "takeaway": "A deadlock can hide behind lucky timing, so fix the order, not the odds."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the table also has a `region` column. Compute the month-over-month change **within each region**.",
+      "answer": "Total per region and month, then calculate the change inside each region:\n\n```python\nmonth = tx[\"date\"].dt.to_period(\"M\")\ntotals = (tx.groupby([\"region\", month])[\"amount\"]\n            .sum().reset_index())\ntotals[\"change_%\"] = (\n    totals.groupby(\"region\")[\"amount\"].pct_change() * 100)\n```\n\nThe second `groupby(\"region\")` is the important part. Without it, the first month of one region would be compared with the **last month of the region above it**. With it, every region starts with its own `NaN`.\n\nThe rows are already in time order inside each region, because `groupby` sorts by region and then by month. If the table came from somewhere else, sort it first with `sort_values([\"region\", \"date\"])`."
+    }
+  ]
+}

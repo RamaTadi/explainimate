@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "rollup-vs-cube",
+      "prompt": "`sales(region, product, amount)` has 2 regions and 2 products, and every pair occurs. How many rows do `GROUP BY ROLLUP (region, product)` and `GROUP BY CUBE (region, product)` each return, what do the extra rows mean, and how do you tell a subtotal's NULL from a real NULL?",
+      "answer": "ROLLUP (region, product) groups at three levels, rolling up from the right: (region, product) gives 4 detail rows, (region) gives 2 region subtotals, and () gives 1 grand total: 7 rows. CUBE (region, product) groups by every combination of the columns: the same 7 plus (product), 2 product subtotals: 9 rows. In the extra rows, the column that was summed over shows NULL, meaning \"all values\": a row of North, NULL, 30 is the North subtotal across all products, and NULL, NULL, 100 is the grand total. Both are shorthand for GROUPING SETS: ROLLUP (a, b) = GROUPING SETS ((a, b), (a), ()), and CUBE (a, b) also adds (b). You can write GROUPING SETS yourself to pick exactly the levels you want. If the data itself can contain NULLs, use GROUPING(product), which returns 1 when the NULL means \"rolled up\" and 0 for a real value. This replaces several GROUP BY queries glued together with UNION ALL, and reads the table once."
+    }
+  ]
+}

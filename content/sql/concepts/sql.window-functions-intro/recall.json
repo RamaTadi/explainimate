@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "over-keeps-rows",
+      "prompt": "`orders` has 4 rows with amounts 30.00, 12.50, 8.00 and 45.00. Compare `SELECT SUM(amount) FROM orders;` with `SELECT id, amount, SUM(amount) OVER () AS total FROM orders;`: how many rows does each return and what do they contain? Why does `SELECT id, amount, SUM(amount) FROM orders;` fail?",
+      "answer": "SELECT SUM(amount) FROM orders is an ordinary aggregate: it collapses all 4 rows into one row holding 95.50. Adding OVER () makes it a window function: the sum is computed over a window, the set of rows the function looks at, and empty brackets mean all rows of the result. But nothing is collapsed: the query returns 4 rows, each with its own id and amount plus total = 95.50 beside it, so you can compute each order's share, such as 100 * amount / SUM(amount) OVER (). The third query fails because without OVER, SUM collapses the rows into one, and 4 different ids cannot fit into one row; PostgreSQL says id must appear in GROUP BY or be used in an aggregate. Window functions run after WHERE and GROUP BY, so the window only holds rows that passed the filter, and they cannot be used inside WHERE."
+    }
+  ]
+}

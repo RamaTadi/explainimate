@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "offsets",
+      "prompt": "What is a Kafka offset, who stores the consumer's offset, and what happens to events processed after the last commit when a consumer crashes?",
+      "answer": "An offset is the position number of an event inside one partition: 0, 1, 2 and so on, only growing and never reused, so partition plus offset identifies one event. Kafka does not delete or mark events as read; a consumer's place is just the next offset it will read. To survive restarts the consumer commits its offset: it tells Kafka the next offset to read, and Kafka stores that number itself (in an internal topic), keyed by consumer group and partition. After a crash or restart the consumer asks Kafka for the committed offset and resumes from there. Anything processed after the last commit is therefore read and processed again. If you commit after processing, a crash causes duplicates but never loss, so make processing idempotent (for example an upsert keyed on the event id). If you commit before processing, a crash can skip events, which is data loss. Auto-commit on a timer is convenient but not tied to processing, so critical pipelines commit manually after the work is done."
+    }
+  ]
+}

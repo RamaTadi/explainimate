@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.pca-variance",
+  "questions": [
+    {
+      "id": "ml.pca-variance.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "PCA on 8 scaled features gives explained variance shares of 42, 30, 16, 8, 2, 1, 0.5 and 0.5 percent. How many components do you keep to reach a 95% target?",
+      "options": [
+        "4 components",
+        "3 components",
+        "8 components",
+        "1 component"
+      ],
+      "answer": 0,
+      "explanation": "Add the shares from the left until the running total passes 95: 42, 72, 88, 96. The fourth component is the first to cross the line. The bars also flatten right after it, so the elbow rule agrees.",
+      "wrongNotes": [
+        "",
+        "The first three only add up to 88%, which is still short of the target.",
+        "Keeping every component gives 100% but shrinks nothing, which defeats the purpose.",
+        "The target is about the running total, and the largest share alone is only 42%."
+      ],
+      "takeaway": "Add the bars from the left and stop at the first total that passes the target."
+    },
+    {
+      "id": "ml.pca-variance.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A bank must cut 40 columns to 5 and explain to customers which facts drove each decision. Which approach fits better, and why?",
+      "options": [
+        "PCA, because each component is one of the original facts",
+        "PCA, because it chooses the columns that affect the decision",
+        "Feature selection, because it blends 40 columns into 5 new ones",
+        "Feature selection, because the 5 kept columns are original facts"
+      ],
+      "answer": 3,
+      "explanation": "Feature selection keeps some of the original columns, such as income and age, so a decision can be explained with them. PCA builds new columns that are each a weighted mix of all 40. 'Component 2 was low' means nothing to a customer.",
+      "wrongNotes": [
+        "A component is a weighted mix of all original features, not one of them.",
+        "PCA looks only at spread in the features and never sees the decision.",
+        "Blending is what PCA does; selection keeps some columns and drops the rest.",
+        ""
+      ],
+      "takeaway": "Selection keeps real columns; PCA blends them all into new ones."
+    },
+    {
+      "id": "ml.pca-variance.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team fits PCA on all rows, then splits into training and test sets and trains a model. What is wrong?",
+      "options": [
+        "Nothing, because PCA ignores the labels and so cannot leak",
+        "The test rows helped choose the components, so information leaked",
+        "PCA should be fitted a second time, separately on the test rows",
+        "The model should be trained before PCA is applied to the rows"
+      ],
+      "answer": 1,
+      "explanation": "PCA learns its directions and centre from the rows it is fitted on. If test rows are included, they shape the features the model is trained on, so the test set is no longer truly unseen. Fit PCA on the training rows only, then apply that same transformation to the others.",
+      "wrongNotes": [
+        "Leakage does not need labels: learning the directions from test rows already lets them influence the features.",
+        "",
+        "A separate fit gives different axes, so the model's inputs would change meaning between training and test.",
+        "The model needs the components as its inputs, so PCA must come first."
+      ],
+      "takeaway": "PCA learns from data, so fit it on training rows only and reuse it."
+    }
+  ]
+}

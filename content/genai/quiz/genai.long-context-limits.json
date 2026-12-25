@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.long-context-limits",
+  "questions": [
+    {
+      "id": "genai.long-context-limits.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does \"lost in the middle\" mean?",
+      "options": [
+        "The middle of a long input is deleted before the model reads it",
+        "The model stops halfway through writing a long reply",
+        "Only medium-length prompts give poor answers",
+        "Facts in the middle of a long input are missed more often"
+      ],
+      "answer": 3,
+      "explanation": "When a fact is hidden at different depths of a long document, models tend to find it near the start and near the end. In between, the chance of a correct answer dips, giving a U-shaped curve.",
+      "wrongNotes": [
+        "Text that fits in the window is still there; the model just uses it less reliably.",
+        "This is about finding facts in the input, not about the reply being cut short.",
+        "The \"middle\" is a position inside the input, not a prompt length.",
+        ""
+      ],
+      "takeaway": "Long inputs are like long speeches: the opening and the ending stick best."
+    },
+    {
+      "id": "genai.long-context-limits.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You must send a long report with one vital rule that the model has to follow. Where should the rule go?",
+      "options": [
+        "In the exact middle, close to all the text",
+        "At the start or the end of the prompt",
+        "Anywhere, if the prompt fits in the window",
+        "In a random spot, so the model reads it all"
+      ],
+      "answer": 1,
+      "explanation": "Models use the edges of a long input most reliably. Placing the rule there, and repeating the question at the end, avoids the dip in the middle.",
+      "wrongNotes": [
+        "Being near everything sounds helpful, but the middle is where facts are missed most.",
+        "",
+        "Fitting means the model may read it, not that it uses each part equally well.",
+        "The model reads the whole input anyway; position changes how well it uses each part."
+      ],
+      "takeaway": "Put what matters most at the edges of the prompt."
+    },
+    {
+      "id": "genai.long-context-limits.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A team moves to a model with a huge context window and pastes all 300 documents into every call. What should they expect?",
+      "options": [
+        "Better answers at the same price, as the window is included",
+        "The same speed, as reading the input takes no time",
+        "Slower, costlier replies, and some use of the wrong passage",
+        "Perfect recall, as nothing had to be left out"
+      ],
+      "answer": 2,
+      "explanation": "Every input token is paid for on every call, and the model must read them all before it starts to reply. Text that is similar but irrelevant can also pull the model to the wrong passage. Sending a few relevant passages avoids all three problems.",
+      "wrongNotes": [
+        "A bigger window raises the limit, but you still pay for each token you put in it.",
+        "The model must process the full input before the first word of the reply appears.",
+        "",
+        "Being present in the input does not mean being used, mainly in the middle of a long one."
+      ],
+      "takeaway": "A big window is a limit, not a target: send what matters."
+    },
+    {
+      "id": "genai.long-context-limits.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A vendor says its model accepts a million tokens. How do you find out whether it can use your 200-page contracts well?",
+      "options": [
+        "Hide known facts at many depths in them and ask for each",
+        "Trust the figure, as 200 pages is far below the limit",
+        "Ask one question about page 1 and check the answer",
+        "Send one contract and check that no error comes back"
+      ],
+      "answer": 0,
+      "explanation": "This is a needle-in-a-haystack test on your own data. It shows how recall changes with position at the length you really use. The advertised window size only says how much text is accepted.",
+      "wrongNotes": [
+        "",
+        "The limit says what the model can take in, not how well it uses every part.",
+        "Facts near the start are the easy case, so this test hides the weak spot.",
+        "A lack of errors shows only that the text fitted in the window."
+      ],
+      "takeaway": "Window size tells you what fits; a needle test tells you what is found."
+    }
+  ]
+}

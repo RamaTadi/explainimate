@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.multi-head-attention",
+  "questions": [
+    {
+      "id": "genai.multi-head-attention.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why does a transformer layer use several attention heads?",
+      "options": [
+        "Each head reads a different part of the input sentence",
+        "Each head handles one single language or one topic",
+        "Each head is a spare, in case another one of them fails",
+        "Each head can follow a different link between tokens"
+      ],
+      "answer": 3,
+      "explanation": "One head gives each token a single set of weights that sums to 1, so different needs compete and blur. Several heads each compute their own weights, so one might track pronouns while another looks at the previous word.",
+      "wrongNotes": [
+        "All heads see the same tokens; they differ in their learned weights.",
+        "Heads learn relations between tokens, and nobody assigns them topics.",
+        "Some heads end up redundant, but their purpose is to give separate attention patterns.",
+        ""
+      ],
+      "takeaway": "One head gives one point of view; many heads give many."
+    },
+    {
+      "id": "genai.multi-head-attention.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A layer uses 12-number vectors and 3 heads of 4 numbers each. How does its cost compare with one head of 12 numbers?",
+      "options": [
+        "About 3 times as much",
+        "About the same",
+        "About a third as much",
+        "About 12 times as much"
+      ],
+      "answer": 1,
+      "explanation": "The heads share the width: each works on 4 numbers instead of 12. Three narrow heads add up to about the arithmetic of one wide head, so you get several patterns for the price of one.",
+      "wrongNotes": [
+        "This assumes each head works at the full width of 12, but each has only a slice.",
+        "",
+        "Each head costs about a third, but there are three of them.",
+        "The vector width is split among the heads, not multiplied by them."
+      ],
+      "takeaway": "More heads means thinner slices, not a bigger bill."
+    },
+    {
+      "id": "genai.multi-head-attention.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Three heads each output a 4-number vector for a token. What happens next?",
+      "options": [
+        "They are averaged into a single 4-number vector",
+        "The best head is kept and the others are dropped",
+        "They are joined and mixed by a learned matrix",
+        "They are passed on as three separate tokens"
+      ],
+      "answer": 2,
+      "explanation": "The outputs are placed end to end, which brings back the full width. The output projection then mixes them, so the findings of all heads combine in one vector.",
+      "wrongNotes": [
+        "Averaging would blur the separate patterns together and lose the full width.",
+        "There is no contest: every head's output is used.",
+        "",
+        "The number of tokens does not change; each token gets one combined vector."
+      ],
+      "takeaway": "Concatenate, then mix."
+    },
+    {
+      "id": "genai.multi-head-attention.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A student says: \"The engineers told head 1 to track pronouns and head 2 to track verbs.\" What is wrong with this?",
+      "options": [
+        "Nobody assigns roles; heads find useful ones in training",
+        "All heads share the same weights, so they track the same thing",
+        "Heads work one after another, so only the last role counts",
+        "Heads choose new roles for each prompt by changing weights"
+      ],
+      "answer": 0,
+      "explanation": "Each head starts with its own query, key and value matrices, and training adjusts them to lower the loss. Useful roles emerge from that, and they are often untidy, with some heads redundant.",
+      "wrongNotes": [
+        "",
+        "Each head has its own learned matrices, which is why they can differ.",
+        "Heads run in parallel, and all their outputs are combined.",
+        "The weights are fixed after training; only the attention scores depend on the prompt."
+      ],
+      "takeaway": "Heads are not hired for a job; they grow into one."
+    }
+  ]
+}

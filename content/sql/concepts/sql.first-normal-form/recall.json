@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-1nf",
+      "prompt": "A `customers` table stores `phones` as text like '555-0101, 555-0199'. What rule does this break, what goes wrong when you query it, why are `phone1, phone2` columns no better, and how do you fix it?",
+      "answer": "It breaks first normal form (1NF), which says every cell holds one single (atomic) value. Because the cell holds a list, `WHERE phones = '555-0199'` returns no rows even though Asha has that number: the database compares the whole text. You would need string matching, you cannot put a UNIQUE rule or a foreign key on each phone, and changing one number means editing text. Columns `phone1, phone2` are a repeating group: a third phone needs a new column, most cells are NULL, and every query must check every column. The fix is a separate table `customer_phones(customer_id, phone)` with one row per phone, keyed by the pair. Then `WHERE phone = '555-0199'` finds customer 1 directly. 1NF also expects each row to be identifiable by a key."
+    }
+  ]
+}

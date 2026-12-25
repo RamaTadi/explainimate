@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "when-graph-beats-vector",
+      "prompt": "When does a knowledge graph beat vector search for retrieval, how is the graph built, and what does it cost?",
+      "answer": "**When it wins: multi-hop questions.** \"Which office does the lead of Project Atlas work in?\" needs two facts from two chunks: \"Project Atlas is led by Meera Rao\" and \"Meera Rao works in the Pune office\". Vector search embeds the question and finds chunks that look like it; the first chunk matches (it mentions Atlas and leading) but the second never mentions Atlas or leads, so it scores low and is missed. The model gets half the chain and cannot answer. Graphs also help with relationship questions (\"who reports to whom\") and questions that aggregate over many documents.\n\n**How the graph is built:** an LLM reads every chunk and extracts **triples**, (entity, relation, entity), e.g. (Project Atlas, led_by, Meera Rao), (Meera Rao, works_in, Pune office), each remembering its source chunk. Entities become nodes and relations become edges. Mentions of the same thing (\"Meera Rao\", \"M. Rao\") must be merged into one node.\n\n**How it answers:** find the entities in the question (Project Atlas), follow the edges the question needs (led_by, then works_in), and put the facts on the path plus their source chunks into the prompt, so the answer \"Pune\" can cite both chunks.\n\n**Costs:** an LLM call over every document to build it (slow and expensive), extraction mistakes and missed relations that silently become wrong edges, merging duplicate entities, and re-extracting when documents change. Most questions are single-hop and plain vector or hybrid search handles them, so graph retrieval is usually added alongside vector search for the questions that need it, not instead of it."
+    }
+  ]
+}

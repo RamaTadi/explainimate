@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.embedding-dimensions",
+  "questions": [
+    {
+      "id": "genai.embedding-dimensions.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "An embedding model is described as having 1536 dimensions. What does that mean?",
+      "options": [
+        "Each text becomes a vector of 1536 numbers",
+        "Each text can have a length of up to 1536 tokens",
+        "The model knows 1536 different words or topics",
+        "Its vectors get longer when the text is longer"
+      ],
+      "answer": 0,
+      "explanation": "The dimension is simply how many numbers are in the vector. It is fixed by the model, so every text gets a vector of the same length. Each number is one direction the model can use to separate meanings.",
+      "wrongNotes": [
+        "",
+        "Dimension is the length of the output vector, not a limit on the length of the input text.",
+        "Dimensions are directions for placing meaning, not a list of words or named topics.",
+        "The dimension is fixed by the model, so a word and a full page both give 1536 numbers."
+      ],
+      "takeaway": "Dimension is the length of the vector, never the length of the text."
+    },
+    {
+      "id": "genai.embedding-dimensions.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You switch from a 384-dimension model to a 1536-dimension model for one million chunks. What should you expect?",
+      "options": [
+        "About 4× the storage, and about 4× the retrieval quality",
+        "The same storage, since the number of chunks is unchanged",
+        "About 4× the storage, with quality gains that may be small",
+        "Less search work, since finer vectors are easier to compare"
+      ],
+      "answer": 2,
+      "explanation": "Storage and comparison work grow in line with the number of values, and 1536 is 4 times 384. Quality does not grow that way: extra directions help less and less. This is why you test on your own data and pick the smallest dimension that is good enough.",
+      "wrongNotes": [
+        "Cost grows in a straight line, but quality has diminishing returns, so it does not scale up with the numbers.",
+        "Each chunk now stores 4 times as many numbers, so the total grows even though the chunk count does not.",
+        "",
+        "Every comparison multiplies and adds all pairs of numbers, so longer vectors mean more work."
+      ],
+      "takeaway": "Cost climbs in a straight line; quality flattens out."
+    },
+    {
+      "id": "genai.embedding-dimensions.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team has a store full of vectors from model A. They start embedding queries with model B, which also outputs 1536 numbers. Search results become nonsense. Why?",
+      "options": [
+        "The dimensions match, so the fault must be in the vector database",
+        "Model B needs more dimensions than model A to read its vectors",
+        "Queries should always use a smaller model than the documents do",
+        "Each model lays out meaning its own way, so the vectors can't be compared"
+      ],
+      "answer": 3,
+      "explanation": "Every model learns its own arrangement of meaning, so slot 7 in model A has nothing to do with slot 7 in model B. Similarity scores between them are meaningless, even when the lengths match. The fix is to re-embed all stored documents with model B.",
+      "wrongNotes": [
+        "A matching length only makes the maths run; it does not make the two models place meanings in the same way.",
+        "No dimension would help, because one model never 'reads' another model's vectors.",
+        "Queries and documents must use the same model so that they share one map of meaning.",
+        ""
+      ],
+      "takeaway": "Same length does not mean same map: new model, re-embed everything."
+    }
+  ]
+}

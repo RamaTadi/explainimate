@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "staging-has-duplicates",
+      "prompt": "`staging` now has a `loaded_at` column and can contain several rows with the same `id`. Load only the **newest** row of each `id` into `products`. Write the statement.",
+      "answer": "Remove the duplicates in the `SELECT` part. In PostgreSQL, `DISTINCT ON (id)` keeps the first row of each id, and the `ORDER BY` makes the newest one come first:\n\n`INSERT INTO products (id, name, price) SELECT DISTINCT ON (id) id, name, price FROM staging ORDER BY id, loaded_at DESC ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, price = EXCLUDED.price;`\n\nThe portable way is `ROW_NUMBER() OVER (PARTITION BY id ORDER BY loaded_at DESC)` in a subquery and `WHERE rn = 1`.\n\nNow every id reaches the target at most once, so the \"cannot affect row a second time\" error cannot happen."
+    }
+  ]
+}

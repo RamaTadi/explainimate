@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.model-routing-fallback",
+  "questions": [
+    {
+      "id": "genai.model-routing-fallback.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What is a cascade, as a way to route requests?",
+      "options": [
+        "Send each request to all models and keep the best reply",
+        "Use a trained classifier to label requests before any answer",
+        "Try the small model first and escalate if a check fails",
+        "Move to a second provider when the first one is down"
+      ],
+      "answer": 2,
+      "explanation": "In a cascade the cheap model answers, then a check looks at that answer, for example whether its format is valid. Only failures go on to the large model, so most traffic stays cheap.",
+      "wrongNotes": [
+        "That pays for every model each time, which removes the saving.",
+        "That is another way to route; it decides from the request and not from an answer.",
+        "",
+        "That is a fallback for outages, not a way to match difficulty to a model."
+      ],
+      "takeaway": "Cascade: start small, check, and climb only when needed."
+    },
+    {
+      "id": "genai.model-routing-fallback.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A provider goes down and a circuit breaker \"opens\" after many failures. What happens to the next requests?",
+      "options": [
+        "They retry the broken provider until it answers",
+        "They are all refused until a person resets the breaker",
+        "They wait in a queue until the provider is back",
+        "They skip the broken provider and go to the backup at once"
+      ],
+      "answer": 3,
+      "explanation": "Without a breaker, every request would wait for a timeout before moving on. An open breaker sends traffic straight to the backup, and lets a test request through now and then to see if the provider has recovered.",
+      "wrongNotes": [
+        "Endless retries are the wasted waiting that a breaker prevents.",
+        "Traffic goes to the backup, and the breaker closes itself after a test request succeeds.",
+        "Users would be stuck for the whole outage; a fallback chain keeps serving them.",
+        ""
+      ],
+      "takeaway": "An open breaker stops you knocking on a door nobody will answer."
+    },
+    {
+      "id": "genai.model-routing-fallback.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "During an outage, traffic moves to a different backup model. It responds fine, yet the app's parser starts to fail. What was most likely missed?",
+      "options": [
+        "Adding more retries before the switch",
+        "Testing the same prompts on the backup model",
+        "Choosing a backup that costs more per request",
+        "Opening the circuit breaker a little sooner"
+      ],
+      "answer": 1,
+      "explanation": "Models behave differently, and a prompt tuned for one can give another output format in the next. Each prompt must be tested on every model in the chain before it is needed.",
+      "wrongNotes": [
+        "Retries help with brief errors, but the switch itself worked; the output is what differs.",
+        "",
+        "Price does not decide whether a model follows your prompt's format.",
+        "This would change when traffic moves, not how the backup answers."
+      ],
+      "takeaway": "A backup you never tested is a hope, not a plan."
+    }
+  ]
+}

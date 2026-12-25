@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.self-attention",
+  "questions": [
+    {
+      "id": "genai.self-attention.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In self-attention, which tokens does each token look at?",
+      "options": [
+        "Only the tokens directly before and after it in the sentence",
+        "Every token in a second sequence, such as the encoder's input",
+        "Every token in its own sequence except itself",
+        "Every token in its own sequence, itself included"
+      ],
+      "answer": 3,
+      "explanation": "\"Self\" means the sequence attends to itself. Each token is both the one looking and one of the things looked at. Its new vector is a weighted mix of all the token vectors.",
+      "wrongNotes": [
+        "Attention reaches any distance in one step; it is not limited to neighbours.",
+        "That is the seq2seq attention used in translation, not self-attention.",
+        "A token also scores itself, so its own information can stay in the mix.",
+        ""
+      ],
+      "takeaway": "Self-attention: the sentence reads itself."
+    },
+    {
+      "id": "genai.self-attention.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A sentence has 5 tokens. In simple self-attention, how many scores are computed, and what does each row of weights add up to?",
+      "options": [
+        "5 scores, and each row adds up to 1",
+        "25 scores, and each row adds up to 1",
+        "25 scores, and the whole grid adds up to 1",
+        "10 scores, and each row adds up to 5"
+      ],
+      "answer": 1,
+      "explanation": "All 5 tokens score all 5 tokens, which makes a 5 by 5 grid. Softmax runs on each row, turning one token's scores into weights that sum to 1. Each token can then mix the vectors using its own row.",
+      "wrongNotes": [
+        "Each of the 5 tokens scores all 5 tokens, so there are 5 rows of 5.",
+        "",
+        "Softmax is applied to each row separately, so every token gets its own full set of weights.",
+        "Counting each pair once misses that every token scores all tokens, itself included."
+      ],
+      "takeaway": "n tokens make an n by n grid, one softmax per row."
+    },
+    {
+      "id": "genai.self-attention.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "What do the three lines below compute, in order?\n```python\nscores = X @ X.T\nweights = softmax(scores)\nY = weights @ X\n```",
+      "options": [
+        "Token vectors, their positions, then the next predicted word",
+        "Pair scores, the best match per token, then a copy of that match",
+        "Pair scores, shares per token, then mixed token vectors",
+        "Pair scores, shares per token, then one vector for the whole sentence"
+      ],
+      "answer": 2,
+      "explanation": "`X @ X.T` takes the dot product of every pair of tokens. Softmax turns each row into weights that sum to 1. Multiplying by `X` then blends the token vectors, giving one context-aware vector per token.",
+      "wrongNotes": [
+        "No positions and no prediction appear here; the output is a new vector per token.",
+        "Softmax gives shares over all tokens, so the result is a blend and not a copy.",
+        "",
+        "The output has one row per token, so nothing is squeezed into a single vector."
+      ],
+      "takeaway": "Score, softmax, mix."
+    },
+    {
+      "id": "genai.self-attention.mcq4",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Someone claims self-attention must process the first token before it can process the second. Why is this wrong?",
+      "options": [
+        "No token's result depends on another token's result",
+        "The tokens are processed from the last one to the first",
+        "Only the most important tokens are processed, so order is skipped",
+        "The first token is always ignored, so the second one can start"
+      ],
+      "answer": 0,
+      "explanation": "Each token's new vector is built from the original input vectors, which are all available from the start. The whole grid can therefore be computed with matrix multiplications at once. An RNN is different, because each step needs the previous state.",
+      "wrongNotes": [
+        "",
+        "There is no fixed direction of processing at all; all rows are computed together.",
+        "Every token gets a new vector, whatever its importance.",
+        "No token is ignored; each takes part in every row of scores."
+      ],
+      "takeaway": "No waiting in line: attention handles every token at once."
+    }
+  ]
+}

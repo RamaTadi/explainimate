@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.io-buffering-and-dma",
+  "questions": [
+    {
+      "id": "cs.io-buffering-and-dma.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "With DMA, what is the CPU's part in reading a large block from disk?",
+      "options": [
+        "It copies each small piece from the device into memory",
+        "It sets up the transfer and handles one interrupt at the end",
+        "It waits idle until the controller has copied the block",
+        "It handles one interrupt for each byte that has arrived"
+      ],
+      "answer": 1,
+      "explanation": "DMA means direct memory access. The CPU gives the controller one command: which block, and where in RAM to put it. The controller does the copying, and one interrupt reports that the whole block has arrived.",
+      "wrongNotes": [
+        "That is programmed I/O, the slow way that DMA replaces.",
+        "",
+        "The CPU is free to run other programs during the copy, which is the whole benefit.",
+        "One interrupt signals the whole block; one per byte would keep the CPU busy."
+      ],
+      "takeaway": "DMA: give the order, do other work, get one call when it's done."
+    },
+    {
+      "id": "cs.io-buffering-and-dma.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Program 1 writes 1,000 short lines with Python's `f.write`. Program 2 makes one `os.write` call per line. Why is program 1 faster?",
+      "options": [
+        "It skips the kernel and writes to the disk directly",
+        "It compresses the lines, so there is less to write",
+        "It writes the lines in parallel, using many threads",
+        "It collects the lines and makes far fewer system calls"
+      ],
+      "answer": 3,
+      "explanation": "Every system call has a fixed cost, however little it carries. `f.write` puts lines into a buffer in memory, and the buffer is sent in large pieces. Program 2 pays that fixed cost 1,000 times.",
+      "wrongNotes": [
+        "Programs cannot drive the disk themselves; the data still goes through a system call.",
+        "Nothing is compressed; the same bytes are written in both cases.",
+        "There is only one thread; the gain comes from batching.",
+        ""
+      ],
+      "takeaway": "Don't make a trip to the shop for each egg: batch it."
+    },
+    {
+      "id": "cs.io-buffering-and-dma.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A program calls `f.write(\"saved\")`, and then the program is killed. The text is missing from the file. What is the likely reason?",
+      "options": [
+        "The text was still in the buffer and had not been flushed",
+        "The text was stored in the disk cache, which is read-only",
+        "The DMA controller lost the text, as the CPU was too busy",
+        "The `write` call failed, as files must be read before writing"
+      ],
+      "answer": 0,
+      "explanation": "`f.write` normally puts data into a buffer in the program's memory to save system calls. It reaches the file only when the buffer is flushed, for example when it fills up or the file is closed. A kill before that loses what was in memory.",
+      "wrongNotes": [
+        "",
+        "The kernel's cache is not read-only, and the text had not even left the program.",
+        "DMA works without the CPU's help, and no transfer had been started yet.",
+        "No read is needed first; the call simply placed the text in memory."
+      ],
+      "takeaway": "Written is not saved until it is flushed."
+    },
+    {
+      "id": "cs.io-buffering-and-dma.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You read a large file, then read the same file again straight away. The second read is much faster. Why?",
+      "options": [
+        "The disk head was already at the right place",
+        "The DMA controller remembered the file",
+        "The kernel kept the disk blocks in RAM",
+        "The file was made smaller by the first read"
+      ],
+      "answer": 2,
+      "explanation": "The kernel caches recently read disk blocks in RAM. The second read finds them there and is served from memory. No device is involved, so the slow part disappears.",
+      "wrongNotes": [
+        "Even a well-placed disk is far slower than memory, and here the disk is not used at all.",
+        "The controller only moves data; keeping recent blocks is the kernel's job.",
+        "",
+        "Reading does not change a file."
+      ],
+      "takeaway": "First read pays for the disk; the second one reads memory."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "survive-region-outage",
+      "prompt": "How would you design a service to survive the loss of an entire cloud region? Cover routing, data, capacity, and what you give up.",
+      "answer": "Run a full copy of the service in at least two regions, which are separate geographic areas with their own data centres. Routing: use DNS-based geographic routing with health checks, so each user is sent to the nearest healthy region; when a region fails its health checks, DNS stops returning it and users go to the survivor (clients may keep the old answer until the DNS record's time-to-live expires, so keep it short). Data: each region needs the data. A common setup keeps the primary database in one region and a replica in the other, with reads served locally. Cross-region replication is usually asynchronous, because waiting for an ocean round trip on every write would make writes slow; the cost is that on failover the last few seconds of writes that had not yet been copied can be lost or must be reconciled later, so the recovery point is not zero. Synchronous replication avoids that loss but adds cross-region latency to every write. On failover the replica is promoted to primary. Capacity: the surviving region must carry all the traffic, so each region needs enough headroom (or fast autoscaling) for the others' share, which roughly doubles cost for two regions. Finally, practise the failover regularly with drills, because a multi-region design that has never failed over may not work. What you give up: money, complexity, and either a small amount of data on failover (async) or write latency (sync); fully active-active writes in several regions need conflict handling and are much harder."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.functional-dependencies",
+  "questions": [
+    {
+      "id": "cs.functional-dependencies.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does the functional dependency `sid → name` say about a table?",
+      "options": [
+        "Rows with the same `sid` must have the same `name`",
+        "Rows with the same `name` must have the same `sid`",
+        "Each `sid` may appear in only one row of the table",
+        "The `name` value can be calculated from the `sid` number"
+      ],
+      "answer": 0,
+      "explanation": "`X → Y` means any two rows that agree on X must also agree on Y. One student id belongs to one student, who has one name. It says nothing about the other direction, or about how many rows hold that id.",
+      "wrongNotes": [
+        "",
+        "This reads the arrow backwards; two different students may both be called Asha.",
+        "A student may appear in many rows, once per course; only the name must agree each time.",
+        "\"Determines\" means it is fixed by the data's meaning, not worked out by a formula."
+      ],
+      "takeaway": "`X → Y`: same X, same Y, every time."
+    },
+    {
+      "id": "cs.functional-dependencies.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A table has columns `sid, name, cid, title, grade` and these rules:\n```\nsid -> name\ncid -> title\n{sid, cid} -> grade\n```\nWhat is the closure of `{sid}`?",
+      "options": [
+        "`{name}`",
+        "`{sid, name, grade}`",
+        "`{sid, name}`",
+        "`{sid, name, cid, title, grade}`"
+      ],
+      "answer": 2,
+      "explanation": "Start with `{sid}` and add the right side of each rule whose whole left side you already have. `sid -> name` applies and adds `name`. The other two rules need `cid`, which you never get, so the closure stops there and `sid` alone is not a key.",
+      "wrongNotes": [
+        "The closure starts with the columns you already have, so `sid` itself is included.",
+        "The rule for `grade` needs both `sid` and `cid`, and `cid` is missing.",
+        "",
+        "Nothing determines `cid`, so the rules that need it can never be used."
+      ],
+      "takeaway": "Closure: keep adding what you can determine, until nothing new appears."
+    },
+    {
+      "id": "cs.functional-dependencies.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "In a table, the closure of `{sid, cid}` covers every column. The closures of `{sid}` and `{cid}` do not. What is `{sid, cid}`?",
+      "options": [
+        "Only a super key, as it has more than one column",
+        "A candidate key, as no smaller part is enough",
+        "Not a key, as neither column works on its own",
+        "A candidate key, as any full closure is enough"
+      ],
+      "answer": 1,
+      "explanation": "If a set's closure contains every column, its values identify a row, so it is a super key. A candidate key is a minimal super key. Both smaller sets fall short, so neither column can be dropped.",
+      "wrongNotes": [
+        "A candidate key may have several columns; it only has to be minimal.",
+        "",
+        "Failing alone is what makes the pair minimal; together they do identify a row.",
+        "A full closure only shows a super key; you must also check that no smaller part works."
+      ],
+      "takeaway": "Super key: enough to identify a row. Candidate key: enough, with nothing to spare."
+    },
+    {
+      "id": "cs.functional-dependencies.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "In a sample of 5 rows, every student has a different grade, so a teammate says `grade → sid` must be a rule of the data. What is wrong?",
+      "options": [
+        "Five rows are too few, but a thousand rows would prove it",
+        "Rules can only ever point from a key to other columns",
+        "The arrow is reversed, as rows with different grades prove `sid → grade`",
+        "Sample rows can disprove a rule, but never prove it"
+      ],
+      "answer": 3,
+      "explanation": "A functional dependency is about what the data means: must rows that agree on X always agree on Y? Two students can clearly earn the same grade, so the rule is false even though this sample does not show it. One counterexample is enough to disprove a rule.",
+      "wrongNotes": [
+        "Any number of rows only shows it has not failed yet; the next row could break it.",
+        "Rules may have any column on the left; `cid → title` holds even where `cid` is not a key.",
+        "No rows can prove a rule, and one student may well have different grades in different courses.",
+        ""
+      ],
+      "takeaway": "Rows can break a rule, but only the meaning of the data can make one."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "paginated-api",
+      "prompt": "How would you ingest data from a paginated REST API, and how do you handle rate limits and failures?",
+      "answer": "Loop over the pages. Request the first page with a page size such as limit=100; the response holds the rows plus a next-page cursor (a bookmark the API hands back). Save each page raw to a landing area as it arrives, request the next page with that cursor, and stop when the cursor is empty. Rate limits: the API allows only so many calls per period and answers HTTP 429 Too Many Requests when you exceed it. Do not hammer it and do not give up: wait and retry, honouring the Retry-After header if present, otherwise exponential backoff (wait 1, 2, 4, 8 seconds, doubling each time) with a cap on attempts. Retry only temporary failures: 429, 5xx server errors and timeouts. Permanent errors such as 400 Bad Request or 401 Unauthorized will not fix themselves, so fail fast and alert. For reliability, store the last cursor or page with the saved data so a crash resumes where it stopped, and deduplicate by id because rows can shift between pages while you read. For repeat runs, ask only for records changed since the last run if the API supports a filter like updated_since."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-outputs-differ",
+      "prompt": "Why does the same prompt give an LLM different answers on different runs? Does setting temperature 0 (and a fixed seed) guarantee identical output, and how would you test such a system?",
+      "answer": "A large language model (LLM) writes one token at a time, and with sampling each token is drawn at random in proportion to its probability. If two candidates are close (say 0.55 vs 0.45), two runs can draw different tokens, and because every later token is predicted from all earlier ones, one different draw sends the whole rest of the reply down a different path. Two settings narrow the gap. A fixed seed (the starting value of the random number generator) makes the same 'dice rolls' repeat, and temperature 0 removes the dice by always taking the top token. Neither is a strict guarantee: servers process your request together with others and on different hardware, and adding the same numbers in a different order can round slightly differently, which can flip a near-tie between two tokens; the provider may also update the model behind the same name, and any change to the prompt (even whitespace) changes the input. So for testing: pin the model version, use temperature 0 and a seed where offered, run each test case several times, and check properties of the output (valid JSON, contains the right fields or facts, passes a grader) rather than exact string equality."
+    }
+  ]
+}

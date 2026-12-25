@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.grain-of-a-fact-table",
+  "questions": [
+    {
+      "id": "sql.grain-of-a-fact-table.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the \"grain\" of a fact table?",
+      "options": [
+        "How many rows the table holds",
+        "Which column is the primary key",
+        "How often the table is loaded",
+        "What exactly one row stands for"
+      ],
+      "answer": 3,
+      "explanation": "The grain says in plain business words what a single row represents, such as \"one row per item on an order\". It is decided first because it determines which dimensions and measures fit, and which questions the table can answer.",
+      "wrongNotes": [
+        "A finer grain usually brings more rows, but the grain is the meaning of a row, not the count.",
+        "A key helps identify a row, but the grain is the business meaning, such as \"one item on an order\".",
+        "Loading schedule is separate: a table loaded daily can still hold one row per item sold.",
+        ""
+      ],
+      "takeaway": "Before designing a fact table, finish this sentence: \"One row is one ...\""
+    },
+    {
+      "id": "sql.grain-of-a-fact-table.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A sales table stores only one total per day. A manager now asks for revenue per product category. What can you do?",
+      "options": [
+        "Group the daily table by category to split each of the totals",
+        "Go back to finer data, as daily totals cannot be split by product",
+        "Join the daily table to `products` to bring back the categories",
+        "Divide each daily total evenly across all the product categories"
+      ],
+      "answer": 1,
+      "explanation": "Adding rows up throws detail away for good. You can roll fine rows up into days with `GROUP BY`, but you cannot recover the items from a day's total. This is why warehouses usually keep the finest practical grain.",
+      "wrongNotes": [
+        "`GROUP BY` can only use columns that exist, and the product detail was lost when totals were stored.",
+        "",
+        "The daily rows hold no product key, so there is nothing to join on.",
+        "That invents numbers, since categories rarely sell equal amounts."
+      ],
+      "takeaway": "You can bake flour into bread, but you can't get the flour back: roll up, never down."
+    },
+    {
+      "id": "sql.grain-of-a-fact-table.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An item-level sales table sums to 95.50. After a load, the same query returns 125.50, though no new sales took place. What most likely happened?",
+      "options": [
+        "A daily-total row was added among the item rows",
+        "The item rows were rolled up into fewer daily rows",
+        "The new rows used a finer grain than the old ones",
+        "The query needed a `GROUP BY` to add up correctly"
+      ],
+      "answer": 0,
+      "explanation": "`SUM` assumes that every row is the same kind of thing. A daily-total row repeats money already present in that day's item rows, so 30.00 is counted twice. Rows of different grains belong in different tables.",
+      "wrongNotes": [
+        "",
+        "Rolling up replaces rows with their sum, so the overall total would stay at 95.50.",
+        "Splitting sales into finer rows spreads the same money and does not raise the total on its own.",
+        "`SUM` without `GROUP BY` correctly adds the whole table; the data itself is wrong."
+      ],
+      "takeaway": "Never file the receipt total among the receipt items: it all gets counted twice."
+    }
+  ]
+}

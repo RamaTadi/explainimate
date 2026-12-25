@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "aggregate-vs-scalar",
+      "prompt": "The `employees` table has 5 rows with salaries 3000, 4000, 5000, 6000 and 2000. How many rows does `SELECT COUNT(*), SUM(salary), AVG(salary), MIN(salary), MAX(salary) FROM employees;` return, and what values? How is that different from `SELECT UPPER(name) FROM employees;`?",
+      "answer": "It returns exactly one row: count 5, sum 20000, avg 4000, min 2000, max 6000. Each aggregate function reads the whole salary column (all the rows) and squeezes it into a single value, and several aggregates in one SELECT simply sit side by side in that one row. `UPPER(name)` is a scalar function: it works on one row at a time and gives one answer per row, so that query returns 5 rows. Because an aggregate returns one value for many rows, you cannot put a plain column such as `name` next to it without GROUP BY: the database would not know which of the 5 names to show, so PostgreSQL rejects the query."
+    }
+  ]
+}

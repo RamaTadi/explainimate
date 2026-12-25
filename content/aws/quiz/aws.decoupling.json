@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.decoupling",
+  "questions": [
+    {
+      "id": "aws.decoupling.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Checkout puts \"ship order 42\" on a queue that the shipping service reads. Shipping goes down for an hour. What happens to checkout?",
+      "options": [
+        "It keeps working, and messages wait in the queue",
+        "It fails, as it needs shipping to confirm the order",
+        "It keeps working, but that hour's orders are lost",
+        "It slows down, as it retries shipping for each order"
+      ],
+      "answer": 0,
+      "explanation": "Checkout only has to hand its message to the queue and can then answer the customer. The queue holds the messages while shipping is down. When shipping returns, it works through the backlog.",
+      "wrongNotes": [
+        "",
+        "That is direct calling; here checkout only needs the queue to accept the message.",
+        "The queue stores messages until they are taken, so nothing is lost.",
+        "Checkout never contacts shipping, so there is nothing for it to retry."
+      ],
+      "takeaway": "A queue is a letterbox: the postman doesn't need you to be home."
+    },
+    {
+      "id": "aws.decoupling.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "What do you give up when you put a queue between two services?",
+      "options": [
+        "The producer can no longer scale on its own",
+        "The consumer must be deployed with the producer",
+        "The producer no longer gets the result right away",
+        "The consumer must be running for sends to work"
+      ],
+      "answer": 2,
+      "explanation": "The work happens later, whenever the consumer gets to it. The producer can say \"order placed\" but not \"order shipped\". You also have to watch the backlog and handle messages that arrive twice.",
+      "wrongNotes": [
+        "It is the opposite: a queue lets each side scale without the other.",
+        "Decoupling makes deploys independent, as neither calls the other.",
+        "",
+        "Sends succeed while the consumer is down; the queue keeps the messages."
+      ],
+      "takeaway": "A queue trades \"done\" for \"noted\"."
+    },
+    {
+      "id": "aws.decoupling.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A sale brings ten times the normal orders for five minutes. Shipping can only handle the normal rate. How does a queue help?",
+      "options": [
+        "The queue rejects the extra orders so shipping stays healthy",
+        "The extra orders become a backlog that shipping works through",
+        "The queue makes shipping process each of its orders faster",
+        "The extra orders are merged into fewer messages for shipping"
+      ],
+      "answer": 1,
+      "explanation": "The queue accepts messages as fast as checkout sends them. Shipping keeps pulling at its own steady pace, so the spike turns into waiting messages rather than an overload. The backlog then drains after the rush.",
+      "wrongNotes": [
+        "A queue stores extra messages rather than turning them away.",
+        "",
+        "Processing speed is unchanged; the queue only smooths when work arrives.",
+        "A queue passes on the messages it was given and does not combine orders."
+      ],
+      "takeaway": "A queue turns a flood into a line."
+    },
+    {
+      "id": "aws.decoupling.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A shipping service behind a queue occasionally sends two parcels for one order. What is the best explanation and fix?",
+      "options": [
+        "The queue is full; add more storage so that nothing repeats",
+        "Checkout is too fast; slow it down so shipping can keep up",
+        "The services are too loosely coupled; call shipping directly",
+        "A message arrived twice; make the consumer handle repeats"
+      ],
+      "answer": 3,
+      "explanation": "Queues may occasionally deliver the same message more than once. The consumer should check whether the order was already shipped before acting. Then a repeat does no harm.",
+      "wrongNotes": [
+        "Repeats are not caused by a full queue, so more room would not help.",
+        "Speed differences create a backlog, not duplicate deliveries.",
+        "Direct calls bring back cascading failures, and retried calls can repeat too.",
+        ""
+      ],
+      "takeaway": "Expect the same letter twice, and only act on it once."
+    }
+  ]
+}

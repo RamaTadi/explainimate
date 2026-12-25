@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.tree-path-problems",
+  "questions": [
+    {
+      "id": "dsa.tree-path-problems.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "When finding a tree's diameter, a node records one value and returns another. What does it return to its parent?",
+      "options": [
+        "`1 + max(left, right)`, its single deepest arm",
+        "`left + right`, the path that bends at this node",
+        "`1 + left + right`, all the nodes below and itself",
+        "`best`, the longest path found anywhere so far"
+      ],
+      "answer": 0,
+      "explanation": "A path going up to the parent can use only one side of this node, because a path cannot fork. So the node hands up its deeper arm plus one edge. Separately, it records `left + right` as the longest path that bends at itself.",
+      "wrongNotes": [
+        "",
+        "That is the value it records; a parent cannot extend a path that already uses both arms.",
+        "This is the combine line for counting nodes, not for measuring one path.",
+        "`best` may be a path that does not touch this node, so the parent could not extend it."
+      ],
+      "takeaway": "Record both arms, return one arm."
+    },
+    {
+      "id": "dsa.tree-path-problems.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A root has only a left child X. X has two long arms, each 3 edges deep. How many edges is the tree's diameter?",
+      "options": [
+        "4, on a path from the root to the deepest leaf",
+        "7, on a path that also includes the root",
+        "6, on a path that does not touch the root",
+        "3, on a path down the deeper arm of X"
+      ],
+      "answer": 2,
+      "explanation": "At X the path comes up one arm and goes down the other: 3 + 3 = 6 edges. At the root there is only one arm, so the best path bending there has 4 edges. This is why the code keeps a global best instead of trusting the root's value.",
+      "wrongNotes": [
+        "That path has 1 + 3 = 4 edges, but the diameter may join any two nodes, not only the root and a leaf.",
+        "A path using both of X's arms cannot also go up to the root, because it would have to fork at X.",
+        "",
+        "This counts one arm only; the path can come up one arm of X and go down the other."
+      ],
+      "takeaway": "The longest path may never visit the root, so every node must enter its own candidate."
+    },
+    {
+      "id": "dsa.tree-path-problems.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You check whether any root-to-leaf path adds up to 20. The root's value is 5. What do you pass to each child?",
+      "options": [
+        "The same target of 20",
+        "A new target of 15",
+        "A new target of 25",
+        "Nothing; wait for the children's best sums"
+      ],
+      "answer": 1,
+      "explanation": "Path sum sends information down the tree. Each node takes its own value off the target, so the child only asks 'can I make the remaining 15?'. A leaf answers yes when its value equals what is left.",
+      "wrongNotes": [
+        "The root's 5 would be forgotten, so the child would look for a path that is 5 too large.",
+        "",
+        "This adds the root's value, but having used 5 means less is left to find, not more.",
+        "Returning only a best sum loses information: the path that hits exactly 20 may not be the biggest."
+      ],
+      "takeaway": "Path sum is like spending a budget: each node takes its share and passes on the rest."
+    },
+    {
+      "id": "dsa.tree-path-problems.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "For maximum path sum (values may be negative), a programmer adapts the diameter code and always adds both arms. The tree is root 10 with children -5 and 4. It reports 9. What is wrong?",
+      "options": [
+        "Negative nodes should be turned positive, giving 19",
+        "Only one arm may be used at the bend, giving 14",
+        "The root should be left out of the path, giving -1",
+        "A negative arm should count as 0, giving 14"
+      ],
+      "answer": 3,
+      "explanation": "A path does not have to continue into a child. If an arm's sum is negative, leaving it out gives a bigger total, so it counts as 0. Here the best path is 10 and 4, which makes 14.",
+      "wrongNotes": [
+        "Dropping the sign changes the values in the tree; the path may leave -5 out, but not flip it.",
+        "The total is right but the reason is not: a path may use both arms where it bends.",
+        "The root is the most valuable node, and without it -5 and 4 are not even connected.",
+        ""
+      ],
+      "takeaway": "If an arm makes the total smaller, cut it: treat it as 0."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.catalyst-and-tungsten",
+  "questions": [
+    {
+      "id": "de.catalyst-and-tungsten.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A Spark query joins `orders` to `users` and only afterwards filters `users.country == \"IN\"`. What does Spark most likely do?",
+      "options": [
+        "It joins all of the rows first, as the code is written in that order",
+        "It stops with an error and asks you to put the filter first",
+        "It runs the filter twice, once before the join and once after it",
+        "It moves the filter below the join, so fewer rows are joined"
+      ],
+      "answer": 3,
+      "explanation": "Spark is lazy, so it sees the whole query before running it. Its optimizer, Catalyst, applies rules such as predicate pushdown: moving a filter down towards the table scan. The result is the same, but the join handles far fewer rows.",
+      "wrongNotes": [
+        "The code says what you want; Catalyst is free to reorder steps if the result is the same.",
+        "Order is not an error; Catalyst rewrites the plan without asking you.",
+        "Once the filter has been applied to `users`, there is nothing left to filter afterwards.",
+        ""
+      ],
+      "takeaway": "You say what, Catalyst decides in which order."
+    },
+    {
+      "id": "de.catalyst-and-tungsten.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What are the roles of Catalyst and Tungsten in Spark?",
+      "options": [
+        "Catalyst stores the data; Tungsten sends it over the network",
+        "Catalyst plans the query; Tungsten runs the plan efficiently",
+        "Catalyst runs the plan; Tungsten checks the results for errors",
+        "Catalyst is for SQL queries; Tungsten is for DataFrame code"
+      ],
+      "answer": 1,
+      "explanation": "Catalyst turns your code into a plan, checks the names, applies rewrite rules and picks concrete join algorithms. Tungsten then executes that plan, using compact binary rows and generated code that fuses several steps into one.",
+      "wrongNotes": [
+        "Neither is a storage or network layer; one plans and the other executes.",
+        "",
+        "Catalyst's work ends before any data is processed, and Tungsten does the running.",
+        "SQL and DataFrame code both go through the same optimizer and the same engine."
+      ],
+      "takeaway": "Catalyst is the route planner; Tungsten is the engine."
+    },
+    {
+      "id": "de.catalyst-and-tungsten.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You read `explain()` output to find out why a Spark job is slow. Which line marks the data being shuffled between machines?",
+      "options": [
+        "`Exchange`",
+        "`FileScan`",
+        "`PushedFilters`",
+        "`*(1)`"
+      ],
+      "answer": 0,
+      "explanation": "An `Exchange` means rows are regrouped across machines, which is usually the most expensive step in a plan. Reading from the bottom up, you check the scans and their pushed filters, then count the exchanges and look at the join types.",
+      "wrongNotes": [
+        "",
+        "This is where files are read at the bottom of the plan; rows are not regrouped here.",
+        "This lists filters applied during the read, which makes the job faster.",
+        "The star and number mark steps fused into one generated function, a good sign."
+      ],
+      "takeaway": "In `explain()`, read bottom-up and hunt for `Exchange`: that is your shuffle."
+    }
+  ]
+}

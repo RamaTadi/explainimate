@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.logical-query-order",
+  "questions": [
+    {
+      "id": "sql.logical-query-order.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In which logical order are these clauses processed?",
+      "options": [
+        "`SELECT`, `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`",
+        "`FROM`, `GROUP BY`, `HAVING`, `WHERE`, `SELECT`, `ORDER BY`",
+        "`FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `ORDER BY`",
+        "`FROM`, `WHERE`, `SELECT`, `GROUP BY`, `HAVING`, `ORDER BY`"
+      ],
+      "answer": 2,
+      "explanation": "The database first needs the rows (`FROM`), then filters them, groups them and filters the groups. Only then can `SELECT` compute the output columns, and `ORDER BY` sorts the result. Each step sees only what earlier steps produced.",
+      "wrongNotes": [
+        "This is the order in which you write them, not the order in which they run.",
+        "`WHERE` filters single rows before any groups are formed.",
+        "",
+        "`SELECT` computes counts per group, so the groups must be ready first."
+      ],
+      "takeaway": "Get rows, filter, group, filter groups, then SELECT, then sort."
+    },
+    {
+      "id": "sql.logical-query-order.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`SELECT dept, COUNT(*) AS n FROM employees WHERE n >= 2 GROUP BY dept` fails with \"column n does not exist\". Why?",
+      "options": [
+        "`WHERE` runs before `SELECT` has created the name `n`",
+        "`n` is too short to be a valid name for a column",
+        "An alias must be put in quotes when it is used in `WHERE`",
+        "`GROUP BY` runs first and removes the column `n`"
+      ],
+      "answer": 0,
+      "explanation": "The alias `n` comes into being in the `SELECT` step, long after `WHERE`. When `WHERE` runs, it knows only the table's own columns. Since `n` is a count, the test belongs in `HAVING COUNT(*) >= 2`.",
+      "wrongNotes": [
+        "",
+        "Short names are fine; `ORDER BY n` would accept this one.",
+        "Quotes do not help, because at that step the alias has not been created.",
+        "`GROUP BY` runs after `WHERE` and before `SELECT`, so there was no `n` for it to remove."
+      ],
+      "takeaway": "A clause can't use a name that hasn't been born yet."
+    },
+    {
+      "id": "sql.logical-query-order.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "The database may filter through an index while it reads a table, before it does anything else. Does that make the logical order wrong?",
+      "options": [
+        "No, the database runs every clause exactly in the logical order",
+        "Yes, so an alias from `SELECT` can sometimes be used in `WHERE`",
+        "Yes, so the result can differ depending on whether an index exists",
+        "No, the result is always as if the logical order had been followed"
+      ],
+      "answer": 3,
+      "explanation": "The logical order defines what a query means. The planner decides how to do the work and may take shortcuts, but only ones that give the same answer. So you can always reason with the logical order.",
+      "wrongNotes": [
+        "The planner is free to do the work differently, as long as the result is the same.",
+        "What names a clause may use is fixed by the logical order, whatever plan is chosen.",
+        "An index changes the speed and never which rows are correct.",
+        ""
+      ],
+      "takeaway": "Logical order is what the query means; the plan is just how the work gets done."
+    }
+  ]
+}

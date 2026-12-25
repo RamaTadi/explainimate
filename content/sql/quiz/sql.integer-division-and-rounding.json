@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.integer-division-and-rounding",
+  "questions": [
+    {
+      "id": "sql.integer-division-and-rounding.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "3 of 4 orders are large. A report computes `large_count / total_count` from two integer columns and shows 0. Why?",
+      "options": [
+        "The counts are in the wrong order, so 4 / 3 was computed",
+        "Integer division drops the fraction, so 0.75 becomes 0",
+        "The database rounds 0.75 to the nearest whole number",
+        "The division failed, and the database reported it as 0"
+      ],
+      "answer": 1,
+      "explanation": "When both sides are integers, the result must be an integer as well. The true answer of 0.75 has 0 before the decimal point, and the rest is thrown away. This happens silently, so the report simply looks wrong.",
+      "wrongNotes": [
+        "4 / 3 would give 1, not 0, and the order here is correct.",
+        "",
+        "The nearest whole number is 1; integer division cuts the fraction off without rounding.",
+        "Nothing failed: the calculation is valid, which is why there is no warning."
+      ],
+      "takeaway": "Whole number divided by whole number: the fraction is silently cut off."
+    },
+    {
+      "id": "sql.integer-division-and-rounding.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "With integer columns `large` = 3 and `total` = 4, which expression gives 75 as the percentage?",
+      "options": [
+        "`large / total * 100`",
+        "`ROUND(large / total, 2) * 100`",
+        "`CAST(large / total AS NUMERIC) * 100`",
+        "`100.0 * large / total`"
+      ],
+      "answer": 3,
+      "explanation": "`100.0` is a decimal, so `100.0 * large` becomes a decimal too. The division then has a decimal on one side and keeps its fraction. The conversion must happen before the division.",
+      "wrongNotes": [
+        "`large / total` is worked out first and is already 0, so multiplying gives 0.",
+        "The fraction was lost inside the brackets, and rounding cannot bring it back.",
+        "The cast comes too late; it converts a result that is already 0.",
+        ""
+      ],
+      "takeaway": "Go decimal before you divide; afterwards the fraction is already gone."
+    },
+    {
+      "id": "sql.integer-division-and-rounding.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "What do `CEIL(-2.1)` and `FLOOR(-2.1)` return?",
+      "options": [
+        "-3 and -2",
+        "-2 and -2",
+        "-2 and -3",
+        "-3 and -3"
+      ],
+      "answer": 2,
+      "explanation": "Picture the number line: -2 is above -2.1, and -3 is below it. `CEIL` always moves up to the next whole number, and `FLOOR` always moves down. This holds for negative numbers too.",
+      "wrongNotes": [
+        "This judges size without the sign, but \"up\" always means toward the larger number.",
+        "Dropping the decimals from both is truncation; `FLOOR` must go down to -3.",
+        "",
+        "Only `FLOOR` moves down; `CEIL` moves up to -2."
+      ],
+      "takeaway": "CEIL looks up the number line, FLOOR looks down, even below zero."
+    },
+    {
+      "id": "sql.integer-division-and-rounding.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A list has 21 items and shows 10 per page. Which expression gives the number of pages needed?",
+      "options": [
+        "`CEIL(21 / 10.0)`",
+        "`CEIL(21 / 10)`",
+        "`FLOOR(21 / 10.0)`",
+        "`ROUND(21 / 10.0)`"
+      ],
+      "answer": 0,
+      "explanation": "The division must keep its fraction, so one side is written as a decimal: 21 / 10.0 is 2.1. `CEIL` then rounds up to 3, because one leftover item still needs its own page.",
+      "wrongNotes": [
+        "",
+        "Both sides are integers, so the division gives 2 before `CEIL` can round anything up.",
+        "Rounding down gives 2 pages, which leaves the last item without a page.",
+        "2.1 rounds to the nearest whole number, 2, but a part-filled page still needs a page."
+      ],
+      "takeaway": "Counting containers? Divide as decimals, then round up."
+    }
+  ]
+}

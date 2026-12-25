@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "latest-per-key",
+      "prompt": "raw_orders(order_id, status, updated_at) contains several rows per order from retries and status changes. Write SQL that keeps only the latest row per order, explain each part, and say why DISTINCT is not enough.",
+      "answer": "SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC) AS rn FROM raw_orders) t WHERE rn = 1; PARTITION BY order_id splits the rows into one group per order, ORDER BY updated_at DESC sorts each group newest first, ROW_NUMBER() numbers the rows 1, 2, 3 within each group, and the outer WHERE rn = 1 keeps only the newest row per order. DISTINCT is not enough because it only removes rows that are identical in every column; two versions of order 101 (placed and paid) differ, so DISTINCT keeps both. If two rows can tie on updated_at with different values, add a tie-breaker column (such as load time) to the ORDER BY so the result is deterministic. In Spark, dropDuplicates on the key keeps an arbitrary row, so use the same window function to keep the latest."
+    }
+  ]
+}

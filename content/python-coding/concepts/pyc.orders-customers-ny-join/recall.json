@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: which **New York customers have never placed an order**? Use the same two tables, with a new customer 5, Fay, in New York.",
+      "answer": "Start from the customers and use a **left join**, which keeps every row of the first table even without a match:\n\n```python\nny = customers[customers[\"city\"] == \"New York\"]\njoined = ny.merge(orders, on=\"customer_id\", how=\"left\")\nno_orders = joined[joined[\"order_id\"].isna()]\n\nprint(no_orders[[\"customer_id\", \"name\"]])\n# customer 5, Fay\n```\n\nFay has no matching order, so that row gets the missing marker `NaN` in `order_id`. `isna()` finds it.\n\nA shorter way without a join: `ny[~ny[\"customer_id\"].isin(orders[\"customer_id\"])]`. The `~` means \"not\"."
+    }
+  ]
+}

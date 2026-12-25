@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.pagination",
+  "questions": [
+    {
+      "id": "sql.pagination.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`ORDER BY id LIMIT 20 OFFSET 199980` is slow, though it returns only 20 rows and `id` is indexed. Why?",
+      "options": [
+        "The database reads the skipped rows and throws them away",
+        "The database cannot use the index with `LIMIT`",
+        "The database sorts the result again for every row",
+        "The database sends all the rows and the app drops them"
+      ],
+      "answer": 0,
+      "explanation": "OFFSET does not jump. The database walks through all 199,980 rows in order just to count past them, then keeps 20. So the deeper the page, the more work is wasted.",
+      "wrongNotes": [
+        "",
+        "LIMIT works well with an index; it is the huge number of skipped rows that costs time.",
+        "The index already gives rows in id order, so no repeated sorting is needed.",
+        "Only 20 rows are sent; the waste happens inside the database."
+      ],
+      "takeaway": "OFFSET does not skip for free: it reads every row it throws away."
+    },
+    {
+      "id": "sql.pagination.mcq2",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Orders are 101 to 106. You load page 1 with `ORDER BY id LIMIT 3 OFFSET 0` and see 101, 102, 103. Then order 102 is deleted, and you load page 2 with `OFFSET 3`. What do you see?",
+      "options": [
+        "104, 105, 106",
+        "103, 104, 105",
+        "105, 106",
+        "101, 103, 104"
+      ],
+      "answer": 2,
+      "explanation": "After the delete, the list is 101, 103, 104, 105, 106. Skipping three rows passes over 104, so it never appears on any page. Keyset pagination asks for `id > 103`, so it would still return 104 first.",
+      "wrongNotes": [
+        "This is what you wanted, but OFFSET skips the first three rows of the new list, and 104 is now one of them.",
+        "Rows moved up after the delete, so a row is lost rather than repeated.",
+        "",
+        "Those are the three rows being skipped, not the page being shown."
+      ],
+      "takeaway": "OFFSET counts from the top, so a deleted row shifts everyone after it."
+    },
+    {
+      "id": "sql.pagination.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An infinite-scroll feed shows orders by `id`. The last order on screen has id 103. Which query fetches the next page by keyset pagination?",
+      "options": [
+        "`ORDER BY id LIMIT 20 OFFSET 103`",
+        "`WHERE id > 103 ORDER BY id LIMIT 20`",
+        "`WHERE id > 103 LIMIT 20 OFFSET 0`",
+        "`WHERE id BETWEEN 104 AND 123`"
+      ],
+      "answer": 1,
+      "explanation": "Keyset pagination remembers the last key shown and asks for the rows after it. The index on `id` jumps straight to that place and reads 20 rows, so every page costs the same. The price is that you cannot jump directly to page 57.",
+      "wrongNotes": [
+        "This skips 103 rows by counting, which is OFFSET pagination and assumes ids have no gaps.",
+        "",
+        "Without ORDER BY the 20 rows may be any orders after 103, not the next ones.",
+        "Ids can have gaps, so this may return fewer than 20 rows, or none."
+      ],
+      "takeaway": "Keyset is a bookmark: start after the last row you saw, don't count from page one."
+    }
+  ]
+}

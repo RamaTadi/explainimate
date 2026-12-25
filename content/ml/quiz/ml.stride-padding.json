@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.stride-padding",
+  "questions": [
+    {
+      "id": "ml.stride-padding.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A 3 × 3 filter slides over a 5 × 5 image with stride 1 and no padding. How big is the output?",
+      "options": [
+        "5 × 5",
+        "3 × 3",
+        "2 × 2",
+        "4 × 4"
+      ],
+      "answer": 1,
+      "explanation": "The filter must fit fully inside the image, so along one row it can start at only 3 places. The formula agrees: (5 − 3) ÷ 1 + 1 = 3. Without padding the output shrinks.",
+      "wrongNotes": [
+        "The size only stays the same when a border of padding is added.",
+        "",
+        "This is 5 − 3 without the '+ 1'; the starting position counts too.",
+        "A 2 × 2 filter would give this; a 3 × 3 one runs out of room sooner."
+      ],
+      "takeaway": "Count the places where the filter fits: that is the output size."
+    },
+    {
+      "id": "ml.stride-padding.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want a 5 × 5 filter with stride 1 to keep the image size unchanged. How much padding do you need on each side?",
+      "options": [
+        "1",
+        "4",
+        "5",
+        "2"
+      ],
+      "answer": 3,
+      "explanation": "For stride 1 and an odd filter size k, use p = (k − 1) ÷ 2, so (5 − 1) ÷ 2 = 2. Without padding, a 5 × 5 filter loses 4 positions per row. Two extra pixels on each side give those 4 back.",
+      "wrongNotes": [
+        "That works for a 3 × 3 filter; a 5 × 5 one loses more at the edges.",
+        "4 is the total lost per row, but padding is added on both sides, so each needs half.",
+        "Padding as wide as the filter would make the output larger than the input.",
+        ""
+      ],
+      "takeaway": "To keep the size, pad by half of what the filter eats: (k − 1) ÷ 2."
+    },
+    {
+      "id": "ml.stride-padding.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What do stride and padding do to the output size of a convolution layer?",
+      "options": [
+        "Larger stride shrinks it; more padding enlarges it",
+        "Larger stride enlarges it; more padding shrinks it",
+        "Both shrink it, since both skip some of the pixels",
+        "Neither affects it, since only the filter size matters"
+      ],
+      "answer": 0,
+      "explanation": "Stride is how far the filter jumps, so larger jumps mean fewer stops. Padding adds a border of zeros, so there is more room and more stops. In the formula, padding adds 2p on top and stride divides.",
+      "wrongNotes": [
+        "",
+        "This is reversed: bigger jumps visit fewer places, and a border adds places.",
+        "Padding skips nothing; it adds zeros around the image so that edges are covered.",
+        "The filter size matters too, but stride and padding are both in the formula."
+      ],
+      "takeaway": "Bigger jumps, fewer stops; wider border, more stops."
+    },
+    {
+      "id": "ml.stride-padding.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A 32 × 32 image goes through a layer with 64 filters of size 3 × 3, stride 2 and padding 1. A colleague says the output is 16 × 16 × 3, since the image has 3 colour channels. What is wrong?",
+      "options": [
+        "The size should be 32 × 32, since the padding is 1",
+        "The size should be 15 × 15, since the filter eats a pixel",
+        "The depth should be 64, one map for each filter",
+        "The depth should be 192, since 64 is multiplied by 3"
+      ],
+      "answer": 2,
+      "explanation": "The width and height are right: floor((32 + 2 − 3) ÷ 2) + 1 = 15 + 1 = 16. But each filter produces its own output map, so 64 filters give a depth of 64. The number of input channels does not decide the output depth.",
+      "wrongNotes": [
+        "Padding 1 keeps the size for a 3 × 3 filter only at stride 1; stride 2 roughly halves it.",
+        "This rounds down correctly but forgets the final '+ 1' for the starting position.",
+        "",
+        "Each filter covers all 3 colour channels at once and adds them into a single map."
+      ],
+      "takeaway": "Stride and padding set the width; the number of filters sets the depth."
+    }
+  ]
+}

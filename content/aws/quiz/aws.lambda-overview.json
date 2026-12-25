@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.lambda-overview",
+  "questions": [
+    {
+      "id": "aws.lambda-overview.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A Lambda function is deployed but nobody calls it for a month. What do you pay for compute?",
+      "options": [
+        "The same as for a small idle EC2 server",
+        "Nothing, as you pay only when it runs",
+        "A monthly fee based on its memory size",
+        "One millisecond for each hour it was ready"
+      ],
+      "answer": 1,
+      "explanation": "Lambda bills per request, plus run time in milliseconds multiplied by the memory you chose. With no requests there is no run time, so there is no compute charge.",
+      "wrongNotes": [
+        "An EC2 server bills while it is running, busy or not; Lambda does not work that way.",
+        "",
+        "Memory affects the price of run time, and here there was none.",
+        "Being ready is free; only requests and run time are billed."
+      ],
+      "takeaway": "No calls, no compute bill."
+    },
+    {
+      "id": "aws.lambda-overview.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A service runs at steady heavy load, day and night, and each task takes about an hour. Lambda or EC2?",
+      "options": [
+        "EC2, as Lambda functions cannot handle many requests",
+        "Lambda, as running without servers is always cheaper",
+        "Lambda, as each call can run for as long as it needs",
+        "EC2, as the tasks are long and the server is always busy"
+      ],
+      "answer": 3,
+      "explanation": "Lambda is made for short, event-driven, spiky or quiet work. An hour-long task passes the 15-minute limit, and constant load leaves no idle time for Lambda to save you money on.",
+      "wrongNotes": [
+        "Lambda scales well by running many copies; the problem is duration and steady cost.",
+        "An always-busy server is often cheaper than paying for each millisecond of run time.",
+        "A single call can run for 15 minutes at most.",
+        ""
+      ],
+      "takeaway": "Spiky and short: Lambda. Steady or long: EC2."
+    },
+    {
+      "id": "aws.lambda-overview.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A Lambda function counts visits in a variable in memory. The totals come out wrong and sometimes restart from zero. Why?",
+      "options": [
+        "Many environments exist, and each has its own short-lived copy",
+        "Lambda clears all of the variables after every single request",
+        "The execution role does not allow the function to use memory",
+        "The function needs more memory to hold numbers of this size"
+      ],
+      "answer": 0,
+      "explanation": "Lambda runs many copies side by side and removes them when idle. Each has separate memory, so no copy sees the whole count, and a new one starts from zero. Keep such data in a database.",
+      "wrongNotes": [
+        "",
+        "Environments are often reused, so values can linger, which makes the bug confusing.",
+        "A role controls access to AWS services, not to the function's own variables.",
+        "A counter is tiny; the trouble is that the memory is neither shared nor lasting."
+      ],
+      "takeaway": "Treat a function's memory like a hotel room: don't leave anything you need."
+    }
+  ]
+}

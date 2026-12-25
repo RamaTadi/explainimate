@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.api-gateway",
+  "questions": [
+    {
+      "id": "sd.api-gateway.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What does an API gateway decide that a plain load balancer does not?",
+      "options": [
+        "Which server gets added when traffic is high",
+        "Which identical copy handles a request",
+        "Which database row a request can lock",
+        "Which service a request is meant for"
+      ],
+      "answer": 3,
+      "explanation": "A gateway sits in front of many different services and reads the path, for example `/orders/42`, to choose the right one. A load balancer spreads requests over identical copies of one service. The two are often used together.",
+      "wrongNotes": [
+        "Adding servers is autoscaling, which is a separate system from the gateway.",
+        "That is the load balancer's job: spreading requests over copies of one service.",
+        "Row locking happens inside a service and its database, far behind the gateway.",
+        ""
+      ],
+      "takeaway": "Gateway: which service? Load balancer: which copy?"
+    },
+    {
+      "id": "sd.api-gateway.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A request with an expired token reaches the API gateway, asking for `/orders/42`. What happens?",
+      "options": [
+        "The orders service receives it and answers `401` itself",
+        "The gateway answers `401` and the orders service never sees it",
+        "The gateway forwards it and only records the bad token",
+        "The gateway answers `429` and asks the caller to slow down"
+      ],
+      "answer": 1,
+      "explanation": "The gateway checks the caller's token before it routes anything. Without a valid token it does not know who is calling, so it answers `401 Unauthorized` itself. The services behind it are spared the work and do not each need their own copy of the check.",
+      "wrongNotes": [
+        "This misses the point of a gateway: the login check is done once at the entry, before any service.",
+        "",
+        "Logging is not enough; a gateway that authenticates must reject callers it cannot identify.",
+        "`429` means too many requests, which has nothing to do with an invalid token."
+      ],
+      "takeaway": "The gateway turns bad callers away at the door, before any service wakes up."
+    },
+    {
+      "id": "sd.api-gateway.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team put order discount rules in the API gateway. Now every team waits on gateway releases. What is the best fix?",
+      "options": [
+        "Move login checks out as well, so each service does its own",
+        "Put a load balancer in front so each team gets its own copy",
+        "Move the rules into the orders service and keep the gateway thin",
+        "Run more gateway copies so that releases become faster"
+      ],
+      "answer": 2,
+      "explanation": "Every request and every team passes through the gateway, so business logic there makes it a bottleneck for change. Rules about orders belong in the orders service, which its own team can release. The gateway should only do shared checks and routing.",
+      "wrongNotes": [
+        "Shared checks are what a gateway is good at; the business rules are the part that does not belong.",
+        "A load balancer spreads traffic across identical copies; it does not separate the teams' code.",
+        "",
+        "More copies help with load and failures, but the code would still be shared by every team."
+      ],
+      "takeaway": "Checks and routing at the gateway; business rules stay in their own service."
+    },
+    {
+      "id": "sd.api-gateway.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "All traffic goes through one API gateway server. What is the main risk, and the usual answer to it?",
+      "options": [
+        "It is a single point of failure; run several copies behind a load balancer",
+        "It leaves the services unauthenticated; repeat the login check in every client",
+        "It exposes every service address; publish the addresses to clients instead",
+        "It cannot route to more than one service; run one gateway for each service"
+      ],
+      "answer": 0,
+      "explanation": "If the only gateway stops, clients cannot reach any service, even healthy ones. Running several identical gateway copies behind a load balancer removes that single point of failure. If one copy dies, the others keep serving.",
+      "wrongNotes": [
+        "",
+        "A check inside the client can be skipped by an attacker, and the gateway already authenticates callers.",
+        "The gateway hides the addresses, which is a benefit, and publishing them would undo it.",
+        "Routing to many services by path is exactly what one gateway does."
+      ],
+      "takeaway": "One front door is handy, but never let it be the only door that works."
+    }
+  ]
+}

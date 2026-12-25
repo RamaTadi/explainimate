@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "sum-a-json-number",
+      "prompt": "Follow-up: in the same `orders(id, details)` table, `qty` is a number inside the JSON. Return the total units sold per product, leaving out orders without a product. What must you do to `qty` before adding it up?",
+      "answer": "`->>` always returns **text**, so turn it into a number first:\n\n```sql\nSELECT details -> 'product' ->> 'name' AS product_name,\n  SUM((details ->> 'qty')::int) AS units\nFROM orders\nWHERE details -> 'product' ->> 'name' IS NOT NULL\nGROUP BY product_name\nORDER BY product_name;\n```\n\nResult: Desk lamp 1 and Mug 4.\n\nWithout `::int` the query fails, because `SUM` cannot add text. The portable form is `CAST(details ->> 'qty' AS int)`. The brackets around `details ->> 'qty'` are needed: `::` binds more tightly than `->>`, so without them the database would try to turn the key `'qty'` itself into a number."
+    }
+  ]
+}

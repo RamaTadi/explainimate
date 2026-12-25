@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.what-happens-when-you-run-a-program",
+  "questions": [
+    {
+      "id": "cs.what-happens-when-you-run-a-program.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A shell starts `./a.out` with `fork` and then `exec`. What does each of the two do?",
+      "options": [
+        "`fork` makes a new process; `exec` puts the program into it",
+        "`fork` loads the program; `exec` makes a process to run it",
+        "`fork` makes a new process; `exec` makes another one inside it",
+        "`fork` pauses the shell; `exec` turns the shell into the program"
+      ],
+      "answer": 0,
+      "explanation": "`fork` creates a child process that is a copy of the shell. In that child, `exec` throws away the copied memory and sets up the new program in the same process. The original shell calls `wait` and carries on when the child is done.",
+      "wrongNotes": [
+        "",
+        "The roles are swapped: at the time of `exec`, the process already exists.",
+        "`exec` creates no process, and the process ID stays the same.",
+        "`exec` runs in the child, so the shell itself is not replaced."
+      ],
+      "takeaway": "Fork copies the process; exec swaps what runs inside."
+    },
+    {
+      "id": "cs.what-happens-when-you-run-a-program.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Starting a 500 MB program is almost instant, though the disk could not read 500 MB that fast. What explains this?",
+      "options": [
+        "The file is compressed on disk and is expanded in RAM",
+        "The file is mapped, and pages are read only when touched",
+        "The file was read in full when the program was compiled",
+        "The file is read by the shell, which shares it after `fork`"
+      ],
+      "answer": 1,
+      "explanation": "At `exec`, the kernel only adds page-table entries that point at the file, marked as not in RAM. When the CPU touches such a page, a page fault makes the OS read that one page. This is called demand paging, and parts never used are never loaded.",
+      "wrongNotes": [
+        "The speed comes from not reading most of it yet, not from squeezing it.",
+        "",
+        "Compiling creates the file; it does not keep it loaded in memory for later.",
+        "The shell does not load the program, and the child's copied memory is discarded."
+      ],
+      "takeaway": "Starting a program maps it; running it loads it, page by page."
+    },
+    {
+      "id": "cs.what-happens-when-you-run-a-program.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "After `./a.out` ends, `echo $?` prints `0`. How did that number reach the shell?",
+      "options": [
+        "`main` printed it, and the shell read the output",
+        "`exec` returned it to the child, which passed it on",
+        "The kernel set it, as it saw no error on screen",
+        "`main` returned it, and the shell's `wait` collected it"
+      ],
+      "answer": 3,
+      "explanation": "When `main` returns, its value becomes the exit status of the process. The kernel frees the process's memory and hands the status to the parent through `wait`. The shell stores it, and `$?` shows it; 0 means success.",
+      "wrongNotes": [
+        "The program's printed output is separate from its exit status.",
+        "When `exec` succeeds it does not return, as the old program is gone.",
+        "The kernel does not judge the output; the program itself provides the status.",
+        ""
+      ],
+      "takeaway": "The return value of `main` travels home through `wait`."
+    }
+  ]
+}

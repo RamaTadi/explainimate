@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.stored-procedures-vs-functions",
+  "questions": [
+    {
+      "id": "sql.stored-procedures-vs-functions.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the main difference between a function and a stored procedure in a database?",
+      "options": [
+        "A function is saved in the database; a procedure is saved in the app",
+        "A function runs only once; a procedure can be run as often as needed",
+        "A function can take inputs; a procedure always runs without any inputs",
+        "A function returns a value to a query; a procedure is run as its own step"
+      ],
+      "answer": 3,
+      "explanation": "Both are saved in the database and run by name. A function gives back a value, so it fits inside a query wherever a value fits. A procedure does a job, such as a multi-step change, and is started with `CALL`.",
+      "wrongNotes": [
+        "Both are named pieces of SQL saved inside the database.",
+        "Both can be reused; a function used in a query even runs once for each row.",
+        "Procedures take inputs too, such as the order id in `CALL archive_order(103)`.",
+        ""
+      ],
+      "takeaway": "Functions answer; procedures act."
+    },
+    {
+      "id": "sql.stored-procedures-vs-functions.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`archive_order` was made with `CREATE PROCEDURE`. What happens when you run `SELECT archive_order(102);`?",
+      "options": [
+        "It archives order 102 and then shows an empty result to the user",
+        "It fails with an error, because a procedure must be run with `CALL`",
+        "It archives order 102 once for every single row in the `orders` table",
+        "It shows what the procedure would do, but does not change any data"
+      ],
+      "answer": 1,
+      "explanation": "`SELECT` needs values, and a procedure does not return one to use there. The database reports that `archive_order` is a procedure and hints to use `CALL`. Running `CALL archive_order(102);` would do the job.",
+      "wrongNotes": [
+        "The job never starts: the database refuses to treat a procedure as a value in a query.",
+        "",
+        "Running once per row is how a function in a query behaves, and this `SELECT` has no table anyway.",
+        "`SELECT` has no preview mode for procedures; the statement is simply rejected."
+      ],
+      "takeaway": "No value to give means no place in a `SELECT`: use `CALL`."
+    },
+    {
+      "id": "sql.stored-procedures-vs-functions.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want one shared rule that adds tax to an amount, and you want to use it in both `SELECT` and `WHERE`. What should you create?",
+      "options": [
+        "A procedure that takes the amount and prints the new amount",
+        "A procedure that updates every stored amount to include tax",
+        "A function that takes the amount and returns the new amount",
+        "A function that is started with `CALL` just before each query"
+      ],
+      "answer": 2,
+      "explanation": "A calculation that gives back a value is exactly what a function is for. It can then sit anywhere a value fits, such as `SELECT with_tax(amount)` or a `WHERE` condition. The rule lives in one place, so every application gets the same answer.",
+      "wrongNotes": [
+        "A procedure cannot sit inside a query, so it could not be used in `SELECT` or `WHERE`.",
+        "That changes the stored data, while you only need a calculated value when reading.",
+        "",
+        "`CALL` is for procedures; a function is written directly inside the query."
+      ],
+      "takeaway": "Need a value inside a query? Write a function."
+    },
+    {
+      "id": "sql.stored-procedures-vs-functions.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A team wants to move most of its business logic into stored procedures. Which cost should they weigh most carefully?",
+      "options": [
+        "The logic becomes harder to version, test and debug",
+        "Each step needs its own network trip to the database",
+        "Each application ends up with its own copy of the rule",
+        "The procedures can only run one statement at a time"
+      ],
+      "answer": 0,
+      "explanation": "Logic in the database runs close to the data and is shared by all applications. But the usual tools for versioning, testing and debugging work better on application code, and the logic ends up split between two places. That is why experienced engineers keep only small, data-close rules there.",
+      "wrongNotes": [
+        "",
+        "It is the opposite: all steps run inside the database after a single call.",
+        "Keeping logic in the database gives every application the same single copy.",
+        "Running several statements in one call is a main reason procedures exist."
+      ],
+      "takeaway": "Database code sits close to the data, but far from your usual testing tools."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-udp",
+      "prompt": "Why do video calls, online games and DNS lookups usually use UDP instead of TCP? What does the application give up, and how does it cope?",
+      "answer": "TCP guarantees every byte arrives in order, so when one packet is lost it holds back everything after it until the lost packet is resent, which costs at least one extra round trip. For real-time data that is the wrong trade. In a video or voice call each frame is only useful at the moment it should be played: over UDP a lost frame is a brief glitch and the next frames play on time, while over TCP the picture freezes waiting for the resend and then everything after it arrives late. Online games send frequent position updates; the newest update replaces any lost one, so resending an old position is wasted work. DNS is a single small question and answer: over UDP it costs one round trip with no connection setup, whereas TCP would first spend a round trip on the handshake; if no answer comes, the client simply asks again. By choosing UDP the application gives up guaranteed delivery, ordering, duplicate removal and TCP's built-in congestion control. It copes by adding only what it needs: sequence numbers to detect gaps or reorder, timeouts and retries for requests, error concealment for media, and its own rate control. Some newer protocols build full reliability on top of UDP so they can design it their own way."
+    }
+  ]
+}

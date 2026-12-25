@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the report must show **every** Friday of the quarter, also those without any order. How do you add the missing Fridays?",
+      "answer": "Build the full list of Fridays, then line the averages up with it:\n\n```python\navg = fri.groupby(\"order_date\")[\"amount\"].mean()\n\nfridays = pd.date_range(\"2024-01-01\", \"2024-03-31\", freq=\"W-FRI\")\nfull = avg.reindex(fridays).rename_axis(\"friday\").reset_index()\nfull[\"week\"] = full[\"friday\"].dt.isocalendar().week\n```\n\n`freq=\"W-FRI\"` means \"one date per week, on Friday\", which gives 13 dates here. `reindex` keeps the averages we have (50 and 40) and puts `NaN`, the marker for a missing number, on the other 11 Fridays.\n\nLeave those as missing instead of filling in 0: with no orders there is no average. A **count** or a **total** of orders would be 0."
+    }
+  ]
+}

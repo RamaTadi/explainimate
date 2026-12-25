@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "connect-and-registry",
+      "prompt": "What is Kafka Connect, and why would a team put a Schema Registry next to Kafka? Describe what happens when a producer tries to write messages with a changed schema.",
+      "answer": "Kafka Connect is a service that runs ready-made connectors to move data between Kafka and other systems without custom producer or consumer code. A source connector reads from a system (for example new rows of a database table) and writes to a topic; a sink connector reads a topic and writes to a system (a warehouse table, files in object storage). You configure it (which table, which topic, how to detect new rows) rather than code it, and it handles batching, retries and remembering its position, so a restart resumes where it stopped. A Schema Registry stores the schemas (field names and types) of a topic's messages, with versions. Messages are compact binary such as Avro and need their schema to be decoded, so instead of embedding the schema, the producer registers it, gets a small schema id, and puts the id in every message; consumers fetch the schema by id. Each topic has a compatibility rule, such as backward compatible (new readers can read old data). When a producer registers a changed schema, the registry checks it: adding a field with a default passes and becomes the next version; changing a field's type or adding a field without a default fails, so the registration is rejected, the producer gets an error and the incompatible messages never reach the topic, protecting every downstream consumer."
+    }
+  ]
+}

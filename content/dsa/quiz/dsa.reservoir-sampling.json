@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.reservoir-sampling",
+  "questions": [
+    {
+      "id": "dsa.reservoir-sampling.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What problem does reservoir sampling solve?",
+      "options": [
+        "Finding the k largest items in a stream of unknown length",
+        "Shuffling a whole stream into a random order in one pass",
+        "Counting how many items a stream has without storing them",
+        "Picking k fair random items from a stream of unknown length"
+      ],
+      "answer": 3,
+      "explanation": "The stream arrives item by item, and you cannot store it or know its length in advance. Reservoir sampling holds only k slots and updates them as items arrive. At any moment each item seen so far is in the sample with equal chance.",
+      "wrongNotes": [
+        "That is a job for a heap; here the values do not matter, only fairness.",
+        "It keeps just k items; it never stores or reorders the whole stream.",
+        "Counting needs one number; the difficulty here is choosing fairly.",
+        ""
+      ],
+      "takeaway": "One pass, k slots, and every item gets the same chance."
+    },
+    {
+      "id": "dsa.reservoir-sampling.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You keep a sample of k = 3 items. The 10th item of the stream arrives. What should happen?",
+      "options": [
+        "Keep it with chance 1/3, replacing a random slot",
+        "Keep it with chance 3/10, replacing a random slot",
+        "Always keep it, replacing the oldest of the slots",
+        "Drop it, as the three slots have already been filled"
+      ],
+      "answer": 1,
+      "explanation": "With 10 items seen and 3 slots, a fair sample gives each item a 3/10 chance. So item 10 enters with chance k/i = 3/10. Replacing a random slot treats the items already inside equally.",
+      "wrongNotes": [
+        "1/3 ignores how many items came before; the chance has to shrink as i grows.",
+        "",
+        "Then the sample would always be the last 3 items, which is not random.",
+        "Then only the first 3 items could ever be chosen."
+      ],
+      "takeaway": "Item i gets in with chance k/i."
+    },
+    {
+      "id": "dsa.reservoir-sampling.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Someone keeps every new item with a fixed chance of 1/2, replacing the single stored item (k = 1). Why is this unfair?",
+      "options": [
+        "Earlier items are favoured, as they were stored first",
+        "Middle items are favoured, as both ends get dropped",
+        "Later items are favoured, as they face fewer replacements",
+        "It is fair, as every item gets the same 1/2 chance"
+      ],
+      "answer": 2,
+      "explanation": "The last item ends up stored with chance 1/2. The one before must enter and then survive one replacement, giving 1/4, and so on. Using chance 1/i makes later items harder to accept, which balances the extra rounds early items survive.",
+      "wrongNotes": [
+        "Being first is a drawback here: each later item may push the early one out.",
+        "The chance of surviving simply rises towards the end of the stream.",
+        "",
+        "Entering is equal, but staying is not: early items must survive many more rounds."
+      ],
+      "takeaway": "Fair means the final chance is equal, so later arrivals must find it harder to get in."
+    },
+    {
+      "id": "dsa.reservoir-sampling.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "With k = 1, a stream has 3 items. The 1st is stored. The 2nd replaces it with chance 1/2, the 3rd with chance 1/3. What is the 1st item's final chance?",
+      "options": [
+        "1/2 x 2/3 = 1/3",
+        "1/2 x 1/3 = 1/6",
+        "1 - 1/2 - 1/3 = 1/6",
+        "1/2, set when item 2 arrives"
+      ],
+      "answer": 0,
+      "explanation": "Item 1 survives item 2 with chance 1/2. It survives item 3 with chance 1 - 1/3 = 2/3. Multiplying gives 1/3, the same as for the other two items.",
+      "wrongNotes": [
+        "",
+        "These are the chances of being replaced; you need the chances of surviving.",
+        "The rounds happen one after the other, so survival chances multiply.",
+        "Item 1 must survive item 3 as well, which lowers its chance further."
+      ],
+      "takeaway": "Survival chances multiply, and the fractions cancel to exactly k/n."
+    }
+  ]
+}

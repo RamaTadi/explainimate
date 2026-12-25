@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "null-cache-vs-bloom",
+      "prompt": "Clients keep requesting ids that do not exist, and the database is overloaded even though you have a cache. What is happening, and how do you fix it?",
+      "answer": "This is cache penetration. With cache-aside, the app checks the cache, and on a miss reads the database and stores the result in the cache. A key that does not exist returns nothing from the database, so nothing gets cached, and every request for it misses the cache and hits the database again. A bug, a scraper or an attacker sending many such ids can push the whole load past the cache onto the database. Fix one is null caching: when the database says not found, cache a marker meaning \"does not exist\" with a short TTL (time to live, after which it expires) so repeats of the same missing key are answered from the cache; the short TTL limits the damage if the key is created later, and you can also delete the marker when the key is created. It does not help when every request uses a different random id, since each one is new, and those markers fill the cache with junk. Fix two is a Bloom filter holding every existing id, checked before the cache: \"definitely not\" is rejected immediately, while \"maybe\" (real keys and the rare false positive) continues to the cache and database. The filter must be updated when new ids are created and rebuilt periodically. Validating id formats and rate-limiting abusive clients help too, and the two fixes are often combined."
+    }
+  ]
+}

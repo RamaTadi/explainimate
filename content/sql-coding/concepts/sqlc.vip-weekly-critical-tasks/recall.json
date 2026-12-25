@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "at-least-three-weeks",
+      "prompt": "Follow-up: relax the rule. List each user and month where **at least 3 weeks** had more than 20 critical tasks. Do you still need the calendar?",
+      "answer": "No. Count only the weeks that pass, and compare with 3. `weekly` is the same as before:\n\n```sql\nWITH weekly AS (\n  SELECT user_name, COUNT(*) AS n,\n    date_trunc('week', done_on)::date AS wk\n  FROM tasks WHERE priority = 'critical'\n  GROUP BY user_name, wk\n)\nSELECT user_name, date_trunc('month', wk)::date AS month\nFROM weekly\nGROUP BY user_name, month\nHAVING COUNT(*) FILTER (WHERE n > 20) >= 3;\n```\n\n`FILTER` makes `COUNT` look only at rows with `n > 20`. All four user-months qualify: Ana February has 4 such weeks, Ben 3, Cy 3 and Ana March 4.\n\nA missing week cannot pass, and it does not need to be noticed: it simply adds nothing to the count. The calendar was needed only for \"every week\". Without `FILTER`, write `SUM(CASE WHEN n > 20 THEN 1 ELSE 0 END) >= 3`."
+    }
+  ]
+}

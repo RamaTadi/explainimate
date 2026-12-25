@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-mlp-fails-on-sequences",
+      "prompt": "What makes data a sequence, and why can't a plain MLP handle sequences such as sentences well?",
+      "answer": "Sequence data is an ordered list of items where the position of each item carries meaning: words in a sentence, daily prices, sensor readings, audio frames, a user's clicks. Reordering the items changes the meaning: \"dog bites man\" and \"man bites dog\" contain exactly the same words. There are two simple ways to feed a sentence into a plain MLP, and both break. A bag of words, one count per vocabulary word, is a fixed-size vector but throws order away, so both sentences become the identical input and the model must give the same answer for both. Alternatively, give the MLP one input slot per position (word 1, word 2, …). Then (1) the input has a fixed size, but sequences vary in length, so you must pick a maximum, pad short ones and cut long ones; and (2) each slot has its own weights, so a pattern such as \"not good\" learned at positions 1 to 2 means nothing when it appears at positions 4 to 5: nothing is shared across positions, and the model needs far more data. What sequence models need instead: read the items one at a time in order, keep a memory (a summary) of what came before, and apply the same weights at every position, so any length works and a pattern learned in one place is recognised anywhere. Recurrent neural networks do exactly this."
+    }
+  ]
+}

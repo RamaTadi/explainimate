@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.asyncio-event-loop",
+  "questions": [
+    {
+      "id": "py.asyncio-event-loop.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does asyncio make progress on many tasks at once?",
+      "options": [
+        "It gives each task its own thread",
+        "It gives each task its own processor core",
+        "While one task waits, one thread runs another",
+        "It interrupts each task after a short time slice"
+      ],
+      "answer": 2,
+      "explanation": "The event loop runs a ready task until it awaits something that isn't finished yet. Then it uses the same thread to run another ready task. This works well for jobs that mostly wait, such as network calls, because the waiting overlaps.",
+      "wrongNotes": [
+        "That is how threading works; asyncio keeps all its tasks on one thread.",
+        "asyncio uses a single thread, so it never computes two tasks at the same moment.",
+        "",
+        "Nothing interrupts an asyncio task: it runs until it gives up the thread itself at an `await`."
+      ],
+      "takeaway": "asyncio is one waiter serving many tables: while one table reads the menu, the waiter serves another."
+    },
+    {
+      "id": "py.asyncio-event-loop.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`greet` contains `await asyncio.sleep(1)`. About how long does this take?\n```python\nta = asyncio.create_task(greet('a'))\ntb = asyncio.create_task(greet('b'))\nawait ta\nawait tb\n```",
+      "options": [
+        "1 second, as both are already scheduled",
+        "2 seconds, as there are two `await` lines",
+        "2 seconds, as one thread can only do one thing",
+        "0 seconds, as `create_task` doesn't wait"
+      ],
+      "answer": 0,
+      "explanation": "`create_task` schedules a coroutine so it can run alongside others. When the main function pauses at `await ta`, the loop starts both tasks, and both sit in their 1-second sleep together. By the time `ta` is done, `tb` is done too.",
+      "wrongNotes": [
+        "",
+        "Two awaits add up only for bare coroutines; here `tb` is already running while we wait for `ta`.",
+        "One thread can only run one thing, but both tasks are waiting, and waits can overlap.",
+        "Creating tasks is instant, but the two `await` lines still wait for them to finish."
+      ],
+      "takeaway": "Schedule first, await later: tasks created up front wait together."
+    },
+    {
+      "id": "py.asyncio-event-loop.mcq3",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "When does the event loop get the chance to switch from the running task to another one?",
+      "options": [
+        "At the end of each line of code",
+        "As soon as another task becomes ready",
+        "Only when the running task has fully finished",
+        "When it awaits something not finished yet"
+      ],
+      "answer": 3,
+      "explanation": "asyncio is cooperative: a task keeps the thread until it gives it up. It does so when it reaches an `await` on something that isn't ready. The loop then runs other ready tasks and wakes this one when its timer fires or its data arrives.",
+      "wrongNotes": [
+        "The loop has no control between ordinary lines; a task keeps the thread until it chooses to wait.",
+        "A ready task has to queue: the loop can't take the thread from a task that is still running.",
+        "Tasks can pause halfway, and that is exactly how their waiting times overlap.",
+        ""
+      ],
+      "takeaway": "Cooperative means tasks pass the thread on politely, and `await` is where they pass it."
+    },
+    {
+      "id": "py.asyncio-event-loop.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "This should overlap two 1-second waits but takes 2 seconds. What is the fix?\n```python\nawait greet('a')   # sleeps 1 s\nawait greet('b')   # sleeps 1 s\n```",
+      "options": [
+        "Remove `await` so that neither call waits",
+        "Create a task for each before awaiting",
+        "Use `time.sleep` inside `greet` instead",
+        "Start a second event loop just for `'b'`"
+      ],
+      "answer": 1,
+      "explanation": "Awaiting a coroutine directly runs it and waits for it to finish, so `b` starts only after `a` is done. `create_task` (or `gather`) schedules both on the event loop first. Then, while one is paused at its sleep, the loop runs the other.",
+      "wrongNotes": [
+        "Then the calls only create paused coroutines, and neither greeting ever runs.",
+        "",
+        "A blocking sleep never awaits, so it freezes the loop and makes overlap impossible.",
+        "One loop is built to handle many tasks; the problem is that `b` was never scheduled in it early enough."
+      ],
+      "takeaway": "Awaiting a bare coroutine means \"do it now and wait\"; a task means \"get started, I'll check later\"."
+    }
+  ]
+}

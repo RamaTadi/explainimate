@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.ecr",
+  "questions": [
+    {
+      "id": "aws.ecr.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Two tasks both run the image `orders:latest`, but behave differently. Nobody changed the deployment. What is the likely cause?",
+      "options": [
+        "ECR changed the image's contents while scanning it",
+        "Each server builds its own image from the `latest` tag",
+        "A new image was pushed as `latest` between their starts",
+        "The tag `latest` always picks one of the images at random"
+      ],
+      "answer": 2,
+      "explanation": "A tag is a pointer that can be moved to a different image. The first task pulled what `latest` meant yesterday, the second what it means today. Unique tags with immutability, or deploying by digest, avoid this.",
+      "wrongNotes": [
+        "Scanning only looks for known flaws and does not alter the image.",
+        "Servers download a finished image; building happens once, before the push.",
+        "",
+        "A tag points to exactly one image at a time, but that pointer can be moved."
+      ],
+      "takeaway": "A tag is a sticky note; a digest is a fingerprint."
+    },
+    {
+      "id": "aws.ecr.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the difference between an image's tag and its digest?",
+      "options": [
+        "A tag is a label you choose; a digest is computed from the contents",
+        "A tag is computed from the contents; a digest is a label you choose",
+        "A tag identifies the repository; a digest identifies the AWS account",
+        "A tag is for private images; a digest is for images that are public"
+      ],
+      "answer": 0,
+      "explanation": "You pick a tag such as `1.4`, and by default it can be moved to another image. A digest is calculated from the image itself, so changing one byte changes it. The same digest therefore always means exactly the same image.",
+      "wrongNotes": [
+        "",
+        "This is swapped: labels such as `1.4` are chosen by people.",
+        "Both identify an image within a repository.",
+        "Every image has a digest, whether private or public."
+      ],
+      "takeaway": "Change one byte and the digest changes; the tag never notices."
+    },
+    {
+      "id": "aws.ecr.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Your build pipeline should upload images to ECR, and running containers should only download them. How do you set this up?",
+      "options": [
+        "With a registry password: give it to the pipeline and hide it",
+        "By making the repository public, so that pulls need no rights at all",
+        "With image tags: the pipeline uses `push` and containers use `pull`",
+        "With IAM: push rights for the pipeline, pull for the container role"
+      ],
+      "answer": 3,
+      "explanation": "ECR uses IAM for access, like other AWS services. A policy can allow pushing for the pipeline's identity and only pulling for the role the containers run under. Each side gets just what it needs.",
+      "wrongNotes": [
+        "ECR has no separate password of its own; access goes through IAM.",
+        "The images do not need to be public, and anyone could then download them.",
+        "Tags are only labels for versions and grant no permissions.",
+        ""
+      ],
+      "takeaway": "The registry's doorman is IAM, not a shared password."
+    }
+  ]
+}

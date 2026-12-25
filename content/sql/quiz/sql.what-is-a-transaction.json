@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.what-is-a-transaction",
+  "questions": [
+    {
+      "id": "sql.what-is-a-transaction.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Asha has 500 and Ben has 200. Inside a transaction, 100 is taken from Asha. The server crashes before Ben is credited and before `COMMIT`. What are the balances after the restart?",
+      "options": [
+        "Asha 500, Ben 200",
+        "Asha 400, Ben 200",
+        "Asha 400, Ben 300",
+        "Asha 500, Ben 300"
+      ],
+      "answer": 0,
+      "explanation": "Changes inside a transaction are provisional until `COMMIT`. A crash before that point makes the database undo everything since `BEGIN`. So no money moves, and the total stays 700.",
+      "wrongNotes": [
+        "",
+        "This is the result without a transaction, where the first update would stand on its own.",
+        "The database does not finish the missing steps for you; it undoes the ones that were made.",
+        "Ben's credit never ran, and a transaction would not keep one half anyway."
+      ],
+      "takeaway": "No `COMMIT`, no change: it is all or nothing."
+    },
+    {
+      "id": "sql.what-is-a-transaction.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which of these most needs to be wrapped in a transaction?",
+      "options": [
+        "Reading the list of customers for a web page",
+        "Changing the spelling of one customer's name",
+        "Saving an order together with its order lines",
+        "Counting how many orders were placed today"
+      ],
+      "answer": 2,
+      "explanation": "Ask what state the data is in if you fail between two statements. An order without its lines is broken, so the statements belong together. A transaction makes sure that both are stored, or neither is.",
+      "wrongNotes": [
+        "A single read changes nothing, so there is no half-done state to fear.",
+        "One statement on one row already happens fully or not at all.",
+        "",
+        "Counting only reads data, so a failure leaves nothing broken."
+      ],
+      "takeaway": "If stopping halfway leaves a mess, wrap it in a transaction."
+    },
+    {
+      "id": "sql.what-is-a-transaction.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "You have run both updates of a transfer inside a transaction, but not yet `COMMIT`. Another user reads both balances now. What do they see?",
+      "options": [
+        "Both balances as they will be after the transfer",
+        "Both balances as they were before the transfer",
+        "One old balance and one new one, depending on timing",
+        "An error, because the accounts are being changed"
+      ],
+      "answer": 1,
+      "explanation": "Until `COMMIT`, the changes are visible only inside your own transaction. Others keep seeing the earlier data. After `COMMIT`, they see all the changes at once.",
+      "wrongNotes": [
+        "The changes are still provisional and could be undone, so others do not see them yet.",
+        "",
+        "Showing a half-done change is just what a transaction prevents.",
+        "Reading is fine: the other user simply gets the earlier data."
+      ],
+      "takeaway": "Others see before or after, never during."
+    }
+  ]
+}

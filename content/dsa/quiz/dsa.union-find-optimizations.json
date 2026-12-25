@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.union-find-optimizations",
+  "questions": [
+    {
+      "id": "dsa.union-find-optimizations.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "The parent pointers form a chain 1 → 2 → 3 → 4 → 5, and 5 is the root. You call `find(1)` with path compression. What do the pointers look like afterwards?",
+      "options": [
+        "1, 2, 3 and 4 all point straight at 5",
+        "Only 1 points at 5; the others are unchanged",
+        "1 becomes the new root of the whole group",
+        "Nothing changes, as `find` only reads the pointers"
+      ],
+      "answer": 0,
+      "explanation": "The recursion first climbs to the root 5. As each call returns, it stores that root as the node's parent. So 1, 2 and 3 are re-pointed to 5, and 4 pointed there already.",
+      "wrongNotes": [
+        "",
+        "Every node passed on the way up is re-pointed, not only the one you asked about.",
+        "`find` never changes the root; it only shortens the way to it.",
+        "Plain `find` only reads, but path compression also writes while the calls return."
+      ],
+      "takeaway": "Climb the stairs once, then install a lift for everyone you passed."
+    },
+    {
+      "id": "dsa.union-find-optimizations.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "With union by rank, root A has rank 3 and root B has rank 1. What happens when their groups are joined?",
+      "options": [
+        "A goes under B, and B's rank becomes 4",
+        "B goes under A, and A's rank becomes 4",
+        "B goes under A, and A's rank stays 3",
+        "Either may go on top, as path compression fixes it later"
+      ],
+      "answer": 2,
+      "explanation": "Rank is an upper bound on a tree's height. Hanging the shorter tree under the taller root adds one level to the short tree, which still fits within A's height. So the height does not grow, and A's rank does not change.",
+      "wrongNotes": [
+        "This hangs the tall tree under the short one, which makes the longest path one step longer.",
+        "Rank goes up only when two equal ranks meet; the shorter tree fits inside A's height.",
+        "",
+        "Rank exists to choose a side, and choosing well keeps the tree short from the start."
+      ],
+      "takeaway": "Put the short tree under the tall one, and the tall one gets no taller."
+    },
+    {
+      "id": "dsa.union-find-optimizations.mcq3",
+      "kind": "recall",
+      "difficulty": 3,
+      "stem": "With union by rank alone, why can a tree with n nodes never be taller than about log₂ n?",
+      "options": [
+        "Each `find` cuts the height of the tree it walks through in half",
+        "Height grows only when equal ranks meet, doubling the minimum size",
+        "Every node may have at most two children, as in a binary tree",
+        "The trees are rebuilt to be balanced after every union"
+      ],
+      "answer": 1,
+      "explanation": "To get a tree one level taller, you must merge two trees of equal rank, and each already has its minimum size. So every extra level doubles the smallest possible number of nodes: height h needs at least 2^h of them. Turned around, n nodes allow a height of at most log₂ n.",
+      "wrongNotes": [
+        "Union by rank does nothing during `find`; shortening paths is the job of path compression.",
+        "",
+        "A root can have any number of children here; the limit comes from how trees are merged.",
+        "No rebuilding happens; one pointer is set, and the choice of which one is enough."
+      ],
+      "takeaway": "Each extra level costs a doubling, so n nodes can only pay for log n levels."
+    },
+    {
+      "id": "dsa.union-find-optimizations.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "An interviewer asks how fast union-find is when both path compression and union by rank are used. What is the best answer?",
+      "options": [
+        "Exactly constant time for each single operation",
+        "About log n per operation, the same as either one alone",
+        "About n per operation, as chains can still form",
+        "Nearly constant time per operation, averaged over many"
+      ],
+      "answer": 3,
+      "explanation": "Union by rank keeps the trees short, and path compression flattens them further each time they are used. Averaged over a long sequence, called amortized cost, each operation takes O(α(n)). The function α grows so slowly that it stays at most 4 for any input you could store.",
+      "wrongNotes": [
+        "One `find` can still walk several steps; the promise is about the average over the whole sequence.",
+        "Log n is what you get with only one of them; together they do much better.",
+        "Chains form only with careless linking; rank prevents them, and compression flattens what is left.",
+        ""
+      ],
+      "takeaway": "Rank keeps trees short, compression flattens them: together, almost free."
+    }
+  ]
+}

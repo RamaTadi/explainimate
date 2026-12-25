@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.singleton-pattern",
+  "questions": [
+    {
+      "id": "cs.singleton-pattern.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Two threads call this at the same moment on first use. What can go wrong?\n```python\ndef get_config():\n    global _instance\n    if _instance is None:\n        _instance = Config()\n    return _instance\n```",
+      "options": [
+        "Both wait for each other, so neither returns",
+        "One sees `None` and returns it to its caller",
+        "Both see `None`, so two objects are created",
+        "One deletes the object that the other created"
+      ],
+      "answer": 2,
+      "explanation": "The check and the store are separate steps. T1 can see `None` and be paused before it stores its object; T2 then also sees `None`. Both create a `Config`, and the threads may end up holding different ones.",
+      "wrongNotes": [
+        "There is no lock here, so there is nothing for the threads to wait on.",
+        "A thread that sees `None` goes on to create an object, so it never returns `None`.",
+        "",
+        "Nothing is deleted; the second store just re-points the shared name to another object."
+      ],
+      "takeaway": "Check-then-create is two steps, and another thread can slip in between."
+    },
+    {
+      "id": "cs.singleton-pattern.mcq2",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "In double-checked locking, why is the instance checked again after the lock has been taken?",
+      "options": [
+        "The lock may have failed to stop other threads",
+        "Another thread may have created it while this one waited",
+        "The first check is only there to make the code readable",
+        "The object may have been removed since the first check"
+      ],
+      "answer": 1,
+      "explanation": "A thread can see `None`, then have to wait for the lock while another thread builds the object. Without the second check it would build another one as soon as it got in. The re-check finds the object and reuses it.",
+      "wrongNotes": [
+        "The lock works; the problem is what happened before this thread got it.",
+        "",
+        "The first check has a real job: it lets later calls skip the lock.",
+        "Nothing removes it; the risk is that it now exists, not that it vanished."
+      ],
+      "takeaway": "Check outside for speed, check again inside for safety."
+    },
+    {
+      "id": "cs.singleton-pattern.mcq3",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Why is it often better to create one `Config` at startup and pass it to the code that needs it, rather than use a singleton?",
+      "options": [
+        "It makes creation slower, so mistakes are easier to notice",
+        "It makes several copies, so each part can change its own",
+        "It makes the object global, so any code can reach it easily",
+        "It makes dependencies visible, so tests can pass in their own"
+      ],
+      "answer": 3,
+      "explanation": "A singleton is global state: any code can reach it without saying so. That hides what a piece of code depends on, and tests end up sharing one object. Passing the object in shows the dependency and lets a test supply a different one.",
+      "wrongNotes": [
+        "Creating one object costs the same either way, and speed is not the point.",
+        "The same single object is passed around; it is still shared.",
+        "That is what a singleton does, and the hidden access is its main drawback.",
+        ""
+      ],
+      "takeaway": "One instance is fine; hidden access to it is the problem."
+    }
+  ]
+}

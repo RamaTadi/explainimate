@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.auto-increment-and-uuid",
+  "questions": [
+    {
+      "id": "sql.auto-increment-and-uuid.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A table with an auto-increment id has rows 1, 2, 3 and 5. Nobody deleted anything. What most likely happened to 4?",
+      "options": [
+        "The database lost a row and needs repair",
+        "The counter skips numbers to save space",
+        "An insert took number 4 and then failed",
+        "Number 4 will be given to the next insert"
+      ],
+      "answer": 2,
+      "explanation": "Auto-increment ids come from a sequence, a counter that only moves forward. An insert takes its number first, and if it then fails, that number is already used up. So gaps are normal, and code should never rely on ids being continuous.",
+      "wrongNotes": [
+        "Gaps are normal in auto-increment ids and are not a sign of lost data.",
+        "The counter simply hands out the next number; it has no reason to skip ahead.",
+        "",
+        "The counter never goes back, so the next row will get 6."
+      ],
+      "takeaway": "A sequence is like a ticket machine: a torn ticket is never printed again."
+    },
+    {
+      "id": "sql.auto-increment-and-uuid.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why do inserts into a very big table get slower with random UUID keys than with auto-increment keys?",
+      "options": [
+        "Random keys land all over the sorted index, not at its end",
+        "Random keys often collide, so the insert must be repeated",
+        "Random keys must be requested from one central counter",
+        "Random keys are not indexed, so each insert scans the table"
+      ],
+      "answer": 0,
+      "explanation": "The database keeps primary key values in a sorted index. Auto-increment ids always grow, so each new key goes at the end. A random UUID can belong anywhere, so the index is touched and rearranged in scattered places.",
+      "wrongNotes": [
+        "",
+        "UUIDs are random enough that two never collide in practice.",
+        "That describes auto-increment; a UUID can be made anywhere without asking.",
+        "Primary keys are indexed whatever their type; the trouble is where the new keys land."
+      ],
+      "takeaway": "Growing ids join the back of the queue; random ones push into the middle."
+    },
+    {
+      "id": "sql.auto-increment-and-uuid.mcq3",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A phone app must create records while offline and sync them to the server later. Which kind of id fits best?",
+      "options": [
+        "An auto-increment id, since the phone can count from 1",
+        "An auto-increment id, since the numbers never have gaps",
+        "A UUID, since it is smaller to store than a number",
+        "A UUID, since the phone can make one by itself"
+      ],
+      "answer": 3,
+      "explanation": "An auto-increment id comes from one database's counter, which an offline phone cannot reach. A UUID is random enough that any device can create one without asking, and two will not collide in practice. That makes it suitable when ids are born in many places.",
+      "wrongNotes": [
+        "Every phone would hand out 1, 2, 3, and the ids would clash when they sync.",
+        "Auto-increment ids do have gaps, and an offline phone cannot reach the database's counter.",
+        "A UUID is larger than a counter number; the benefit is that anyone can create it.",
+        ""
+      ],
+      "takeaway": "Ids made in one place: use a counter. Ids made anywhere: use a UUID."
+    }
+  ]
+}

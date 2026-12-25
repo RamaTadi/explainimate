@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.args-kwargs",
+  "questions": [
+    {
+      "id": "py.args-kwargs.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Given `def describe(name, *args, **kwargs)`, what is `args` after `describe(\"Ada\", 1, 2, city=\"Oslo\")`?",
+      "options": [
+        "`(\"Ada\", 1, 2)`",
+        "`(1, 2, \"Oslo\")`",
+        "`(1, 2)`",
+        "`{\"city\": \"Oslo\"}`"
+      ],
+      "answer": 2,
+      "explanation": "Python fills ordinary parameters first, so `name` takes `\"Ada\"`. The positional values left over, 1 and 2, are collected into `args` as a tuple. The keyword `city` matches no parameter, so it lands in `kwargs`.",
+      "wrongNotes": [
+        "`name` is filled first and takes \"Ada\", so only the leftover positional values reach `args`.",
+        "`city=\"Oslo\"` was passed by name, so it goes to `kwargs`, not to `args`.",
+        "",
+        "That is what `kwargs` holds: two stars collect keyword values, one star collects positional ones."
+      ],
+      "takeaway": "Named seats fill first; `*args` gathers the leftover positional guests, `**kwargs` the leftover named ones."
+    },
+    {
+      "id": "py.args-kwargs.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "In `def f(*args, **kwargs)`, what makes the function accept any number of arguments?",
+      "options": [
+        "The stars; the names are only a habit",
+        "The names `args` and `kwargs`, which are reserved",
+        "The names and stars, which only work as a pair",
+        "The order; the last two parameters always collect"
+      ],
+      "answer": 0,
+      "explanation": "The star is the instruction to collect: one star for extra positional values, two stars for extra keyword values. The name after it is just where the result is stored. People use `args` and `kwargs` so that readers recognise the pattern.",
+      "wrongNotes": [
+        "",
+        "They are ordinary names, not keywords: `*nums` and `**options` behave exactly the same.",
+        "Each star works by itself: `def total(*nums)` is a complete, valid definition.",
+        "Position alone does nothing: without stars, two last parameters take exactly one value each."
+      ],
+      "takeaway": "Stars do the collecting; names are just the label on the box."
+    },
+    {
+      "id": "py.args-kwargs.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Given `def total(*nums): return sum(nums)`, what does `total()` do?",
+      "options": [
+        "Raises an error for a missing argument",
+        "Returns `None`, as `nums` is `None`",
+        "Raises an error, as `sum` can't add nothing",
+        "Returns 0, as `nums` is an empty tuple"
+      ],
+      "answer": 3,
+      "explanation": "`*nums` collects whatever positional values are left over. When there are none, it holds an empty tuple `()`, not an error. `sum(())` is 0, so the function returns 0.",
+      "wrongNotes": [
+        "Ordinary parameters are required, but a starred parameter happily collects zero values.",
+        "A starred parameter is always a tuple, never `None`, even when nothing was passed.",
+        "`sum` of an empty collection is fine: a total of nothing is 0.",
+        ""
+      ],
+      "takeaway": "Nothing left over means an empty tuple and an empty dict, never an error."
+    },
+    {
+      "id": "py.args-kwargs.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You write a wrapper that must hand every argument it received on to `inner`, unchanged. Its first line is `def wrapper(*args, **kwargs):`. How should it call `inner`?",
+      "options": [
+        "`inner(args, kwargs)`",
+        "`inner(*args, **kwargs)`",
+        "`inner(*args, *kwargs)`",
+        "`inner(**args, **kwargs)`"
+      ],
+      "answer": 1,
+      "explanation": "In the definition, the stars collect the arguments into a tuple and a dict. In the call, the same stars do the reverse and spread them back out into separate arguments. So `inner` receives exactly what `wrapper` was given.",
+      "wrongNotes": [
+        "Without stars, `inner` gets exactly two arguments, a tuple and a dict, instead of the original ones.",
+        "",
+        "One star on a dict spreads only its keys as positional values, so the names and values are lost.",
+        "`args` is a tuple with no names in it, so it can't be spread into keyword arguments."
+      ],
+      "takeaway": "Stars pack in a definition and unpack in a call: `*args, **kwargs` in, `*args, **kwargs` out."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "condition-variables-monitors",
+      "prompt": "What is a condition variable, what do wait() and notify() do, and why must wait() be called inside a while loop? What is a monitor?",
+      "answer": "A condition variable lets a thread sleep until some condition on shared data becomes true, instead of busy-waiting (checking in a loop and wasting CPU). It is always used with a lock that protects that data. The waiting thread takes the lock, checks the condition, and if it is false calls wait(). wait() releases the lock and puts the thread to sleep in one atomic step, so no notification can be missed in between. Another thread takes the lock, changes the data and calls notify() (wake one waiter) or notify_all() (wake all). The woken thread does not run straight away: wait() returns only after it has re-taken the lock. It must then check the condition again in a while loop, because waking only means something changed: another thread may have taken the item first, or the wakeup may be spurious (some systems wake a waiter with no notify). With an if, it could act on a condition that is no longer true, for example pop from an empty list. A monitor is an object that bundles shared data, one lock and its condition variables, and runs every method while holding the lock, so callers get mutual exclusion and waiting without managing the lock themselves. Java objects have a built-in monitor (synchronized, wait, notify); in Python you build one with a class and a threading.Condition."
+    }
+  ]
+}

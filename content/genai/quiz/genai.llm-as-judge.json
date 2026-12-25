@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.llm-as-judge",
+  "questions": [
+    {
+      "id": "genai.llm-as-judge.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does 'LLM-as-judge' mean?",
+      "options": [
+        "A model grades answers using written criteria you give it",
+        "A model decides which user requests are safe to answer",
+        "A model grades its own reply before it shows it to the user",
+        "A model replaces all human checks, so none are needed later"
+      ],
+      "answer": 0,
+      "explanation": "You give a second model a rubric, the question and one or two answers. It returns a score or picks the better one, ideally with reasons. This gives human-like grading of open-ended text quickly and cheaply.",
+      "wrongNotes": [
+        "",
+        "That is a moderation or guardrail job; a judge scores the quality of answers.",
+        "A judge is a separate grading step, ideally using a different model.",
+        "The judge itself must be validated against human grades."
+      ],
+      "takeaway": "A judge model is a fast marker who still needs a marking scheme."
+    },
+    {
+      "id": "genai.llm-as-judge.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A judge picks answer A when shown A then B. When shown B then A, it picks B. What should you conclude for this pair?",
+      "options": [
+        "Each answer won once, so run it a third time and use that",
+        "Answer A is better, as it won when the judge was still fresh",
+        "The judge favours the first position, so count it as a tie",
+        "The rubric must be wrong, so throw away all its other results"
+      ],
+      "answer": 2,
+      "explanation": "The content was identical in both runs and only the order changed, yet the verdict flipped. So the choice followed the position, not the quality. Count a win only when both orders give the same winner.",
+      "wrongNotes": [
+        "A third run in either order still carries the bias, so it does not settle the matter.",
+        "Each call is independent; the judge does not get tired between them.",
+        "",
+        "Position bias is a habit of the judge; swapping the order on every pair is how to deal with it."
+      ],
+      "takeaway": "If swapping seats changes the winner, there is no winner."
+    },
+    {
+      "id": "genai.llm-as-judge.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Your judge keeps preferring longer answers, even when the extra text is filler. What is a good fix?",
+      "options": [
+        "Swap the order of the two answers and count only consistent wins",
+        "Ask only for a final verdict, so that the judge has less to weigh",
+        "Make every answer from your own model longer so that it wins more",
+        "State in the rubric that length earns nothing and name clear criteria"
+      ],
+      "answer": 3,
+      "explanation": "Length bias means the judge treats 'more text' as 'better'. A specific rubric gives it real criteria, such as correct, grounded and concise. Asking for a reason per criterion also makes padding easier to notice.",
+      "wrongNotes": [
+        "This handles position bias; the longer answer would win in both orders.",
+        "Asking for reasons per criterion makes judging more careful, not less.",
+        "This games the score and gives users worse answers.",
+        ""
+      ],
+      "takeaway": "Tell the judge what counts, or it will count the words."
+    },
+    {
+      "id": "genai.llm-as-judge.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "When is it reasonable to trust an LLM judge on thousands of answers?",
+      "options": [
+        "When it gives the same verdict each time it sees the same pair of answers",
+        "When it agrees with human graders about as well as they agree with each other",
+        "When it comes from the same model family as the model that is being graded",
+        "When it agrees with human graders on every one of the items in the sample"
+      ],
+      "answer": 1,
+      "explanation": "Human judgement is the reference, but humans disagree with each other too. If the judge matches them about that well on a sample, it is a fair stand-in. Check again whenever the judge's prompt or model changes.",
+      "wrongNotes": [
+        "A judge can be consistently wrong, so repeatable verdicts alone prove little.",
+        "",
+        "That raises the risk of self-preference, where a judge favours its own style.",
+        "Even people do not agree with each other fully, so perfection is the wrong bar."
+      ],
+      "takeaway": "Before the judge marks the class, check its marking against the teachers."
+    }
+  ]
+}

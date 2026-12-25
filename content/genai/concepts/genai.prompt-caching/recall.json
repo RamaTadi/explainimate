@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "prompt-caching-how",
+      "prompt": "Your app sends the same 10,000-token system prompt and document with every short user question. How does prompt caching cut cost and latency, and how should you order the prompt so it works?",
+      "answer": "Prompt (prefix) caching stores the KV cache, the keys and values every layer computed for each prompt token, for the start of a prompt and reuses it for later requests that begin with exactly the same tokens. The first request pays the full prefill over all 10,050 tokens and the server keeps the prefix's keys and values; the next request with the identical 10,000-token prefix loads them and only processes its 50 new tokens, so time-to-first-token drops and hosted APIs typically bill cached input tokens at a discount. It must be an exact match from the very first token, because each token's keys and values depend on every token before it: change one word at the start (a timestamp, a user's name) and everything after it must be recomputed. So order prompts stable-first: system instructions, tool definitions and shared documents first; the user's question, dates and per-user details last. Limits: caches expire after a short idle time, so they help only when the same prefix repeats often; and the answer is still generated fresh each time, unlike response caching, which returns a stored answer for an identical whole request."
+    }
+  ]
+}

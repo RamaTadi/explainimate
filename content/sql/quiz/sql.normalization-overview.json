@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.normalization-overview",
+  "questions": [
+    {
+      "id": "sql.normalization-overview.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the main goal of normalization?",
+      "options": [
+        "To make every query use fewer joins",
+        "To keep all of the data in one table",
+        "To store every fact exactly once",
+        "To store a spare copy of important facts"
+      ],
+      "answer": 2,
+      "explanation": "Normalization splits a wide table into smaller, linked tables. Each fact then lives in one place, so it can be changed in one place. That prevents update, insert and delete anomalies.",
+      "wrongNotes": [
+        "It is the reverse: splitting tables means more joins when reading.",
+        "One wide table is the starting problem, because it repeats facts.",
+        "",
+        "Extra copies are what it removes, since copies can disagree."
+      ],
+      "takeaway": "One fact, one place."
+    },
+    {
+      "id": "sql.normalization-overview.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "One wide table holds each order together with the customer's name and city. You delete Chen's only order, and the record that Chen exists is gone too. What is this called?",
+      "options": [
+        "A delete anomaly",
+        "An update anomaly",
+        "An insert anomaly",
+        "A foreign key violation"
+      ],
+      "answer": 0,
+      "explanation": "The table stores two kinds of facts, orders and customers, in the same row. Removing the row for one reason also removes the other fact. With a separate `customers` table, Chen stays when the order is deleted.",
+      "wrongNotes": [
+        "",
+        "That is when a repeated fact is changed in some rows but not in others.",
+        "That is when a fact cannot be added without another one, such as a customer without an order.",
+        "There is only one table here, so there is no reference to break."
+      ],
+      "takeaway": "If deleting one thing makes you forget another, they shouldn't share a row."
+    },
+    {
+      "id": "sql.normalization-overview.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A team deliberately keeps a denormalized table for reports, while the tables the application writes to stay normalized. What is the reasoning?",
+      "options": [
+        "Reports need the exact data; writes can cope with a few conflicts",
+        "Reports write a lot and avoid copies; writes need all facts together",
+        "Reports need smaller tables; writes are quicker on one wide table",
+        "Reports read a lot and avoid joins; writes need one place per fact"
+      ],
+      "answer": 3,
+      "explanation": "Normalized tables make changes safe, because each fact is in one row. The price is that reads must join the tables together. For tables that are mostly read, storing the data already joined can be worth the repetition.",
+      "wrongNotes": [
+        "The writing side is where conflicts would arise, so it needs the cleanest design.",
+        "This swaps the roles: reports mainly read, and the application does the writing.",
+        "A denormalized report table is wider and repeats data, and that is accepted for faster reads.",
+        ""
+      ],
+      "takeaway": "Normalize where you write; consider denormalizing where you mostly read."
+    }
+  ]
+}

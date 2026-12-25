@@ -1,0 +1,46 @@
+{
+  "id": "think.ridehailing-service-entering-new-city",
+  "title": "Forecasting demand in a new city with no data",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 4,
+  "tags": [
+    "cold-start",
+    "forecasting",
+    "proxy-data"
+  ],
+  "type": "case",
+  "prompt": "A ride-hailing service is entering a new city with no past data. **What would you measure in the first month and how would you forecast demand?**",
+  "modelAnswer": "**Borrow from similar cities and public data for a first guess, then replace it with the city's own data as it arrives.**\n\nBefore launch, build a rough estimate from proxies: population and density, number of cars, public transport quality, income, tourist numbers, and demand in comparable cities (similar size and layout). Express it as a range, not a single number.\n\nIn the first month, measure:\n\n- **Demand:** ride requests by hour, day and area, and requests that found no driver.\n- **Supply:** drivers online, how long riders wait, how long drivers sit idle.\n- **Quality:** cancellations, trip time vs promise, ratings.\n- **Money:** price per trip, promotions used, cost per new rider.\n- **Source of riders:** who is new, who comes back in week two.\n\nForecasting: start with the similar-city pattern (for example, evening and weekend peaks), scale it to the city's size, then update weekly. After a few weeks, a simple model by hour and area using the city's own history beats the borrowed one.\n\nCaveats: early data is biased by launch promotions and by where drivers happen to be, unmet demand is hidden (people who gave up never appear), and local events or weather can distort the first weeks. Keep forecasts as ranges and review often.",
+  "interviewerIsTesting": "Whether you can plan with proxies and ranges, define early metrics, and update as real data arrives.",
+  "weakAnswers": [
+    {
+      "answer": "\"Wait until there is enough data.\"",
+      "whyWrong": "The business must plan staffing and supply now, so you need a rough forecast immediately."
+    },
+    {
+      "answer": "\"Copy the biggest city's numbers.\"",
+      "whyWrong": "Cities differ in size, density and transport. Choose comparable ones and scale."
+    },
+    {
+      "answer": "\"Train a deep model on the first week.\"",
+      "whyWrong": "A week of promotion-distorted data is too little and too biased for a complex model."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "How do you see demand you failed to serve?",
+      "a": "Count app opens and requests with no driver found, since those people never became trips."
+    },
+    {
+      "q": "When switch from borrowed to own data?",
+      "a": "Gradually, once a few weeks of stable data exist; compare the two forecasts and shift weight."
+    },
+    {
+      "q": "What can mislead early numbers?",
+      "a": "Launch discounts, curiosity rides, and weather or events in the first weeks."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

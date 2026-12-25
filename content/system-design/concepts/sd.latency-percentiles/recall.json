@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-p99",
+      "prompt": "What do p50 and p99 latency mean, and why do teams track p99 instead of the average response time?",
+      "answer": "Latency is the time from sending a request to getting the response. Sort all requests in a time window by latency: p50 (the median) is the value half of them beat, p95 the value 95% beat, and p99 the value 99% beat, so 1 request in 100 is slower than p99. The average is a poor summary because latency is skewed: most requests are fast and a few are very slow, so the mean describes almost nobody and a growing slow tail can hide behind a stable average. The tail matters because heavy users make many requests, so almost everyone eventually meets a p99-slow one, and because one page often waits on many backend calls: if a page makes 100 calls that are each slow 1% of the time, about 63% of page loads hit at least one slow call (1 - 0.99^100). So service targets are written as \"p99 under X ms\", measured per time window. Percentiles cannot be averaged across servers either; you combine the raw data or histograms and compute the percentile again."
+    }
+  ]
+}

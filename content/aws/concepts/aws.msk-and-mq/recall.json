@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "kinesis-vs-msk-vs-mq",
+      "prompt": "Compare Kinesis Data Streams and Amazon MSK: what is the same, what differs, and when would you pick each? Where does Amazon MQ fit, and why is it not a third streaming option?",
+      "answer": "Same idea: both are partitioned, append-only, replayable logs. A Kinesis stream maps to a Kafka topic, a shard to a partition, a partition key to a message key, a sequence number to an offset, and a consumer's checkpoint to a committed offset. The key decides the shard or partition, so ordering is guaranteed per key; reads do not delete records, each consumer tracks its own position and can replay within the retention period. Differences: Kinesis uses AWS's own API and is fully managed (on-demand mode or a shard count) with tight integration into Lambda, Firehose and IAM; MSK runs real Apache Kafka, so existing Kafka clients, Kafka Connect, Kafka Streams and tooling work unchanged and the code stays portable, but provisioned MSK still requires choosing broker size and count, partitions and Kafka configuration (MSK Serverless reduces this). Pick Kinesis for new AWS-native streaming with minimal operations; pick MSK for existing Kafka workloads, Kafka skills or ecosystem needs, or portability. Amazon MQ is a managed message broker running ActiveMQ or RabbitMQ: traditional queues and topics where consumed messages are removed, not a replayable log. Its purpose is compatibility, letting existing applications that use JMS, AMQP, MQTT or STOMP move to AWS without rewriting messaging code; for new cloud-native designs SQS and SNS are simpler and scale further."
+    }
+  ]
+}

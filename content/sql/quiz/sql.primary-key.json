@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.primary-key",
+  "questions": [
+    {
+      "id": "sql.primary-key.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which two rules does the database enforce on every primary key?",
+      "options": [
+        "Unique and a number",
+        "Not NULL and never updated",
+        "Unique and in order without gaps",
+        "Unique and not NULL"
+      ],
+      "answer": 3,
+      "explanation": "A primary key must point to exactly one row. Repeated values would point to several rows, and NULL, meaning unknown, would point to none. So both are rejected on every insert and update.",
+      "wrongNotes": [
+        "Numbers are common, but text can be a key too; only uniqueness and having a value are required.",
+        "Keys are best left unchanged, but the database does not require that.",
+        "Generated ids often look like 1, 2, 3, but gaps are fine.",
+        ""
+      ],
+      "takeaway": "One key, one row: never repeated, never missing."
+    },
+    {
+      "id": "sql.primary-key.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`order_items` has `PRIMARY KEY (order_id, product_id)`, and the row (101, 7) exists. Which insert is rejected?",
+      "options": [
+        "`(101, 9)`",
+        "`(101, 7)`",
+        "`(102, 7)`",
+        "`(102, 9)`"
+      ],
+      "answer": 1,
+      "explanation": "A key made of several columns, called a composite key, identifies a row by the combination. Each column on its own may repeat, but the pair may not. Only (101, 7) repeats an existing pair.",
+      "wrongNotes": [
+        "Repeating the order id alone is fine, because only the pair must be unique.",
+        "",
+        "The same product can be in another order; the pair (102, 7) is new.",
+        "Neither value has been used together before, so this pair is new as well."
+      ],
+      "takeaway": "With a composite key, the pair must be unique, not each part."
+    },
+    {
+      "id": "sql.primary-key.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A designer makes `name` the primary key of `customers`. What problem will this cause?",
+      "options": [
+        "Two customers called Chen will be merged into one row",
+        "Customers cannot be searched by name any more",
+        "A second customer called Chen cannot be added",
+        "The table cannot have other columns such as city"
+      ],
+      "answer": 2,
+      "explanation": "A primary key must be unique, but real people share names. The database would reject the second Chen as a duplicate key. A generated id tells apart two people whose other details are equal.",
+      "wrongNotes": [
+        "The database never merges rows; it rejects the second insert with an error.",
+        "Searching by a key column works well; the problem is adding people.",
+        "",
+        "A key does not limit which other columns a table may have."
+      ],
+      "takeaway": "Names describe people; ids identify them."
+    },
+    {
+      "id": "sql.primary-key.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A table already has `id` as its primary key. The team also wants no two customers to share an `email`. What should they do?",
+      "options": [
+        "Keep `id` as the key and add a `UNIQUE` rule on `email`",
+        "Declare `email` as a second primary key next to `id`",
+        "Make the pair `(id, email)` the primary key instead",
+        "Nothing, as `id` being unique makes `email` unique too"
+      ],
+      "answer": 0,
+      "explanation": "A table has one primary key, and it stays the short, stable value that other tables point to. Another column that must not repeat gets its own `UNIQUE` constraint, which the database checks separately.",
+      "wrongNotes": [
+        "",
+        "A table can have only one primary key, so this is not allowed.",
+        "Only the pair would have to be unique, so two different ids could share an email.",
+        "Uniqueness covers only the key itself; two ids can hold the same email."
+      ],
+      "takeaway": "One primary key per table; use UNIQUE for anything else that must not repeat."
+    }
+  ]
+}

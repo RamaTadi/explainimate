@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.snowflake-schema",
+  "questions": [
+    {
+      "id": "sql.snowflake-schema.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "How does a snowflake schema differ from a star schema?",
+      "options": [
+        "Its fact table is split into one table per month",
+        "Its dimensions are split into chains of smaller tables",
+        "Its dimensions are merged into one very wide table",
+        "It has no fact table, only linked dimensions"
+      ],
+      "answer": 1,
+      "explanation": "In a star, each dimension is one wide table. A snowflake normalizes it, so product points to category and category points to department. Each description is then stored only once.",
+      "wrongNotes": [
+        "Splitting by month is partitioning; a snowflake changes the dimensions, not the facts.",
+        "",
+        "Merging goes the other way: a star keeps each dimension wide, and a snowflake splits it.",
+        "Both designs have a fact table in the middle that holds the measurements."
+      ],
+      "takeaway": "A snowflake is a star whose points branch into smaller tables."
+    },
+    {
+      "id": "sql.snowflake-schema.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In a star, revenue by department needs one join. The product dimension is then snowflaked into product, category and department. How many joins does the query need now?",
+      "options": [
+        "1",
+        "2",
+        "4",
+        "3"
+      ],
+      "answer": 3,
+      "explanation": "The query must walk the chain: sales to product, product to category, category to department. That is three joins for the same answer. More joins make queries longer and usually slower.",
+      "wrongNotes": [
+        "The fact table still points only to product, and the department name now sits two tables further away.",
+        "This forgets one step: the chain has three tables, and each needs a join.",
+        "The fact table is the starting point, so only the three dimension tables are joined to it.",
+        ""
+      ],
+      "takeaway": "Every table in the chain is one more hop for the query."
+    },
+    {
+      "id": "sql.snowflake-schema.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Your warehouse has a huge fact table and small dimensions, and analysts write many reports. Why is a star usually the better default?",
+      "options": [
+        "Repeated text in small tables costs little, and queries stay simple",
+        "Stars store each description once, so they use the least space",
+        "Stars need no joins at all, so reports are instant",
+        "Stars shrink the fact table, which holds most of the data"
+      ],
+      "answer": 0,
+      "explanation": "Dimensions are tiny next to the fact table, so removing their repeated text saves very little. But every report would pay for the extra joins. Snowflaking makes sense for very large dimensions or a hierarchy shared by several of them.",
+      "wrongNotes": [
+        "",
+        "Storing each description once is what a snowflake does; a star repeats text.",
+        "A star still joins the fact table to each dimension it needs, one hop each.",
+        "The fact table is the same in both designs; only the dimensions differ."
+      ],
+      "takeaway": "Don't make every report hop further just to save space in a tiny table."
+    }
+  ]
+}

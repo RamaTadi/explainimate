@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.monolithic-vs-microkernel",
+  "questions": [
+    {
+      "id": "cs.monolithic-vs-microkernel.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A buggy disk driver crashes. What typically happens in a microkernel system?",
+      "options": [
+        "The whole machine crashes along with the driver",
+        "Only the driver's process dies and is restarted",
+        "The kernel runs the driver's code itself instead",
+        "The driver can't crash, as the kernel checks it first"
+      ],
+      "answer": 1,
+      "explanation": "In a microkernel, a driver is a separate user-mode process with its own memory. Its crash cannot overwrite the kernel's memory, so the kernel can start it again while everything else keeps running.",
+      "wrongNotes": [
+        "That is the risk in a monolithic kernel, where drivers run with full power inside the kernel.",
+        "",
+        "A microkernel deliberately keeps drivers out of the kernel, so it does not take over their work.",
+        "Drivers can still have bugs; the design limits the damage and does not prevent mistakes."
+      ],
+      "takeaway": "A microkernel puts each risky part in its own room."
+    },
+    {
+      "id": "cs.monolithic-vs-microkernel.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why is reading a file usually faster on a monolithic kernel than on a microkernel?",
+      "options": [
+        "Its parts call each other directly, not by message",
+        "Its drivers skip the disk and answer from the kernel",
+        "Its programs run in kernel mode, so they never switch",
+        "Its kernel is smaller, so there is less to run"
+      ],
+      "answer": 0,
+      "explanation": "In a monolithic kernel, the file system and the driver are parts of one program, so one uses the other through a normal function call. In a microkernel they are separate processes, so the request becomes several messages, each switching into and out of kernel mode.",
+      "wrongNotes": [
+        "",
+        "Both designs must fetch the data from the disk; the difference is the path of the request.",
+        "Ordinary programs still run in user mode and enter the kernel once for the read.",
+        "The monolithic kernel is the larger one; it is faster because its parts are together."
+      ],
+      "takeaway": "One big office talks across the desk; separate offices send letters."
+    },
+    {
+      "id": "cs.monolithic-vs-microkernel.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You are choosing a kernel design for a car's braking controller. One faulty part must never bring down the rest. Which argument fits best?",
+      "options": [
+        "Monolithic: fewer messages means fewer driver bugs",
+        "Monolithic: full power lets each part repair the others",
+        "Microkernel: it is both the safer and the faster design",
+        "Microkernel: isolation is worth the slower messages"
+      ],
+      "answer": 3,
+      "explanation": "The choice is a trade-off between speed and safety. Here safety matters most, so services that are isolated and can be restarted are worth the slower message passing. A general-purpose server may weigh it the other way.",
+      "wrongNotes": [
+        "Direct calls save time, but they do not make drivers any less buggy, and a bug does more harm.",
+        "Full power is the danger, because a bug in one part can damage all the others.",
+        "The safety is real, but it is paid for with extra switches for every message.",
+        ""
+      ],
+      "takeaway": "Monolithic buys speed; microkernel buys containment."
+    }
+  ]
+}

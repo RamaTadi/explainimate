@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.dpo",
+  "questions": [
+    {
+      "id": "genai.dpo.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does DPO (direct preference optimisation) do with a preference pair?",
+      "options": [
+        "It trains a separate model to give each of the two answers a score",
+        "It adds the chosen answer to the prompt as an example to be copied",
+        "It deletes the rejected answer and trains only on the chosen answer",
+        "It makes the chosen answer more likely and the rejected one less likely"
+      ],
+      "answer": 3,
+      "explanation": "Each pair has one prompt, a chosen answer and a rejected one. DPO updates the model directly so that the gap between the two grows in the right direction. No scorer and no reinforcement-learning loop are needed.",
+      "wrongNotes": [
+        "That is the reward model in RLHF, the step that DPO leaves out.",
+        "DPO changes the model's weights; it is training, not prompting.",
+        "The rejected answer is useful, since the contrast shows what to avoid.",
+        ""
+      ],
+      "takeaway": "DPO: push up the answer people chose, push down the one they rejected."
+    },
+    {
+      "id": "genai.dpo.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Why does DPO compare the model with a frozen copy of itself from before the training?",
+      "options": [
+        "To score fresh answers that the model writes while it is trained",
+        "To stop it drifting so far that its language skills are damaged",
+        "To give the final app a spare model in case the training fails",
+        "To teach the small model what the large model already knows"
+      ],
+      "answer": 1,
+      "explanation": "Pushing down a rejected answer with no limit could spoil the model in other ways. The loss measures change relative to the frozen reference, so improvement is judged from where the model began. A setting called beta controls how far it may drift.",
+      "wrongNotes": [
+        "DPO works from fixed pairs and does not score new answers.",
+        "",
+        "The copy is part of the loss calculation, not a backup for users.",
+        "That describes distillation; here both copies start out the same."
+      ],
+      "takeaway": "The frozen copy is an anchor: move, but do not float away."
+    },
+    {
+      "id": "genai.dpo.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "What can RLHF (reinforcement learning from human feedback) do that DPO cannot, in exchange for its extra complexity?",
+      "options": [
+        "Learn from pairs of answers that people have compared",
+        "Train in one stage with only two models to look after",
+        "Score fresh answers that the model writes during training",
+        "Raise the chance of the preferred answers being given"
+      ],
+      "answer": 2,
+      "explanation": "RLHF trains a reward model that can judge any answer, including new ones produced during training. DPO learns only from the fixed pairs in its dataset. In return, DPO is simpler, cheaper and more stable.",
+      "wrongNotes": [
+        "Both methods start from the same kind of preference pairs.",
+        "That is DPO's advantage; RLHF needs a reward model and a further loop.",
+        "",
+        "Both methods do this; they differ in how they get there."
+      ],
+      "takeaway": "DPO studies a fixed set of pairs; RLHF has a judge for new answers."
+    }
+  ]
+}

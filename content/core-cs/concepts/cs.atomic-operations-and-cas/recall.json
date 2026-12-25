@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "atomic-operations-and-cas",
+      "prompt": "What is an atomic operation, and how does compare-and-swap (CAS) let two threads increment a shared counter correctly without a lock?",
+      "answer": "An atomic operation is one that happens as a single indivisible step: no other thread can observe it half done or interleave with it. count += 1 is not atomic: it is read, add, write, so two threads can both read the same old value and one update is lost. Compare-and-swap is a CPU instruction that, in one atomic step, compares a memory location with an expected value and, only if they are equal, writes a new value; it returns whether it succeeded, and on failure memory is left unchanged. To increment without a lock, each thread loops: read the current value into old, compute new = old + 1 privately, then CAS(count, old, new). If the CAS succeeds, nobody changed the value in between and the thread is done. If it fails, another thread updated it first, so the thread re-reads and retries. Example: count is 5; T1 and T2 both read 5; T1's CAS 5->6 succeeds; T2's CAS expecting 5 fails because memory holds 6, so T2 re-reads 6 and its CAS 6->7 succeeds, giving 7 with no lost update. Unlike a lock, no thread is ever put to sleep holding anything; a loser just retries. This suits short updates, but under heavy contention many threads may retry repeatedly and waste CPU. Languages expose this through atomic types such as Java's AtomicInteger or C++ std::atomic; Python's standard library has no CAS, so Python code uses a lock."
+    }
+  ]
+}

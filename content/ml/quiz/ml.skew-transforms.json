@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.skew-transforms",
+  "questions": [
+    {
+      "id": "ml.skew-transforms.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a base-10 log transform do to the values 10,000, 100,000 and 1,000,000?",
+      "options": [
+        "Turns them into 0, 0.5 and 1, so all fit in one range",
+        "Turns them into 1, 2 and 3, so only the order is kept",
+        "Turns them all into 100,000, so the extremes are removed",
+        "Turns them into 4, 5 and 6, so each ×10 is one step"
+      ],
+      "answer": 3,
+      "explanation": "A logarithm turns multiplying into adding. Each value here is ten times the one before, so after the log they are equally spaced. That pulls huge values in close to the rest.",
+      "wrongNotes": [
+        "Squeezing into 0 to 1 is min-max scaling, and it would keep the uneven gaps.",
+        "This replaces values by their rank; a log keeps ratios, not just the order.",
+        "A log removes nothing; the largest value is still the largest, just less extreme.",
+        ""
+      ],
+      "takeaway": "Log turns 'ten times more' into 'one step more'."
+    },
+    {
+      "id": "ml.skew-transforms.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You log-transform a right-skewed income column. Which model should gain almost nothing from this?",
+      "options": [
+        "A nearest-neighbour model",
+        "A decision tree",
+        "A linear regression with squared error",
+        "A clustering model based on distance"
+      ],
+      "answer": 1,
+      "explanation": "A tree only asks whether income is above some threshold. The log keeps the values in the same order, so every split it could make before still exists. Models that use the size of the numbers, such as lines and distances, do benefit.",
+      "wrongNotes": [
+        "It uses distances, and huge incomes swamp those until the log pulls them in.",
+        "",
+        "A few huge incomes pull the line toward themselves, so shrinking the tail helps.",
+        "Any method that measures distances is dominated by the long tail before the log."
+      ],
+      "takeaway": "Trees care about order, and a log never changes the order."
+    },
+    {
+      "id": "ml.skew-transforms.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You log-transform a 'number of purchases' column and get errors or `-inf` for some customers. What is the cause and the fix?",
+      "options": [
+        "Some counts are too large; cap them before the log",
+        "The column was not scaled; divide by its spread first",
+        "Some counts are 0; use `log(1 + x)` instead",
+        "Counts are whole numbers; turn them into decimals first"
+      ],
+      "answer": 2,
+      "explanation": "The log of 0 is undefined, and many customers may have bought nothing. Adding 1 first turns 0 into log(1) = 0, a safe value. The effect on large counts is tiny.",
+      "wrongNotes": [
+        "Logs handle large values easily; taming them is the reason to use one.",
+        "Dividing 0 by anything is still 0, and its log is still undefined.",
+        "",
+        "The log of a whole number is fine; only zero and negative values cause trouble."
+      ],
+      "takeaway": "Zeros in your counts? Add 1 before you take the log."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "rolling-bluegreen-canary",
+      "prompt": "How do you release a new version without downtime? Compare rolling, blue-green and canary deployments, including how you roll back in each.",
+      "answer": "All three rely on having several servers behind a load balancer, so some keep serving while others change. Rolling deployment: take one server (or a small batch) out of the load balancer, upgrade it, wait for its health check to pass, put it back, and repeat until all run the new version. It needs no extra hardware, but for a while old and new versions serve at the same time, so they must be compatible (same API, same database schema), and rolling back means rolling through all servers again, which is slow. Blue-green deployment: keep the live environment (blue, old version) and build a complete second one (green, new version), test green, then switch the load balancer so all traffic goes to green at once. Rollback is instant: switch back to blue. The cost is running double the hardware during the release, and the database is usually shared, so schema changes must work with both versions. Canary deployment: send a small share of real traffic, say 5%, to the new version, and compare its error rate and latency with the old version. If it is as good, widen step by step (25%, 50%, 100%); if it is worse, send that 5% back to the old version, so only a few users were affected. It catches problems that only show with real traffic but needs good metrics and takes longer. In practice they are combined: for example a canary step followed by a rolling rollout, with automated rollback when error rates rise."
+    }
+  ]
+}

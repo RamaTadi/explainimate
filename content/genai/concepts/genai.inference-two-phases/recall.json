@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "prefill-vs-decode",
+      "prompt": "What are the prefill and decode phases of LLM inference? Why can prefill run in parallel but decode cannot, and what limits the speed of each?",
+      "answer": "Prefill is the first phase: the model reads the whole prompt in one forward pass. All prompt tokens are known in advance, so they can be processed together in parallel, and the pass produces the first answer token. Decode is the second phase: each further token needs one more forward pass, and these passes must run one after another because each new token depends on the previous one, which does not exist until it has been generated. Prefill gives the GPU a lot of arithmetic at once, so it is compute-bound (limited by calculation speed). Each decode pass does little arithmetic for a single token but must still read all the model's weights from GPU memory, so it is memory-bound (limited by how fast data moves). Consequences: prefill time sets how long the user waits for the first token; decode speed sets how fast the rest streams; and because decode needs one sequential pass per output token, long answers usually cost much more time than long prompts. Prefill also stores per-token notes (the KV cache) so decode does not redo the prompt's work."
+    }
+  ]
+}

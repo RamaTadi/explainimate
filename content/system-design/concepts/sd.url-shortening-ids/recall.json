@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "short-code-strategy",
+      "prompt": "Designing a URL shortener: how would you generate the short code, and how do the counter-plus-base62 and hash-the-URL approaches differ in how they handle collisions?",
+      "answer": "The code is the key of a table that maps code to long URL, so it must be short and unique. Base62 uses the 62 characters 0-9, a-z and A-Z, so each character carries 62 choices and 7 characters give about 3.5 trillion codes. Counter approach: take a unique number from an ID generator (a counter, or ranges of numbers handed to each server so they never overlap) and write it in base62 by repeatedly dividing by 62 and mapping each remainder to a character (200000 becomes Q1O). Because the number is never reused, the code can never collide and no lookup is needed before saving; the downsides are that consecutive codes are guessable (you can enumerate links, which can be fixed by scrambling the number first) and you need a unique-ID source. Hash approach: hash the long URL (for example MD5) and keep the first 7 characters. The same URL always gives the same code, which de-duplicates, but two different URLs can share those first characters (example.com/article/15 and /70 both start 4b2 in MD5), so every write must look the code up and, if it belongs to a different URL, add a salt or take more characters and try again. Random codes have the same collision check. I would default to counter plus base62, because uniqueness is guaranteed by construction rather than by checking."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "data-contract",
+      "prompt": "What is a data contract, and how does it stop an upstream change from breaking your pipeline?",
+      "answer": "A data contract is a written, versioned agreement between the producer of a dataset (for example the team that owns the orders service) and its consumers (pipelines, dashboards, models). It is usually a file kept next to the producer's code that lists the dataset's columns, their types, which are required or unique, sometimes freshness and quality expectations, and the owner to contact. The key part is enforcement: an automated check runs in the producer's CI (the checks that run on every proposed code change before it is merged) and compares the new schema with the contract. A compatible change, such as adding an optional column, passes because existing consumers keep working. A breaking change, such as renaming amount to total, dropping a column or changing its type, fails the check, so it is stopped at the producer before any consumer sees bad data. If a breaking change is really needed, the producer publishes a new contract version alongside the old one, consumers migrate, and only then is the old version retired. Without a contract the producer ships the rename, the consumer's job fails or silently produces wrong numbers at night, and the consumer finds out from a broken dashboard. The contract moves detection to the source and makes ownership explicit."
+    }
+  ]
+}

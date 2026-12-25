@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.cache-stampede-and-hot-keys",
+  "questions": [
+    {
+      "id": "sd.cache-stampede-and-hot-keys.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "The home feed takes a while to build and is read 1,000 times a second. How does a lock stop a stampede when it expires?",
+      "options": [
+        "One request rebuilds it while the others wait or get the old copy",
+        "One request rebuilds it, and the lock stops the key from expiring",
+        "Every request is refused until the lock and the feed both expire",
+        "Every request rebuilds it, but the lock makes them take turns"
+      ],
+      "answer": 0,
+      "explanation": "The first request to miss takes the lock and queries the database. The rest see that someone is already rebuilding, wait a moment and read the new value from the cache. The database gets one query instead of a thousand.",
+      "wrongNotes": [
+        "",
+        "The lock does not touch the TTL; it only decides who does the rebuild.",
+        "The others wait only briefly and then find the fresh value in the cache.",
+        "Taking turns would still run the expensive query a thousand times."
+      ],
+      "takeaway": "Send one person to the kitchen, not the whole queue."
+    },
+    {
+      "id": "sd.cache-stampede-and-hot-keys.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A nightly job caches 50,000 products, all with a 1-hour TTL. The database spikes exactly one hour later. What is the simplest fix?",
+      "options": [
+        "Delete all the keys just before they expire",
+        "Use the same longer TTL for all products",
+        "Add a small random amount to each TTL",
+        "Store several copies of every product key"
+      ],
+      "answer": 2,
+      "explanation": "The keys were stored at the same time with the same lifetime, so they all vanish at the same time. A random extra on each TTL, called jitter, spreads the expiries out. The database then sees a steady trickle instead of a wave.",
+      "wrongNotes": [
+        "This causes the same mass miss, only slightly sooner.",
+        "The keys would still expire together, just at a later time.",
+        "",
+        "Copies help with one overloaded key, but they would still all expire together."
+      ],
+      "takeaway": "Same TTL means same cliff; jitter turns the cliff into a slope."
+    },
+    {
+      "id": "sd.cache-stampede-and-hot-keys.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "One celebrity's profile key gets so much traffic that its cache node is overloaded, though the key never expires. What helps?",
+      "options": [
+        "A lock so that only one request can rebuild the key",
+        "Copies of the key on several nodes, read at random",
+        "More cache nodes, with each key kept on one node",
+        "Refreshing the key in the background before its TTL"
+      ],
+      "answer": 1,
+      "explanation": "Each key normally lives on one node, so all its traffic lands there. Storing copies as `profile#1`, `profile#2` and so on places them on different nodes, and random reads share the load. Keeping it briefly in each app server's memory works too.",
+      "wrongNotes": [
+        "The key is not being rebuilt; every request is a hit, and there are simply too many.",
+        "",
+        "The hot key still lives on one node, so the new nodes take none of its traffic.",
+        "That prevents misses at expiry, but this load comes from hits."
+      ],
+      "takeaway": "One hot key burns one node, so make copies and share the heat."
+    }
+  ]
+}

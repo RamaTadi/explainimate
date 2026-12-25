@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.consistent-hashing",
+  "questions": [
+    {
+      "id": "sd.consistent-hashing.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Servers are chosen with `hash(key) % N`. You grow from 4 to 5 servers. What happens to the keys?",
+      "options": [
+        "Most of them now belong to a different server",
+        "Exactly one fifth move, as there are five servers",
+        "Only those that go to the new server are moved",
+        "None move, as the hash of a key is always the same"
+      ],
+      "answer": 0,
+      "explanation": "N is part of the formula, so changing it changes the answer for almost every key. A hash of 7 gives 3 with four servers and 2 with five. Nearly all the data has to be copied at once.",
+      "wrongNotes": [
+        "",
+        "One fifth is about what a hash ring would move, not the modulo formula.",
+        "That is what consistent hashing gives; with `% N` every result can change.",
+        "The hash stays, but the remainder after dividing by 5 is not the one for 4."
+      ],
+      "takeaway": "Change N in `% N` and you reshuffle the whole deck."
+    },
+    {
+      "id": "sd.consistent-hashing.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "On a hash ring from 0 to 99, servers sit at A = 10, B = 35, C = 60 and D = 85. Which server owns a key at 90?",
+      "options": [
+        "D",
+        "C",
+        "A",
+        "B"
+      ],
+      "answer": 2,
+      "explanation": "A key belongs to the next server clockwise. After 90 there is no server up to 99, so the search wraps round to 0 and finds A at 10. The scale is a circle, not a line with an end.",
+      "wrongNotes": [
+        "D at 85 is the closest, but keys go clockwise to the next server, not to the nearest one.",
+        "C is at 60, which lies behind the key and not ahead of it.",
+        "",
+        "Going clockwise from 90, the key wraps round and meets A at 10 before B."
+      ],
+      "takeaway": "Walk clockwise, wrap at the end, stop at the first server."
+    },
+    {
+      "id": "sd.consistent-hashing.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "On a ring with one point per server, server B leaves. Server C suddenly gets twice its usual load. What would prevent this?",
+      "options": [
+        "Putting the servers' points in order of size",
+        "Placing each server at many points on the ring",
+        "Hashing each key twice before it is placed",
+        "Using `hash(key) % N` when a server leaves"
+      ],
+      "answer": 1,
+      "explanation": "With one point each, everything B owned passes to the next server clockwise. With virtual nodes, B owns many small slices spread around the ring, each followed by a different server. Its load is then shared by all the others.",
+      "wrongNotes": [
+        "The order does not matter; one neighbour would still inherit all of B's slice.",
+        "",
+        "The keys would land elsewhere, but B's whole slice would still go to one server.",
+        "This would move almost every key instead of just B's."
+      ],
+      "takeaway": "Many small slices mean many shoulders to carry the load."
+    }
+  ]
+}

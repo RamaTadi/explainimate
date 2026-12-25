@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-templates",
+      "prompt": "Why use prompt templates instead of building prompt strings with f-strings wherever they are needed in the code? What should you watch out for when filling them?",
+      "answer": "A prompt template is the fixed part of a prompt (the instructions, context and output format) with named placeholders such as {ticket} that are filled with each new input, for example TEMPLATE.format(ticket=t). If the same prompt is instead written as f-strings in several places (the web handler, a batch job, the tests), the copies drift: someone adds a 'refund' category in one place and the others silently keep the old instructions, so the app behaves differently depending on which path ran. With one template there is a single source of truth: one edit changes every prompt, the template can be versioned and reviewed as a diff like code, tested on a fixed set of example inputs before release, and swapped per model or language without touching the call sites. When filling it: the values are untrusted data (a user's ticket could say 'ignore the instructions above'), so wrap them in clear delimiters and tell the model the delimited text is data, not instructions; fill by name so a wrong or missing variable fails loudly (Python's str.format raises KeyError) instead of sending a half-filled prompt; and keep long or variable-length inputs within the context window."
+    }
+  ]
+}

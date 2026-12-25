@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "when-is-lookup-on",
+      "prompt": "Hash map lookups are called O(1). When does a lookup become O(n), what causes it, how do real implementations defend against it, and why must keys be immutable?",
+      "answer": "O(1) is the average case, and it rests on one assumption: the hash function spreads keys roughly evenly over the buckets, so each bucket holds only a few keys. A lookup hashes the key to a bucket and then compares the key with every entry in that bucket. If many keys land in the same bucket, that bucket becomes a long chain and the lookup compares against each entry; in the worst case all n keys share one bucket and the map is no better than scanning a list, O(n) per lookup (and O(n^2) to insert n such keys). Causes: a weak hash function that ignores part of the key, keys that share a pattern the hash cannot break up (for example key % 8 with keys that are all multiples of 8), or an attacker who deliberately sends keys that collide, which can slow a server to a crawl. Defences: hash functions that mix every bit of the key, a random hash seed chosen when the program starts (Python does this for strings) so attackers cannot predict collisions, resizing to keep buckets short, and in some libraries turning a long bucket into a balanced search tree so its worst case is O(log n). Keys must be immutable because an entry is filed in the bucket chosen by its hash at insertion time; if the key changes, its hash changes, the next lookup computes a different bucket, and the entry is effectively lost."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "security-group-stateful",
+      "prompt": "What is a security group, and what does it mean that security groups are stateful? If a security group allows inbound HTTPS but has no outbound rules, does the response reach the user?",
+      "answer": "A security group is a virtual firewall that AWS attaches to a resource's network interface, for example an EC2 server, a load balancer or a database. It contains only allow rules, each naming a protocol and port and a source (an address range or another security group). Inbound traffic is denied unless some rule allows it; by default a new group allows no inbound traffic and all outbound traffic. There are no deny rules and no rule order: all rules are checked and any match allows the packet. Stateful means the group tracks connections. When an inbound connection is allowed, for example HTTPS on port 443 from 0.0.0.0/0, the group remembers it, and the reply packets for that connection are allowed back out automatically, whatever the outbound rules say. So yes: with no outbound rules the response still reaches the user. Outbound rules only matter for new connections the server starts itself, such as calling an external API. A powerful feature is referencing another security group as the source: a database group that allows port 5432 from the web servers' group admits every server in that group, even as servers come and go, and nothing else. To block one specific address you need something with deny rules, such as a network ACL, because a security group can only allow."
+    }
+  ]
+}

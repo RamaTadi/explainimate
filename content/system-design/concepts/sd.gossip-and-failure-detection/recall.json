@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "detect-dead-node",
+      "prompt": "How does a cluster detect that a node has died, and why do large clusters spread that information by gossip instead of having every node ping every other node?",
+      "answer": "Each node shows it is alive with a heartbeat: a counter it increases every second or so. Every node keeps a table of the latest counter it has seen for each peer and when it last went up. If a peer's counter has not risen for longer than a timeout, the peer is marked suspected; if it stays silent (often confirmed by other nodes) it is declared dead and removed, and if a higher counter arrives later the suspicion is cleared. Because a slow node and a dead node look the same, the timeout is a trade-off: short timeouts detect crashes fast but raise false alarms when a node or the network is merely slow; long timeouts avoid false alarms but leave a dead node in service longer. Having every node heartbeat every other node costs messages that grow with N times N, and a single central monitor is a single point of failure. Gossip instead has each node, every round, send its whole table to one (or a few) random peers, which merge it by keeping the higher counter for each node. Information spreads like a rumour: the number of nodes that know roughly doubles each round, so it reaches all N nodes in about log2(N) rounds, with constant work per node and no central point, and it keeps working when some messages or nodes are lost."
+    }
+  ]
+}

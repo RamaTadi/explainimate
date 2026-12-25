@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.vpc-endpoints",
+  "questions": [
+    {
+      "id": "aws.vpc-endpoints.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a VPC endpoint give the servers in a private subnet?",
+      "options": [
+        "A public address, so that outside users can find them",
+        "A faster way to browse any website on the internet",
+        "A copy of the AWS service, running inside the subnet",
+        "A private path to AWS services, without the internet"
+      ],
+      "answer": 3,
+      "explanation": "Services such as S3 live outside your VPC. An endpoint is a private doorway to one service, so the traffic never touches the internet. The subnet can stay fully private.",
+      "wrongNotes": [
+        "An endpoint is for reaching AWS services, not for being reached by the public.",
+        "Endpoints lead only to AWS services, not to the internet in general.",
+        "The service stays where it is; only a doorway to it is added.",
+        ""
+      ],
+      "takeaway": "A VPC endpoint is a staff corridor to one AWS service."
+    },
+    {
+      "id": "aws.vpc-endpoints.mcq2",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A route table sends `0.0.0.0/0` to a NAT gateway and the S3 address list to a gateway endpoint. Which way does a request to S3 go?",
+      "options": [
+        "Through the endpoint, as the more specific route wins",
+        "Through the NAT, as `0.0.0.0/0` matches all addresses",
+        "Through both, as each of the two routes is a match",
+        "Through whichever route was added first to the table"
+      ],
+      "answer": 0,
+      "explanation": "Both routes match the S3 address, and the router chooses the most specific one. The S3 list is much narrower than \"everything\", so the endpoint wins. All other internet traffic still uses the NAT.",
+      "wrongNotes": [
+        "",
+        "It does match, but it is the least specific route, so any narrower match beats it.",
+        "A router picks one best route for a packet; it does not send two copies.",
+        "The order of adding does not matter, only how specific each route is."
+      ],
+      "takeaway": "The most specific route always wins."
+    },
+    {
+      "id": "aws.vpc-endpoints.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Private servers need to reach both S3 and SQS without using the internet. Which endpoints do you create?",
+      "options": [
+        "A gateway endpoint for each, as both are AWS services",
+        "A gateway endpoint for S3 and an interface one for SQS",
+        "An interface one for S3 and a gateway endpoint for SQS",
+        "One interface endpoint that will serve both S3 and SQS"
+      ],
+      "answer": 1,
+      "explanation": "Gateway endpoints are free route-table entries, but only for S3 and DynamoDB. Most other services, including SQS, use an interface endpoint: a private address in your subnet, billed per hour and per gigabyte.",
+      "wrongNotes": [
+        "Gateway endpoints exist only for S3 and DynamoDB.",
+        "",
+        "SQS cannot use a gateway endpoint, and the free gateway type is the usual pick for S3.",
+        "Each endpoint leads to one service."
+      ],
+      "takeaway": "S3 and DynamoDB get the free gate; everyone else gets a paid interface."
+    }
+  ]
+}

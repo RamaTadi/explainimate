@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.graph-representations",
+  "questions": [
+    {
+      "id": "dsa.graph-representations.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which question can an adjacency matrix answer faster than an adjacency list?",
+      "options": [
+        "Which vertices are the neighbours of vertex 2?",
+        "Is there an edge between vertex 1 and vertex 3?",
+        "How can the graph be stored in the least memory?",
+        "Which edges does a sparse graph have in total?"
+      ],
+      "answer": 1,
+      "explanation": "The matrix has one cell for every pair, so checking an edge is a single read: O(1). An adjacency list has to scan vertex 1's neighbours. For most other tasks on sparse graphs, the list is better.",
+      "wrongNotes": [
+        "The list stores exactly these; the matrix must scan a full row, including the zeros.",
+        "",
+        "This is about space, where a matrix usually loses because it stores every pair.",
+        "With few edges the list goes straight to them; the matrix scans V × V cells."
+      ],
+      "takeaway": "Matrix: 'are these two joined?' List: 'who is next to me?'"
+    },
+    {
+      "id": "dsa.graph-representations.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A road map has a million junctions, and each junction has about 3 roads. Which representation fits and why?",
+      "options": [
+        "Adjacency matrix, as each road check takes O(1)",
+        "Adjacency matrix, as large graphs need a fixed grid",
+        "Adjacency list, as it checks any road in O(1)",
+        "Adjacency list, as it stores only the roads that exist"
+      ],
+      "answer": 3,
+      "explanation": "The graph is sparse: each junction connects to very few others. A list needs space for the vertices and edges, O(V + E). A matrix needs V × V cells, whatever the number of roads.",
+      "wrongNotes": [
+        "Fast checks don't help if the table needs a trillion cells, nearly all of them 0.",
+        "The grid grows with V squared, so large sparse graphs suit it the least.",
+        "The list is the right pick, but checking one road means scanning a junction's neighbours.",
+        ""
+      ],
+      "takeaway": "Few edges per vertex: list the neighbours, don't draw the whole grid."
+    },
+    {
+      "id": "dsa.graph-representations.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A student builds an adjacency list for an undirected graph with only this line per edge:\n```python\nfor a, b in edges:\n    graph[a].append(b)\n```\nWhat is the effect?",
+      "options": [
+        "Each edge is stored twice, once for each vertex",
+        "Vertices without any edges disappear from the graph",
+        "Each edge can be followed in one direction only",
+        "Edges are lost when a vertex has more than one"
+      ],
+      "answer": 2,
+      "explanation": "In an undirected graph, `a` is a neighbour of `b` and `b` is a neighbour of `a`. This code records only the first half, which makes the graph directed. Adding `graph[b].append(a)` stores the edge at both ends.",
+      "wrongNotes": [
+        "That is what the correct version does; this one stores each edge once.",
+        "Vertices are created before this loop; it only adds neighbours to them.",
+        "",
+        "`append` adds to the list, so earlier neighbours are kept."
+      ],
+      "takeaway": "An undirected edge is a friendship: write it in both address books."
+    },
+    {
+      "id": "dsa.graph-representations.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "An adjacency matrix is not symmetric: `m[1][2]` is 1 but `m[2][1]` is 0. What does this tell you about the graph?",
+      "options": [
+        "It is directed, with an edge from 1 to 2 only",
+        "It is weighted, and the second edge weighs 0",
+        "It is sparse, so some edges were left out to save space",
+        "It is undirected, but vertices 1 and 2 are not joined"
+      ],
+      "answer": 0,
+      "explanation": "Cell `m[i][j]` says whether an edge goes from i to j. In an undirected graph each edge works both ways, so the grid mirrors itself. A mismatch means the edge is an arrow in one direction only.",
+      "wrongNotes": [
+        "",
+        "A 0 here means there is no edge, and weights would not explain the missing direction.",
+        "A matrix always stores all V × V cells; it never leaves edges out.",
+        "A 1 in `m[1][2]` says there is an edge, and an undirected one would appear in both cells."
+      ],
+      "takeaway": "Mirror-image matrix: undirected. Broken mirror: directed."
+    }
+  ]
+}

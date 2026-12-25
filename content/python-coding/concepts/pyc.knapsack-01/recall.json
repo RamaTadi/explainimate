@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: can a list of positive whole numbers be split into **two groups with the same sum**? Solve it with the same idea.",
+      "answer": "Both groups must add up to half of the total. So the question becomes: can we pick numbers, each at most once, that sum to exactly `half`? That is a 0/1 knapsack with yes/no answers instead of values.\n\n```python\ndef can_split_equal(nums):\n    total = sum(nums)\n    if total % 2:\n        return False\n    half = total // 2\n    can = [True] + [False] * half   # can[0]: pick nothing\n    for n in nums:\n        for c in range(half, n - 1, -1):\n            can[c] = can[c] or can[c - n]\n    return can[half]\n\nprint(can_split_equal([1, 5, 11, 5]))   # True: 11 and 1 + 5 + 5\nprint(can_split_equal([1, 2, 5]))       # False\n```\n\nAn odd total can never be split evenly, so return early. The inner loop runs **backwards** for the same reason as before: each number may be used only once.\n\nCost: O(n × half) time and O(half) memory."
+    }
+  ]
+}

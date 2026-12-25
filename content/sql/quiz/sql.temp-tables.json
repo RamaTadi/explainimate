@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.temp-tables",
+  "questions": [
+    {
+      "id": "sql.temp-tables.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Who can see a temporary table, and how long does it last?",
+      "options": [
+        "Only the session that made it, until that session ends",
+        "Only the statement that made it, until that statement ends",
+        "Every session, until the session that made it disconnects",
+        "Every session, until somebody runs `DROP TABLE` on it"
+      ],
+      "answer": 0,
+      "explanation": "A session is one connection to the database. The temp table belongs to that connection alone and is dropped automatically when it closes. In between, you can use it like any ordinary table.",
+      "wrongNotes": [
+        "",
+        "That is the lifetime of a CTE; a temp table lasts across many statements.",
+        "A temp table is private: another session is told that it does not exist.",
+        "That describes a normal table; a temp table is private and cleans itself up."
+      ],
+      "takeaway": "A temp table is scratch paper: yours alone, and binned when you leave."
+    },
+    {
+      "id": "sql.temp-tables.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You are investigating a problem. You need one filtered result for five separate queries, and you want to inspect it along the way. What fits best?",
+      "options": [
+        "A CTE, defined once and then reused by each query",
+        "A normal table, so that other sessions can share it",
+        "A temp table, computed once and reused by each query",
+        "A subquery, pasted into each query so it stays fresh"
+      ],
+      "answer": 2,
+      "explanation": "The deciding question is lifetime. The result must survive across several statements, but not beyond your session. A temp table does precisely that, and its rows are computed only once.",
+      "wrongNotes": [
+        "A CTE exists only inside its own statement, so the next query could not see it.",
+        "Nobody else needs this scratch data, and you would have to remember to drop it.",
+        "",
+        "This repeats the logic and the work five times, and gives you nothing to inspect in between."
+      ],
+      "takeaway": "One statement: CTE. Many statements: temp table. Forever: real table."
+    },
+    {
+      "id": "sql.temp-tables.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "The second statement here fails. Why?\n`WITH big AS (SELECT id FROM orders WHERE amount > 20)`\n`SELECT COUNT(*) FROM big;`\n`SELECT * FROM big;`",
+      "options": [
+        "`big` was already emptied by the first count",
+        "`big` existed only inside the first statement",
+        "`big` has only an `id`, so `*` is not allowed",
+        "`big` belongs to a different session by then"
+      ],
+      "answer": 1,
+      "explanation": "A CTE is a named query that lives only as long as the statement that defines it. After the first semicolon, the name `big` no longer exists. A temp table would still be there for the second statement.",
+      "wrongNotes": [
+        "Counting reads rows without removing them; the name itself is gone.",
+        "",
+        "`*` works for any number of columns, even one.",
+        "Both statements run in the same session; a CTE is tied to a statement, not to a session."
+      ],
+      "takeaway": "A CTE's name dies at the semicolon."
+    }
+  ]
+}

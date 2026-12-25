@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.api-versioning",
+  "questions": [
+    {
+      "id": "sd.api-versioning.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "An API returns `{\"name\": \"Ana Lee\"}`. Which change is safe for old clients that ignore unknown fields?",
+      "options": [
+        "Splitting `name` into two separate fields",
+        "Making a new `region` input required",
+        "Adding an optional `email` field",
+        "Renaming the `name` field to `full_name`"
+      ],
+      "answer": 2,
+      "explanation": "An old client reads the fields it knows and ignores the rest, so an extra field does no harm. Renaming, removing or requiring something breaks a promise the old code relies on. That is why additive changes need no new version.",
+      "wrongNotes": [
+        "This removes `name`, so old clients show a blank or crash.",
+        "Old clients do not send the new input, so their requests would start to fail.",
+        "",
+        "Old clients still look for `name` and would find nothing, even though the value is the same."
+      ],
+      "takeaway": "Adding is safe; taking away or altering breaks someone."
+    },
+    {
+      "id": "sd.api-versioning.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Why can't a team simply tell all users to update their app on the day they rename a field?",
+      "options": [
+        "Installed apps keep calling the old shape until users update",
+        "Databases must be copied again for each renamed field",
+        "Servers can only run one version of an API at a time",
+        "App stores block updates that change how an API is used"
+      ],
+      "answer": 0,
+      "explanation": "Clients are released separately from the server, and you do not control when users update. An app installed last year still sends requests today and expects the old response. So the server has to keep the old shape working for a while.",
+      "wrongNotes": [
+        "",
+        "The API shape can change without copying the database, since a translation layer can sit between them.",
+        "A server can offer `/v1` and `/v2` side by side, often from the same code.",
+        "No such block is needed to cause the problem; users simply update late or never."
+      ],
+      "takeaway": "You control your server, not the phones that are already out there."
+    },
+    {
+      "id": "sd.api-versioning.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You must replace `name` with `first_name` and `last_name`. What is the safest plan?",
+      "options": [
+        "Change `/v1` in place and send an email to every client developer",
+        "Publish the new shape at `/v2` and delete `/v1` on the same day",
+        "Keep `/v1`, but return only the first name in the `name` field",
+        "Publish the new shape at `/v2` and keep `/v1` until its traffic fades"
+      ],
+      "answer": 3,
+      "explanation": "Removing `name` is a breaking change, so it needs a new version next to the old one. Old clients keep using `/v1` while new ones move to `/v2`. You announce a deprecation date, watch the traffic and switch `/v1` off when almost nobody uses it.",
+      "wrongNotes": [
+        "An email does not update code that is already running, so old clients break at once.",
+        "A new version only helps if the old one stays up while clients move.",
+        "Changing the meaning of a field in place breaks clients silently, which is even harder to notice.",
+        ""
+      ],
+      "takeaway": "Build the new road, wait for the traffic to move, then close the old one."
+    },
+    {
+      "id": "sd.api-versioning.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A team publishes `/v2`, `/v3` and `/v4` in one year, each only adding an optional field. What is the best criticism?",
+      "options": [
+        "Optional fields break old clients, so each one needs a longer notice",
+        "Additive changes need no version, and each kept version adds upkeep",
+        "Every version needs its own database, so storage costs will triple",
+        "Versions belong in a header, and paths can hold only one version"
+      ],
+      "answer": 1,
+      "explanation": "Adding an optional field is backward compatible, so it could have gone into the existing version. Each extra version is code that must be tested and maintained until its clients are gone. Save new versions for changes that truly break clients.",
+      "wrongNotes": [
+        "Optional new fields are safe, because clients ignore fields they do not know.",
+        "",
+        "Versions usually share one database and translate the answer into each shape.",
+        "Putting the version in the path is common and can hold many; the issue is needless versions."
+      ],
+      "takeaway": "A new version is a promise to maintain, so make one only when you must break."
+    }
+  ]
+}

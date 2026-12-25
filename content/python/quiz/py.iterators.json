@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.iterators",
+  "questions": [
+    {
+      "id": "py.iterators.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "You want objects of your own class to work in a `for` loop, with the object as its own iterator. Which two methods do you write?",
+      "options": [
+        "`__iter__` returning all items, `__next__` returning `self`",
+        "`__iter__` returning `self`, `__next__` returning one item",
+        "`__init__` returning the items, `__iter__` looping over them",
+        "`__len__` returning a count, `__next__` returning an index"
+      ],
+      "answer": 1,
+      "explanation": "The loop first calls `iter(obj)`, which runs `__iter__` and must give back an iterator. It then calls `next()` every lap, which runs `__next__` and must give one item. An object with both can return itself from `__iter__`.",
+      "wrongNotes": [
+        "The jobs are mixed up: `__iter__` hands over the iterator, and `__next__` hands over the items.",
+        "",
+        "`__init__` only sets up data and returns nothing, and the loop itself is run by `for`.",
+        "A `for` loop does not count positions, so it needs no length or index."
+      ],
+      "takeaway": "`__iter__`: here is the dispenser. `__next__`: here is one item."
+    },
+    {
+      "id": "py.iterators.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "In your iterator class, `__next__` returns `None` when no items are left. What does a `for` loop over it do?",
+      "options": [
+        "It stops, as `None` means there is nothing left",
+        "It stops with an error, as `None` is not an item",
+        "It runs forever, with `None` as the item",
+        "It starts again from the first item"
+      ],
+      "answer": 2,
+      "explanation": "The loop keeps calling `next()` until it sees `StopIteration`. A returned `None` is just another item, so it goes into the loop variable and the loop asks again. The method must `raise StopIteration` when it is done.",
+      "wrongNotes": [
+        "`None` is an ordinary value to a loop; only `StopIteration` means finished.",
+        "Any value may be an item, including `None`, so nothing complains.",
+        "",
+        "The loop calls `iter()` once only, so nothing sends it back to the start."
+      ],
+      "takeaway": "`StopIteration` is the only \"I'm finished\" a `for` loop understands."
+    },
+    {
+      "id": "py.iterators.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "During `for x in Countdown(3):`, how often are the two methods called?",
+      "options": [
+        "`__iter__` on every lap, `__next__` once",
+        "Both `__iter__` and `__next__` on every lap",
+        "Both of them once, at the start of the loop",
+        "`__iter__` once, `__next__` on every lap"
+      ],
+      "answer": 3,
+      "explanation": "`for` calls `iter()` a single time to get the iterator. Then each lap calls `next()` on it, which runs `__next__` and gives the next value. The last call raises `StopIteration`, and the loop ends.",
+      "wrongNotes": [
+        "A new iterator every lap would never move forward past the first item.",
+        "`__iter__` belongs to the start only; after that the loop keeps the iterator it got.",
+        "One call of `__next__` gives only one item, so it must be repeated.",
+        ""
+      ],
+      "takeaway": "Get the dispenser once, press the button every lap."
+    },
+    {
+      "id": "py.iterators.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Your `Countdown` keeps its position in `self.n`, and `__iter__` returns `self`. A second loop over the same object prints nothing. How do you make it loop again and again?",
+      "options": [
+        "Make `__iter__` return a fresh iterator object",
+        "Make `__next__` return `self.n` without changing it",
+        "Make `__next__` return `self` when the items run out",
+        "Make `__iter__` raise `StopIteration` at the end"
+      ],
+      "answer": 0,
+      "explanation": "Because the object is its own iterator, its one position is used up after a full loop. If `__iter__` builds a new iterator object each time, every loop gets its own position, starting from the beginning. That is how lists behave.",
+      "wrongNotes": [
+        "",
+        "Then the position never moves, and the loop would repeat one value forever.",
+        "That would hand the object out as an item; it does not reset anything.",
+        "The end signal belongs in `__next__`; from `__iter__` it would stop the loop from starting."
+      ],
+      "takeaway": "Return `self` and you get one ride; return a fresh iterator and you get a new ride each time."
+    }
+  ]
+}

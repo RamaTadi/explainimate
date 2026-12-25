@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.reconciliation",
+  "questions": [
+    {
+      "id": "de.reconciliation.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does reconciliation check after a load?",
+      "options": [
+        "That source and target give the same summary numbers",
+        "That the load finished without raising any errors",
+        "That the target table has the same columns as before",
+        "That the target can be queried faster than the source"
+      ],
+      "answer": 0,
+      "explanation": "Reconciliation runs the same calculations on both sides, such as row count, sum and distinct keys, and compares them. A difference shows that rows were lost, doubled or changed. The job's own success message cannot show that.",
+      "wrongNotes": [
+        "",
+        "A load can finish \"successfully\" and still lose or double rows.",
+        "This is a schema check; it says nothing about missing or doubled rows.",
+        "Speed is not the question; reconciliation is about matching data."
+      ],
+      "takeaway": "Don't ask the job if it worked; ask both sides for their numbers."
+    },
+    {
+      "id": "de.reconciliation.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Source: 6 rows, sum 680, 6 distinct ids. Target: 6 rows, sum 645, 5 distinct ids. What most likely happened?",
+      "options": [
+        "One row is missing, and nothing else has changed",
+        "One row was loaded twice, and nothing else has changed",
+        "Nothing is wrong, since the row counts agree",
+        "One row is missing and another was loaded twice"
+      ],
+      "answer": 3,
+      "explanation": "Only 5 different ids in 6 rows means that one id appears twice. The source has 6 ids, so one of them did not arrive. The two mistakes cancel out in the row count, but not in the sum or in the distinct count.",
+      "wrongNotes": [
+        "The target would then have 5 rows instead of 6.",
+        "The target would then have 7 rows and still 6 distinct ids.",
+        "Equal counts can hide two errors that cancel out, and the other numbers show it.",
+        ""
+      ],
+      "takeaway": "Two errors can cancel in the count, so never check the count alone."
+    },
+    {
+      "id": "de.reconciliation.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "The daily totals of source and target differ for one date. What is the best next step to find the exact rows?",
+      "options": [
+        "Load all dates again and hope the numbers match",
+        "Compare the keys of both sides for that date",
+        "Compare the row counts of the two sides once more",
+        "Compare a few random rows from the two tables"
+      ],
+      "answer": 1,
+      "explanation": "Summary numbers tell you that something is wrong, while keys tell you where. Keys that are in the source but not in the target are missing. Keys that appear more than once in the target were loaded twice.",
+      "wrongNotes": [
+        "This may hide the symptom, but it does not show what went wrong, and it redoes healthy days.",
+        "",
+        "The counts only show that something differs, not which rows do.",
+        "A few samples can easily miss the one row that is lost or doubled."
+      ],
+      "takeaway": "Totals raise the alarm; keys find the culprit."
+    },
+    {
+      "id": "de.reconciliation.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A reconciliation for \"today so far\" keeps raising alerts, although no rows are ever lost. What is the most likely reason?",
+      "options": [
+        "The checksum gives a random value on each run",
+        "The source and target must use the same database",
+        "New rows arrive in the source while it runs",
+        "The checks should count rows and ignore the sums"
+      ],
+      "answer": 2,
+      "explanation": "The source keeps growing, so the target is always a little behind for harmless reasons. Comparing a closed time window, such as all of yesterday, removes this effect. Then a difference points to a real problem.",
+      "wrongNotes": [
+        "A checksum of the same values is always the same, or it would be useless.",
+        "The same totals can be calculated in different systems.",
+        "",
+        "Counts would differ just the same while rows are still arriving."
+      ],
+      "takeaway": "Compare a day that has ended, not one that is still moving."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.delivery-semantics",
+  "questions": [
+    {
+      "id": "sd.delivery-semantics.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A consumer runs this code and crashes right after the `ack` line:\n```python\nmsg = queue.receive()\nqueue.ack(msg)\nsend_invoice(msg)\n```\nWhat happens to the invoice?",
+      "options": [
+        "It is sent later, because the queue redelivers the message",
+        "It is sent twice, once before and once after the crash",
+        "It is sent once, because the ack guarantees the work",
+        "It is never sent, because the queue deleted the message"
+      ],
+      "answer": 3,
+      "explanation": "An ack tells the queue \"done, delete it\". Here the ack goes out before the work, so the queue forgets the message while the invoice is still unsent. After the crash there is nothing left to redeliver, which is at-most-once delivery.",
+      "wrongNotes": [
+        "Redelivery only happens for messages that were not acked, and this one was.",
+        "Duplicates come from acking after the work; here the work never ran at all.",
+        "The ack is only a message to the queue; it doesn't make the next line run.",
+        ""
+      ],
+      "takeaway": "Ack first, crash next: the message is gone and the work never happened."
+    },
+    {
+      "id": "sd.delivery-semantics.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A payment-reminder job must never lose a message. Occasional repeats can be handled. When should the consumer ack?",
+      "options": [
+        "As soon as the message is received",
+        "After the work is finished",
+        "Halfway through the work, as a compromise",
+        "Only when the queue asks for the status"
+      ],
+      "answer": 1,
+      "explanation": "If the consumer crashes before the ack, the queue still holds the message and delivers it again. So nothing is lost. The cost is a possible duplicate when the crash falls between the work and the ack, which is at-least-once delivery.",
+      "wrongNotes": [
+        "Early acks feel polite, but a crash during the work then loses the message for good.",
+        "",
+        "A crash in the second half would still lose the work, because the queue has already deleted the message.",
+        "Queues don't ask; they redeliver a message whose ack hasn't come within the timeout."
+      ],
+      "takeaway": "Can't lose it? Work first, ack last."
+    },
+    {
+      "id": "sd.delivery-semantics.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A consumer finishes sending an email, but its ack is lost in the network. Why can't the queue simply know not to redeliver?",
+      "options": [
+        "The queue deletes messages before it waits for the ack",
+        "The queue could know if the ack timeout were made longer",
+        "To the queue, a lost ack looks the same as unfinished work",
+        "The email service should have told the queue directly"
+      ],
+      "answer": 2,
+      "explanation": "The queue only sees silence. That silence could mean the consumer crashed before the work, or that it finished and the ack vanished. It redelivers to be safe, which is why exactly-once delivery isn't possible over an unreliable network.",
+      "wrongNotes": [
+        "It is the other way round: the queue keeps a message until the ack arrives.",
+        "A longer timeout only delays the decision; a lost ack never arrives however long you wait.",
+        "",
+        "That message could be lost too, so the same uncertainty just moves elsewhere."
+      ],
+      "takeaway": "Silence is ambiguous: done or dead look identical from the other side."
+    },
+    {
+      "id": "sd.delivery-semantics.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A team needs each invoice to have its effect exactly once. Which design achieves that?",
+      "options": [
+        "At-least-once delivery plus a consumer that skips repeats",
+        "At-most-once delivery plus a consumer that acks early",
+        "At-least-once delivery plus a consumer that never crashes",
+        "A broker labelled exactly-once, with no check in the consumer"
+      ],
+      "answer": 0,
+      "explanation": "At-least-once delivery makes sure no invoice is lost, but duplicates can arrive. An idempotent consumer, which gives the same result when repeated, records \"invoice 7 sent\" and skips a second copy. Together they give an exactly-once effect.",
+      "wrongNotes": [
+        "",
+        "This avoids duplicates, but a crash loses the invoice, so the effect may happen zero times.",
+        "No consumer can promise that, and a lost ack causes a duplicate even without a crash.",
+        "That promise holds inside the broker; writes to an outside system still need their own deduplication."
+      ],
+      "takeaway": "Exactly-once effect = deliver at least once + ignore repeats."
+    }
+  ]
+}

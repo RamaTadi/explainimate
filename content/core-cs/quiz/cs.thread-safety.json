@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.thread-safety",
+  "questions": [
+    {
+      "id": "cs.thread-safety.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "Two threads call this function at the same time, and one gets a mix of both names. What is the root cause?\n```python\nbuf = []\ndef full_name(first, last):\n    buf.clear()\n    buf.append(first)\n    buf.append(last)\n    return \" \".join(buf)\n```",
+      "options": [
+        "Both calls build their result in the same shared list",
+        "Both calls use the same parameter names",
+        "The `join` runs before both of the appends are done",
+        "The list is cleared too early and should be cleared last"
+      ],
+      "answer": 0,
+      "explanation": "`buf` lives at module level, so every call uses the same list. The operating system can switch threads between any two steps, so one call's clear and appends mix with the other's. A local list in each call would remove the problem.",
+      "wrongNotes": [
+        "",
+        "Parameters are local to each call, so equal names do not clash.",
+        "Within one call the steps run in order; the mix comes from the other thread's steps.",
+        "Moving the clear does not help while two threads still use one list."
+      ],
+      "takeaway": "Mixed-up results? Look for the data that both threads share."
+    },
+    {
+      "id": "cs.thread-safety.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which way of fixing a function that uses a shared list makes it both reentrant and thread-safe?",
+      "options": [
+        "Hold a lock around the whole body of the function",
+        "Clear the shared list at the end as well as the start",
+        "Make a copy of the shared list just before returning",
+        "Build the result in a new local list on every call"
+      ],
+      "answer": 3,
+      "explanation": "Reentrant means that a call can start before an earlier one has finished and both still work. If all state is local, calls have nothing in common that could clash. It makes no difference whether they come from two threads or from one.",
+      "wrongNotes": [
+        "This gives thread safety, but a second entry on the same thread would wait for itself forever.",
+        "The list is still shared, so two threads can still mix their steps.",
+        "The list may already be mixed by then, so the copy would be wrong too.",
+        ""
+      ],
+      "takeaway": "No shared state, no clash, and no lock needed."
+    },
+    {
+      "id": "cs.thread-safety.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A function holds an ordinary lock for its whole body. While a thread is inside it, an interrupt handler on that same thread calls the function again. What happens?",
+      "options": [
+        "The second call goes in, as the thread owns the lock",
+        "The thread waits forever for a lock it already holds",
+        "The second call waits briefly until the first one ends",
+        "The second call is skipped, as the function is thread-safe"
+      ],
+      "answer": 1,
+      "explanation": "The first call holds the lock and is paused while the handler runs. The second call waits for that lock, but the first cannot release it until the handler finishes. Neither can move. So the function is thread-safe but not reentrant.",
+      "wrongNotes": [
+        "An ordinary lock does not check who holds it; it is taken, so the caller waits.",
+        "",
+        "The first call is paused beneath the second and cannot end until the second returns.",
+        "Thread-safe is about calls from different threads; nothing skips the call."
+      ],
+      "takeaway": "A lock stops other threads, and it can also stop you."
+    },
+    {
+      "id": "cs.thread-safety.mcq4",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Which statement about reentrant and thread-safe functions is true?",
+      "options": [
+        "Every thread-safe function is also reentrant",
+        "A reentrant function always needs a lock to be thread-safe",
+        "Using only local data and arguments gives you both",
+        "The two words are different names for the same property"
+      ],
+      "answer": 2,
+      "explanation": "A function that keeps its state in local variables and arguments shares nothing between calls. Calls then cannot disturb each other, from any thread or from the same one. Locks reach thread safety another way, by making threads take turns, and lose reentrancy.",
+      "wrongNotes": [
+        "A function guarded by a lock is thread-safe, yet re-entering it on the same thread hangs.",
+        "It keeps no shared state, so there is nothing for a lock to guard.",
+        "",
+        "One is about several threads, the other about starting again before a call has finished."
+      ],
+      "takeaway": "Reentrant implies thread-safe, but a lock breaks the way back."
+    }
+  ]
+}

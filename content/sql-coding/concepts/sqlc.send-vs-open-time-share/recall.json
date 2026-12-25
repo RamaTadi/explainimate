@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "average-of-user-percentages",
+      "prompt": "Follow-up: the interviewer now wants the **average of each user's own** send percentage per age group, so that every user counts equally. Write it. Why is the result for 18-24 different from 80.0?",
+      "answer": "First calculate one percentage per user, then average those:\n\n`WITH per_user AS (SELECT user_id, 100.0 * SUM(CASE WHEN kind = 'send' THEN mins ELSE 0 END) / SUM(mins) AS send_pct FROM activity WHERE kind IN ('send', 'open') GROUP BY user_id) SELECT u.age_group, ROUND(AVG(p.send_pct), 1) AS avg_send_pct FROM per_user p JOIN users u ON u.id = p.user_id GROUP BY u.age_group ORDER BY u.age_group;`\n\nIt returns 18-24: **75.0** and 25-34: 25.0.\n\nUser 1 spent 6 of 6 minutes sending (100 percent) and user 3 spent 2 of 4 (50 percent). The average is 75. The first query adds up minutes, 8 of 10, so user 1 with more minutes has more influence. Ask which of the two is wanted."
+    }
+  ]
+}

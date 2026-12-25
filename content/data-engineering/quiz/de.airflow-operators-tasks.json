@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.airflow-operators-tasks",
+  "questions": [
+    {
+      "id": "de.airflow-operators-tasks.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A DAG creates `extract` and `load`, both from `BashOperator`. It has run once a day for 3 days. How many tasks and task instances are there?",
+      "options": [
+        "1 task and 2 task instances",
+        "2 tasks and 6 task instances",
+        "6 tasks and 2 task instances",
+        "2 tasks and 3 task instances"
+      ],
+      "answer": 1,
+      "explanation": "`BashOperator` is one template, filled in twice, which gives two tasks. Each daily run then creates one task instance for every task: 2 tasks times 3 runs is 6. Each instance has its own state, logs and retries.",
+      "wrongNotes": [
+        "This counts the operator class as the task; each filled-in operator with its own `task_id` is a task.",
+        "",
+        "This swaps the words: the DAG defines tasks once, and each daily run creates new instances.",
+        "This counts one instance per run, but every run creates an instance for each task."
+      ],
+      "takeaway": "Operator is the blank form, task is the filled-in form, task instance is one day's copy of it."
+    },
+    {
+      "id": "de.airflow-operators-tasks.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Twenty `FileSensor` tasks wait all night for partner files. Other DAGs' tasks sit in the queue even though the machines are doing almost nothing. What is the best fix?",
+      "options": [
+        "Set a much longer `timeout` on the sensors",
+        "Set a smaller `poke_interval` on the sensors",
+        "Set `mode=\"reschedule\"` on the sensors",
+        "Replace each sensor with a `BashOperator` that sleeps"
+      ],
+      "answer": 2,
+      "explanation": "In the default mode a sensor keeps its worker slot the whole time it waits, even though it is only sleeping between checks. Twenty of them can use up the slots and block real work. Reschedule mode gives the slot back after each check and takes one again for the next check.",
+      "wrongNotes": [
+        "A longer timeout lets each sensor wait, and hold its slot, for even longer.",
+        "Checking more often still keeps the worker slot between checks, so nothing is freed.",
+        "",
+        "A sleeping task holds a worker slot in just the same way as a waiting sensor."
+      ],
+      "takeaway": "A default sensor waits while sitting in the chair; reschedule mode gives the chair up between checks."
+    },
+    {
+      "id": "de.airflow-operators-tasks.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A sensor has `poke_interval=300` and `timeout=3600` (in seconds) and starts at 02:00. The file it waits for never arrives. What happens?",
+      "options": [
+        "It checks once at 02:00 and then succeeds at 03:00",
+        "It checks every 5 minutes until someone stops it",
+        "It checks once an hour and fails after 5 minutes",
+        "It checks every 5 minutes and fails at about 03:00"
+      ],
+      "answer": 3,
+      "explanation": "`poke_interval` is the gap between checks and `timeout` is how long the sensor keeps trying overall. After an hour without the file, the sensor fails, so the missing file shows up as a visible failure instead of an endless wait.",
+      "wrongNotes": [
+        "The timeout is not a success condition; running out of time means the file never came.",
+        "This ignores `timeout`, which exists so that a missing file does not go unnoticed.",
+        "This swaps the two settings: the interval is 300 seconds and the time limit is 3,600.",
+        ""
+      ],
+      "takeaway": "`poke_interval` is how often to look; `timeout` is when to give up and shout."
+    }
+  ]
+}

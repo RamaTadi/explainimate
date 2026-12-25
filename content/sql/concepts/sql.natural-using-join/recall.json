@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "natural-join-risk",
+      "prompt": "`orders(id, customer_id, amount)` and `addresses(customer_id, city)` can be joined with `ON o.customer_id = a.customer_id`, `USING (customer_id)` or `NATURAL JOIN`. Explain how each decides what matches. Then someone adds an `id` column to `addresses`: which of the three queries changes its result, and how?",
+      "answer": "ON states the condition explicitly: rows match when o.customer_id equals a.customer_id. USING (customer_id) is shorthand for the same equality, allowed only when the column has the same name in both tables; the joined column appears once in SELECT *. NATURAL JOIN writes no condition: it automatically matches on every column whose name appears in both tables, which today is only customer_id, so all three return the same 4 rows. After `addresses` gets an `id` column, the shared names are customer_id and id, so the NATURAL JOIN now also requires o.id = a.id (an order id such as 101 against an address id such as 1). Nothing matches, so it returns 0 rows, with no error. ON and USING name their columns, so they keep returning the same 4 rows. That is why NATURAL JOIN is considered risky: the meaning of the query depends on column names that can change later. Prefer ON, or USING for same-named keys."
+    }
+  ]
+}

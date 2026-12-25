@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.lateral-join",
+  "questions": [
+    {
+      "id": "sql.lateral-join.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does `LATERAL` allow a subquery in `FROM` to do?",
+      "options": [
+        "Use columns from tables listed after it",
+        "Run before all other tables in the query",
+        "Use columns from tables listed before it",
+        "Return a single value for the whole query"
+      ],
+      "answer": 2,
+      "explanation": "A normal subquery in `FROM` is worked out on its own and cannot see its neighbours. `LATERAL` removes that wall, so the subquery can use the current outer row's values. It then runs once for each outer row.",
+      "wrongNotes": [
+        "It can only look back at earlier tables, whose current row is already known.",
+        "It depends on an earlier table's row, so it runs after that row is taken.",
+        "",
+        "A `LATERAL` subquery can return several rows and columns for each outer row."
+      ],
+      "takeaway": "LATERAL lets a subquery look sideways at the tables before it."
+    },
+    {
+      "id": "sql.lateral-join.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want each customer's 2 biggest orders, using a subquery with `ORDER BY o.amount DESC LIMIT 2`. Why is `LATERAL` needed?",
+      "options": [
+        "So the subquery runs per customer, making the limit apply to each one",
+        "So the subquery runs once, making the limit apply to all of the orders",
+        "So the subquery can sort its rows, which `FROM` does not normally allow",
+        "So the subquery can join without `ON`, which reads the orders only once"
+      ],
+      "answer": 0,
+      "explanation": "The subquery filters with `o.customer_id = c.id`, which needs the current customer's id. `LATERAL` makes that id visible, so the subquery runs again for every customer. Each run sorts that customer's orders and keeps two.",
+      "wrongNotes": [
+        "",
+        "Running once would return only the 2 biggest orders in the whole shop.",
+        "Subqueries in `FROM` can sort and limit without `LATERAL`.",
+        "`ON TRUE` is still written, and the orders are looked up for each customer."
+      ],
+      "takeaway": "LATERAL is a \"for each row\" loop: for each customer, fetch the top 2."
+    },
+    {
+      "id": "sql.lateral-join.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A query uses `FROM customers AS c JOIN LATERAL (...) AS t ON TRUE`. Dana, who has no orders, is missing from the result. What keeps her?",
+      "options": [
+        "Writing `ON t.id IS NULL` in place of `ON TRUE`",
+        "Removing `LATERAL` from the join",
+        "Raising the `LIMIT` inside the subquery",
+        "Writing `LEFT JOIN LATERAL ... ON TRUE`"
+      ],
+      "answer": 3,
+      "explanation": "`JOIN LATERAL` is an inner join, so an outer row whose subquery returns nothing is dropped, even with `ON TRUE`. `LEFT JOIN LATERAL` keeps every outer row. Dana then appears once with NULL in the order columns.",
+      "wrongNotes": [
+        "The subquery gave Dana no rows at all, so no `ON` test can bring her back in an inner join.",
+        "The subquery could no longer see `c.id`, so the query would fail.",
+        "A higher limit allows more orders, but Dana has none to return.",
+        ""
+      ],
+      "takeaway": "`ON TRUE` can't match a row that isn't there; LEFT keeps the customer anyway."
+    }
+  ]
+}

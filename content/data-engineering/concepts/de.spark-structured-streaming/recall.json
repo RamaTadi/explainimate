@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "unbounded-table",
+      "prompt": "What is Spark Structured Streaming and how does it run a query like clicks.groupBy(\"page\").count() over a stream? Explain micro-batches, state, output modes and what the checkpoint location is for.",
+      "answer": "Structured Streaming lets you write ordinary Spark DataFrame code over a stream by treating the stream as an unbounded table: a table that keeps gaining rows. You use readStream instead of read and writeStream instead of write; the transformation in between is the same. By default Spark executes the query as a series of micro-batches: on each trigger (for example every 10 seconds) it checks the source for new data, appends those rows to the unbounded input table and runs a small batch job over only the new rows. For an aggregation like a count per page it keeps the running counts as state and adds each batch's rows to them instead of re-reading old data, so after a batch with 3 clicks (/home 2, /cart 1) and one with 2 more (/home, /pay) the result is /home 3, /cart 1, /pay 1. The output mode decides what is written to the sink after each batch: complete writes the whole result table, update only the rows that changed, append (the default) only new rows that will never change. The checkpoint location stores which input each batch covered plus the state, so after a crash Spark restores them and resumes where it stopped; with a replayable source and an idempotent sink each record affects the result once. Micro-batch latency ranges from under a second to seconds; a continuous mode exists for lower latency but supports only simple operations."
+    }
+  ]
+}

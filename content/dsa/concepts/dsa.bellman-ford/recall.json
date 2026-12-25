@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "bellman-ford-vs-dijkstra",
+      "prompt": "Why does Dijkstra fail with negative edge weights, how does Bellman-Ford handle them, why does it run V - 1 rounds, and how does it detect a negative cycle? Compare the costs.",
+      "answer": "Dijkstra settles the nearest unsettled node and never revisits it, assuming no later route can be cheaper. A negative edge breaks that: with S → A (1), S → B (4), B → A (−4), A → C (1), Dijkstra finalises A at 1 and C at 2, but the true distances are A = 0 via B and C = 1. Bellman-Ford never finalises: it sets dist[start] = 0 and repeats a round that relaxes every edge (if dist[u] + w < dist[v], lower dist[v]). A shortest path visits no node twice, so it has at most V − 1 edges, and after round k all shortest paths using up to k edges are correct; so V − 1 rounds are enough. Then it does one more pass: if any edge can still be relaxed, some distance can keep dropping forever, which means a negative cycle (a loop with total weight below zero) is reachable and no shortest path exists. Bellman-Ford costs O(V · E) time and O(V) space; Dijkstra costs O((V + E) log V) with a heap, so prefer Dijkstra when all weights are non-negative."
+    }
+  ]
+}

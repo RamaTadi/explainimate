@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.rope-positional",
+  "questions": [
+    {
+      "id": "genai.rope-positional.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does RoPE give attention information about position?",
+      "options": [
+        "It adds a learned position vector to each token before the first layer",
+        "It rotates each query and key by an angle that grows with position",
+        "It sorts the tokens so that nearby words are always processed first",
+        "It rotates each value vector so that the output carries the word order"
+      ],
+      "answer": 1,
+      "explanation": "Each query and key is split into pairs of numbers, seen as small arrows. Each arrow turns by an angle set by the token's position. When a query meets a key, the angle between them reflects how far apart the tokens are.",
+      "wrongNotes": [
+        "That is the older additive approach, which marks absolute positions.",
+        "",
+        "The tokens are not reordered; position is written into the vectors by rotation.",
+        "Values are not rotated; only queries and keys are."
+      ],
+      "takeaway": "RoPE turns the arrows; the angle between them tells the distance."
+    },
+    {
+      "id": "genai.rope-positional.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "With RoPE, a query at position 3 and a key at position 2 score 0.92. The same two words now sit at positions 51 and 50. What is the score?",
+      "options": [
+        "Much lower, as both words are now far from the start",
+        "Much higher, as both arrows have been rotated much further",
+        "Impossible to say without knowing the values of both words",
+        "Still 0.92, as the distance between the words is the same"
+      ],
+      "answer": 3,
+      "explanation": "The dot product depends on the arrows' lengths and on the angle between them. Both arrows turned by the same extra amount, so the angle between them is unchanged. Only the relative distance, still 1, matters.",
+      "wrongNotes": [
+        "Distance from the start cancels out; only the distance between the two words counts.",
+        "Both turned by the same extra angle, so the angle between them did not change.",
+        "Values are not used for scores, which come from queries and keys only.",
+        ""
+      ],
+      "takeaway": "Shift both words together and nothing changes."
+    },
+    {
+      "id": "genai.rope-positional.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A model with RoPE was trained on texts of up to 4,000 tokens. At 20,000 tokens its quality drops. Why?",
+      "options": [
+        "Large distances give rotation angles it never saw in training",
+        "Rotation makes the vectors longer until their numbers overflow",
+        "Every token after position 4,000 is cut off before attention runs",
+        "All tokens after position 4,000 end up with the same rotation"
+      ],
+      "answer": 0,
+      "explanation": "During training the model only met the angles that distances up to 4,000 produce. Larger distances turn the slow pairs to angles it has no experience with. Rescaling positions into the familiar range plus a short fine-tune is a common fix.",
+      "wrongNotes": [
+        "",
+        "Rotating changes only an arrow's direction, never its length.",
+        "The tokens are still processed; the trouble is that their attention scores are unreliable.",
+        "The angles keep growing with position; they are unfamiliar rather than identical."
+      ],
+      "takeaway": "Beyond the trained length, RoPE's angles are foreign territory."
+    }
+  ]
+}

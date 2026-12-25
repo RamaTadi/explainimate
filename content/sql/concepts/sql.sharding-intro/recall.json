@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "three-ways-to-split",
+      "prompt": "An interviewer asks: \"What is the difference between partitioning, replication and sharding, and when would you shard?\" Answer it, using an orders table sharded by customer_id, and say what gets harder after sharding.",
+      "answer": "Partitioning splits one table into smaller pieces, for example by month, but all pieces live on the same server; it helps queries that filter on the partition key and makes dropping old data cheap. Replication keeps full copies of the whole database on several servers: writes go to one primary and are copied to replicas, so reads scale and a replica can take over if the primary fails, but every server still holds everything and every write still goes through one server. Sharding splits the rows across several servers, called shards, by a shard key: say customers 1 and 2 on shard 1 and customers 3 and 4 on shard 2. Each shard stores and writes only its own rows, so write capacity and storage grow with the number of shards. A query that includes the shard key, such as WHERE customer_id = 3, goes to one shard. A query without it, such as WHERE amount > 10, must be sent to every shard and the results merged. Harder after sharding: joins and transactions that span shards need coordination between servers, a busy key can overload one shard (a hot shard), and adding a shard means moving rows to it. The three are often combined: each shard is itself replicated, and tables inside a shard can be partitioned. Shard last: first try indexes, query fixes, a bigger server, read replicas and partitioning, and shard only when one primary cannot handle the writes or the data size. Choose a shard key that most queries include and that spreads load evenly."
+    }
+  ]
+}

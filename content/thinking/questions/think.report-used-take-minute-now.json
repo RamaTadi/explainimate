@@ -1,0 +1,42 @@
+{
+  "id": "think.report-used-take-minute-now",
+  "title": "Report went from 1 minute to 40: find the slowdown",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "debugging",
+    "performance",
+    "pipelines"
+  ],
+  "type": "experience",
+  "prompt": "A report that used to take a minute now takes forty and users blame your pipeline. **How do you narrow down where the slowdown actually is?**",
+  "modelAnswer": "**I bisect the path from data to screen with timings instead of guessing.** Blame is cheap; measurements are not.\n\nSteps:\n\n1. **Confirm and scope it.** Is it every user or some? Every report or one? When did it start? \"What changed that day?\" is the most useful question: new code, more data, a schema change, a new user load.\n2. **Draw the path:** source data → pipeline → table → query → report tool → user's browser. I time each stage separately.\n3. **Check the pipeline's own timestamps.** Did the data land on time, or is the report waiting? If the table is fresh and on time, the pipeline may be innocent.\n4. **Test the query alone** in the database. If it is slow, inspect the query plan (the database's explanation of how it will run) for full table scans, missing indexes, or an exploding join.\n5. **Look at data volume and shape:** a table that doubled, lost its partitioning, or has many small files.\n6. **Check shared resources:** other heavy jobs, locks, an undersized server, a cache that stopped working.\n7. **Compare to before** using logs and history.\n\n**Worked example:** the report query joins on a column that now has duplicates after a pipeline change, so rows multiply. Fixing the duplicate or the join returns it to a minute.\n\n**Caveat:** report findings with evidence either way. If the pipeline is the cause, own it; if not, show where the time goes and hand it to the right owner.\n\n**Your turn (fill from your own work):** \"In [project], the situation was [___]. I checked [___] first, decided [___], and the result was [___].\" Use only things you really did; if you haven't done this yet, say how you *would* approach it.",
+  "interviewerIsTesting": "Systematic, evidence-led debugging across several layers instead of defending or guessing.",
+  "weakAnswers": [
+    {
+      "answer": "\"Our pipeline is fine, it must be the report tool.\"",
+      "whyWrong": "Asserting without measuring is just another guess."
+    },
+    {
+      "answer": "\"Add more compute.\"",
+      "whyWrong": "May hide the root cause and add cost without fixing a missing index or an exploding join."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What do you check first?",
+      "a": "What changed, and the timing of each stage."
+    },
+    {
+      "q": "How would you prevent a repeat?",
+      "a": "Add runtime and row-count monitoring with alerts on sudden jumps."
+    },
+    {
+      "q": "What if nothing changed?",
+      "a": "Data volume growth, cache expiry or shared load are likely; compare history."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

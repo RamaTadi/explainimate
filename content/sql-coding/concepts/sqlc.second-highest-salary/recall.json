@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "third-highest-with-names",
+      "prompt": "Same table `employees(id, name, salary)`. Now the interviewer asks for the **names** of everyone who earns the **third**-highest distinct salary. How do you write it, and why not just change `OFFSET 1` to `OFFSET 2`?",
+      "answer": "Rank the salaries with `DENSE_RANK`, then keep rank 3:\n\n`SELECT name, salary FROM (SELECT name, salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk FROM employees) AS ranked WHERE rnk = 3;`\n\nWith salaries 5000, 9000, 7000, 9000, 4000 this returns Ana, 5000. `DENSE_RANK` gives equal salaries the same number and leaves no gaps, so 9000 is 1, 7000 is 2 and 5000 is 3. Everyone who shares the third salary is returned.\n\n`OFFSET 2` on the original query does return the third distinct salary value (5000), but only the value, with no names. Adding `name` to the `SELECT DISTINCT` breaks it: the pairs (Ben, 9000) and (Dev, 9000) are different, so both stay and the offset counts people instead of salaries. The rank is computed in a subquery because `WHERE` runs before window functions."
+    }
+  ]
+}

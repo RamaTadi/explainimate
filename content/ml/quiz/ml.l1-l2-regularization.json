@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.l1-l2-regularization",
+  "questions": [
+    {
+      "id": "ml.l1-l2-regularization.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the main difference in the weights produced by L1 and L2 regularization?",
+      "options": [
+        "L2 sets some weights to exactly zero; L1 shrinks all of them",
+        "L1 sets some weights to exactly zero; L2 shrinks all of them",
+        "L1 shrinks only positive weights; L2 shrinks only negative ones",
+        "L1 lowers the bias term; L2 lowers the feature weights"
+      ],
+      "answer": 1,
+      "explanation": "L1 adds the sum of absolute weights to the loss, and L2 adds the sum of squared weights. The L1 pull stays the same size however small a weight gets, so it can push it all the way to zero. The L2 pull weakens as the weight shrinks.",
+      "wrongNotes": [
+        "This is the common mix-up: the squared penalty fades near zero, so it is L2 that never quite gets there.",
+        "",
+        "Both penalties ignore the sign: one uses the absolute value, the other the square.",
+        "Both penalties act on the size of the feature weights; they differ in how size is measured."
+      ],
+      "takeaway": "L1 deletes, L2 dims."
+    },
+    {
+      "id": "ml.l1-l2-regularization.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You have 500 features and suspect only about ten matter. You want the model itself to drop the rest. What do you choose?",
+      "options": [
+        "L2 (Ridge), because small weights remove features",
+        "No penalty, because useless features get zero weights anyway",
+        "L1 (Lasso), because zero weights remove features",
+        "L2 with a tiny λ, because a weak penalty is more selective"
+      ],
+      "answer": 2,
+      "explanation": "A feature with weight exactly zero has no effect on the prediction, so the model has effectively removed it. L1 produces such sparse models, which makes it a built-in feature selector. L2 would keep all 500 features with small weights.",
+      "wrongNotes": [
+        "A small weight still uses its feature; only a weight of exactly zero drops it.",
+        "Without a penalty, useless features usually pick up small non-zero weights from noise.",
+        "",
+        "A smaller λ just means less shrinking; it does not make L2 produce zeros."
+      ],
+      "takeaway": "Expect few useful features? L1 picks the survivors."
+    },
+    {
+      "id": "ml.l1-l2-regularization.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A weight has shrunk to 0.01. Ignoring the data's pull, how do the two penalties push on it now?",
+      "options": [
+        "L2 pushes as hard as before; L1 barely pushes",
+        "Both push just as hard as when the weight was large",
+        "Both have stopped, as the weight is close enough to zero",
+        "L1 pushes as hard as before; L2 barely pushes"
+      ],
+      "answer": 3,
+      "explanation": "The slope of w² shrinks with w, so the L2 pull at 0.01 is tiny and the weight creeps towards zero without landing. The slope of |w| has the same size everywhere, so L1 keeps pushing until the weight is exactly zero, unless the data pulls back harder.",
+      "wrongNotes": [
+        "It is the squared penalty whose pull depends on the weight's size, so L2 is the one that fades.",
+        "True for L1 only; the L2 pull is proportional to the weight.",
+        "Neither has a 'close enough' rule, and L1 keeps pushing right up to zero.",
+        ""
+      ],
+      "takeaway": "L2's push fades as the weight shrinks; L1's push never tires."
+    },
+    {
+      "id": "ml.l1-l2-regularization.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "In the 'budget' picture with two weights, why does the L1 answer often have one weight at zero?",
+      "options": [
+        "The L1 diamond has corners on the axes, where loss rings often touch first",
+        "The L1 diamond is smaller than the circle, so fewer weights fit inside it",
+        "The L1 circle has no corners, so the rings always touch it on an axis",
+        "The L1 diamond is centred on the best unpenalised fit, which lies on an axis"
+      ],
+      "answer": 0,
+      "explanation": "The regularized answer is where a growing ring of equal loss first touches the budget region. The diamond's corners stick out, so they are often touched first. Each corner lies on an axis, which means the other weight is exactly 0.",
+      "wrongNotes": [
+        "",
+        "Size is set by the budget, not by the shape; the corners are what matter.",
+        "The circle belongs to L2, and having no corners makes landing on an axis unlikely.",
+        "The budget region is centred on zero; it is the loss rings that are centred on the unpenalised fit."
+      ],
+      "takeaway": "Diamonds have corners on the axes, and a corner means a zero weight."
+    }
+  ]
+}

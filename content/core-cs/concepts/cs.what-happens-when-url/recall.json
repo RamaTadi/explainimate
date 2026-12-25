@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "type-a-url",
+      "prompt": "What happens, step by step, when you type https://example.com/news into a browser and press Enter?",
+      "answer": "1) Parse and cache: the browser splits the URL into scheme (https, so port 443 and encryption), host (example.com) and path (/news). If it has a fresh cached copy of the page (allowed by Cache-Control), it can show that without using the network. 2) DNS: it needs the server's IP address. It checks the browser and OS caches; if missing, it sends one recursive query to a DNS resolver, which (unless it has the answer cached) asks the root, the .com TLD server and example.com's authoritative server, and returns an IP address with a TTL for caching. 3) TCP: the browser opens a TCP connection to that IP on port 443 with the three-way handshake (SYN, SYN-ACK, ACK), costing one round trip. 4) TLS: client and server exchange hellos and key shares; the server sends its certificate, which the browser checks chains to a trusted certificate authority and matches example.com; both derive shared symmetric keys. From now on everything is encrypted. 5) HTTP: the browser sends GET /news with headers such as Host and cookies. The request may pass a CDN, load balancer or reverse proxy before reaching an application server, which may query databases. The response comes back: status (200 OK, or a 301 redirect, 304 Not Modified), headers such as Content-Type and Cache-Control, and the HTML body. 6) Render: the browser parses the HTML into the DOM (a tree of the page's elements), discovers CSS, JavaScript and images and fetches them (reusing the connection and more DNS lookups for other hosts), builds styles, computes layout and paints pixels; JavaScript may change the page further. Each network step costs round trips, which is why caching, connection reuse and CDNs make pages faster."
+    }
+  ]
+}

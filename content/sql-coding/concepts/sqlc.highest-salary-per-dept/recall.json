@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "exactly-one-per-dept",
+      "prompt": "Follow-up: the report must show **exactly one** person per department, even when two people tie for the top salary. If there is a tie, take the name that comes first alphabetically. Rewrite the query for `employees(name, dept, salary)`.",
+      "answer": "Number the people inside each department and keep number 1:\n\n`SELECT dept, name, salary FROM (SELECT dept, name, salary, ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC, name) AS rn FROM employees) AS ranked WHERE rn = 1 ORDER BY dept;`\n\n`ROW_NUMBER` never repeats a number inside a department, so exactly one row has `rn = 1`. The second sort column, `name`, is the tiebreaker: Cara and Fay both earn 6000 in Sales, and Cara comes first. Without a tiebreaker the database may pick either one, and the answer could change between runs.\n\nThe result is Eli (HR, 5000), Ben (IT, 9000), Cara (Sales, 6000). The join version cannot do this by itself, because it returns every row that equals the maximum."
+    }
+  ]
+}

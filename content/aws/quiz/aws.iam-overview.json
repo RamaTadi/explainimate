@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.iam-overview",
+  "questions": [
+    {
+      "id": "aws.iam-overview.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What are the two questions IAM answers for every request?",
+      "options": [
+        "Who are you, and are you allowed to do this?",
+        "Which Region is it for, and what will it cost?",
+        "Is the service up, and how busy is it now?",
+        "Is the data encrypted, and who created it?"
+      ],
+      "answer": 0,
+      "explanation": "The first check is authentication: the request's signature proves who is asking. The second is authorization: a policy must allow that action on that resource. Both must pass before anything happens.",
+      "wrongNotes": [
+        "",
+        "IAM is global and deals with identity and permission, not prices.",
+        "Health and load are matters for monitoring, not for IAM.",
+        "Encryption is a separate protection and not one of IAM's two checks."
+      ],
+      "takeaway": "Show your ID, then show your ticket."
+    },
+    {
+      "id": "aws.iam-overview.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Alice's only policy lets her read photos. She signs in fine, but deleting a photo gives \"access denied\". Which gate failed, and why?",
+      "options": [
+        "Authentication, as deleting needs a new password",
+        "Authorization, as a policy must have denied deletes",
+        "Authorization, as no policy allows her to delete",
+        "Authentication, as her signature did not match"
+      ],
+      "answer": 2,
+      "explanation": "Her credentials are valid, so she passes the first gate. At the second, AWS looks for a policy that allows `s3:DeleteObject`, and finds none. Everything is denied by default, so no explicit ban is needed.",
+      "wrongNotes": [
+        "Her identity was accepted; the refusal is about what she may do.",
+        "No such rule is needed, because anything not allowed is refused by default.",
+        "",
+        "She can sign in and read, so her credentials are clearly fine."
+      ],
+      "takeaway": "Silence means no: what isn't allowed is denied."
+    },
+    {
+      "id": "aws.iam-overview.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A new employee must read one S3 bucket and nothing else. What do you write in their IAM policy?",
+      "options": [
+        "A deny for all the other services",
+        "An allow for reading that bucket",
+        "An allow for everything, then denies",
+        "An allow for reading, for each Region"
+      ],
+      "answer": 1,
+      "explanation": "Everything starts out denied. You only list what someone can do, never everything they cannot. One allow for reading that bucket gives them exactly what they need.",
+      "wrongNotes": [
+        "Denying alone grants nothing, so they still could not read the bucket.",
+        "",
+        "This starts far too wide, and anything you forget to deny stays open.",
+        "IAM is global, so permissions are not repeated for each Region."
+      ],
+      "takeaway": "Start from a locked building and hand out single keys."
+    }
+  ]
+}

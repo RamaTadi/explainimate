@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.ci-cd-services",
+  "questions": [
+    {
+      "id": "aws.ci-cd-services.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does continuous integration (CI) mean?",
+      "options": [
+        "Every release is approved by a manager before going live",
+        "Every commit is built and tested automatically",
+        "Every server is updated at the same time in one step",
+        "Every developer works on one shared copy of the code"
+      ],
+      "answer": 1,
+      "explanation": "CI means a machine builds and tests each commit without anyone having to remember to do it. Problems appear minutes after the change that caused them, when they are easiest to fix. CD (continuous delivery) then makes the commits that passed ready for release.",
+      "wrongNotes": [
+        "That describes a manual approval gate, which comes later and is not part of CI.",
+        "",
+        "That is a way of deploying; CI is about checking code before any deployment.",
+        "Developers still have their own copies; CI checks what each of them commits."
+      ],
+      "takeaway": "CI asks \"does it work?\" on every commit; CD asks \"can we ship it?\""
+    },
+    {
+      "id": "aws.ci-cd-services.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "In a pipeline on AWS, which service does which job?",
+      "options": [
+        "CodeBuild orders the stages, CodeDeploy runs tests, CodePipeline updates servers",
+        "CodeDeploy orders the stages, CodePipeline runs tests, CodeBuild updates servers",
+        "CodePipeline orders the stages, CodeDeploy runs tests, CodeBuild updates servers",
+        "CodePipeline orders the stages, CodeBuild runs tests, CodeDeploy updates servers"
+      ],
+      "answer": 3,
+      "explanation": "CodePipeline is the conveyor belt that moves each commit from stage to stage. CodeBuild starts a fresh container and runs the build and test commands. CodeDeploy takes the packaged result and installs it on EC2, ECS or Lambda.",
+      "wrongNotes": [
+        "All three roles are mixed up: ordering the stages is what CodePipeline does.",
+        "CodeDeploy works at the end, putting a finished build on servers, not in charge of the flow.",
+        "The first part is right, but the other two are swapped: build and test belong to CodeBuild.",
+        ""
+      ],
+      "takeaway": "Pipeline moves it, Build makes it, Deploy ships it."
+    },
+    {
+      "id": "aws.ci-cd-services.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A commit reaches CodeBuild, and `pytest` fails. What happens next in a normal pipeline?",
+      "options": [
+        "The pipeline stops, and nothing from this commit is deployed",
+        "The build goes to staging, so the failure can be studied there",
+        "The build goes to production, then CodeDeploy rolls it back",
+        "The pipeline skips the failed test and packages the app anyway"
+      ],
+      "answer": 0,
+      "explanation": "A failing test fails the build command, which fails the stage. CodePipeline passes work on only when a stage succeeds, so the broken commit goes no further. Production keeps running the last good version.",
+      "wrongNotes": [
+        "",
+        "Staging receives only builds that passed; the failure is studied in the build output.",
+        "Rollback is for problems found during deployment; this one never gets that far.",
+        "A failing test fails the whole build, so no package is passed on."
+      ],
+      "takeaway": "A red stage stops the belt: broken code never reaches users."
+    },
+    {
+      "id": "aws.ci-cd-services.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A `buildspec.yml` works, but one build relies on a file that an earlier build left on disk. The file is never there. Why?",
+      "options": [
+        "CodeDeploy moves leftover files on to the servers after each build",
+        "CodePipeline deletes the repository after every successful build",
+        "CodeBuild runs each build in a new container, then discards it",
+        "CodeBuild keeps files only when all tests have passed"
+      ],
+      "answer": 2,
+      "explanation": "Each build starts in a fresh container that is thrown away at the end, so nothing left on its disk survives. This is useful, because a build cannot secretly depend on an earlier one. Files that must be kept should be declared as artifacts, which are stored in S3.",
+      "wrongNotes": [
+        "CodeDeploy only installs the build's artifact; it does not collect files from the build machine.",
+        "The pipeline only reads the repository and does not delete anything from it.",
+        "",
+        "Passing makes no difference: the container is thrown away after every build."
+      ],
+      "takeaway": "Every build starts with a clean desk; save what matters as an artifact."
+    }
+  ]
+}

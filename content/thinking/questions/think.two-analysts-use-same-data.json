@@ -1,0 +1,42 @@
+{
+  "id": "think.two-analysts-use-same-data",
+  "title": "Two analysts, same data, opposite conclusions",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "analysis",
+    "data-quality",
+    "communication"
+  ],
+  "type": "first-principles",
+  "prompt": "Two analysts use the same data and reach opposite conclusions. **At which steps, from raw data to final chart**, could their paths have split?",
+  "modelAnswer": "**Disagreement almost always comes from a hidden choice somewhere between raw data and the chart. I'd walk through the pipeline step by step and compare choices.**\n\nPossible split points:\n1. **Question wording**: \"sales rose\" vs \"sales per customer rose\" are different questions.\n2. **Data extraction**: different tables, date ranges, or time zones.\n3. **Cleaning**: how duplicates, missing values and outliers were handled; one removed refunds, the other kept them.\n4. **Definitions**: what counts as an \"active user\", \"customer\" or \"late\"? Different definitions change results.\n5. **Filtering and grouping**: which segments were included, which period was used as the comparison.\n6. **Joins**: a join that silently drops or duplicates rows changes totals.\n7. **Metric choice**: average vs median, total vs rate.\n8. **Method**: different statistical test or model, or different handling of seasonality.\n9. **Presentation**: truncated axis, cherry-picked window, mixing percentages and counts.\n\nHow I'd resolve it: put both analyses side by side, agree on the question and definitions, compare row counts and totals at each step until the numbers diverge, then fix a shared version (ideally code in a repository).\n\nCaveat: sometimes both are right under different definitions. The useful outcome is agreeing which definition the decision needs.",
+  "interviewerIsTesting": "Whether you can trace discrepancies methodically rather than argue about who is right.",
+  "weakAnswers": [
+    {
+      "answer": "\"One of them made a mistake; check who is smarter.\"",
+      "whyWrong": "Assumes error rather than a choice and turns it into a blame game."
+    },
+    {
+      "answer": "\"Run a bigger model on the data.\"",
+      "whyWrong": "Doesn't address the source of disagreement."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What is the fastest way to find where they diverge?",
+      "a": "Compare row counts and key totals after each step until the numbers stop matching."
+    },
+    {
+      "q": "How can teams prevent this?",
+      "a": "Shared metric definitions, version-controlled queries, and reviewing each other's work."
+    },
+    {
+      "q": "Can both be right?",
+      "a": "Yes, if they answer slightly different questions or use different definitions."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

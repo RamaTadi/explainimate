@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.pr-curve",
+  "questions": [
+    {
+      "id": "ml.pr-curve.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "In data with 1% fraud, a model has ROC AUC 0.92, yet most of its alerts are false. How can both be true?",
+      "options": [
+        "The ROC AUC must have been computed on the training data",
+        "ROC AUC measures recall only, and says nothing of false alarms",
+        "The false positive rate divides by the huge number of honest cases",
+        "The threshold is too high, so the model flags too few cases"
+      ],
+      "answer": 2,
+      "explanation": "With 9,900 honest and 100 fraud cases, 225 false alarms are only 2.3% of the honest ones, so ROC looks great. But next to 50 caught frauds, those 225 make up most of the alerts. Precision divides by what was flagged, so it shows the problem.",
+      "wrongNotes": [
+        "Leaks can inflate scores, but no error is needed here: rare positives alone produce this gap.",
+        "ROC does include false alarms, on its other axis; it just divides them by a very large number.",
+        "",
+        "Too high a threshold gives fewer alerts that are mostly right, the opposite of this complaint."
+      ],
+      "takeaway": "A tiny share of a huge crowd is still a crowd of false alarms."
+    },
+    {
+      "id": "ml.pr-curve.mcq2",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "You test the same model twice: on data with 1% positives, then on a 50/50 mix. How do its two curves change?",
+      "options": [
+        "PR stays the same; the ROC curve moves up",
+        "ROC stays the same; the PR curve moves up",
+        "Both curves move up by about the same amount",
+        "Neither curve moves, since the model is the same"
+      ],
+      "answer": 1,
+      "explanation": "ROC uses two rates, each measured within one class, so the mix of classes does not matter. Precision compares true hits with false alarms among everything flagged. With far fewer negatives there are fewer false alarms per hit, so precision rises.",
+      "wrongNotes": [
+        "This is reversed: precision is the measure that mixes both classes together.",
+        "",
+        "The true and false positive rates are each taken within one class, so ROC has no reason to move.",
+        "The model is the same, but precision depends on how many negatives there are to flag by mistake."
+      ],
+      "takeaway": "ROC ignores the class mix; precision feels it."
+    },
+    {
+      "id": "ml.pr-curve.mcq3",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You must report one curve for a rare-disease detector, and doctors care whether its alerts can be trusted. Which one, and why?",
+      "options": [
+        "The ROC curve, because it reacts most to rare classes",
+        "The ROC curve, because its random baseline is always 0.5",
+        "The PR curve, because it needs no labelled patients to draw",
+        "The PR curve, because precision shows how many alerts are real"
+      ],
+      "answer": 3,
+      "explanation": "The doctors' question is 'when it flags someone, is it right?', which is precision. The PR curve shows precision against recall at every threshold. With a rare disease, ROC could look excellent while most alerts are false.",
+      "wrongNotes": [
+        "ROC hardly reacts to class balance, which is why it can hide a flood of false alarms.",
+        "A fixed baseline is handy for comparing, but it does not tell the doctors how trustworthy alerts are.",
+        "Precision and recall both compare predictions with true labels, so labels are required.",
+        ""
+      ],
+      "takeaway": "Rare positives and alerts that matter: reach for the PR curve."
+    }
+  ]
+}

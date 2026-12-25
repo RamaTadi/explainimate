@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.encapsulation",
+  "questions": [
+    {
+      "id": "cs.encapsulation.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Your browser's request travels down the sender's network layers. In what order is it wrapped?",
+      "options": [
+        "Data, packet, segment, frame",
+        "Data, segment, packet, frame",
+        "Frame, packet, segment, data",
+        "Data, frame, packet, segment"
+      ],
+      "answer": 1,
+      "explanation": "Each layer puts its own header around whatever the layer above handed it. TCP adds ports to make a segment, IP adds IP addresses to make a packet, and the link layer adds MAC addresses and a check trailer to make a frame. The receiver removes them in reverse.",
+      "wrongNotes": [
+        "This swaps two layers: TCP adds its ports first (segment), and IP wraps the result (packet).",
+        "",
+        "This is the unwrapping order on the receiver, not the wrapping order on the sender.",
+        "The frame is the outermost wrapper, added last by the link layer just before sending bits."
+      ],
+      "takeaway": "Going down: ports, then IP addresses, then MAC addresses. Segment, packet, frame."
+    },
+    {
+      "id": "cs.encapsulation.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A packet crosses a router in the middle of its journey. How far does the router unwrap it, and what does it do next?",
+      "options": [
+        "It reads the MAC header, then passes the same frame along",
+        "It reads the TCP ports, then picks the right program",
+        "It reads the HTTP request, then picks the right web server",
+        "It reads the IP header, then wraps the packet in a new frame"
+      ],
+      "answer": 3,
+      "explanation": "A router's job is to choose the next hop, and the destination IP address is all it needs for that. So it removes the frame, reads the IP header, and puts the packet into a new frame with the MAC addresses for the next local link. The TCP segment inside stays an unopened parcel.",
+      "wrongNotes": [
+        "The old frame's MAC addresses only name devices on the previous hop, so a fresh frame is needed.",
+        "Ports matter only at the final machine, where a program is waiting for the data.",
+        "The request is just payload to the router; it never opens layers above IP to forward.",
+        ""
+      ],
+      "takeaway": "At each router the packet stays and the frame is replaced."
+    },
+    {
+      "id": "cs.encapsulation.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A laptop moves from a network cable to Wi-Fi. Its programs, TCP and IP code need no changes. Why does layering make this possible?",
+      "options": [
+        "Only the frame changes; upper layers never look at it",
+        "Wi-Fi uses the same frame format as a network cable",
+        "IP rewrites the TCP header to suit each kind of link",
+        "Each layer checks all headers and adapts to the change"
+      ],
+      "answer": 0,
+      "explanation": "Each layer treats what it receives as a sealed payload and handles only its own header. The switch from cable to Wi-Fi changes the link layer's frame, while the packet inside is built just as before. Because no upper layer reads the frame, none of them needs to change.",
+      "wrongNotes": [
+        "",
+        "The link-layer wrapping does differ; what matters is that the layers above do not depend on it.",
+        "IP treats the TCP segment as an unopened payload and never reads or edits its header.",
+        "It is the opposite: each layer reads only its own header, which is what keeps them independent."
+      ],
+      "takeaway": "Each layer minds its own header, so one layer can be swapped without touching the rest."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "wide-column",
+      "prompt": "What is a wide-column store, how is its data laid out, and what kind of workload is it good and bad at?",
+      "answer": "A wide-column store (Cassandra-style) organises data by a row key. Each row holds its own set of columns, name-value pairs kept sorted by column name, and rows don't share a fixed column list, so a row stores only the columns it actually has (sparse). Columns can be grouped into column families that are stored together. The row key is hashed to pick which node in the cluster owns the row, so a whole row lives on one node. Writes are cheap appends with no read first, and adding nodes adds write capacity, so it handles very high write volumes: chat messages, events, sensor readings. Reads are fast when the question starts from the row key, such as 'latest 50 messages of chat 42', which reads one sorted slice on one node. Questions that don't include the row key, such as 'all messages by alice in any chat', force a scan of every node. So you model tables around queries, often writing the same data into several tables keyed differently, and you avoid it when you need ad-hoc queries, joins or multi-row transactions."
+    }
+  ]
+}

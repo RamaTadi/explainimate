@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-do-you-optimize",
+      "prompt": "An interviewer asks: \"How do you optimize a slow query?\" Give your checklist in order, and illustrate it with this case: `SELECT * FROM orders WHERE DATE_TRUNC('month', ordered_on) = '2026-01-01';` on a million-row table, where adding an index on `ordered_on` changed nothing. What distinguishes an experienced answer?",
+      "answer": "Order of work: (1) Measure first with EXPLAIN ANALYZE and find the step where time and rows explode. (2) Select only the columns you need instead of SELECT *, so less data is read and sent. (3) Filter in the database and early: row conditions in WHERE so fewer rows are joined, grouped and returned; never fetch everything and filter in application code. (4) Make filters index-friendly and index selective ones. (5) Avoid N+1: don't run one query for a list and then one query per row; fetch it in one joined query. (6) Re-measure after each single change. In the example, the plan shows a full table scan; selecting `id, amount` helps a little; the new index is ignored because `DATE_TRUNC` wraps the column, hiding it from the index. Rewriting the filter as a range on the bare column, `ordered_on >= '2026-01-01' AND ordered_on < '2026-02-01'`, lets the planner use the index and the query drops to milliseconds. An experienced answer starts from evidence (the plan), changes one thing at a time and re-measures under the same cache conditions, and checks whether an index is actually used rather than just adding one."
+    }
+  ]
+}

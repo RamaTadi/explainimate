@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.producers-and-consumers",
+  "questions": [
+    {
+      "id": "sd.producers-and-consumers.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "30 messages arrive per second. Each consumer handles 10 per second. You go from one consumer to three on the same queue. What happens to the backlog?",
+      "options": [
+        "It stops growing",
+        "It keeps growing, as each message is handled three times",
+        "It keeps growing by 10 messages every second",
+        "It disappears at once, however large it had become"
+      ],
+      "answer": 0,
+      "explanation": "Three consumers together handle 30 messages per second, the same as the rate of arrival. The backlog holds steady instead of growing. To shrink the old backlog as well, you would need a fourth.",
+      "wrongNotes": [
+        "",
+        "Each message goes to only one consumer, so the work is split and not repeated.",
+        "That would be true for two consumers; three of them handle all 30.",
+        "Three consumers only keep pace with new messages, so the old backlog stays."
+      ],
+      "takeaway": "Competing consumers share out the work: match the arrival rate and the backlog holds."
+    },
+    {
+      "id": "sd.producers-and-consumers.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A consumer takes a message, sends the email, and crashes before it acknowledges the message. What happens next?",
+      "options": [
+        "The message is deleted, as the email was already sent",
+        "The message is lost, as the consumer took it away",
+        "The message stays hidden until that consumer restarts",
+        "The message reappears and the email may be sent again"
+      ],
+      "answer": 3,
+      "explanation": "The queue hides a message while someone works on it and deletes it only after the acknowledgement. No acknowledgement came, so the message becomes visible again and another consumer handles it. That is why the work should be safe to do twice.",
+      "wrongNotes": [
+        "The queue does not know about the email; it deletes only after an acknowledgement.",
+        "The queue only hides a taken message, so it is still there.",
+        "The hiding runs out after a while, and any other consumer may take it.",
+        ""
+      ],
+      "takeaway": "No \"done\" signal means \"do it again\", so make the work safe to repeat."
+    },
+    {
+      "id": "sd.producers-and-consumers.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You add ten more consumers to a slow queue, but the backlog keeps growing at the same rate. All of them write to one database. What is the likely reason?",
+      "options": [
+        "The queue gives each message to all consumers",
+        "The database is already at its limit",
+        "The producer slows down when consumers are added",
+        "The messages are no longer handled in order"
+      ],
+      "answer": 1,
+      "explanation": "More consumers help only while the consumers are the bottleneck. If each one must wait for the same overloaded database, extra consumers just wait as well. You need to relieve the database, not add more workers.",
+      "wrongNotes": [
+        "A queue gives each message to only one consumer.",
+        "",
+        "The producer does not know about the consumers, and a slower one would shrink the backlog.",
+        "Order may indeed be lost, but that does not make the work slower."
+      ],
+      "takeaway": "Adding workers helps only if the workers are the slow part."
+    }
+  ]
+}

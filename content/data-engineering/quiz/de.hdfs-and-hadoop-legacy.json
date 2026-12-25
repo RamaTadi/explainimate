@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.hdfs-and-hadoop-legacy",
+  "questions": [
+    {
+      "id": "de.hdfs-and-hadoop-legacy.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A machine in an HDFS cluster dies. What happens to the file blocks it stored?",
+      "options": [
+        "They are lost until the broken machine is repaired",
+        "They are rebuilt by running the map step once again",
+        "Other machines hold copies, and new copies are made",
+        "They are fetched from the NameNode, which stores them"
+      ],
+      "answer": 2,
+      "explanation": "HDFS splits a file into large blocks and usually keeps three copies of each on different machines. When one machine dies, the others still have its blocks. HDFS then copies them again to get back to three.",
+      "wrongNotes": [
+        "Each block is stored on several machines, so one failure does not remove it.",
+        "Map processes data; it cannot recreate stored blocks.",
+        "",
+        "The NameNode only keeps the map of where the blocks are, not the blocks."
+      ],
+      "takeaway": "Cheap machines fail, so HDFS never trusts just one of them."
+    },
+    {
+      "id": "de.hdfs-and-hadoop-legacy.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "MapReduce totals sales per city. The map step has turned each line into a pair such as `(\"Pune\", 10.0)`. What happens next?",
+      "options": [
+        "All pairs for the same city go to one machine",
+        "Each machine writes its own final total for Pune",
+        "All the input blocks are copied to one machine",
+        "The pairs are sorted by amount, largest first"
+      ],
+      "answer": 0,
+      "explanation": "This step is the shuffle. Pune's sales are spread over many machines, so its pairs must be brought together. Then the reduce step can add them up into one total per city.",
+      "wrongNotes": [
+        "",
+        "One machine sees only its own part of the file, so its total would be incomplete.",
+        "The point is to avoid moving the raw data; only the small pairs travel.",
+        "The grouping is by key, the city, because that is what the totals are for."
+      ],
+      "takeaway": "Map tags it, shuffle gathers it, reduce adds it up."
+    },
+    {
+      "id": "de.hdfs-and-hadoop-legacy.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A company needs more storage but has plenty of computing power. Why is that awkward with classic Hadoop and easy with object storage?",
+      "options": [
+        "In Hadoop, a file cannot be larger than one single disk",
+        "In Hadoop, each block of a file is stored only once",
+        "In Hadoop, storage can only grow while no jobs run",
+        "In Hadoop, storage and compute share the same machines"
+      ],
+      "answer": 3,
+      "explanation": "To add disk in Hadoop you buy whole servers, including computing power you do not need. Object storage grows on its own, separately from the machines that process the data. You pay only for what you lack.",
+      "wrongNotes": [
+        "HDFS splits files into blocks over many machines, so big files are its strength.",
+        "Blocks usually have three copies; the trouble is where the disks sit.",
+        "There is no such rule; growing means adding servers, at any time.",
+        ""
+      ],
+      "takeaway": "Hadoop sells disk and brain together; the cloud sells them apart."
+    },
+    {
+      "id": "de.hdfs-and-hadoop-legacy.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A job made of many MapReduce steps runs far slower than the same logic in Spark. What is the main reason?",
+      "options": [
+        "MapReduce runs all its steps on one machine",
+        "MapReduce writes results to disk between steps",
+        "MapReduce sends the whole file over the network first",
+        "MapReduce cannot group data by key"
+      ],
+      "answer": 1,
+      "explanation": "After each step, MapReduce saves its intermediate results to disk, and the next step reads them back. With many steps this adds up. Spark keeps intermediate data in memory where it can.",
+      "wrongNotes": [
+        "It runs in parallel across the cluster, just as Spark does.",
+        "",
+        "It runs the map code on the machines that already hold the blocks.",
+        "Grouping by key is exactly what its shuffle does."
+      ],
+      "takeaway": "Many steps with a trip to disk between each: that's why MapReduce crawls."
+    }
+  ]
+}

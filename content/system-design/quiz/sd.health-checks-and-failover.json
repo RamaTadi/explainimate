@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.health-checks-and-failover",
+  "questions": [
+    {
+      "id": "sd.health-checks-and-failover.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A server behind a load balancer fails 3 health checks in a row. What does the load balancer do?",
+      "options": [
+        "Stops sending it users, and never checks it again",
+        "Sends it fewer users, until it answers faster",
+        "Restarts it, and holds its users until it is back",
+        "Stops sending it users, but keeps checking it"
+      ],
+      "answer": 3,
+      "explanation": "Several failures in a row mark the server as unhealthy, so it is taken out of rotation. User requests go only to the healthy servers. The checks go on, so the server can return after passing a few in a row.",
+      "wrongNotes": [
+        "Then a server that recovered could never come back, and capacity would shrink over time.",
+        "An unhealthy server is removed completely, not just given a smaller share.",
+        "The balancer only routes traffic; users move straight to other servers.",
+        ""
+      ],
+      "takeaway": "Out of rotation, but not forgotten."
+    },
+    {
+      "id": "sd.health-checks-and-failover.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A load balancer removes a server after a single failed check and adds it back after a single pass. One server keeps jumping in and out every few seconds. What is the best fix?",
+      "options": [
+        "Run the checks far more often so that blips are caught sooner",
+        "Require several results in a row before changing its state",
+        "Make the health check always return OK on that server",
+        "Remove health checks and wait for users to report errors"
+      ],
+      "answer": 1,
+      "explanation": "One slow answer may be only a blip, so acting on it makes the server flap, meaning it goes in and out repeatedly. Needing, say, 3 failures to leave and 2 passes to return filters out the blips. Real failures still show up as repeated failures.",
+      "wrongNotes": [
+        "With single-result rules, more checks mean even more chances to jump in and out.",
+        "",
+        "That stops the jumping, but users would then be sent there even when it is really broken.",
+        "Users would feel every failure, which is what the checks are there to prevent."
+      ],
+      "takeaway": "One miss is a blip; three in a row is a pattern."
+    },
+    {
+      "id": "sd.health-checks-and-failover.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A server's `/health` endpoint always returns `200 OK`, yet all its real requests fail because it lost its database connection. What is wrong with the check?",
+      "options": [
+        "It should return an error unless a user is logged in",
+        "It should run a full test of every feature on each check",
+        "It proves the process is running, not that it can do its job",
+        "It uses `200 OK`, a code that load balancers ignore"
+      ],
+      "answer": 2,
+      "explanation": "The load balancer trusts the check's answer, so a check that ignores the database keeps a useless server in rotation. The handler should cheaply confirm what the server needs to work. Then a lost connection fails the check, and traffic moves away.",
+      "wrongNotes": [
+        "Health checks come from the load balancer, not a user, so login has nothing to do with it.",
+        "That would be meaningful but expensive, and checks run every few seconds, so they must stay cheap.",
+        "",
+        "`200 OK` is the normal sign of a healthy server, and here it is being believed too easily."
+      ],
+      "takeaway": "A good health check asks \"can you work?\", not just \"are you awake?\"."
+    },
+    {
+      "id": "sd.health-checks-and-failover.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Three servers each run at 90% capacity. One fails its health checks and is removed. What is the likely result?",
+      "options": [
+        "The other two are overloaded, as they lack spare capacity",
+        "The other two carry on as before, as failover adds capacity",
+        "One third of the users get errors until the server returns",
+        "The load balancer keeps the failed server, as it is needed"
+      ],
+      "answer": 0,
+      "explanation": "Failover doesn't make the traffic disappear; it moves it. The two remaining servers would need to run at about 135% each to carry it all. Failover only works well when the survivors have room to spare.",
+      "wrongNotes": [
+        "",
+        "Failover shifts the work to fewer servers; it doesn't create any new ones.",
+        "That is what happens without health checks; here their requests go to the other servers.",
+        "It follows the check results and won't send users to a server that fails them."
+      ],
+      "takeaway": "Failover moves the load, so leave room for it to land."
+    }
+  ]
+}

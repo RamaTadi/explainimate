@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.diffusion",
+  "questions": [
+    {
+      "id": "genai.diffusion.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does a diffusion model create a new image?",
+      "options": [
+        "It starts from a blank page and paints one pixel at a time",
+        "It starts from random noise and removes a little at each step",
+        "It finds the closest training image and changes its details",
+        "It starts from a clean image and adds noise at every step"
+      ],
+      "answer": 1,
+      "explanation": "Generation begins with pure static. The network estimates the noise in it, part of that noise is subtracted, and this repeats. After tens of steps a clean image that never existed before is left.",
+      "wrongNotes": [
+        "The whole image is refined at every step, and the start is noise rather than blank.",
+        "",
+        "No training image is looked up; the network's weights guide the clean-up.",
+        "That is the forward process used to prepare training examples."
+      ],
+      "takeaway": "Diffusion carves a picture out of static, one small step at a time."
+    },
+    {
+      "id": "genai.diffusion.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "During training, what is the network in a diffusion model asked to predict?",
+      "options": [
+        "The caption that belongs to a real image",
+        "Whether an image is real or was generated",
+        "The next pixel, given all the earlier ones",
+        "The noise that was added to a real image"
+      ],
+      "answer": 3,
+      "explanation": "Real images are mixed with known random noise at many levels. The network sees the noisy image and the noise level, and must say what noise was added. Because the noise is known, the error is easy to measure.",
+      "wrongNotes": [
+        "Text can steer generation, but the basic training task is about noise.",
+        "Judging real against fake is another kind of training, not the denoiser's task.",
+        "That would be building an image piece by piece; here the whole noisy image is seen at once.",
+        ""
+      ],
+      "takeaway": "Learn to spot the noise, and you can take it away."
+    },
+    {
+      "id": "genai.diffusion.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A user asks why their diffusion model takes much longer per image than a model that generates in one pass. What is the main reason?",
+      "options": [
+        "Each image needs a full network pass for every denoising step",
+        "Each image is compared with all the images from the training set",
+        "Each image needs the network to be trained again from the start",
+        "Each image is made many times and the best one is then selected"
+      ],
+      "answer": 0,
+      "explanation": "The denoiser runs once per step, and there are often tens of steps. That repeated work is what gives high quality, but it takes time. Fewer, smarter steps and a compressed version of the image make it faster.",
+      "wrongNotes": [
+        "",
+        "Training images are not consulted when generating; only the learned weights are used.",
+        "Training is finished before use; generating does not change the weights.",
+        "One image is refined step by step; nothing is picked from finished candidates."
+      ],
+      "takeaway": "Many small clean-ups: great quality, slow delivery."
+    },
+    {
+      "id": "genai.diffusion.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "You run the same diffusion model twice with the same text prompt but with different starting noise. What do you expect?",
+      "options": [
+        "The same image twice, since the prompt has not changed",
+        "Two unrelated images, since the noise decides everything",
+        "Two different images that both fit the prompt",
+        "One clear image and one noisy image, since noise adds up"
+      ],
+      "answer": 2,
+      "explanation": "Generation starts from noise, and each step builds on the last. A different start leads down a different path to a different picture. The prompt steers every step, so both still show what was asked for.",
+      "wrongNotes": [
+        "The prompt steers the result, but the starting noise also decides what appears.",
+        "The prompt guides every step, so both pictures should still match it.",
+        "",
+        "All starting noise is removed step by step, so both should end up clean."
+      ],
+      "takeaway": "The prompt sets the subject; the starting noise sets the version."
+    }
+  ]
+}

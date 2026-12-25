@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.comparison-and-logical-operators",
+  "questions": [
+    {
+      "id": "sql.comparison-and-logical-operators.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Asha works in Sales and earns 52000. Is she returned by `WHERE dept = 'Sales' OR dept = 'IT' AND salary > 60000`?",
+      "options": [
+        "No, because her salary is not above 60000",
+        "No, because she would have to be in both departments",
+        "Yes, because `OR` makes SQL ignore the salary test",
+        "Yes, because any Sales row passes by itself"
+      ],
+      "answer": 3,
+      "explanation": "SQL works out `AND` before `OR`, just as multiplication comes before addition. The condition means `dept = 'Sales' OR (dept = 'IT' AND salary > 60000)`. Asha makes the left side true, so her salary is never a factor.",
+      "wrongNotes": [
+        "The salary test is tied only to the IT part, because `AND` is grouped first.",
+        "`OR` needs only one of its sides to be true, not both.",
+        "The salary test still applies, but only to people in IT.",
+        ""
+      ],
+      "takeaway": "AND sticks tighter than OR, like × before +."
+    },
+    {
+      "id": "sql.comparison-and-logical-operators.mcq2",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "You want people in Sales or IT who earn more than 60000. Which condition is correct?",
+      "options": [
+        "`dept = 'Sales' OR (dept = 'IT' AND salary > 60000)`",
+        "`(dept = 'Sales' OR dept = 'IT') AND salary > 60000`",
+        "`dept = 'Sales' OR dept = 'IT' AND salary > 60000`",
+        "`dept = 'Sales' AND dept = 'IT' AND salary > 60000`"
+      ],
+      "answer": 1,
+      "explanation": "The salary test must apply to both departments. Parentheses force the `OR` to be worked out first, giving \"is in Sales or IT\". Then `AND salary > 60000` is applied to everyone who passed.",
+      "wrongNotes": [
+        "These parentheses only spell out the default order, so low-paid Sales staff still get in.",
+        "",
+        "Without parentheses `AND` is grouped first, so the salary test skips Sales.",
+        "One row has one department, so it can never equal both and nothing is returned."
+      ],
+      "takeaway": "Mixing AND and OR? Write the parentheses, every time."
+    },
+    {
+      "id": "sql.comparison-and-logical-operators.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "How does SQL group `NOT a AND b OR c`?",
+      "options": [
+        "`NOT (a AND b OR c)`",
+        "`(NOT a) AND (b OR c)`",
+        "`((NOT a) AND b) OR c`",
+        "`(NOT (a AND b)) OR c`"
+      ],
+      "answer": 2,
+      "explanation": "The order is comparisons, then `NOT`, then `AND`, then `OR`. So `NOT` flips `a` first, the result is combined with `b`, and `OR c` comes last. Parentheses override this order whenever you need something else.",
+      "wrongNotes": [
+        "`NOT` applies only to the condition right next to it, not to everything that follows.",
+        "`AND` is worked out before `OR`, so `b` belongs with `NOT a`.",
+        "",
+        "`NOT` comes before `AND`, so it changes `a` alone."
+      ],
+      "takeaway": "The order is NOT, AND, OR."
+    },
+    {
+      "id": "sql.comparison-and-logical-operators.mcq4",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which condition keeps the employees who are not in Sales?",
+      "options": [
+        "`dept <> 'Sales'`",
+        "`dept >= 'Sales'`",
+        "`dept = NOT 'Sales'`",
+        "`dept < 'Sales'`"
+      ],
+      "answer": 0,
+      "explanation": "`<>` means \"not equal\" and is the standard spelling; most databases also accept `!=`. The condition is true for each row whose department is a different value. You could also write `NOT dept = 'Sales'`, because `NOT` flips a full condition.",
+      "wrongNotes": [
+        "",
+        "This keeps text that sorts at or after \"Sales\", which includes Sales itself.",
+        "`NOT` flips a whole true/false condition; it cannot be put on a text value.",
+        "This keeps only the names that come earlier in the alphabet, not every other department."
+      ],
+      "takeaway": "Read `<>` as \"less than or greater than\", in other words anything but equal."
+    }
+  ]
+}

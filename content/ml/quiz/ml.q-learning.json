@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.q-learning",
+  "questions": [
+    {
+      "id": "ml.q-learning.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In Q-learning, what does the entry Q(s, a) in the table estimate?",
+      "options": [
+        "The reward received straight after taking a in s",
+        "The total future reward that follows a in s",
+        "The probability that the agent chooses a in s",
+        "The number of times the agent has tried a in s"
+      ],
+      "answer": 1,
+      "explanation": "Q stands for the quality of an action in a state. It looks beyond the next step: it adds up the rewards expected from there on, with later ones counting a bit less. That is why a move with no immediate reward can still have a high value.",
+      "wrongNotes": [
+        "That is only r, one part of the target; Q also includes what comes later.",
+        "",
+        "That describes a policy; Q holds a score, and scores do not have to add up to 1.",
+        "A count says how often, not how good; the table stores estimates of reward."
+      ],
+      "takeaway": "A Q-value scores the whole road ahead, not just the next step."
+    },
+    {
+      "id": "ml.q-learning.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "All Q-values start at 0. A corridor of four squares ends in a goal worth +1, and every other move pays 0. The agent walks right to the goal once. Which entries change?",
+      "options": [
+        "Every move, since they all led to the goal",
+        "Only the first move, since it started the good path",
+        "None of them, since one episode is not enough",
+        "Only the last move, the one that reached the goal"
+      ],
+      "answer": 3,
+      "explanation": "Each update uses the reward just received plus the best value of the next state. For the earlier moves, both were 0, so nothing changed. In the next episode the third square sees a value ahead of it, and so the reward creeps back one square per episode.",
+      "wrongNotes": [
+        "The update looks only one step ahead, and at that time the squares ahead still had value 0.",
+        "The first move got 0 reward and saw only zeros ahead, so it learned nothing yet.",
+        "The last move did receive +1, so its value moves toward that right away.",
+        ""
+      ],
+      "takeaway": "Reward news travels backwards, one square per walk."
+    },
+    {
+      "id": "ml.q-learning.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An agent always picks the action with the highest Q-value. It found a small reward early and now never finds the big one nearby. What should you add?",
+      "options": [
+        "An occasional random action, as in epsilon-greedy",
+        "A higher learning rate, so each value updates faster",
+        "A discount of 0, so only the next reward counts",
+        "A larger table, with extra rows for the unseen states"
+      ],
+      "answer": 0,
+      "explanation": "Always taking the best-known action means other moves are never tested, so their low starting scores never get corrected. With a small probability ε, epsilon-greedy picks a random action. Those tries let the agent discover the larger reward.",
+      "wrongNotes": [
+        "",
+        "Faster updates only refine moves the agent already makes; untried moves stay untried.",
+        "That makes the agent more short-sighted, not more curious.",
+        "The rows may already be there; the agent just never visits them to fill them in."
+      ],
+      "takeaway": "If you only order your favourite dish, you never find a better one."
+    },
+    {
+      "id": "ml.q-learning.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Discount γ = 0.9, and a goal worth +1 ends the episode. After long training, about what is the value of the right move two squares before the goal, meaning it takes 2 moves to get there?",
+      "options": [
+        "1, because the same goal is reached either way",
+        "0, because this move itself pays no reward",
+        "0.9, because the reward is one extra step away",
+        "1.9, because the values along the path add up"
+      ],
+      "answer": 2,
+      "explanation": "The final move is worth about 1. The move before it pays 0 now but leads to a state whose best value is 1, so it is worth 0 + 0.9 × 1 = 0.9. Each extra step multiplies by γ once more.",
+      "wrongNotes": [
+        "The goal is the same, but γ makes a later reward count a bit less.",
+        "Q includes future reward, so a move that leads toward the goal has value even with no pay now.",
+        "",
+        "The +1 is received only once; the update discounts the next value instead of piling extra on."
+      ],
+      "takeaway": "Each extra step to the reward multiplies its value by γ."
+    }
+  ]
+}

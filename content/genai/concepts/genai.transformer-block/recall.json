@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "walk-forward-pass",
+      "prompt": "Walk through one forward pass of a decoder-only transformer, from input tokens to the next-token prediction. What happens inside one block, and why can blocks be stacked?",
+      "answer": "1) Each input token id is looked up in the embedding table and a position signal is added, giving n vectors of d numbers (one per token). 2) The vectors go through a block. Inside it, the first sublayer is (masked) self-attention: after a layer norm, each token's vector gathers information from itself and the earlier tokens, and the result is added back to the input through a residual connection (x = x + attention(norm(x))). The second sublayer is a feed-forward network applied to each token's vector on its own, with the same weights for every token, again norm first and added back (x = x + feed_forward(norm(x))). So attention moves information between tokens; feed-forward processes each token. 3) A block outputs exactly the shape it received, n vectors of d numbers, so the output can be fed into the next block. Models stack many identical-shaped blocks, each with its own weights, refining the vectors layer after layer. 4) After the last block, a final norm and the output layer turn the last token's vector into one logit per vocabulary token; softmax gives probabilities and decoding picks the next token, which is appended before the whole pass repeats."
+    }
+  ]
+}

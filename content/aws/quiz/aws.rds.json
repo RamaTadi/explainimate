@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.rds",
+  "questions": [
+    {
+      "id": "aws.rds.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "With RDS, which job is still yours?",
+      "options": [
+        "Patching the database server's system",
+        "Adding an index to speed up a slow query",
+        "Taking the daily automatic backups",
+        "Installing the database engine itself"
+      ],
+      "answer": 1,
+      "explanation": "AWS runs the machinery: the operating system, the engine, backups and failover. You own the data side: schema, queries, indexes, users and who can connect. AWS will not fix a slow query for you.",
+      "wrongNotes": [
+        "RDS patches the operating system and engine in a maintenance window.",
+        "",
+        "RDS runs automated backups for you once they are turned on.",
+        "You only pick the engine; RDS installs it."
+      ],
+      "takeaway": "AWS keeps the engine running; you still have to drive."
+    },
+    {
+      "id": "aws.rds.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A project needs a PostgreSQL extension that RDS does not support, and access to the operating system. What should they choose?",
+      "options": [
+        "RDS, with SSH turned on to install the extension",
+        "RDS, with a larger instance size for the extension",
+        "PostgreSQL on an EC2 instance they manage",
+        "RDS, with a security group that allows extensions"
+      ],
+      "answer": 2,
+      "explanation": "RDS trades control for convenience: only supported versions, settings and extensions, and no system access. When you truly need that control, you run the database on EC2 and take on patching, backups and failover yourself.",
+      "wrongNotes": [
+        "RDS never offers SSH or operating system access.",
+        "Size adds power, not support for more extensions.",
+        "",
+        "A security group controls who can connect, not what is installed."
+      ],
+      "takeaway": "Need the bonnet open? EC2. Just need to drive? RDS."
+    },
+    {
+      "id": "aws.rds.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "How does an app connect to an RDS database?",
+      "options": [
+        "With a normal database driver, to a hostname",
+        "With SSH, by logging in to the RDS server",
+        "With a special RDS language in place of SQL",
+        "With the IP address of the hidden server"
+      ],
+      "answer": 0,
+      "explanation": "RDS gives you an endpoint, a hostname that leads to the database. Your app uses the same driver it would use for any PostgreSQL or MySQL database. Only the machine behind the name is managed for you.",
+      "wrongNotes": [
+        "",
+        "There is no remote shell access to an RDS server at all.",
+        "RDS runs ordinary engines such as MySQL and PostgreSQL, so SQL stays the same.",
+        "You are given an endpoint name; relying on a fixed address would break when servers change."
+      ],
+      "takeaway": "Same driver, same SQL, just a new hostname."
+    },
+    {
+      "id": "aws.rds.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team moves its database from EC2 to RDS, and one report still takes ten minutes. They are surprised, as \"AWS manages it now\". What did they miss?",
+      "options": [
+        "RDS waits for a support ticket before it adds indexes",
+        "RDS runs queries only in the weekly maintenance window",
+        "RDS slows reports down to protect the daily backups",
+        "RDS does not tune queries or choose indexes for them"
+      ],
+      "answer": 3,
+      "explanation": "\"Managed\" means AWS operates the server and engine. The design of tables, queries and indexes stays with you. A query that scans a whole table is just as slow on a managed server.",
+      "wrongNotes": [
+        "Designing indexes is the customer's job, not a service AWS performs on request.",
+        "That window is for patching; queries run at any time.",
+        "A missing index or poor query is the likely cause, not a deliberate brake.",
+        ""
+      ],
+      "takeaway": "Managed doesn't mean optimised."
+    }
+  ]
+}

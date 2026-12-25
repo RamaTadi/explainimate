@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "not-in-null-trap",
+      "prompt": "`orders` contains one guest order whose `customer_id` is NULL. Why does `SELECT name FROM customers WHERE id NOT IN (SELECT customer_id FROM orders);` return no rows, even for Dana who has no orders? What should you write instead, and how does it differ from IN?",
+      "answer": "IN runs the subquery to build a list (here 1, 3, 1, 2, NULL) and checks whether each id is in it. `4 NOT IN (1, 3, 1, 2, NULL)` means `4 <> 1 AND 4 <> 3 AND 4 <> 1 AND 4 <> 2 AND 4 <> NULL`. The comparison with NULL is UNKNOWN, so the whole AND is UNKNOWN, and WHERE keeps only TRUE rows: Dana is dropped, and so is everyone else, so the result is empty. Write `WHERE NOT EXISTS (SELECT 1 FROM orders AS o WHERE o.customer_id = c.id)` instead. EXISTS is a correlated subquery that only asks whether at least one matching row exists; it can stop at the first match and always answers TRUE or FALSE, never UNKNOWN. The guest order's NULL never equals Dana's id, so no row matches and NOT EXISTS is TRUE: Dana comes back. For finding matches, IN and EXISTS give the same rows."
+    }
+  ]
+}

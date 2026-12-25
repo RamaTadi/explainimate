@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.service-communication",
+  "questions": [
+    {
+      "id": "sd.service-communication.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "During checkout, the orders service must know whether the payment was approved before it goes on. Which style fits?",
+      "options": [
+        "An event, so that checkout does not have to wait",
+        "An event, so that payments can handle it later",
+        "A synchronous call that ignores the answer",
+        "A synchronous call that waits for the answer"
+      ],
+      "answer": 3,
+      "explanation": "The rule of thumb is to ask whether you need the answer to continue. Here the next step depends on it, so the caller waits. Work such as sending the receipt can happen later through an event.",
+      "wrongNotes": [
+        "Without the answer, checkout cannot know whether to confirm the order.",
+        "\"Later\" is fine for an email, but this decision is needed now.",
+        "The answer is the whole reason for making the call.",
+        ""
+      ],
+      "takeaway": "Need the answer to go on? Call and wait. If not, publish an event."
+    },
+    {
+      "id": "sd.service-communication.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Orders publishes `order-placed` to a message broker. The email service is down for ten minutes. What happens to the receipts?",
+      "options": [
+        "They are sent late, once the email service is back",
+        "They are lost, as nobody was there to receive them",
+        "They are never sent, as the orders fail as well",
+        "They are sent on time by the message broker itself"
+      ],
+      "answer": 0,
+      "explanation": "The broker keeps the events while the email service is away. When it comes back, it reads them and sends the receipts. With a direct call, the order itself would have failed or been stuck.",
+      "wrongNotes": [
+        "",
+        "The broker stores the events until the subscriber can take them.",
+        "Orders does not wait for the email service, so it carries on as usual.",
+        "The broker only stores and delivers events; it does not do the work."
+      ],
+      "takeaway": "With an event, a service that is down means \"later\", not \"failed\"."
+    },
+    {
+      "id": "sd.service-communication.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A customer gets two identical receipts for one order. The logs show that `order-placed` was published once. What is the likely cause?",
+      "options": [
+        "The broker gave a copy to two different kinds of subscribers",
+        "The orders service waited for the reply and then sent it again",
+        "The event was delivered twice, and the consumer is not idempotent",
+        "The email service was down, so the broker sent a receipt itself"
+      ],
+      "answer": 2,
+      "explanation": "Brokers may deliver the same event more than once, for example when an acknowledgement gets lost. A consumer has to notice that it has already handled this order. Being idempotent means that doing it twice has the same effect as doing it once.",
+      "wrongNotes": [
+        "Other subscribers do their own work, such as analytics, and do not send receipts.",
+        "With events the publisher does not wait for a reply, and it published only once.",
+        "",
+        "A broker only delivers events and never does a consumer's work."
+      ],
+      "takeaway": "Events may knock twice, so the consumer must remember who was already there."
+    },
+    {
+      "id": "sd.service-communication.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Service A calls B, and B calls C, all synchronously. C becomes slow. What does the user of A notice?",
+      "options": [
+        "Nothing, as only C is affected by its own slowness",
+        "A is slow too, as each service waits for the next",
+        "A is fast, as B answers without waiting for C",
+        "A gets its answer later through the message broker"
+      ],
+      "answer": 1,
+      "explanation": "In a synchronous chain, the waiting adds up from the end to the front. One slow link makes the whole request slow, and one that is down can make it fail. Events avoid this for work that does not need an immediate answer.",
+      "wrongNotes": [
+        "That would hold with events; here A waits for B, and B waits for C.",
+        "",
+        "In a synchronous call, B needs C's reply before it can go on.",
+        "There is no broker in a chain of direct calls."
+      ],
+      "takeaway": "A chain of waiting calls is only as fast as its slowest link."
+    }
+  ]
+}

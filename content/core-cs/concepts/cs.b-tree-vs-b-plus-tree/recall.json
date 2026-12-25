@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "b-vs-bplus",
+      "prompt": "What is the difference between a B-tree and a B+ tree, and why do databases use B+ trees instead of B-trees or binary search trees for indexes?",
+      "answer": "Both are balanced search trees whose nodes hold many sorted keys, and each node is sized to one disk page (the fixed-size block the database reads at once). In a B-tree every node, inner or leaf, stores keys together with their data (the row or a pointer to it), and each key appears once. A point lookup can therefore stop early at an inner node, but a range query has to do an in-order walk that keeps going back up to parent nodes and down again. In a B+ tree the inner nodes hold only separator keys used as signposts, all keys and their data live in the leaves, and the leaves are linked in key order. Consequences: (1) because inner nodes carry no data, many more keys fit in one page, so fan-out is higher and the tree is shallower, meaning fewer disk reads per lookup; (2) every lookup takes the same path length, root to leaf, which makes cost predictable; (3) a range query or ORDER BY descends once to the first key and then just follows the leaf links. A binary search tree has only two children per node, so a million keys need about 20 levels, roughly 20 separate disk reads, whereas a B+ tree with a few hundred keys per node needs about 3. That is why database indexes use B+ trees."
+    }
+  ]
+}

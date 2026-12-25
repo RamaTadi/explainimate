@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.roc-curve",
+  "questions": [
+    {
+      "id": "ml.roc-curve.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A fraud model has ROC AUC 0.83. What is the plain meaning of that number?",
+      "options": [
+        "A random fraud outscores a random honest case 83% of the time",
+        "The model gives the right answer on 83% of transactions",
+        "The model catches 83% of all the fraud there is",
+        "A transaction flagged as fraud is real 83% of the time"
+      ],
+      "answer": 0,
+      "explanation": "AUC measures ranking. Pick one fraud and one honest transaction at random: AUC is the chance that the fraud has the higher score. A value of 1.0 means perfect order, and 0.5 is a coin flip.",
+      "wrongNotes": [
+        "",
+        "That is accuracy, which needs a threshold; AUC looks at the order of scores across all thresholds.",
+        "That would be recall at one threshold, a single point on the curve.",
+        "That is precision, which does not even appear on the ROC axes."
+      ],
+      "takeaway": "AUC: pick one of each at random; how often is the right one on top?"
+    },
+    {
+      "id": "ml.roc-curve.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You draw a ROC curve by lowering the threshold past one score at a time. The next score belongs to an honest transaction. Which way does the curve move?",
+      "options": [
+        "Up, since one more transaction is flagged",
+        "Down, since the model has made a mistake",
+        "Right, since the false positive rate goes up",
+        "Left, since there are fewer honest cases to go"
+      ],
+      "answer": 2,
+      "explanation": "Passing an honest case means it is now flagged by mistake, so the false positive rate rises, and that is the horizontal axis. Passing a fraud would move the curve up. A good model passes most frauds first, so it climbs before it goes right.",
+      "wrongNotes": [
+        "Only flagged frauds raise the true positive rate; an honest one is a false alarm.",
+        "Lowering the threshold never un-flags a fraud, so the curve never goes down.",
+        "",
+        "The false positive rate counts honest cases flagged so far, and that only grows."
+      ],
+      "takeaway": "Pass a fraud, step up; pass an honest case, step right."
+    },
+    {
+      "id": "ml.roc-curve.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A model's AUC is 0.05 on test data. What is the most useful reading of this?",
+      "options": [
+        "It has learned nothing and guesses at random",
+        "It ranks almost perfectly, but backwards",
+        "It is right on only 5% of the cases it flags",
+        "It needs a lower threshold to raise its AUC"
+      ],
+      "answer": 1,
+      "explanation": "An AUC of 0.05 means a random positive scores above a random negative only 5% of the time. So the scores carry a strong signal pointing the wrong way, perhaps because the labels were swapped. Flipping the scores would give 0.95.",
+      "wrongNotes": [
+        "Random guessing gives about 0.5, not a value near 0.",
+        "",
+        "That would be precision at some threshold; AUC measures the order of scores.",
+        "AUC already covers every threshold, so choosing another one does not change it."
+      ],
+      "takeaway": "0.5 is clueless; near 0 is clever but upside down."
+    },
+    {
+      "id": "ml.roc-curve.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Two models put the same transactions in exactly the same order, but model B's scores are all half of model A's. How do their AUCs compare?",
+      "options": [
+        "B's is half of A's, since its scores are halved",
+        "A's is higher, since it is more confident",
+        "They cannot be compared without a threshold",
+        "They are equal, since only the order matters"
+      ],
+      "answer": 3,
+      "explanation": "AUC asks how often a positive scores above a negative. Halving every score keeps every comparison the same, so the AUC does not move. This also shows that AUC says nothing about whether scores are good probabilities.",
+      "wrongNotes": [
+        "AUC is not computed from the size of the scores, only from their order.",
+        "Confidence changes the scores' size, and AUC does not look at that.",
+        "AUC summarises every threshold at once, so none has to be chosen.",
+        ""
+      ],
+      "takeaway": "AUC sees who is ahead, not by how much."
+    }
+  ]
+}

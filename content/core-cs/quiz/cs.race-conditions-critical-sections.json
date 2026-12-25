@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.race-conditions-critical-sections",
+  "questions": [
+    {
+      "id": "cs.race-conditions-critical-sections.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`count` is 5. Two threads each run `count += 1` once, without a lock. Which final values are possible?",
+      "options": [
+        "6 or 7",
+        "Only 7",
+        "Only 6",
+        "5 or 7"
+      ],
+      "answer": 0,
+      "explanation": "`count += 1` reads the value, adds 1 and writes it back. If one thread finishes before the other reads, the result is 7. If both read 5 first, both write 6 and one update is lost.",
+      "wrongNotes": [
+        "",
+        "This assumes the line is one unbroken action, but it is read, add and write.",
+        "An update is lost only if the threads overlap; often they don't, and the result is 7.",
+        "Both threads write a value of at least 6, so the count can't stay at 5."
+      ],
+      "takeaway": "`count += 1` looks like one step but is three."
+    },
+    {
+      "id": "cs.race-conditions-critical-sections.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A program with an unprotected shared counter gives the right total in ten test runs. What can you conclude?",
+      "options": [
+        "It is safe: ten runs are enough to cover the orderings",
+        "It is broken: the total must be wrong in some of the runs",
+        "It is safe: a race condition would show in each run",
+        "Little: the bad timing may just not have happened yet"
+      ],
+      "answer": 3,
+      "explanation": "In a race condition the result depends on when the operating system switches threads. Lucky timing gives the right answer, even many times in a row. Only protecting the critical section makes it reliably correct.",
+      "wrongNotes": [
+        "There is a huge number of possible orderings, and tests see only a few.",
+        "The code is unsafe, but nothing guarantees that the tests show it.",
+        "A race depends on timing, so it can stay hidden for many runs and then appear.",
+        ""
+      ],
+      "takeaway": "A race that didn't show up is still a race."
+    },
+    {
+      "id": "cs.race-conditions-critical-sections.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Can a race condition happen on a machine with a single CPU core?",
+      "options": [
+        "Yes, as a single core runs two threads at once",
+        "No, only one thread can run at any moment there",
+        "Yes, a switch can land between a read and a write",
+        "No, the operating system finishes each line first"
+      ],
+      "answer": 2,
+      "explanation": "Threads don't have to run at the same instant to clash. The operating system can pause one after it has read the value and before it writes. Another thread then changes the data, and the first writes an outdated result.",
+      "wrongNotes": [
+        "One core switches between them quickly; the problem is where the switch falls.",
+        "That is true, but the threads still take turns, and a turn can end in the middle of an update.",
+        "",
+        "The operating system switches between tiny steps and knows nothing about lines of code."
+      ],
+      "takeaway": "Taking turns isn't safe if a turn can end mid-sentence."
+    },
+    {
+      "id": "cs.race-conditions-critical-sections.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Several threads run the code below. Which part must be protected as one critical section?\n```python\nif stock > 0:\n    stock = stock - 1\n```",
+      "options": [
+        "Only the update, as it is what writes",
+        "Both the check and the update together",
+        "Only the check, as the update is one step",
+        "Neither, as the check keeps it above zero"
+      ],
+      "answer": 1,
+      "explanation": "The update is only valid if the check is still true when it happens. If another thread runs in between, two threads can sell the same last item. One lock around both lines makes them a single unit.",
+      "wrongNotes": [
+        "Two threads could both pass the check while one item is left, and then both take it.",
+        "",
+        "The update reads and writes `stock`, so it can lose changes just like `count += 1`.",
+        "The value can change between the check and the update, so the check may be out of date."
+      ],
+      "takeaway": "If you decide based on shared data, lock the decision and the action."
+    }
+  ]
+}

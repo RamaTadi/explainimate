@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.shuffle",
+  "questions": [
+    {
+      "id": "de.shuffle.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is a Spark shuffle for?",
+      "options": [
+        "Putting all of the rows into a new random order",
+        "Copying a small table in full to every executor",
+        "Bringing rows with the same key into one partition",
+        "Saving a backup copy of each partition on disk"
+      ],
+      "answer": 2,
+      "explanation": "A task sees only its own partition. To total one city, every row for that city must first meet in one place. The shuffle moves rows between executors until they do.",
+      "wrongNotes": [
+        "The everyday meaning of 'shuffle' misleads: here rows are regrouped by key, not mixed up.",
+        "That is a broadcast, which is a way to avoid a shuffle in a join.",
+        "",
+        "Spark survives failures by redoing work, not by copying data in a shuffle."
+      ],
+      "takeaway": "A shuffle is a sort-by-address step: same key, same mailbox."
+    },
+    {
+      "id": "de.shuffle.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Rows for Pune sit in three partitions on three machines. In `groupBy(\"city\")`, each map task computes `hash(city) % 3`. What is true of the Pune rows?",
+      "options": [
+        "All of them get the same destination",
+        "Each partition sends its own to a different place",
+        "They are spread evenly over all three destinations",
+        "They stay put and only their totals are compared"
+      ],
+      "answer": 0,
+      "explanation": "A hash turns a value into a number, always the same number for the same value. Every map task uses the same rule, so they agree on where Pune goes without talking to each other. One reduce task then receives all of it.",
+      "wrongNotes": [
+        "",
+        "The destination depends only on the key, not on where the row starts.",
+        "A hash spreads different keys around, but the same key always gives the same number.",
+        "No single task could finish the total unless the partial results meet somewhere."
+      ],
+      "takeaway": "Same key, same hash, same destination, with no coordination needed."
+    },
+    {
+      "id": "de.shuffle.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "During a `groupBy`, the tasks of the second stage do not start, although some first-stage tasks are done. Why?",
+      "options": [
+        "They wait for the driver to load the data",
+        "They need all the rows to be cached first",
+        "They start only when a new action is called",
+        "They need a bucket from every map task"
+      ],
+      "answer": 3,
+      "explanation": "Rows for one key may sit in any map task's output. A reduce task cannot finish a total until it can fetch its bucket from all of them. This wait is why a shuffle marks a stage boundary.",
+      "wrongNotes": [
+        "The driver plans and schedules; the data goes directly between executors.",
+        "A shuffle uses files on local disk and does not need a cache.",
+        "Both stages belong to the same action, so no extra call is needed.",
+        ""
+      ],
+      "takeaway": "One slow map task holds up the whole next stage."
+    },
+    {
+      "id": "de.shuffle.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A job joins two big tables and then keeps only last week's rows and two columns. How do you make the shuffle cheaper without changing the result?",
+      "options": [
+        "Repartition both tables before the join",
+        "Filter and select the columns before the join",
+        "Sort both tables by date before the join",
+        "Collect both tables to the driver and join there"
+      ],
+      "answer": 1,
+      "explanation": "Every byte that enters a shuffle is written to disk, sent over the network and read back. Dropping rows and columns first means far fewer bytes make that trip. The result is the same because those rows and columns were going to be dropped anyway.",
+      "wrongNotes": [
+        "`repartition` is itself a shuffle, so this usually adds cost.",
+        "",
+        "`orderBy` triggers another shuffle and still sends every row.",
+        "This pulls all the data into one process, which is likely to run out of memory."
+      ],
+      "takeaway": "The cheapest byte to shuffle is the one you dropped first."
+    }
+  ]
+}

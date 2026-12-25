@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.embedding-finetuning-contrastive",
+  "questions": [
+    {
+      "id": "genai.embedding-finetuning-contrastive.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does contrastive fine-tuning teach an embedding model to do?",
+      "options": [
+        "Place a query near its right passage and away from wrong ones",
+        "Write a better answer from the passages it was given",
+        "Shorten its vectors so that search over them runs faster",
+        "Memorise the passages so that search is no longer needed"
+      ],
+      "answer": 0,
+      "explanation": "Training uses pairs of a query and the passage that answers it. The right pair is pulled together and other passages are pushed apart. After that, the correct passage scores highest and search finds it.",
+      "wrongNotes": [
+        "",
+        "An embedding model outputs vectors, not answers; this training changes which passages are close to a query.",
+        "The vector length stays the same; what changes is where texts land in the space.",
+        "The passages are still stored and searched; the model only learns to place texts better."
+      ],
+      "takeaway": "Contrastive means pull the right pair together, push the wrong ones apart."
+    },
+    {
+      "id": "genai.embedding-finetuning-contrastive.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You are training an IT help search. For the query 'laptop won't join office wifi', which wrong passage gives the most learning signal as a negative?",
+      "options": [
+        "How to expense a taxi",
+        "Guest network access rules",
+        "Office lunch menu for this week",
+        "Renew your network certificate"
+      ],
+      "answer": 1,
+      "explanation": "A hard negative looks similar to the query but is wrong. It takes much of the probability away from the right passage, so the loss is high and the weights move. Easy negatives already score low and contribute almost nothing.",
+      "wrongNotes": [
+        "It is already far from the query, so the loss is low and there is almost nothing to learn from it.",
+        "",
+        "This is an easy negative: the model already scores it low, so it barely changes the weights.",
+        "This is the passage that answers the query, so it is the positive and must be pulled closer, not pushed away."
+      ],
+      "takeaway": "The best teacher is the wrong answer that nearly fooled you."
+    },
+    {
+      "id": "genai.embedding-finetuning-contrastive.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "When is it reasonable to fine-tune an embedding model?",
+      "options": [
+        "At the start of any search project, before trying a general model",
+        "When the chat model writes answers in the wrong tone or format",
+        "When you have no example queries but a large set of documents",
+        "After tests show a general model retrieves poorly on your own queries"
+      ],
+      "answer": 3,
+      "explanation": "Fine-tuning takes data and effort, so you first need proof that off-the-shelf retrieval fails on your domain. This is common with jargon or product codes. You also need hundreds to thousands of real pairs, and held-out queries to check that it helped.",
+      "wrongNotes": [
+        "A general model may already be good enough, so measure first to know whether there is a problem to fix.",
+        "That is a problem with the generating model or its prompt, not with which passages are found.",
+        "Contrastive training needs real query and passage pairs, usually hundreds to thousands of them.",
+        ""
+      ],
+      "takeaway": "Measure first, fine-tune second, then measure again."
+    },
+    {
+      "id": "genai.embedding-finetuning-contrastive.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "After fine-tuning the embedding model, a team uses it for new queries but keeps the old document vectors. Retrieval gets worse. What did they miss?",
+      "options": [
+        "The training needed more easy negatives to stay balanced",
+        "The new model must be given longer queries than before",
+        "Every stored document must be re-embedded with the new model",
+        "Fine-tuned models should embed documents but never queries"
+      ],
+      "answer": 2,
+      "explanation": "Fine-tuning changes the model's weights, so it now places texts in different spots. Old document vectors still follow the old layout. Comparing the two is like using coordinates from two different maps.",
+      "wrongNotes": [
+        "Easy negatives add almost no signal; the mismatch here is between old and new vectors.",
+        "Query length is not the issue; the query and document vectors come from different maps.",
+        "",
+        "Queries and documents must both go through the same model so that they can be compared."
+      ],
+      "takeaway": "Change the model and you change the map, so redraw every point."
+    }
+  ]
+}

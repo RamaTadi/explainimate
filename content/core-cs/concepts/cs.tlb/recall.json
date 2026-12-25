@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "tlb",
+      "prompt": "What is a TLB, what happens on a TLB hit and on a TLB miss, and how is a TLB miss different from a page fault?",
+      "answer": "The TLB (translation lookaside buffer) is a small, very fast cache inside the MMU (memory management unit) that stores recent translations from page number to frame number. It exists because the page table lives in RAM: without the TLB, every memory access by a program would first need an extra trip to RAM to read the page-table entry, roughly doubling the cost of every load and store. On each access the MMU first checks the TLB for the page number. On a hit, it gets the frame at once and goes straight to the data, with no page-table read. On a miss, it walks the page table in RAM to find the entry, uses the frame, and stores the translation in the TLB (pushing out an older entry if the TLB is full), so the next access to that page hits. Because programs show locality (they keep touching the same few pages: a loop's code, the current part of an array, the stack), a small TLB serves the vast majority of accesses. A TLB miss is not a page fault: on a miss the page is still in RAM and only the translation was not cached, so the hardware (or the OS on some designs) just reads the page table. A page fault means the page-table entry itself says the page is not in RAM, so the OS must step in and load it from disk, which is far slower. Because each process has its own page table, the TLB's entries are wrong for a different process: on a context switch the TLB is flushed, or each entry is tagged with an address-space identifier so entries of different processes can coexist."
+    }
+  ]
+}

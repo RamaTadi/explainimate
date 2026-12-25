@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.text-features-basics",
+  "questions": [
+    {
+      "id": "ml.text-features-basics.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which words get the highest TF-IDF score in a document?",
+      "options": [
+        "Words frequent in it but rare in the other documents",
+        "Words frequent in it and in all the other documents",
+        "Words rare in it but frequent in the other documents",
+        "Words that come first in it and so set the topic"
+      ],
+      "answer": 0,
+      "explanation": "TF counts how often a word appears in this document. IDF grows when few documents contain the word. Multiplying them rewards words that are typical of this document, which show what it is about.",
+      "wrongNotes": [
+        "",
+        "Words found everywhere, like 'the', get an IDF of 0 and drop out.",
+        "Both parts are then low: a small count times a small IDF.",
+        "Neither count records where in the text a word appears."
+      ],
+      "takeaway": "TF-IDF finds the words that are common here and rare elsewhere."
+    },
+    {
+      "id": "ml.text-features-basics.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "With IDF = `log(number of documents / documents containing the word)`, what is the TF-IDF of 'the' if it appears in all of them, 50 times in this one?",
+      "options": [
+        "Very high, since it appears 50 times here",
+        "50, since TF-IDF keeps the count of common words",
+        "0, since the IDF part is log(1) = 0",
+        "Negative, since common words are punished"
+      ],
+      "answer": 2,
+      "explanation": "When every document contains the word, the fraction is 1 and its log is 0. Multiplying any count by 0 gives 0. A word that is everywhere cannot tell one document from another.",
+      "wrongNotes": [
+        "The count is high, but it is multiplied by an IDF of 0.",
+        "That is the raw bag of words count, before any reweighting.",
+        "",
+        "The fraction is never below 1 for a word that appears, so the log is never negative."
+      ],
+      "takeaway": "A word that is everywhere says nothing, so its score is zero."
+    },
+    {
+      "id": "ml.text-features-basics.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A classifier using TF-IDF gives 'the cat chased the dog' and 'the dog chased the cat' the same result every time. Why?",
+      "options": [
+        "'cat' and 'dog' are both animals, so they share one column",
+        "Both have the same word counts, and word order is not kept",
+        "The words are too common, so all of their scores are 0",
+        "The classifier needs more training to see the difference"
+      ],
+      "answer": 1,
+      "explanation": "TF-IDF only reweights the counts of a bag of words. Both sentences contain the same words the same number of times, so their rows are identical. Who chased whom is lost before the model sees anything.",
+      "wrongNotes": [
+        "Each word has its own column; these features know nothing about meaning.",
+        "",
+        "Even if the scores were not 0, the two rows would still match each other.",
+        "No training can separate two inputs that are exactly the same."
+      ],
+      "takeaway": "TF-IDF knows which words were there, never who did what to whom."
+    },
+    {
+      "id": "ml.text-features-basics.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A search tool based on TF-IDF does not connect a query for 'automobile' with a page that only says 'car'. What limitation is this?",
+      "options": [
+        "Word order is thrown away, so the phrase cannot be matched",
+        "Rows are mostly zeros, so most of the words are deleted",
+        "IDF is 0 for rare words, so 'automobile' does not count",
+        "Each word is its own column, so shared meaning is invisible"
+      ],
+      "answer": 3,
+      "explanation": "The vocabulary treats every distinct word as a separate column. 'car' and 'automobile' are as unrelated as 'car' and 'banana'. Word embeddings, which place similar words close together, address this.",
+      "wrongNotes": [
+        "Order is lost too, but each side here is a single word, so order plays no part.",
+        "The zeros mark words that are absent; no word is deleted because of them.",
+        "Rare words get the highest IDF; only words in every document get 0.",
+        ""
+      ],
+      "takeaway": "To a bag of words, 'car' and 'automobile' are complete strangers."
+    }
+  ]
+}

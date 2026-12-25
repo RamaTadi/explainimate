@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "connection-pool",
+      "prompt": "What is a connection pool, why do applications use one, and what happens when every connection in the pool is busy?",
+      "answer": "Opening a database connection is expensive: it needs a network link and a login check, several round trips before any query runs, and every open connection uses memory on the database server, which also has a maximum number of connections. If every request opened and closed its own connection, much of the time would go to setup, and a traffic spike would open so many connections that the database refuses new ones or slows down. A connection pool opens a fixed set of connections once (for example when the app starts) and keeps them open. A request borrows an idle connection, runs its query immediately, and returns the connection to the pool instead of closing it, so the next request reuses it. The pool has a maximum size; when all connections are busy, new requests wait in line until one is returned, and fail with a timeout if they wait too long, which protects the database from overload. In code you borrow inside a with-block (or equivalent) so the connection is always returned, even on errors. When sizing, remember each app server has its own pool: number of servers times pool size must stay under the database's connection limit, and a bigger pool isn't automatically faster because the database can only run so many queries at once."
+    }
+  ]
+}

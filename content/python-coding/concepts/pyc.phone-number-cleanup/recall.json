@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the numbers are in a pandas column `phone` with a million rows, and some values are **missing**. Clean the whole column.",
+      "answer": "Use the `.str` methods, which work on a whole column and leave missing values missing:\n\n```python\ndigits = (df[\"phone\"]\n    .str.replace(r\"\\D\", \"\", regex=True)\n    .str.replace(r\"^1(?=\\d{10}$)\", \"\", regex=True))\n\nvalid = digits.where(digits.str.len() == 10)\n\ndf[\"clean\"] = (valid.str[:3] + \"-\"\n    + valid.str[3:6] + \"-\" + valid.str[6:])\n```\n\nThe second pattern removes a leading 1 only if exactly ten digits follow it. `where` keeps the valid entries and turns the others into missing values, which stay missing when the text is joined.\n\nThe simple version, `df[\"phone\"].map(clean_phone)`, would crash on a missing value, because `re.sub` expects text. `map(clean_phone, na_action=\"ignore\")` skips them.\n\nAlways report how many failed: `df[\"clean\"].isna().sum()`. A sudden jump means that a new format has arrived."
+    }
+  ]
+}

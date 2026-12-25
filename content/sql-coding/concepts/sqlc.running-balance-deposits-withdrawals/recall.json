@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "first-overdrawn-per-account",
+      "prompt": "Follow-up: the table now holds many accounts: `transactions(account_id, txn_id, type, amount)`. Find every account whose balance ever went **below zero**, with the first transaction that caused it.",
+      "answer": "Build one balance per account, then filter it in an outer query:\n\n`WITH b AS (SELECT account_id, txn_id, SUM(CASE type WHEN 'deposit' THEN amount WHEN 'withdrawal' THEN -amount END) OVER (PARTITION BY account_id ORDER BY txn_id) AS balance FROM transactions) SELECT account_id, MIN(txn_id) AS first_overdrawn FROM b WHERE balance < 0 GROUP BY account_id;`\n\n`PARTITION BY account_id` starts a new balance for each account. The filter has to be outside, because `WHERE` runs before window functions and cannot see `balance` in the same query.\n\nExample: account A has deposit 100 (transaction 1), withdrawal 150 (2) and deposit 80 (3), so its balances are 100, -50, 30. Account B has deposit 60 (4) and withdrawal 60 (5), so 60, 0. The result is one row: A, 2. Checking only the final balance would miss A, because it ends at 30."
+    }
+  ]
+}

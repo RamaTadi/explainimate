@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "reliable-fanout",
+      "prompt": "An \"order placed\" event must reach billing, inventory and analytics, and inventory is sometimes down for an hour. Design the messaging with SNS and SQS and explain why it is better than subscribing the three services to SNS directly.",
+      "answer": "Use the SNS + SQS fan-out pattern. The order service publishes each event once to an SNS topic such as order-placed. Create one SQS queue per consumer (billing-queue, inventory-queue, analytics-queue), give each queue an access policy that allows the topic to send to it, and subscribe each queue to the topic. SNS delivers a copy of every event into every queue, and each service polls only its own queue. If the services were subscribed to SNS directly (for example as HTTP endpoints), SNS would push and not store: while inventory was down SNS would retry for a while and then drop its copies. With a queue in front, inventory's copies simply wait in inventory-queue until it recovers, and billing and analytics are unaffected. Each consumer also retries independently, because a failed message reappears only in its own queue after the visibility timeout, and each queue can have its own dead-letter queue; each consumer can scale and run at its own speed; and adding a new consumer such as fraud-check only means subscribing a new queue, without touching the publisher. Filter policies can limit which events reach each queue. Costs: more queues to monitor, and delivery is at least once, so each consumer should be idempotent; use FIFO topics and queues if a consumer needs strict ordering."
+    }
+  ]
+}

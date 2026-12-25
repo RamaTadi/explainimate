@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.first-last-value",
+  "questions": [
+    {
+      "id": "sql.first-last-value.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which rows do `FIRST_VALUE` and `LAST_VALUE` read their answer from?",
+      "options": [
+        "The first and last rows stored in the whole table",
+        "The first and last rows of the current row's frame",
+        "The rows just before and just after the current row",
+        "The rows with the smallest and largest value of `x`"
+      ],
+      "answer": 1,
+      "explanation": "A frame is the slice of the partition that a window function uses for the current row. `FIRST_VALUE` reads that slice's first row and `LAST_VALUE` its last. So what counts as \"last\" depends on where the frame ends.",
+      "wrongNotes": [
+        "Storage order plays no part; the `OVER` clause decides which rows are used and in what order.",
+        "",
+        "Reading a direct neighbour is the job of `LAG` and `LEAD`.",
+        "They go by position in the `ORDER BY` order, while `MIN` and `MAX` go by the size of the value."
+      ],
+      "takeaway": "First and last of what? Of the frame, always the frame."
+    },
+    {
+      "id": "sql.first-last-value.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Sales has Fay 5000, Cy 4000 and Ana 3000. What does `LAST_VALUE(name) OVER (ORDER BY salary DESC)` return on Cy's row?",
+      "options": [
+        "Ana",
+        "Fay",
+        "NULL",
+        "Cy"
+      ],
+      "answer": 3,
+      "explanation": "With `ORDER BY` and no frame clause, the frame runs from the first row to the current row. On Cy's row it holds Fay and Cy, so the last one is Cy. Every row sees itself as the last.",
+      "wrongNotes": [
+        "Ana is last in the whole list, but the default frame stops at the current row and has not reached her.",
+        "Fay is the first row of the frame, which is what `FIRST_VALUE` would return.",
+        "NULL would suggest an empty frame, but the frame always includes the current row here.",
+        ""
+      ],
+      "takeaway": "By default the window only looks back, so the \"last\" row it sees is you."
+    },
+    {
+      "id": "sql.first-last-value.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want each employee's row to show the lowest earner in their department. Which expression does this correctly?",
+      "options": [
+        "`LAST_VALUE(name) OVER (PARTITION BY dept ORDER BY salary DESC)`",
+        "`FIRST_VALUE(name) OVER (PARTITION BY dept ORDER BY salary DESC)`",
+        "`FIRST_VALUE(name) OVER (PARTITION BY dept ORDER BY salary ASC)`",
+        "`FIRST_VALUE(name) OVER (ORDER BY salary ASC)`"
+      ],
+      "answer": 2,
+      "explanation": "Sorting ascending puts the lowest earner first in each department. The first row is always inside the default frame, so every row can see it. No frame clause is needed.",
+      "wrongNotes": [
+        "It reads naturally, but the default frame ends at the current row, so each row returns its own name.",
+        "With the highest salary sorted first, this returns the top earner instead.",
+        "",
+        "Without `PARTITION BY`, it finds the lowest earner in the whole company, not per department."
+      ],
+      "takeaway": "Need the last one? Flip the sort and take the first."
+    },
+    {
+      "id": "sql.first-last-value.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Under the default frame, why does `FIRST_VALUE` give the expected answer when `LAST_VALUE` does not?",
+      "options": [
+        "The frame always starts at the partition's first row, but its end moves",
+        "`FIRST_VALUE` ignores the frame and reads the whole partition instead",
+        "`LAST_VALUE` sorts its rows in the opposite order to the `ORDER BY`",
+        "`LAST_VALUE` works only when no `PARTITION BY` is written in `OVER`"
+      ],
+      "answer": 0,
+      "explanation": "The default frame runs from the first row of the partition to the current row. The start never moves, so `FIRST_VALUE` is right on every row. The end moves along with the current row, so `LAST_VALUE` keeps changing until the frame is extended with `UNBOUNDED FOLLOWING`.",
+      "wrongNotes": [
+        "",
+        "Both functions read from the frame; `FIRST_VALUE` only looks immune because the frame's start is fixed.",
+        "Both functions use the same order; the difference is which end of the frame they read.",
+        "Partitioning is not the cause; the frame stops at the current row with or without it."
+      ],
+      "takeaway": "The default frame has a fixed start and a moving end: trust FIRST, extend for LAST."
+    }
+  ]
+}

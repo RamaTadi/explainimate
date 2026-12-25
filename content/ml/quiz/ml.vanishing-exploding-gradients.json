@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.vanishing-exploding-gradients",
+  "questions": [
+    {
+      "id": "ml.vanishing-exploding-gradients.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why can gradients become tiny in the first layers of a deep network?",
+      "options": [
+        "Backpropagation subtracts a fixed amount per layer, so little is left at the start",
+        "Backpropagation starts at the first layer, so its gradient is computed too early",
+        "Backpropagation multiplies by one factor per layer, and factors below 1 compound",
+        "Backpropagation skips the first layers whenever a network has too many of them"
+      ],
+      "answer": 2,
+      "explanation": "The gradient travels from the loss back to the first layers. At each layer it is multiplied by that layer's local slope, roughly its weight times its activation's slope. Multiply by a number below 1 many times and almost nothing remains.",
+      "wrongNotes": [
+        "The gradient is multiplied, not reduced by a fixed amount, which is why it shrinks so fast.",
+        "It runs the other way: it starts at the loss and reaches the first layers last.",
+        "",
+        "Every layer gets a gradient; for the first ones it may just be too small to matter."
+      ],
+      "takeaway": "Many small factors multiplied together make a whisper by the first layer."
+    },
+    {
+      "id": "ml.vanishing-exploding-gradients.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In a 10-layer network, each layer multiplies the gradient by about 2 on the way back. What will you most likely see in training?",
+      "options": [
+        "Huge updates and an unstable loss that may become NaN",
+        "Tiny updates and early layers that barely learn",
+        "Steady updates, as each layer only doubles the gradient",
+        "Huge updates that simply make training finish sooner"
+      ],
+      "answer": 0,
+      "explanation": "Ten doublings give 2 multiplied by itself ten times, about 1,000. The first layers therefore receive an enormous gradient and take enormous steps. The loss jumps around and the numbers can overflow to NaN, meaning not a number. This is an exploding gradient.",
+      "wrongNotes": [
+        "",
+        "That is vanishing, which needs factors below 1, not above it.",
+        "Doubling sounds mild, but ten doublings multiply the gradient by about 1,000.",
+        "Oversized steps overshoot good weights, so the loss jumps around instead of settling."
+      ],
+      "takeaway": "Above 1 explodes, below 1 vanishes, near 1 stays healthy."
+    },
+    {
+      "id": "ml.vanishing-exploding-gradients.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why does swapping sigmoid for ReLU help against vanishing gradients?",
+      "options": [
+        "ReLU's output stays between 0 and 1, while sigmoid's has no upper limit",
+        "ReLU caps the gradient's size, while sigmoid lets it grow freely",
+        "ReLU needs no backpropagation, while sigmoid has to use it",
+        "ReLU's slope is 1 for positive inputs, while sigmoid's is at most 0.25"
+      ],
+      "answer": 3,
+      "explanation": "Each layer multiplies the gradient by its activation's slope. With sigmoid that slope is a quarter at best, so ten layers leave about a millionth. An active ReLU has slope 1, and multiplying by 1 shrinks nothing.",
+      "wrongNotes": [
+        "This is reversed: sigmoid squashes into 0 to 1, and ReLU has no upper limit.",
+        "Capping is gradient clipping, and it helps with exploding rather than vanishing.",
+        "Both networks are trained with backpropagation; what changes is the factor each layer adds.",
+        ""
+      ],
+      "takeaway": "Sigmoid taxes the gradient at every layer; an active ReLU lets it through untouched."
+    },
+    {
+      "id": "ml.vanishing-exploding-gradients.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You print the gradient size per layer, from output to input: `0.2`, `0.01`, `0.0005`, `0.00002`. Which change addresses the cause?",
+      "options": [
+        "Add gradient clipping, so the gradient's size is capped",
+        "Add skip connections, so the gradient has a path with factor 1",
+        "Add more sigmoid layers, so the gradient has more to act on",
+        "Add much smaller weights, so each update is more careful"
+      ],
+      "answer": 1,
+      "explanation": "The gradient falls by a factor of about 20 at each layer, which is vanishing. Skip connections let it bypass layers along a path that multiplies by 1, so a useful signal reaches the early layers. Clipping is the fix for the opposite problem.",
+      "wrongNotes": [
+        "Clipping limits gradients that are too big, but these are far too small.",
+        "",
+        "Each extra sigmoid layer multiplies by another 0.25 or less, making it worse.",
+        "Smaller weights lower every layer's factor, so the gradient would shrink even faster."
+      ],
+      "takeaway": "Shrinking toward the input? Give the gradient a shortcut, not a cap."
+    }
+  ]
+}

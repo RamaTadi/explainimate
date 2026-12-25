@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "paged-kv-cache",
+      "prompt": "Why does a simple LLM server waste much of its KV-cache memory, and how does a paged KV cache (PagedAttention) fix it? What does that buy you?",
+      "answer": "Each request's KV cache grows by one entry per generated token, and the final length is unknown in advance. A simple server reserves one contiguous region per request, sized for the maximum possible length. Most answers are much shorter, so most of each reservation is reserved but never used; and as requests of different sizes finish, they leave holes, so a new request may not fit in any single hole even when plenty of memory is free in total (fragmentation). A paged KV cache splits the memory into small fixed-size blocks (each holding the keys and values of a fixed number of tokens, e.g. 16). A request is given a new block only when its current block is full, the blocks can be anywhere in memory, and a per-request block table maps the request's 1st, 2nd, 3rd... block to physical blocks; attention reads the keys and values through that table. Waste is limited to the unfilled part of each request's last block, under one block per request, and any free block can serve any request, so fragmentation disappears. Many more requests fit in GPU memory at once, which allows bigger batches and higher throughput. Requests sharing the same prompt prefix can also point at the same blocks instead of storing copies."
+    }
+  ]
+}

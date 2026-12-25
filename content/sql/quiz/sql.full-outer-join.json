@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.full-outer-join",
+  "questions": [
+    {
+      "id": "sql.full-outer-join.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`customers` and `orders` have 4 matching pairs. One customer has no order, and one order has no customer. How many rows does a `FULL OUTER JOIN` return?",
+      "options": [
+        "4",
+        "6",
+        "5",
+        "8"
+      ],
+      "answer": 1,
+      "explanation": "The join returns the matched pairs, then adds each unmatched row from either side once. That is 4 + 1 + 1 = 6. The added rows have NULL in the columns of the table where no partner was found.",
+      "wrongNotes": [
+        "This counts only the matched pairs, which is what an `INNER JOIN` returns.",
+        "",
+        "This keeps the loner from one side only, as a `LEFT` or `RIGHT JOIN` would.",
+        "This counts matched rows once per table, but a matched pair becomes a single combined row."
+      ],
+      "takeaway": "Full outer = pairs + left loners + right loners."
+    },
+    {
+      "id": "sql.full-outer-join.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You `FULL OUTER JOIN` yesterday's customer list (left) to today's list (right) on the customer id. What does a row with NULL in all of the left columns mean?",
+      "options": [
+        "The customer was removed today",
+        "The customer is in both lists but changed",
+        "The customer has missing data in both lists",
+        "The customer is new today"
+      ],
+      "answer": 3,
+      "explanation": "NULL fills the side where no matching row was found. The left side is yesterday, so yesterday had no such customer. The row therefore exists only in today's list.",
+      "wrongNotes": [
+        "A removed customer exists only yesterday, so the right columns would be NULL.",
+        "A customer in both lists matches on id, so both sides are filled in.",
+        "These NULLs are added by the join because no partner row exists, not because data is missing.",
+        ""
+      ],
+      "takeaway": "In a full outer join, the side full of NULLs is the list the row is missing from."
+    },
+    {
+      "id": "sql.full-outer-join.mcq3",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "You need all customers, even those without orders, and all orders, even those without a customer. Which join does this?",
+      "options": [
+        "`LEFT JOIN` from `customers`",
+        "`INNER JOIN`",
+        "`FULL OUTER JOIN`",
+        "`RIGHT JOIN` from `customers` to `orders`"
+      ],
+      "answer": 2,
+      "explanation": "A `LEFT JOIN` protects only the left table's rows and a `RIGHT JOIN` only the right table's. A `FULL OUTER JOIN` protects both, so no row is lost from either table.",
+      "wrongNotes": [
+        "It keeps every customer but drops an order that has no customer.",
+        "It keeps only matched pairs, so the loners on both sides vanish.",
+        "",
+        "It keeps every order but drops the customers without one."
+      ],
+      "takeaway": "LEFT protects one side, RIGHT the other, FULL protects both."
+    },
+    {
+      "id": "sql.full-outer-join.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Order 105 has `customer_id` NULL. In a `FULL OUTER JOIN` on `o.customer_id = c.id`, why does it appear with NULL customer columns?",
+      "options": [
+        "Comparing NULL with any id is never true, so it is an unmatched row",
+        "NULL equals every id, so the join cannot settle on one customer",
+        "It matched a customer whose own `id` column is also NULL",
+        "The join turned its `customer_id` to NULL because no match was found"
+      ],
+      "answer": 0,
+      "explanation": "NULL means \"no value\", so testing it against any id is never true and order 105 pairs with no one. A full outer join still keeps unmatched rows from both sides. It has no customer to show, so those columns are filled with NULL.",
+      "wrongNotes": [
+        "",
+        "NULL does not act as a wildcard; no comparison with it comes out true.",
+        "Even two NULLs are not equal in an `ON` test, so they would not match.",
+        "The stored value was already NULL; the join fills in the other table's columns."
+      ],
+      "takeaway": "NULL never finds a partner, but a full outer join still lets it into the room."
+    }
+  ]
+}

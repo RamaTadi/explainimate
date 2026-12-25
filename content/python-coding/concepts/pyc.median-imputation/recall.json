@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the table has a `category` column, and toys cost far less than tech. How do you fill each gap with the median of **its own category**?",
+      "answer": "Compute one median per category and line it up with every row, then fill:\n\n```python\nimport pandas as pd\n\ndf = pd.DataFrame({\n    \"category\": [\"toy\", \"toy\", \"toy\", \"tech\", \"tech\", \"tech\"],\n    \"price\": [10, None, 20, 300, 500, None],\n})\nmedians = df.groupby(\"category\")[\"price\"].transform(\"median\")\ndf[\"price\"] = df[\"price\"].fillna(medians)\nprint(df[\"price\"].tolist())\n# [10.0, 15.0, 20.0, 300.0, 500.0, 400.0]\n```\n\n`transform` returns one value **per row** instead of one per group, so `fillna` can match them up. The toy gap gets 15 and the tech gap gets 400. If a category has no known price at all, its median is missing too, so finish with a second `fillna` that uses the overall median."
+    }
+  ]
+}

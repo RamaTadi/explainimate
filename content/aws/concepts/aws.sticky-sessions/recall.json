@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-avoid-sticky",
+      "prompt": "What are sticky sessions on a load balancer, why do people turn them on, and why are they usually avoided in a scalable design?",
+      "answer": "Sticky sessions (session affinity) make the load balancer send all requests from one user to the same server. On an Application Load Balancer this is done with a cookie: the balancer adds a cookie to its first response naming the chosen target, the browser sends that cookie back on every request, and the balancer routes the request to the same target for as long as the cookie is valid. People turn it on because the app keeps each user's session, such as their login or shopping cart, in the memory of one server; without stickiness the next request may land on a server that has never seen the user, and the cart looks empty. The problems: if that server fails, is replaced, or is removed when the group scales in, every session it held is lost and those users are logged out or lose their carts; and load becomes uneven, because users stay pinned to the old servers while newly added servers receive only new users, so scaling out does not relieve the busy ones quickly. The better design is to make the servers stateless: store sessions in a shared store such as ElastiCache (Redis) or DynamoDB, or in a signed token on the client, so any server can serve any request, failures lose nothing, and the load balancer can spread traffic freely. Stickiness is acceptable as a stop-gap for a legacy app, or for a short duration where a warm local cache helps."
+    }
+  ]
+}

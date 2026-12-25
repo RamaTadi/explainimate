@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-queue-not-list",
+      "prompt": "Describe the producer-consumer pattern with `queue.Queue`, and explain why a plain list shared between threads is not safe for it.",
+      "answer": "In the **producer-consumer** pattern, producer threads create work and consumer threads do it, and a `queue.Queue` sits between them. Producers call `q.put(item)`; consumers call `q.get()`. The queue is first-in, first-out and does its own locking, so each item goes to exactly one consumer and none is lost or taken twice. `get()` on an empty queue **waits** until an item arrives, so consumers sleep instead of checking in a loop. With `Queue(maxsize=n)`, `put()` waits while the queue is full, so a fast producer slows down to the consumers' pace. A plain list is not safe: `if items: items.pop(0)` is a check followed by an action, and two consumers can both see one item and both try to pop it, so the second fails. You would need your own lock and your own waiting logic, which the queue already provides. To stop consumers, put a sentinel such as `None` for each one."
+    }
+  ]
+}

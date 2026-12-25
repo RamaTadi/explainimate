@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "archive-deleted-rows",
+      "prompt": "Follow-up: the older rows must not be lost. Move them into a table `users_archive` with the same columns, and delete them from `users`. How can PostgreSQL do both in one statement, and why is that safer than two?",
+      "answer": "`DELETE ... RETURNING *` gives back the rows it deletes. Put it in a second CTE and insert those rows:\n\n```sql\nWITH numbered AS (\n  SELECT id, ROW_NUMBER() OVER (\n      PARTITION BY email\n      ORDER BY updated_at DESC, id DESC) AS rn\n  FROM users\n), removed AS (\n  DELETE FROM users\n  WHERE id IN (SELECT id FROM numbered WHERE rn > 1)\n  RETURNING *\n)\nINSERT INTO users_archive\nSELECT * FROM removed;\n```\n\nThree rows move: ids 2, 3 and 6.\n\nOne statement either works completely or changes nothing. With two separate statements, the second could fail, or new rows could arrive in between, so the copied rows and the deleted rows might differ. In a database without this feature, put `INSERT ... SELECT` and `DELETE` into one transaction."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "running-total",
+      "prompt": "orders by date: 101 30.00, 102 12.50, 103 8.00, 104 45.00. Write a running total query and give its results. What changes when you remove ORDER BY from OVER, and what happens if two orders share the same date?",
+      "answer": "SELECT id, ordered_on, amount, SUM(amount) OVER (ORDER BY ordered_on) AS running_total FROM orders; gives 30.00, 42.50, 50.50, 95.50. ORDER BY inside OVER makes the frame run from the first row up to the current row, so each row sums itself and everything before it. Without ORDER BY (OVER ()), the window is all rows and every row gets 95.50. PARTITION BY customer_id would restart the total for each customer. Rows that tie on the ORDER BY value are peers and share a frame end, so two orders on the same date both get the total including both; add a tiebreaker such as ORDER BY ordered_on, id to get one step per row."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-map-plus-dll",
+      "prompt": "Design an LRU cache with O(1) get and put. Why do you need both a hash map and a doubly linked list?",
+      "answer": "Keep a doubly linked list of nodes in order of use: the front is the most recently used key, the back (just before a tail sentinel) is the least recently used. Keep a hash map from key to that key's node. get(key): look the node up in the map in O(1); if it is missing return -1; otherwise unlink it from its place and re-insert it at the front, then return its value. put(key, value): if the key exists, update it and move it to the front; if not and the cache is full, remove the node before the tail and delete its key from the map, then add the new node at the front and to the map. The hash map alone cannot tell you which key is oldest without scanning (O(n)); the list alone cannot find a key without walking it (O(n)). Together each does what the other cannot. The list must be doubly linked because unlinking a node from the middle needs its previous node: with prev pointers that is O(1), with only next pointers you would walk from the head. Head and tail sentinel (dummy) nodes remove the empty-list special cases. Both operations are O(1) time; space is O(capacity)."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.adaptive-bitrate-streaming",
+  "questions": [
+    {
+      "id": "sd.adaptive-bitrate-streaming.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A player just downloaded a segment at a measured 2 Mbps. The available versions need 4.5, 2.5, 1.2 and 0.5 Mbps. Which version should it request next?",
+      "options": [
+        "The 4.5 Mbps version",
+        "The 1.2 Mbps version",
+        "The 0.5 Mbps version",
+        "The 2.5 Mbps version"
+      ],
+      "answer": 1,
+      "explanation": "The player picks the highest version whose bitrate fits under the speed it just measured, with a safety margin. 2.5 Mbps does not fit under 2, and 1.2 does. That gives the best picture that can still download faster than it plays.",
+      "wrongNotes": [
+        "Picking the best quality regardless of speed is what causes freezing on slow networks.",
+        "",
+        "This is safe but needlessly blurry, since the network can sustain a better version.",
+        "It is closest to the measured speed but above it, so each segment would arrive slower than it plays."
+      ],
+      "takeaway": "Pick the best quality that fits under the speed you just measured."
+    },
+    {
+      "id": "sd.adaptive-bitrate-streaming.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "In adaptive bitrate streaming, who decides which quality the next segment will have?",
+      "options": [
+        "The upload job, once for the whole video",
+        "The origin server, from the number of viewers online",
+        "The CDN edge, from how busy that edge server is",
+        "The player, from its own measured download speed"
+      ],
+      "answer": 3,
+      "explanation": "Each player times its own downloads, so it knows what its own network can sustain right now. It then asks for the matching segment by address. This keeps the server simple: it serves static files, which cache well on a CDN.",
+      "wrongNotes": [
+        "The upload job prepares all the versions, but the choice between them is made during playback.",
+        "The server only serves files; it does not know how fast each viewer's network is.",
+        "An edge just returns the file it is asked for and does not choose the quality.",
+        ""
+      ],
+      "takeaway": "Smart player, simple server: quality is chosen at the viewer's end."
+    },
+    {
+      "id": "sd.adaptive-bitrate-streaming.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team encodes a video at four qualities, but cuts each version into segments at different moments. What goes wrong?",
+      "options": [
+        "The picture jumps when the player switches quality",
+        "The manifest can no longer list more than one quality",
+        "The CDN can no longer cache the segment files",
+        "The player can no longer measure its download speed"
+      ],
+      "answer": 0,
+      "explanation": "Switching quality means playing segment 5 from one version and segment 6 from another. This is seamless only if segment 5 ends at the same moment in every version. If the cuts differ, part of the video is skipped or shown twice.",
+      "wrongNotes": [
+        "",
+        "A manifest can still list every address; the trouble is that the segments do not line up in time.",
+        "Segments are still static files, so caching works the same as before.",
+        "Speed is measured from any download, wherever the cut points are."
+      ],
+      "takeaway": "Cut every version at the same moments, and any boundary is a safe place to switch."
+    }
+  ]
+}

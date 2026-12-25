@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.tcp-reliability",
+  "questions": [
+    {
+      "id": "cs.tcp-reliability.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Segments 1 to 5 are sent and only segment 3 is lost. What does the application receive before segment 3 is resent?",
+      "options": [
+        "Segments 1, 2, 4 and 5",
+        "Only segments 1 and 2",
+        "Segments 1, 2, 4 and 5, with 3 added at the end",
+        "Nothing, until all five have arrived"
+      ],
+      "answer": 1,
+      "explanation": "The receiver sees a gap at 3, thanks to the sequence numbers. It keeps 4 and 5 in its buffer but does not hand them over. Once 3 arrives, the application gets 3, 4 and 5 in order.",
+      "wrongNotes": [
+        "Handing over data with a gap is what UDP does; TCP keeps later data back.",
+        "",
+        "TCP delivers in order, so 3 must come before 4.",
+        "Segments 1 and 2 are complete and in order, so there is no reason to hold them."
+      ],
+      "takeaway": "TCP never shows the application a gap; it makes later data wait."
+    },
+    {
+      "id": "cs.tcp-reliability.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "A receiver has segments 1, 2, 4 and 5. Which ACK does it send?",
+      "options": [
+        "ACK 5, the last segment it received",
+        "ACK 2, the last segment it got in order",
+        "ACK 3, the next segment it expects",
+        "ACK 6, the segment after the highest one"
+      ],
+      "answer": 2,
+      "explanation": "An ACK carries the number of the next segment expected, and it means \"I have everything before this\". With 3 missing, the receiver can only honestly say ACK 3. It repeats that for each later segment, and those repeats alert the sender.",
+      "wrongNotes": [
+        "That would claim that everything up to there had arrived and would hide the gap at 3.",
+        "The number names what is expected next, not what was received last.",
+        "",
+        "ACK 6 would say that 1 to 5 are all in, so 3 would never be resent."
+      ],
+      "takeaway": "ACK n means \"I have everything before n; send me n\"."
+    },
+    {
+      "id": "cs.tcp-reliability.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "What does fast retransmit let a TCP sender do that the timer alone does not?",
+      "options": [
+        "Resend a missing segment before its timer runs out",
+        "Resend all segments each time one of them is lost",
+        "Send new data without waiting for any ACK at all",
+        "Skip a lost segment so that the later ones are delivered"
+      ],
+      "answer": 0,
+      "explanation": "Several repeated ACKs for the same number show that later segments are arriving while one is missing. That is strong evidence of a loss. So the sender resends at once, without sitting out the rest of the timer.",
+      "wrongNotes": [
+        "",
+        "The repeated ACKs point at one missing segment, and that is the one resent.",
+        "The sender still tracks ACKs; in fact the repeated ACKs are its trigger.",
+        "TCP never skips data; the segment is sent again, only sooner."
+      ],
+      "takeaway": "Three people asking for the same page? Resend it now, don't wait for the alarm."
+    },
+    {
+      "id": "cs.tcp-reliability.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A segment arrives with some of its bits damaged. How does TCP deal with it?",
+      "options": [
+        "The checksum repairs the bits, so nothing is resent",
+        "The segment is delivered, and the application must check it",
+        "The receiver asks for all segments from the start again",
+        "The checksum fails, it is dropped, and it is later resent"
+      ],
+      "answer": 3,
+      "explanation": "Each segment carries a checksum, a small value computed from its contents. If it does not match, the receiver drops the segment and sends no ACK that covers it. To the sender it looks exactly like a lost segment, so it is retransmitted.",
+      "wrongNotes": [
+        "A checksum can show that something is wrong, but it cannot restore the data.",
+        "TCP checks it first and does not hand over data that fails.",
+        "Only the missing piece is needed, as everything before it is already safe.",
+        ""
+      ],
+      "takeaway": "TCP treats damaged as lost: drop it and send it again."
+    }
+  ]
+}

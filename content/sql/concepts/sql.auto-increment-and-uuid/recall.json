@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "auto-increment-vs-uuid",
+      "prompt": "Compare an auto-increment id with a UUID as a primary key. What hands out each value, why can auto-increment ids have gaps, and when would you pick a UUID?",
+      "answer": "An auto-increment id (in PostgreSQL an identity column, `GENERATED ALWAYS AS IDENTITY`) gets its value from a sequence: a counter stored in the database that hands out the next number and never goes back. If an insert fails or is cancelled, its number is already used, so the next row skips it and ids have gaps; that is normal. Auto-increment ids are small, readable and ordered, so new rows land at the end of the primary key's index (the sorted list of keys the database keeps to find rows fast). But they are guessable (after 5 comes 6) and only one database can hand them out. A UUID is a 128-bit identifier such as `6dce0490-d641-444a-be07-1830f46a82c0`, random enough that two never collide in practice, so the app, another server or an offline phone can create it without asking the database, and nobody can guess the next one. The costs: it is larger and unreadable, and random values land scattered through the index, which makes inserts slower; time-ordered UUIDs reduce that. Default to auto-increment; pick UUIDs when ids are created in many places or must not be guessable."
+    }
+  ]
+}

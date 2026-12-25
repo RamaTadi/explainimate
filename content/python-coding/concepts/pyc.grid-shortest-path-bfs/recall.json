@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: return the **path itself**, not only its length.",
+      "answer": "Remember for each cell **which cell you came from**. Then walk back from the goal to the start and reverse the list:\n\n```python\nfrom collections import deque\n\ndef neighbours(grid, cell):\n    r, c = cell\n    for nr, nc in [(r+1, c), (r-1, c), (r, c+1), (r, c-1)]:\n        if (0 <= nr < len(grid) and 0 <= nc < len(grid[0])\n                and grid[nr][nc] == 0):\n            yield nr, nc\n\ndef path(grid, start, goal):\n    came_from = {start: None}\n    queue = deque([start])\n    while queue:\n        cell = queue.popleft()\n        if cell == goal:\n            break\n        for nxt in neighbours(grid, cell):\n            if nxt not in came_from:\n                came_from[nxt] = cell\n                queue.append(nxt)\n    if goal not in came_from:\n        return []\n    steps, cell = [], goal\n    while cell is not None:\n        steps.append(cell)\n        cell = came_from[cell]\n    return steps[::-1]\n\ngrid = [[0, 0, 0],\n        [0, 1, 0],\n        [0, 1, 0]]\nprint(path(grid, (2, 0), (0, 2)))\n# [(2, 0), (1, 0), (0, 0), (0, 1), (0, 2)]\n```\n\n`came_from` replaces `dist`: it marks reached cells and records the route at the same time. The number of steps is `len(path) - 1`. The cost stays O(rows × columns)."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.l4-vs-l7-load-balancing",
+  "questions": [
+    {
+      "id": "sd.l4-vs-l7-load-balancing.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You want `/api` requests to go to one group of servers and `/images` requests to another. Which load balancer can do this?",
+      "options": [
+        "Layer 7, because it reads the URL in the HTTP request",
+        "Layer 4, because `/api` and `/images` use separate ports",
+        "Layer 4, because it sees each packet that goes past it",
+        "Either one, because both of them choose between servers"
+      ],
+      "answer": 0,
+      "explanation": "The path is part of the HTTP message, which is layer 7. A layer 7 balancer opens and reads the request, so it can choose by path, host, header or cookie. A layer 4 balancer sees only addresses and ports.",
+      "wrongNotes": [
+        "",
+        "Both paths normally arrive on the same HTTPS port, so they look identical at layer 4.",
+        "It forwards the bytes without reading them, so it never learns the path.",
+        "Both do choose, but only one has the information needed for this choice."
+      ],
+      "takeaway": "Layer 4 reads the envelope; layer 7 reads the letter."
+    },
+    {
+      "id": "sd.l4-vs-l7-load-balancing.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why does a layer 7 load balancer do more work per request than a layer 4 one?",
+      "options": [
+        "It must check the user's password before routing it",
+        "It must send each request to all servers and pick one reply",
+        "It must decrypt and parse each request before routing it",
+        "It must wait for the whole connection to close first"
+      ],
+      "answer": 2,
+      "explanation": "To read an HTTPS request, it has to end the client's connection, decrypt the data and parse the HTTP. It then opens its own connection to the chosen server. A layer 4 balancer picks a server for the connection and just forwards bytes.",
+      "wrongNotes": [
+        "Checking logins isn't needed for routing; the cost comes from decrypting and reading the request.",
+        "It chooses a single server for each request, just like a layer 4 balancer.",
+        "",
+        "It routes each request as it arrives; it doesn't wait for the connection to end."
+      ],
+      "takeaway": "To route by content, you must first open and read it."
+    },
+    {
+      "id": "sd.l4-vs-l7-load-balancing.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A game uses its own protocol over TCP, not HTTP, with a huge number of connections. Any server can handle any player. Which balancer fits?",
+      "options": [
+        "Layer 7: it reads every message, so any protocol works",
+        "Layer 4: it needs only addresses and ports, so any TCP works",
+        "Layer 7: it is the newer kind, so it is faster as well",
+        "Neither: load balancers work only with web traffic"
+      ],
+      "answer": 1,
+      "explanation": "A layer 4 balancer never looks at the message, so it doesn't matter that it isn't HTTP. It does little work per connection, which suits huge numbers of them. And since any server will do, routing by content isn't needed.",
+      "wrongNotes": [
+        "It understands specific application protocols such as HTTP, so a private game protocol means nothing to it.",
+        "",
+        "It is more capable but does more work per request, so it isn't the faster one.",
+        "Layer 4 balancing works for any TCP traffic, including databases and games."
+      ],
+      "takeaway": "Not HTTP, or just need raw speed? Go layer 4."
+    }
+  ]
+}

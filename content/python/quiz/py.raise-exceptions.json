@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.raise-exceptions",
+  "questions": [
+    {
+      "id": "py.raise-exceptions.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What happens?\n```python\ndef set_age(age):\n    if age < 0:\n        raise ValueError(\"negative age\")\n    print(\"saved\")\n\nset_age(-3)\n```",
+      "options": [
+        "The program stops with a `ValueError`; `saved` isn't printed",
+        "It shows the error message, then goes on and prints `saved`",
+        "`set_age` quietly returns the `ValueError` object to the caller",
+        "It prints `saved`, as nobody caught the error that was raised"
+      ],
+      "answer": 0,
+      "explanation": "`raise` creates the exception and throws it, which ends the function at that line. Nothing here catches it, so it travels up from the call and stops the program with a traceback.",
+      "wrongNotes": [
+        "",
+        "`raise` is not a kind of `print`; the function stops, so the later line never runs.",
+        "The exception is thrown, not returned; a caller cannot miss it by ignoring the result.",
+        "An uncaught error stops the program; it is never simply ignored."
+      ],
+      "takeaway": "`raise` is an emergency exit: nothing after it in the function runs."
+    },
+    {
+      "id": "py.raise-exceptions.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Inside an `except ValueError:` block you want to print a note and let the very same error carry on to the caller. What do you write after the `print`?",
+      "options": [
+        "`return ValueError`",
+        "`raise ValueError()`",
+        "`raise`",
+        "Nothing, as errors carry on after `except`"
+      ],
+      "answer": 2,
+      "explanation": "Inside `except`, a bare `raise` throws the current exception again, unchanged. The caller sees the original error with its original message, as if you had only looked at it on its way past.",
+      "wrongNotes": [
+        "This hands back the class as an ordinary value, so the caller sees no error at all.",
+        "This creates a new exception without the original message, not the same one.",
+        "",
+        "Once an `except` block finishes, the error counts as handled and goes no further."
+      ],
+      "takeaway": "A bare `raise` means: seen it, now carry on."
+    },
+    {
+      "id": "py.raise-exceptions.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "`int(text)` fails deep inside your settings loader, and the message does not say which setting is bad. What helps both the caller and whoever debugs it?",
+      "options": [
+        "`print(\"bad port\")` and carry on",
+        "`raise RuntimeError(\"bad port\") from e`",
+        "A bare `raise` with nothing after it",
+        "`return None` in place of the port"
+      ],
+      "answer": 1,
+      "explanation": "The new exception tells the caller, in clear words, what went wrong. `from e` links the original as its cause, so the traceback shows both errors and the real reason is not lost.",
+      "wrongNotes": [
+        "The caller never learns that loading failed and may go on with a missing value.",
+        "",
+        "This keeps the real reason, but the message still does not say which setting is wrong.",
+        "This hides the failure, and a confusing error may appear much later, far from the cause."
+      ],
+      "takeaway": "`from e`: a clearer headline with the original story attached."
+    },
+    {
+      "id": "py.raise-exceptions.mcq4",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A function gets an `age` that is a number, as expected, but it is negative. Which built-in exception fits best?",
+      "options": [
+        "`TypeError`",
+        "`NameError`",
+        "`ZeroDivisionError`",
+        "`ValueError`"
+      ],
+      "answer": 3,
+      "explanation": "`ValueError` means the right kind of object with an unacceptable value, which is exactly a negative age. Choosing the fitting type lets a caller catch just this problem.",
+      "wrongNotes": [
+        "That is for the wrong kind of object, such as a list where a number is needed.",
+        "That appears when code uses a name that does not exist.",
+        "That is about dividing by zero, which does not happen here.",
+        ""
+      ],
+      "takeaway": "Right type, bad value: `ValueError`. Wrong type: `TypeError`."
+    }
+  ]
+}

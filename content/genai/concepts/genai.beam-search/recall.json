@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "beam-search-how-and-why-not",
+      "prompt": "How does beam search work, how is it different from greedy decoding, and why do chat models rarely use it?",
+      "answer": "Greedy decoding commits to the single most likely token at each step, so it can miss a better sentence that starts with a slightly less likely token. Beam search keeps k candidates instead (k is the beam width). At each step it extends every partial sentence in the beam with its likely next tokens, scores each extension by the probability of the whole sentence so far (the product of its token probabilities; in practice the sum of log probabilities, often divided by length so short outputs are not unfairly favoured), and keeps only the top k. When the candidates finish, it returns the highest-scoring one. Example: greedy picks 'The cat' (0.5) then 'is' (0.4) for 0.20 overall, while beam search with k = 2 also keeps 'The dog' (0.4), whose continuation 'barked' (0.9) gives 0.36, a more probable sentence. It suits tasks with one best output, such as translation or speech-to-text. Chat models rarely use it because it costs about k times the computation per step, its output is the single most probable text, which for open-ended writing tends to be generic and repetitive, and it gives the same answer every time; sampling with temperature or top-p reads more naturally."
+    }
+  ]
+}

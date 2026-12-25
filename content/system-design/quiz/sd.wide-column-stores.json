@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.wide-column-stores",
+  "questions": [
+    {
+      "id": "sd.wide-column-stores.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Which workload fits a wide-column store best?",
+      "options": [
+        "A small shop, with reports that join many tables",
+        "Bank transfers that change several rows together",
+        "Data that analysts explore with new questions daily",
+        "Millions of chat messages, always read by chat id"
+      ],
+      "answer": 3,
+      "explanation": "Writes are cheap appends spread over many machines, so huge volumes are fine. Reads that start from the row key, here the chat id, go to one node and read a sorted slice. Both match how the store is built.",
+      "wrongNotes": [
+        "Joins across tables are what these stores avoid; a relational database fits better.",
+        "This needs transactions over many rows, which is a weak point of these stores.",
+        "Unplanned questions often lack the row key, and then every node has to scan.",
+        ""
+      ],
+      "takeaway": "Huge writes, read by a known key: think wide-column."
+    },
+    {
+      "id": "sd.wide-column-stores.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Messages are stored with the chat id as the row key. What happens when you ask for all messages sent by alice, in any chat?",
+      "options": [
+        "One node is asked, as alice is hashed to find it",
+        "Every node has to scan all of its rows",
+        "One node is asked, as it keeps all of alice's messages",
+        "The store joins the chats with a table of its users"
+      ],
+      "answer": 1,
+      "explanation": "The store hashes the row key to find the node that owns a row. This question contains no chat id, so there is nothing to hash and any row might hold a message from alice. The whole cluster has to be searched.",
+      "wrongNotes": [
+        "Rows were placed by chat id, so hashing a user name points nowhere useful.",
+        "",
+        "A whole chat lives on one node, but alice's messages are spread over many chats.",
+        "These stores do not join tables, so the scan cannot be avoided this way."
+      ],
+      "takeaway": "No row key means no address, so you must knock on every door."
+    },
+    {
+      "id": "sd.wide-column-stores.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You must quickly read messages by chat, and also by user. How do you model this in a wide-column store?",
+      "options": [
+        "One table keyed by chat id, plus a join on the user",
+        "One table that uses the message text as its row key",
+        "Two tables with different row keys, written together",
+        "One table for chats, and a bigger cluster for user reads"
+      ],
+      "answer": 2,
+      "explanation": "A row key makes only one kind of question fast. So you create one table per query: one keyed by chat id, one by user id, and write each message to both. Writes are cheap, so storing a second copy is affordable.",
+      "wrongNotes": [
+        "Joins are not available, so reading by user would still scan everything.",
+        "Neither the chat nor the user would be the key, so both reads would be slow.",
+        "",
+        "More nodes add capacity, but a question without the row key still visits all of them."
+      ],
+      "takeaway": "One table per question, and copy the data to pay for it."
+    }
+  ]
+}

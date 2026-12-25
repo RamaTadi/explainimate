@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.consistency-models",
+  "questions": [
+    {
+      "id": "sd.consistency-models.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You post a comment, refresh, and it is gone. A minute later it is back. Which guarantee would have prevented this?",
+      "options": [
+        "Serializability",
+        "Durability",
+        "Eventual consistency",
+        "Read-your-writes"
+      ],
+      "answer": 3,
+      "explanation": "The refresh was served by a copy that had not received your comment yet. Read-your-writes promises that you always see your own changes. Other people may still see them a little later.",
+      "wrongNotes": [
+        "This is about transactions giving the same result as running one at a time.",
+        "The comment was saved all along; the refresh just read a copy without it.",
+        "This is what you had: copies agree in the end, but a refresh may hit one that lags.",
+        ""
+      ],
+      "takeaway": "You should never lose sight of what you just wrote."
+    },
+    {
+      "id": "sd.consistency-models.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Bob sees Carol's reply \"Congrats!\" but not Alice's post that it answers. What is the weakest guarantee that forbids this?",
+      "options": [
+        "Eventual consistency",
+        "Causal consistency",
+        "Read-your-writes",
+        "Linearizability"
+      ],
+      "answer": 1,
+      "explanation": "Carol wrote her reply after reading Alice's post, so the post is a cause of the reply. Causal consistency makes everyone see causes before their effects. Linearizability would also work, but at the price of coordinating every operation.",
+      "wrongNotes": [
+        "It allows almost anything until the copies settle, including this.",
+        "",
+        "This covers only your own writes, and Bob wrote neither message.",
+        "It forbids this too, but it is stronger and costlier than needed."
+      ],
+      "takeaway": "Causal means no answer appears before its question."
+    },
+    {
+      "id": "sd.consistency-models.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Two people try to register the same username at the same moment, on different servers. Which guarantee does the check need?",
+      "options": [
+        "Eventual, as the copies will agree on the name later",
+        "Read-your-writes, as each person sees their own name",
+        "Linearizable, as every read must see each finished write",
+        "Causal, as one registration will follow the other one"
+      ],
+      "answer": 2,
+      "explanation": "The check is only right if it sees any registration that has already finished anywhere. Linearizable means the system acts like one single copy, so that is guaranteed. The cost is slower operations, because the copies must coordinate.",
+      "wrongNotes": [
+        "By then both people have been told that the name is theirs.",
+        "Each would see their own claim, but not the other person's.",
+        "",
+        "The two are unrelated, so causal allows each server to miss the other's."
+      ],
+      "takeaway": "One name, one owner: that needs a system that acts like one copy."
+    },
+    {
+      "id": "sd.consistency-models.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "What is the difference between linearizable and serializable?",
+      "options": [
+        "One is about single items and real time, the other about transactions",
+        "One is for SQL databases, and the other is for NoSQL databases",
+        "One is a weaker form of the other, on the same ladder of guarantees",
+        "One is for reads of any kind, and the other is only for writes"
+      ],
+      "answer": 0,
+      "explanation": "Linearizable: once a write to an item finishes, every later read of it sees that write. Serializable: transactions over many rows give the same result as running them one at a time, in some order. That order need not match real time.",
+      "wrongNotes": [
+        "",
+        "They are guarantees, not product families, and a database can offer both.",
+        "They answer different questions, so neither includes the other.",
+        "Both describe how reads and writes behave together."
+      ],
+      "takeaway": "Linearizable asks 'is it the latest?'; serializable asks 'could it have run one by one?'"
+    }
+  ]
+}

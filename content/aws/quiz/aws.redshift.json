@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.redshift",
+  "questions": [
+    {
+      "id": "aws.redshift.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which task suits Redshift better than RDS?",
+      "options": [
+        "Saving one order each time a customer checks out",
+        "Total revenue by country over three years of orders",
+        "Loading one user's profile when they sign in",
+        "Updating the stock count after every single sale"
+      ],
+      "answer": 1,
+      "explanation": "Redshift is a data warehouse. It stores data by column and scans it on many parts at once, so big totals over billions of rows are fast. RDS stores whole rows and is tuned for many small reads and writes.",
+      "wrongNotes": [
+        "Single-row inserts are slow in Redshift; this is the job of RDS.",
+        "",
+        "Fetching a single row quickly is what a row-storing database does well.",
+        "Many tiny updates suit RDS, not a data warehouse."
+      ],
+      "takeaway": "RDS runs the shop; Redshift studies its sales."
+    },
+    {
+      "id": "aws.redshift.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "How does a Redshift cluster run `SELECT SUM(amount) FROM orders`?",
+      "options": [
+        "The leader reads all of the rows and sums them by itself",
+        "One slice is chosen to do the sum while the others stay idle",
+        "Each slice sums the whole table, and the leader compares them",
+        "Each slice sums its own rows, and the leader adds the results"
+      ],
+      "answer": 3,
+      "explanation": "The table's rows are spread over all slices. The leader sends every slice the same small task, and each scans only its part of the `amount` column. The leader then adds the partial sums.",
+      "wrongNotes": [
+        "The leader only plans and combines; the scanning is done by the compute nodes.",
+        "All slices work at the same time, which is what makes it fast.",
+        "Each slice holds only a part of the rows, so no work is repeated.",
+        ""
+      ],
+      "takeaway": "Many hands each count one pile, and the leader adds up the piles."
+    },
+    {
+      "id": "aws.redshift.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Joining `orders` and `customers` on `customer_id` is slow in Redshift, with a lot of network traffic between nodes. What is the best fix?",
+      "options": [
+        "Distribute both tables on `customer_id`",
+        "Distribute both tables on the order date",
+        "Move both tables to the leader node",
+        "Store both tables row by row, not by column"
+      ],
+      "answer": 0,
+      "explanation": "The distribution key decides which slice holds each row. With the same key on both tables, matching rows sit on the same slice and the join runs locally. Otherwise rows must be shipped across the network first.",
+      "wrongNotes": [
+        "",
+        "Rows would be grouped by date, so matching customers would still be on different slices.",
+        "The leader plans and combines; putting data there would remove the parallel work.",
+        "Row storage makes large scans slower and does not bring matching rows together."
+      ],
+      "takeaway": "Seat join partners at the same table and nobody has to travel."
+    }
+  ]
+}

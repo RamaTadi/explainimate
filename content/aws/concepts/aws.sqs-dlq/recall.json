@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-dlq",
+      "prompt": "One malformed order makes your SQS worker throw an error every time. What happens to it with no dead-letter queue, how does a DLQ with maxReceiveCount = 3 change that, and how do you operate the DLQ?",
+      "answer": "The worker never deletes the failing message, so after each visibility timeout SQS makes it visible again and it is received and fails again. With no DLQ this repeats until the queue's retention period expires and the message silently disappears: it wastes worker time, adds noise, and the order is lost without anyone noticing. A dead-letter queue is an ordinary SQS queue attached through a redrive policy on the main queue. SQS counts receives per message; once a message has been received maxReceiveCount times (here 3) without being deleted, SQS moves it to the DLQ instead of handing it out again. Healthy messages keep flowing, and the poison message is preserved for inspection. Operating it: put an alarm on the DLQ's message count, because any message there means a bug or bad data; inspect the message and fix the cause; then redrive the messages from the DLQ back to the source queue so they get processed. Pick maxReceiveCount with care: too low and a brief outage sends good messages to the DLQ, too high and poison messages waste many attempts. The DLQ must be the same queue type as the source (Standard or FIFO)."
+    }
+  ]
+}

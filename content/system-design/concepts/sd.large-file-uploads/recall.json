@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "upload-5gb-video",
+      "prompt": "How would you let users upload a 5 GB video reliably, and why not just POST it to your API server?",
+      "answer": "Posting it to the API server in one request is fragile and expensive: the app server is tied up streaming gigabytes it only forwards to storage, and if the connection drops at 90% the whole upload starts again. Instead, the client first asks the API to start an upload; the API, which holds the storage credentials, checks the user is allowed and returns a presigned URL (or one per part): a link signed with the app's key that permits uploading one specific object for a short time, say 15 minutes, without giving the client any credentials. The client then uploads directly to object storage using a multipart upload: it cuts the file into parts (for example 10 parts of 500 MB), uploads several in parallel for speed, and the storage service remembers which parts arrived. If one part fails, only that part is retried, and after a crash the client can ask which parts are done and resume. Finally the client sends a complete call listing the parts, storage assembles them into one object, and an event or callback tells the backend so it can record the video's metadata and start processing. Unfinished uploads are cleaned up after a while."
+    }
+  ]
+}

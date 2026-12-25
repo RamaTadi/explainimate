@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.b-tree-vs-lsm-tree",
+  "questions": [
+    {
+      "id": "cs.b-tree-vs-lsm-tree.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A stored value changes. What does each kind of storage engine do?",
+      "options": [
+        "B-tree edits the page in place; LSM writes a new version",
+        "B-tree writes a new version; LSM edits the page in place",
+        "Both edit the page in place, but LSM does it in memory",
+        "Both write a new version, but B-tree sorts it first"
+      ],
+      "answer": 0,
+      "explanation": "A B-tree engine finds the page with the key, changes it and writes it back to its own place. An LSM tree puts the new version in a sorted in-memory table and later flushes it to a new file. Old versions are cleaned up afterwards.",
+      "wrongNotes": [
+        "",
+        "This swaps the two designs: never updating in place is what defines an LSM tree.",
+        "LSM files on disk are never edited; a newer version is written elsewhere.",
+        "A B-tree engine finds the existing page and writes it back to the same spot."
+      ],
+      "takeaway": "B-tree: fix it where it lives. LSM: write it now, tidy up later."
+    },
+    {
+      "id": "cs.b-tree-vs-lsm-tree.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In an LSM tree, key `k` appears in the memtable and in three files on disk. A read asks for `k`. Which value is returned?",
+      "options": [
+        "The oldest file's, because files never change",
+        "The memtable's, because the newest version wins",
+        "The largest file's, because it was compacted",
+        "None until compaction merges all the versions"
+      ],
+      "answer": 1,
+      "explanation": "Every write lands in the memtable first, so it holds the most recent data. A read checks it first, then the files from newest to oldest, and stops at the first match. Older copies are ignored until compaction removes them.",
+      "wrongNotes": [
+        "Files are immutable, but an unchanged old file simply holds an outdated version.",
+        "",
+        "Size says nothing about age; the search order is newest to oldest.",
+        "Reads work at any time; compaction only reduces the number of files."
+      ],
+      "takeaway": "LSM reads go newest to oldest and stop at the first hit."
+    },
+    {
+      "id": "cs.b-tree-vs-lsm-tree.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A service stores millions of sensor readings per minute and rarely reads old ones. Why does an LSM engine suit it better than a B-tree?",
+      "options": [
+        "It writes each reading only once in its lifetime",
+        "It reads any key from exactly one file on disk",
+        "It keeps all of the readings in memory for good",
+        "It turns many small writes into one sequential flush"
+      ],
+      "answer": 3,
+      "explanation": "Writes are collected in a sorted in-memory table and written out as one big sequential file. A B-tree would need a random page write for scattered changes, which is slower. The price is extra read work and background compaction, which this workload can accept.",
+      "wrongNotes": [
+        "Compaction rewrites data several times, which is called write amplification.",
+        "A key may be in several files, so LSM reads can be the more expensive side.",
+        "The memtable is written to disk when it fills up; memory is only a buffer.",
+        ""
+      ],
+      "takeaway": "Write-heavy leans LSM; read-heavy with range scans leans B-tree."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.dynamodb-query-scan",
+  "questions": [
+    {
+      "id": "aws.dynamodb-query-scan.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A Scan with a filter runs over one million orders and returns three. How much read work do you pay for?",
+      "options": [
+        "The work of reading all one million orders",
+        "The work of reading the three returned orders",
+        "The work of reading one page with the matches",
+        "Nothing much, as filtering is done for free"
+      ],
+      "answer": 0,
+      "explanation": "A filter expression is applied after items have been read. It makes the answer smaller but not the work. To read only the matching items, the question must go through a key with a Query.",
+      "wrongNotes": [
+        "",
+        "The filter runs after the items are read, so it does not reduce the cost.",
+        "A Scan goes through every page of the table, not just the ones with matches.",
+        "Filtering itself may add nothing, but all the reading before it is charged."
+      ],
+      "takeaway": "A filter hides rows; it doesn't un-read them."
+    },
+    {
+      "id": "aws.dynamodb-query-scan.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What must every DynamoDB Query contain?",
+      "options": [
+        "One filter on a non-key attribute",
+        "One sort key value to match exactly",
+        "One partition key value to look up",
+        "One list of all the partitions to read"
+      ],
+      "answer": 2,
+      "explanation": "DynamoDB hashes the partition key value to find the one partition that holds the items. Without it, there is no way to know where to look. A sort key condition can then narrow the result to a slice.",
+      "wrongNotes": [
+        "Filters are optional and run only after items have been read.",
+        "A sort key condition is optional and may also be a range.",
+        "",
+        "You never name partitions; DynamoDB finds the right one by hashing the key."
+      ],
+      "takeaway": "No partition key, no Query: it is the address on the envelope."
+    },
+    {
+      "id": "aws.dynamodb-query-scan.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A page was fast in testing with 200 orders, but is slow and costly with 5 million. Its code uses `table.scan()` with a filter. What is the best fix?",
+      "options": [
+        "Add a second filter to make the results smaller",
+        "Query an index whose key matches the question",
+        "Fetch the Scan's pages in smaller pieces",
+        "Rewrite the filter as a sort key condition"
+      ],
+      "answer": 1,
+      "explanation": "The work of a Scan grows with the size of the table, so small tests hide the problem. The work of a Query grows with the size of the result. A secondary index gives the question a key it can use.",
+      "wrongNotes": [
+        "Extra filters shrink the answer, but the whole table is still read.",
+        "",
+        "Smaller pages mean more requests, while the total amount read is unchanged.",
+        "A sort key condition works only in a Query that also has a partition key value."
+      ],
+      "takeaway": "A Scan passes every test and fails in production: its cost grows with the table."
+    },
+    {
+      "id": "aws.dynamodb-query-scan.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "In which situation is a Scan a reasonable choice?",
+      "options": [
+        "A home page that lists a user's orders",
+        "A login check that finds a user by ID",
+        "A search box that filters by product",
+        "A one-off export of the whole table"
+      ],
+      "answer": 3,
+      "explanation": "An export needs every item anyway, so reading the whole table is no waste. It also runs rarely. Questions that the app asks all the time should be Queries, whose cost follows the result.",
+      "wrongNotes": [
+        "This runs constantly and starts from a user, so it should be a Query.",
+        "A single item with a known key should be fetched directly.",
+        "A frequent question deserves an index, or each search reads the entire table.",
+        ""
+      ],
+      "takeaway": "Scan when you truly want everything; Query when you want something."
+    }
+  ]
+}

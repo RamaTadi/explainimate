@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "logits-to-probabilities",
+      "prompt": "What is a logit in an LLM, how does softmax turn logits into next-token probabilities, and what happens to the probabilities if you add 10 to every logit?",
+      "answer": "At each step the final hidden vector of the last token goes through the output layer, which gives one raw score per token in the vocabulary. These scores are the logits: unbounded real numbers, possibly negative, that do not sum to 1. Softmax exponentiates every logit and divides by the sum of the exponentials: p_i = e^logit_i / Σ_j e^logit_j. Exponentiating makes all values positive and widens gaps; dividing by the total makes them a probability distribution over the whole vocabulary. Example: logits mat 3.0, floor 2.0, sofa 1.0, moon −1.0 give probabilities 0.66, 0.24, 0.09, 0.01. Adding 10 to every logit multiplies every exponential by e^10, which cancels in the division, so the probabilities do not change: only the differences between logits matter. Decoding then picks the next token from this distribution (greedy takes the top one, sampling draws by probability; temperature divides the logits first), appends it and repeats. Training uses the same distribution: the cross-entropy loss is −log of the probability of the true next token, e.g. −log 0.66 ≈ 0.42."
+    }
+  ]
+}

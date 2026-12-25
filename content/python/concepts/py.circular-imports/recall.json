@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "circular-import-fix",
+      "prompt": "`app.py` starts with `from users import greet`, and `users.py` starts with `from app import name` (`name` is defined further down `app.py`). Running `import app` fails. Explain step by step why, and give two ways to fix it.",
+      "answer": "When Python imports a module it first creates an empty module object and stores it in its cache of loaded modules (`sys.modules`), then runs the file top to bottom. So `import app` caches an empty `app` and runs line 1, `from users import greet`, which pauses `app` and starts loading `users` the same way. `users` line 1 runs `from app import name`: `app` is already in the cache, so Python does not run it again (that is why there is no infinite loop), but it is only half-loaded: its `def name` line has not run yet. Python cannot find `name` and raises `ImportError: cannot import name 'name' from partially initialized module 'app'`. Fixes: (1) best, move the code both modules need (`name`) into a third module, e.g. `names.py`, and have both import from it, so there is no cycle; (2) delay the lookup: in `users.py` write `import app` and call `app.name()` inside `greet`, or put the import inside the function, so the name is looked up when the function is called, after `app` has finished loading. A circular import usually signals that two modules are too tangled."
+    }
+  ]
+}

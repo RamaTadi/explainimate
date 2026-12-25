@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.event-driven-architecture",
+  "questions": [
+    {
+      "id": "sd.event-driven-architecture.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Orders used to call the email service directly. Now it publishes `OrderPlaced`, and email subscribes. The email service goes down. What changes for the customer placing an order?",
+      "options": [
+        "The order fails, since email is part of the flow",
+        "The order succeeds, and the receipt arrives later",
+        "The order succeeds, but the receipt is lost for good",
+        "The order waits until the email service is back up"
+      ],
+      "answer": 1,
+      "explanation": "Orders only hands the event to the broker and doesn't wait for email. The event stays in the broker until the email service is back and catches up. With the direct call, email being down would have failed the order.",
+      "wrongNotes": [
+        "That was true with the direct call; now orders doesn't know or wait for its listeners.",
+        "",
+        "The broker stores the event, so a consumer that was down can still process it later.",
+        "Publishing returns at once; only the reaction is delayed, not the order."
+      ],
+      "takeaway": "Publish a fact and move on; the listeners can catch up."
+    },
+    {
+      "id": "sd.event-driven-architecture.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "In an event-driven shop, a new analytics team wants to know about every order. What must change in the orders service?",
+      "options": [
+        "Nothing: analytics subscribes to the existing event",
+        "Orders must add a call to the analytics service",
+        "Orders must publish a second event just for analytics",
+        "Orders must wait for analytics before it replies"
+      ],
+      "answer": 0,
+      "explanation": "The orders service publishes `OrderPlaced` without knowing who is listening. The broker gives every subscriber its own copy. Adding a new reaction means adding a subscriber, with no edit or redeploy of orders.",
+      "wrongNotes": [
+        "",
+        "That is how direct calls work, where the caller has to know everyone who cares.",
+        "One event can serve any number of subscribers, each with its own copy.",
+        "Subscribers react in their own time, so the producer never waits for them."
+      ],
+      "takeaway": "New listener, same announcement."
+    },
+    {
+      "id": "sd.event-driven-architecture.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which step should stay a direct call instead of becoming an event?",
+      "options": [
+        "Sending a receipt after a payment goes through",
+        "Updating the sales dashboard after each order",
+        "Checking a password before letting a user in",
+        "Telling the shipping team that an order was paid"
+      ],
+      "answer": 2,
+      "explanation": "The login can't continue until it knows whether the password is right. An event gives no immediate answer; it only announces something and moves on. Use events for side effects that can happen a moment later.",
+      "wrongNotes": [
+        "A receipt can arrive seconds later, so it is a perfect side effect for an event.",
+        "The customer isn't waiting for the dashboard, so it can react in its own time.",
+        "",
+        "Shipping reacts to a fact that already happened, which is just what `PaymentSucceeded` is for."
+      ],
+      "takeaway": "Need the answer to continue? Call. Just spreading news? Publish."
+    },
+    {
+      "id": "sd.event-driven-architecture.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A loyalty service reacts to `OrderPlaced` by adding 10 points. Occasionally a customer gets 20 points for one order. What is the most likely reason?",
+      "options": [
+        "The event is shared, so another service's points were added",
+        "Eventual consistency makes numbers temporarily too high",
+        "Orders called the loyalty service as well as publishing",
+        "The broker delivered the event twice, and both were counted"
+      ],
+      "answer": 3,
+      "explanation": "Brokers may deliver an event more than once, for example when an acknowledgement is lost. Adding points twice gives a different result from adding them once. The consumer must recognise an event it has already handled and skip it.",
+      "wrongNotes": [
+        "Each subscriber gets its own copy, and other services don't write loyalty points.",
+        "Eventual consistency means results arrive a bit late, not that they are doubled.",
+        "In this design producers don't call consumers at all, while repeated delivery is a known cost of brokers.",
+        ""
+      ],
+      "takeaway": "Events can knock twice; make sure you only answer once."
+    }
+  ]
+}

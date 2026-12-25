@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.gossip-and-failure-detection",
+  "questions": [
+    {
+      "id": "sd.gossip-and-failure-detection.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "In a cluster using gossip, each node sends its table to one random peer every round. One node learns some news. Roughly how does it spread?",
+      "options": [
+        "One more node learns the news in each round",
+        "Every node learns the news in the very first round",
+        "Only the nodes near the first one ever learn it",
+        "The number of nodes that know about doubles each round"
+      ],
+      "answer": 3,
+      "explanation": "Every node that has the news passes it on in the next round, so 1 becomes 2, then 4, then 8. Growth like this reaches even a large cluster within a handful of rounds. Each node still does only a small, fixed amount of work.",
+      "wrongNotes": [
+        "That would be true if only the first node passed it on, but everyone who knows also spreads it.",
+        "That would need the node to message everyone at once, which gossip avoids.",
+        "Peers are picked at random from the whole cluster, so the news reaches everywhere.",
+        ""
+      ],
+      "takeaway": "Gossip spreads like a rumour: 1, 2, 4, 8, everyone."
+    },
+    {
+      "id": "sd.gossip-and-failure-detection.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A team shortens its failure-detection timeout from 30 seconds to 2 seconds. What is the main downside?",
+      "options": [
+        "Nodes that have crashed take longer to be noticed",
+        "Nodes must keep a larger table of all their peers",
+        "Nodes that are only slow get declared dead by mistake",
+        "Nodes can no longer come back once they are suspected"
+      ],
+      "answer": 2,
+      "explanation": "From outside, a slow node and a dead node look the same: both are silent. A short timeout gives a slow node little chance to prove it is alive. Crashes are found faster, but false alarms go up.",
+      "wrongNotes": [
+        "That is the downside of a long timeout; a short one finds crashes sooner.",
+        "The table holds one entry per peer whatever the timeout is.",
+        "",
+        "A higher counter arriving later still clears the suspicion."
+      ],
+      "takeaway": "Impatient detectors catch crashes fast and bury the living."
+    },
+    {
+      "id": "sd.gossip-and-failure-detection.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "N1 hears from N4 that N3's heartbeat counter is 12. N1's own table says N3 is at 8 and hasn't moved for a while. What should N1 do?",
+      "options": [
+        "Keep 12 and treat N3 as alive again",
+        "Keep 8, since N1 should trust only what it sees itself",
+        "Keep 10, the average of the two counters it has seen",
+        "Keep 12, but still declare N3 dead, as it was silent"
+      ],
+      "answer": 0,
+      "explanation": "A counter only rises when its own node raises it. So a higher number proves N3 was alive more recently than N1 knew, even though the news came through N4. When merging tables, a node always keeps the higher counter for each peer.",
+      "wrongNotes": [
+        "",
+        "Gossip works because nodes accept news passed on by others; N1's own entry is simply older.",
+        "Counters show how recent the news is, so blending an old one with a new one has no meaning.",
+        "The silence was only on N1's side; a risen counter is exactly what clears a suspicion."
+      ],
+      "takeaway": "When tables disagree, the higher heartbeat is the fresher truth."
+    }
+  ]
+}

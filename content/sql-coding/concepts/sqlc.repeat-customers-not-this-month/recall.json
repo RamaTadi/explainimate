@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "make-the-dates-automatic",
+      "prompt": "Follow-up: the query must run every day without editing it. How do you replace the fixed dates?",
+      "answer": "`date_trunc` cuts a date back to the start of its quarter or month, so all three limits can come from `CURRENT_DATE` (today):\n\n```sql\nSELECT customer\nFROM orders\nGROUP BY customer\nHAVING COUNT(*) FILTER (\n    WHERE ordered_on >= date_trunc('quarter', CURRENT_DATE)\n                        - INTERVAL '3 months'\n      AND ordered_on <  date_trunc('quarter', CURRENT_DATE)) >= 2\n   AND COUNT(*) FILTER (\n    WHERE ordered_on >= date_trunc('month', CURRENT_DATE)) = 0;\n```\n\nOn 15 May 2026 the current quarter starts on 1 April. Three months earlier is 1 January, so last quarter runs from 1 January up to but not including 1 April. The current month starts on 1 May. The result is Ana again.\n\nSubtracting from the start of the quarter also handles January correctly: last quarter is then October to December of the year before."
+    }
+  ]
+}

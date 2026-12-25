@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.dp-coin-change",
+  "questions": [
+    {
+      "id": "dsa.dp-coin-change.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Coins are 1, 3 and 4. You know the fewest coins for smaller amounts: `dp[2] = 2`, `dp[3] = 1`, `dp[5] = 2`. What is `dp[6]`, the fewest coins for 6?",
+      "options": [
+        "2, from `dp[3] + 1`",
+        "3, from `dp[2] + 1`",
+        "1, from `dp[3]`",
+        "5, from `dp[2] + dp[3] + dp[5]`"
+      ],
+      "answer": 0,
+      "explanation": "Ask which coin was last. Coin 1 gives `dp[5] + 1 = 3`, coin 3 gives `dp[3] + 1 = 2`, and coin 4 gives `dp[2] + 1 = 3`. The smallest is 2, which is 3 + 3.",
+      "wrongNotes": [
+        "",
+        "This follows greedy and takes the biggest coin, 4, first; the rule compares all last coins.",
+        "This forgets to count the last coin itself, which adds 1.",
+        "The options are alternatives, so you pick the smallest instead of adding them."
+      ],
+      "takeaway": "Try every possible last coin, add one, keep the smallest."
+    },
+    {
+      "id": "dsa.dp-coin-change.mcq2",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "In coin change a coin can be reused, but in 0/1 knapsack an item cannot. How do the DP tables cause this difference?",
+      "options": [
+        "Coin change adds the coins up; knapsack always keeps the largest value",
+        "Coin change goes from large to small amounts; knapsack goes small to large",
+        "Coin change tries only the biggest coin; knapsack tries every single item",
+        "Coin change reads the table it is filling; knapsack reads the row before the item"
+      ],
+      "answer": 3,
+      "explanation": "`dp[a - c]` sits in the same table, and its best answer may already include coin c, so c can be used again. Knapsack looks at the row above, which describes the world before this item existed. So the item can be added at most once.",
+      "wrongNotes": [
+        "Taking a minimum or a maximum decides what is best, not how often something may be used.",
+        "Coin change fills from small amounts up, so that earlier answers are ready to reuse.",
+        "Trying only the biggest coin is greedy; the DP tries every coin for each amount.",
+        ""
+      ],
+      "takeaway": "Same table: use it again. Row above: use it once."
+    },
+    {
+      "id": "dsa.dp-coin-change.mcq3",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A coin-change DP fills unknown amounts with infinity. For coins `[5]` and amount 3, `dp[3]` is still infinity at the end. What does that mean?",
+      "options": [
+        "The loop needs more passes before `dp[3]` settles",
+        "No coins at all are needed for 3, so return 0",
+        "No combination of coins makes 3, so return -1",
+        "One coin of 5 already covers it, so return 1"
+      ],
+      "answer": 2,
+      "explanation": "Every amount starts at infinity, meaning 'no way found'. A cell improves only if some coin leads back to an amount that can be made. For 3 with only 5s, no coin fits, so the infinity survives and the answer is -1.",
+      "wrongNotes": [
+        "Each amount is worked out once from smaller ones, so another pass changes nothing.",
+        "Zero coins make only amount 0; infinity marks an amount that cannot be made.",
+        "",
+        "The coins must add up to exactly 3; going over the amount does not count."
+      ],
+      "takeaway": "Infinity that survives means impossible."
+    }
+  ]
+}

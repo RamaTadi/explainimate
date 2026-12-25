@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "route-table-lookup",
+      "prompt": "What is a route table in a VPC? A subnet's table has 10.0.0.0/16 → local and 0.0.0.0/0 → internet gateway. Where does a packet to 10.0.11.5 go, and where does one to 203.0.113.10 go?",
+      "answer": "A route table is a set of rules attached to a subnet that tells the VPC's router where to send each outgoing packet. Each rule (route) has a destination, written as a CIDR range, and a target, the next hop such as local, an internet gateway, a NAT gateway or a peering connection. Every subnet is associated with exactly one route table; if you don't pick one it uses the VPC's main route table. Every table contains a local route for the VPC's own range, which can't be removed, so all subnets in the VPC can always reach each other. To route a packet the router compares its destination address with every route and, if several match, picks the most specific one, the route with the longest prefix; the order in which routes are listed doesn't matter. 10.0.11.5 matches both 10.0.0.0/16 and 0.0.0.0/0 (which matches every address), and /16 is more specific, so it is delivered locally inside the VPC. 203.0.113.10 is outside 10.0.0.0/16, so only 0.0.0.0/0 matches and it goes to the internet gateway. If no route matches at all, the packet is dropped, which is exactly why a subnet without a 0.0.0.0/0 route cannot reach the internet."
+    }
+  ]
+}

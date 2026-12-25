@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "qkv-and-sqrt-d",
+      "prompt": "What are queries, keys and values in attention, and why are the scores divided by √d?",
+      "answer": "Each token's vector is multiplied by three **learned** weight matrices to give a **query** (what this token is looking for), a **key** (what it offers to be matched on) and a **value** (the information it passes on if attended to). Like a search engine matching a query against document titles and returning the bodies, attention takes the dot product of each query with every key to get scores, applies softmax to get weights that sum to 1, and outputs the **weighted sum of the values**: softmax(QKᵀ/√d)V. Separate projections let a token look for something different from what it advertises (a pronoun's query can seek nouns). **√d scaling**: a dot product sums d terms, so for random-ish vectors its typical size grows like √d (around ±8 for d = 64). Large scores push softmax towards one-hot (almost all weight on one key), where its gradients are close to zero and learning stalls. Dividing by √d keeps the scores at a moderate scale so softmax stays soft and training is stable."
+    }
+  ]
+}

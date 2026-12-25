@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.false-sharing",
+  "questions": [
+    {
+      "id": "cs.false-sharing.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is false sharing?",
+      "options": [
+        "Threads write different variables that sit on one cache line",
+        "Threads write the same variable without using a lock",
+        "Threads read the same constant from many cores at once",
+        "Threads copy each other's variables into their own stack"
+      ],
+      "answer": 0,
+      "explanation": "Caches move memory in fixed-size blocks called cache lines, not single variables. If two threads write neighbouring variables, both writes need the same line. The hardware treats that line as shared, although the threads share no data, hence the word \"false\".",
+      "wrongNotes": [
+        "",
+        "That is true sharing and a race condition; in false sharing no variable is shared at all.",
+        "Many cores may hold copies for reading; the slowdown needs writes, which invalidate other copies.",
+        "Private copies are actually part of the cure, since each core then works on its own line."
+      ],
+      "takeaway": "The threads share no data, only a cache line, and that is enough to slow them down."
+    },
+    {
+      "id": "cs.false-sharing.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Thread 1 only updates `a`, thread 2 only updates `b`, and there are no locks. The program runs slower on two cores than on one. The struct is:\n```c\nstruct Counters { long a; long b; };\n```\nWhat is happening on each write?",
+      "options": [
+        "The core waits for a hidden lock that guards the whole struct",
+        "The core writes `a` and `b` together, so both counters go wrong",
+        "The core takes the whole line, making the other core's copy invalid",
+        "The core skips its cache and writes straight to main memory"
+      ],
+      "answer": 2,
+      "explanation": "To write to a cache line, a core must hold the only valid copy. `a` and `b` are neighbours on one line, so each write by one core invalidates the other's copy. The line then ping-pongs between cores, and each trip is far slower than a hit in the core's own cache.",
+      "wrongNotes": [
+        "No lock exists here; the delay comes from moving the cache line between cores.",
+        "The results stay correct; false sharing costs speed, not accuracy.",
+        "",
+        "The core does use its cache; the trouble is that its copy keeps being invalidated."
+      ],
+      "takeaway": "To write a line, a core must own it, so two writers play ping-pong with it."
+    },
+    {
+      "id": "cs.false-sharing.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Eight threads each count events in `counts[i]`, neighbouring slots of one array, and the program scales badly. Which change helps most?",
+      "options": [
+        "Put one shared lock around each update of the array",
+        "Count in a local variable, then add up at the end",
+        "Make the array elements smaller, to save on memory",
+        "Use more threads, so each one has fewer events to count"
+      ],
+      "answer": 1,
+      "explanation": "The slots are neighbours, so several of them share a cache line and every write steals it from another core. With a local counter each thread writes memory that no other core is using. The shared array is touched only once per thread at the end.",
+      "wrongNotes": [
+        "The threads never touch the same slot, so a lock protects nothing and only adds more waiting.",
+        "",
+        "Smaller elements pack even more counters onto each cache line, so more threads collide.",
+        "More writers on the same lines means more bouncing, not less."
+      ],
+      "takeaway": "Count privately, combine once."
+    },
+    {
+      "id": "cs.false-sharing.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A developer adds unused padding bytes between two hot counters written by different threads. The struct gets bigger, but the program gets much faster. Why?",
+      "options": [
+        "Each counter now loads faster because it is aligned to a word",
+        "The bigger struct no longer fits in cache, avoiding conflicts",
+        "The padding makes each counter update a single atomic step",
+        "Each counter now sits on a cache line of its own"
+      ],
+      "answer": 3,
+      "explanation": "Cache lines are commonly 64 bytes, so neighbouring counters share one. Padding pushes them onto different lines. Now each core can keep the only valid copy of its own line, and nothing has to travel between cores on each write.",
+      "wrongNotes": [
+        "The gain is not in loading one counter; it is that one core's write no longer disturbs the other core.",
+        "Missing the cache would make things slower; each padded line still sits happily in its core's cache.",
+        "Padding only changes where data sits; it does not change how an update is carried out.",
+        ""
+      ],
+      "takeaway": "A few wasted bytes can stop two cores fighting over one line."
+    }
+  ]
+}

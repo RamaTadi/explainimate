@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.file-handling",
+  "questions": [
+    {
+      "id": "py.file-handling.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A program should add one line to `log.txt` each time it runs, but the file only ever has the latest line. What is the cause?",
+      "options": [
+        "It opens the file with `\"a\"` instead of `\"w\"`",
+        "It opens the file with `\"w\"` instead of `\"a\"`",
+        "It opens the file with `\"r\"` instead of `\"w\"`",
+        "It forgets the newline after each line"
+      ],
+      "answer": 1,
+      "explanation": "Mode `\"w\"` empties the file as soon as it is opened, before you write anything. So each run wipes what the last run wrote. Mode `\"a\"` keeps the content and puts new text at the end.",
+      "wrongNotes": [
+        "This is reversed: `\"a\"` keeps what is there and adds to the end.",
+        "",
+        "`\"r\"` only reads, so writing would fail rather than replace the content.",
+        "Without newlines all the text would run together, but the older lines would still be there."
+      ],
+      "takeaway": "`w` wipes, `a` adds."
+    },
+    {
+      "id": "py.file-handling.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`notes.txt` has the lines `milk` and `eggs`. Why does this print a blank line after each one?\n```python\nwith open('notes.txt') as f:\n    for line in f:\n        print(line)\n```",
+      "options": [
+        "The file has empty lines between the words",
+        "The loop goes over the file once more than needed",
+        "`with` prints a blank line each time it closes the file",
+        "Each `line` still ends with `\\n`, and `print` adds another"
+      ],
+      "answer": 3,
+      "explanation": "Looping over a file gives each line with its newline character still attached. `print` then adds a newline of its own, so you see two. `line.strip()` removes the one that came from the file.",
+      "wrongNotes": [
+        "The file has just two lines; the extra gap is made while printing.",
+        "The loop runs once per line, and an extra lap would not put gaps in between.",
+        "`with` closes the file once at the end and prints nothing.",
+        ""
+      ],
+      "takeaway": "Lines from a file bring their own newline; strip it before printing."
+    },
+    {
+      "id": "py.file-handling.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "You must count the lines in a file that is larger than the computer's memory. Which approach works?",
+      "options": [
+        "Loop with `for line in f`, adding 1 each time",
+        "Use `f.read()`, then count the newlines",
+        "Use `list(f)`, then take its length",
+        "Open it with `\"a\"`, as this skips the content"
+      ],
+      "answer": 0,
+      "explanation": "Looping over the file object gives you one line at a time. Each line can be forgotten before the next one arrives, so only a little memory is used. The other ways need the whole content at once.",
+      "wrongNotes": [
+        "",
+        "`read()` brings in the whole file as one string, which doesn't fit in memory.",
+        "This keeps every line in a list at the same time, so memory runs out as well.",
+        "Append mode is for writing at the end and does not let you read lines."
+      ],
+      "takeaway": "Big file? Sip it line by line, don't swallow it whole."
+    }
+  ]
+}

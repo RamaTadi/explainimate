@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "strong-vs-eventual",
+      "prompt": "Explain strong vs eventual consistency with an example, and say when eventual consistency is acceptable and when it is not.",
+      "answer": "Both are about what a read returns after a write when data is copied to several replicas. Strong consistency: once a write is confirmed, every later read from any copy returns that value (or a newer one), so the system behaves as if there were one copy. It is achieved by making the write wait until the copies have it (or by reading from the primary or a majority), so writes are slower and, if replicas are unreachable, the system may refuse writes rather than return stale data. Eventual consistency: the primary confirms the write immediately and sends it to replicas in the background; for a short time a read from a lagging replica returns the old value, but if writes stop, all copies converge to the same value. It is fast and stays available during failures, at the cost of stale reads. Example: a post's like count goes from 10 to 11; with eventual consistency a viewer may see 10 for a second, which nobody minds. Acceptable for like and view counts, social feeds, product reviews, search indexes, recommendations. Not acceptable where a stale read causes real harm: a bank balance before a withdrawal, the last seat or item in stock, a changed password or revoked permission, or a user not seeing their own just-saved data (which is often fixed with read-your-writes, reading your own data from the primary)."
+    }
+  ]
+}

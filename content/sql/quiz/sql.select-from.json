@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.select-from",
+  "questions": [
+    {
+      "id": "sql.select-from.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In `SELECT name, city FROM customers;`, what does the database handle first?",
+      "options": [
+        "`FROM`, to know which table to read",
+        "`SELECT`, because it is written first",
+        "`name`, then `city`, then the table",
+        "Both at once, as it is one statement"
+      ],
+      "answer": 0,
+      "explanation": "FROM names the table, and only then can the database pick columns from it. You write SELECT first, but it works on what FROM provides. This order explains many later rules.",
+      "wrongNotes": [
+        "",
+        "The writing order is not the working order: columns can't be picked before the table is known.",
+        "Columns belong to a table, so the table has to be found first.",
+        "The two parts have a logical order, and the later one uses the result of the earlier one."
+      ],
+      "takeaway": "You write SELECT first, but the database starts with FROM."
+    },
+    {
+      "id": "sql.select-from.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "An app uses `SELECT *` and expects three columns. A teammate adds an `email` column to the table, and the app breaks. What is the best fix?",
+      "options": [
+        "Never add columns to tables the app uses",
+        "Add `email` at the end of the table instead",
+        "List the needed columns by name in the query",
+        "Use `SELECT * FROM customers LIMIT 3`"
+      ],
+      "answer": 2,
+      "explanation": "`*` means \"every column the table has now\", so the result changes shape when the table changes. Naming the columns fixes the shape, fetches only what you need and shows the reader what the code uses.",
+      "wrongNotes": [
+        "Tables need to grow; the query should not depend on having no new columns.",
+        "`*` returns every column wherever it is placed, so there would still be four.",
+        "",
+        "LIMIT keeps three rows; it does not limit the columns."
+      ],
+      "takeaway": "In code, name your columns: `*` changes when the table does."
+    },
+    {
+      "id": "sql.select-from.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You run `SELECT city, name FROM customers;`, and `city` comes after `name` in the table. What happens?",
+      "options": [
+        "The result shows `name` first, as in the table",
+        "The result shows `city` first; the table is unchanged",
+        "The table is changed so that `city` comes first",
+        "The query fails, as the columns are out of order"
+      ],
+      "answer": 1,
+      "explanation": "The database builds a new, temporary result with the columns in the order you listed them. It is sent to you and then thrown away. The stored table is never changed by a SELECT.",
+      "wrongNotes": [
+        "The order in the SELECT list decides; the table's own order is used only by `*`.",
+        "",
+        "SELECT only reads: the answer is a new, temporary result.",
+        "You can list columns in any order you like."
+      ],
+      "takeaway": "SELECT makes a fresh picture of the data; it never touches the original."
+    }
+  ]
+}

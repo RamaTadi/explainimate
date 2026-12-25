@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lock-ordering",
+      "prompt": "Two threads deadlock: one takes lock A then B, the other takes B then A. How do you prevent this deadlock, and why does your fix make deadlock impossible rather than just unlikely?",
+      "answer": "Deadlock needs four conditions at once: mutual exclusion (a lock has one owner), hold and wait (a thread holds one lock while waiting for another), no preemption (nobody can take a lock away), and circular wait (a cycle of threads, each waiting for a lock the next one holds). Prevention means designing the code so one condition can never hold. The first three are hard to drop with locks, so the practical fix is to break circular wait with lock ordering: give every lock a fixed rank (A before B) and make every thread take locks in rank order. Here the second thread is changed to take A first, then B. Now if the first thread holds A, the second thread waits for A while holding nothing, so the first thread can always get B, finish and release both. In general, a thread holding locks only ever waits for a higher-ranked lock, so every wait arrow points up the order; a cycle would need at least one arrow pointing down, so a cycle, and therefore deadlock, cannot form. When locks are chosen at runtime, such as two bank accounts in a transfer, sort them by a stable key like the account id before locking. Another prevention option is to take all needed locks at once (breaking hold and wait), at the cost of holding locks longer."
+    }
+  ]
+}

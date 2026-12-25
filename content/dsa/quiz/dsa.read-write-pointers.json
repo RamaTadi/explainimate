@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.read-write-pointers",
+  "questions": [
+    {
+      "id": "dsa.read-write-pointers.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Read/write pointers remove duplicates from the sorted array `[2, 2, 5, 5, 5, 9]` in place and return `w`. What are `w` and `a[:w]`?",
+      "options": [
+        "6 and `[2, 5, 9]`",
+        "3 and `[2, 5, 9]`",
+        "3 and `[5, 5, 9]`",
+        "2 and `[2, 5]`"
+      ],
+      "answer": 1,
+      "explanation": "The writer keeps 2. The reader passes the second 2 and copies 5, skips the other 5s, then copies 9. Three values are kept, so `w` is 3 and they fill the first three slots.",
+      "wrongNotes": [
+        "The array still has 6 slots, but `w` counts only the kept items.",
+        "",
+        "The first item is always kept, and each value is kept only once.",
+        "The 9 differs from the last kept value 5, so it is copied too."
+      ],
+      "takeaway": "`w` is both the next free slot and the number of items kept."
+    },
+    {
+      "id": "dsa.read-write-pointers.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "The duplicate remover compares `a[r]` with the last kept value. On `[3, 1, 3]` it returns all three items. Why does it miss the repeat?",
+      "options": [
+        "The writer moved ahead of the reader and overwrote a 3",
+        "The reader has to start at index 0 rather than index 1",
+        "The array is too short for two pointers to work on it",
+        "The array is unsorted, so equal values are not neighbours"
+      ],
+      "answer": 3,
+      "explanation": "Comparing only with the last kept value works because sorting puts equal values side by side. Here the last kept value is 1 when the second 3 arrives, so 3 looks new. Sort first, or remember all seen values.",
+      "wrongNotes": [
+        "The writer never passes the reader, so nothing unread is lost.",
+        "The first item is always kept, so starting at 1 is correct.",
+        "The pattern works at any length; the missing piece is sorted order.",
+        ""
+      ],
+      "takeaway": "Comparing with just the last kept item is enough only when the data is sorted."
+    },
+    {
+      "id": "dsa.read-write-pointers.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You must move all zeroes to the end of an array in place, keeping the other values in order. What changes from the duplicate remover?",
+      "options": [
+        "The keep test becomes \"is not 0\", then the rest is filled with 0",
+        "The array must be sorted first, so the zeroes come together",
+        "The reader must start at the end and move to the left",
+        "A second array is needed to hold the zeroes on the way"
+      ],
+      "answer": 0,
+      "explanation": "The pattern is the same: the reader visits everything and the writer places what is kept. Only the rule for keeping changes. After the scan, the slots from `w` on are leftovers, so you write zeroes there.",
+      "wrongNotes": [
+        "",
+        "Sorting would change the order of the other values, which must stay.",
+        "Both pointers still go left to right; that is what keeps the order.",
+        "Zeroes need no storing: the slots after `w` are simply filled with 0."
+      ],
+      "takeaway": "Same two pointers, new question: only the \"keep it?\" test changes."
+    },
+    {
+      "id": "dsa.read-write-pointers.mcq4",
+      "kind": "recall",
+      "difficulty": 3,
+      "stem": "In the read/write pattern, items are overwritten in the same array. Why is an unread item never lost?",
+      "options": [
+        "The writer only writes to slots that are empty",
+        "The reader copies each item to a spare array first",
+        "The writer is never ahead of the reader",
+        "The writer waits until the reader has finished"
+      ],
+      "answer": 2,
+      "explanation": "The reader moves on every step, and the writer moves only when an item is kept. So `w` is always at or behind `r`. Any slot being written has already been read, so its old value is no longer needed.",
+      "wrongNotes": [
+        "Slots do hold old values; those values have simply been read already.",
+        "There is no spare array, which is why the extra space is O(1).",
+        "",
+        "Both move during the same pass; the writer copies as the reader goes."
+      ],
+      "takeaway": "The writer follows the reader, so it only overwrites what has already been read."
+    }
+  ]
+}

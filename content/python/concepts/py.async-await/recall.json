@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "await-vs-gather-time",
+      "prompt": "`fetch('a', 2)` and `fetch('b', 1)` each `await asyncio.sleep(seconds)`. How long does `a = await fetch('a', 2); b = await fetch('b', 1)` take, compared with `await asyncio.gather(fetch('a', 2), fetch('b', 1))`, and why?",
+      "answer": "One after another takes about 3 seconds; gather takes about 2. Calling an `async def` function only creates a **coroutine**, a paused function call that runs nothing yet. `await x` runs `x` and pauses the current coroutine until `x` has its result. So the sequential version does not even start `b` until `a` has finished: the waits add up, 2 + 1. `asyncio.gather` schedules both coroutines on the event loop at once; while `a` waits, `b` waits too, so the total is about the longest wait, 2 seconds. `gather` returns the results in the order the arguments were passed, `['a done', 'b done']`, even though `b` finished first. It is still one thread: the speed-up only works because the tasks spend their time waiting, not computing."
+    }
+  ]
+}

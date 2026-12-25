@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.quorum-intuition",
+  "questions": [
+    {
+      "id": "sd.quorum-intuition.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a 5-node cluster, why can two conflicting decisions never both get a majority?",
+      "options": [
+        "A leader always checks every decision first",
+        "Any two groups of 3 share at least one node",
+        "All 5 nodes have to agree on each decision",
+        "The nodes with fewer votes shut themselves down"
+      ],
+      "answer": 1,
+      "explanation": "A majority of 5 is 3, and two separate groups of 3 would need 6 nodes. There are only 5, so at least one node belongs to both. That node knows about the first decision and will not support a conflicting one.",
+      "wrongNotes": [
+        "The guarantee comes from overlap and holds even when nodes are choosing a leader.",
+        "",
+        "Only 3 of 5 are needed; if all were needed, one failure would stop everything.",
+        "They keep running; they just cannot make a decision count."
+      ],
+      "takeaway": "Two majorities always share a member, and that member remembers."
+    },
+    {
+      "id": "sd.quorum-intuition.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "There are N = 3 copies. Writes go to W = 1 copy and reads ask R = 1 copy. What can happen to a read just after a write?",
+      "options": [
+        "It always returns the latest value",
+        "It fails, as one copy is not a quorum",
+        "It may return an old value",
+        "It waits until all three copies are the same"
+      ],
+      "answer": 2,
+      "explanation": "The write reached only one copy at first, and the read may ask a different one. R + W is 2, which is not greater than 3, so the two groups need not overlap. With W = 2 and R = 2 they always would.",
+      "wrongNotes": [
+        "That needs R + W to be larger than N, and here 2 is not larger than 3.",
+        "The settings allow a single copy to answer, so the read succeeds but may be stale.",
+        "",
+        "With R = 1 it answers from the first copy it asks and does not wait."
+      ],
+      "takeaway": "R + W must beat N, or a read can miss the newest write."
+    },
+    {
+      "id": "sd.quorum-intuition.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "How many failed nodes can a cluster of 3 and a cluster of 4 survive, if a majority is needed?",
+      "options": [
+        "1 for the cluster of 3, and 1 for the cluster of 4",
+        "1 for the cluster of 3, and 2 for the cluster of 4",
+        "2 for the cluster of 3, and 3 for the cluster of 4",
+        "0 for the cluster of 3, and 1 for the cluster of 4"
+      ],
+      "answer": 0,
+      "explanation": "A majority of 3 is 2, so one node may fail. A majority of 4 is 3, so again only one may fail. The fourth node costs more and adds no safety here, which is why clusters usually have an odd size.",
+      "wrongNotes": [
+        "",
+        "If 2 of 4 fail, the 2 that remain are only half, not more than half.",
+        "This assumes one remaining node is enough, but a majority is needed.",
+        "With 3 nodes, 2 remain after a failure, and 2 of 3 is a majority."
+      ],
+      "takeaway": "Going from 3 nodes to 4 adds cost but no extra failure you can survive."
+    }
+  ]
+}

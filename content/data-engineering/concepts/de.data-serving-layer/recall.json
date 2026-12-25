@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-is-output-consumed",
+      "prompt": "How do people and programs consume the output of your pipeline? Take one final table of customer lifetime values and say how a dashboard, a machine-learning job and the mobile app should each read it, and why the app should not query the warehouse directly.",
+      "answer": "Serving means delivering the final table to each consumer in the way that consumer reads. A dashboard, built in a BI (business intelligence) tool, runs a few large SQL queries against the warehouse, such as total value per city, and the warehouse is built for exactly that: scanning many rows to answer a few big questions. Analysts can also query the table directly with SQL. A machine-learning training job reads the whole table once, in bulk, often as an export to files, to learn from every row. The app is different: it needs one customer's value at a time, thousands of times a second, with an answer in a few milliseconds. A warehouse is built for big scans, not floods of tiny lookups, so it would be slow and overloaded. Instead the pipeline copies the table, after each refresh, into a fast lookup store (a key-value database or cache) and an API (application programming interface) answers the app from that copy. A further path is pushing results back into business tools, for example writing each customer's score into the support team's customer-relationship tool. In every case the table also carries a promise: which columns it has and by what time it is refreshed, so consumers know what to expect."
+    }
+  ]
+}

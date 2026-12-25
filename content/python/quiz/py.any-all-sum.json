@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.any-all-sum",
+  "questions": [
+    {
+      "id": "py.any-all-sum.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What do `any([])` and `all([])` return?",
+      "options": [
+        "`False` and `False`",
+        "`False` and `True`",
+        "`True` and `True`",
+        "Both raise `ValueError`"
+      ],
+      "answer": 1,
+      "explanation": "`any` asks \"is at least one item true?\", and an empty list has none, so it is `False`. `all` is only `False` when it finds a counterexample, an item that is false. An empty list has no counterexample, so `all([])` is `True`.",
+      "wrongNotes": [
+        "It feels natural that \"nothing there\" means false, but `all` is only false when it finds an item that fails.",
+        "",
+        "`any` needs at least one true item to say yes, and an empty list has none.",
+        "That is what `min` and `max` do on an empty list; `any` and `all` always have an answer."
+      ],
+      "takeaway": "`any` hunts for a yes, `all` hunts for a no. In an empty list, both hunts find nothing."
+    },
+    {
+      "id": "py.any-all-sum.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "`ages` is a non-empty list of numbers, and you have built `checks`, a list with `True` for each age of 18 or more and `False` otherwise. Which call tells you that everyone is an adult?",
+      "options": [
+        "`any(checks)`",
+        "`max(checks)`",
+        "`sum(checks)`",
+        "`all(checks)`"
+      ],
+      "answer": 3,
+      "explanation": "`all` returns `True` only when every item is true. If one person is under 18, their check is `False`, and `all` stops there with the answer `False`. `any` would only tell you that at least one adult is present.",
+      "wrongNotes": [
+        "`any` is satisfied by a single adult, so it would say yes even if everyone else were a child.",
+        "The largest value only shows that at least one check is true, not that all of them are.",
+        "`sum` boils the list down to a total, which does not directly answer a yes/no question about every item.",
+        ""
+      ],
+      "takeaway": "Picture lamps: `any` needs one lamp on, `all` needs every lamp on."
+    },
+    {
+      "id": "py.any-all-sum.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`max(prices)` works for weeks and then crashes with `ValueError`. The day it failed, `prices` was `[]`. Which change makes it return 0 on such days?",
+      "options": [
+        "`max(prices, default=0)`",
+        "`max(prices, key=0)`",
+        "`sum(prices, start=0)`",
+        "`max(any(p for p in prices))`"
+      ],
+      "answer": 0,
+      "explanation": "An empty list has no largest item, so `max` has nothing sensible to return and raises `ValueError`. The `default=` argument supplies a fallback that is used only when the list is empty. `sum` differs because a total of nothing has a natural answer: 0.",
+      "wrongNotes": [
+        "",
+        "`key` says how to compare items, for example by length; it does not give a fallback value.",
+        "`sum([])` is indeed 0, but on normal days it would return the total instead of the largest price.",
+        "`any` returns a single `True` or `False`, which `max` cannot walk over, and it loses the prices."
+      ],
+      "takeaway": "No items: `sum` says 0, but `min` and `max` need a `default=` or they raise `ValueError`."
+    },
+    {
+      "id": "py.any-all-sum.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "`any` is given a list whose items are `0`, `\"\"`, `\"no\"`, `5`, in that order. Which item makes it stop?",
+      "options": [
+        "`0`, the first item",
+        "`5`, the first true number",
+        "`\"no\"`, a non-empty string",
+        "It checks all four, then answers"
+      ],
+      "answer": 2,
+      "explanation": "`any` walks from left to right and stops at the first item that counts as true. `0` and `\"\"` count as false, so it moves on. `\"no\"` is a non-empty string, so it counts as true whatever the word means, and `any` returns `True` without looking at `5`.",
+      "wrongNotes": [
+        "`0` counts as false, and `any` stops early only when it meets an item that counts as true.",
+        "`5` does count as true, but `any` never reaches it because an earlier item already settled the answer.",
+        "",
+        "`any` does not need the full list: once one item is true, the answer can no longer change."
+      ],
+      "takeaway": "`any` stops at the first true-like item; `all` stops at the first false-like one."
+    }
+  ]
+}

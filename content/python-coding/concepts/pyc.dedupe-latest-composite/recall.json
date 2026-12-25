@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the same events are in a pandas DataFrame `df` with columns `user_id`, `event_type` and `ts`. How do you keep the latest event per pair?",
+      "answer": "Sort by time, then keep the last row of each pair:\n\n```python\nlatest = (df.sort_values(\"ts\")\n            .drop_duplicates([\"user_id\", \"event_type\"], keep=\"last\"))\nprint(latest)\n#    user_id event_type     ts\n# 1        2      click  09:10\n# 2        1        buy  09:12\n# 3        1      click  09:20\n```\n\nThe sort is what makes `keep=\"last\"` mean \"latest in time\". Without it, pandas keeps the row that arrived last, so user 2 would end up with 09:08. Sorting costs O(n log n), while the dictionary version is one O(n) pass."
+    }
+  ]
+}

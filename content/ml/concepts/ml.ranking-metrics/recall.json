@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "score-a-ranked-list",
+      "prompt": "A search returns five results; results 2, 3 and 5 are relevant. Compute precision@3, the reciprocal rank and NDCG@5 (binary relevance), and explain when you would choose each metric.",
+      "answer": "precision@3 counts the relevant results in the top 3 and divides by 3: results 2 and 3 are relevant, so 2/3 ≈ 0.67. It ignores the order inside the top 3. The reciprocal rank is 1 divided by the rank of the first relevant result: the first hit is at rank 2, so 1/2; MRR (mean reciprocal rank) is that number averaged over many queries, e.g. queries with first hits at ranks 2, 1 and 3 give (0.5 + 1 + 0.33) / 3 ≈ 0.61. NDCG (normalized discounted cumulative gain) gives each relevant result a gain (here 1) and divides it by log2(rank + 1), so lower positions count less: DCG = 1/log2(3) + 1/log2(4) + 1/log2(6) ≈ 0.63 + 0.50 + 0.39 = 1.52. The best possible order puts the three relevant results first: ideal DCG = 1 + 0.63 + 0.50 = 2.13. NDCG = 1.52 / 2.13 ≈ 0.71, always between 0 and 1. Choose precision@k when the user sees k slots and order within them barely matters (a first page or a carousel); MRR when only the first good answer matters (question answering, navigational search); NDCG when the whole order matters and relevance has grades (very relevant vs somewhat). These offline metrics stand in for user behaviour, so confirm with online measures such as click-through or an A/B test."
+    }
+  ]
+}

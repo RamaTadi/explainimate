@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "good-and-bad-shard-keys",
+      "prompt": "You must shard an orders table. What makes a shard key good or bad? Evaluate country, order date and user id.",
+      "answer": "The shard key decides which shard stores each row, and changing it later means moving all the data, so it must meet two goals: spread rows and load evenly, and appear in the most common queries so most requests touch one shard. Country is bad: it has few distinct values and one country usually dominates, so that country's shard holds most rows and does most work, a hot shard, and adding shards does not help. Order date is bad for writes: history looks spread out, but every new order has today's date, so all current writes land on the newest shard while the others idle; any always-increasing key (timestamps, auto-increment ids on their own) does the same. User id is usually good: millions of distinct values, none dominant, and hashing it (turning it into a scrambled number) spreads neighbouring ids across shards; and most order queries are per user ('orders of user 42'), which then hit one shard, while a query without the key ('orders placed today') must ask every shard. Checklist: high cardinality (many distinct values), no value far more common than others, not monotonically increasing, and present in the main access pattern. Even a good key can have one extremely busy value, like a celebrity, which needs extra handling such as splitting that key."
+    }
+  ]
+}

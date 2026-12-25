@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.cross-join",
+  "questions": [
+    {
+      "id": "sql.cross-join.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "`sizes` has 3 rows and `colours` has 5 rows. How many rows does `sizes CROSS JOIN colours` return?",
+      "options": [
+        "8 rows",
+        "5 rows",
+        "3 rows",
+        "15 rows"
+      ],
+      "answer": 3,
+      "explanation": "A cross join pairs every row of one table with every row of the other. Each of the 3 sizes gets all 5 colours, so the counts are multiplied: 3 × 5 = 15. There is no condition, so no pair is thrown away.",
+      "wrongNotes": [
+        "Adding the counts would mean stacking the tables; a cross join pairs their rows.",
+        "The larger table does not set the limit; each of its rows is paired 3 times.",
+        "No matching is done, so rows are not limited to one partner each.",
+        ""
+      ],
+      "takeaway": "Cross join means multiply the row counts."
+    },
+    {
+      "id": "sql.cross-join.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`SELECT c.name, o.id FROM customers AS c, orders AS o;` returns 16 rows for 4 customers and 4 orders. What is wrong?",
+      "options": [
+        "`DISTINCT` is missing, so each of the orders is repeated",
+        "The condition that links an order to its customer is missing",
+        "The comma form is not valid SQL, so the result is random",
+        "The table aliases clash, so the rows are counted more than once"
+      ],
+      "answer": 1,
+      "explanation": "Two tables separated by a comma, with no condition, form a cross join. Every order is shown beside every customer, so 12 of the 16 pairs are wrong. Writing `JOIN orders AS o ON o.customer_id = c.id` keeps only the true pairs.",
+      "wrongNotes": [
+        "All 16 pairs are different, so `DISTINCT` would remove nothing useful and only hide the cause.",
+        "",
+        "The comma form is valid; with no condition it means a cross join.",
+        "`c` and `o` are different names, so there is no clash."
+      ],
+      "takeaway": "Far too many rows after a join? Look for a missing join condition."
+    },
+    {
+      "id": "sql.cross-join.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A report must have a row for every customer in every month, even for months with no orders. How does a cross join help?",
+      "options": [
+        "It removes the months with no orders, so the report is shorter",
+        "It adds up the orders for each month, with 0 for the empty ones",
+        "It builds all customer and month pairs, ready for a `LEFT JOIN`",
+        "It finds which orders belong to which customer, month by month"
+      ],
+      "answer": 2,
+      "explanation": "Orders alone cannot show a month in which nothing happened. A cross join of customers and months creates the full grid first. A later `LEFT JOIN` fills in the real numbers, and empty places can be shown as zero.",
+      "wrongNotes": [
+        "A cross join never removes anything; it has no condition to test.",
+        "A cross join does no arithmetic; it only makes pairs of rows.",
+        "",
+        "Matching orders to customers needs a condition, which a cross join does not have."
+      ],
+      "takeaway": "Build the full grid first, then fill in the numbers."
+    },
+    {
+      "id": "sql.cross-join.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "How are an inner join and a cross join related?",
+      "options": [
+        "An inner join is all pairs, keeping only those where `ON` is true",
+        "A cross join is an inner join that also keeps the unmatched rows",
+        "An inner join is a cross join with the duplicate pairs removed",
+        "They return the same rows, but a cross join uses less memory"
+      ],
+      "answer": 0,
+      "explanation": "Both can be pictured as starting from every possible pair of rows. A cross join stops there and returns them all. An inner join tests each pair against the `ON` condition and keeps only the matches.",
+      "wrongNotes": [
+        "",
+        "Keeping unmatched rows with NULLs describes an outer join, such as `LEFT JOIN`.",
+        "Pairs are removed because they fail the `ON` test, not because they are repeated.",
+        "A cross join usually returns many more rows, so the results are not the same."
+      ],
+      "takeaway": "Cross join: everyone meets everyone. Inner join: only the matches stay."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.reranking",
+  "questions": [
+    {
+      "id": "genai.reranking.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why is a cross-encoder more accurate than the vector search that runs before it?",
+      "options": [
+        "It compares the two vectors with a more precise formula",
+        "It has already stored a score for every possible question",
+        "It reads the question and the chunk together, in a single pass",
+        "It reads all the chunks in the index before scoring any of them"
+      ],
+      "answer": 2,
+      "explanation": "Vector search embeds the question and each chunk separately, so their words never meet. A cross-encoder takes both texts in one pass. It can check whether this chunk really answers this question, and not just whether the topics are similar.",
+      "wrongNotes": [
+        "A cross-encoder does not compare two ready-made vectors; it reads both texts in one pass.",
+        "Nothing can be precomputed, because each score depends on the actual question.",
+        "",
+        "It scores one question and chunk pair at a time, and only for the retrieved candidates."
+      ],
+      "takeaway": "Bi-encoder: two separate summaries compared. Cross-encoder: one careful read of both."
+    },
+    {
+      "id": "genai.reranking.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A team reranks the top 50 results, but the answer chunk was ranked 80th by vector search. What will the reranker do?",
+      "options": [
+        "Nothing for that chunk, as it is not among the 50 candidates",
+        "Move the chunk into the top 5, as it scores by true relevance",
+        "Search the index again when none of the candidates score well",
+        "Place the chunk at rank 50, as the last of the candidates"
+      ],
+      "answer": 0,
+      "explanation": "A reranker sorts a list that the first stage hands over. A chunk outside that list cannot be rescued. The fix is upstream: hybrid search, better chunks or a larger candidate pool.",
+      "wrongNotes": [
+        "",
+        "It would probably score well, but only chunks among the 50 candidates are scored.",
+        "A reranker only reorders what it is given; it does no searching.",
+        "The chunk is outside the candidate list, so it gets no place at all."
+      ],
+      "takeaway": "A reranker can reorder the shortlist, not extend it."
+    },
+    {
+      "id": "genai.reranking.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "An index holds a million chunks. Someone suggests running the cross-encoder on all of them for best accuracy. Why is that a bad plan?",
+      "options": [
+        "It would give worse scores, as it only works on short lists",
+        "It would need every chunk to be embedded again for each question",
+        "It would exceed the context window, as all chunks are read at once",
+        "It needs one model pass per chunk for every question"
+      ],
+      "answer": 3,
+      "explanation": "Chunk vectors are computed once in advance, so vector search is cheap per question. A cross-encoder can prepare nothing, because its score needs both texts. A million passes per question is far too slow, so you retrieve many cheaply and rerank few.",
+      "wrongNotes": [
+        "Each pair is scored on its own, so accuracy per pair does not depend on the list length.",
+        "A cross-encoder reads text directly and uses no stored embeddings.",
+        "It reads one question and one chunk at a time, so the window is not the problem.",
+        ""
+      ],
+      "takeaway": "Cheap net first, careful eye second."
+    },
+    {
+      "id": "genai.reranking.mcq4",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the usual order of steps in retrieval with a reranker?",
+      "options": [
+        "Rescore the whole index first, then run vector search on the best 5",
+        "Fetch about 50 by vector search, rescore them, keep about 5",
+        "Fetch 5 by vector search, then let the reranker find 45 similar ones",
+        "Generate the answer first, then rescore the chunks that it cited"
+      ],
+      "answer": 1,
+      "explanation": "The pipeline is a funnel. A fast, approximate search casts a wide net, and a slower, more accurate model sorts the catch. Only the best few reach the prompt.",
+      "wrongNotes": [
+        "The slow and accurate step cannot come first, because it would run on every chunk.",
+        "",
+        "A reranker shortens a list; it cannot find new chunks.",
+        "Reranking happens before the prompt is built, so that the best chunks go into it."
+      ],
+      "takeaway": "Retrieve wide, rerank narrow."
+    }
+  ]
+}

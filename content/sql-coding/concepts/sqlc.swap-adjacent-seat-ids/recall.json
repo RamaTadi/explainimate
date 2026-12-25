@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ids-with-gaps",
+      "prompt": "Follow-up: the seat ids now have **gaps**: 1, 2, 4, 7, 8. Swap the students of every two neighbouring *rows*, keeping the same set of ids. Why does the `id % 2` solution break, and how do you fix it?",
+      "answer": "With gaps, an even id is not always the second of a pair, and `id + 1` may not exist. Seat 4 would move to seat 3, which is not in the table.\n\nNumber the rows first and use the row number for odd and even. Then keep each id and take the neighbour's student:\n\n`WITH n AS (SELECT id, student, ROW_NUMBER() OVER (ORDER BY id) AS rn, LAG(student) OVER (ORDER BY id) AS before, LEAD(student) OVER (ORDER BY id) AS after FROM seats) SELECT id, CASE WHEN rn % 2 = 0 THEN before ELSE COALESCE(after, student) END AS student FROM n ORDER BY id;`\n\n`LAG` reads the row before and `LEAD` the row after. A second row takes the student before it, and a first row takes the student after it. The last unpaired row has no row after it, so `LEAD` gives NULL and `COALESCE` keeps its own student.\n\nFor Ana, Ben, Cara, Dev, Eli in seats 1, 2, 4, 7, 8 the result is 1 Ben, 2 Ana, 4 Dev, 7 Cara, 8 Eli."
+    }
+  ]
+}

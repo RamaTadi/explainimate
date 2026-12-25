@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "automated-backups-vs-snapshots",
+      "prompt": "A bad deploy deleted rows from a production RDS table at 14:32. How do you get the data back, and how do RDS automated backups differ from manual snapshots?",
+      "answer": "Use a point-in-time restore from automated backups to a moment just before the mistake, for example 14:32:09. Automated backups have two parts: a daily snapshot of the database storage taken in a backup window, and the transaction log, the record of every change, which RDS saves continuously every few minutes. To restore to a chosen second, RDS starts from the last snapshot before that time and replays the log up to it. The restore does not overwrite the running database; it creates a new DB instance with a new endpoint, so I either point the application at the new instance or copy the deleted rows back into the original. Multi-AZ or read replicas would not help, because they copied the delete. Automated backups are kept for a retention period of up to 35 days, expire automatically, and by default are removed when the database is deleted. Manual snapshots are taken on demand, for example before a risky migration or before deleting a database; they restore to exactly the moment they were taken, are kept until you delete them, survive deletion of the database, and can be copied to other regions or accounts for disaster recovery. Good practice is to keep automated backups on, take manual snapshots before risky changes, and regularly test restores."
+    }
+  ]
+}

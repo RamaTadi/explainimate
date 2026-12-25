@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-log",
+      "prompt": "Why would you log-transform a skewed feature such as income, what does it do to the distribution, and what are the practical caveats?",
+      "answer": "Income is right-skewed: most values are modest and a long tail of very large values stretches to the right, so the mean sits well above the median. Those few huge values dominate models that care about magnitudes: they get extreme leverage in a linear model fitted by squared error, they dominate distances, and after scaling they squash all the ordinary values into a narrow band. A log transform replaces x by log x, which turns multiplication into addition: every ×10 becomes the same +1 step (10k → 4, 100k → 5, 1M → 6 in base 10). The long tail is pulled in and the crowded low end is spread out, so the histogram becomes roughly symmetric, closer to a bell curve, and the model sees ratios ('twice the income') instead of raw differences. Caveats: the log of 0 or a negative number is undefined, so use log(1 + x) for counts with zeros and only apply it to non-negative features; if you log the target, convert predictions back with the inverse (exponentiate). Tree models split on order, which a log does not change, so they gain nothing from it."
+    }
+  ]
+}

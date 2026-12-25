@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "choose-a-model",
+      "prompt": "Show how a customer and their orders look in a relational database and in a document database, then explain which question each answers easily, which it struggles with, and how you would choose between them for a new project.",
+      "answer": "Relational: two tables, customers(id, name, city) and orders(id, customer_id, amount), with orders.customer_id pointing at customers.id. Each fact is stored once, and a JOIN puts a customer and their orders together at query time. Document: one document per customer, for example {id: 1, name: 'Asha', city: 'Pune', orders: [{id: 101, amount: 30.00}, {id: 103, amount: 8.00}]}, so everything about the customer sits together. The document model makes 'show customer 1 with their orders' a single read by key with no join, lets documents have different fields without changing a schema, and is easy to spread across many servers by key. It struggles with questions that cut across documents, such as 'all orders over 20 from any customer' or 'revenue per city', which means looking inside every document unless you build extra indexes or copies, and data shared between documents is often duplicated and must be kept in sync. The relational model answers such ad hoc questions with one query, enforces integrity with keys and constraints, and runs transactions across many rows; its cost is joins and, at very large scale, sharding work. Choose by access patterns: if the data is related, needs integrity and will be queried in ways you cannot predict (most business data), start relational. Choose a document or key-value store when you mainly read and write whole items by key, the shape varies a lot, or you need massive scale-out on a simple access pattern. Many systems use both, and PostgreSQL can also store JSON documents in a column."
+    }
+  ]
+}

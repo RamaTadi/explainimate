@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "without-set-operators",
+      "prompt": "Follow-up: using the same `orders(id, customer, order_date)` table, find the customers who ordered in both January and February 2026 **without** `INTERSECT`. Read the table only once.",
+      "answer": "Make one group per customer and count the orders of each month inside the group:\n\n```sql\nSELECT customer\nFROM orders\nGROUP BY customer\nHAVING COUNT(CASE WHEN order_date >= '2026-01-01'\n                   AND order_date < '2026-02-01' THEN 1 END) > 0\n   AND COUNT(CASE WHEN order_date >= '2026-02-01'\n                   AND order_date < '2026-03-01' THEN 1 END) > 0;\n```\n\nResult: Ana and Dev.\n\n`CASE` gives 1 for an order in the month and NULL otherwise, and `COUNT` skips NULLs. The two conditions work here because `HAVING` looks at a whole group of orders, while `WHERE` looks at one order at a time.\n\nFor \"January only\", change the second `> 0` to `= 0`. The result is Ben."
+    }
+  ]
+}

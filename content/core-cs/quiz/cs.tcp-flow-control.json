@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.tcp-flow-control",
+  "questions": [
+    {
+      "id": "cs.tcp-flow-control.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A receiver sends \"ACK 5, window 3\", counting in whole segments. Which segments may the sender have in flight now?",
+      "options": [
+        "5, 6 and 7",
+        "3, 4 and 5",
+        "6, 7 and 8",
+        "5 only, until it is acknowledged"
+      ],
+      "answer": 0,
+      "explanation": "ACK 5 means \"I have everything before 5\", so the left edge of the window is at 5. The window of 3 is the free space in the receiver's buffer. The sender may therefore have three segments unacknowledged: 5, 6 and 7.",
+      "wrongNotes": [
+        "",
+        "The window is a size, not a starting point; everything before 5 has already arrived.",
+        "ACK 5 means 5 is the next segment expected, so the window starts at 5 itself.",
+        "The window allows several unacknowledged segments at once, which keeps the data flowing."
+      ],
+      "takeaway": "The ACK sets where the window starts; the window size sets where it ends."
+    },
+    {
+      "id": "cs.tcp-flow-control.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An application stops reading from its TCP connection while the other side keeps sending. What happens in the end?",
+      "options": [
+        "The receiver's buffer keeps growing, so nothing changes",
+        "The connection closes, as the data has nowhere to go",
+        "The sender goes on, and the network stores the extra data",
+        "The advertised window falls to 0 and the sender stops"
+      ],
+      "answer": 3,
+      "explanation": "Arriving data waits in the receiver's buffer until the application reads it. If nobody reads, the free space shrinks to nothing, and each ACK reports that. At window 0 the sender must stop, apart from tiny probes that ask whether space has opened.",
+      "wrongNotes": [
+        "The buffer is a fixed area of memory, and it fills up.",
+        "The connection stays open, and sending resumes when the application reads again.",
+        "TCP makes the sender wait; the network does not hold the data for a slow application.",
+        ""
+      ],
+      "takeaway": "Window 0 means \"stop, my buffer is full\", not \"goodbye\"."
+    },
+    {
+      "id": "cs.tcp-flow-control.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A download is slow. The receiver's advertised window is always large, but packets keep being lost on a busy link. Which mechanism is holding the sender back?",
+      "options": [
+        "Flow control, as the receiver is reading too slowly",
+        "Flow control, as losses reduce the advertised window",
+        "Congestion control, as the network is the bottleneck",
+        "Neither, as TCP always sends as fast as it can"
+      ],
+      "answer": 2,
+      "explanation": "Flow control protects the receiver, which says how much room it has. Here it has plenty. Losses are the sign that the network in between is overloaded, and congestion control responds by shrinking the sender's own window.",
+      "wrongNotes": [
+        "A large advertised window shows that the receiver has plenty of room.",
+        "The advertised window reports free buffer space and does not react to losses.",
+        "",
+        "TCP limits itself in two ways, and here the losses trigger one of them."
+      ],
+      "takeaway": "Full receiver: flow control. Full network: congestion control."
+    }
+  ]
+}

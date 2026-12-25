@@ -1,0 +1,38 @@
+{
+  "id": "think.why-does-adding-index-make",
+  "title": "Why an index speeds up some queries but slows others",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 2,
+  "tags": [
+    "databases",
+    "indexing",
+    "trade-offs"
+  ],
+  "type": "first-principles",
+  "prompt": "Why does adding an index make some queries fast and others slower? Explain using a physical-**book analogy and what it costs**.",
+  "modelAnswer": "**An index is like the index at the back of a book: it lets you jump straight to the right pages, but it must be kept up to date and takes space.**\n\n**Why it makes some queries fast.** To find every mention of \"inflation\" in a 500-page book with no index, you read every page (a *full scan*). With the index you look up the word alphabetically and go to the listed pages. A database index does the same for a column, such as `customer_id`, so `WHERE customer_id = 42` reads a few rows instead of millions.\n\n**What it costs:**\n- **Writes get slower.** Each time you add, change or delete a row, the database must also update every index on that table, like a book editor re-doing the back-of-book index after every edit.\n- **Extra space.** Each index is another structure stored on disk and in memory.\n\n**Why some reads get no benefit, or are slower:**\n- If a query needs **most of the table** (say 40% of rows), jumping back and forth between the index and the pages is slower than reading everything in order. Imagine looking up each of 200 words in the index when you intend to read the whole chapter anyway.\n- The index only helps queries that **use that column** in a lookup. Filtering on an unindexed column, or wrapping the column in a function (`WHERE LOWER(name) = ...`), may ignore it.\n\n**Rule of thumb:** index columns you filter, join or sort on often and that pick a *small share* of rows. Avoid piling up indexes on tables that take heavy writes.",
+  "interviewerIsTesting": "Whether you can explain a trade-off (read speed vs write cost and space) in plain language, and know when an index does not help.",
+  "weakAnswers": [
+    {
+      "answer": "\"Indexes always make queries faster.\"",
+      "whyWrong": "They have write and space costs and don't help queries that read most rows."
+    },
+    {
+      "answer": "\"Just index every column.\"",
+      "whyWrong": "Every index slows inserts and updates and uses storage; many would never be used."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "Why might the database ignore an index?",
+      "a": "If the filter matches a big share of rows, a full scan is cheaper; or the query doesn't use the indexed column directly."
+    },
+    {
+      "q": "Which workload is hurt most by many indexes?",
+      "a": "Write-heavy tables with frequent inserts or updates, because every index needs updating."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

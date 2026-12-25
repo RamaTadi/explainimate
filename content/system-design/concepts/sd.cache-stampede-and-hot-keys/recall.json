@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "prevent-stampede",
+      "prompt": "What is a cache stampede, why does it happen, and how do you prevent it? What is a hot key and how do you handle one?",
+      "answer": "A cache stampede (also called thundering herd or dogpile) happens when a very popular cached key expires or is deleted: every request arriving in that moment misses at the same time, and all of them query the database for the same value. The database suddenly gets hundreds or thousands of identical expensive queries, slows down or falls over, and the cache cannot refill because the rebuild itself is slow. Prevention: (1) a lock or request coalescing: the first request to miss takes a short lock (for example, set a lock key only if it does not exist) and rebuilds the value; the others wait briefly and retry, or are served the old value, so the database sees one query; (2) refresh early: rebuild a hot key in the background before its TTL runs out, so it never expires under load; (3) TTL jitter: add a random amount to each TTL so many keys do not expire at the same instant. A hot key is a single key that gets so much traffic that the one cache node holding it is overloaded even without expiry. Handle it by storing several copies under different keys (feed#1, feed#2, feed#3) on different nodes and reading a random copy, or by caching it for a few seconds in each app server's local memory."
+    }
+  ]
+}

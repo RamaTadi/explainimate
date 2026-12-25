@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "email-journey",
+      "prompt": "Alice at a-mail.example sends an email to bob@b-mail.example while Bob's laptop is off. Walk through how the message gets to Bob and which protocols are used at each hop. Then say how FTP differs from SFTP.",
+      "answer": "Alice's mail app connects over TCP to her provider's outgoing server and hands over the message with SMTP (Simple Mail Transfer Protocol), after logging in. That server looks at the part after the @, asks DNS for the MX (mail exchanger) record of b-mail.example, gets the name of Bob's mail server, and pushes the message there, again with SMTP over TCP. If Bob's server is unreachable, Alice's server keeps the message in a queue and retries later. Bob's server stores the message in Bob's mailbox. Because Bob is offline nothing else happens yet: SMTP only pushes between servers. When Bob opens his mail app, it connects to his server and pulls the mailbox with IMAP (Internet Message Access Protocol). IMAP leaves the mail on the server and syncs read/deleted state, so his phone and laptop show the same inbox; the older POP3 downloads messages to one device and usually removes them from the server. So email is push (SMTP) between servers and pull (IMAP) by the reader. FTP (File Transfer Protocol) uses one TCP connection for commands and a separate one for each file's data, and sends everything, including the username and password, as plain text. SFTP (SSH File Transfer Protocol) runs inside one SSH connection, so commands, password and file contents are all encrypted. Use SFTP (or FTPS, FTP over TLS) whenever the network is not fully trusted."
+    }
+  ]
+}

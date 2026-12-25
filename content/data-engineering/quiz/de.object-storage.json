@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.object-storage",
+  "questions": [
+    {
+      "id": "de.object-storage.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In object storage, what is `raw/orders/2026-12-18.csv`?",
+      "options": [
+        "A file that sits inside two nested folders on a disk",
+        "One key in a flat list; the slashes are plain characters",
+        "A link that points to a file stored on another server",
+        "The name of the bucket followed by the object's name"
+      ],
+      "answer": 1,
+      "explanation": "A bucket is one flat list of objects, each found by its full key. Listing the prefix `raw/orders/` returns all keys that start with those characters. That lets tools show folders although none exist.",
+      "wrongNotes": [
+        "It looks like a path, but a bucket has no real folders; tools only draw them.",
+        "",
+        "The key names the object itself in the bucket, not a pointer to somewhere else.",
+        "The bucket is named separately; this whole string is the object's key."
+      ],
+      "takeaway": "There are no folders in a bucket, only names that look like paths."
+    },
+    {
+      "id": "de.object-storage.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You need to correct one row in a large CSV object in a bucket. What has to happen?",
+      "options": [
+        "The one line is changed in place, as on a laptop disk",
+        "Only the changed line is sent, and storage merges it in",
+        "A complete new object is written to replace the old one",
+        "The object is locked, edited and then unlocked again"
+      ],
+      "answer": 2,
+      "explanation": "Objects cannot be edited in place. To change one row, a program produces the whole corrected file and PUTs it under the same key or a new one. That is why lake files are normally written once and replaced instead of edited.",
+      "wrongNotes": [
+        "Object storage has no edit call; an object is written and read as a whole.",
+        "Storage sees the object as a blob of bytes and knows nothing about its lines.",
+        "",
+        "No amount of locking helps, as there is no way to edit inside an object."
+      ],
+      "takeaway": "Objects are replaced whole, never edited."
+    },
+    {
+      "id": "de.object-storage.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A job \"renames a folder\" holding 50,000 objects in a bucket. It takes a long time, though a rename on a laptop is instant. Why?",
+      "options": [
+        "Every object must be downloaded so its rows can be checked",
+        "The bucket must stop all readers while the folder is moved",
+        "The folder's name is saved on many machines that must agree",
+        "Every object must be copied to a new key and then deleted"
+      ],
+      "answer": 3,
+      "explanation": "A folder in a bucket is only a prefix inside each object's key. To \"rename\" it, all 50,000 keys must change, and a key is changed by copying the object and deleting the old one. On a laptop, the folder is one real entry with a single name to update.",
+      "wrongNotes": [
+        "Storage does not look at an object's content when it is copied to another key.",
+        "There is no folder to move, and readers of other objects are not affected.",
+        "The folder has no saved name at all; it is only a prefix shared by many keys.",
+        ""
+      ],
+      "takeaway": "Renaming a \"folder\" in a bucket means moving every box, one by one."
+    },
+    {
+      "id": "de.object-storage.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why do data lakes use object storage, although objects cannot be edited in place?",
+      "options": [
+        "It is cheap, durable, and many machines can read it at once",
+        "It checks each file's schema and rejects any bad rows",
+        "It runs SQL on the files without needing another engine",
+        "It is faster than a local disk for small random edits"
+      ],
+      "answer": 0,
+      "explanation": "Lakes hold lots of raw history that is mostly written once and read many times. Object storage is cheap per byte, practically unlimited, and keeps copies on several machines. Many engines can read the same objects over the network, so computing power can grow separately from storage.",
+      "wrongNotes": [
+        "",
+        "Object storage accepts any bytes, so checking the content is up to the pipeline.",
+        "It only stores and returns objects; a separate engine does the querying.",
+        "Small edits are its weak spot, as each one means writing a full new object."
+      ],
+      "takeaway": "Lakes write once and read often, so cheap, shared storage wins."
+    }
+  ]
+}

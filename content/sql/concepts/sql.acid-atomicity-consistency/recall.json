@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "atomicity-and-consistency",
+      "prompt": "`accounts` has Asha 500 and Ben 200, and `balance` has `CHECK (balance >= 0)`. Explain atomicity and consistency (the A and C of ACID) using two cases: (1) the server crashes right after the debit of a 100 transfer; (2) a transaction tries to take 600 from Asha. What are the balances afterwards in each case? Then give an example of a consistency rule the database cannot enforce for you.",
+      "answer": "ACID is the four guarantees of a transaction: atomicity, consistency, isolation, durability. Atomicity means a transaction's changes happen completely or not at all. In case (1) the debit was never committed, so after the restart the database undoes it: Asha 500, Ben 200; a half-applied transfer is impossible. Consistency means a transaction moves the database from one valid state to another: every declared rule (CHECK, NOT NULL, UNIQUE, foreign keys) must hold when it ends. In case (2) the debit would make Asha's balance -100, so PostgreSQL refuses it with `ERROR: new row for relation \"accounts\" violates check constraint \"accounts_balance_check\"`; the transaction is failed and must be rolled back, so balances stay 500 and 200. The database can only enforce rules it knows about: 'the total amount of money stays the same' is not a constraint, it holds only because the transaction debits and credits the same amount; buggy code that credits 1,000 would pass every constraint and still corrupt the data. So consistency is shared between declared constraints and correct transactions, which is why important rules should be put in the database as constraints where possible."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.conformed-and-degenerate-dimensions",
+  "questions": [
+    {
+      "id": "sql.conformed-and-degenerate-dimensions.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A sales fact table and a returns fact table both use the same `dim_date` table. What kind of dimension is `dim_date` here?",
+      "options": [
+        "A degenerate dimension",
+        "A conformed dimension",
+        "A junk dimension",
+        "A fact dimension"
+      ],
+      "answer": 1,
+      "explanation": "A conformed dimension is one dimension, with the same keys and the same meaning, shared by several fact tables. Because both facts agree on what \"January\" is, their monthly totals can be lined up. This is what turns separate star schemas into one warehouse.",
+      "wrongNotes": [
+        "A degenerate dimension has no table at all; its key simply sits in the fact table.",
+        "",
+        "A junk dimension collects small leftover flags, such as payment type and gift wrap.",
+        "Facts hold measured events; `dim_date` describes when those events happened."
+      ],
+      "takeaway": "Conformed means everyone uses the same calendar."
+    },
+    {
+      "id": "sql.conformed-and-degenerate-dimensions.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "`fact_sales` needs to keep an order number, but date, customer and product already have their own dimensions. Where should the order number go?",
+      "options": [
+        "In a new `dim_order` table with just that column",
+        "In `dim_customer`, as customers place the orders",
+        "Nowhere, as only numbers to add up belong in a fact",
+        "In the fact table itself, with no dimension table"
+      ],
+      "answer": 3,
+      "explanation": "Once date, customer and product are taken out, an order has nothing left to describe. Its number is kept in the fact as a degenerate dimension: a key with no table behind it. You can still use it, for example `COUNT(DISTINCT order_number)` to count orders.",
+      "wrongNotes": [
+        "The table would describe nothing, so it only adds a pointless join.",
+        "One customer has many orders, so the number does not describe a customer.",
+        "The number is still useful for grouping the item rows back into orders.",
+        ""
+      ],
+      "takeaway": "Nothing left to describe? Keep the key and skip the table."
+    },
+    {
+      "id": "sql.conformed-and-degenerate-dimensions.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Sales uses a date table with calendar months. Returns uses its own date table with the company's financial months. A report puts them side by side by month. What is the problem?",
+      "options": [
+        "The same month label covers different days in each table",
+        "Two fact tables can never be used in the same report",
+        "Two date tables use too much space to be read quickly",
+        "Returns should be stored as negative rows in the sales table"
+      ],
+      "answer": 0,
+      "explanation": "The numbers only line up if \"month\" means exactly the same thing for both facts. Here January in one table covers different days from January in the other. One conformed `dim_date`, built once and reused, makes the totals comparable.",
+      "wrongNotes": [
+        "",
+        "They can, as long as each one is totalled by a shared dimension first.",
+        "Date tables are small; the trouble is their meaning, not their size.",
+        "Separate facts are fine here; the mismatch comes from the two calendars."
+      ],
+      "takeaway": "Before you compare two totals, check that they share the same ruler."
+    },
+    {
+      "id": "sql.conformed-and-degenerate-dimensions.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A sales fact has several small flags: payment type, gift wrap yes/no, and online yes/no. What is a junk dimension's way of storing them?",
+      "options": [
+        "One tiny dimension table for each flag, with one key for each",
+        "One text column in the fact, with all the flags glued together",
+        "One small table of flag combinations, with one key in the fact",
+        "One shared table, used for all the unwanted and broken rows"
+      ],
+      "answer": 2,
+      "explanation": "A junk dimension bundles small, few-value flags that do not belong anywhere else. Each combination becomes one row in a small table. The fact then needs one key instead of many flag columns.",
+      "wrongNotes": [
+        "This works, but it creates the many tiny tables that a junk dimension avoids.",
+        "Glued text is hard to filter by and makes the big fact table wider.",
+        "",
+        "\"Junk\" means leftover flags here, not bad data."
+      ],
+      "takeaway": "A junk dimension is the kitchen drawer: small useful leftovers, all in one place."
+    }
+  ]
+}

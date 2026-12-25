@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.graceful-degradation",
+  "questions": [
+    {
+      "id": "sd.graceful-degradation.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A product page needs catalog, pricing, reviews and recommendations. The recommendation service is down. What should the customer see?",
+      "options": [
+        "An error page, since one of the four services failed",
+        "A loading spinner until recommendations are available",
+        "The page with product and price, and cached best-sellers",
+        "The page without a price, so no part looks out of place"
+      ],
+      "answer": 2,
+      "explanation": "Recommendations are optional: the page is still useful without them. So their failure should cost only that one row, which can show stored best-sellers or disappear. The core parts, product and price, keep working.",
+      "wrongNotes": [
+        "This lets a nice-to-have row take down the page that sells the product.",
+        "Waiting on a dead service makes the core unusable too, which is why the call needs a short timeout.",
+        "",
+        "Pricing is working and is core, so there is no reason to remove it."
+      ],
+      "takeaway": "Lose the feature, not the page."
+    },
+    {
+      "id": "sd.graceful-degradation.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "The catalog service itself is down, and it holds the product's name and details. What is the right behaviour for the product page?",
+      "options": [
+        "Show a clear error, because the page is useless without it",
+        "Hide that section and show the reviews and price alone",
+        "Show the best-sellers in place of the product",
+        "Keep retrying the catalog and never answer the customer"
+      ],
+      "answer": 0,
+      "explanation": "Features are sorted into core and optional ahead of time. Without the product, there is nothing for the customer to look at or buy. Pretending all is well would be confusing, so a clear error is the honest answer.",
+      "wrongNotes": [
+        "",
+        "Hiding works for optional parts, but reviews of an unnamed product help no one.",
+        "That fallback suits a recommendations row, not the product the customer asked for.",
+        "Endless waiting is worse than a clear message, and it ties up the server too."
+      ],
+      "takeaway": "Optional parts get a fallback; core parts get an honest error."
+    },
+    {
+      "id": "sd.graceful-degradation.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A page has a fallback for slow reviews, but when the reviews service hangs, the whole page still hangs. What is missing?",
+      "options": [
+        "A second fallback in case the first one fails too",
+        "A metric that counts how often reviews are slow",
+        "A bigger server so that the page can wait longer",
+        "A short timeout on the call to the reviews service"
+      ],
+      "answer": 3,
+      "explanation": "A fallback only runs once the code decides that the call has failed. A hanging service returns neither an answer nor an error, so the code waits. A short timeout turns the hang into a failure and hands control to the fallback.",
+      "wrongNotes": [
+        "The first fallback never even starts, so a second one wouldn't either.",
+        "Counting makes the problem visible, but it doesn't stop the page from waiting.",
+        "Waiting longer is the problem; more capacity won't make the reviews service answer.",
+        ""
+      ],
+      "takeaway": "No timeout, no failure; no failure, no fallback."
+    },
+    {
+      "id": "sd.graceful-degradation.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team finds that its recommendations row has been showing fallback best-sellers for six weeks, and nobody knew. What should they have done?",
+      "options": [
+        "Removed the fallback so that failures reach customers",
+        "Counted each fallback and set an alert on that number",
+        "Classified recommendations as core rather than optional",
+        "Used fresher best-sellers so that the row looked normal"
+      ],
+      "answer": 1,
+      "explanation": "A good fallback hides the failure from customers, and it hides it from the team too. Recording a metric each time the fallback runs makes the degraded state visible. An alert then gets the real problem fixed.",
+      "wrongNotes": [
+        "That does make failures visible, but it hurts customers to inform the team.",
+        "",
+        "The page works fine without them; the missing piece was visibility, not importance.",
+        "Better fallback data would have hidden the outage even more."
+      ],
+      "takeaway": "A silent fallback is an outage nobody is fixing."
+    }
+  ]
+}

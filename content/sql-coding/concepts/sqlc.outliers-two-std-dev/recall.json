@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "outliers-per-category",
+      "prompt": "Follow-up: the table now has a `category` column, and \"unusual\" should mean unusual **for that category**. Rewrite the query for `payments(id, category, amount)`.",
+      "answer": "Work out the mean and standard deviation inside each category with window functions, then filter outside:\n\n`SELECT id, category, amount FROM (SELECT id, category, amount, AVG(amount) OVER (PARTITION BY category) AS mean, STDDEV(amount) OVER (PARTITION BY category) AS sd FROM payments) AS s WHERE ABS(amount - mean) > 2 * sd;`\n\n`PARTITION BY category` gives every row the numbers of its own category, so a rent payment of 900 is compared with other rents and not with coffees. The filter is in an outer query because window functions are not allowed in `WHERE`.\n\nA category with one payment has a NULL standard deviation, so its row is never returned. Very small categories cannot flag anything either, so you may want a minimum number of rows."
+    }
+  ]
+}

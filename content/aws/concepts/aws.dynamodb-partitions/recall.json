@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "hot-partition",
+      "prompt": "Your DynamoDB table has plenty of total capacity, yet writes are being throttled. What is likely happening, and how would you fix it?",
+      "answer": "Most likely a hot partition. DynamoDB stores a table across many partitions and sends each item to one of them by hashing its partition key. Each partition can only serve a limited rate, about 1,000 write units and 3,000 read units per second, no matter how much capacity the table has in total. If one partition key value gets most of the traffic, for example every vote for one song, every event for today's date, or a status field with three values, all of those requests hash to the same partition, which hits its limit and throttles while the other partitions sit idle. DynamoDB helps automatically by moving spare capacity to busy partitions and splitting busy partitions, but traffic for one hot key value is still bounded by what a single partition can serve. Fixes: choose a partition key with many distinct values that are used evenly (user id, order id, device id), and model access patterns so no single value is a bottleneck. If one logical key really is that hot, use write sharding: append a suffix such as song_7-0 to song_7-9, chosen at random or by hash, so writes spread over several partitions, then read by querying every suffix and combining the results. That trades extra read work and complexity for write throughput. Confirm it first with CloudWatch metrics such as throttled requests, and the contributor insights view of the most accessed keys."
+    }
+  ]
+}

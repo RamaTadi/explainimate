@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "morris-how-and-tradeoff",
+      "prompt": "How can you do an inorder traversal of a binary tree with O(1) extra space? Explain the idea of Morris traversal, its three cases, its cost, and its main drawback.",
+      "answer": "Recursive and stack-based inorder need O(h) space because they remember the path back to unfinished ancestors. Morris traversal stores that path inside the tree using empty right links. Key fact: if a node has a left subtree, its inorder predecessor (the node visited just before it) is the rightmost node of that left subtree, whose right link is None. At the current node: (1) if it has no left child, visit it and go right; (2) otherwise find the predecessor; if the predecessor's right is None, point it at the current node (a temporary thread) and go left; (3) if the predecessor's right already points to the current node, we have come back up through the thread, so the left subtree is finished: remove the thread, visit the node and go right. For root 1 with children 2 and 3, and 4, 5 under 2, it threads 5 to 1 and 4 to 2, then visits 4, 2, 5, 1, 3, removing each thread on the second arrival. Time is O(n) because each edge is walked only a few times; extra space is O(1). Drawback: it temporarily modifies the tree, so it is unsafe if other code reads the tree concurrently, and stopping early leaves threads in place; prefer the stack version unless memory really matters."
+    }
+  ]
+}

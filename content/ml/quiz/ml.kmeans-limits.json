@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.kmeans-limits",
+  "questions": [
+    {
+      "id": "ml.kmeans-limits.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "You run k-means with k = 2 on two interlocking crescent shapes. What do you most likely get?",
+      "options": [
+        "Each crescent as its own group, since they look separate",
+        "A curved border that follows the gap between the crescents",
+        "A straight cut that puts parts of both crescents in each group",
+        "An error, because no centroid can be computed for a crescent"
+      ],
+      "answer": 2,
+      "explanation": "Every point joins its nearest centroid, so the border between two groups is the straight line halfway between their centres. Such a line cannot wrap around a crescent, so it slices through both. A method that follows density, such as DBSCAN, fits this shape better.",
+      "wrongNotes": [
+        "Your eye follows the shape, but k-means only measures distance to a centre.",
+        "The border between two centroids is always straight, so it cannot bend along the gap.",
+        "",
+        "A centroid is just an average position, so k-means runs happily and returns a confident wrong answer."
+      ],
+      "takeaway": "k-means cuts with a ruler: straight borders, so it wants round blobs."
+    },
+    {
+      "id": "ml.kmeans-limits.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A dataset clearly has three blobs. One k-means run (k = 3) splits the left blob in two and merges the other two blobs. What went wrong?",
+      "options": [
+        "The starting centroids were poorly placed, and the run got stuck",
+        "The value of k was too small, so two blobs had to be merged",
+        "The run stopped early, and more steps would separate the blobs",
+        "The blobs were round, which breaks the assumptions of k-means"
+      ],
+      "answer": 0,
+      "explanation": "k-means only ever improves its current answer with small moves. If several centroids start in one blob, it can settle in a layout where no small move helps, even though a much better layout exists. Starting again from other positions is the way out.",
+      "wrongNotes": [
+        "",
+        "There are three blobs and k is 3, so the count is right; the placement is what failed.",
+        "The run has already converged; further steps only improve locally and cannot jump to a different layout.",
+        "Round, similar-sized blobs are exactly the case k-means handles well."
+      ],
+      "takeaway": "k-means walks downhill from where it starts, so a bad start can mean a bad finish."
+    },
+    {
+      "id": "ml.kmeans-limits.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You ran k-means 20 times on the same data with different random starts. Which run should you keep?",
+      "options": [
+        "The one that converged in the fewest update steps",
+        "The one whose groups contain the most equal number of points",
+        "The last one, since each run improves on the one before",
+        "The one with the lowest total squared distance to the centroids"
+      ],
+      "answer": 3,
+      "explanation": "The score k-means tries to lower is the total squared distance from each point to its centroid. Each start can end in a different local best, so comparing that score tells you which run found the tightest grouping. k-means++ helps further by spreading the first centroids apart.",
+      "wrongNotes": [
+        "Fast convergence only means the start was near some resting point, which may be a bad one.",
+        "Real groups need not be equal in size, and k-means does not score that.",
+        "The runs are independent; a later run learns nothing from an earlier one.",
+        ""
+      ],
+      "takeaway": "Many starts, one winner: keep the lowest total squared distance."
+    },
+    {
+      "id": "ml.kmeans-limits.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A wide, spread-out group sits next to a small, tight group. How does k-means tend to get this wrong?",
+      "options": [
+        "Points of the small group are absorbed by the wide group",
+        "Edge points of the wide group are given to the small group",
+        "Points in the gap between the groups are left unassigned",
+        "The two centroids drift together until the groups merge"
+      ],
+      "answer": 1,
+      "explanation": "The border sits exactly halfway between the two centroids and ignores how spread out each group is. A wide group reaches past that halfway line, so its far edge points are nearer to the small group's centre and get assigned there.",
+      "wrongNotes": [
+        "It is tempting to think big swallows small, but the halfway border falls inside the wide group, not the tight one.",
+        "",
+        "k-means never leaves a point out; every point joins its nearest centroid.",
+        "Each centroid stays at the mean of its own points, so the groups remain two."
+      ],
+      "takeaway": "The border is halfway between centres, even when one group needs more room."
+    }
+  ]
+}

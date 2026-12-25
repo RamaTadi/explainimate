@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.ab-interference",
+  "questions": [
+    {
+      "id": "ml.ab-interference.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does it mean for an A/B test to suffer from interference?",
+      "options": [
+        "Random noise makes the two groups differ slightly",
+        "Someone checks the p-value before the test ends",
+        "Treated users affect the results of control users",
+        "The two groups were not the same size"
+      ],
+      "answer": 2,
+      "explanation": "An A/B test assumes each user's result depends only on their own group. Interference breaks this: the change given to treated users spills over onto control users. The control group then no longer shows what the world looks like without the change.",
+      "wrongNotes": [
+        "Noise is present in every test and averages out; interference is a spillover that biases the result.",
+        "That is peeking, a problem of when you decide, not of users affecting each other.",
+        "",
+        "Unequal sizes only change precision; interference is about one group's treatment reaching the other."
+      ],
+      "takeaway": "Interference: the treatment leaks across the fence, so control is no longer a clean 'without it' world."
+    },
+    {
+      "id": "ml.ab-interference.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A messaging feature makes treated users send more messages. Their friends in the control group then reply more too. Users were randomised one by one. How does the measured lift compare with launching to everyone?",
+      "options": [
+        "It is too small, because control also rose",
+        "It is too large, because treated users sent more",
+        "It is exact, because assignment was random",
+        "It is zero, because both groups changed"
+      ],
+      "answer": 0,
+      "explanation": "The lift is treated minus control. Spillover raises the control group above its natural level, so the subtraction removes part of the real effect. A full launch is compared with a world with no feature at all, where that bump would not exist.",
+      "wrongNotes": [
+        "",
+        "Treated users sending more is the real effect; the distortion comes from control rising too, which shrinks the gap.",
+        "Randomising makes groups alike at the start, but it cannot stop messages flowing between them afterwards.",
+        "Control rose only from spillover, which is less than what treated users gained, so a gap remains."
+      ],
+      "takeaway": "If control also gets some of the benefit, the gap shrinks and the test undersells the feature."
+    },
+    {
+      "id": "ml.ab-interference.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A ride-sharing company tests a new way of matching riders with drivers. All riders in the city share the same drivers. Which design best avoids interference?",
+      "options": [
+        "Randomise each rider and collect many more riders",
+        "Randomise each single ride instead of each rider",
+        "Give B only to the riders who book most often",
+        "Switch the whole city between A and B by time block"
+      ],
+      "answer": 3,
+      "explanation": "When everyone shares one resource, splitting users cannot keep the groups apart. A switchback test puts the entire market on one version at a time, for example hour by hour, and compares the blocks. Within a block nobody is competing with riders on the other version.",
+      "wrongNotes": [
+        "More riders shrink noise, but every one still competes for the same drivers, so the bias stays.",
+        "Rides from both groups would still draw on one pool of drivers, so they keep affecting each other.",
+        "That adds a second problem, unlike groups, and still leaves both groups sharing drivers.",
+        ""
+      ],
+      "takeaway": "Shared supply? Don't split the riders; flip the whole market back and forth over time."
+    },
+    {
+      "id": "ml.ab-interference.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A team moves from randomising 1,000,000 users to randomising 60 whole cities. What do they gain and what do they pay?",
+      "options": [
+        "Less noise in the results, but more spillover",
+        "Less bias from spillover, but noisier results",
+        "Less bias and less noise, since cities are large",
+        "The same precision, since the users are the same"
+      ],
+      "answer": 1,
+      "explanation": "Assigning whole cities keeps interacting users on the same side, so control stays clean. But the sample size is now the number of randomised units: 60 cities, not a million users. Fewer units means less statistical power, so you need more clusters or a longer test.",
+      "wrongNotes": [
+        "This is reversed: keeping spillover inside cities cuts bias, while having few units adds noise.",
+        "",
+        "Large cities do not help much here: the sample is counted in randomised units, and there are only 60.",
+        "It feels like a million data points, but users in one city share an assignment, so they are not separate units."
+      ],
+      "takeaway": "Your sample size is the number of coin flips, not the number of people."
+    }
+  ]
+}

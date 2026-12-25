@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "delete-truncate-drop",
+      "prompt": "Compare DELETE, TRUNCATE and DROP TABLE: what does each remove, which accepts a WHERE, which is fast on a huge table and why, and can TRUNCATE be rolled back?",
+      "answer": "DELETE removes the rows its WHERE picks (all rows without WHERE), one row at a time, and reports the count; the table stays. Because it handles each row separately, emptying a huge table with it is slow. TRUNCATE removes all rows at once and accepts no WHERE; it swaps the table's storage for fresh empty storage instead of visiting rows, so it is fast whatever the size, and the empty table with its columns stays. DROP TABLE removes the table itself, definition and rows; later queries fail with relation does not exist. In PostgreSQL all three are transactional: inside BEGIN ... ROLLBACK, a TRUNCATE (or DROP) is undone and the rows come back. Some other databases make TRUNCATE permanent immediately, so name the database. After COMMIT, only a backup brings data back."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.floyd-warshall",
+  "questions": [
+    {
+      "id": "dsa.floyd-warshall.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does Floyd-Warshall compute?",
+      "options": [
+        "The shortest distance from one start node to all others",
+        "The shortest distance between every pair of nodes",
+        "The cheapest set of edges that joins all the nodes",
+        "The path between two nodes that uses the fewest edges"
+      ],
+      "answer": 1,
+      "explanation": "It fills a V × V table where the cell for i and j is the shortest distance from i to j. It starts with direct edges only. Then it allows one more node as a stop in each round and keeps any improvement.",
+      "wrongNotes": [
+        "That is what a single-source algorithm such as Dijkstra gives in one run.",
+        "",
+        "That is a different problem; here distances are found, and no edge set is chosen.",
+        "It adds up edge weights; counting edges is breadth-first search's job."
+      ],
+      "takeaway": "One table, every pair, one new stop per round."
+    },
+    {
+      "id": "dsa.floyd-warshall.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In Floyd-Warshall, `d[A][C]` is 9, `d[A][B]` is 3 and `d[B][C]` is 4. What happens to `d[A][C]` when B is allowed as a stop?",
+      "options": [
+        "It stays 9",
+        "It becomes 16",
+        "It becomes 7",
+        "It becomes 3"
+      ],
+      "answer": 2,
+      "explanation": "The question in each round is whether going through the new stop is shorter. Here A → B → C costs 3 + 4 = 7, which beats 9. So the table stores 7, and later rounds can build on it.",
+      "wrongNotes": [
+        "9 is the best without B; the route through B costs less, so it replaces it.",
+        "The new route replaces the old one when it is cheaper; the two are not added.",
+        "",
+        "3 only covers A to B; you still need to get from B to C."
+      ],
+      "takeaway": "Is it cheaper via k? If so, write it down."
+    },
+    {
+      "id": "dsa.floyd-warshall.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A student writes Floyd-Warshall with `k`, the allowed stop, as the innermost loop instead of the outermost. Why can the result be wrong?",
+      "options": [
+        "A pair may be finished before the shorter halves it needs are known",
+        "The three loops then run more than V × V × V times in total",
+        "The diagonal is overwritten, so nodes seem far from themselves",
+        "The table then allows only routes that have no stops at all"
+      ],
+      "answer": 0,
+      "explanation": "With `k` outside, each round completes the whole table for one more allowed stop, and the next round builds on it. With `k` inside, all stops for one pair are tried at once, using halves that may still improve later. That pair is never checked again.",
+      "wrongNotes": [
+        "",
+        "The number of steps is the same in any order; only correctness changes.",
+        "The diagonal starts at 0, and only smaller values can replace it.",
+        "Routes with a stop are still tried, but with halves that may not be final."
+      ],
+      "takeaway": "k goes on the outside: finish the round for everyone before adding a new stop."
+    },
+    {
+      "id": "dsa.floyd-warshall.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "After Floyd-Warshall finishes, a number on the table's diagonal is negative. What does it tell you?",
+      "options": [
+        "The graph has at least one negative edge",
+        "The graph has a node that no other node reaches",
+        "The graph has two equally short routes to a node",
+        "The graph has a negative cycle"
+      ],
+      "answer": 3,
+      "explanation": "The diagonal holds the distance from a node to itself, which starts at 0. It can fall below 0 only if some loop leads back to the node with a negative total weight. Going round again would make it cheaper still, so no shortest path exists there.",
+      "wrongNotes": [
+        "Negative edges alone are fine and leave the diagonal at 0.",
+        "An unreachable pair shows as infinity, not as a negative number.",
+        "Equal routes change nothing in the table, which only keeps the distance.",
+        ""
+      ],
+      "takeaway": "If going home pays you money, there is a negative cycle."
+    }
+  ]
+}

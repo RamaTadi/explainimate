@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "quantization-what-tradeoff",
+      "prompt": "What is quantization of an LLM, how does it work at the level of individual weights, why do outliers matter, and what is the trade-off?",
+      "answer": "Quantization stores the model's weights with fewer bits, for example 8 or 4 bits per weight instead of 16, so a 7-billion-parameter model shrinks from about 14 GB to about 7 GB or 3.5 GB. For a group of weights you pick a scale (for 4-bit symmetric quantization, the largest absolute weight divided by 7), store each weight as the integer round(weight / scale), and at use time multiply back by the scale. The restored weights are close to but not equal to the originals; the difference is rounding error, and fewer bits mean fewer levels and larger errors. A single large outlier weight inflates the scale so much that the small weights in its group all round to zero and their information is lost; the standard fix is to quantize in small groups (e.g. 64 or 128 weights), each with its own scale, so an outlier only affects its own group. Besides saving memory, quantization often speeds up generation, because decoding each token is limited by reading all the weights from memory, and fewer bytes means less to read. The trade-off is quality: 8-bit is usually nearly indistinguishable from 16-bit, 4-bit usually costs a little quality and is widely used, and lower bit widths degrade quickly, so you should evaluate on your own task."
+    }
+  ]
+}

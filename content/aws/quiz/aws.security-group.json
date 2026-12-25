@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.security-group",
+  "questions": [
+    {
+      "id": "aws.security-group.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A web server's security group allows inbound port 443 and has no outbound rules. A user requests a page over HTTPS. What happens?",
+      "options": [
+        "The page is returned, as replies are allowed",
+        "The reply is blocked, as no outbound rule exists",
+        "The request is blocked, as outbound is checked first",
+        "The page is returned, as outbound is never checked"
+      ],
+      "answer": 0,
+      "explanation": "Security groups are stateful: they remember each connection they let in. Reply packets for that connection may leave automatically. Outbound rules only apply when the server starts a new connection.",
+      "wrongNotes": [
+        "",
+        "This would be true of a stateless firewall, but a security group remembers the connection.",
+        "The inbound rule alone decides whether the new connection may enter.",
+        "Outbound rules do matter for new connections that the server starts itself."
+      ],
+      "takeaway": "If you were let in, your answer is let out."
+    },
+    {
+      "id": "aws.security-group.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Your web servers come and go with traffic, and they must reach a database on port 5432. What is the best inbound rule for the database's group?",
+      "options": [
+        "Allow port 5432 from each server's address",
+        "Allow port 5432 from anywhere on the internet",
+        "Allow all ports from the web servers' group",
+        "Allow port 5432 from the web servers' group"
+      ],
+      "answer": 3,
+      "explanation": "A rule can name another security group as its source. Any server in that group gets in, including ones launched later, and servers outside it do not. Opening only the needed port keeps the risk small.",
+      "wrongNotes": [
+        "The list goes stale each time a server is added or replaced.",
+        "It works, but it exposes the database to everyone instead of the narrowest source.",
+        "The source is right, but only one port is needed, so the rest is needless risk.",
+        ""
+      ],
+      "takeaway": "Trust the group, not a list of addresses."
+    },
+    {
+      "id": "aws.security-group.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A web server's group allows port 443 from everyone. You want to block one abusive address, but cannot find a \"deny\" option. What is the explanation?",
+      "options": [
+        "Deny rules appear once all the allow rules are removed",
+        "Deny rules must be put on the outbound side instead",
+        "These groups only allow; use a network ACL to deny",
+        "The address is blocked by placing it last in the list"
+      ],
+      "answer": 2,
+      "explanation": "A security group is a list of allows, and anything that matches none is refused. Since \"everyone\" is allowed, one address cannot be cut out. A network ACL works at the subnet level and does have deny rules.",
+      "wrongNotes": [
+        "Deny rules never exist in a security group, whatever else it holds.",
+        "Neither direction has deny rules, and the abusive traffic is inbound.",
+        "",
+        "Rules have no order, and an address matching any allow rule gets in."
+      ],
+      "takeaway": "A security group is a guest list; it has no \"keep out\" list."
+    },
+    {
+      "id": "aws.security-group.mcq4",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A security group has an inbound rule for port 443 only. What happens to a connection attempt on port 22?",
+      "options": [
+        "It is let in, because no rule denies it",
+        "It is dropped, because no rule allows it",
+        "It is sent on to port 443, which is open",
+        "It is let in, but the user has to log in"
+      ],
+      "answer": 1,
+      "explanation": "Inbound traffic is denied unless a rule allows it. Port 22 matches no rule, so the packets never reach the server. You open only the ports you need.",
+      "wrongNotes": [
+        "Security groups start from \"no\" for inbound traffic, and rules can only open things up.",
+        "",
+        "A firewall allows or drops traffic; it does not move it to another port.",
+        "The packets never reach the server, so there is no login to attempt."
+      ],
+      "takeaway": "No matching rule means no entry."
+    }
+  ]
+}

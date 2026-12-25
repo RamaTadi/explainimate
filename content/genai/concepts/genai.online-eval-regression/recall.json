@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ship-prompt-change-safely",
+      "prompt": "You changed the system prompt of a production support chatbot. Walk through how you make sure the change does not break anything, before and after it reaches users.",
+      "answer": "Two gates. Offline first: run the change against a regression suite, a golden set of saved inputs with expected answers or grading rules, built from real traffic and past failures. Any case that passed before and now fails (a regression) blocks the release until it is fixed or deliberately accepted. Offline is not enough because the golden set is a sample and real users ask new things. So second, online: send a small share of real traffic (for example 10%) to the new version as a canary or A/B test while the rest stays on the old version as the control, and compare live signals between them: thumbs-down and regenerate rates, rephrased questions, task success such as resolved tickets or hand-offs to humans, plus cost and latency. Define guardrails before starting (for example the thumbs-down rate may not exceed a set limit); if the canary crosses one, traffic is switched back to the old version automatically. If it stays healthy, ramp up gradually (10%, 50%, 100%) and check that differences are statistically real, not noise. Finally, close the loop: pull the conversations that failed in production, label them and add them to the golden set so the offline gate catches that failure next time."
+    }
+  ]
+}

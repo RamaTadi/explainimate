@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "scp-vs-boundary-vs-policy",
+      "prompt": "How do a service control policy (SCP), a permission boundary and an IAM identity policy differ, and how do they combine to decide whether an action is allowed? Give a use case for each ceiling.",
+      "answer": "An IAM identity policy, attached to a user, group or role, grants permissions. SCPs and permission boundaries never grant anything; they only set a ceiling, the maximum that can be allowed. An SCP is set in AWS Organizations on an account or organizational unit and caps every user and role in those accounts, including the member account's root user (it does not affect the management account). A permission boundary is a managed policy attached to one user or role as its boundary and caps only that identity. For a request to be allowed, the identity policy must allow the action, the action must be inside the permission boundary, and it must be inside every applicable SCP; the effective permission is the intersection, and an explicit deny in any policy still overrides everything. So an action granted by the identity policy but outside the SCP is denied, and an action inside both ceilings but granted by nothing is also denied. Use case for an SCP: organization-wide guardrails such as preventing anyone from disabling CloudTrail or using unapproved regions, which even account admins cannot override. Use case for a boundary: safe delegation, for example letting developers create IAM roles for their Lambda functions only if they attach a boundary the security team wrote, so no role they create can exceed it and they cannot escalate their own privileges. When a policy seems to allow something but the call returns AccessDenied, check the SCPs and the boundary."
+    }
+  ]
+}

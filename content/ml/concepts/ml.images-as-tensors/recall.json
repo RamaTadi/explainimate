@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-not-mlp-on-images",
+      "prompt": "How is an image stored as numbers, and why is it a bad idea to flatten it and feed it into a plain MLP?",
+      "answer": "An image is a grid of pixels, and each pixel is stored as numbers: one brightness value (often 0 to 255) for a grayscale image, or three values, red, green and blue, for a colour image. So a colour photo is a tensor of shape height × width × 3; a 224 × 224 photo holds 150,528 numbers. A plain MLP needs one flat vector, so the grid is flattened row by row. Three problems follow. First, the layout is lost: two pixels directly above each other end up a whole row apart (224 positions in a 224-wide photo), and the MLP has no idea which inputs are neighbours, although nearby pixels are what form edges and shapes. Second, it is huge: every input connects to every hidden neuron with its own weight, so one hidden layer of 1,000 neurons already needs about 150 million weights, which is slow and overfits easily. Third, nothing is shared across positions: a pattern learned in one corner has to be learned again for every other place it could appear, so shifting the object by a pixel changes many inputs. Convolutional networks fix all three by sliding a small shared filter over neighbouring pixels."
+    }
+  ]
+}

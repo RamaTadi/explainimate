@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.volatile-and-visibility",
+  "questions": [
+    {
+      "id": "cs.volatile-and-visibility.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Thread A sets `done = true`, but thread B's loop `while (!done) { }` never ends. `done` is an ordinary Java field. What is the likely cause?",
+      "options": [
+        "B holds a lock on `done`, so A's write is refused",
+        "B runs so fast that A never gets a chance to write",
+        "B can read `done` only after A has fully finished",
+        "B keeps using an old copy of `done` it read earlier"
+      ],
+      "answer": 3,
+      "explanation": "For speed, values may be kept in a core's registers, and the compiler sees that the loop itself never changes `done`. It may read the field once and loop on that copy. Declaring `done` as `volatile` makes every read fetch the latest value.",
+      "wrongNotes": [
+        "There is no lock in this code, and an ordinary write is never refused.",
+        "A did write; the trouble is that B is not looking at the new value.",
+        "No such rule exists, and without synchronisation even A's end may not be noticed.",
+        ""
+      ],
+      "takeaway": "Without a rule that forces it, a write can stay invisible to other threads."
+    },
+    {
+      "id": "cs.volatile-and-visibility.mcq2",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Two Java threads each run `count++` 1,000 times on a `volatile int count` that starts at 0. What can the final value be?",
+      "options": [
+        "Possibly less than 2,000, as updates can be lost",
+        "Always 2,000, as each write is visible at once",
+        "Always 2,000, as volatile makes `count++` one step",
+        "Possibly more than 2,000, as writes can be repeated"
+      ],
+      "answer": 0,
+      "explanation": "`count++` reads the value, adds one and writes it back. Both threads can read the same number and both write the same result, so one update vanishes. `volatile` guarantees fresh reads but does not join the three steps; use a lock or an atomic counter.",
+      "wrongNotes": [
+        "",
+        "Visibility does not stop both threads from reading the same value before either writes.",
+        "It is still three steps: read, add and write.",
+        "No step is run twice; the danger is that one write covers another."
+      ],
+      "takeaway": "Volatile makes writes visible, not combined steps atomic."
+    },
+    {
+      "id": "cs.volatile-and-visibility.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Thread A writes `data = 42` and then sets a `volatile` flag `done = true`. Thread B sees `done` as true and prints `data`. What will it print in Java, and why?",
+      "options": [
+        "`42` or `0`, as only the flag `done` itself is volatile",
+        "`42`, as writes made before a volatile write are visible too",
+        "`0`, as `data` itself was never declared as volatile",
+        "`42`, as Java always runs and shows all writes in order"
+      ],
+      "answer": 1,
+      "explanation": "In Java, a `volatile` write does two things. It publishes the flag, and it makes everything written before it visible to a thread that reads the flag as true. So B is guaranteed to see 42.",
+      "wrongNotes": [
+        "This misses the ordering guarantee, which covers earlier ordinary writes as well.",
+        "",
+        "It need not be: the flag publishes everything that was written before it.",
+        "Without the volatile flag, writes could become visible in another order."
+      ],
+      "takeaway": "A volatile flag ships everything you wrote before raising it."
+    }
+  ]
+}

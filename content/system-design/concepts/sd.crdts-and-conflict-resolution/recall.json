@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "resolve-concurrent-counter",
+      "prompt": "Two replicas of a like counter both start at 10. While disconnected, replica A records 2 likes and replica B records 3. How would last-write-wins merge them, and how does a CRDT counter get the right answer? What is a CRDT and what can it not do?",
+      "answer": "The right total is 10 + 2 + 3 = 15. Last write wins keeps the value with the newest timestamp, say B's 13, and silently loses A's 2 likes; simply adding the two values gives 25 because the shared 10 is counted twice. A single number has lost the information needed to merge. A CRDT (conflict-free replicated data type) is a data type designed so that replicas can be updated independently and merged automatically, always converging to the same correct value. A grow-only counter keeps one slot per replica, and each replica increments only its own slot; the value is the sum of the slots. Starting from {A: 6, B: 4}, A becomes {A: 8, B: 4} and B becomes {A: 6, B: 7}. The merge takes the maximum of each slot: {A: 8, B: 7}, total 15. Because max does not depend on order and merging the same state twice changes nothing, replicas can exchange states in any order, any number of times, and still agree, with no coordination. CRDTs also exist for sets, lists and collaborative text. Other strategies are last-write-wins (simple, loses one edit) and custom merge code or asking the user (when business rules matter). CRDTs cannot enforce invariants that span replicas, such as 'stock never goes below zero', because that needs one place to decide."
+    }
+  ]
+}

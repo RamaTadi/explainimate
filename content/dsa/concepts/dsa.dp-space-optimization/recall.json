@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "reduce-dp-space",
+      "prompt": "Your climbing-stairs DP uses a list dp of size n + 1. How do you reduce its space from O(n) to O(1), and what bug do you have to avoid?",
+      "answer": "Look at what each cell reads: dp[i] = dp[i-1] + dp[i-2] only needs the two cells just before it. Every older cell is never read again, so the full list is unnecessary. Keep two variables, a = dp[i-2] and b = dp[i-1], start them at the base cases (a = b = 1), and on each step compute the new value and slide both forward: a, b = b, a + b. After the loop b holds dp[n]. Time stays O(n); extra space drops to O(1). The bug to avoid is updating in the wrong order: writing a = b and then b = a + b uses the already-overwritten a, so b just doubles. Python's tuple assignment evaluates the whole right side first, which avoids it; in other languages save the new value in a temporary first. The same idea works whenever a cell depends on a fixed number of recent cells: a grid DP that only reads the row above can keep one previous row, O(columns) instead of O(rows x columns). The trade-off is that you lose the full table, so you cannot trace back which choices produced the answer."
+    }
+  ]
+}

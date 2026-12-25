@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "dpo-vs-rlhf",
+      "prompt": "What is DPO (direct preference optimisation), how does it train on preference data, and how is it simpler than RLHF?",
+      "answer": "Both start from preference pairs: a prompt, an answer people chose and an answer they rejected. RLHF first trains a reward model to score answers, then runs a reinforcement-learning loop where the model generates answers and is pushed toward high reward, which means two stages and several models that must stay balanced. DPO skips the reward model and the loop. For each pair it updates the model directly so the chosen answer becomes more likely and the rejected one less likely. Likelihood is measured relative to a reference model, a frozen copy of the starting model: the loss is low when the model has raised the chosen answer, compared with the reference, much more than it has raised the rejected one. A setting beta controls how far the model may drift from the reference, which keeps it from damaging its general language skills just to push one answer down. The result is one supervised-style training stage on a fixed dataset with two models (trained and reference), cheaper and more stable than RLHF. The trade-off: DPO learns only from the fixed pairs it was given, while RLHF can score fresh answers the model writes during training."
+    }
+  ]
+}

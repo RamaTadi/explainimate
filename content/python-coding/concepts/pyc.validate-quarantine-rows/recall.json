@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: report **every** problem of a row, not only the first. For `\"Fay,x,fay.x.io\"` the answer should name both the age and the email.",
+      "answer": "Collect the reasons in a list instead of returning at the first one:\n\n```python\ndef find_problems(row):\n    parts = row.split(\",\")\n    if len(parts) != 3:\n        return [\"not 3 fields\"]\n    name, age, email = parts\n    problems = []\n    if not age.isdigit():\n        problems.append(\"age not a number\")\n    if \"@\" not in email:\n        problems.append(\"email has no @\")\n    return problems\n\nprint(find_problems(\"Fay,x,fay.x.io\"))\n# ['age not a number', 'email has no @']\nprint(find_problems(\"Ana,31,ana@x.io\"))   # []\n```\n\nThe field count still returns early: without three fields we cannot tell which value is the age and which is the email. An empty list means the row is valid, and because an empty list counts as false, `if find_problems(row):` still works in the loop."
+    }
+  ]
+}

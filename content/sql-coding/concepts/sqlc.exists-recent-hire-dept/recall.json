@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "no-recent-hires",
+      "prompt": "Follow-up: now list the departments that did **not** hire anyone in 2025 or later. Would a new department with no employees at all be listed? Why is `NOT EXISTS` safer than `NOT IN` here?",
+      "answer": "`SELECT d.name FROM departments d WHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.id AND e.hire_date >= '2025-01-01') ORDER BY d.name;`\n\nFor this data it returns **HR**.\n\nA department with no employees would be listed too: the inner query finds no row, so `NOT EXISTS` is true.\n\n`NOT IN (SELECT dept_id ...)` breaks if one recent hire has no department. The list then contains NULL, a comparison with NULL is never true or false, and the query returns no rows. `NOT EXISTS` only asks whether a matching row was found, so NULL does no harm."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-causal-mask",
+      "prompt": "Why does a GPT-style model mask future tokens during training, how is the mask applied, and what does it buy you?",
+      "answer": "During training the model sees a whole sentence and at every position must predict the next token (after \"cat\" it must predict \"sat\"). Self-attention lets every token look at every other token, so without a mask a position could attend to the very token it is supposed to predict and simply copy it: training loss would collapse but the model would learn nothing usable for generation, where the future does not exist yet. The causal mask is applied to the attention score grid (rows = token doing the looking, columns = token looked at): every score above the diagonal, i.e. for a later position, is set to minus infinity before the softmax. e^(−∞) = 0, so those positions get zero weight and the remaining weights for the token itself and earlier tokens still sum to 1 (zeroing weights after the softmax would break that). What it buys: each row becomes an honest next-token prediction, so one forward pass over n tokens trains all n predictions in parallel (teacher forcing), and training matches generation, where each new token adds one row that can only see the past."
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "think.ai-assistant-working-over-many",
+  "title": "AI assistant forgets earlier details over many steps",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "agents",
+    "context-window",
+    "design"
+  ],
+  "type": "first-principles",
+  "prompt": "An AI assistant working over many steps starts forgetting earlier details. **Why might that happen, and what design choices help?**",
+  "modelAnswer": "**The assistant only 'remembers' what is inside its limited working window of text, and as steps pile up, older details fall out, get buried, or get blurred.**\n\nWhy:\n- **Fixed context window**: the model reads a limited amount of text each time. Long histories either get cut off or must be shortened.\n- **Summaries lose details**: compressing old steps can drop an important number or constraint.\n- **Attention dilution**: in very long inputs, details in the middle can be overlooked.\n- **Noise**: huge tool outputs crowd out what matters.\n- **No built-in memory**: nothing persists between sessions unless the system stores it.\n\nDesign choices:\n1. **Keep a short running notes file** (goals, decisions, constraints, to-do list) and re-supply it every step.\n2. **Store facts outside the model** in a database or files, and retrieve only what's needed (search).\n3. **Trim tool outputs**: pass back only relevant parts.\n4. **Summarise carefully**, keeping names, numbers and open questions verbatim.\n5. **Split into sub-tasks** with fresh, focused context, returning short results.\n6. **Repeat the key instructions** near the end of the prompt.\n7. **Checkpoint and test**: have a test that asks about early facts to detect forgetting.\n\nCaveat: bigger windows help but don't remove the issue; cost and distraction still grow.",
+  "interviewerIsTesting": "Whether you understand context limits and can propose practical memory designs.",
+  "weakAnswers": [
+    {
+      "answer": "\"Use a model with a bigger context window.\"",
+      "whyWrong": "Helps a little but doesn't fix dilution, cost or lost summaries."
+    },
+    {
+      "answer": "\"The AI is just unreliable.\"",
+      "whyWrong": "Doesn't explain the mechanism or any design response."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What is a context window?",
+      "a": "The maximum amount of text a model can consider at once."
+    },
+    {
+      "q": "What belongs in a notes file?",
+      "a": "Goal, constraints, decisions made, current status, and next steps."
+    },
+    {
+      "q": "How would you test for forgetting?",
+      "a": "Plant a fact early, run a long task, then ask about it and measure how often it's recalled."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

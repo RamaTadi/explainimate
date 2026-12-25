@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.multi-region-architecture",
+  "questions": [
+    {
+      "id": "aws.multi-region-architecture.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "What is the difference between active-passive and active-active multi-region designs?",
+      "options": [
+        "The first uses two zones in one region; the second uses two regions",
+        "The first copies data between regions; the second copies nothing",
+        "The first is run by AWS for you; the second you must run yourself",
+        "In the first one region waits on standby; in the second both serve"
+      ],
+      "answer": 3,
+      "explanation": "In active-passive, region A serves everyone and region B waits with a copy of the data. In active-active, both serve users, usually each user from the nearer region. The second is harder, because both must accept writes.",
+      "wrongNotes": [
+        "Two zones in one region is Multi-AZ; both of these designs use two regions.",
+        "Both designs copy data; without it the second region would be useless.",
+        "Both are designs that you build from AWS services.",
+        ""
+      ],
+      "takeaway": "Passive waits on the bench; active plays the whole match."
+    },
+    {
+      "id": "aws.multi-region-architecture.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Region A confirms a write and copies it to region B about a second later. A fails completely just after confirming. What happens to that write?",
+      "options": [
+        "It is safe, as a confirmed write is always in both",
+        "It may be lost, as it had not reached B yet",
+        "It is safe, as Route 53 passes it on to region B",
+        "It is lost, along with all of the earlier writes"
+      ],
+      "answer": 1,
+      "explanation": "Copying between regions is normally asynchronous, meaning the first region does not wait for the second. So the data you may lose (the RPO, recovery point objective) is about the replication lag, not zero.",
+      "wrongNotes": [
+        "The copy is asynchronous: A confirms before B has the data.",
+        "",
+        "Route 53 only answers name lookups and never carries your data.",
+        "Earlier writes were already copied; only the last moments are at risk."
+      ],
+      "takeaway": "Asynchronous copy means the last second lives in only one place."
+    },
+    {
+      "id": "aws.multi-region-architecture.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Route 53 has already switched to the healthy region, but some users still reach the failed one for a few minutes. Why?",
+      "options": [
+        "Their data is still being copied to the new region",
+        "Route 53 sends some users to each region on purpose",
+        "Their old DNS answer is cached until its TTL ends",
+        "The failed region keeps answering until it is deleted"
+      ],
+      "answer": 2,
+      "explanation": "DNS answers carry a TTL (time to live) that says how long they may be reused. Clients holding the old answer do not ask again until it runs out. This adds to the time you are down, the RTO.",
+      "wrongNotes": [
+        "Data copying does not decide which address a browser connects to.",
+        "Failover routing gives everyone the healthy region once the check fails.",
+        "",
+        "A failed region does not answer; the users simply keep trying the old address."
+      ],
+      "takeaway": "Failover changes the phone book, but some people still have last week's page."
+    },
+    {
+      "id": "aws.multi-region-architecture.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "An active-active app uses a DynamoDB global table. The same item is updated in both regions at the same moment, and one update vanishes. Which design avoids this?",
+      "options": [
+        "Give each user one home region for writes",
+        "Send each user to both regions for every write",
+        "Shorten the DNS caching time for the app's name",
+        "Add a second standby database in each region"
+      ],
+      "answer": 0,
+      "explanation": "With global tables, both regions accept writes, and when two hit the same item the last write is kept and the other dropped. If each user's writes always go to one region, two regions never compete for the same item.",
+      "wrongNotes": [
+        "",
+        "Writing twice makes conflicts more likely and does not decide which one wins.",
+        "DNS timing affects where users go, not how conflicting writes are settled.",
+        "A standby protects against failure and does not merge competing updates."
+      ],
+      "takeaway": "Two pens on one page: the last one wins, so give each page one pen."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-avoid-sticky",
+      "prompt": "What are sticky sessions, how does a load balancer implement them, and why are they usually avoided? What do you do instead?",
+      "answer": "A sticky session (session affinity) means the load balancer sends all of one user's requests to the same server. It is needed when that server keeps the user's session (login, cart) in its own memory. The load balancer usually sets a cookie on the first response (for example lb=s2) and reads it on later requests, or hashes the client's IP address. Problems: (1) load becomes uneven, because users stay on the server where they first landed, and a newly added server gets none of the existing users; (2) when a server crashes, every session it held is lost, so its users are logged out or lose their cart. Instead, make servers stateless: store sessions in a shared session store (a database or cache) that every server can reach, and put only a session id in the cookie. Then any server can handle any request and a crash loses nothing. Stickiness can still be used as an optimization, as long as the server never holds the only copy."
+    }
+  ]
+}

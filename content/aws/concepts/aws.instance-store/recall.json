@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ebs-vs-instance-store",
+      "prompt": "What is the difference between EBS and instance store? When does instance-store data disappear, and what would you use it for?",
+      "answer": "An instance store is a disk physically attached to the host computer your instance runs on, while an EBS volume lives on separate storage servers and is reached over the network. Because there is no network hop, instance store has very low latency and very high IOPS, and its cost is included in the instance price; it is only offered on some instance types, and its size is fixed by the type. The catch is that it is ephemeral: its data belongs to that host. A reboot keeps the data, because the instance stays on the same host. But when the instance is stopped, hibernated or terminated, or the host or its disk fails, the data is gone: a stopped instance usually restarts on a different host, and the old host's disk is wiped for the next customer. An instance-store disk also cannot be detached and attached to another instance. EBS is the opposite: slower because of the network, billed separately, but its data persists through stop and start and can survive termination, it can move between instances, and it can be backed up with snapshots. So use instance store for data you can lose or rebuild: caches, temporary and scratch files, buffers, and data that is already replicated across several instances, such as nodes of a distributed database or a cluster that keeps copies on other machines. Keep anything that must survive, such as a single database's files or user uploads, on EBS or S3."
+    }
+  ]
+}

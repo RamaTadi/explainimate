@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.tcp-vs-udp",
+  "questions": [
+    {
+      "id": "cs.tcp-vs-udp.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Five packets are sent and the third is lost. What does the receiving program get with UDP?",
+      "options": [
+        "Packets 1 to 5 in order, but later",
+        "Packets 1 and 2, and then an error",
+        "Packets 1, 2, 4 and 5, then packet 3",
+        "Packets 1, 2, 4 and 5, with no resend"
+      ],
+      "answer": 3,
+      "explanation": "UDP sends each message on its own, with no acknowledgements and no resending. Nobody notices the loss of packet 3, and 4 and 5 are handed over straight away. The program has to cope with the gap itself.",
+      "wrongNotes": [
+        "That is TCP, which waits for the lost packet to be sent again.",
+        "UDP reports nothing about the loss, and the later packets are still delivered.",
+        "UDP never resends, so packet 3 does not turn up later.",
+        ""
+      ],
+      "takeaway": "UDP: lost is lost, and the rest does not wait."
+    },
+    {
+      "id": "cs.tcp-vs-udp.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A bank's app downloads monthly statements as files. Which protocol should carry them, and why?",
+      "options": [
+        "UDP, as files are large and UDP has less overhead",
+        "TCP, as every byte must arrive and in order",
+        "UDP, as each statement is a single message",
+        "TCP, as it encrypts the data on the way"
+      ],
+      "answer": 1,
+      "explanation": "A file with missing or reordered bytes is useless. TCP acknowledges what arrives, resends what is lost and keeps the order. The setup time and the occasional stall are a fair price for a complete file.",
+      "wrongNotes": [
+        "Lower overhead does not help if parts of the file go missing.",
+        "",
+        "A file is split over many packets, and each of them could be lost or reordered.",
+        "The choice is right but not the reason: TCP gives reliability, and encryption is TLS's job."
+      ],
+      "takeaway": "If every byte matters, pay for TCP."
+    },
+    {
+      "id": "cs.tcp-vs-udp.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A live video call sent over TCP keeps freezing on a network that loses a few packets. Why does TCP cause freezes here?",
+      "options": [
+        "One lost packet makes TCP set up the connection again",
+        "One lost packet makes TCP skip ahead to live video",
+        "One lost packet holds back all the data behind it",
+        "One lost packet makes TCP resend the whole call so far"
+      ],
+      "answer": 2,
+      "explanation": "TCP promises order, so later packets that have arrived must wait until the lost one is resent. The picture stands still in the meantime. For live video, a skipped frame is better than a frozen one, which is why calls usually use UDP.",
+      "wrongNotes": [
+        "The connection stays open; the sender just resends the missing piece.",
+        "Skipping would suit the call, but TCP never skips data.",
+        "",
+        "Only the missing data is resent; the delay comes from waiting for it."
+      ],
+      "takeaway": "TCP waits for the past; live video needs the present."
+    },
+    {
+      "id": "cs.tcp-vs-udp.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A client needs one tiny answer to one tiny question and can ask again if none comes. Why does UDP suit this better than TCP?",
+      "options": [
+        "It skips the setup exchange before any data is sent",
+        "It guarantees that the answer arrives the first time",
+        "It keeps the connection open for the next question",
+        "It sends the question twice in case one copy is lost"
+      ],
+      "answer": 0,
+      "explanation": "TCP begins with a handshake before any data moves. For a single small question, that setup can take as long as the exchange itself. UDP just sends the question, and a retry handles the rare loss. DNS lookups work this way.",
+      "wrongNotes": [
+        "",
+        "UDP guarantees nothing, which is why the client must be ready to ask again.",
+        "UDP has no connection; each message stands alone.",
+        "UDP sends once, and any retry is up to the application."
+      ],
+      "takeaway": "One small question? Don't pay for a handshake first."
+    }
+  ]
+}

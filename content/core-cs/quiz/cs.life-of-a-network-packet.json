@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.life-of-a-network-packet",
+  "questions": [
+    {
+      "id": "cs.life-of-a-network-packet.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A laptop at `192.168.1.10` sends a packet to a web server at `198.51.100.7`. The home router is `192.168.1.1`. Whose MAC address goes in the frame's destination field when it leaves the laptop?",
+      "options": [
+        "The home router's",
+        "The web server's",
+        "The switch's",
+        "The internet provider's"
+      ],
+      "answer": 0,
+      "explanation": "The server is outside the laptop's own network, so the packet must first go to the default gateway, the home router. A frame only crosses one link, so its destination MAC names the next hop. The final destination is written in the IP header instead.",
+      "wrongNotes": [
+        "",
+        "This mixes up the two address layers: the IP header names the server, but the frame only names the next device on this link.",
+        "The switch passes the frame along by reading its destination MAC; the frame is not addressed to the switch itself.",
+        "The provider's router is one link further on, and MAC addresses only reach across the current link."
+      ],
+      "takeaway": "MAC says who gets it next; IP says where it ends up."
+    },
+    {
+      "id": "cs.life-of-a-network-packet.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A packet passes through five routers on the internet, after leaving the home network. What does each of these routers replace?",
+      "options": [
+        "The port numbers, with fresh ones for each link",
+        "The frame, with new source and destination MACs",
+        "Nothing, as routers only read and forward",
+        "The IP header, with that router as the new source"
+      ],
+      "answer": 1,
+      "explanation": "A frame is only valid on one link, because its MAC addresses name the two devices on that link. Each router removes it, reads the destination IP, chooses the next hop and wraps the packet in a new frame. The IP addresses inside stay the same.",
+      "wrongNotes": [
+        "Ports name programs at the two ends, so ordinary routers have no reason to touch them.",
+        "",
+        "That describes a switch; a router must take off the old frame and build one for the next link.",
+        "Internet routers read the destination IP but leave both IP addresses alone; only a NAT router rewrites a source."
+      ],
+      "takeaway": "Same letter, new envelope at every hop."
+    },
+    {
+      "id": "cs.life-of-a-network-packet.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "The laptop knows its gateway is `192.168.1.1` but does not know the gateway's MAC address. What does it do?",
+      "options": [
+        "Asks the web server which router it should be using",
+        "Asks a DNS server to look up the router's MAC address",
+        "Broadcasts \"who has 192.168.1.1?\" on the local network",
+        "Sends the packet with the MAC field empty for the switch"
+      ],
+      "answer": 2,
+      "explanation": "This is ARP. The laptop shouts the question to everyone on the local network, and the device that owns that IP answers with its MAC. Now the laptop can fill in the frame's destination.",
+      "wrongNotes": [
+        "The laptop cannot reach the server until it can build a frame, and the server does not know the home network.",
+        "DNS turns names into IP addresses; it knows nothing about MAC addresses on your local link.",
+        "",
+        "A switch forwards by reading the destination MAC, so it cannot fill the address in for the laptop."
+      ],
+      "takeaway": "ARP turns a nearby IP into a MAC: shout the IP, and its owner answers."
+    },
+    {
+      "id": "cs.life-of-a-network-packet.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A server's log shows a visitor at `203.0.113.5`, but the visitor's laptop says its address is `192.168.1.10`. Why do they differ?",
+      "options": [
+        "Each router on the path wrote its own IP into the source",
+        "The switch replaced the laptop's IP while forwarding",
+        "ARP gave the laptop a second IP for outside traffic",
+        "The home router swapped the private source for its public one"
+      ],
+      "answer": 3,
+      "explanation": "Private addresses are not carried on the internet, so the home router does NAT (network address translation). It rewrites the source to its public address and a free port, and remembers the mapping. The server only sees that rewritten source, and replies are mapped back to the laptop.",
+      "wrongNotes": [
+        "Routers replace MAC addresses at each hop, not IP addresses; only the NAT step changed the source.",
+        "A switch reads only the destination MAC and changes nothing in the packet.",
+        "ARP only finds the MAC for a local IP; it never hands out addresses.",
+        ""
+      ],
+      "takeaway": "IPs stay the same end to end, except where NAT swaps private for public."
+    }
+  ]
+}

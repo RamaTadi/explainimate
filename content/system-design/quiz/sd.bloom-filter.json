@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.bloom-filter",
+  "questions": [
+    {
+      "id": "sd.bloom-filter.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "You check a key in a Bloom filter and one of its bits is 0. What do you know?",
+      "options": [
+        "The key was probably added",
+        "The key was added and then removed",
+        "The key was never added",
+        "The filter is full and must be rebuilt"
+      ],
+      "answer": 2,
+      "explanation": "Adding a key sets all of its bits to 1, and nothing in a plain filter sets them back. If even one bit is 0, the key cannot have been added. That is why 'definitely not' is always trustworthy.",
+      "wrongNotes": [
+        "A single 0 is proof of absence; only all 1s gives a 'maybe'.",
+        "A plain Bloom filter cannot remove keys, so bits are never turned back to 0.",
+        "",
+        "A full filter would show too many 1s, not a 0."
+      ],
+      "takeaway": "One zero is proof: definitely not here."
+    },
+    {
+      "id": "sd.bloom-filter.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A Bloom filter says \"maybe\" for a key that was never added. How can this happen?",
+      "options": [
+        "Other keys had already set the same bits to 1",
+        "The key was removed but its bits stayed behind",
+        "The filter stores keys and found a similar one",
+        "The hash functions gave new positions this time"
+      ],
+      "answer": 0,
+      "explanation": "The filter only looks at whether the key's bits are 1, not who set them. Two different keys may have set them between them. This is a false positive, and it becomes rarer when you use more bits per key.",
+      "wrongNotes": [
+        "",
+        "The key was never added, and a plain filter does not support removal anyway.",
+        "It stores only bits, never the keys, so it cannot compare them.",
+        "The same key always gives the same positions, or the filter could not work at all."
+      ],
+      "takeaway": "All ones only means maybe: someone else may have switched on your lights."
+    },
+    {
+      "id": "sd.bloom-filter.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You put a Bloom filter of all existing user ids in front of the cache. What should happen when it answers \"maybe\"?",
+      "options": [
+        "Add the id to the filter, so the next check is certain",
+        "Return the user, since the filter has confirmed the id",
+        "Reject the request, since the id might not be valid",
+        "Continue with the normal cache and database lookup"
+      ],
+      "answer": 3,
+      "explanation": "A 'maybe' covers all real ids plus a few false positives, so the real lookup must decide. Only 'definitely not' allows a shortcut. The gain comes from skipping the lookup for the many ids that do not exist.",
+      "wrongNotes": [
+        "Setting bits for an unknown id would let a fake id through and never gives certainty.",
+        "The filter holds only bits, not user data, and 'maybe' is not a confirmation.",
+        "Real ids also get 'maybe', so this would turn away every genuine user.",
+        ""
+      ],
+      "takeaway": "The filter may say no on its own, but never yes."
+    },
+    {
+      "id": "sd.bloom-filter.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "To delete a key, a developer sets all of its bits back to 0 in a plain Bloom filter. What can go wrong?",
+      "options": [
+        "The deleted key may still be reported as a maybe",
+        "Other existing keys may now be reported as absent",
+        "The filter may return more false positives than before",
+        "The hash functions may start giving other positions"
+      ],
+      "answer": 1,
+      "explanation": "Several keys can share a bit. Clearing it for one key erases part of the proof for the others, so the filter answers 'definitely not' for keys that are present. That breaks its one firm promise, so you rebuild the filter instead.",
+      "wrongNotes": [
+        "Its bits are now 0, so it will be reported as absent; the harm is to the other keys.",
+        "",
+        "Fewer 1s means fewer false positives; the new problem is wrong 'no' answers.",
+        "Hash functions depend only on the key and are not affected by the bits."
+      ],
+      "takeaway": "Bits are shared, so you cannot erase one key without smudging others."
+    }
+  ]
+}

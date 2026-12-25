@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: nothing was sold in **February**, so `monthly` has no row for it. How do you get a correct 3-month average?",
+      "answer": "Create a complete list of months, give the missing ones a total of 0, and only then roll:\n\n```python\nall_months = pd.period_range(\n    monthly.index.min(), monthly.index.max(), freq=\"M\")\nmonthly = monthly.reindex(all_months, fill_value=0)\nrolling = monthly.rolling(3).mean()\n```\n\n`period_range` lists every month from the first to the last. `reindex` lines the totals up with that list and fills the gaps with 0.\n\nWith February gone, the totals are 150 (January), 120 (March), 60 (April) and 30 (May). Without the fix, April gives (150 + 120 + 60) / 3 = **110**, which reaches back four months. With the fix it is (0 + 120 + 60) / 3 = **60**.\n\nUse 0 only if \"no rows\" really means \"no sales\". If the data simply failed to arrive, the total is unknown, not zero."
+    }
+  ]
+}

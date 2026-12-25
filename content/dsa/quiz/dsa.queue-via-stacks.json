@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.queue-via-stacks",
+  "questions": [
+    {
+      "id": "dsa.queue-via-stacks.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A queue made of two stacks gets `enqueue` 1, 2, 3, then one `dequeue`, then `enqueue` 4. What does the next `dequeue` return?",
+      "options": [
+        "4, as it is on top of the inbox stack",
+        "2, as the outbox still has it on top",
+        "3, as pouring reverses the items' order",
+        "1, as it was the first item to be added"
+      ],
+      "answer": 1,
+      "explanation": "The first dequeue pours the inbox, leaving 1 on top of 2 and 3 in the outbox, and returns 1. The 4 goes into the inbox. The outbox is not empty, so the next dequeue simply pops 2.",
+      "wrongNotes": [
+        "Dequeue uses the outbox first, and 4 is newer than everything waiting there.",
+        "",
+        "Pouring puts the oldest on top, so 1, then 2, leave before 3.",
+        "1 was already returned by the first dequeue."
+      ],
+      "takeaway": "Pour one stack into another and newest-first becomes oldest-first."
+    },
+    {
+      "id": "dsa.queue-via-stacks.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Someone changes the two-stack queue so it pours the inbox into the outbox on every `dequeue`, even when the outbox still has items. What breaks?",
+      "options": [
+        "Nothing breaks; the queue just does some extra work",
+        "The items already in the outbox are overwritten",
+        "The items get reversed twice, so it acts as a stack",
+        "Newer items land on top and leave before older ones"
+      ],
+      "answer": 3,
+      "explanation": "Whatever is in the outbox is older than anything in the inbox. Pouring early puts newer items on top of those older ones. The next pop then returns a newer item first, which breaks first in, first out.",
+      "wrongNotes": [
+        "The order changes too, so results are wrong, not merely slower.",
+        "Pushing onto a stack keeps what is below; the items are buried, not erased.",
+        "Each item is still poured only once; the harm is mixing two batches.",
+        ""
+      ],
+      "takeaway": "Pour only into an empty outbox, or new arrivals jump the queue."
+    },
+    {
+      "id": "dsa.queue-via-stacks.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "One `dequeue` in a two-stack queue can move n items. Why do we still call the operations amortized O(1)?",
+      "options": [
+        "Each item is pushed, poured and popped only once overall",
+        "Large pours are so rare that they are left out of the count",
+        "Moving items between stacks is free, as nothing is copied",
+        "Each single operation is O(1) if the inbox is kept small"
+      ],
+      "answer": 0,
+      "explanation": "A pour of n items can happen only after n separate enqueues. Each item is pushed to the inbox, moved once and popped once, about three moves in its lifetime. So n items cost about 3n moves in total, a constant per operation.",
+      "wrongNotes": [
+        "",
+        "Nothing is left out; the full cost is counted and spread over all operations.",
+        "Every move is a pop and a push, which is real work.",
+        "Amortized is about the average over a sequence, with no limit on inbox size."
+      ],
+      "takeaway": "Count the work per item, not per call: about three moves each, whatever the order."
+    }
+  ]
+}

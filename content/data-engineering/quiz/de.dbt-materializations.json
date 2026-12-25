@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.dbt-materializations",
+  "questions": [
+    {
+      "id": "de.dbt-materializations.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a dbt model saved as a view store in the warehouse?",
+      "options": [
+        "The result rows",
+        "Only the newest rows",
+        "Nothing at all",
+        "Only the query"
+      ],
+      "answer": 3,
+      "explanation": "A view is a saved `SELECT` with a name. Each time someone reads it, the warehouse runs that query again on the underlying tables. So `dbt run` is almost instant, but every read pays for the work.",
+      "wrongNotes": [
+        "That is a table; a view has no rows of its own.",
+        "That sounds like an incremental model, which adds new rows to a stored table.",
+        "That is ephemeral; a view does exist in the warehouse as a saved query.",
+        ""
+      ],
+      "takeaway": "A view is a recipe, not a meal: it's cooked again for every guest."
+    },
+    {
+      "id": "de.dbt-materializations.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A dbt model with heavy joins is a view. It is read by a dashboard hundreds of times a day and feels slow. Its data only needs to be fresh daily. What should you change it to?",
+      "options": [
+        "A table",
+        "An ephemeral model",
+        "A view built by a more frequent `dbt run`",
+        "A view with fewer comments and columns"
+      ],
+      "answer": 0,
+      "explanation": "A table does the heavy joins once per `dbt run` and stores the rows. Hundreds of reads then simply fetch finished results. The data is as fresh as the last run, which is fine for a daily need.",
+      "wrongNotes": [
+        "",
+        "It creates nothing in the warehouse, so the dashboard would have nothing to query.",
+        "Running dbt more often re-creates the saved query, but each read would still redo the joins.",
+        "Small tidying does not stop the heavy joins from running on every read."
+      ],
+      "takeaway": "Read often, changes rarely: cook once and store it as a table."
+    },
+    {
+      "id": "de.dbt-materializations.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An incremental model adds rows with `order_date > (select max(order_date) from {{ this }})`. A few orders from two days ago arrive late, today. What happens to them?",
+      "options": [
+        "They are added, as dbt compares every row with the source",
+        "They are added, as they are new to the table",
+        "They are skipped, and a full rebuild would pick them up",
+        "They cause an error, and the run stops"
+      ],
+      "answer": 2,
+      "explanation": "The filter only lets through dates later than the newest one stored. Late rows carry an older date, so they never pass. This is why teams still rebuild incremental tables in full now and then.",
+      "wrongNotes": [
+        "Only rows passing the filter are read; dbt does not scan for differences.",
+        "The filter knows nothing about 'new to the table'; it only checks the order date.",
+        "",
+        "No rule is broken, so the run succeeds and the gap stays silent."
+      ],
+      "takeaway": "Incremental looks only forward: latecomers with old dates slip past."
+    }
+  ]
+}

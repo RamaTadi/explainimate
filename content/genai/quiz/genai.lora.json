@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.lora",
+  "questions": [
+    {
+      "id": "genai.lora.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In LoRA, which numbers are changed by training?",
+      "options": [
+        "Only two thin matrices, `A` and `B`, beside each frozen one",
+        "Every number in the big matrix `W`, but in very small steps",
+        "Only the last layer of the model, with all the rest frozen",
+        "Only a few extra input vectors placed before the prompt"
+      ],
+      "answer": 0,
+      "explanation": "LoRA freezes each big weight matrix `W` and learns a correction to it as the product `B·A`. The layer computes `W·x + B·A·x`. Since `A` and `B` are thin, only a tiny fraction of the numbers is trained.",
+      "wrongNotes": [
+        "",
+        "That is full fine-tuning; LoRA's saving comes from keeping `W` frozen.",
+        "Freezing is right, but LoRA adds corrections beside weight matrices and is not limited to the last layer.",
+        "That describes prompt tuning, which steers the model from its input."
+      ],
+      "takeaway": "LoRA leaves the book alone and writes thin correction notes beside it."
+    },
+    {
+      "id": "genai.lora.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "`W` is 4096 × 4096. `B` is 4096 × r and `A` is r × 4096. You raise r from 8 to 16. What happens?",
+      "options": [
+        "Trainable numbers grow fourfold, as both matrices grow",
+        "Nothing changes, as `B·A` is 4096 × 4096 either way",
+        "Trainable numbers double, and the update can be richer",
+        "`W` gets larger, so every answer takes longer"
+      ],
+      "answer": 2,
+      "explanation": "The count is 2 × 4096 × r, so it grows in step with r. The rank r is also the number of independent directions the update can use, so a higher r gives more capacity.",
+      "wrongNotes": [
+        "Each matrix doubles, and their sizes are added, so the total doubles too.",
+        "The product keeps its shape, but a higher rank allows more varied corrections from more numbers.",
+        "",
+        "`W` is frozen and keeps its size; only `A` and `B` grow."
+      ],
+      "takeaway": "Rank is how many independent directions the correction may push in."
+    },
+    {
+      "id": "genai.lora.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "LoRA training starts with `B` set to all zeros. How does the model behave before the first training step?",
+      "options": [
+        "It outputs only zeros until `B` has been trained",
+        "Exactly like the pretrained model",
+        "Like a random model that must relearn language",
+        "Slightly worse, as `A` adds random noise"
+      ],
+      "answer": 1,
+      "explanation": "With `B` at zero, the product `B·A` is zero, so `W·x + B·A·x` is just `W·x`. Training therefore starts from what the model already knows and moves away from it gradually.",
+      "wrongNotes": [
+        "Only the correction is zero; the frozen `W` still produces its normal output.",
+        "",
+        "The pretrained weights are untouched, so nothing has been forgotten.",
+        "`A` is multiplied by a zero `B`, so whatever it holds has no effect yet."
+      ],
+      "takeaway": "Zero `B` means zero correction: training starts from the original model."
+    }
+  ]
+}

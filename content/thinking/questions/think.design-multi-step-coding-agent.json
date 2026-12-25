@@ -1,0 +1,42 @@
+{
+  "id": "think.design-multi-step-coding-agent",
+  "title": "Designing a multi-step coding agent system",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 4,
+  "tags": [
+    "agents",
+    "system-design",
+    "guardrails"
+  ],
+  "type": "experience",
+  "prompt": "When dealing with a **multi-step coding agent** (an AI that plans, writes and runs code over several steps), how will you design the system?",
+  "modelAnswer": "**I design for control and safety first: break the job into steps, give the agent limited tools, check each step, and keep a human in charge of risky actions.**\n\nComponents:\n\n1. **Clear task and plan.** The agent states a short plan and works through steps, so progress is visible.\n2. **Limited tools:** read files, edit files, run tests, search. Give the minimum permissions needed, and a sandbox (an isolated safe environment) for running code.\n3. **Context management:** feed only relevant files and notes; summarise earlier steps because models have limited memory.\n4. **Verification at every step:** run tests, linters (style/error checkers) and type checks, then feed failures back to the agent. Tests are the main honest signal.\n5. **Limits:** maximum steps, time and spend, plus loop detection, so it cannot wander forever.\n6. **State and logs:** record every action and decision for replay and debugging; allow undo through version control (work on a branch).\n7. **Human checkpoints:** review before merging, deploying or deleting.\n8. **Failure handling:** retry with a changed approach, ask for help, or stop with a clear report.\n9. **Evaluation:** a fixed set of sample tasks scored for success rate, cost and safety, rerun on every change.\n\n**Caveat:** start simple (a fixed workflow of plan, edit, test) and add flexibility only where evaluation shows a need.\n\n**Your turn (fill from your own work):** \"In [project], the situation was [___]. I checked [___] first, decided [___], and the result was [___].\" Use only things you really did; if you haven't done this yet, say how you *would* approach it.",
+  "interviewerIsTesting": "Whether you can design with reliability, safety and measurement, not just prompts.",
+  "weakAnswers": [
+    {
+      "answer": "\"Give it full access and let it figure it out.\"",
+      "whyWrong": "Risks destructive actions, leaked secrets and endless loops."
+    },
+    {
+      "answer": "\"Just write a good prompt.\"",
+      "whyWrong": "Prompts alone do not give verification, limits or recovery."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "How do you stop it from breaking things?",
+      "a": "Sandbox, branch isolation, permission limits and human approval for risky actions."
+    },
+    {
+      "q": "How do you judge success?",
+      "a": "Passing tests plus an evaluation set of tasks, tracked over time."
+    },
+    {
+      "q": "What if tests are missing?",
+      "a": "Have it write tests first, or limit it to small reviewed changes."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

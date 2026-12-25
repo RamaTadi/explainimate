@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "find-and-delete-duplicates",
+      "prompt": "`customers(id, name, email)` contains the same email on several rows. Write a query that lists each repeated email with how many times it appears, then explain how you would delete the extra rows so exactly one row per email remains, and what you would check before running the DELETE.",
+      "answer": "Find: `SELECT email, COUNT(*) FROM customers GROUP BY email HAVING COUNT(*) > 1;` GROUP BY puts all rows with the same email into one group, COUNT(*) counts the rows in each group, and HAVING keeps only groups with more than one row, so only repeated emails come back. Delete: first decide which copy to keep, for example the lowest id. Number the rows inside each email group with `ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) AS rn`: the oldest row of each email gets 1, the next 2, and so on. Then `DELETE FROM customers WHERE id IN (SELECT id FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) AS rn FROM customers) AS ranked WHERE rn > 1);` removes every row numbered 2 or more, leaving one row per email. Before deleting, run the inner SELECT on its own and check the rows it returns (the count should equal the sum of each group's count minus one), ideally inside a transaction so you can roll back. Afterwards add a UNIQUE constraint on email so the duplicates cannot come back."
+    }
+  ]
+}

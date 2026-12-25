@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.dns-resolution",
+  "questions": [
+    {
+      "id": "cs.dns-resolution.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A resolver with an empty cache looks up `www.example.com`. In what order does it ask the servers?",
+      "options": [
+        "Root, then `.com`, then example.com's own server",
+        "`.com`, then root, then example.com's own server",
+        "example.com's own server, then `.com`, then root",
+        "Root only, since the root has every address stored"
+      ],
+      "answer": 0,
+      "explanation": "The walk goes from the top down. The root points to the `.com` servers, and these point to the authoritative server, the one that holds example.com's records. That last server gives the actual address.",
+      "wrongNotes": [
+        "",
+        "The resolver learns where the `.com` servers are from the root, so the root comes first.",
+        "It cannot start there, because it does not know where that server is yet.",
+        "The root does not know the address; it only says who to ask next."
+      ],
+      "takeaway": "Read the name from right to left: root, `.com`, then `example`."
+    },
+    {
+      "id": "cs.dns-resolution.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Your laptop asks a resolver, and the resolver asks a root server. How do these two queries differ?",
+      "options": [
+        "The laptop gets a referral; the root finds the final answer",
+        "The laptop wants the final answer; the root gives a referral",
+        "Both of them want the final answer, but root is a bit slower",
+        "Both of them get a referral, which the laptop then follows"
+      ],
+      "answer": 1,
+      "explanation": "The laptop's query is recursive: do all the work and give me the result. The resolver's queries are iterative: each server answers with what it knows, often only who to ask next. The resolver collects these steps for the laptop.",
+      "wrongNotes": [
+        "This is reversed: the resolver does the walking, and the root only points onward.",
+        "",
+        "A root server never does the whole walk for the asker.",
+        "The laptop makes just one query and does not walk the chain."
+      ],
+      "takeaway": "Recursive: do it for me. Iterative: tell me who to ask next."
+    },
+    {
+      "id": "cs.dns-resolution.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "You change a site's A record to a new IP address. An hour later, some users still reach the old server. What is the likely cause?",
+      "options": [
+        "Root servers still have the old address in their list",
+        "Their laptops need a new IP address before they see it",
+        "Resolvers still have the old answer in their caches",
+        "DNS is still pushing out the change to each resolver"
+      ],
+      "answer": 2,
+      "explanation": "Every answer carries a TTL, the number of seconds it may be reused. Until that time runs out, a resolver gives the old address without asking again. Lowering the TTL well before a planned move makes the change spread faster.",
+      "wrongNotes": [
+        "Root servers do not store the addresses of sites, only referrals.",
+        "The user's own address has nothing to do with looking up the site.",
+        "",
+        "DNS has no push; a resolver asks again only after its copy expires."
+      ],
+      "takeaway": "DNS changes don't spread; old answers expire."
+    }
+  ]
+}

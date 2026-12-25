@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.livelock-and-starvation",
+  "questions": [
+    {
+      "id": "cs.livelock-and-starvation.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Two threads each take one lock, fail to get the other, release and retry at the same pace, over and over. The CPU is busy but nothing gets done. What is this?",
+      "options": [
+        "Deadlock",
+        "Livelock",
+        "Starvation",
+        "Mutual exclusion"
+      ],
+      "answer": 1,
+      "explanation": "In a livelock, threads are active and keep reacting to each other, yet none moves forward. It is like two people in a corridor who keep stepping to the same side. A deadlock looks different, because its threads sit blocked.",
+      "wrongNotes": [
+        "In a deadlock the threads are blocked and still; these two keep running and reacting.",
+        "",
+        "In starvation other threads do make progress; here neither thread does.",
+        "That is the normal job of a lock, letting one thread in at a time, not a failure."
+      ],
+      "takeaway": "Deadlock is frozen; livelock is busy going nowhere."
+    },
+    {
+      "id": "cs.livelock-and-starvation.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which change best breaks a livelock caused by two threads retrying in step?",
+      "options": [
+        "Retry faster, so one is sure to get through",
+        "Raise both threads' priorities by the same amount",
+        "Wait a random short time before each retry",
+        "Wait the same short time before each retry"
+      ],
+      "answer": 2,
+      "explanation": "The threads collide because they behave identically at the same moments. A random wait breaks that symmetry, so one of them soon retries while the other is still waiting and takes both locks. A fixed lock order also avoids the problem.",
+      "wrongNotes": [
+        "Speeding both up keeps the same rhythm, so they still collide, just more often.",
+        "Equal changes keep the two threads symmetrical, and symmetry is the cause.",
+        "",
+        "If both wait equally long, they stay in step and simply collide again later."
+      ],
+      "takeaway": "Two polite people in a corridor need one of them to pause at random."
+    },
+    {
+      "id": "cs.livelock-and-starvation.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A writer thread never gets a lock, because new readers keep arriving first. The readers finish their work normally. Which fix suits this problem?",
+      "options": [
+        "Make the writer release its lock and try again",
+        "Make the writer retry after a random wait",
+        "Make all threads take locks in a fixed order",
+        "Serve waiting threads in arrival order"
+      ],
+      "answer": 3,
+      "explanation": "Others progress while one thread never does, so this is starvation. The cure is fairness: with first come, first served, later readers cannot jump ahead of the waiting writer. Aging, which raises priority with waiting time, works for the same reason.",
+      "wrongNotes": [
+        "The writer holds nothing to release; its problem is never getting a turn.",
+        "Random back-off cures livelock; here the writer would still lose to the steady stream of readers.",
+        "Lock ordering prevents deadlock cycles, but there is only one lock and no cycle here.",
+        ""
+      ],
+      "takeaway": "Starvation is an unfair queue, so fix the queue."
+    }
+  ]
+}

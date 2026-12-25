@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "aurora-global-database",
+      "prompt": "What is Aurora Global Database for, how does it behave if the primary region fails, and how is that different from what Aurora Serverless gives you?",
+      "answer": "Aurora Global Database spreads one Aurora database across several AWS regions. One primary region holds the writer; up to several secondary regions hold read-only clusters. Aurora replicates changes at the storage layer rather than through the database engine, so the secondaries usually lag by under a second and the copying does not load the writer. It serves two purposes. First, low-latency reads for users far from the primary region, who read from their nearby secondary, while writes still travel to the primary region. Second, regional disaster recovery: if the primary region fails, you promote a secondary region to accept writes, typically within minutes; because replication is asynchronous, the last moment of writes, usually under a second, can be lost, so the RPO is about a second and the RTO a few minutes. A planned switchover, for drills or migration, waits for replication to catch up and loses no data. Costs are an extra cluster per region and cross-region data transfer, and it remains a single-writer design. Aurora Serverless solves a different problem: capacity over time within a region. Instead of a fixed instance size, capacity in Aurora capacity units scales automatically between a minimum and maximum you set, within seconds and without dropping connections, billed per second, which suits spiky or unpredictable workloads; for steady high load a provisioned instance is usually cheaper."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.git-mental-model",
+  "questions": [
+    {
+      "id": "cs.git-mental-model.mcq1",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "You edit `app.py`, run `git add app.py`, then edit `app.py` again. Now you run `git commit`. What does the commit contain?",
+      "options": [
+        "The latest version of `app.py`, with both of the edits",
+        "The version of `app.py` from when you ran `git add`",
+        "The original `app.py`, because the second edit cancels the add",
+        "Nothing, because Git refuses when a file changed after `git add`"
+      ],
+      "answer": 1,
+      "explanation": "`git add` copies the file as it is at that moment into the staging area. `git commit` saves the staging area, not your working files. The second edit stays in the working directory until you add it too.",
+      "wrongNotes": [
+        "Commit saves the staging area, and the second edit was never copied there.",
+        "",
+        "Later edits do not undo staging; the staged copy stays as it was.",
+        "Git allows this and simply leaves the second edit uncommitted."
+      ],
+      "takeaway": "Commit saves what you staged, not what you see in your editor."
+    },
+    {
+      "id": "cs.git-mental-model.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`main` points at commit C3. You run `git switch -c feature` and make one commit, C4. Where do the branches point now?",
+      "options": [
+        "Both at C4, as they started from the same commit",
+        "`main` at C4, `feature` still at C3",
+        "`feature` at C4, `main` at its own copy of C3",
+        "`feature` at C4, `main` still at C3"
+      ],
+      "answer": 3,
+      "explanation": "A branch is a movable label on a commit, and HEAD marks the branch you are on. After the switch, both labels sit on C3 with HEAD on `feature`. The new commit's parent is C3, and only `feature` moves forward to it.",
+      "wrongNotes": [
+        "Starting together does not tie them; only the current branch's label moves on a commit.",
+        "The label that moves is the one HEAD is on, and you switched to `feature`.",
+        "There is no copy; a branch is only a name pointing at a commit.",
+        ""
+      ],
+      "takeaway": "Commit moves one label: the branch you are standing on."
+    },
+    {
+      "id": "cs.git-mental-model.mcq3",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A project has thousands of files, yet `git switch -c feature` finishes instantly. Why is creating a branch so cheap?",
+      "options": [
+        "Git only writes a new label pointing at the current commit",
+        "Git copies the files in the background after the command ends",
+        "Git copies only the files that you have changed so far",
+        "Git waits to create the branch until it is first pushed"
+      ],
+      "answer": 0,
+      "explanation": "A branch is not a copy of your project. It is a name that points at one commit, and the commit already holds the snapshot. So creating a branch means writing one small label, whatever the size of the project.",
+      "wrongNotes": [
+        "",
+        "No copy is ever made; the new branch refers to a commit that already exists.",
+        "Changed files are not copied to a branch either; they stay in the working directory.",
+        "The branch exists locally right away, and push only shares it with others."
+      ],
+      "takeaway": "A branch is a sticky note on a commit, not a copy of the project."
+    }
+  ]
+}

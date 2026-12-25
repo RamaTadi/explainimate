@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "join-vs-subquery-duplicates",
+      "prompt": "You want the names of customers who have placed an order. Asha has 2 orders, Ben and Chen 1 each, Dana none. What do `SELECT c.name FROM customers AS c JOIN orders AS o ON o.customer_id = c.id;` and `SELECT name FROM customers WHERE id IN (SELECT customer_id FROM orders);` return, why do they differ, and when would you choose each?",
+      "answer": "The JOIN returns 4 rows: Asha, Chen, Asha, Ben. A join produces one row per matching (customer, order) pair, so Asha, with two orders, appears twice. The IN subquery returns 3 rows: Asha, Ben, Chen. It only checks, once per customer, whether the id appears in the list of ordering customers, so each customer comes back at most once. Dana is in neither result. Choose the JOIN when you need columns from both tables (for example each order's amount next to the name): then one row per order is exactly right. Choose a subquery (IN or EXISTS) when the other table is only used to filter. Adding DISTINCT to the JOIN also removes the duplicates, but it does extra work and hides the intent. Speed is often the same, because the database can plan both forms similarly; pick the one that says what you mean."
+    }
+  ]
+}

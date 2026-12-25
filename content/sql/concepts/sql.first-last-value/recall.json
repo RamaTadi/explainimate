@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "last-value-trap",
+      "prompt": "Sales: Fay 5000, Cy 4000, Ana 3000. `LAST_VALUE(name) OVER (PARTITION BY dept ORDER BY salary DESC)` returns Fay, Cy, Ana instead of Ana on every row. Explain why and give two fixes.",
+      "answer": "FIRST_VALUE and LAST_VALUE read the first and last row of the frame, the slice of the partition used for the current row. When OVER has ORDER BY and no frame clause, the default frame runs from the first row of the partition to the current row (plus rows tied with it). So on Cy's row the frame is Fay and Cy and the last row is Cy; each row sees itself as last. FIRST_VALUE works because the first row is always inside the frame. Fix 1: extend the frame: LAST_VALUE(name) OVER (PARTITION BY dept ORDER BY salary DESC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING), so every frame is the whole partition and all Sales rows get Ana. Fix 2: reverse the order and use FIRST_VALUE: FIRST_VALUE(name) OVER (PARTITION BY dept ORDER BY salary ASC)."
+    }
+  ]
+}

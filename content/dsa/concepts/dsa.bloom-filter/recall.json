@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "bloom-false-positive",
+      "prompt": "How does a Bloom filter add and check items? Why can it report a false positive but never a false negative, why can't you delete from it, and when would you use one?",
+      "answer": "A Bloom filter is an array of m bits, all 0 at the start, plus k different hash functions that each map an item to one bit position. To add an item, compute its k positions and set those bits to 1. To check an item, compute the same k positions: if any of those bits is 0, the item was definitely never added, because adding it would have set that bit and bits never go back to 0. If all k bits are 1, the answer is only 'maybe': the bits may have been set by a mix of other items, so an item that was never added can look present. That is a false positive. A false negative is impossible because an added item's own bits are always 1. You cannot delete by clearing an item's bits, since other items may share them and would then wrongly read as absent. The false-positive rate rises as the array fills and falls with more bits per item (and a well-chosen k), so you size m for the number of items and the error rate you can accept. Use it as a cheap, memory-tiny gatekeeper in front of a slow lookup, such as a disk read, database or network call: a 'definitely not' skips the expensive check, and a 'maybe' pays for the real lookup to confirm."
+    }
+  ]
+}

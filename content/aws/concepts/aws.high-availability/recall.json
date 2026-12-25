@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "survive-az-failure",
+      "prompt": "How do you design a typical web app on AWS so that it survives the loss of an entire Availability Zone? Walk through what happens during the failure.",
+      "answer": "Remove every single-AZ component by running each layer in at least two Availability Zones. The entry point is a load balancer (for example an ALB) enabled in subnets of two or three AZs, so it has a node in each. The web tier is an Auto Scaling group whose subnets span the same AZs, so its instances are balanced across them and registered in the balancer's target group. The servers are stateless, with sessions and files in shared services such as ElastiCache, DynamoDB or S3, which are themselves multi-AZ. The database is RDS Multi-AZ (or Aurora): a primary in one AZ writes every change synchronously to a standby in another AZ. When AZ a fails, the load balancer's health checks fail for the instances there, so it stops sending them traffic and serves everyone from AZ b; the database detects the primary is gone and promotes the standby, and its endpoint name (DNS) now points to the new primary, so the app reconnects to the same name after a short pause of a minute or two; and the Auto Scaling group sees fewer healthy instances than desired and launches replacements in the surviving AZ. Users see at most a brief pause during the database failover rather than an outage. The part people forget is capacity: the surviving AZs must carry all the traffic. With two AZs each must be able to handle 100% of the load, so you run 200% of what you need; with three AZs each needs 50%, so 150% in total. It is also worth testing the failure deliberately rather than trusting the diagram."
+    }
+  ]
+}

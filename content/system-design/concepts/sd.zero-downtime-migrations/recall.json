@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "expand-contract",
+      "prompt": "How would you rename a column on a large, live table without downtime? Walk through the steps and say why each is needed.",
+      "answer": "During a rolling or canary deploy, old and new code run at the same time against the same database, so every schema change must work with both versions. A one-step RENAME breaks every old server still reading the old column and makes rolling back impossible. So I would use expand/contract. First expand: add the new column, empty and nullable, which old code ignores. Then deploy code that writes both the old and new columns but still reads the old one. Then backfill existing rows into the new column in small batches (for example 1,000 rows at a time with pauses), because one huge UPDATE can hold locks for a long time and cause replication lag, making follower reads stale. Then deploy code that reads the new column while still writing both, so rolling back to the previous version stays safe. Once no running code reads the old column, stop writing it, and finally contract by dropping it. Each step is compatible with the code before and after it, so each can be rolled back independently. The cost is several deploys over time. I would also check that each DDL statement does not lock or rewrite the whole table, and rehearse the migration on production-sized data."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "sop-cors",
+      "prompt": "A page on https://app.example runs fetch('https://api.example/me') and the console says 'blocked by CORS policy'. Explain what the same-origin policy is, what actually happened on the network, and how the API fixes it.",
+      "answer": "An origin is the scheme, host and port of a URL; https://app.example and https://api.example differ in host, so they are different origins. The same-origin policy is a rule enforced by the browser: a page may send requests to and embed images, scripts or styles from any origin, but its scripts may only read responses that come from their own origin. CORS (cross-origin resource sharing) is how a server relaxes this with headers. The browser added Origin: https://app.example to the request, the request reached api.example and the server answered, but the answer had no Access-Control-Allow-Origin header naming app.example, so the browser refused to hand the response to the script. The fix is on the API server: return Access-Control-Allow-Origin: https://app.example (and, for requests that send cookies, Access-Control-Allow-Credentials: true with a specific origin, never *). For requests other than simple GET/POST, such as PUT or JSON bodies, the browser first sends a preflight OPTIONS request and the server must answer with Access-Control-Allow-Methods / Allow-Headers before the real request goes. The rule exists so that a script on some other site cannot use your logged-in cookies to read your data from your bank. Only browsers enforce it; curl or another server ignores it, so it is not a replacement for authentication."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "elect-one-leader",
+      "prompt": "Walk through how a cluster elects a new leader when the old one crashes, and explain how terms and votes prevent two leaders.",
+      "answer": "The leader sends regular heartbeats, and each follower runs an election timer of a random length that every heartbeat resets. When the leader crashes, heartbeats stop and the first follower whose timer expires becomes a candidate: it increments the term (a numbered period with at most one leader), votes for itself and asks every other server for its vote. Each server votes at most once per term, for the first candidate that asks. A candidate that collects votes from a majority (3 of 5) becomes leader for that term and starts sending heartbeats. Two leaders cannot win the same term, because each would need a majority, any two majorities share a server, and that server votes only once. If an old leader comes back, its messages carry its old term; the others answer with the higher term, and any server that sees a higher term than its own steps down to follower, so stale leaders cannot keep acting. Random timeouts make it rare for two candidates to start at once; if they split the votes and nobody reaches a majority, they wait a new random time and retry with a higher term. Without a reachable majority no leader is elected and writes pause: the system chooses unavailability over split brain."
+    }
+  ]
+}

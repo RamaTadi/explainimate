@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.message-ordering",
+  "questions": [
+    {
+      "id": "sd.message-ordering.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Events \"created\", \"paid\" and \"shipped\" for one order are spread over three partitions. A consumer sees \"paid\" before \"created\". Why?",
+      "options": [
+        "The producer must have sent \"paid\" before \"created\"",
+        "The queue sorts messages by name inside a partition",
+        "The consumer reads each partition from the newest end",
+        "Each partition is read separately, at its own pace"
+      ],
+      "answer": 3,
+      "explanation": "A queue keeps order only inside one partition. Here each event is in a different partition with its own consumer. If the consumer holding \"created\" is busy, the one holding \"paid\" goes first.",
+      "wrongNotes": [
+        "They can be sent in the right order and still be handled out of order across partitions.",
+        "Messages stay in the order they arrived; the queue doesn't sort them by content.",
+        "Each partition is read from oldest to newest; the mix-up is between partitions.",
+        ""
+      ],
+      "takeaway": "Order lives inside a partition, never between partitions."
+    },
+    {
+      "id": "sd.message-ordering.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You need each customer's events handled in order, while different customers are handled in parallel. What should you do?",
+      "options": [
+        "Put all events in a single partition",
+        "Use the customer id as the partition key",
+        "Use a random partition for each event",
+        "Add one more consumer per partition"
+      ],
+      "answer": 1,
+      "explanation": "The queue hashes the key to choose a partition, so the same customer always lands in the same one. A single consumer reads that partition in order. Other customers go to other partitions and are handled at the same time.",
+      "wrongNotes": [
+        "Everything would be in order, but nothing could run in parallel.",
+        "",
+        "This spreads the load well but scatters one customer's events, so their order is lost.",
+        "More readers don't bring a customer's events together, and could even mix up a partition's order."
+      ],
+      "takeaway": "Same key, same lane, same order."
+    },
+    {
+      "id": "sd.message-ordering.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Events are keyed by order id, yet one order's events are still handled out of order. The consumer sends failed messages to the back of the queue to retry later. What is the problem?",
+      "options": [
+        "The key must change on each retry to keep its place",
+        "A partition key gives order only for the first message",
+        "Later events for that order overtake the failed one",
+        "The retry is handled by the producer, so order is lost"
+      ],
+      "answer": 2,
+      "explanation": "The key puts the events in one partition in the right order. But moving a failed message to the back lets the next ones go first. To keep the order, the consumer must finish one key's messages one at a time, retrying before it moves on.",
+      "wrongNotes": [
+        "A new key could send the message to another partition, which makes the order even worse.",
+        "Every message with that key goes to the same partition, not just the first.",
+        "",
+        "The consumer does the retry here, and sending it to the back is what breaks the order."
+      ],
+      "takeaway": "The queue can hand you things in order; you can still drop them out of order."
+    },
+    {
+      "id": "sd.message-ordering.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A topic uses the customer id as its partition key. One huge customer sends most of the traffic, and one partition can't keep up. Why won't adding partitions fix this?",
+      "options": [
+        "One key always maps to one partition, so it can't be spread",
+        "New partitions stay empty until the old ones are deleted",
+        "More partitions slow down each consumer that is reading",
+        "The order between customers would then no longer be kept"
+      ],
+      "answer": 0,
+      "explanation": "Keeping a key in order means keeping it in a single partition. More partitions can share out the other customers, but the big one still goes to just one place. This is the price of order per key.",
+      "wrongNotes": [
+        "",
+        "New partitions can receive messages right away; the busy key is what can't be split.",
+        "Partitions are read in parallel by separate consumers, so extra ones don't slow the others.",
+        "Order between different customers was never promised, and it isn't needed."
+      ],
+      "takeaway": "A key that must stay in order must also stay in one place."
+    }
+  ]
+}

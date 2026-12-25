@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "group-anagrams",
+      "prompt": "Group a list of words into anagram groups. What key do you use, why does it work, what is the time complexity, and what alternative key avoids sorting?",
+      "answer": "Two words are anagrams when they use exactly the same letters the same number of times, only in a different order. So give every word a canonical key that ignores order: its letters sorted, `''.join(sorted(w))`. 'eat', 'tea' and 'ate' all become 'aet'; 'tan' and 'nat' become 'ant'; 'bat' becomes 'abt'. Words with the same key are anagrams and words with different keys are not, so the key exactly identifies the group. Build a hash map from key to list, for example `groups = defaultdict(list)`, and for each word append it to `groups[key]`; the answer is `list(groups.values())`. With n words of length up to k, sorting each word costs O(k log k), so the total is O(n · k log k) time and O(n · k) space for the stored words. To avoid sorting, use a tuple of 26 letter counts as the key (count of a, count of b, …), which takes O(k) per word, O(n · k) overall. It must be a tuple, not a list, because hash map keys must be hashable. The general pattern: whenever items should be grouped by some equivalence, design a key that is equal exactly when the items are equivalent, then group with a hash map in one pass."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.dp-on-trees",
+  "questions": [
+    {
+      "id": "dsa.dp-on-trees.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In DP on trees, why is the tree visited in post-order (children first, then the parent)?",
+      "options": [
+        "The root must be handled first so it can pass its value down",
+        "Post-order visits the nodes with the most money before the others",
+        "Post-order is the only order that visits every node exactly once",
+        "A parent's answer is built from its children's finished answers"
+      ],
+      "answer": 3,
+      "explanation": "Each node returns a summary of its subtree, and the parent combines the summaries of its children. Those must exist before the parent can use them. So the answers flow from the leaves up to the root.",
+      "wrongNotes": [
+        "Here information flows up: the root needs its children's results, so it is handled last.",
+        "The visiting order depends only on the tree's shape, not on the values in it.",
+        "Pre-order and in-order do that too; what matters is that children finish before parents.",
+        ""
+      ],
+      "takeaway": "Leaves report first, the root decides last."
+    },
+    {
+      "id": "dsa.dp-on-trees.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "House robber on a tree: a node has value 5. Its left child returns (take 4, skip 6) and its right child returns (take 7, skip 2). What pair (take, skip) does the node return?",
+      "options": [
+        "(16, 8)",
+        "(13, 13)",
+        "(13, 8)",
+        "(18, 13)"
+      ],
+      "answer": 1,
+      "explanation": "If the node is robbed, both children must be skipped: 5 + 6 + 2 = 13. If it is skipped, each child is free, so take its better number: max(4, 6) + max(7, 2) = 13. The two results happen to be equal.",
+      "wrongNotes": [
+        "This adds the children's take values when robbing the node, which breaks the no-neighbours rule.",
+        "",
+        "The take is right, but a skipped node lets each child choose its better option, not only skip.",
+        "This robs the node and still uses each child's best, but a robbed node forces both children to skip."
+      ],
+      "takeaway": "Rob me: children skip. Skip me: children do whatever is best."
+    },
+    {
+      "id": "dsa.dp-on-trees.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "For house robber on a tree, a student returns only one number per node: the best loot in its subtree. Why is that not enough?",
+      "options": [
+        "The parent cannot tell how many children it has",
+        "One number would overflow when the tree is very large",
+        "The parent cannot tell whether the child itself was robbed",
+        "Each node would then have to be visited more than once"
+      ],
+      "answer": 2,
+      "explanation": "Robbing the parent is allowed only if its children were not robbed. A single best value hides which case it came from. Returning (take, skip) gives the parent both cases, so it can pick the one that fits its own choice.",
+      "wrongNotes": [
+        "The parent sees its own left and right links, so that is never in doubt.",
+        "Size is not the issue; a piece of information about the choice is missing.",
+        "",
+        "One pass would still run; it would just combine numbers it cannot use safely."
+      ],
+      "takeaway": "When the parent's choice depends on the child's, return one answer per choice."
+    },
+    {
+      "id": "dsa.dp-on-trees.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "For house robber on a tree, a student robs either all the even levels or all the odd levels, whichever gives more. On which tree does this miss the best answer?",
+      "options": [
+        "A chain of four nodes with values 9, 1, 1, 9",
+        "A chain of three nodes with values 9, 1, 9",
+        "A root of 1 with two leaf children of 10",
+        "A root of 10 with two leaf children of 1"
+      ],
+      "answer": 0,
+      "explanation": "In the chain 9, 1, 1, 9 each pair of levels gives 10, but robbing the two 9s gives 18. They are not neighbours, so this is allowed: you may skip two nodes in a row. The take/skip DP finds it, because a skipped node lets its child be skipped too.",
+      "wrongNotes": [
+        "",
+        "Here the first and third levels give 18, which is the best possible.",
+        "Robbing the children's level gives 20, and no other choice beats that.",
+        "Robbing the root's level gives 10, while both children give only 2."
+      ],
+      "takeaway": "The rule is 'no neighbours', not 'every other level'."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "stale-read-after-write",
+      "prompt": "Your app sends writes to a primary database and reads to two replicas. A user changes their city to Mumbai, the page reloads, and it still shows Pune. Explain how replication works, why this happened, two ways to fix it, and why replication is not a backup.",
+      "answer": "Replication keeps copies of the database on other servers. Every write (INSERT, UPDATE, DELETE) goes to one server, the primary. The primary records each committed change in its log of changes and streams that log to the replicas, which replay the same changes in the same order, so they end up with the same data. Reads can then be spread over the replicas, which is read scaling, and if the primary fails a replica can be promoted to become the new primary (failover). The stale page is replication lag: with asynchronous replication the primary confirms the commit without waiting for the replicas, so for a short moment a replica has not yet applied the change, and the reload read from that replica and saw Pune. Fixes: send a user's reads to the primary for a short time after they write (read-your-own-writes), or route reads that must be fresh to the primary; or use synchronous replication, where the commit waits until a replica has the change, which removes the gap for that replica at the cost of slower writes. Replication is not a backup because it copies mistakes too: an accidental DELETE or DROP TABLE on the primary is replayed on every replica within moments, so you still need backups you can restore to an earlier point in time."
+    }
+  ]
+}

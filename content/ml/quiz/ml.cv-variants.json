@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.cv-variants",
+  "questions": [
+    {
+      "id": "ml.cv-variants.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Each patient has several scans in the dataset. You want to know how well the model does on new patients. Which split should you use?",
+      "options": [
+        "Plain k-fold: shuffle all the scans into the folds",
+        "Stratified k-fold: the same class ratio in each fold",
+        "Group k-fold: all of a patient's scans in one fold",
+        "Time-series split: train on older scans, test on newer"
+      ],
+      "answer": 2,
+      "explanation": "Scans of the same patient look alike. If some are in training, the model partly recognises the person instead of the illness, and the score is too high. Keeping each patient in one fold means it is always tested on people it has never seen.",
+      "wrongNotes": [
+        "A patient's scans would land on both sides, so the model could score well by recognising the patient.",
+        "This balances the classes but can still put one patient's scans in both training and validation.",
+        "",
+        "The same patient could appear both early and late, so they would still not be new to the model."
+      ],
+      "takeaway": "Tested on new people? Then never let the same person sit on both sides."
+    },
+    {
+      "id": "ml.cv-variants.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A sales forecast scores very well with shuffled k-fold but badly in production. What is the most likely reason?",
+      "options": [
+        "It trained on later days to predict earlier ones",
+        "It had too few folds to give a stable average score",
+        "It had a different share of classes in each fold",
+        "It was scored on data that was used in training"
+      ],
+      "answer": 0,
+      "explanation": "Shuffling mixes the dates, so the model learns from days after the ones it is tested on. In production the future is not available, so that advantage vanishes. A time-series split always trains on the past and validates on the block after it.",
+      "wrongNotes": [
+        "",
+        "Unstable scores would swing up and down, not look steadily too good.",
+        "That is a problem for rare classes; a sales forecast predicts a number over time.",
+        "Each fold is held out properly; the leak comes from using later days, not the same rows."
+      ],
+      "takeaway": "If you'll predict the future, never train on it."
+    },
+    {
+      "id": "ml.cv-variants.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Fraud is 1% of your rows. What does stratified k-fold make sure of?",
+      "options": [
+        "Every fold has 50% fraud",
+        "Every fraud row is in training",
+        "Every fold has the same rows",
+        "Every fold has about 1% fraud"
+      ],
+      "answer": 3,
+      "explanation": "With a rare class, a random fold may contain almost no fraud, and then recall cannot be measured properly. Stratified k-fold splits each class separately. Each fold gets its fair share, so the scores can be compared.",
+      "wrongNotes": [
+        "It keeps the original ratio; making classes equal is resampling, a different step.",
+        "Fraud rows are shared out across the folds, so each one is validated once too.",
+        "Folds never share rows; only the class ratio is the same.",
+        ""
+      ],
+      "takeaway": "Stratified: every fold is a small copy of the whole mix."
+    }
+  ]
+}

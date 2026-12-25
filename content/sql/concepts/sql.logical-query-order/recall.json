@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "logical-order-and-aliases",
+      "prompt": "List the logical order in which the clauses of `SELECT dept, COUNT(*) AS n FROM employees WHERE salary >= 3000 GROUP BY dept HAVING COUNT(*) >= 2 ORDER BY n DESC LIMIT 1;` run. Then explain why `WHERE n >= 2` fails while `ORDER BY n` works.",
+      "answer": "FROM (pick the table, all rows) → WHERE (remove rows that fail salary >= 3000) → GROUP BY (form one group per dept) → HAVING (drop groups whose count is below 2) → SELECT (compute dept and COUNT(*) and name it n) → ORDER BY (sort by n descending) → LIMIT (keep the first row). The query is written starting with SELECT, but SELECT runs fifth. Each step only sees what earlier steps produced. The alias n is created in SELECT, step 5, so WHERE, step 2, runs before n exists and PostgreSQL reports that column n does not exist; you must repeat the expression or filter on the aggregate in HAVING. ORDER BY runs after SELECT, so n already exists there and sorting by it works. This is the logical order: the database may physically run things differently (for example, using an index), but the result is always as if it followed this order."
+    }
+  ]
+}

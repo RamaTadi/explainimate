@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "range-vs-hash",
+      "prompt": "Compare range and hash partitioning. For each, which queries are cheap, and what goes wrong with keys that always increase, such as timestamps?",
+      "answer": "Range partitioning gives each shard a continuous range of keys (1–4, 5–8, 9–12). Neighbouring keys stay together and in order, so a range query like 'keys 5 to 8' or 'orders from last week' hits one or a few shards, and a point lookup hits one. But with always-increasing keys, such as timestamps or auto-increment ids, every new key falls into the last range, so one shard takes all new writes: a hot spot. Ranges also need good split points so shards stay similar in size. Hash partitioning computes hash(key) % N: the hash scrambles the key so neighbours land on unrelated shards, and load spreads evenly, even for increasing keys; point lookups still hit one shard. But order is lost, so a range query must be sent to every shard and the results merged. A common compromise is a compound key: hash the first part (for example user id) to choose the shard and keep the second part (time) sorted inside it, so 'this user's recent messages' hits one shard and reads one sorted range while users spread evenly. Plain hash mod N also has a drawback when N changes: almost every key moves, which consistent hashing addresses."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.ppo-in-rlhf",
+  "questions": [
+    {
+      "id": "genai.ppo-in-rlhf.mcq1",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "In RLHF, what is reward hacking?",
+      "options": [
+        "An attacker changing the reward model's weights from outside",
+        "People giving false ratings so that the model learns badly",
+        "Earning high reward scores with answers people like less",
+        "The policy refusing to answer when the expected reward is low"
+      ],
+      "answer": 2,
+      "explanation": "The reward model is only a stand-in for human taste, trained on a limited set of choices, so it has flaws. A policy that chases its score without limits finds those flaws, such as overrating long, flattering answers.",
+      "wrongNotes": [
+        "No outsider is needed: the policy itself drifts towards what is overrated.",
+        "Bad ratings are a data problem; here the policy exploits gaps in the reward model.",
+        "",
+        "Reward hacking raises the score, and does not avoid the task."
+      ],
+      "takeaway": "When a score becomes the only goal, the model learns to please the score."
+    },
+    {
+      "id": "genai.ppo-in-rlhf.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "The signal is total = reward − 0.1 × KL. A normal answer has reward 2.0 and KL 3. An odd one has reward 3.5 and KL 25. Which wins?",
+      "options": [
+        "The odd answer, 3.5 against 2.0",
+        "The odd answer, 6.0 against 2.3",
+        "Neither, as any KL above zero is rejected",
+        "The normal answer, 1.7 against 1.0"
+      ],
+      "answer": 3,
+      "explanation": "The normal answer totals 2.0 − 0.3 = 1.7. The odd one totals 3.5 − 2.5 = 1.0, because it moved far from the reference model. The penalty makes large departures cost more than the extra reward.",
+      "wrongNotes": [
+        "This looks at the reward alone and leaves out the KL penalty.",
+        "This adds the penalty, but moving away from the reference should cost points.",
+        "The penalty makes change costly but does not forbid it.",
+        ""
+      ],
+      "takeaway": "The further you stray from the start, the more reward you must earn to pay for it."
+    },
+    {
+      "id": "genai.ppo-in-rlhf.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "PPO uses both clipping and a KL penalty. How do their jobs differ?",
+      "options": [
+        "Clipping shortens long answers; KL removes repeated words",
+        "Clipping limits each update; KL limits the total drift",
+        "Clipping trains the reward model; KL trains the value model",
+        "Clipping is for good answers; KL is used only on bad ones"
+      ],
+      "answer": 1,
+      "explanation": "Clipping stops a token's probability from changing much in one update, so training stays stable. Many small steps can still lead far away, so the KL penalty measures the distance from the frozen reference model.",
+      "wrongNotes": [
+        "Neither edits text; both act on how the policy's probabilities change.",
+        "",
+        "The reward model is frozen in this phase, and neither tool exists to train another model.",
+        "Both apply throughout training, whatever score an answer gets."
+      ],
+      "takeaway": "Clipping shortens each step; KL shortens the leash."
+    },
+    {
+      "id": "genai.ppo-in-rlhf.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "In PPO, an answer gets a total of 1.7, and the value model had predicted 2.5 for this prompt. What does the update do?",
+      "options": [
+        "Makes the answer less likely, as it did worse than expected",
+        "Makes the answer more likely, as any total above zero is a success",
+        "Changes nothing, as the value model already knew this prompt",
+        "Replaces the policy with the value model, which scored higher"
+      ],
+      "answer": 0,
+      "explanation": "The update is driven by the advantage, which is the total minus the predicted value: 1.7 − 2.5 = −0.8. A negative advantage pushes the answer's tokens down, even though its total is above zero.",
+      "wrongNotes": [
+        "",
+        "The sign of the total alone does not decide; the comparison with the expected value does.",
+        "The prediction was off by 0.8, and that gap is exactly what drives the update.",
+        "The value model only predicts totals; it does not write answers."
+      ],
+      "takeaway": "PPO asks \"better than expected?\", not just \"was it positive?\""
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "dynamic-vs-scheduled",
+      "prompt": "Compare target tracking, step scaling and scheduled scaling for an Auto Scaling group. Which would you use for a web app that gets a rush every weekday at 9:00 plus occasional surprise spikes?",
+      "answer": "All three change the group's desired capacity; they differ in what triggers the change. Target tracking is dynamic: you choose a metric and a target value, for example average CPU at 50%, and AWS acts like a thermostat, adding instances when the metric is above target and removing them when below, roughly in proportion (4 instances at 65% CPU need about 4 x 65 / 50 = 5.2, so 6). It is the simplest and the usual default. Step scaling is also dynamic but you write the rules: CloudWatch alarms on a metric, and steps such as CPU above 70% add 2, above 85% add 3, below 30% remove 1. It gives more control over how hard to react, at the cost of tuning. Both dynamic kinds react only after the metric has risen, and new instances take minutes to boot and warm up, so a sudden rush briefly overloads the fleet. Scheduled scaling changes capacity at set times, for example set desired to 8 at 08:00 and back to 2 at 18:00, so capacity is ready before predictable traffic arrives, but it is blind to anything unplanned. For the weekday 9:00 rush I would combine them: a scheduled action that raises capacity shortly before 9:00 for the known pattern, plus target tracking on CPU or requests per instance to handle surprise spikes and trim excess, with sensible minimum and maximum bounds. Predictive scaling, which learns the daily pattern from history, is another way to scale ahead of a regular rush."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.http-basics",
+  "questions": [
+    {
+      "id": "cs.http-basics.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A client logs in and gets a token. One second later it calls `/orders` without sending the token, and the server treats it as a stranger. Why?",
+      "options": [
+        "The token expired, as tokens last for only one request",
+        "HTTP is stateless, so each request must carry its identity",
+        "The server closed the TCP connection and forgot the user",
+        "The path `/orders` belongs to another site than the login"
+      ],
+      "answer": 1,
+      "explanation": "Stateless means the server keeps no memory of earlier requests as part of the protocol. The login was one request, and `/orders` is a new one. The client must send its identity each time, in an `Authorization` header or a cookie.",
+      "wrongNotes": [
+        "A token can be used many times; the client simply did not send it this time.",
+        "",
+        "Even on the same open connection, each request is read on its own.",
+        "The path only names a thing on the server; the site is named by the `Host` header."
+      ],
+      "takeaway": "HTTP has no memory: show your ticket with every request."
+    },
+    {
+      "id": "cs.http-basics.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In an HTTP response, what does the `Content-Type` header tell the client?",
+      "options": [
+        "Whether the request succeeded or failed",
+        "Which website the response came from",
+        "How many bytes long the body is",
+        "How to read the body, such as JSON or HTML"
+      ],
+      "answer": 3,
+      "explanation": "The body arrives as plain bytes. `Content-Type: application/json` says to parse them as JSON, while `text/html` says to treat them as a web page. The status line and the other headers answer different questions.",
+      "wrongNotes": [
+        "That is the status code's job, in the first line of the response.",
+        "Naming the site is the `Host` header's job, and it belongs to the request.",
+        "The length is in `Content-Length`; the type says what those bytes mean.",
+        ""
+      ],
+      "takeaway": "`Content-Type` is the label on the box: it says what is inside."
+    },
+    {
+      "id": "cs.http-basics.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A site runs five servers behind a load balancer. How does stateless HTTP make this simpler?",
+      "options": [
+        "Any server can answer any request, as each is complete",
+        "Each user is tied to one server that remembers them",
+        "Servers copy every request to each other to stay in step",
+        "The client needs to log in once on each of the servers"
+      ],
+      "answer": 0,
+      "explanation": "Each request carries everything needed to understand it, including who is asking. So it does not matter which server handled the previous one. You can add or remove servers freely.",
+      "wrongNotes": [
+        "",
+        "That is what you need when servers do keep memory; statelessness removes the need.",
+        "No copying is needed, because a request already carries what the server needs to know.",
+        "The client sends the same credentials with every request, and any server can check them."
+      ],
+      "takeaway": "No memory in the server means no favourite server."
+    }
+  ]
+}

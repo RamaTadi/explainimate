@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.data-vault-intro",
+  "questions": [
+    {
+      "id": "de.data-vault-intro.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a Data Vault, where do you store a customer's name and city?",
+      "options": [
+        "In a hub table",
+        "In a satellite",
+        "In a link table",
+        "In a fact table"
+      ],
+      "answer": 1,
+      "explanation": "A satellite holds the descriptive attributes of a hub or link, with a load time on every row. Keeping them apart from the key means attributes can change often while the hub stays the same.",
+      "wrongNotes": [
+        "A hub holds only the business key, such as `C1`, with when and from where it was first loaded.",
+        "",
+        "A link records a relationship between keys, such as which customer placed which order.",
+        "Fact tables belong to the star schemas built on top of the vault, not to the vault itself."
+      ],
+      "takeaway": "Hub says who, link says who with whom, satellite says what they look like and since when."
+    },
+    {
+      "id": "de.data-vault-intro.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Customer `C1` moves from Pune to Mumbai. What does a Data Vault load do?",
+      "options": [
+        "Updates the city in the existing satellite row",
+        "Adds a second row for `C1` in the customer hub",
+        "Adds a new satellite row with the new city and load time",
+        "Deletes the old satellite row, then inserts the new one"
+      ],
+      "answer": 2,
+      "explanation": "Data Vault is insert-only. The old row stays and a new one is added with its own load time. So you can always answer what was known at any moment, which is the main reason teams pick it.",
+      "wrongNotes": [
+        "Updating in place would erase that the customer ever lived in Pune, which breaks the insert-only rule.",
+        "A hub has one row per business key, and the key `C1` did not change.",
+        "",
+        "Deleting would lose the history that Data Vault exists to keep."
+      ],
+      "takeaway": "In a vault, nothing is overwritten: change means one more row."
+    },
+    {
+      "id": "de.data-vault-intro.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A warehouse uses Data Vault. A new system starts sending a loyalty tier for existing customers. What is the usual way to add it?",
+      "options": [
+        "Add a new satellite to the existing customer hub",
+        "Add a loyalty column to the existing satellite",
+        "Create a second customer hub for the new system",
+        "Create a link between the two source systems"
+      ],
+      "answer": 0,
+      "explanation": "The hub already holds each customer's key. The new system's attributes go into their own satellite hanging from that hub. Existing tables and loads stay untouched, so adding a source is cheap and safe.",
+      "wrongNotes": [
+        "",
+        "This changes a table and a load that already work, which Data Vault is designed to avoid.",
+        "The same customers already have a hub, and a second one would split one entity in two.",
+        "Links connect business keys such as customer and order, not the systems that sent the data."
+      ],
+      "takeaway": "New source? Hang a new satellite on the old hub."
+    },
+    {
+      "id": "de.data-vault-intro.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Analysts at a company with a Data Vault want a dashboard of orders by customer city. What should they normally query?",
+      "options": [
+        "The hubs, links and satellites directly",
+        "The hubs only, as they hold the unique customers",
+        "The original source systems, skipping the vault",
+        "A star-schema mart built from the vault"
+      ],
+      "answer": 3,
+      "explanation": "The vault is built for combining sources and keeping history, not for easy reading. Teams build facts and dimensions on top, such as `dim_customer` from the hub and its latest satellite rows. Dashboards read those simpler tables.",
+      "wrongNotes": [
+        "It is possible, but even simple questions need many joins and picking the latest satellite row each time.",
+        "Hubs hold just keys, so they contain no city and no order amounts.",
+        "That puts report load on live systems and throws away the combined history the vault holds.",
+        ""
+      ],
+      "takeaway": "The vault is the storeroom; the star schema is the shop window."
+    }
+  ]
+}

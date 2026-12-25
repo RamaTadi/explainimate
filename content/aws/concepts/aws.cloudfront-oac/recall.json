@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "private-bucket-behind-cdn",
+      "prompt": "How do you serve a static site from an S3 bucket through CloudFront while keeping the bucket private? Explain what OAC does, what the bucket policy must contain and why, what happens to a direct S3 request, and where HTTPS and WAF fit.",
+      "answer": "Keep S3 Block Public Access on so the bucket is private. Create an origin access control (OAC) and attach it to the distribution's S3 origin: CloudFront then signs every request it sends to S3 with AWS credentials, identifying itself as the CloudFront service acting for that distribution. Add a bucket policy that allows s3:GetObject to the principal service cloudfront.amazonaws.com with a condition that AWS:SourceArn equals your distribution's ARN; the condition is essential, otherwise any CloudFront distribution in any account could read the bucket. Requests through your distribution are allowed; anyone requesting the S3 URL directly gets 403 Access Denied, so they cannot bypass the cache, filtering or HTTPS rules, and you avoid paying S3 egress for bypass traffic. For HTTPS, set the viewer protocol policy to redirect HTTP to HTTPS (or HTTPS only) and attach an ACM certificate for your domain; CloudFront to S3 also uses HTTPS. For filtering, attach an AWS WAF web ACL to the distribution, with rules such as managed SQL-injection rules or per-IP rate limits, so malicious requests are blocked at the edge before reaching the origin. Older setups may use an origin access identity (OAI); OAC is the current choice and also works with KMS-encrypted buckets."
+    }
+  ]
+}

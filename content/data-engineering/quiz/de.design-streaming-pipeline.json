@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.design-streaming-pipeline",
+  "questions": [
+    {
+      "id": "de.design-streaming-pipeline.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "In a clickstream pipeline, a few events cannot be parsed. What should the stream job do with them?",
+      "options": [
+        "Stop the whole job, so that someone notices the problem",
+        "Send them to a dead-letter topic and raise an alert",
+        "Skip them quietly, as single clicks are cheap to lose",
+        "Keep retrying each one until it can finally be parsed"
+      ],
+      "answer": 1,
+      "explanation": "A dead-letter topic is a side topic for events that failed. The main job keeps running, and the bad events are kept for study. The alert makes sure someone looks at them.",
+      "wrongNotes": [
+        "One bad click would stop the dashboard for everybody, and it would crash again on restart.",
+        "",
+        "Silent skipping hides a real fault, for example a new app version sending broken events.",
+        "Broken data stays broken, so the job would be stuck on it for ever."
+      ],
+      "takeaway": "Bad events get a side road, not a roadblock."
+    },
+    {
+      "id": "de.design-streaming-pipeline.mcq2",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A stream job writes page-view counts with an upsert keyed by `(page, window_start)`. It crashes, restarts from its last checkpoint and processes some events again. What happens to the counts?",
+      "options": [
+        "They double, as the same events are counted twice",
+        "They drop to zero, as a crash clears the counts",
+        "They miss events, as the job continues after the crash point",
+        "They stay right, as rewritten counts replace the old ones"
+      ],
+      "answer": 3,
+      "explanation": "The restored job recomputes the affected windows from the saved state. Each window has a fixed key, so writing it again replaces the old value. Repeating the work gives the same result.",
+      "wrongNotes": [
+        "That is what appending or adding to a total would do; an upsert overwrites the row for that key.",
+        "The job restores its saved state from the checkpoint, and the serving table keeps its rows.",
+        "The job goes back to the checkpoint, not forward, so events are repeated rather than skipped.",
+        ""
+      ],
+      "takeaway": "Write by key, and doing it twice looks like doing it once."
+    },
+    {
+      "id": "de.design-streaming-pipeline.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Kafka already stores every click. Why does the design also copy raw events to a data lake?",
+      "options": [
+        "Kafka keeps events only for a limited time",
+        "Kafka cannot be read by more than one job",
+        "Kafka changes events once they are read",
+        "Kafka loses events whenever a job crashes"
+      ],
+      "answer": 0,
+      "explanation": "Kafka removes events after a set retention time. If a bug is found weeks later, the old clicks may be gone from it. The lake keeps them cheaply, so any day can be replayed or analysed.",
+      "wrongNotes": [
+        "",
+        "Many consumers can read the same topic independently, so that is not the reason.",
+        "Reading changes nothing; events stay the same until their time is up.",
+        "A crashed job can read its events again; Kafka's copy is not affected."
+      ],
+      "takeaway": "Kafka is the conveyor belt; the lake is the archive."
+    }
+  ]
+}

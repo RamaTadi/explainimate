@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "prove-failover-works",
+      "prompt": "You have built failover for a service. How do you know it really works? Describe how you would run a chaos experiment, including what a steady-state hypothesis is.",
+      "answer": "You only know by making the failure happen on purpose, in a controlled way, rather than waiting for a real outage. Chaos engineering treats this as an experiment. First define the steady state: a measurable output that shows the system is healthy from the user's point of view, such as the share of checkouts that succeed or the response time most users see, not internal signals like CPU. Then write a steady-state hypothesis: a falsifiable prediction that this metric stays normal during a specific failure, for example 'if one of three app servers is killed, at least 99.5% of checkouts still succeed'. Limit the blast radius: start in a test environment or with one server or a small share of production traffic, and set an abort condition and switch, such as stopping and restoring if success falls below 99%. Then inject the failure, watch the metric, and compare with a control or with the period before. If the hypothesis holds, confidence grows and you can widen the scope. If it fails, you have found a weakness cheaply, for example retries piling onto the surviving servers or a health check that never removes the dead one; you abort, fix it, and run again. A game day is a scheduled session where the team rehearses a bigger failure together, such as failing over the database, to check that alerts fire, runbooks are right and people know their roles. Run experiments regularly, because systems change and yesterday's working failover can break."
+    }
+  ]
+}

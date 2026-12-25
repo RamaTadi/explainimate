@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "timeout-duplicates",
+      "prompt": "An SQS worker takes about 45 seconds per message and the queue's visibility timeout is 30 seconds. Customers report some orders are processed twice. Explain why, how you fix it, and what long polling would add.",
+      "answer": "Receiving an SQS message does not delete it; it only hides it from other consumers for the visibility timeout. The consumer must delete it before the timer runs out. SQS cannot tell a slow worker from a crashed one, so when 30 seconds pass without a delete it makes the message visible again. Here the worker is still busy at second 30, so a second worker receives the same message and processes it too: a duplicate. The same mechanism is what makes crashes safe, because an undeleted message is retried automatically. Fix: set the visibility timeout comfortably longer than the slowest normal processing time (for example a few minutes here), and for occasional long jobs extend the timeout for that message while working. Also make the consumer idempotent, for example by recording the order ID and skipping work already done, because SQS Standard can still deliver a message more than once. Long polling is separate: setting WaitTimeSeconds (up to 20 seconds) makes each receive call wait until a message arrives instead of returning empty at once, which cuts the number of empty, billed requests and picks up new messages promptly."
+    }
+  ]
+}

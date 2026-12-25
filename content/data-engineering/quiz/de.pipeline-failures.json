@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.pipeline-failures",
+  "questions": [
+    {
+      "id": "de.pipeline-failures.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which pipeline failure is usually the most harmful?",
+      "options": [
+        "A job reports success but has loaded only half the data",
+        "A job crashes at 02:00 and sends an alert to the team",
+        "A job hits a network problem and succeeds on a retry",
+        "A job finds one bad row and puts it in quarantine"
+      ],
+      "answer": 0,
+      "explanation": "Silent failures are the worst, because everyone trusts the numbers and makes decisions with them. A crash is at least visible. That is why you check the output too, such as row counts, totals and freshness, and do not rely on the job's status alone.",
+      "wrongNotes": [
+        "",
+        "This looks dramatic, but someone knows about it and can fix it before the data is used.",
+        "Short-lived errors that are retried cause a small delay and no wrong data.",
+        "This is the designed behaviour: the row is set aside where someone can check it."
+      ],
+      "takeaway": "A loud crash is better than a quiet wrong number."
+    },
+    {
+      "id": "de.pipeline-failures.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A job at 02:00 loads an orders file, but some nights the file is still being filled, so only half gets loaded. What is the best remedy?",
+      "options": [
+        "Retry the job a few times whenever it raises an error",
+        "Send all rows of the half-filled file to quarantine",
+        "Make the write all-or-nothing, so no half can be seen",
+        "Wait for a sign that the file is complete before loading"
+      ],
+      "answer": 3,
+      "explanation": "The job works correctly on incomplete input, so nothing looks wrong. The check must come before loading: a \"done\" marker file, or an expected row count. Rows that still come late are handled by rerunning that day.",
+      "wrongNotes": [
+        "No error is raised here, as the job happily loads half a file, so no retry would start.",
+        "The rows are fine; the problem is the ones that have not arrived yet.",
+        "This protects against a crash in the middle of writing, not against incomplete input.",
+        ""
+      ],
+      "takeaway": "Check that the input is complete before you trust the output."
+    },
+    {
+      "id": "de.pipeline-failures.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A job crashed after writing 3 of 6 rows with plain inserts. Someone simply runs it again, and it succeeds. What is the state of the table?",
+      "options": [
+        "It holds 6 rows, as the second run only adds the rest",
+        "It holds 9 rows, as the first 3 were added twice",
+        "It holds 6 rows, as the crash removed the first 3",
+        "It holds 3 rows, as the second run was blocked"
+      ],
+      "answer": 1,
+      "explanation": "The crash left a partial write: 3 rows that readers can already see. The second run adds all 6 rows on top, so three of them are duplicated. Writing somewhere hidden and switching over in one step, together with writes that are safe to repeat, prevents this.",
+      "wrongNotes": [
+        "A plain insert does not remember where the last run stopped; it adds all 6 again.",
+        "",
+        "Only an all-or-nothing write would undo them; here they were already in the table.",
+        "Nothing blocks a rerun, which is why a blind one is risky."
+      ],
+      "takeaway": "Half-written plus rerun equals duplicates, unless the write is built for it."
+    }
+  ]
+}

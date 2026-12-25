@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.tokenization",
+  "questions": [
+    {
+      "id": "genai.tokenization.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does a tokenizer hand over to the model?",
+      "options": [
+        "A list of words, cleaned of all punctuation",
+        "A list of letters, each with its position in the text",
+        "A single number that sums up the whole text",
+        "A list of token ids, one number for each token"
+      ],
+      "answer": 3,
+      "explanation": "A neural network only does arithmetic on numbers. The tokenizer splits the text into tokens and looks up each one's id, its row number in the vocabulary. The model reads and writes only these ids.",
+      "wrongNotes": [
+        "A neural network cannot compute with words, and punctuation is kept as tokens.",
+        "The units are tokens from the vocabulary and not single letters.",
+        "Every token gets its own id, so a text becomes a list of numbers.",
+        ""
+      ],
+      "takeaway": "Text goes in as words and reaches the model as row numbers."
+    },
+    {
+      "id": "genai.tokenization.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "The tokens of \"Feed the cat and the dog\" are looked up one by one. The first \" the\" gets id 262. What id does the second \" the\" get?",
+      "options": [
+        "263, as ids count upwards through the sentence",
+        "262 again, as it is the same vocabulary entry",
+        "A new id, as each use of a word means something different",
+        "No id, as a repeated token is stored only once"
+      ],
+      "answer": 1,
+      "explanation": "The id is the token's row number in the fixed vocabulary. The same token always leads to the same row. Its position in the sentence is a separate piece of information.",
+      "wrongNotes": [
+        "An id names a vocabulary entry, not a position in the text.",
+        "",
+        "Context is handled later inside the model; the lookup is always the same.",
+        "Every token in the text is kept, otherwise the sentence could not be rebuilt."
+      ],
+      "takeaway": "Same token, same id, every time."
+    },
+    {
+      "id": "genai.tokenization.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A developer sends a model ids made by a different model's tokenizer. The replies are nonsense. Why?",
+      "options": [
+        "The other tokenizer produced letters instead of numbers",
+        "The model needs a few minutes to learn the new vocabulary",
+        "The same id stands for a different token in each vocabulary",
+        "The ids were too large, as each model needs smaller numbers"
+      ],
+      "answer": 2,
+      "explanation": "The vocabulary is fixed before training, and the model then learns what each id means. In another vocabulary, id 262 may be a completely different token. A model and its tokenizer are a matched pair.",
+      "wrongNotes": [
+        "All tokenizers output ids; the numbers just mean different things.",
+        "A model does not learn while it is being used, so its idea of each id is fixed.",
+        "",
+        "The size of an id carries no meaning; it is only a label for a row."
+      ],
+      "takeaway": "Wrong tokenizer, wrong codebook."
+    },
+    {
+      "id": "genai.tokenization.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Token ids 262 and 263 are next to each other. What does this say about the two tokens?",
+      "options": [
+        "Nothing about meaning, as ids are only labels",
+        "They have similar meanings, as close ids mean close words",
+        "They usually appear next to each other in sentences",
+        "They contain the same number of letters"
+      ],
+      "answer": 0,
+      "explanation": "An id only says which row of the vocabulary a token sits in. The model attaches a learned list of numbers to each id. Similar meaning is found there and not in the id itself.",
+      "wrongNotes": [
+        "",
+        "Closeness in meaning shows up in the learned vectors, not in the ids.",
+        "Ids are row numbers in a list and do not describe word order.",
+        "The list is not organised to match token length with the id."
+      ],
+      "takeaway": "An id is a coat-check number: it finds the coat but doesn't describe it."
+    }
+  ]
+}

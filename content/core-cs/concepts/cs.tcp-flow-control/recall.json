@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "sliding-window",
+      "prompt": "What is TCP flow control and how does the sliding window work? What happens when the receiver advertises a window of zero, and how is flow control different from congestion control?",
+      "answer": "Data that arrives at the receiver waits in a receive buffer until the application reads it. If the sender sends faster than the application reads, the buffer would overflow and data would be thrown away. Flow control prevents this: every ACK the receiver sends carries an advertised window (receive window), the amount of free space left in its buffer. The sender may have at most that much data sent but not yet acknowledged. Picture the sender's data in a row ordered by sequence number: everything before the last ACK is done, then data sent and awaiting an ACK, then data it may send now, and beyond the window data it must hold back. When an ACK arrives the left edge moves forward, and the right edge is set by the newly advertised window, so the window slides along the data. If the application is slow the buffer fills and the window shrinks; when it is full the receiver advertises a window of zero and the sender stops. The sender then sends small probes now and then to learn when space opens, and the receiver also sends a window update once the application reads data, after which sending resumes. Flow control protects the receiver and is driven by the receiver's advertised window. Congestion control protects the network between them and is driven by the sender's own estimate (the congestion window), adjusted from losses and delays. The sender always sends at most the smaller of the two windows."
+    }
+  ]
+}

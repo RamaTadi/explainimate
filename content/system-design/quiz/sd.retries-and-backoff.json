@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.retries-and-backoff",
+  "questions": [
+    {
+      "id": "sd.retries-and-backoff.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does \"exponential backoff\" mean when a request keeps failing?",
+      "options": [
+        "Wait the same time after each failure, such as always 1 second",
+        "Wait longer after each failure, such as 1, 2, 4 and 8 seconds",
+        "Send more requests after each failure, such as 1, 2, 4 and 8",
+        "Wait less after each failure, such as 8, 4, 2 and 1 seconds"
+      ],
+      "answer": 1,
+      "explanation": "Doubling the wait means that fewer and fewer retries reach a service that is in trouble. That gives it room to recover. If the problem was only a short blip, the first quick retry already solves it.",
+      "wrongNotes": [
+        "A fixed short wait keeps the pressure on a service that is already struggling.",
+        "",
+        "It is the waiting time that doubles, not the number of requests.",
+        "This would raise the pressure just when the service needs rest."
+      ],
+      "takeaway": "Each failure doubles your patience: 1, 2, 4, 8 seconds."
+    },
+    {
+      "id": "sd.retries-and-backoff.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A service fails, and 1,000 clients use exponential backoff without any randomness. Load still arrives in sharp spikes. Why?",
+      "options": [
+        "Their waits get shorter each time, so they all pile up",
+        "They retry errors such as 400, which can never succeed",
+        "They failed together, so they also wait and retry together",
+        "Their waits have no upper cap, so they never retry again"
+      ],
+      "answer": 2,
+      "explanation": "All the clients failed at the same moment and follow the same schedule of 1, 2 and 4 seconds. So their retries arrive as a crowd each time. Jitter multiplies each wait by a random factor, which spreads them out.",
+      "wrongNotes": [
+        "Backoff makes the waits longer; the trouble is that they are all equal.",
+        "That is a different mistake, and it would not make the retries line up.",
+        "",
+        "They do retry, and at the same moments, which causes the spikes."
+      ],
+      "takeaway": "Backoff makes the crowd come less often; jitter stops it from being a crowd."
+    },
+    {
+      "id": "sd.retries-and-backoff.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A payment request times out. What must be true before the client may safely retry it?",
+      "options": [
+        "The call is idempotent, for example through an idempotency key",
+        "The timeout is long enough to prove that the call has failed",
+        "The client has waited at least twice as long as the last time",
+        "The server has replied with an error such as 400 Bad Request"
+      ],
+      "answer": 0,
+      "explanation": "A timeout only means \"I heard nothing\". The payment may have succeeded, so a blind retry could charge the customer twice. With an idempotency key, the server recognises the repeat and does not charge again.",
+      "wrongNotes": [
+        "",
+        "No timeout proves that; the charge may have gone through and only the reply was lost.",
+        "Backoff protects the server, but it does not prevent a second charge.",
+        "A timeout means there was no reply, and a 400 would not be worth retrying."
+      ],
+      "takeaway": "A timeout means \"unknown\", not \"failed\", so retry only what is safe to repeat."
+    }
+  ]
+}

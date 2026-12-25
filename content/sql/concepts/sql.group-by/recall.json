@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "group-by-buckets",
+      "prompt": "`employees` has 6 rows in 3 departments (Sales 3, IT 2, HR 1). Describe what `SELECT dept, COUNT(*), SUM(salary) FROM employees GROUP BY dept;` does and how many rows it returns. Why does `SELECT dept, name, COUNT(*) FROM employees GROUP BY dept;` fail?",
+      "answer": "GROUP BY dept sorts the rows into buckets, one bucket per distinct dept value: Sales, IT and HR. COUNT(*) and SUM(salary) then run once per bucket, not once for the whole table, and each bucket collapses into one output row. So the result has 3 rows: one per department, with that department's head count and salary total. dept can be shown because every row in a bucket has the same dept. The second query fails because name is neither a grouping column nor inside an aggregate: the Sales bucket holds three names (for example Ana, Cy and Fay) but must produce one row, so the database cannot know which name to show and PostgreSQL rejects the query. Fix it by adding name to GROUP BY (then each group is a dept and name pair) or by aggregating it, such as MIN(name). Without ORDER BY, the order of the group rows is not guaranteed."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lock-ttl-fencing",
+      "prompt": "How would you implement a distributed lock, why is a lock with a TTL dangerous on its own, and how do fencing tokens fix it?",
+      "answer": "A distributed lock is held in a shared lock service (a key in a shared store, or a coordination service) that grants it to one client at a time, for example by creating a key only if it does not exist. It must have a TTL, a time-to-live after which it expires automatically, otherwise a client that crashes while holding it blocks everyone forever. The danger: the TTL means the lock can expire while its holder is still running. A client can pause for longer than the TTL, through a long garbage-collection pause, a stalled virtual machine or a slow network, and it has no way to notice. Meanwhile the lock expires and a second client acquires it and starts writing. When the first client wakes up it still believes it holds the lock and writes too, overwriting or corrupting the second client's work. Checking the lock just before writing does not help, because the pause can happen between the check and the write. Fencing tokens fix it: every time the lock service grants the lock it also returns a number that always increases (33, then 34). The client sends its token with every write, and the storage remembers the highest token it has accepted and rejects any write with a lower one. So client 2's write with 34 is accepted, and client 1's late write with 33 is rejected. The key idea is that safety is enforced by the resource being protected, not by the lock holder's belief; the storage must support this check."
+    }
+  ]
+}

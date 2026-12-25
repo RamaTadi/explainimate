@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "customers-who-now-spend-less",
+      "prompt": "Follow-up: list only the customers with **at least two orders** whose last order was **smaller** than their first. You already have `numbered(customer, amount, from_start, from_end)`. What do you add?",
+      "answer": "Both conditions are about a whole customer, so they go in `HAVING`, after grouping:\n\n`SELECT customer, MAX(CASE WHEN from_start = 1 THEN amount END) AS first_amount, MAX(CASE WHEN from_end = 1 THEN amount END) AS last_amount FROM numbered GROUP BY customer HAVING COUNT(*) >= 2 AND MAX(CASE WHEN from_end = 1 THEN amount END) < MAX(CASE WHEN from_start = 1 THEN amount END) ORDER BY customer;`\n\nThe result is Ana (50, 35) and Ben (80, 60). Cara has only one order.\n\nThe expressions are written out again because PostgreSQL does not let `HAVING` use the names given in `SELECT`. To avoid repeating them, put the grouped query in a second CTE and filter it with `WHERE last_amount < first_amount`."
+    }
+  ]
+}

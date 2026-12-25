@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: the words are file paths, such as `/data/sales/may.csv` and `/data/sample/may.csv`. Return the longest common **folder**, not just the common letters.",
+      "answer": "Comparing letters would give `/data/sa`, which is not a folder. Split each path at `/` and compare whole **parts**:\n\n```python\ndef common_folder(paths):\n    split = [p.split(\"/\")[:-1] for p in paths]\n    common = []\n    for parts in zip(*split):\n        if len(set(parts)) > 1:\n            break\n        common.append(parts[0])\n    return \"/\".join(common) or \"/\"\n\nprint(common_folder([\"/data/sales/may.csv\",\n                     \"/data/sample/may.csv\"]))   # /data\nprint(common_folder([\"/data/sales/may.csv\",\n                     \"/data/sales/june.csv\"]))   # /data/sales\n```\n\n`[:-1]` drops the file name. `zip(*split)` gives the first parts of all paths, then the second parts, and so on, and stops at the shortest path, so no length check is needed. A set with more than one element means the parts differ. The method is the same as for letters, column by column, only the unit has changed."
+    }
+  ]
+}

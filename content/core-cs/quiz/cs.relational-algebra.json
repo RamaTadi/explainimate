@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.relational-algebra",
+  "questions": [
+    {
+      "id": "cs.relational-algebra.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Which SQL part does the relational algebra operator select (σ) match?",
+      "options": [
+        "`SELECT`, as it keeps certain columns",
+        "`JOIN`, as it combines two tables",
+        "`WHERE`, as it keeps certain rows",
+        "`DISTINCT`, as it removes duplicates"
+      ],
+      "answer": 2,
+      "explanation": "Select (σ) checks a condition on every row and keeps those for which it is true. In SQL that is the job of `WHERE`. Choosing columns, which SQL writes after `SELECT`, is called project (π).",
+      "wrongNotes": [
+        "The shared name misleads: SQL's `SELECT` list matches project (π), not select (σ).",
+        "Combining tables is the join operator (⋈); σ works on a single table.",
+        "",
+        "σ keeps every row that meets the condition; it isn't there to remove duplicates."
+      ],
+      "takeaway": "σ picks rows, π picks columns, and SQL's `SELECT` is really π."
+    },
+    {
+      "id": "cs.relational-algebra.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`Student` has four rows whose `dept` values are CS, Math, CS and EE. How many rows does `π dept(Student)` return?",
+      "options": [
+        "2",
+        "1",
+        "4",
+        "3"
+      ],
+      "answer": 3,
+      "explanation": "Project keeps only the `dept` column. In relational algebra a relation is a set, so equal rows count once. That leaves CS, Math and EE; in SQL you would write `DISTINCT` to get the same.",
+      "wrongNotes": [
+        "Only the repeated CS is merged; Math and EE both stay.",
+        "Project returns one column, but it still has a row for each different value.",
+        "SQL would keep the duplicate, but in relational algebra a table is a set of rows.",
+        ""
+      ],
+      "takeaway": "In algebra, tables are sets, so duplicates vanish."
+    },
+    {
+      "id": "cs.relational-algebra.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You want names and buildings of CS students. Which plan gives the same result with the least work in the join?",
+      "options": [
+        "Keep only the CS students first, then join with `Dept`",
+        "Pair each student with each `Dept` row, then keep CS",
+        "Join all students with `Dept` first, then keep only CS",
+        "Keep only the student names first, then join with `Dept`"
+      ],
+      "answer": 0,
+      "explanation": "Filtering first leaves fewer rows for the join to match, and the final answer is the same. Database optimisers make this rewrite themselves, by moving the select below the join. Algebra shows that both expressions are equal.",
+      "wrongNotes": [
+        "",
+        "This keeps wrong pairs, such as a CS student with the EE building, and creates the most rows.",
+        "The result is right, but the join handles many rows that are thrown away afterwards.",
+        "Without the `dept` column there is nothing left to match the two tables on."
+      ],
+      "takeaway": "Filter early, join less."
+    },
+    {
+      "id": "cs.relational-algebra.mcq4",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Why can relational algebra operators be chained, such as `π name(σ dept='CS'(Student))`?",
+      "options": [
+        "Each one changes the table that is stored",
+        "Each one takes tables and returns a table",
+        "Each one returns a single row to the next",
+        "Each one has a matching SQL keyword in it"
+      ],
+      "answer": 1,
+      "explanation": "The output of every operator is a relation, the same kind of thing that it takes as input. So the result of one can be fed directly into the next, like `f(g(x))`. This is what lets a query become a tree of operators.",
+      "wrongNotes": [
+        "The operators produce a new table and leave the original data as it was.",
+        "",
+        "The result is a whole table, which may have many rows or none.",
+        "SQL can be translated to algebra, but the chaining comes from the shared type."
+      ],
+      "takeaway": "Table in, table out: that's why they click together."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.casting-and-implicit-conversion",
+  "questions": [
+    {
+      "id": "sql.casting-and-implicit-conversion.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "In PostgreSQL, what does `SELECT 5 / 2;` return, and why?",
+      "options": [
+        "2.5, because the answer needs a decimal point",
+        "2, because dividing two integers gives an integer",
+        "3, because the answer 2.5 is rounded upwards",
+        "An error, because 5 does not divide evenly by 2"
+      ],
+      "answer": 1,
+      "explanation": "The type of the values decides what an operation does. Both 5 and 2 are integers, so the result is an integer and the .5 is dropped. Casting one side, as in `CAST(5 AS NUMERIC) / 2`, turns it into a decimal division and gives 2.5.",
+      "wrongNotes": [
+        "The types of the inputs decide the result's type, and both inputs are integers.",
+        "",
+        "Integer division drops the fraction instead of rounding it.",
+        "Integer division always works for non-zero numbers; it just loses the fraction."
+      ],
+      "takeaway": "Integer over integer drops the fraction; cast one side to keep it."
+    },
+    {
+      "id": "sql.casting-and-implicit-conversion.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "`zip` is a TEXT column with an index. Which condition finds zip 78701 safely and can use the index?",
+      "options": [
+        "`WHERE zip = '78701'`",
+        "`WHERE CAST(zip AS INTEGER) = 78701`",
+        "`WHERE zip = 78701`",
+        "`WHERE zip::INTEGER = '78701'::INTEGER`"
+      ],
+      "answer": 0,
+      "explanation": "The index holds the original text values in sorted order. Writing the constant as text compares like with like, so the database can jump to it. Casting the column would convert every row first, which skips the index and can fail on a non-numeric zip.",
+      "wrongNotes": [
+        "",
+        "This converts every row's zip, so the index no longer matches and a zip like `E1 6AN` causes an error.",
+        "PostgreSQL refuses to compare text with an integer instead of guessing.",
+        "The short `::` form is still a cast on the column, so every row is converted here as well."
+      ],
+      "takeaway": "Change the one value you typed, not the million values in the column."
+    },
+    {
+      "id": "sql.casting-and-implicit-conversion.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team stores zip codes in an INTEGER column. Customers in zip 07001 complain that their address is wrong. What happened?",
+      "options": [
+        "The insert failed, as 07001 is not a valid integer",
+        "The value was rounded, as integers are approximate",
+        "The zero became NULL, as zero means a missing value",
+        "The leading zero was lost, as the number is just 7001"
+      ],
+      "answer": 3,
+      "explanation": "Converting text to a number keeps only the numeric value, and 07001 and 7001 are the same number. The leading zero has meaning in a code but none in a number. Codes such as zip codes and phone numbers should therefore be stored as text.",
+      "wrongNotes": [
+        "The text `07001` converts to an integer without any error, which is why nobody noticed.",
+        "Integers are exact; the zero is lost because it adds nothing to a number's value.",
+        "Zero and NULL are different things, and a single digit cannot become NULL.",
+        ""
+      ],
+      "takeaway": "If you would never add it up, it is a code: store it as text."
+    }
+  ]
+}

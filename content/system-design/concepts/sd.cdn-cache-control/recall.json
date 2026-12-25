@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "update-cached-file",
+      "prompt": "You deploy a new app.css, but users behind the CDN still get the old one. Why, and how do you make sure new versions reach users? What is cache busting?",
+      "answer": "The origin sent the file with a header such as Cache-Control: public, max-age=86400, which tells every edge (and browser) it may keep and serve that copy for a day without asking the origin again. Until that time runs out, the edge keeps serving the old file, even though the origin has a new one. Cache busting fixes this for static files: put a version or a hash of the file's content in its name, for example app.7c1e.css, and have the HTML reference that name. A changed file gets a new name, which is a new URL that no edge has cached, so every edge misses and fetches the new version, while the old file stays valid for pages still using it. Because a hashed file never changes, it can be cached for a very long time (max-age of a year, immutable). The HTML page that lists the filenames is given a short cache or no-cache (check with the origin each time) so users quickly see the new names. A purge (invalidation) tells the CDN to delete a path from all edges so the next request fetches fresh; it is useful for emergencies or files whose names cannot change, but it takes a moment to reach every edge and does not clear copies already in users' browsers."
+    }
+  ]
+}

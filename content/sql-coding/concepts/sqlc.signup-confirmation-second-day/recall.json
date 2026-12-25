@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "second-day-rate",
+      "prompt": "Follow-up: return the **percentage of all signed-up users** who confirmed on the second day. What must change in the join?",
+      "answer": "Use a `LEFT JOIN` so that every sign-up stays, and move the conditions into `ON`:\n\n`SELECT ROUND(100.0 * COUNT(DISTINCT t.user_id) / COUNT(DISTINCT s.user_id), 1) AS pct FROM signups s LEFT JOIN texts t ON t.user_id = s.user_id AND t.action = 'Confirmed' AND t.action_date = s.signup_date + 1;`\n\nThe result is 25.0, because one of four users confirmed on the second day. Users without a match have NULL in `t.user_id`, and `COUNT` of a column skips NULLs.\n\nIf the conditions stayed in `WHERE`, the unmatched users would be removed and the result would be 100. Writing `100.0` avoids whole-number division."
+    }
+  ]
+}

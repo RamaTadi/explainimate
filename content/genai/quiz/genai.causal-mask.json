@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.causal-mask",
+  "questions": [
+    {
+      "id": "genai.causal-mask.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does the causal mask in a GPT-style model prevent?",
+      "options": [
+        "A token attending to the tokens that come after it",
+        "A token attending to the tokens that come before it",
+        "A token attending to itself when it is updated",
+        "A token attending to words that are not relevant"
+      ],
+      "answer": 0,
+      "explanation": "The mask gives every later position an attention weight of zero. Each token sees only itself and what came before. This matches generation, where the future text does not exist yet.",
+      "wrongNotes": [
+        "",
+        "Earlier tokens are the context the model needs, so they stay visible.",
+        "Each token may look at itself; only later positions are hidden.",
+        "Low relevance is handled by small learned weights, not by the mask."
+      ],
+      "takeaway": "The causal mask lets a token look back, never ahead."
+    },
+    {
+      "id": "genai.causal-mask.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A hand-written GPT reaches almost zero training loss within minutes, but it generates nonsense. Which bug fits best?",
+      "options": [
+        "The mask is too strict, so each position sees only earlier tokens",
+        "The learning rate is too low, so the weights have barely changed",
+        "The mask is missing, so each position can copy the next token",
+        "The vocabulary is too small, so each prediction is an easy guess"
+      ],
+      "answer": 2,
+      "explanation": "In training, the whole sentence is present, including the answer at each position. Without the mask, a token can attend to the very word it must predict and copy it. When generating, that word is not there, so the model has learned nothing useful.",
+      "wrongNotes": [
+        "Seeing itself and earlier tokens is the correct behaviour, not a bug.",
+        "Weights that barely change would leave the loss high, not near zero.",
+        "",
+        "A small vocabulary would not make training perfect while generation fails completely."
+      ],
+      "takeaway": "Suspiciously perfect loss? Check if the model can see the answers."
+    },
+    {
+      "id": "genai.causal-mask.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Instead of setting future scores to minus infinity before the softmax, a student sets the future weights to 0 after it. What goes wrong?",
+      "options": [
+        "The future tokens still receive a small positive weight",
+        "The remaining weights in a row no longer add up to 1",
+        "The softmax fails because its input holds a zero",
+        "The past tokens receive a weight of 0 as well"
+      ],
+      "answer": 1,
+      "explanation": "Softmax shares a total of 1 among all scores it receives. If future tokens took part, some of that total went to them, and deleting it afterwards leaves less than 1. Masking the scores first makes softmax share everything among the visible tokens.",
+      "wrongNotes": [
+        "Their weights were set to exactly 0, so they do get nothing.",
+        "",
+        "The zeros are added after softmax, and softmax handles a zero score without trouble.",
+        "Only the future positions are overwritten; the past weights stay as computed."
+      ],
+      "takeaway": "Mask before you share out, not after."
+    },
+    {
+      "id": "genai.causal-mask.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A training sentence has n tokens. What does the causal mask make possible in one forward pass?",
+      "options": [
+        "Training only the last position, as it alone sees the full text",
+        "Generating all n tokens of a new reply at the same time",
+        "Skipping the attention scores for all of the earlier tokens",
+        "Training a next-token prediction at every position at once"
+      ],
+      "answer": 3,
+      "explanation": "With the mask, each row sees only its own past, so no position can see its own answer. That makes every row an honest next-token exercise. One pass over the sentence therefore trains n predictions in parallel.",
+      "wrongNotes": [
+        "Every row is a fair prediction from its own past, so all the positions can be used.",
+        "Generation still goes one token at a time, since each new token needs the previous one.",
+        "Earlier tokens are the visible ones, so their scores are needed.",
+        ""
+      ],
+      "takeaway": "One masked sentence is n exercises, all fair."
+    }
+  ]
+}

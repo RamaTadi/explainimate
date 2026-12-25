@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.validation-set",
+  "questions": [
+    {
+      "id": "ml.validation-set.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "You train three models and need to pick the best one. Which data should you compare them on?",
+      "options": [
+        "The validation set",
+        "The training set",
+        "The test set",
+        "The training and test sets joined"
+      ],
+      "answer": 0,
+      "explanation": "Choosing needs a score on rows the models did not learn from. The validation set exists for that job. The test set stays sealed until all choices are made, so its one score is an honest estimate for new data.",
+      "wrongNotes": [
+        "",
+        "Each model has already learned from these rows, so the score rewards memorising.",
+        "It feels like the fairest judge, but choosing with it uses up the only untouched data.",
+        "This mixes rows the models have seen with rows that must stay sealed until the end."
+      ],
+      "takeaway": "Train to learn, validate to choose, test once to report."
+    },
+    {
+      "id": "ml.validation-set.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Trees of depth 2, 5 and 10 score 78%, 85% and 80% on validation. You pick depth 5, and it scores 83% on the sealed test set. Which number do you report as expected performance on new data?",
+      "options": [
+        "85%, as it is the best score the model reached",
+        "84%, as it is the average of the two scores",
+        "83%, as no choice was based on that set",
+        "81%, as it is the average of all the trees"
+      ],
+      "answer": 2,
+      "explanation": "Depth 5 was picked because it did best on the validation rows, and some of that lead may be luck. So 85% is slightly optimistic. The test set played no part in any choice, which makes its single score the fair estimate.",
+      "wrongNotes": [
+        "That score won a comparison, so part of it may be luck on those rows.",
+        "Averaging mixes the honest estimate with the optimistic one.",
+        "",
+        "Two of those trees were rejected, so their scores say nothing about the one you are using."
+      ],
+      "takeaway": "The winning score flatters the winner; report the sealed one."
+    },
+    {
+      "id": "ml.validation-set.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team tries 50 settings, checks each on the test set, and reports the best score. Live results are worse than reported. Why?",
+      "options": [
+        "They trained the model on the test rows 50 times over",
+        "They picked the setting that was partly lucky on those test rows",
+        "They tried too few settings to find one that works live",
+        "They should have reported the average score of all 50"
+      ],
+      "answer": 1,
+      "explanation": "Every comparison favours the setting that happens to suit those particular rows. After 50 comparisons, the best score includes a good share of luck, and that luck does not repeat on new data. The test set had silently become a second validation set.",
+      "wrongNotes": [
+        "The model never learned from those rows; the leak came through the team's choices.",
+        "",
+        "Trying even more settings on the test set would make the lucky winner's score more optimistic.",
+        "An average over rejected settings does not estimate the chosen one; an untouched set would."
+      ],
+      "takeaway": "Choose with the test set and it stops being a test."
+    }
+  ]
+}

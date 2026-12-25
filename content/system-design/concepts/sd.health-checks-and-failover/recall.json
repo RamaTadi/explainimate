@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lb-knows-server-down",
+      "prompt": "How does a load balancer know a server is down, and what does it do about it? Why does it wait for several failures in a row?",
+      "answer": "It sends each server a health check every few seconds, a small request such as GET /health that a healthy server answers quickly with 200 OK. A check fails if the server returns an error or does not answer within a timeout. After a set number of failures in a row (for example 3), the load balancer marks the server unhealthy and takes it out of rotation, so user requests go only to the healthy servers: that is failover. It keeps checking the unhealthy server and puts it back after a number of passes in a row (for example 2). The 'in a row' thresholds stop one slow answer from removing a server and stop a flaky server from flapping in and out. Some balancers also use passive checks, removing a server whose real requests keep failing. Failover needs spare capacity on the remaining servers, and the health endpoint should check what the server needs to work (such as its database) while staying cheap."
+    }
+  ]
+}

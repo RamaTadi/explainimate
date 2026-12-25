@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "spark-architecture",
+      "prompt": "Explain Spark's architecture: what do the driver, the executors and the cluster manager each do, how does one job run from submit to result, and what happens when an executor or the driver fails?",
+      "answer": "The driver is the single process that runs your main program (it creates the SparkSession). It turns your code into a plan, splits it into tasks (one per partition), schedules the tasks on executors, tracks progress and receives small results. Executors are processes on worker machines; each has memory and a number of cores, and each core runs one task at a time; they read data, run tasks, cache data and report to the driver. The cluster manager (for example Kubernetes, YARN or Spark standalone) owns the machines and launches executors when the driver asks; it does not run your code or carry your data. A run: you submit, the driver starts, asks the cluster manager for executors, the executors start and register directly with the driver; when an action runs, the driver sends tasks to free cores, and executors send status and results straight back to the driver. If an executor dies, the driver re-runs its tasks on other executors and the job survives, slower. If the driver dies, the whole application dies, since it holds the plan. collect() pulls the full result into driver memory and can crash it on big data, so write results to storage instead. Where the driver runs is the deploy mode (client or cluster)."
+    }
+  ]
+}

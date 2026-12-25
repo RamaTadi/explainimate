@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.cte",
+  "questions": [
+    {
+      "id": "sql.cte.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "You run a query that begins with `WITH totals AS (...)`, and it works. Then you run `SELECT * FROM totals;` and get \"relation totals does not exist\". Why?",
+      "options": [
+        "A CTE exists only while its own statement runs",
+        "A CTE must be committed before it can be reused",
+        "A CTE can be read only once, and it was used up",
+        "A CTE is stored, but under a name made by the system"
+      ],
+      "answer": 0,
+      "explanation": "A CTE is a named subquery that belongs to one statement. When that statement ends, the name disappears with it. If later statements need the result, use a temporary table or a view.",
+      "wrongNotes": [
+        "",
+        "Committing does not help, because a CTE is never stored in the database.",
+        "Within its statement a CTE can be used many times.",
+        "Nothing is saved under any name once the statement ends."
+      ],
+      "takeaway": "A CTE lives and dies with its statement."
+    },
+    {
+      "id": "sql.cte.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A query needs each customer's total twice: once to list it and once to compute the average total. What does a CTE give you over nested subqueries?",
+      "options": [
+        "The totals are saved, so tomorrow's query can use them",
+        "The totals become exact, as nested subqueries can round",
+        "The totals logic is written once and used twice by name",
+        "The totals can be used by other people at the same time"
+      ],
+      "answer": 2,
+      "explanation": "Without a CTE, the same subquery must be written in two places, nested in the query. With `WITH`, you define it once at the top, give it a name, and use it like a table as often as you need. The query then reads from top to bottom like steps.",
+      "wrongNotes": [
+        "A CTE lasts for one statement only, so nothing is left for tomorrow.",
+        "Both forms do the same calculation and give the same numbers.",
+        "",
+        "Other people cannot see your CTE; sharing logic is what a view is for."
+      ],
+      "takeaway": "Name it once at the top, then use it like a table."
+    },
+    {
+      "id": "sql.cte.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "Is this statement valid?\n`WITH a AS (SELECT amount FROM orders),\n     b AS (SELECT AVG(amount) AS avg_amount FROM a)\nSELECT avg_amount FROM b;`",
+      "options": [
+        "No, as a statement can have only one CTE",
+        "Yes, as a later CTE can use an earlier one",
+        "No, as a CTE can read only real tables",
+        "No, as the main query must use every CTE by itself"
+      ],
+      "answer": 1,
+      "explanation": "One `WITH` can hold several CTEs, separated by commas. Each one can use those defined before it, so `b` can read from `a`. This lets you build a result in small, named steps.",
+      "wrongNotes": [
+        "One `WITH` can define several CTEs, separated by commas.",
+        "",
+        "A CTE can be read like a table, also by the CTEs that come after it.",
+        "The main query uses `b`, and `b` uses `a`, which is perfectly fine."
+      ],
+      "takeaway": "CTEs are steps on a staircase: each can stand on the ones before it."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: events now arrive **live**, one at a time and in time order. Raise an alert the moment a badge reaches `k` events within the window, without storing the whole history.",
+      "answer": "Keep only the **last `k` times** per badge. A `deque` (a list that is fast at both ends) with `maxlen=k` drops the oldest one by itself:\n\n```python\nfrom collections import defaultdict, deque\n\ndef alerts(stream, window, k):\n    recent = defaultdict(lambda: deque(maxlen=k))\n    for badge, t in stream:\n        times = recent[badge]\n        times.append(t)\n        if len(times) == k and t - times[0] <= window:\n            yield badge, t\n\nevents = [(\"B\", 1), (\"A\", 2), (\"A\", 9), (\"B\", 12),\n          (\"A\", 14), (\"A\", 17), (\"B\", 20)]\nprint(list(alerts(events, 10, 3)))   # [('A', 17)]\n```\n\nIt is the same comparison: newest time minus the time `k - 1` events earlier. Each event takes O(1) time, and memory is `k` times per badge.\n\nThis relies on the events being in time order. If some can arrive late, you have to wait a little and sort them first."
+    }
+  ]
+}

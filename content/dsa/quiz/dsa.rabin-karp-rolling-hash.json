@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.rabin-karp-rolling-hash",
+  "questions": [
+    {
+      "id": "dsa.rabin-karp-rolling-hash.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A rolling hash treats 3-digit windows as plain numbers. The window is `592` and the next digit is `6`. How is the next window's number found?",
+      "options": [
+        "592 x 10 + 6, which gives 5926",
+        "592 - 5 + 6, which gives 593",
+        "(592 - 5) x 10 + 6, which gives 5876",
+        "(592 - 500) x 10 + 6, which gives 926"
+      ],
+      "answer": 3,
+      "explanation": "The leaving digit 5 stands for 500, so subtract that. Multiply by 10 to shift the remaining digits left, then add the entering 6. That is a fixed number of steps, however long the window is.",
+      "wrongNotes": [
+        "This adds the new digit but forgets to remove the 5 that leaves the window.",
+        "The 5 is in the hundreds place, so it is worth 500, and the others must shift left.",
+        "This removes the 5 as if it were worth 5, but in the hundreds place it is worth 500.",
+        ""
+      ],
+      "takeaway": "Roll the window: remove the leaver, shift, add the newcomer."
+    },
+    {
+      "id": "dsa.rabin-karp-rolling-hash.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A Rabin-Karp search returns a position as soon as the hashes are equal. Sometimes the text there is not the pattern. What is missing?",
+      "options": [
+        "Rehashing each window from scratch every time",
+        "Comparing the characters after a hash match",
+        "Sorting the text so equal windows are together",
+        "Skipping windows that share letters with the pattern"
+      ],
+      "answer": 1,
+      "explanation": "Many different windows can share the same hash, because the numbers are cut down to a limited range. That is a collision. An equal hash means \"maybe\", so the characters must be compared before saying yes.",
+      "wrongNotes": [
+        "A fresh hash would give the same number, so the false match would remain.",
+        "",
+        "Sorting would destroy the order of the text being searched.",
+        "A true match can overlap such windows, so skipping would miss answers."
+      ],
+      "takeaway": "Different hashes prove no match; equal hashes only say \"look closer\"."
+    },
+    {
+      "id": "dsa.rabin-karp-rolling-hash.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "What makes Rabin-Karp fall from O(n + m) on average to O(n · m) in the worst case?",
+      "options": [
+        "Sliding the window needs a full new hash at every step",
+        "The pattern's hash must be recomputed for each window",
+        "Hash collisions force a character check at most windows",
+        "A large prime modulus makes each hash slow to compute"
+      ],
+      "answer": 2,
+      "explanation": "Rolling the hash is always cheap. The costly part is comparing up to m characters, which happens whenever the hashes are equal. If nearly every window has an equal hash, that is n checks of up to m characters.",
+      "wrongNotes": [
+        "The rolling update stays O(1) at each step, even in the worst case.",
+        "The pattern never changes, so its hash is computed once.",
+        "",
+        "A large prime actually helps, because it keeps collisions rare."
+      ],
+      "takeaway": "Rolling is always cheap; it is the false alarms that cost you."
+    },
+    {
+      "id": "dsa.rabin-karp-rolling-hash.mcq4",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Why does Rabin-Karp compare hashes first, instead of comparing the characters of every window?",
+      "options": [
+        "One number comparison rules out most windows quickly",
+        "Hashes prove a match, so characters are never needed",
+        "Hashes let it skip ahead by the whole pattern length",
+        "Hashes take no time, since the text already stores them"
+      ],
+      "answer": 0,
+      "explanation": "Comparing two numbers takes O(1), while comparing two strings can take O(m). If the numbers differ, the strings must differ, so the window is dismissed. Only the few equal hashes need a character check.",
+      "wrongNotes": [
+        "",
+        "Two different texts can share a hash, so a match must still be confirmed.",
+        "The window still slides one position at a time.",
+        "They are computed during the search, by a cheap O(1) update per slide."
+      ],
+      "takeaway": "Compare the fingerprint first, and check the face only if the fingerprint fits."
+    }
+  ]
+}

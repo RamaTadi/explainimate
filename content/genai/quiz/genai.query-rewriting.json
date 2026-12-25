@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.query-rewriting",
+  "questions": [
+    {
+      "id": "genai.query-rewriting.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A chatbot user asks \"How many vacation days do new staff get?\" and then \"what about contractors?\". The second search returns contractor invoices. What is the best fix?",
+      "options": [
+        "Raise the number of chunks retrieved until the right policy shows up",
+        "Rewrite the follow-up as a full question using the history",
+        "Re-embed the documents with a larger embedding model",
+        "Lower the temperature so the model reads the question strictly"
+      ],
+      "answer": 1,
+      "explanation": "Retrieval sees only the text you embed, and \"what about contractors?\" never mentions vacation days. An LLM can read the history and produce \"How many vacation days do contractors get?\". That standalone question points to the leave policy.",
+      "wrongNotes": [
+        "The search text itself is missing the topic \"vacation days\", so more results mostly means more invoices.",
+        "",
+        "The documents are fine; the query lacks the context that would point to them.",
+        "Temperature affects how the answer is written, not which chunks are found."
+      ],
+      "takeaway": "If a stranger couldn't understand the question alone, neither can your search."
+    },
+    {
+      "id": "genai.query-rewriting.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "In HyDE, an LLM writes a fake answer to the question before retrieval. What happens to that fake answer?",
+      "options": [
+        "It is shown to the user while the real search runs",
+        "It is added to the prompt as an extra source to cite",
+        "It is stored in the index so later questions can find it",
+        "It is embedded as the search query, then discarded"
+      ],
+      "answer": 3,
+      "explanation": "Questions and answers are worded differently, so their vectors can sit far apart. A fake answer is shaped like a real answer chunk, so it lands near the real ones in embedding space. Its facts do not matter, because only its position is used.",
+      "wrongNotes": [
+        "Its facts may be wrong, so it is never shown; it only helps the search.",
+        "Citing invented text would spread errors; only real retrieved chunks go into the prompt.",
+        "The index should hold real documents only; the fake answer exists for one search.",
+        ""
+      ],
+      "takeaway": "HyDE: fake an answer to find the real one."
+    },
+    {
+      "id": "genai.query-rewriting.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A team wants to add multi-query rewriting to a RAG system where users already ask short, precise questions that retrieve well. What is the sound advice?",
+      "options": [
+        "Test it first, as it adds delay, cost and possible drift",
+        "Add it, because more queries can only improve what is retrieved",
+        "Add it, because it replaces the embedding step and makes search faster",
+        "Skip it, because multi-query only works when there is chat history"
+      ],
+      "answer": 0,
+      "explanation": "Every rewriting technique puts at least one LLM call in front of retrieval. That costs time and money, and the rewrite may not mean what the user meant. If questions already retrieve well there is little to gain, so only a test on real questions can justify it.",
+      "wrongNotes": [
+        "",
+        "A rewrite can drift from the user's meaning and bring in noise, so improvement is not automatic.",
+        "Every rewritten query must still be embedded and searched, after an extra LLM call.",
+        "History matters for standalone rewriting; multi-query targets vague or multi-part questions."
+      ],
+      "takeaway": "Rewriting is a cost you pay on every query, so make it prove its gain."
+    }
+  ]
+}

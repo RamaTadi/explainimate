@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cross-join-count",
+      "prompt": "What does `CROSS JOIN` return, and how many rows does `customers CROSS JOIN months` give when customers has 4 rows and months has 3? A colleague writes `SELECT c.name, o.id FROM customers AS c, orders AS o;` (4 customers, 4 orders) and forgets the condition: what comes back, and why is it dangerous?",
+      "answer": "CROSS JOIN has no ON condition: it pairs every row of the first table with every row of the second, the Cartesian product, so the row count is the two counts multiplied: 4 x 3 = 12 rows, one per (customer, month) combination. That is useful when you really want every combination, for example a customer-by-month grid for a report. Listing two tables in FROM separated by a comma with no condition is also a cross join, so the colleague's query returns 4 x 4 = 16 rows: every order paired with every customer, including 12 pairs that are wrong (an order next to a customer who did not place it). There is no error, just a bigger, wrong result, and on real tables (thousands x thousands) it can produce millions of rows and overload the database. The fix is the join condition: `JOIN orders AS o ON o.customer_id = c.id`. (In PostgreSQL, writing `JOIN` without `ON` is a syntax error, which catches the mistake; the comma form does not.)"
+    }
+  ]
+}

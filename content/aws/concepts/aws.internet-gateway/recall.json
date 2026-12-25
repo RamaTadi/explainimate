@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-makes-a-subnet-public",
+      "prompt": "What does an internet gateway do, and what exactly makes a subnet 'public'? If a server sits in a public subnet but has no public IP, can it reach the internet?",
+      "answer": "An internet gateway (IGW) is a managed component you attach to a VPC (one per VPC) that connects it to the internet. AWS runs it as a redundant, automatically scaled service, so it is not a bottleneck or a single point of failure. It has two jobs: it is the target that route tables point internet traffic at, and it translates addresses, swapping a server's private address (such as 10.0.0.12) for the public IP assigned to that server on the way out, and swapping it back for replies on the way in. A subnet is public for one reason only: its route table has a route sending 0.0.0.0/0 (every address not matched by a more specific route) to the internet gateway. Attaching an IGW to the VPC is not enough, and there is no 'public' checkbox. A server in a public subnet still needs a public IP address (assigned at launch or an Elastic IP). Without one, the IGW has nothing to translate its private address to, so it cannot reach the internet or be reached from it, even though the route exists. Because the IGW works in both directions, internet users can also open connections to a server with a public IP, subject to its security group, which is why only internet-facing parts such as load balancers belong in public subnets."
+    }
+  ]
+}

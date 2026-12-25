@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "tight-vs-loose",
+      "prompt": "Checkout calls shipping directly, and shipping calls the warehouse system. What happens when the warehouse system goes down, and how does putting a queue between checkout and shipping change that? What does the queue cost you?",
+      "answer": "With direct calls the services are tightly coupled: each caller waits for the next one and only succeeds if it is up and fast at that moment. When the warehouse system goes down, shipping's call fails, so shipping returns an error, so checkout fails and the customer cannot place the order. The failure cascades down the whole chain. With a queue (for example SQS) in between, checkout becomes a producer that only needs the queue to accept a message such as \"ship order 42\"; it replies \"order placed\" at once. Shipping becomes a consumer that pulls messages when it is healthy. While shipping or the warehouse is down, orders still succeed and their messages wait in the queue; when it recovers it drains the backlog at its own pace. The same buffer absorbs bursts of traffic, and each side can scale or be redeployed independently. The costs: the work happens later, so checkout cannot show the shipping result immediately; there is one more component to run and a backlog to monitor; and messages can occasionally be delivered twice, so the consumer should be able to handle repeats."
+    }
+  ]
+}

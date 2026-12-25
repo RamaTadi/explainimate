@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "detect-recover",
+      "prompt": "How can a system detect a deadlock that has already happened, and how does it recover? What is the ostrich algorithm, and when is it reasonable?",
+      "answer": "Detection lets deadlocks happen and then finds them. The system keeps a wait-for graph: one node per thread (or transaction) and an arrow from A to B when A is waiting for a lock that B holds. A deadlock is exactly a cycle in this graph, so every so often, or when a wait has lasted too long, it runs a cycle search such as a depth-first search that follows arrows and checks whether it returns to a node already on its current path. Threads on the cycle are deadlocked; a thread that only waits on the cycle (an arrow into it) is stuck too, but it is not part of the cycle and freeing the cycle frees it. Recovery breaks the cycle: pick a victim in the cycle, usually the one that is cheapest to redo (least work done, fewest locks held, not chosen many times before, to avoid starving it), and either kill/abort it or roll it back to an earlier saved point. Its locks are released, the next thread in the cycle gets its lock, and the others finish one by one; the victim is restarted later. Databases do exactly this: they detect the cycle, abort one transaction with a deadlock error, and the application should retry it. The ostrich algorithm means ignoring deadlocks entirely, on the bet that they are rare and that prevention or detection would cost more than the occasional hang, which a user or watchdog fixes by restarting. General-purpose operating systems take this approach for locks inside ordinary programs."
+    }
+  ]
+}

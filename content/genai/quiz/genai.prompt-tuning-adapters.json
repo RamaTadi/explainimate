@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.prompt-tuning-adapters",
+  "questions": [
+    {
+      "id": "genai.prompt-tuning-adapters.mcq1",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "In prompt tuning, what is a soft prompt?",
+      "options": [
+        "A polite prompt that people wrote and improved by hand",
+        "A small layer added inside each block of the model",
+        "Learned vectors placed in front of the input embeddings",
+        "A short summary of the user's prompt to save tokens"
+      ],
+      "answer": 2,
+      "explanation": "The model turns each input token into a list of numbers. Prompt tuning adds a few extra lists at the front, and gradient descent adjusts them while the model stays frozen. They do not match any real words.",
+      "wrongNotes": [
+        "A hand-written prompt is made of words, while a soft prompt is trained numbers.",
+        "That is an adapter, which sits in the model and not in front of the input.",
+        "",
+        "Nothing is summarised; extra vectors are added to the input."
+      ],
+      "takeaway": "A soft prompt is made of numbers that were learned, not words that were written."
+    },
+    {
+      "id": "genai.prompt-tuning-adapters.mcq2",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "After training, LoRA can add no work per answer, but an adapter always adds a little. Why?",
+      "options": [
+        "An adapter has a nonlinear step, so it cannot be merged",
+        "An adapter is trained for longer, so it needs more time to run",
+        "An adapter changes all the base weights, and LoRA changes none",
+        "An adapter is loaded again from disk for every token it writes"
+      ],
+      "answer": 0,
+      "explanation": "LoRA's update `B·A` is a plain matrix, so it can be added to the original weights. An adapter shrinks, applies a nonlinear function and expands again. No single weight matrix can stand in for that, so the layer must stay.",
+      "wrongNotes": [
+        "",
+        "Training time has no effect on the cost of each answer.",
+        "Both freeze the base model during training.",
+        "It stays in memory; the cost is the extra calculation in each block."
+      ],
+      "takeaway": "LoRA melts into the weights; an adapter stays bolted on."
+    },
+    {
+      "id": "genai.prompt-tuning-adapters.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Prompt tuning trains 20 vectors of 4096 numbers and nothing else. What is its main weakness compared with LoRA?",
+      "options": [
+        "It needs far more memory for training than LoRA does",
+        "It overwrites the base model, so one model serves one task",
+        "It works only with words that are in the vocabulary",
+        "It can steer the model only from the input side"
+      ],
+      "answer": 3,
+      "explanation": "About 82 thousand numbers in front of the prompt can guide the model, but every layer inside stays as it was. LoRA changes what layers compute, so it usually reaches better results, mainly on smaller models.",
+      "wrongNotes": [
+        "It trains very few numbers, so training memory is tiny.",
+        "The base stays frozen, and small files can be swapped for each task.",
+        "Soft prompt vectors are free numbers and need not match any word.",
+        ""
+      ],
+      "takeaway": "Prompt tuning whispers at the door; LoRA works inside the house."
+    }
+  ]
+}

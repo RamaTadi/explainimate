@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.atomic-writes-and-staging-swap",
+  "questions": [
+    {
+      "id": "de.atomic-writes-and-staging-swap.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does it mean to publish a new version of a table with an atomic write?",
+      "options": [
+        "Readers see the new rows appear one by one as they are written",
+        "Readers are blocked until the whole rebuild has finished",
+        "Readers see the old version or the new one, never a mix",
+        "Readers get the new version faster, as the write is quicker"
+      ],
+      "answer": 2,
+      "explanation": "Atomic means the change happens as one step that cannot be seen half done. The new data is built out of sight, and then readers are switched over in a single operation. Before it they get the old table, and after it the new one.",
+      "wrongNotes": [
+        "This is the half-written state that an atomic write is meant to prevent.",
+        "Readers keep using the old version during the build; they do not have to wait.",
+        "",
+        "Atomic is about all-or-nothing visibility, not about speed."
+      ],
+      "takeaway": "Atomic = all at once: old or new, never half."
+    },
+    {
+      "id": "de.atomic-writes-and-staging-swap.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A nightly job rebuilds `sales`. It writes the new data to `sales_staging`, and the check then finds that the row count is far too low. What should happen next?",
+      "options": [
+        "Stop here; readers simply keep using the old `sales`",
+        "Swap anyway, then repair `sales` in place afterwards",
+        "Delete the old `sales` so that nobody can read stale data",
+        "Copy the rows that are there into the old `sales`"
+      ],
+      "answer": 0,
+      "explanation": "The check sits between the write and the swap for this reason. Staging is a place no reader queries, so a bad build there harms nobody. Without the swap, `sales` still points at the last good version.",
+      "wrongNotes": [
+        "",
+        "This shows bad data to readers, which is exactly what the check is there to prevent.",
+        "Old but correct data is more useful than none, and it is also your way back.",
+        "Mixing a faulty build into the live table creates the half-right state you want to avoid."
+      ],
+      "takeaway": "Build in the back room, inspect it, and only then put it in the shop window."
+    },
+    {
+      "id": "de.atomic-writes-and-staging-swap.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "On object storage, a job publishes new data by renaming the folder `sales_new/` to `sales/`. Readers sometimes see only part of the files. Why?",
+      "options": [
+        "The files were compressed, so they open at different speeds",
+        "The rename is really many file copies and deletes, one by one",
+        "The folder's old name stays cached on the readers' machines",
+        "Object storage locks a folder until every reader has left it"
+      ],
+      "answer": 1,
+      "explanation": "Object storage has no real folders, only files whose names share a prefix. Renaming a folder means giving every file a new name by copying it and deleting the old one. A reader that lists the files in the middle sees some of them. Switching a pointer, such as a view or a catalog entry, is one step.",
+      "wrongNotes": [
+        "Compression affects reading time, not which files are in the folder.",
+        "",
+        "The missing files come from the rename itself being half done, not from a cache.",
+        "There is no such lock; readers can look in the middle of the operation, which is the problem."
+      ],
+      "takeaway": "On object storage, swap a pointer, never a folder."
+    },
+    {
+      "id": "de.atomic-writes-and-staging-swap.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A job rebuilds a table in place: it deletes the old rows, then writes new ones for 10 minutes. It crashes after 5 minutes. What do readers find?",
+      "options": [
+        "The old data, complete and unchanged",
+        "The new data, complete but unchecked",
+        "Both the old rows and some new rows",
+        "A table with only part of the new data"
+      ],
+      "answer": 3,
+      "explanation": "Overwriting in place destroys the old version before the new one is ready. For the length of the job, and for good after a crash, the table is incomplete. Building in staging and swapping at the end leaves the old table untouched until the new one is whole.",
+      "wrongNotes": [
+        "The old rows were deleted first, so there is nothing to fall back to.",
+        "The write stopped halfway, so the rest of the new rows were never written.",
+        "The delete came before the write, so the old rows are already gone.",
+        ""
+      ],
+      "takeaway": "Don't knock down the old house before the new one is ready to move into."
+    }
+  ]
+}

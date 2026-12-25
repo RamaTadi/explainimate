@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "lsp-square-rectangle",
+      "prompt": "State the Liskov substitution principle in one line, then explain the Square/Rectangle problem and how to fix it.",
+      "answer": "One line: objects of a subclass must be usable anywhere the parent class is expected, without the calling code noticing or breaking. In other words a subclass must keep all the promises of its parent: it may not demand more from callers or deliver less than the parent does. Square/Rectangle: a Rectangle has set_width and set_height, and its implicit promise is that setting the width leaves the height alone. In maths a square is a rectangle, so Square(Rectangle) seems natural, but to stay square it overrides both setters to change both sides. Code written for Rectangle, such as r.set_width(5); r.set_height(4); assert r.area() == 20, passes for a Rectangle but gives 16 for a Square, because set_height(4) also changed the width to 4. The subclass compiled and ran fine, yet it broke the caller: that is an LSP violation, and it is why inheritance should follow behaviour, not real-world is-a wording. Fix: don't make Square a subtype of a mutable Rectangle. Make both siblings under a Shape base that only promises area(), and make them immutable (sizes set in the constructor), so neither breaks the other's contract. Warning signs of LSP violations: overriding a method to raise 'not supported', or callers needing isinstance checks to treat one subclass specially."
+    }
+  ]
+}

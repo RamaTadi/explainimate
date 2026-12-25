@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.sqs-dlq",
+  "questions": [
+    {
+      "id": "aws.sqs-dlq.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is a dead-letter queue for?",
+      "options": [
+        "Storing messages that were processed",
+        "Holding extra messages in busy times",
+        "Setting aside messages that keep failing",
+        "Delivering urgent messages before others"
+      ],
+      "answer": 2,
+      "explanation": "Some messages can never succeed, such as an order with a broken date. After a set number of failed receives, SQS moves the message to the dead-letter queue. The main queue keeps flowing while someone investigates.",
+      "wrongNotes": [
+        "A processed message is deleted by its consumer, not kept in a DLQ.",
+        "The main queue already absorbs bursts; a DLQ is only for repeated failures.",
+        "",
+        "A DLQ gives no priority; it holds messages that need a person's attention."
+      ],
+      "takeaway": "A DLQ is the \"needs a human\" tray."
+    },
+    {
+      "id": "aws.sqs-dlq.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A queue has `maxReceiveCount` set to 3 and a DLQ attached. One message always makes the worker crash. What happens to it?",
+      "options": [
+        "It moves to the DLQ after its first failure",
+        "It fails three times, then moves to the DLQ",
+        "It fails three times, then is deleted for good",
+        "It blocks the queue until someone removes it"
+      ],
+      "answer": 1,
+      "explanation": "SQS counts how often each message has been received. The first three receives fail, and the message reappears each time after its visibility timeout. It has then reached the limit, so SQS moves it to the DLQ instead of handing it out again.",
+      "wrongNotes": [
+        "One failure may be just a glitch; the count of 3 allows three tries.",
+        "",
+        "Moving it to the DLQ is what stops it from disappearing unseen.",
+        "Other messages keep flowing while this one is hidden and retried."
+      ],
+      "takeaway": "Three strikes, and the message sits out in the DLQ."
+    },
+    {
+      "id": "aws.sqs-dlq.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team sets `maxReceiveCount` to 1. After a database hiccup of a few seconds, hundreds of perfectly good messages are in the DLQ. What went wrong?",
+      "options": [
+        "The limit gave good messages no chance to retry",
+        "The DLQ was the wrong type, so it took all messages",
+        "The limit made SQS send each message only to the DLQ",
+        "The database moved its failed messages into the DLQ"
+      ],
+      "answer": 0,
+      "explanation": "With a limit of 1, a single failure is enough to park a message. A short glitch then looks the same as a truly bad message. A small number such as 3 to 5 lets brief problems heal, yet still catches the hopeless cases.",
+      "wrongNotes": [
+        "",
+        "The type must match the main queue, but it does not decide which messages fail.",
+        "Each message did reach a worker first; it failed there because the database was down.",
+        "SQS moves the messages, based on its count of receives."
+      ],
+      "takeaway": "One strike punishes hiccups; a few strikes catch real poison."
+    },
+    {
+      "id": "aws.sqs-dlq.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An alarm shows 40 messages in your dead-letter queue. You find and fix the bug that caused them. What should you do with the messages?",
+      "options": [
+        "Leave them there, as the DLQ will retry them itself",
+        "Delete them all, as failed messages are never valid",
+        "Raise `maxReceiveCount`, so they return to the queue",
+        "Move them back to the main queue to be processed"
+      ],
+      "answer": 3,
+      "explanation": "The messages failed because of the bug, and that is now fixed. Sending them back to the main queue is called a redrive. The workers then process them as normal, so no order is lost.",
+      "wrongNotes": [
+        "A DLQ only parks messages; nothing processes them until you act.",
+        "The messages may be fine, since the fault was in your code.",
+        "That setting affects messages in the main queue, not those already parked.",
+        ""
+      ],
+      "takeaway": "Alarm, inspect, fix, redrive."
+    }
+  ]
+}

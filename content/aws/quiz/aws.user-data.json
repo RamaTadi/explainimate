@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.user-data",
+  "questions": [
+    {
+      "id": "aws.user-data.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An EC2 instance ran its user data script at launch. You then stop it and start it again the next day. Does the script run again?",
+      "options": [
+        "Yes, it runs each time that the instance starts",
+        "No, by default it runs on the first boot only",
+        "Yes, but only the lines that failed the first time",
+        "No, as the script is erased when the instance stops"
+      ],
+      "answer": 1,
+      "explanation": "User data exists to prepare a fresh server. By default it runs once, on the very first boot. What it installed stays on the disk, so it need not run after a stop and start.",
+      "wrongNotes": [
+        "The idea of a startup script suggests this, but user data is for setting up a new server.",
+        "",
+        "EC2 does not track single lines of your script.",
+        "The script is still attached and readable; it just isn't run again."
+      ],
+      "takeaway": "User data is a move-in checklist, not a morning routine."
+    },
+    {
+      "id": "aws.user-data.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "New servers must be ready within seconds during traffic spikes, but your user data script takes six minutes to install software. What is the best improvement?",
+      "options": [
+        "Bake the slow installs into an AMI",
+        "Split the script into several files",
+        "Log in and install software by hand",
+        "Reboot each server once it is ready"
+      ],
+      "answer": 0,
+      "explanation": "An AMI is a template disk that already contains the software, so new servers boot ready to work. The cost is that you must rebuild the image to change it. Small, last-minute settings can stay in user data.",
+      "wrongNotes": [
+        "",
+        "The same work must still be done on each new server, so it takes as long.",
+        "This is slower still, and nobody may be there when a spike comes.",
+        "A reboot adds time and does not make the installation faster."
+      ],
+      "takeaway": "Bake the slow parts, sprinkle the small ones at boot."
+    },
+    {
+      "id": "aws.user-data.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A script in user data contains the line `export DB_PASSWORD=...`. Why is this a security problem?",
+      "options": [
+        "The script runs as root, so the password won't work",
+        "User data is posted publicly for others to reuse",
+        "The password is lost as soon as the server reboots",
+        "Anyone who can run code on the server can read it"
+      ],
+      "answer": 3,
+      "explanation": "User data stays available to the instance after boot, so any program or person on it can read the text back. Instead, let the server fetch the password from a secrets service at boot. Its IAM role gives it permission to do so.",
+      "wrongNotes": [
+        "Running as root does not stop a password from working; the issue is exposure.",
+        "It is not public, but it is readable from inside the instance.",
+        "Losing it is not the danger; its staying readable is.",
+        ""
+      ],
+      "takeaway": "User data is a sticky note on the server: never write a password on it."
+    },
+    {
+      "id": "aws.user-data.mcq4",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is EC2 user data?",
+      "options": [
+        "A record of the people who log in to the server",
+        "A disk where the server's users store their files",
+        "A script you pass at launch to set up the server",
+        "A template image that new servers are copied from"
+      ],
+      "answer": 2,
+      "explanation": "You attach the script when you launch the instance. On the first boot, the server runs it as root, the administrator account. It can install and start software with nobody logging in, which is called bootstrapping.",
+      "wrongNotes": [
+        "The name suggests information about users, but it is a setup script.",
+        "Disks are separate; user data is a small piece of text.",
+        "",
+        "That is an AMI, which is prepared in advance."
+      ],
+      "takeaway": "User data is the note you leave for a new server: \"do this when you wake up.\""
+    }
+  ]
+}

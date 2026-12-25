@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "srm",
+      "prompt": "Your A/B test was planned as 50/50 but, out of 20,000 users, came out 10,600 vs 9,400. The treatment looks like a winner. What do you do, and what are guardrail metrics?",
+      "answer": "This is a **sample ratio mismatch (SRM)**. First check it is not chance with a **chi-square goodness-of-fit test** against the planned counts (10,000 each): χ² = 600²/10,000 + 600²/10,000 = 72, p ≈ 10⁻¹⁷, so a fair split essentially never produces this (normal chance variation is about ±140 users). An SRM means users were lost or added unevenly, and those users are **not random**: for example a slow treatment page makes impatient users leave before being logged, so the treatment group keeps only patient users. The groups are no longer comparable, so the result is **biased** in an unknown direction, and you should **not trust or ship on it**, even if it looks good. Debug the cause: assignment/bucketing bugs, redirects, logging or crashes in one variant, bot filtering, or users switching groups; fix it and re-run. **Guardrail metrics** are metrics that must not degrade even if the primary metric improves: the SRM check itself, page load time, error/crash rates, unsubscribes, revenue. A primary-metric win with a failed guardrail does not ship as is."
+    }
+  ]
+}

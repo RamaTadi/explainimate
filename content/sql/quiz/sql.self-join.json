@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.self-join",
+  "questions": [
+    {
+      "id": "sql.self-join.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "`employees` stores each person's boss in `manager_id`. Which join puts each employee beside their manager?",
+      "options": [
+        "`ON e.id = m.id`",
+        "`ON e.manager_id = m.id`",
+        "`ON e.manager_id = m.manager_id`",
+        "`ON e.id = m.manager_id`"
+      ],
+      "answer": 1,
+      "explanation": "The employee's `manager_id` holds the id of another row in the same table. So you match it with the `id` of the second copy, which plays the role of the manager. Read it as \"my manager's id equals their id\".",
+      "wrongNotes": [
+        "This pairs each person with themselves, since both sides are the same row.",
+        "",
+        "This pairs people who share the same boss, not a person with their boss.",
+        "With `e` as the employee this is turned around: it finds the people who report to `e`."
+      ],
+      "takeaway": "Read the ON aloud: the employee's manager_id is the manager's id."
+    },
+    {
+      "id": "sql.self-join.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A self join lists each employee with their manager, but the top boss is missing. Why, and how do you keep them?",
+      "options": [
+        "Their row was already used once as a manager; use `DISTINCT`",
+        "Their `manager_id` is their own id; use a third table alias",
+        "The table was read only once, so rows ran out; use `UNION ALL`",
+        "Their `manager_id` is NULL and matches nothing; use `LEFT JOIN`"
+      ],
+      "answer": 3,
+      "explanation": "An inner join keeps only rows with a match, and NULL never equals any id. A LEFT JOIN keeps every employee and fills the manager's columns with NULL when there is no match.",
+      "wrongNotes": [
+        "A row can play both roles as often as needed, and DISTINCT only removes repeated results.",
+        "The boss has no manager, so the value is NULL, and more copies would not help.",
+        "Both aliases read all the rows; the boss is dropped because there is no match.",
+        ""
+      ],
+      "takeaway": "No manager, no match: LEFT JOIN keeps the boss on the list."
+    },
+    {
+      "id": "sql.self-join.mcq3",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Why does a self join need two different aliases for the table?",
+      "options": [
+        "To tell which role each column comes from",
+        "To make the database store a second copy",
+        "To let the two sides have different columns",
+        "To make the join faster by using two indexes"
+      ],
+      "answer": 0,
+      "explanation": "Both sides have the same column names, so `name` alone could mean the employee or the manager. Aliases such as `e` and `m` give each side a role, and then `e.salary > m.salary` is clear.",
+      "wrongNotes": [
+        "",
+        "Nothing is copied: both aliases read the same stored rows.",
+        "Both sides have exactly the same columns, which is why names alone are ambiguous.",
+        "Aliases are just names in the query and do not affect speed."
+      ],
+      "takeaway": "One table, two name tags: the aliases say who is playing which part."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.dict-methods",
+  "questions": [
+    {
+      "id": "py.dict-methods.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "With `ages = {\"Ada\": 36}`, what do `ages.get(\"Zed\", 0)` and then `ages` give?",
+      "options": [
+        "`0`, then `{\"Ada\": 36, \"Zed\": 0}`",
+        "`0`, then `{\"Ada\": 36}`",
+        "`None`, then `{\"Ada\": 36}`",
+        "A `KeyError`, and `ages` is never shown"
+      ],
+      "answer": 1,
+      "explanation": "`get` looks for the key and returns its value if it is there. If not, it returns your default. It only reads, so the dict stays exactly as it was.",
+      "wrongNotes": [
+        "Storing the default is what `setdefault` does; `get` never changes the dict.",
+        "",
+        "`None` is returned only when you give no default of your own.",
+        "Square brackets raise that error, while `get` exists to avoid it."
+      ],
+      "takeaway": "`get` asks politely and leaves nothing behind."
+    },
+    {
+      "id": "py.dict-methods.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does this print?\n```python\na = {\"x\": 1, \"y\": 2}\nb = {\"y\": 20}\nprint(a | b)\nprint(a)\n```",
+      "options": [
+        "`{'x': 1, 'y': 20}`, then `{'x': 1, 'y': 20}`",
+        "`{'x': 1, 'y': 2}`, then `{'x': 1, 'y': 2}`",
+        "`{'x': 1, 'y': 22}`, then `{'x': 1, 'y': 2}`",
+        "`{'x': 1, 'y': 20}`, then `{'x': 1, 'y': 2}`"
+      ],
+      "answer": 3,
+      "explanation": "`a | b` creates a new dict with the pairs of `a`, then those of `b`. Both have `y`, and the right-hand value is written last, so it wins. Neither original changes, unlike `a.update(b)`, which changes `a`.",
+      "wrongNotes": [
+        "This is how `update` behaves; `|` builds a new dict and leaves `a` alone.",
+        "On a shared key the right-hand dict wins, so `y` becomes 20 in the result.",
+        "Merging does not add values together; one value replaces the other.",
+        ""
+      ],
+      "takeaway": "`|` makes a new dict, `update` changes the old one, and the right side wins in both."
+    },
+    {
+      "id": "py.dict-methods.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Every order must have an `\"id\"`. If one is missing, that is a bug in the program. How should you read it?",
+      "options": [
+        "`order[\"id\"]`, so a missing id fails right there",
+        "`order.get(\"id\")`, so the program never crashes",
+        "`order.get(\"id\", 0)`, so there is always a number",
+        "`order.setdefault(\"id\", 0)`, so it is there next time"
+      ],
+      "answer": 0,
+      "explanation": "Choose by what a missing key means. Here it is a bug, so you want a loud `KeyError` at the exact line where it is noticed. `get` with a default is right when a missing key is a normal case.",
+      "wrongNotes": [
+        "",
+        "Avoiding the crash hides the bug, as a quiet `None` breaks something later instead.",
+        "A made-up id looks valid and can mix up orders without any warning.",
+        "This stores the made-up id in the order, which makes the bad data permanent."
+      ],
+      "takeaway": "Missing is a bug? Use `[]`. Missing is normal? Use `get`."
+    },
+    {
+      "id": "py.dict-methods.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "This should group words by first letter, but `groups` stays empty. Why?\n```python\ngroups = {}\nfor w in ['apple', 'bean']:\n    groups.get(w[0], []).append(w)\n```",
+      "options": [
+        "`append` returns `None`, which replaces the list",
+        "`get` raises an error that the loop ignores",
+        "`get` returns the new list but never stores it",
+        "`w[0]` is not a valid key for a dict"
+      ],
+      "answer": 2,
+      "explanation": "When the key is missing, `get` hands back the `[]` you supplied, but the dict has no record of it. The word is added to a list that is then thrown away. `setdefault(w[0], [])` stores the list first and then returns it.",
+      "wrongNotes": [
+        "`append` does return `None`, but nothing here assigns that back to the dict.",
+        "Loops don't hide errors, and `get` raises none for a missing key.",
+        "",
+        "It is a one-letter string, and strings work well as keys."
+      ],
+      "takeaway": "`get` lends you a default; `setdefault` moves it in."
+    }
+  ]
+}

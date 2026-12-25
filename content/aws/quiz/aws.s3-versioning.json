@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.s3-versioning",
+  "questions": [
+    {
+      "id": "aws.s3-versioning.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "In a bucket with versioning on, you run a plain DELETE on `report.csv`. What happens to the data?",
+      "options": [
+        "It stays stored, hidden behind a delete marker",
+        "It is erased, but the version ID is kept",
+        "It moves to a separate recycle-bin bucket",
+        "It is erased, unless a backup is running"
+      ],
+      "answer": 0,
+      "explanation": "A plain DELETE only adds a delete marker, which becomes the current version. A normal GET then answers 404, as if the file were gone. All the earlier versions are still stored underneath.",
+      "wrongNotes": [
+        "",
+        "Only a delete that names a version ID erases that version.",
+        "Nothing moves; a marker is placed on top of the versions in the same bucket.",
+        "Versioning protects the data on its own, without a backup job."
+      ],
+      "takeaway": "In a versioned bucket, a plain delete is a curtain, not a shredder."
+    },
+    {
+      "id": "aws.s3-versioning.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A teammate deleted `report.csv` by mistake in a versioned bucket, using a plain DELETE. What is the simplest way to bring it back?",
+      "options": [
+        "Suspend versioning on the bucket",
+        "Remove the delete marker",
+        "Upload an empty `report.csv`",
+        "Delete the newest real version by its ID"
+      ],
+      "answer": 1,
+      "explanation": "The delete marker is just the current version sitting on top. Remove it, and the version below becomes current again, so a plain GET works. No data has to be copied or uploaded.",
+      "wrongNotes": [
+        "Suspending changes how future writes are handled and does not reveal the hidden file.",
+        "",
+        "That puts an empty version on top, so readers would get an empty file.",
+        "That permanently destroys the very data you want back."
+      ],
+      "takeaway": "To undo a versioned delete, delete the delete marker."
+    },
+    {
+      "id": "aws.s3-versioning.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A bucket with versioning holds one 1 GB file that a job overwrites every day. After a few months the storage bill is far higher than expected. Why?",
+      "options": [
+        "Each overwrite is slower, and S3 bills for the time",
+        "Versioning stores the file in every AWS Region",
+        "Each overwrite keeps the old version, which is billed",
+        "The delete markers grow as large as the file itself"
+      ],
+      "answer": 2,
+      "explanation": "With versioning on, an overwrite adds a new version and keeps the old one. A hundred daily overwrites therefore leave about 100 GB in storage. A lifecycle rule that expires old versions after some days fixes this.",
+      "wrongNotes": [
+        "S3 charges for data stored and requests made, not for how long an upload takes.",
+        "Versions stay in the same bucket; copying to other Regions is replication.",
+        "",
+        "Overwrites do not create delete markers, and a marker is only a tiny placeholder."
+      ],
+      "takeaway": "Versioning never forgets, and it bills you for the memories."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.vpc-peering",
+  "questions": [
+    {
+      "id": "aws.vpc-peering.mcq1",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You created a peering link between VPC A and VPC B, and B accepted it. Servers still cannot reach each other, although firewall rules allow it. What is missing?",
+      "options": [
+        "An internet gateway on both sides, to carry traffic",
+        "The same address range on both sides of the link",
+        "Routes on both sides that point to the peering link",
+        "A third VPC to pass the traffic from one to the other"
+      ],
+      "answer": 2,
+      "explanation": "The link is only a possible path. Each VPC's route table must say that the other side's range is reached through the peering. Both sides need this, because replies have to find their way back.",
+      "wrongNotes": [
+        "Peered traffic stays on AWS's private network and needs no internet gateway.",
+        "Matching ranges would make peering impossible, not make it work.",
+        "",
+        "Peering is a direct link, and VPCs never pass on others' traffic."
+      ],
+      "takeaway": "Building the bridge isn't enough: both sides need a signpost to it."
+    },
+    {
+      "id": "aws.vpc-peering.mcq2",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A peers with B, and B peers with C. Can a server in A reach a server in C through B?",
+      "options": [
+        "Yes, as B connects both of them",
+        "No, as peering is not transitive",
+        "Yes, but it is slower than usual",
+        "No, unless B is in the same Region"
+      ],
+      "answer": 1,
+      "explanation": "A peering link carries traffic only between its own two VPCs. For A to reach C, they need their own peering. With many VPCs, a Transit Gateway hub is simpler than a link for every pair.",
+      "wrongNotes": [
+        "B is connected to both, but it never passes one's packets on to the other.",
+        "",
+        "The traffic does not flow at all, so speed is not the issue.",
+        "The Region makes no difference to this rule."
+      ],
+      "takeaway": "Peering joins two, and only two."
+    },
+    {
+      "id": "aws.vpc-peering.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Two teams both built their VPCs with `10.0.0.0/16`. They now want to peer them, and AWS refuses. Why?",
+      "options": [
+        "An address could then belong to either VPC",
+        "Both of the VPCs belong to different teams",
+        "A range that large has too many addresses",
+        "Private ranges cannot be used with peering"
+      ],
+      "answer": 0,
+      "explanation": "If both sides use the same range, `10.0.1.5` could be a local server or one on the other side. The router could not tell which is meant. That is why ranges should be planned without overlap from the start.",
+      "wrongNotes": [
+        "",
+        "Peering works across teams, and even across accounts.",
+        "Size is no obstacle; two different `/16` ranges peer without trouble.",
+        "Private addresses are exactly what peering connects."
+      ],
+      "takeaway": "Two streets with the same name and numbers can't share one postman."
+    },
+    {
+      "id": "aws.vpc-peering.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A server in VPC A connects to a database in a peered VPC B. How does this traffic travel?",
+      "options": [
+        "Over the internet, protected by HTTPS",
+        "Through B's internet gateway and back",
+        "Through a VPN tunnel you must set up",
+        "Privately, inside AWS's own network"
+      ],
+      "answer": 3,
+      "explanation": "Peering lets the two VPCs talk using private addresses, as if they were on one network. The traffic stays on AWS's own network. The database needs no public address, even if B is in another account.",
+      "wrongNotes": [
+        "Peered traffic never goes over the public internet.",
+        "A cannot use B's internet gateway, and peering does not need one.",
+        "Peering is a direct link, with no tunnel for you to build.",
+        ""
+      ],
+      "takeaway": "Peering is a private corridor, not a walk along the street."
+    }
+  ]
+}

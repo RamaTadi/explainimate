@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-strawberry-fails",
+      "prompt": "Why can an LLM miscount the r's in \"strawberry\", and how would you make such a task reliable?",
+      "answer": "The model never sees letters. Its **tokenizer** cuts text into subword **tokens** and passes their **id numbers** to the model, e.g. \"strawberry\" → `str | aw | berry` → three ids (the exact split depends on the tokenizer). The letters are hidden inside each token, so counting r's requires the model to have memorised each token's spelling and add across tokens, which it was never directly trained to do, so it may say 2.\n\nThe same cause explains related quirks: a leading space or capital letter gives a different token (\"hello\" vs \" hello\" vs \"HELLO\"), and numbers split into uneven digit chunks, so arithmetic columns don't line up.\n\nFixes: ask the model to **spell the word out first** (each letter becomes its own token) and then count, or better, have it **call code** that operates on characters, e.g. `\"strawberry\".count(\"r\")` returns 3. Rule of thumb: tasks that depend on individual characters or digits belong to a tool."
+    }
+  ]
+}

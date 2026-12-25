@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.n-plus-one",
+  "questions": [
+    {
+      "id": "sql.n-plus-one.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the N+1 query problem?",
+      "options": [
+        "One query for a list, then one more query for each item in it",
+        "One query that returns one more row than was asked for",
+        "One slow query that joins too many tables at the same time",
+        "One query that is sent again each time that it fails"
+      ],
+      "answer": 0,
+      "explanation": "The code first loads N rows with one query, then loops and runs a query for each row. That makes N + 1 round trips to the database. Each has a fixed cost, so the total grows with the data.",
+      "wrongNotes": [
+        "",
+        "The N+1 counts queries, not rows.",
+        "Each query here is fast; the trouble is how many of them there are.",
+        "These are not retries; every query succeeds and asks about a different item."
+      ],
+      "takeaway": "N+1 is going to the shop once per item instead of once with a list."
+    },
+    {
+      "id": "sql.n-plus-one.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A page is quick in testing with 5 customers and very slow in production with 5,000. The slow-query log is empty. What should you check first?",
+      "options": [
+        "Which single query takes the longest to run",
+        "Whether the customers table has enough indexes",
+        "How many queries one page request sends",
+        "Whether the test data has the same customer names"
+      ],
+      "answer": 2,
+      "explanation": "The time grows with the number of customers, yet each query is fast. That is typical of N+1: thousands of quick round trips add up. Count the queries per request, or look for the same query repeated with different ids.",
+      "wrongNotes": [
+        "The log already shows that no query is slow, so the total must come from elsewhere.",
+        "A lookup without an index would tend to show up as a slow query at this size.",
+        "",
+        "Names do not affect speed; the number of rows does."
+      ],
+      "takeaway": "When no query is slow but the page is, count the queries."
+    },
+    {
+      "id": "sql.n-plus-one.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Code loads 1,000 customers and then runs one orders query per customer. Which change cuts this to two round trips?",
+      "options": [
+        "Add an index on `customer_id` so that each orders query is faster",
+        "Load all their orders with one `WHERE customer_id IN (...)` query",
+        "Add `LIMIT 1` to each of the queries for a customer's orders",
+        "Read `customer.orders` through an ORM instead of writing the SQL"
+      ],
+      "answer": 1,
+      "explanation": "The first query fetches the customers, and the second fetches all their orders in one go. The application then matches them up by customer id. The number of queries stays at two, however many customers there are.",
+      "wrongNotes": [
+        "Each query gets quicker, but there are still 1,001 round trips.",
+        "",
+        "This loses orders, and the number of queries stays the same.",
+        "An ORM often runs the same query per customer behind the scenes."
+      ],
+      "takeaway": "Don't ask 1,000 small questions: hand over the whole list and ask once."
+    },
+    {
+      "id": "sql.n-plus-one.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "You replace the loop with a single joined query. Why use `customers LEFT JOIN orders` and not a plain `JOIN`?",
+      "options": [
+        "So the query makes one round trip, which a plain `JOIN` does not",
+        "So each customer appears just once, which a plain `JOIN` prevents",
+        "So orders with no customer still appear, as they did in the loop",
+        "So customers with no orders still appear, as they did in the loop"
+      ],
+      "answer": 3,
+      "explanation": "The loop started from every customer, including those whose orders query returned nothing. A plain `JOIN` keeps only customers with a matching order, so the others would vanish. `LEFT JOIN` keeps them, with NULL in the order columns.",
+      "wrongNotes": [
+        "Either join is one query and one round trip.",
+        "Both joins give one row per order, so a customer with several still repeats.",
+        "`LEFT JOIN` protects customers here, and the loop never found such orders.",
+        ""
+      ],
+      "takeaway": "When a join replaces a loop, make sure the ones with nothing don't disappear."
+    }
+  ]
+}

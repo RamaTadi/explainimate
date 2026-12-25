@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.websockets-vs-polling",
+  "questions": [
+    {
+      "id": "cs.websockets-vs-polling.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A site shows live match scores. Data flows only from the server to the browser. Which option gives instant updates with the least machinery?",
+      "options": [
+        "Server-sent events",
+        "A WebSocket",
+        "Short polling every 10 seconds",
+        "One HTTP request when the page loads"
+      ],
+      "answer": 0,
+      "explanation": "With server-sent events, the client makes one HTTP request and the server keeps the response open, writing each event as it happens. It is plain HTTP, and the browser reconnects by itself. It is one-way, which is all a score feed needs.",
+      "wrongNotes": [
+        "",
+        "It works, but it adds a two-way channel that this one-way feed never uses.",
+        "It is simple, but scores can be up to 10 seconds late and most replies are empty.",
+        "That gives the score at that moment, and the server cannot add to a finished reply."
+      ],
+      "takeaway": "Server talks and client listens: SSE. Both talk: WebSocket."
+    },
+    {
+      "id": "cs.websockets-vs-polling.mcq2",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A chat app polls the server every 5 seconds. A message reaches the server one second after a poll. When does the user see it?",
+      "options": [
+        "Straight away, as the server sends it on",
+        "About 5 seconds later, after a full interval",
+        "Never, as the poll it belonged to is over",
+        "About 4 seconds later, at the next poll"
+      ],
+      "answer": 3,
+      "explanation": "With short polling, the server can answer only when the client asks. The message has to wait for the next request, which is 4 seconds away. Polling more often cuts the delay but adds more empty replies.",
+      "wrongNotes": [
+        "In plain HTTP the client speaks first, so the server has to wait to be asked.",
+        "One second of the interval has already gone by when the message arrives.",
+        "The message stays on the server, and the next poll collects it.",
+        ""
+      ],
+      "takeaway": "Polling is checking the letterbox: news waits until you look."
+    },
+    {
+      "id": "cs.websockets-vs-polling.mcq3",
+      "kind": "recall",
+      "difficulty": 3,
+      "stem": "How is a WebSocket connection set up, and what does it become?",
+      "options": [
+        "An HTTP request is held open until the server has one reply to give",
+        "An HTTP request asks to upgrade, and it becomes a two-way channel",
+        "An HTTP response is kept open, and the server writes events into it",
+        "An HTTP request is repeated on a timer, and the server answers each one"
+      ],
+      "answer": 1,
+      "explanation": "The client sends a normal HTTP request with an `Upgrade: websocket` header, and the server agrees with `101 Switching Protocols`. The same TCP connection then stays open. From that point, either side can send a message at any time.",
+      "wrongNotes": [
+        "That is long polling, which ends with each reply and needs a new request.",
+        "",
+        "That is server-sent events, where the client cannot send on the same stream.",
+        "That is short polling, in which the client always has to ask first."
+      ],
+      "takeaway": "A WebSocket starts as HTTP, then the line stays open both ways."
+    }
+  ]
+}

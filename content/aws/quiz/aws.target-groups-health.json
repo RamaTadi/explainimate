@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.target-groups-health",
+  "questions": [
+    {
+      "id": "aws.target-groups-health.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A target fails enough health checks in a row to be marked unhealthy. What does the load balancer do?",
+      "options": [
+        "Stops sending it new requests, but keeps checking it",
+        "Deletes it from the target group and stops checking",
+        "Restarts the server and then sends traffic to it again",
+        "Sends it fewer requests until it starts to pass again"
+      ],
+      "answer": 0,
+      "explanation": "Traffic goes only to healthy targets, so users do not see the failing one. The health checks continue. After enough passes in a row, the target returns to service without anyone doing anything.",
+      "wrongNotes": [
+        "",
+        "It stays in the group, so that it can return when it recovers.",
+        "A load balancer only chooses where requests go; it does not restart servers.",
+        "Unhealthy targets get no new requests at all, not a smaller share."
+      ],
+      "takeaway": "Unhealthy means benched, not fired."
+    },
+    {
+      "id": "aws.target-groups-health.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Every server's `/health` page also tests an optional recommendations service. That service becomes slow, and suddenly the whole site is down. Why?",
+      "options": [
+        "The slow service used up the load balancer's memory",
+        "The balancer sent all of its requests to that service",
+        "Health checks run just once, so no target could return",
+        "All targets failed the check, though they could serve"
+      ],
+      "answer": 3,
+      "explanation": "Each server could still handle requests, but its health page said otherwise. The balancer trusted those answers and took every server out at the same moment. A health check should test what the app truly needs, and stay cheap and fast.",
+      "wrongNotes": [
+        "The balancer does not call that service; the health pages do.",
+        "Requests go to targets in the group, and the optional service is not one of them.",
+        "Checks repeat on a schedule, and here they kept failing.",
+        ""
+      ],
+      "takeaway": "Don't let an optional extra vote on whether you're alive."
+    },
+    {
+      "id": "aws.target-groups-health.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You lower the unhealthy threshold from 5 failed checks to 1. What is the trade-off?",
+      "options": [
+        "Slower reaction, but fewer good servers are removed",
+        "Faster reaction, and no effect on any healthy servers",
+        "Faster reaction, but brief hiccups remove good servers",
+        "Slower recovery, as the server must pass more checks"
+      ],
+      "answer": 2,
+      "explanation": "The threshold says how many failures in a row are needed. With 1, a crashed server is removed quickly, but so is a good server that had one slow reply. Higher numbers ignore blips but react later.",
+      "wrongNotes": [
+        "That is the effect of raising the threshold, not of lowering it.",
+        "A healthy server can have one slow reply, and one is now enough.",
+        "",
+        "Coming back depends on the healthy threshold, which did not change."
+      ],
+      "takeaway": "Low threshold: quick but jumpy. High threshold: calm but slow."
+    },
+    {
+      "id": "aws.target-groups-health.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A web app crashes on one server, but the machine itself is still running. Which health check would notice?",
+      "options": [
+        "A check that the machine is switched on and running",
+        "A request to `/health` that the app must answer",
+        "A check that the server is still listed in the group",
+        "A check that the machine's disk still has free space"
+      ],
+      "answer": 1,
+      "explanation": "A good check proves that the app can really serve a request. If the app itself has to answer `/health`, a crash leads to a timeout or an error. A check of the machine alone misses this.",
+      "wrongNotes": [
+        "The machine is on, so this check passes although the app is dead.",
+        "",
+        "Being on the list says nothing about whether the app works.",
+        "Disk space can be fine while the app is not answering anyone."
+      ],
+      "takeaway": "Ask the app, not the box it runs on."
+    }
+  ]
+}

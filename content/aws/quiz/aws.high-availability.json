@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.high-availability",
+  "questions": [
+    {
+      "id": "aws.high-availability.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A company runs web servers in two AZs, but its only database is in AZ a. AZ a fails. What happens?",
+      "options": [
+        "The site works, as the web servers in AZ b remain",
+        "The site works, as the database moves to AZ b itself",
+        "The site fails, as one layer lived in a single AZ",
+        "The site fails, as web servers can't run in two AZs"
+      ],
+      "answer": 2,
+      "explanation": "An app is only as available as its weakest layer. The load balancer and web servers survived, but every request needed the database. A Multi-AZ database keeps a standby in the other zone that can take over.",
+      "wrongNotes": [
+        "Those servers are up, but they have no database to work with.",
+        "Without a standby in another AZ, there is nothing to fail over to.",
+        "",
+        "Running servers in several AZs is the recommended design."
+      ],
+      "takeaway": "Check every layer: one single-zone layer makes a single-zone app."
+    },
+    {
+      "id": "aws.high-availability.mcq2",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Your app needs 6 servers at peak and must survive the loss of one AZ at full load. How many do you run with three AZs?",
+      "options": [
+        "9 servers, 3 in each AZ",
+        "6 servers, 2 in each AZ",
+        "12 servers, 4 in each AZ",
+        "18 servers, 6 in each AZ"
+      ],
+      "answer": 0,
+      "explanation": "After one AZ fails, the other two must carry all 6 servers' worth of load. So each AZ needs 3, which makes 9 in total, or 1.5 times the need. With only two AZs, each would need 6, or twice the need.",
+      "wrongNotes": [
+        "",
+        "Losing one AZ would leave just 4 servers for a load that needs 6.",
+        "It works, but 8 would be left where 6 are enough; doubling is the price of two AZs.",
+        "This would survive losing two AZs, which is more than was asked for."
+      ],
+      "takeaway": "Size for what is left after the failure, not for what you have before."
+    },
+    {
+      "id": "aws.high-availability.mcq3",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "How does a Multi-AZ database survive the loss of its primary's zone?",
+      "options": [
+        "A nightly backup is restored to a server in another AZ",
+        "The web servers hold a copy and rebuild the database",
+        "The load balancer sends its queries to a second primary",
+        "A standby with every write takes over as the primary"
+      ],
+      "answer": 3,
+      "explanation": "The primary copies each write to a standby in another AZ as it happens. When the primary's zone fails, the standby becomes the new primary and the database address points to it. The app reconnects after a short pause.",
+      "wrongNotes": [
+        "Restoring a backup is slow and would lose the writes made since then.",
+        "Web servers should be stateless and hold no such copy.",
+        "There is one primary at a time, and the database's own address moves to the standby.",
+        ""
+      ],
+      "takeaway": "The understudy knows every line, because it hears each one live."
+    },
+    {
+      "id": "aws.high-availability.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An AZ with half of your web servers fails. Which part brings the number of healthy servers back up?",
+      "options": [
+        "The load balancer, by starting new servers behind its address",
+        "The Auto Scaling group, by launching new ones in the other AZ",
+        "The standby database, by taking on the work of the web servers",
+        "The health check, by restarting the servers in the failed AZ"
+      ],
+      "answer": 1,
+      "explanation": "Health checks first steer traffic away from the failed servers. The Auto Scaling group then sees fewer healthy instances than wanted and launches replacements in the surviving AZ. Until they are up, the remaining servers must carry the load.",
+      "wrongNotes": [
+        "It only routes traffic to healthy servers and does not create any.",
+        "",
+        "The standby replaces the primary database, not the web layer.",
+        "A health check detects failure, and servers in a dead zone cannot be restarted."
+      ],
+      "takeaway": "The load balancer routes around the hole; Auto Scaling fills it."
+    }
+  ]
+}

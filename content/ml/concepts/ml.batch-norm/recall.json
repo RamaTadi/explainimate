@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "batch-norm-train-vs-eval",
+      "prompt": "What does batch normalization compute, why does it help, and how does it behave differently at training and inference time?",
+      "answer": "For each neuron (feature), batch norm takes its outputs over the current mini-batch, computes their mean μ and standard deviation σ, and normalizes each value to (x − μ) / σ, so the batch has mean 0 and spread 1 (a tiny constant is added to σ to avoid dividing by zero). It then applies a learned scale γ and shift β, y = γ·x̂ + β, so the network can choose the best scale or even undo the normalization. It helps because every layer receives inputs on a stable scale even as earlier weights change, which makes gradients better behaved: training is faster, tolerates higher learning rates and is less sensitive to initialization; the batch-to-batch noise in μ and σ also gives mild regularization. In training μ and σ come from the current batch, and the layer keeps running averages of them. At inference it uses those running averages instead of batch statistics, so a single example gets a deterministic output; forgetting to switch to evaluation mode is a classic bug. It works poorly with very small batches, where batch statistics are noisy."
+    }
+  ]
+}

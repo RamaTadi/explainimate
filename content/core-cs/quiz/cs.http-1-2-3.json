@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.http-1-2-3",
+  "questions": [
+    {
+      "id": "cs.http-1-2-3.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "On one HTTP/1.1 connection, a browser asks for a slow `style.css` first, then needs `app.js`. What happens?",
+      "options": [
+        "Both files download at once in small mixed pieces",
+        "`app.js` overtakes, as the server sends fast files first",
+        "`app.js` waits until `style.css` has fully arrived",
+        "The connection closes, and `app.js` needs a new one"
+      ],
+      "answer": 2,
+      "explanation": "HTTP/1.1 can reuse a connection, but only one request at a time runs on it. The next one goes out after the full response arrives. Browsers work around this by opening several connections, which costs extra setup.",
+      "wrongNotes": [
+        "That is HTTP/2, which cuts messages into frames and mixes them on one connection.",
+        "On one HTTP/1.1 connection, responses come one after another, whichever is quicker.",
+        "",
+        "Keep-alive leaves the connection open for the next request; the trouble is the waiting."
+      ],
+      "takeaway": "HTTP/1.1 is a single-lane road: reusable, but one car at a time."
+    },
+    {
+      "id": "cs.http-1-2-3.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "What does multiplexing in HTTP/2 mean?",
+      "options": [
+        "Frames of many messages share one connection at once",
+        "Many connections are opened to load files in parallel",
+        "Many files are joined into one big file before sending",
+        "Many servers each send one part of the same message"
+      ],
+      "answer": 0,
+      "explanation": "HTTP/2 cuts each message into small frames and tags each with a stream number. Frames from different streams are interleaved on one TCP connection and sorted back by their tags. So a slow file no longer holds up the rest.",
+      "wrongNotes": [
+        "",
+        "That is the HTTP/1.1 workaround; HTTP/2 needs only one connection.",
+        "Each file stays a separate stream; only their frames are interleaved.",
+        "One server is enough; the sharing happens on the connection, not between servers."
+      ],
+      "takeaway": "HTTP/2: many streams, tagged and mixed, on one connection."
+    },
+    {
+      "id": "cs.http-1-2-3.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A phone on a weak signal loses many packets. Why can HTTP/3 feel smoother than HTTP/2 there?",
+      "options": [
+        "It runs on UDP, so lost packets never have to be resent",
+        "It opens one TCP connection per file to spread the risk",
+        "It mixes frames on one connection, and HTTP/2 does not",
+        "A lost packet stalls one stream instead of all of them"
+      ],
+      "answer": 3,
+      "explanation": "HTTP/2 runs on TCP, which delivers all bytes in one strict order, so a single loss pauses every stream. HTTP/3 runs on QUIC, which handles reliability separately for each stream. Many losses then cause many small waits, not many full stops.",
+      "wrongNotes": [
+        "QUIC, which runs on UDP, still resends lost data; it just does so per stream.",
+        "HTTP/3 does not use TCP at all; it runs many streams over one QUIC connection.",
+        "Both mix streams on one connection; what differs is the transport underneath.",
+        ""
+      ],
+      "takeaway": "HTTP/2 on TCP: one loss, all wait. HTTP/3 on QUIC: one loss, one waits."
+    },
+    {
+      "id": "cs.http-1-2-3.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Going from HTTP/1.1 to HTTP/2 to HTTP/3, what stays the same?",
+      "options": [
+        "The transport protocol underneath",
+        "Methods, headers and status codes",
+        "One request at a time on a connection",
+        "The effect of losing a single packet"
+      ],
+      "answer": 1,
+      "explanation": "All three versions speak the same language: `GET`, `Content-Type`, `404` and so on mean the same thing. What changed is how messages travel, meaning how many can share a connection and what it runs on. That is why most app code need not change.",
+      "wrongNotes": [
+        "HTTP/3 moves from TCP to QUIC, which is built on UDP.",
+        "",
+        "This limit ended with HTTP/2, which runs many streams at once.",
+        "This changes: in HTTP/2 a loss stalls all streams, in HTTP/3 only its own."
+      ],
+      "takeaway": "Same language, better roads."
+    }
+  ]
+}

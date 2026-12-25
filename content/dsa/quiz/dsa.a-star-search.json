@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.a-star-search",
+  "questions": [
+    {
+      "id": "dsa.a-star-search.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A* always expands the node with the smallest `f = g + h`. What do `g` and `h` stand for?",
+      "options": [
+        "`g` is the estimated distance to the goal; `h` is the known distance from the start",
+        "`g` is the number of neighbours; `h` is the height of the node in the search tree",
+        "`g` is the known distance from the start; `h` is an estimate of the distance left",
+        "`g` is the true distance to the goal; `h` is the error in that distance"
+      ],
+      "answer": 2,
+      "explanation": "A* wants to grow the path that looks shortest in total. It adds what it already knows (steps taken so far, g) to a cheap guess of what remains (h). The sum f estimates the length of the whole route through that node.",
+      "wrongNotes": [
+        "This swaps the roles: h is the heuristic, meaning the guess, and g is the part already measured.",
+        "These sound like graph measurements, but A* scores a node by path length, not by its shape in the search.",
+        "",
+        "The true remaining distance is unknown during the search, which is exactly why an estimate is needed."
+      ],
+      "takeaway": "f = the road behind you plus your best guess of the road ahead."
+    },
+    {
+      "id": "dsa.a-star-search.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You run A* with a heuristic that returns `0` for every node. How does it behave?",
+      "options": [
+        "Exactly like Dijkstra, spreading out in every direction",
+        "It heads straight for the goal and explores very few nodes",
+        "It may return a path that is longer than the shortest one",
+        "It explores no nodes, since every priority is `0`"
+      ],
+      "answer": 0,
+      "explanation": "With h = 0, f = g + 0, so the heap is ordered only by the known distance from the start. That is Dijkstra's rule. The path is still shortest, but nothing pulls the search toward the goal, so it explores more nodes.",
+      "wrongNotes": [
+        "",
+        "It is the heuristic that gives A* its sense of direction, and a constant 0 says nothing about where the goal is.",
+        "Only overestimating can break the result, and 0 never overestimates a distance.",
+        "The priority is g + h, and g still grows with each step, so the search runs normally."
+      ],
+      "takeaway": "A* with no guess is just Dijkstra."
+    },
+    {
+      "id": "dsa.a-star-search.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "On a 6 × 8 grid with a wall, Dijkstra explores 44 cells and A* explores 21. How do the lengths of the paths they return compare, if A* uses Manhattan distance and moves are up, down, left and right?",
+      "options": [
+        "A* returns a longer path, because it skipped 23 cells",
+        "Dijkstra returns a longer path, because it wandered away from the goal",
+        "A* returns a shorter path, because it aims at the goal",
+        "They are equal, because the estimate never overestimates"
+      ],
+      "answer": 3,
+      "explanation": "Manhattan distance ignores walls, so the real trip can only be as long or longer. Because h never guesses too high, A* never dismisses the best route as too expensive. It skips only cells that look worse than the route it finds.",
+      "wrongNotes": [
+        "Exploring less feels like a trade for accuracy, but the skipped cells could not lead to a shorter path.",
+        "Dijkstra explores in all directions, but the path it returns is still a shortest one.",
+        "Aiming changes the search order only; no method can beat the shortest path that Dijkstra already finds.",
+        ""
+      ],
+      "takeaway": "A good heuristic saves exploring, not path quality."
+    },
+    {
+      "id": "dsa.a-star-search.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A game uses A* with a heuristic that often guesses a distance **larger** than the real one. Units sometimes take a longer route than needed. Why?",
+      "options": [
+        "The search turns into Dijkstra, which does not find shortest paths",
+        "The best route can look too expensive, so another path reaches the goal first",
+        "The heap can no longer be ordered once the estimates pass the real distance",
+        "The known distances `g` are overwritten by the larger estimates"
+      ],
+      "answer": 1,
+      "explanation": "A* explores in order of f = g + h. If h is too high for nodes on the best route, their f is inflated and they wait in the heap. A worse route can then reach the goal first. Keeping h at or below the true distance prevents this.",
+      "wrongNotes": [
+        "A* becomes Dijkstra when h is 0, and Dijkstra does find shortest paths.",
+        "",
+        "A heap can order any numbers; the order is just misleading here.",
+        "g and h are kept separate, and h only affects which node is explored next."
+      ],
+      "takeaway": "Guess low and stay safe; guess high and you may skip the best road."
+    }
+  ]
+}

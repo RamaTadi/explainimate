@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "random-from-stream",
+      "prompt": "Pick k items uniformly at random from a stream whose length you don't know and can't store. How does reservoir sampling work, and why is every item equally likely to end up in the sample?",
+      "answer": "Keep a reservoir (a list) of k slots. Put the first k items straight in. For the i-th item after that (counting from 1), draw a random integer j from 0 to i - 1; if j < k, the item replaces slot j, otherwise it is skipped. So item i enters with probability k/i, and when it enters it hits any particular slot with probability 1/i. Why it is fair: an item that is in the reservoir survives a later item j unless that item lands on its slot, which happens with probability 1/j, so it survives with probability (j - 1)/j. An item that arrived at position i therefore ends in the sample with probability (k/i) × (i/(i+1)) × ((i+1)/(i+2)) × ... × ((n-1)/n) = k/n; the fractions cancel. The first k items enter with probability 1 and get the same product from k+1 onwards, also k/n. With k = 2 and five items A to E, each ends up in the sample with probability 2/5. It needs one pass, O(n) time and O(k) memory, and it never needs to know n in advance. For k = 1 the rule is simply: replace the kept item with the i-th item with probability 1/i."
+    }
+  ]
+}

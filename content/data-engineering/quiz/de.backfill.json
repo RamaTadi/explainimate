@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.backfill",
+  "questions": [
+    {
+      "id": "de.backfill.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A bug made the daily sales job count refunds as sales for all of November. The bug is now fixed. What is a backfill here?",
+      "options": [
+        "Running the fixed job again for each day in November",
+        "Copying November's old output into a backup table",
+        "Editing the wrong November totals by hand in SQL",
+        "Running the fixed job from today onwards"
+      ],
+      "answer": 0,
+      "explanation": "Fixing the code changes only future runs; the old output was already written by the buggy version. A backfill runs the pipeline again for the past dates, so each day is rebuilt from its original input with today's code.",
+      "wrongNotes": [
+        "",
+        "A backup preserves the wrong numbers; a backfill replaces them.",
+        "A backfill reruns the pipeline itself, so the result comes from the corrected code.",
+        "This fixes the future only, and November stays wrong."
+      ],
+      "takeaway": "Fixing code repairs tomorrow; a backfill repairs yesterday."
+    },
+    {
+      "id": "de.backfill.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A backfill of 30 days crashes on day 17. The job overwrites one day's partition per run. You restart the backfill from day 1. What is the result?",
+      "options": [
+        "Days 1 to 16 are doubled, and the rest are correct",
+        "Days 1 to 16 are correct, and day 17 stays broken",
+        "Every day is doubled, because each one ran twice",
+        "Every day is correct, with days 1 to 16 rebuilt the same"
+      ],
+      "answer": 3,
+      "explanation": "Each run reads one day's input and replaces that day's partition. Running it twice gives the same output as running it once, which is what idempotent means. Restarting from the beginning costs some time, but it cannot damage the data.",
+      "wrongNotes": [
+        "Doubling happens when a job appends; here each run replaces its day.",
+        "Day 17 is run again too, and its half-written partition is overwritten.",
+        "Running twice is harmless when the second run replaces the first one's output.",
+        ""
+      ],
+      "takeaway": "Overwrite the day and you can rerun it without fear."
+    },
+    {
+      "id": "de.backfill.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Before a backfill, you find this line in the daily job: `day = today() - 1`. Why does it need to change?",
+      "options": [
+        "The job would run too slowly, since the date is worked out again each time",
+        "The job would fail on past dates, since `today()` cannot go backwards",
+        "Every backfill run would process yesterday, not the day it was meant to",
+        "The job would append rows, since a date from the clock prevents overwriting"
+      ],
+      "answer": 2,
+      "explanation": "A backfill works by telling the job which past day to process. A job that reads the clock ignores that and picks yesterday every time, so 30 runs would rebuild the same day 30 times. Taking the day as a parameter solves it.",
+      "wrongNotes": [
+        "Working out a date is instant; the issue is that it gives the wrong date.",
+        "It would not fail at all, which is worse: it would run happily on the wrong day.",
+        "",
+        "Whether a job appends or overwrites depends on how it writes, not on the date's source."
+      ],
+      "takeaway": "A job that can be backfilled is told its day; it never looks at the clock."
+    },
+    {
+      "id": "de.backfill.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You backfill last month while the normal daily job keeps running. Which situation is dangerous?",
+      "options": [
+        "The backfill runs one day at a time, in date order",
+        "Both of them write the same partition at the same moment",
+        "The daily job writes today while the backfill writes old days",
+        "You compare row counts before and after the backfill"
+      ],
+      "answer": 1,
+      "explanation": "Overwriting is safe when one run owns the partition at a time. If two runs replace the same partition at once, they can mix files or undo each other's work, and the result depends on timing. Keep their dates apart, or pause one of them.",
+      "wrongNotes": [
+        "This is a good habit: progress is visible and a failure costs only one day.",
+        "",
+        "They touch different partitions, so they do not get in each other's way.",
+        "This is a check that finds mistakes; it does not cause them."
+      ],
+      "takeaway": "One partition, one writer at a time."
+    }
+  ]
+}

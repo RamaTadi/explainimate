@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-per-token-pricing",
+      "prompt": "Why are LLM API calls priced per token, how would you estimate the cost of a request, and why can the same message cost more in Hindi than in English?",
+      "answer": "The model does work for **every token**: it reads each input token, and it produces the reply one token at a time, running the whole model once per output token. So the work, and therefore the price, grows with the token count. Providers charge separately for **input tokens** (the prompt, including system text and any resent chat history) and **output tokens** (the reply), and output tokens usually cost more because they are generated one at a time.\n\n**Estimate:** cost = input tokens × input price + output tokens × output price. Count tokens with the **same tokenizer the model uses** (or read the usage numbers the API returns); a rough rule for English is about 4 characters per token. Example with illustrative prices of $3 and $15 per million tokens: 1,200 input + 400 output tokens cost $0.0036 + $0.006 = $0.0096, which is $9,600 a day at a million requests.\n\n**Other languages:** the tokenizer learned its pieces mostly from English text, so English words are often single tokens, while other scripts split into many small pieces or even single bytes. The same meaning can take several times more tokens, so it costs more, fills the context window faster and is slower to generate."
+    }
+  ]
+}

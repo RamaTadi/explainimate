@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cross-vs-self-attention",
+      "prompt": "What is cross-attention, how does it differ from self-attention, and where is it used?",
+      "answer": "Attention compares queries against keys, softmaxes the scores into weights and returns a weighted blend of the values. In self-attention the queries, keys and values all come from the same sequence, so tokens look at each other. In cross-attention the queries come from one sequence and the keys and values from a different one. In an encoder-decoder transformer (e.g. for translation), each decoder block has a cross-attention step: the query comes from the output token being written, and the keys and values come from the encoder's final vectors for the source sentence. So while writing \"black\" after \"the\", the query matches the key for \"noir\" best (weights e.g. 0.08, 0.12, 0.80 over le, chat, noir) and the blended value carries mostly \"noir\"'s information into the decoder; for the next word the weights shift to \"chat\". The encoder vectors are computed once and reused at every output step, and the output length need not match the input length. No causal mask is needed there, because the whole source is known. A decoder block is therefore masked self-attention, then cross-attention, then feed-forward. Cross-attention is also how one kind of data conditions on another, for example an image generator attending to the text prompt."
+    }
+  ]
+}

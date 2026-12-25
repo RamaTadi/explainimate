@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.table-format-acid-snapshots",
+  "questions": [
+    {
+      "id": "de.table-format-acid-snapshots.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A long query starts on a Delta or Iceberg table. Halfway through, another job commits new rows. What does the query return?",
+      "options": [
+        "The table as it was when the query began",
+        "The old rows plus all the new rows",
+        "The old rows plus some of the new rows",
+        "An error, as the table changed under it"
+      ],
+      "answer": 0,
+      "explanation": "A query picks one snapshot, a complete list of files, when it starts. The commit adds a new snapshot but leaves the old files alone. So the query reads one consistent version to the end.",
+      "wrongNotes": [
+        "",
+        "New files belong to a newer snapshot, which this query never opens.",
+        "Such a mix can happen with a plain folder, and snapshots exist to prevent it.",
+        "The files it is reading are never edited, so nothing breaks."
+      ],
+      "takeaway": "A reader gets a photo of the table, not a live video."
+    },
+    {
+      "id": "de.table-format-acid-snapshots.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Last month's bad load must be undone, but `VERSION AS OF` for the version before it fails: its files are gone. What most likely removed them?",
+      "options": [
+        "The bad load, which replaced the files it changed",
+        "The next commit, which drops the previous version",
+        "A cleanup job that deletes files past a set age",
+        "A reader, which removes a snapshot after using it"
+      ],
+      "answer": 2,
+      "explanation": "Old files stay after newer commits, which is what allows time travel. To save space, a cleanup job (vacuum or snapshot expiry) removes files older than a chosen retention period. After that, those versions cannot be read.",
+      "wrongNotes": [
+        "Data files are never edited or replaced in place; writes add new ones.",
+        "Older versions stay readable after a commit; that is what makes time travel work.",
+        "",
+        "Reading never changes the table."
+      ],
+      "takeaway": "Time travel lasts only as long as the old files do."
+    },
+    {
+      "id": "de.table-format-acid-snapshots.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Object storage cannot change many files at once. Which single step makes a whole write visible in a table format?",
+      "options": [
+        "Writing the last of the new data files",
+        "Publishing a new snapshot in the log",
+        "Locking the folder until the write is done",
+        "Editing the old data files in place"
+      ],
+      "answer": 1,
+      "explanation": "New data files are written first, and nobody reads them yet. Then one log entry names the full set of files for the new version. That one step happens fully or not at all, so the whole write does too.",
+      "wrongNotes": [
+        "Finished files stay invisible until a snapshot lists them.",
+        "",
+        "Readers are not locked out; they keep using the older snapshot.",
+        "Data files never change once written; that is the base of the design."
+      ],
+      "takeaway": "Many files, one switch: the commit is the switch."
+    }
+  ]
+}

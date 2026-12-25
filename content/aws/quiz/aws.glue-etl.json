@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.glue-etl",
+  "questions": [
+    {
+      "id": "aws.glue-etl.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does \"serverless Spark\" mean for a Glue job?",
+      "options": [
+        "Spark runs on a single machine, so there is no need to scale",
+        "You keep one small cluster running, and Glue sends jobs to it",
+        "Glue starts the workers for the run and stops them after it",
+        "The job runs inside S3 itself, so it needs no machines at all"
+      ],
+      "answer": 2,
+      "explanation": "Spark splits a large dataset over several machines. With Glue you only say how many workers to use. They exist for the run, you pay per second of worker time, and nothing is left running afterwards.",
+      "wrongNotes": [
+        "The job still uses several workers that process slices in parallel.",
+        "There is no cluster for you to keep; machines exist only during a run.",
+        "",
+        "Workers read from S3 and process the data; there are machines, just not yours."
+      ],
+      "takeaway": "Hire the crew for the job, not for the year."
+    },
+    {
+      "id": "aws.glue-etl.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A nightly Glue job takes longer every day because it reads all the old files again. What should you turn on?",
+      "options": [
+        "Job bookmarks, so each run reads only the new files",
+        "More workers, so that all of the files are read faster",
+        "A crawler before each run, so the old files are removed",
+        "A shorter schedule, so that fewer files arrive per run"
+      ],
+      "answer": 0,
+      "explanation": "Without a memory of earlier runs, the job treats every file as new. Bookmarks record what has already been read. Each run then handles only the files that arrived since the last one.",
+      "wrongNotes": [
+        "",
+        "This hides the problem at a growing cost, as old files are still read again.",
+        "A crawler updates table definitions and does not remove any files.",
+        "Each run would still read everything from the beginning."
+      ],
+      "takeaway": "A bookmark means you don't start the book again every night."
+    },
+    {
+      "id": "aws.glue-etl.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "When is EMR a better fit than a Glue job?",
+      "options": [
+        "When you want no machines to manage for a simple ETL job",
+        "When the data is in S3 and is described in the Data Catalog",
+        "When the job runs once a night and finishes in few minutes",
+        "When you need full control of Spark or other big-data tools"
+      ],
+      "answer": 3,
+      "explanation": "Glue trades control for convenience. EMR gives you a cluster whose versions, settings and tools you choose, and it can be cheaper for long, heavy workloads. The price is that someone has to look after it.",
+      "wrongNotes": [
+        "That is exactly the case for Glue.",
+        "Glue handles this well, and both services can read the catalog.",
+        "Short scheduled runs suit Glue, which bills only while workers run.",
+        ""
+      ],
+      "takeaway": "Glue is the automatic gearbox; EMR is the manual one."
+    }
+  ]
+}

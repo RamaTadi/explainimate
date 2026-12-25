@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.gil",
+  "questions": [
+    {
+      "id": "py.gil.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A program downloads 50 web pages one after another and spends nearly all its time waiting for the network. Will threads help?",
+      "options": [
+        "Yes, because a waiting thread lets go of the GIL",
+        "Yes, because each thread gets its own GIL",
+        "No, because only one thread can exist at a time",
+        "No, because the GIL is held during network waits"
+      ],
+      "answer": 0,
+      "explanation": "A thread needs the GIL only while it runs Python code. While it waits for the network it lets go of the lock, so other threads can start their own downloads. The waits overlap, and the total time shrinks.",
+      "wrongNotes": [
+        "",
+        "There is one GIL per Python process, shared by all its threads; only separate processes have their own.",
+        "Many threads can exist and wait together; the GIL only limits running Python code.",
+        "The GIL is released while a thread waits, which is exactly why this case speeds up."
+      ],
+      "takeaway": "Threads can wait together, but they must compute one at a time."
+    },
+    {
+      "id": "py.gil.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "You split a heavy pure-Python calculation over 4 threads on a 4-core machine, but it is no faster. What is the best fix?",
+      "options": [
+        "Use 8 threads, so that every core is kept busy",
+        "Add a `threading.Lock`, so the threads stop competing",
+        "Add `sleep` calls, so the threads take turns better",
+        "Use 4 processes, since each one has its own GIL"
+      ],
+      "answer": 3,
+      "explanation": "The GIL allows only one thread to run Python code at a time, so four computing threads simply take turns. Separate processes each have their own Python and their own GIL, so they can compute on different cores at the same time.",
+      "wrongNotes": [
+        "More threads still share one GIL, so only one of them computes at any moment.",
+        "Another lock protects shared data; it cannot let two threads run Python code at once.",
+        "Turn-taking is already the problem; sleeping just adds time in which nobody computes.",
+        ""
+      ],
+      "takeaway": "Waiting work: threads. Pure-Python computing: processes."
+    },
+    {
+      "id": "py.gil.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Two threads each run `counter += 1` many times. The final count is too low, despite the GIL. Why?",
+      "options": [
+        "The GIL is only active when a thread waits for the network",
+        "Each thread has its own copy of `counter`, so sums are lost",
+        "`+=` is several steps, and Python can switch threads between them",
+        "Integers are immutable, so threads cannot update `counter`"
+      ],
+      "answer": 2,
+      "explanation": "`counter += 1` reads the value, adds one and writes it back. If Python switches threads after the read, both threads may write the same new number and one update is lost. The GIL protects Python's own internals, not your data, so use `threading.Lock`.",
+      "wrongNotes": [
+        "It is the reverse: threads hold the GIL while running code and release it when waiting.",
+        "Threads share the same memory; separate copies are what processes have.",
+        "",
+        "The name can be rebound to a new integer; the trouble is two rebinds based on the same old value."
+      ],
+      "takeaway": "The GIL keeps Python safe, not your counter."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.training-serving-skew",
+  "questions": [
+    {
+      "id": "ml.training-serving-skew.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is training-serving skew?",
+      "options": [
+        "The model scores clearly higher on its training data than on its unseen test data",
+        "The same real case gets different feature values in production than in training",
+        "The training data has many more examples of one class than of the other class",
+        "The live model takes longer to answer each request than it did during training"
+      ],
+      "answer": 1,
+      "explanation": "Features are often computed twice: once by a training pipeline and once by code in the live app. If the two disagree, the model receives inputs unlike the ones it learned from. Its learned rules are then applied to the wrong numbers.",
+      "wrongNotes": [
+        "That gap is overfitting; skew is about the inputs being computed differently, even for the same case.",
+        "",
+        "That is class imbalance, which describes the labels rather than two feature computations that disagree.",
+        "Slow answers are a speed problem; skew makes the inputs wrong, not late."
+      ],
+      "takeaway": "Skew: one customer, two pieces of code, two different feature values."
+    },
+    {
+      "id": "ml.training-serving-skew.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A model learned from a `delivery_distance` feature in kilometres. The live app sends it in metres. What will you most likely see?",
+      "options": [
+        "Poor live predictions, with a clear error for each request",
+        "Poor live predictions, with equally poor offline scores",
+        "Good live predictions, since the model adapts to the new unit",
+        "Poor live predictions, with no errors and good offline scores"
+      ],
+      "answer": 3,
+      "explanation": "The model only sees a number, so 5,000 metres looks like 5,000 kilometres. That is a legal input, so nothing crashes and it predicts nonsense. Offline tests read features from the training pipeline, so they never meet the live mistake.",
+      "wrongNotes": [
+        "It is tempting to expect a crash, but 5000 is still a valid number, so the model accepts it silently.",
+        "Offline evaluation uses the training pipeline, where the distance is still in kilometres, so it looks fine.",
+        "A deployed model applies the rules it learned; it does not work out that the unit changed.",
+        ""
+      ],
+      "takeaway": "Skew fails silently: a wrong unit is still a valid number."
+    },
+    {
+      "id": "ml.training-serving-skew.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Training fills missing incomes with the average, but serving code fills them with 0. Which fix best stops this kind of mismatch from coming back?",
+      "options": [
+        "Define each feature once and have training and serving both use it",
+        "Retrain more often using features from the training pipeline",
+        "Test the model on a larger set built by the training pipeline",
+        "Pick a more flexible model that can fit the training data better"
+      ],
+      "answer": 0,
+      "explanation": "Skew comes from two pieces of code that are meant to do the same job but drift apart. With one shared definition there is nothing to disagree. A feature store is a system built for this: it computes each feature once and serves the same values to training and to the live model.",
+      "wrongNotes": [
+        "",
+        "Fresh training data still comes from the pipeline that disagrees with serving, so the mismatch remains.",
+        "A bigger offline test still uses the training version of the feature, so it cannot see the serving version.",
+        "The model is not the weak part; it is being given different inputs from those it learned on."
+      ],
+      "takeaway": "Two copies of the feature code will drift; one shared copy cannot disagree with itself."
+    }
+  ]
+}

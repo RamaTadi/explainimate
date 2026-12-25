@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "write-skew-on-call",
+      "prompt": "Rule: at least one doctor must be on call. Asha and Ben are both on call. Two transactions at REPEATABLE READ each run `SELECT COUNT(*) FROM doctors WHERE on_call` (both get 2), then each sets a different doctor off call and commits. What is the result, what is this anomaly called, why doesn't repeatable read stop it, and give two ways to prevent it.",
+      "answer": "Both commits succeed and nobody is on call: write skew. Each transaction read the same data, made a decision from it (someone else is covering) and wrote a different row; each alone respected the rule, but each decision rested on a read the other transaction made false. Repeatable read protects against conflicting writes to the same row (the second updater fails); here the rows written are different, so there is no write-write conflict to detect: the conflict is between one transaction's read and the other's write. Prevention: (1) SERIALIZABLE isolation, which guarantees the result of some one-at-a-time order; PostgreSQL tracks the read/write dependencies and fails one transaction ('could not serialize access due to read/write dependencies among transactions'), and the application retries it: on the retry the count is 1 and that doctor stays on call. (2) Lock the rows the check depends on: `SELECT id FROM doctors WHERE on_call FOR UPDATE` makes the second transaction wait until the first commits, after which it sees only one doctor on call. Look for the pattern 'check a condition, then write somewhere else' (last seat, spending limits across rows)."
+    }
+  ]
+}

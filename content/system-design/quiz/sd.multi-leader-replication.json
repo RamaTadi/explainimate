@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.multi-leader-replication",
+  "questions": [
+    {
+      "id": "sd.multi-leader-replication.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why would a global app run a leader in each region instead of one leader for the whole world?",
+      "options": [
+        "It removes the need to copy data across regions",
+        "It guarantees that all regions show the same data",
+        "Users get a fast answer from a nearby leader",
+        "It makes the system simpler to build and run"
+      ],
+      "answer": 2,
+      "explanation": "With one leader, a distant user waits for a long round trip on every write. With a leader per region, the nearby one confirms the write at once and sends it to the others afterwards. A region can also keep accepting writes if another one fails.",
+      "wrongNotes": [
+        "The leaders still copy every change to each other, only in the background.",
+        "Copying happens later, so regions can differ for a while and even conflict.",
+        "",
+        "A single leader is far simpler, because it never has to resolve conflicts."
+      ],
+      "takeaway": "Multi-leader gives fast local writes; you pay for them with conflicts."
+    },
+    {
+      "id": "sd.multi-leader-replication.mcq2",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "The Europe leader sets a title to `Q3 plan`. The US leader sets the same title to `Q3 roadmap` at the same moment. There is no conflict rule, so each leader applies the other's edit when it arrives. What is the result?",
+      "options": [
+        "Both show `Q3 roadmap`, as the later edit wins",
+        "Europe shows `Q3 roadmap` and the US shows `Q3 plan`",
+        "Europe shows `Q3 plan` and the US shows `Q3 roadmap`",
+        "Both show `Q3 plan`, as Europe wrote first"
+      ],
+      "answer": 1,
+      "explanation": "Each leader applies its own edit first and the other's second. Because the order is opposite in each region, they swap values and still disagree. A rule that all leaders apply the same way is what makes them end up equal.",
+      "wrongNotes": [
+        "This assumes a last-write-wins rule, but here nothing compares timestamps.",
+        "",
+        "That is the state before syncing; the other region's edit then overwrites each one.",
+        "Neither leader knows about a shared order, so \"first\" has no meaning here."
+      ],
+      "takeaway": "Without a shared conflict rule, two leaders just swap edits and still disagree."
+    },
+    {
+      "id": "sd.multi-leader-replication.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want fast regional writes for user profiles, but you want to avoid conflicts rather than resolve them. What should you do?",
+      "options": [
+        "Give every edit a timestamp and keep only the newest",
+        "Let every leader accept edits to any of the profiles",
+        "Copy the changes between the leaders more often",
+        "Send all edits of a profile to its home region's leader"
+      ],
+      "answer": 3,
+      "explanation": "If each record has one home leader, all edits to that record go through one place and get one order. Two leaders then never change it at the same time. Most users are near their home region, so writes stay fast.",
+      "wrongNotes": [
+        "That resolves conflicts after they happen, and it silently loses one edit.",
+        "This is what allows two leaders to change the same profile at once.",
+        "Faster copying makes the gap shorter, but two edits can still meet inside it.",
+        ""
+      ],
+      "takeaway": "Give each record a home leader and its edits can never collide."
+    },
+    {
+      "id": "sd.multi-leader-replication.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Two leaders use \"last write wins\", based on each server's own clock. An edit that was really made later is lost to an earlier one. How is this possible?",
+      "options": [
+        "The clocks of the two servers do not agree exactly",
+        "The later edit was made in a region with fewer users",
+        "The leaders apply edits in the order in which they arrive",
+        "The two edits were merged, and the later one was dropped"
+      ],
+      "answer": 0,
+      "explanation": "The rule trusts timestamps, and each timestamp comes from a different machine. If one clock runs slightly fast, its earlier edit can carry a \"newer\" time. The truly later edit then loses, without any error.",
+      "wrongNotes": [
+        "",
+        "The rule looks only at timestamps, not at how busy a region is.",
+        "With this rule the arrival order does not matter; the newest timestamp is kept.",
+        "Last write wins never merges; it keeps one version as a whole."
+      ],
+      "takeaway": "Last write wins is only as fair as the clocks behind it."
+    }
+  ]
+}

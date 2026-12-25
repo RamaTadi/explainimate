@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.paging-basics",
+  "questions": [
+    {
+      "id": "cs.paging-basics.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the difference between a page and a frame?",
+      "options": [
+        "A page is a slot in RAM; a frame is a piece of a process",
+        "A page is a large block; a frame is a small part of it",
+        "A page is a piece of a process; a frame is a slot in RAM",
+        "A page is kept on disk; a frame is a page kept in cache"
+      ],
+      "answer": 2,
+      "explanation": "Paging makes two cuts of the same size. The process's memory is cut into pages, and physical RAM is cut into frames. A page is loaded into a frame, like a photo placed in a picture frame.",
+      "wrongNotes": [
+        "This is the common mix-up: frames are the fixed slots, and pages are placed into them.",
+        "They are exactly the same size, which is why any page fits any frame.",
+        "",
+        "The words describe pieces of a process's memory and places in RAM, not disk and cache."
+      ],
+      "takeaway": "The page is the picture; the frame is the place it goes."
+    },
+    {
+      "id": "cs.paging-basics.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "RAM has 4 free frames, none of them next to each other. A process needs 4 pages. Can it be loaded?",
+      "options": [
+        "Yes, after the OS moves the free frames together",
+        "No, one frame has to stay free for the table",
+        "No, its pages must sit in neighbouring frames",
+        "Yes, each page can go in any free frame"
+      ],
+      "answer": 3,
+      "explanation": "Because every page and frame has the same size, any free frame fits any page. The page table records which frame holds which page. The MMU uses it to make the scattered frames look like one tidy block.",
+      "wrongNotes": [
+        "No moving is needed, as the page table simply records where each page went.",
+        "Nothing in paging reserves one of the process's frames like that.",
+        "That was the limit before paging; the page table removes the need for neighbours.",
+        ""
+      ],
+      "takeaway": "With paging, any free seat will do."
+    },
+    {
+      "id": "cs.paging-basics.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Which kind of wasted memory can still occur with paging?",
+      "options": [
+        "The unused end of a process's last page",
+        "A gap that is left between each pair of pages",
+        "Free frames that are too small for a page",
+        "Free frames scattered between other programs"
+      ],
+      "answer": 0,
+      "explanation": "Paging removes the problem of free memory split into useless holes, which is external fragmentation. But a process rarely needs an exact number of pages. The last page is handed out whole, even if only part of it is used.",
+      "wrongNotes": [
+        "",
+        "Pages cover the process's memory without gaps; only the final one may be partly empty.",
+        "Frames and pages are the same size, so no free frame is ever too small.",
+        "Scattered frames are still fully usable, because pages don't need to be neighbours."
+      ],
+      "takeaway": "Paging wastes only the last half-filled box."
+    },
+    {
+      "id": "cs.paging-basics.mcq4",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A process's page table says page 0 is in frame 5, page 1 in frame 2 and page 2 in frame 7. What does the program itself see?",
+      "options": [
+        "Three separate ranges, in the order 2, 5 and 7",
+        "One continuous range of addresses starting at 0",
+        "One range starting at frame 5, where page 0 is",
+        "Three frame numbers, which it must look up itself"
+      ],
+      "answer": 1,
+      "explanation": "The program uses logical addresses that run from 0 in one line. On every access, the MMU looks up the page in the page table and swaps in the frame. The scattered real locations stay hidden.",
+      "wrongNotes": [
+        "That is the real layout in RAM, which the program never sees.",
+        "",
+        "Frame numbers are physical; the program's addresses start at 0 wherever it is loaded.",
+        "The MMU does the lookup in hardware on each access; the program is not involved."
+      ],
+      "takeaway": "The program sees a tidy book; the pages are really all over the shelf."
+    }
+  ]
+}

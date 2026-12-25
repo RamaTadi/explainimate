@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "index-types",
+      "prompt": "Besides B-tree, name four kinds of index and, for each, the query it is built for and one thing it cannot do. When would you choose a hash index over a B-tree?",
+      "answer": "B-tree is the default: its entries are sorted, so it serves equality (`=`), ranges (`>`, `BETWEEN`), prefix `LIKE 'abc%'` and ORDER BY. (1) **Hash index**: runs the value through a hash function (a formula that turns a value into a bucket number) and jumps straight to that bucket, so it serves only `=`; neighbouring values land in unrelated buckets, so it cannot do ranges or sorting. Choose it only for pure equality lookups, typically on long values like tokens or URLs; in practice a B-tree is usually just as good and more flexible. (2) **Bitmap index** (Oracle and warehouse engines): one bit string per distinct value with a 1 for each row that has it; conditions combine with fast bitwise AND/OR, so it suits low-cardinality columns (status, region) in read-mostly analytics tables; it is poor for tables with many concurrent updates, because one change touches shared bit strings. PostgreSQL has no stored bitmap index but builds bitmaps on the fly to combine indexes (Bitmap Index Scan). (3) **Full-text index** (an inverted index, in PostgreSQL a GIN index on `to_tsvector(...)`): maps each word to the rows that contain it, so word searches are fast where `LIKE '%refund%'` must read every row; it does not do exact ordering or ranges. (4) **Partial index**: an index with a WHERE, e.g. `CREATE INDEX ON orders (ordered_on) WHERE status = 'refunded'`; small and cheap to maintain, but used only by queries whose condition matches its WHERE."
+    }
+  ]
+}

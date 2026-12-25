@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "stacking",
+      "prompt": "What is stacking, and why must the meta-model be trained on out-of-fold predictions? How does blending differ?",
+      "answer": "Stacking trains several diverse **base models** (e.g. logistic regression, random forest, gradient boosting), turns their predictions into new feature columns, and trains a **meta-model** (often a simple logistic or linear model) on those columns to predict the label, so it learns how much to trust each base model, possibly differently in different regions. If the base models predict the same rows they were trained on, their predictions are overconfident: a flexible model such as a random forest nearly memorises the training labels. The meta-model then learns to trust the most overfit model, and the stack does worse on new data; the labels have leaked into the meta-model's inputs. **Out-of-fold** predictions fix this: split the training data into k folds, and for each fold train the base models on the other k − 1 folds and predict the held-out fold, so every row's prediction comes from models that never saw it; train the meta-model on these. For new data, retrain the base models on all training data (or average the fold models) and feed their predictions to the meta-model. **Blending** instead holds out one slice (say 20%): base models train on the rest, the meta-model trains on their predictions for the slice. It is simpler and avoids fold bookkeeping but uses less data for the meta-model. Gains are usually modest and come at the cost of training, storing and serving many models."
+    }
+  ]
+}

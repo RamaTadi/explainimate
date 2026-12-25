@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-multi-account-organizations",
+      "prompt": "Why do companies use multiple AWS accounts, and what does AWS Organizations add? What happens when an SCP denies an action that an account's administrator is allowed to do?",
+      "answer": "An AWS account is the strongest isolation boundary: permissions, usage limits (quotas) and billing stop at its edge. Using separate accounts for production, development, security and different teams limits the blast radius, so a mistake, a broad cleanup script or a leaked key in one account cannot reach the others unless access is granted on purpose; it also gives clear per-team billing and separate limits. AWS Organizations manages many accounts together: a management account creates or invites member accounts, groups them into a tree of organizational units (OUs) such as Prod and Dev, provides consolidated billing (one bill, per-account breakdown), and applies service control policies (SCPs) to the root, an OU or an account, which flow down to every account beneath. An SCP sets the maximum permissions available in those accounts and never grants anything; an action needs both an allow from the user's own IAM permissions and no SCP blocking it. So if an SCP denies, say, turning off audit logging, even a full administrator in a member account is refused. SCPs do not apply to the management account, so workloads should not run there."
+    }
+  ]
+}

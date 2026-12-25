@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "core",
+      "prompt": "Follow-up: very common words such as \"the\" and \"a\" fill the top of the list and say little. Leave them out. What changes, and why should the ignore list be a **set**?",
+      "answer": "Clean each word first, then count it only if it is not in the ignore set:\n\n```python\nfrom collections import Counter\n\nIGNORE = {\"the\", \"a\", \"an\", \"and\", \"of\"}\n\ndef top_words(lines, k=5):\n    counts = Counter()\n    for line in lines:\n        for w in line.lower().split():\n            w = w.strip(\".,!?\")\n            if w and w not in IGNORE:\n                counts[w] += 1\n    return counts.most_common(k)\n\nlines = [\"The cat saw the dog.\", \"The dog ran!\", \"A cat ran, the dog saw.\"]\nprint(top_words(lines, 2))   # [('dog', 3), ('cat', 2)]\n```\n\nAn open file can be passed as `lines`, because looping over it also gives one line at a time.\n\nThe check runs once for every word in the file. A set answers `w in IGNORE` in about the same short time however long it is, while a list would be read from the start each time. The order matters too: clean **before** the check, or `The` would slip through. `if w` also skips an empty string, which is what is left when a \"word\" was only punctuation.\n\nSuch ignored words are often called **stop words**."
+    }
+  ]
+}

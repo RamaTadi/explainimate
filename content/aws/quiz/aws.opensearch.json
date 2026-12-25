@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.opensearch",
+  "questions": [
+    {
+      "id": "aws.opensearch.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Why is searching for the word `timeout` in millions of logs fast in OpenSearch but slow with `LIKE '%timeout%'` in SQL?",
+      "options": [
+        "It keeps all of the documents sorted by their creation date",
+        "It checks every document too, but on a much larger server",
+        "It searches only the newest logs and leaves out older ones",
+        "It looks the word up in an index that lists its documents"
+      ],
+      "answer": 3,
+      "explanation": "OpenSearch splits each document into words and builds an inverted index: a map from each word to the documents that contain it. A search becomes one lookup. The SQL pattern can match anywhere, so every row must be checked.",
+      "wrongNotes": [
+        "Sorting by date does not help find a word inside the text.",
+        "It avoids checking every document; that is the whole point of its index.",
+        "Every indexed document can be found, whatever its age.",
+        ""
+      ],
+      "takeaway": "An inverted index is the index at the back of a book: word first, pages second."
+    },
+    {
+      "id": "aws.opensearch.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You add OpenSearch to give a shop's product database a good search box. How should the two fit together?",
+      "options": [
+        "Database stays the source of truth; OpenSearch holds a copy",
+        "OpenSearch replaces the database, as it can search faster",
+        "Each new product is stored in one of the two, but not both",
+        "OpenSearch is the source of truth; the database is a backup"
+      ],
+      "answer": 0,
+      "explanation": "OpenSearch is great at finding and ranking text but is not built to be the main database. Changes are copied from the database into it. If the search copy breaks, you rebuild it from the database.",
+      "wrongNotes": [
+        "",
+        "It has no multi-row transactions, so it is a poor home for the main data.",
+        "Then some products would be missing from search or from the shop.",
+        "This is reversed: the search copy is the part you can rebuild."
+      ],
+      "takeaway": "The database owns the truth; the search index is a copy you can rebuild."
+    },
+    {
+      "id": "aws.opensearch.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A user saves a new ticket and searches for it a moment later. The ticket is in the database but not in the search results. What is the most likely reason?",
+      "options": [
+        "The search index only holds deleted tickets",
+        "The ticket scored so well that it was hidden",
+        "The search copy updates after a short delay",
+        "The database refused to save the ticket's text"
+      ],
+      "answer": 2,
+      "explanation": "The ticket must first be copied from the database to OpenSearch, and a new document becomes searchable only after a short delay. So search results can be slightly behind the source of truth.",
+      "wrongNotes": [
+        "The index holds copies of live documents, not deleted ones.",
+        "A higher relevance score puts a result nearer the top.",
+        "",
+        "The ticket is in the database, so saving worked."
+      ],
+      "takeaway": "Saved is not yet searchable: the index is always a step behind."
+    }
+  ]
+}

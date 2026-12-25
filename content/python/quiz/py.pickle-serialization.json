@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.pickle-serialization",
+  "questions": [
+    {
+      "id": "py.pickle-serialization.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A website lets users upload a saved game, and the server calls `pickle.load` on the file. What is the risk?",
+      "options": [
+        "The load fails, as pickles only work on one computer",
+        "Loading can run code that an attacker put in the file",
+        "Nothing, if the server checks the object after loading",
+        "The file could be read by other programming languages"
+      ],
+      "answer": 1,
+      "explanation": "A pickle is a set of instructions for rebuilding objects, and those instructions can tell Python to call any function. The harm happens during the load itself. Data from users should use a plain format such as JSON.",
+      "wrongNotes": [
+        "Pickles can be moved to other computers; the danger is that the load succeeds and runs what it is told.",
+        "",
+        "By then it is too late, because the harmful code runs while loading.",
+        "Only Python can read a pickle, and being readable would not be the danger here."
+      ],
+      "takeaway": "Never unpickle what you did not pickle."
+    },
+    {
+      "id": "py.pickle-serialization.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does this print?\n```python\nimport pickle\nscores = {\"ada\": [90, 85]}\nback = pickle.loads(pickle.dumps(scores))\nprint(back == scores, back is scores)\n```",
+      "options": [
+        "`True False`",
+        "`True True`",
+        "`False False`",
+        "`False True`"
+      ],
+      "answer": 0,
+      "explanation": "`dumps` writes the dict and its list out as bytes, and `loads` builds fresh objects from those bytes. The values are equal, so `==` is `True`. They are not the same object in memory, so `is` is `False`.",
+      "wrongNotes": [
+        "",
+        "This assumes you get the original back, but `loads` builds a new object from the bytes.",
+        "A new object can still be equal: `==` compares the contents, which are the same.",
+        "Something that is the very same object would also be equal, so this pair makes no sense here."
+      ],
+      "takeaway": "Unpickling gives you an equal twin, not the original."
+    },
+    {
+      "id": "py.pickle-serialization.mcq3",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "You want to save a dict that contains a `set`, for use by your own Python script later. How do pickle and JSON compare?",
+      "options": [
+        "JSON keeps the set; pickle turns it into a list",
+        "Both keep the set, but JSON makes a smaller file",
+        "Pickle keeps the set; plain `json.dumps` fails on it",
+        "Neither can store it; a set must become text first"
+      ],
+      "answer": 2,
+      "explanation": "JSON only holds dicts, lists, strings, numbers, booleans and null, so a set is not accepted. Pickle keeps Python types such as sets, tuples and your own classes. The price is that only Python can read it.",
+      "wrongNotes": [
+        "This is the wrong way round: JSON has no set type, while pickle keeps Python types.",
+        "JSON has no way to write a set, so `json.dumps` raises an error.",
+        "",
+        "Pickle stores sets directly, with no conversion by you."
+      ],
+      "takeaway": "JSON speaks to everyone in few words; pickle speaks only Python, but fluently."
+    }
+  ]
+}

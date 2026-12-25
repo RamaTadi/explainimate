@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "replication-isr",
+      "prompt": "Explain Kafka brokers, the replication factor, leaders and followers, and the ISR. What happens when a partition's leader dies?",
+      "answer": "A broker is one Kafka server; a cluster is several brokers, and the partitions of each topic are spread across them. Each partition is copied to several brokers; the number of copies is the replication factor, commonly 3. One replica is the leader: producers write to it and consumers normally read from it. The other replicas are followers that keep fetching new events from the leader to stay up to date. The ISR (in-sync replicas) is the leader plus the followers that have kept up recently; a follower that falls behind is removed from the ISR and rejoins once it catches up. When the leader's broker dies, Kafka elects a new leader from the ISR, because those replicas have every acknowledged event, and clients switch to it; an out-of-sync follower is not chosen because it is missing events. Durability depends on the producer's acks setting: acks=all makes the leader confirm a write only after every ISR replica has it, so a leader crash loses no acknowledged events, usually combined with a minimum ISR size such as 2 so writes are refused rather than kept on one copy; acks=1 is faster but can lose events the followers had not copied yet."
+    }
+  ]
+}

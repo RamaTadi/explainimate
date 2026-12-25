@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "case-first-match",
+      "prompt": "Given `CASE WHEN salary >= 60000 THEN 'high' WHEN salary >= 50000 THEN 'mid' ELSE 'low' END`, what band do salaries of 61000, 52000 and 45000 get? What changes if the ELSE line is removed, and why does the order of the WHEN lines matter?",
+      "answer": "CASE is worked out once per row and checks its WHEN tests from top to bottom, returning the THEN value of the first test that is true and ignoring the rest. 61000 passes the first test, so it is 'high' (it would also pass the second, but CASE never looks). 52000 fails the first and passes the second, so it is 'mid'. 45000 fails both and falls through to ELSE, so it is 'low'. Without ELSE, a row that matches no WHEN gets NULL (no value), so 45000 would get NULL. Because the first true WHEN wins, order matters: if `salary >= 50000` came first, 61000 would be labelled 'mid'. Put the strictest test first. The new column exists only in the query result; the table is not changed."
+    }
+  ]
+}

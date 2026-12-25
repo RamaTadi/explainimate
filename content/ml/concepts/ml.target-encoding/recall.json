@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "target-encoding-leak",
+      "prompt": "How would you encode a category column with thousands of values? Explain target encoding, how it can leak the label, and how to compute it safely.",
+      "answer": "One-hot encoding would create thousands of mostly-zero columns, and rare values would have too few rows to learn from. Target encoding replaces each category with the average of the target (the label) over the rows with that category, for example the purchase rate per city, so the column becomes a single, informative number. The danger is that a row's own label goes into its own encoding. For a category with one row the encoding simply equals that row's label, and for small categories it is dominated by it, so the feature partly contains the answer: training and validation scores look excellent, and performance drops on new data where the encoding was computed without those rows. The fixes: compute it out-of-fold, splitting the training rows into K folds and encoding each fold's rows using statistics from the other folds only, so no row ever sees its own label (unseen categories get the overall average); smooth it, blending each category's mean with the overall mean weighted by the category's row count, (n × category mean + m × overall mean) / (n + m), so rare categories are pulled toward the overall average; and, as with any preprocessing, fit it on training data only and apply the stored values to validation, test and production data. Alternatives include grouping rare values, hashing, or learned embeddings."
+    }
+  ]
+}

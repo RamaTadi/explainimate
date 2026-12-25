@@ -1,0 +1,42 @@
+{
+  "id": "think.if-one-llm-grades-another",
+  "title": "One LLM grading another: what could go wrong?",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 4,
+  "tags": [
+    "llm-evaluation",
+    "bias",
+    "validation"
+  ],
+  "type": "first-principles",
+  "prompt": "If **one LLM grades another LLM's answers**, what could go wrong, and how would you check the grader itself?",
+  "modelAnswer": "**The grader is also an imperfect model, so its scores can be biased or just wrong. Treat it as a measuring instrument that needs calibrating against humans.**\n\nWhat can go wrong:\n- **Favouring long or polished answers**, even if less accurate (length and style bias).\n- **Position bias**: preferring the first (or last) answer shown when comparing two.\n- **Self-preference**: favouring answers written in its own style.\n- **Missing errors**: it may not notice a subtle factual mistake it also doesn't know.\n- **Inconsistency**: different scores for the same answer on different runs.\n- **Vague rubric**: unclear criteria give noisy scores.\n\nHow I'd check the grader:\n1. Build a **small human-labelled set** (a few hundred examples) and measure how often grader and humans agree.\n2. **Swap the order** of answers and see if the verdict flips.\n3. **Repeat runs** to measure consistency.\n4. Test with **planted problems**: add known-wrong or padded answers and see if they are caught.\n5. Write a **clear rubric**, ask for reasoning before the score, and use specific yes/no criteria.\n6. Prefer a different or stronger model as grader, and periodically re-check with humans.\n\nCaveat: automated grading is useful for scale; humans stay in the loop for calibration and high-stakes cases.",
+  "interviewerIsTesting": "Whether you see an evaluator as another fallible model and know practical ways to validate it.",
+  "weakAnswers": [
+    {
+      "answer": "\"LLMs are smart, so they grade fine.\"",
+      "whyWrong": "Assumes the grader is reliable without testing it."
+    },
+    {
+      "answer": "\"Use humans for everything.\"",
+      "whyWrong": "Ignores scale; the better answer is calibrating the automated grader against humans."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What is position bias?",
+      "a": "Preferring an answer because of where it appears, not its quality."
+    },
+    {
+      "q": "How many human labels do you need?",
+      "a": "Enough to estimate agreement with reasonable confidence, often a few hundred, covering hard and easy cases."
+    },
+    {
+      "q": "When would you not use an LLM grader?",
+      "a": "For tasks with a checkable answer (exact match, tests that run) or high-stakes decisions."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

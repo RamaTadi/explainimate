@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.network-failures-and-partitions",
+  "questions": [
+    {
+      "id": "sd.network-failures-and-partitions.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What describes a network partition?",
+      "options": [
+        "One node has crashed and no longer does anything",
+        "All nodes run, but one group cannot reach the other",
+        "The data has been split across several servers",
+        "All nodes are unreachable, so clients see errors"
+      ],
+      "answer": 1,
+      "explanation": "In a partition, only the link between groups fails, for example a cable or a switch. Each group keeps running and can still talk inside itself. Each side sees only that the other has gone silent.",
+      "wrongNotes": [
+        "That is a crash; in a partition the nodes on both sides are alive.",
+        "",
+        "That is data partitioning (sharding), which is planned and is not a failure.",
+        "Clients may still reach nodes on both sides, and that is what makes it dangerous."
+      ],
+      "takeaway": "In a partition nobody has died; they just cannot hear each other."
+    },
+    {
+      "id": "sd.network-failures-and-partitions.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A 5-node cluster splits into groups of 3 and 2. Only a side with a majority may accept writes. What happens?",
+      "options": [
+        "Both groups accept writes and merge them when the link is back",
+        "Both groups refuse writes until all 5 nodes are connected",
+        "The group of 3 accepts writes and the group of 2 refuses them",
+        "The group that still has the old leader accepts writes"
+      ],
+      "answer": 2,
+      "explanation": "More than half of 5 is 3, so only the larger group qualifies. Two groups can never both hold more than half, so there is never more than one side writing. The smaller group catches up once the network heals.",
+      "wrongNotes": [
+        "This is what the majority rule prevents, because the two copies would drift apart.",
+        "A majority is enough; the rule does not need every node.",
+        "",
+        "Having the leader is not enough: with only 2 nodes it cannot reach a majority."
+      ],
+      "takeaway": "More than half can only be on one side, so only one side can write."
+    },
+    {
+      "id": "sd.network-failures-and-partitions.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "During a partition, a node stops getting messages from its leader and declares: \"The leader has crashed, so I am the new leader.\" What is wrong with this reasoning?",
+      "options": [
+        "Silence can mean a crash or a broken link, so it needs a majority vote",
+        "Only the old leader can choose who the next leader will be",
+        "A node must wait until the network heals to elect any leader",
+        "Silence always means a broken link, so the leader is still alive"
+      ],
+      "answer": 0,
+      "explanation": "From one node's point of view, a crashed leader and an unreachable leader look the same. If it promotes itself alone, there may be two leaders at once. Asking for votes from more than half the nodes makes sure that only one side can have a leader.",
+      "wrongNotes": [
+        "",
+        "A leader that has really crashed could not choose anyone, so the system would be stuck.",
+        "The majority side may elect one during the partition; that is how it stays available.",
+        "That is the opposite mistake; the node cannot tell which of the two it is."
+      ],
+      "takeaway": "Silence is not proof of death; get a majority before you take over."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.denormalization-tradeoffs",
+  "questions": [
+    {
+      "id": "sd.denormalization-tradeoffs.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A feed stores a copy of `author_name` on every post row. What does this copy buy you?",
+      "options": [
+        "Feed reads need one table and skip the join",
+        "Renaming a user becomes a single quick update",
+        "The database uses less storage space overall",
+        "The name can never differ between two posts"
+      ],
+      "answer": 0,
+      "explanation": "Normally the name lives only in `users`, so each feed read must join posts to users. With the name copied onto the post, everything the feed needs is in one row. Reads get faster, and the cost moves to writes.",
+      "wrongNotes": [
+        "",
+        "It is the opposite: a rename must now rewrite the copy on every post that user wrote.",
+        "Copies are extra data, so storage goes up, not down.",
+        "Many copies are exactly what makes disagreement possible, if an update stops halfway."
+      ],
+      "takeaway": "Denormalize: pay on the write so the read is free of joins."
+    },
+    {
+      "id": "sd.denormalization-tradeoffs.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Which field is the best candidate for denormalizing, given that every one of these is read very often?",
+      "options": [
+        "A bank account's balance, shown on many screens",
+        "A driver's live location, updated every few seconds",
+        "A product's category name, changed about once a year",
+        "A stock item's remaining count, changed on each sale"
+      ],
+      "answer": 2,
+      "explanation": "Every change to a copied field must be written to every copy. So copying pays off when reads far outnumber writes and the value rarely changes. A category name fits; the other fields change constantly or must never disagree.",
+      "wrongNotes": [
+        "It is read often, but copies can briefly disagree, and a wrong balance is not acceptable.",
+        "Each update would have to be written to every copy, so write cost would swamp the saving on reads.",
+        "",
+        "Frequent changes keep the copies out of date and make every sale more expensive."
+      ],
+      "takeaway": "Copy what is read a lot and changes almost never."
+    },
+    {
+      "id": "sd.denormalization-tradeoffs.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "After Ana renames herself, some old posts show \"Ana K\" and others still show \"Ana\". Posts carry a copied name, and `users` has the new one. What should the system do?",
+      "options": [
+        "Pick whichever of the names appears on the most posts",
+        "Treat `users` as the truth and refresh the copies from it",
+        "Undo the rename in `users`, since the copies now disagree",
+        "Drop the name from `users` and keep it only on the posts"
+      ],
+      "answer": 1,
+      "explanation": "One place, the source of truth, holds the real value, and copies are only derived from it. The rename updated `users`, but the job rewriting the copies stopped partway. Because the true value is known, the remaining copies can be safely updated from it.",
+      "wrongNotes": [
+        "A majority of copies may simply be the stale ones; copies don't vote on what is true.",
+        "",
+        "Brief disagreement is an expected cost here; the fix is to finish updating, not to refuse the change.",
+        "Without one trusted place, there would be no way to tell which copy is right."
+      ],
+      "takeaway": "Many copies are fine, as long as exactly one place is the truth."
+    }
+  ]
+}

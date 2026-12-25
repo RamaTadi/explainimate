@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.write-back-write-around",
+  "questions": [
+    {
+      "id": "sd.write-back-write-around.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A write-back cache confirms a write, then crashes before its next flush. What happened to that write?",
+      "options": [
+        "It is safe, because the database got it first",
+        "It is safe, because dirty entries survive a crash",
+        "It is lost, but the app was told that it had failed",
+        "It is lost, though the app was told it succeeded"
+      ],
+      "answer": 3,
+      "explanation": "In write-back the new value goes only to the cache, and the database gets it later. Until that flush, the cache holds the only copy. A crash in between removes it, and the app has no idea because it already got its \"ok\".",
+      "wrongNotes": [
+        "That is the order in write-around or write-through; write-back delays the database write.",
+        "Dirty only means not yet saved in the database, so these are the entries at risk.",
+        "The confirmation came before the crash, so the app believes that all is well.",
+        ""
+      ],
+      "takeaway": "Write-back says 'saved' before it is safe."
+    },
+    {
+      "id": "sd.write-back-write-around.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A nightly job imports millions of old records that are rarely read. Which write policy keeps the cache useful for popular items?",
+      "options": [
+        "Write-through: write the cache and the database",
+        "Write-around: write the database, skip the cache",
+        "Write-back: write the cache, then the database",
+        "Write-back: keep the records only in the cache"
+      ],
+      "answer": 1,
+      "explanation": "The cache has limited space. If the import filled it with records nobody reads, popular items would be pushed out. Write-around sends the data straight to the database, and only a later read brings a record into the cache.",
+      "wrongNotes": [
+        "Every imported record would enter the cache and push out items people do read.",
+        "",
+        "This also fills the cache with the import, and adds a risk of losing records.",
+        "Write-back does save to the database later, and the cache is the wrong place for this data."
+      ],
+      "takeaway": "Rarely read? Go around the cache."
+    },
+    {
+      "id": "sd.write-back-write-around.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A post gets 500 likes in a few seconds. Why does write-back put far less load on the database than write-through?",
+      "options": [
+        "The database never has to store the number of likes",
+        "Each like is sent to the database in a smaller format",
+        "Many updates to the same key become one later write",
+        "The cache rejects likes that come in too fast to save"
+      ],
+      "answer": 2,
+      "explanation": "With write-back each like changes only the cached number, which is marked dirty. When the cache flushes, it writes just the latest value, so 500 updates can become one database write. Write-through would send every one of them to the database.",
+      "wrongNotes": [
+        "It is stored at the flush; write-back delays the write but does not skip it.",
+        "The saving comes from fewer writes, not from smaller ones.",
+        "",
+        "No likes are refused; all of them are counted in the cache."
+      ],
+      "takeaway": "Write-back lets the dust settle, then saves only the final value."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.attention-cost",
+  "questions": [
+    {
+      "id": "genai.attention-cost.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A self-attention layer computes a grid of 16 scores for a 4-token input. How many scores does it need for 8 tokens?",
+      "options": [
+        "32",
+        "20",
+        "64",
+        "16"
+      ],
+      "answer": 2,
+      "explanation": "Every token is scored against every token, so n tokens need an n × n grid. With 8 tokens that is 8 × 8 = 64, which is four times as many as 4 × 4. Twice the length means four times the attention work.",
+      "wrongNotes": [
+        "This assumes linear growth, but doubling the tokens doubles both the rows and the columns.",
+        "This adds one score per new token, but each new token is compared with all the others.",
+        "",
+        "The grid is not a fixed size; it has one row and one column per token."
+      ],
+      "takeaway": "Double the tokens, quadruple the attention scores."
+    },
+    {
+      "id": "genai.attention-cost.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "As an input gets very long, which part of a transformer comes to dominate the compute, and why?",
+      "options": [
+        "Attention, since its cost grows with the square of the length",
+        "Feed-forward layers, since they handle every token one by one",
+        "Feed-forward layers, since they compare each token with the rest",
+        "Neither, since both of their costs grow in step with the length"
+      ],
+      "answer": 0,
+      "explanation": "Feed-forward layers treat each token alone, so twice the tokens is twice the work. Attention compares all pairs, so twice the tokens is four times the work. For short inputs feed-forward dominates, but the quadratic term wins as length grows.",
+      "wrongNotes": [
+        "",
+        "Handling tokens one by one gives linear growth, which the square overtakes on long inputs.",
+        "They never compare tokens; that comparison is the job of attention.",
+        "Only the feed-forward cost is linear; attention's score grid is n × n."
+      ],
+      "takeaway": "Linear work walks; quadratic work runs away."
+    },
+    {
+      "id": "genai.attention-cost.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A simple attention implementation handles short texts but crashes with \"out of memory\" on a long one. What is the likely cause?",
+      "options": [
+        "It stores one more copy of the weights for each token",
+        "It stores the softmax result as text and not as numbers",
+        "It stores every earlier request the model has answered",
+        "It stores the full n × n score grid for the long text"
+      ],
+      "answer": 3,
+      "explanation": "A straightforward version writes the whole grid to memory so it can apply softmax to each row. That grid has n × n cells, repeated for heads and layers, so it grows with the square of the length. Memory can run out before the arithmetic becomes too slow.",
+      "wrongNotes": [
+        "The weights are shared by all tokens, so their size does not depend on the input's length.",
+        "Softmax outputs numbers; the problem is how many scores there are, not their format.",
+        "A single forward pass holds only this input; past requests are not part of it.",
+        ""
+      ],
+      "takeaway": "Attention's grid eats memory as well as time."
+    },
+    {
+      "id": "genai.attention-cost.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "FlashAttention avoids storing the whole score grid. Another method lets each token attend only to a nearby window. What is the key difference?",
+      "options": [
+        "FlashAttention skips most of the pairs; the window still compares all",
+        "FlashAttention still compares all pairs; the window skips most of them",
+        "Both skip most pairs, but only the window method gives the exact result",
+        "Both compare all pairs, but only FlashAttention repeats it in each layer"
+      ],
+      "answer": 1,
+      "explanation": "FlashAttention gives the same result while saving memory, so the number of comparisons is still n × n. A window cuts the comparisons themselves, at the price of not seeing far-away tokens directly. One fixes storage, the other reduces the work.",
+      "wrongNotes": [
+        "This swaps them: a window by definition leaves out the distant tokens.",
+        "",
+        "The window is the one that changes the result, since distant tokens are ignored.",
+        "Every attention layer does its own scoring, whichever method is used."
+      ],
+      "takeaway": "Ask which cost was cut: storing the grid, or computing it."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "what-is-ebs",
+      "prompt": "What is an EBS volume? What happens to its data when the instance is terminated, and why can't you attach a volume from us-east-1a to an instance in us-east-1b?",
+      "answer": "EBS (Elastic Block Store) gives an EC2 instance a block storage volume: a virtual disk the instance formats and uses like a local hard drive. The volume is not inside the host computer; it lives on AWS's storage servers and is reached over the network, so its life is independent of the instance's. It keeps its data when the instance stops, and when the instance is terminated it survives too unless it is set to be deleted on termination, which is the default only for the root volume. A surviving volume can be detached and attached to another instance, usually one instance at a time, and it is ready with all its data. AWS keeps copies of each volume on several devices within one Availability Zone, so a single hardware failure does not lose data. That is also its limit: a volume exists in exactly one AZ and can only be attached to instances in that AZ, because it is served by storage in that location over the AZ's low-latency network. To use the data in another AZ or region you take a snapshot, a point-in-time backup that AWS stores at the region level, and create a new volume from it in the target AZ. A whole-AZ outage makes the volume unavailable, so critical data also needs snapshots or replication. You pay for the size you provision, can grow it later, and choose a volume type for the performance you need. In contrast, instance store is a disk physically in the host, which loses its data when the instance stops or terminates."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "repeated-toppings-allowed",
+      "prompt": "Follow-up: a customer may now take the same topping more than once, for example double Bacon and Corn. Change the query so each such pizza is still listed only once. How many rows do 4 toppings give?",
+      "answer": "Replace `>` with `>=` in both joins:\n\n`SELECT CONCAT_WS(', ', a.name, b.name, c.name) AS pizza, a.cost + b.cost + c.cost AS total FROM toppings AS a JOIN toppings AS b ON b.name >= a.name JOIN toppings AS c ON c.name >= b.name ORDER BY total DESC, pizza;`\n\nNow the next topping may be the same as the one before or come later in the alphabet, but never earlier. So Bacon, Bacon, Corn is listed and Corn, Bacon, Bacon is not.\n\nFour toppings give **20 rows**: 4 with one topping three times, 12 with one topping twice and another once, and the 4 with three different toppings. The most expensive is Bacon, Bacon, Bacon with 15."
+    }
+  ]
+}

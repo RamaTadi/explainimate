@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "pipelines",
+      "prompt": "What is the difference between fit and transform in preprocessing, and why do you put preprocessing and the model in one pipeline?",
+      "answer": "**fit** learns numbers from data, for example a standard scaler learns each column's mean and standard deviation; **transform** applies those stored numbers to rows (subtract the mean, divide by the standard deviation). The rule is fit on the **training rows only** and transform everything else with the stored numbers: if the scaler is fitted on all rows, test rows shape their own preprocessing, which is data leakage and makes scores optimistic. A **pipeline** chains the steps and the model into one object: `fit` fits and transforms each step in order on the training data, then trains the model; `predict` only transforms with the stored values, then predicts. Benefits: no leakage by construction; in cross-validation the whole pipeline is refit on each fold's training part, so held-out rows never influence preprocessing; and in production you save one object, so serving applies exactly the same steps with the same numbers as training. It applies to every learned step: imputing means, encoding categories, feature selection."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.late-arriving-dimensions",
+  "questions": [
+    {
+      "id": "de.late-arriving-dimensions.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A sale for customer 205 arrives today, but customer 205's dimension row will only arrive tomorrow. What should the load do with the sale?",
+      "options": [
+        "Drop it, since its customer does not exist yet",
+        "Load it now with a NULL customer key",
+        "Load it now, pointing at a placeholder customer",
+        "Stop the whole load until the customer arrives"
+      ],
+      "answer": 2,
+      "explanation": "The sale happened, so its amount belongs in today's total. Pointing it at a placeholder row, such as an \"Unknown\" customer with key -1, keeps joins working and totals right. The customer link is repaired when the real row arrives.",
+      "wrongNotes": [
+        "The sale is real, so dropping it makes today's revenue too low.",
+        "Reports that inner join to the customer table silently lose rows with a NULL key.",
+        "",
+        "One missing customer would hold up every other sale, when a placeholder solves it at once."
+      ],
+      "takeaway": "Unknown customer, known money: load the fact."
+    },
+    {
+      "id": "de.late-arriving-dimensions.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Facts were loaded with `customer_key = -1` (Unknown), but without storing the source's `customer_id`. Customer 205 has now arrived. What is the problem?",
+      "options": [
+        "The totals were wrong until today and must be recalculated",
+        "The Unknown row must be deleted before a new customer is added",
+        "Customer 205 must now be given the key -1 to match the facts",
+        "Nothing shows which waiting facts belong to customer 205"
+      ],
+      "answer": 3,
+      "explanation": "The fix-up job finds waiting facts by joining on the natural key, the id that the source uses. Without `customer_id` on the fact, all Unknown sales look the same. So the natural key must be kept when the fact is loaded, either on the fact or in a side table.",
+      "wrongNotes": [
+        "The amounts were counted under Unknown, so the totals were right all along.",
+        "The Unknown row is a permanent member of the dimension and can stay beside real customers.",
+        "That would give this customer every unknown sale, including those of other people.",
+        ""
+      ],
+      "takeaway": "Point to Unknown, but keep the natural key as the way back."
+    },
+    {
+      "id": "de.late-arriving-dimensions.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "What does an inferred member (a placeholder dimension row made for the missing customer) save you, compared with a shared Unknown row?",
+      "options": [
+        "Changing the dimension once the real customer data arrives",
+        "Updating the facts once the real customer data arrives",
+        "Tracking how many facts are waiting for their customer",
+        "Storing the customer's natural key anywhere at all"
+      ],
+      "answer": 1,
+      "explanation": "The inferred row gets a real key straight away, and the fact uses that key from the start. When the real data arrives, the placeholder is filled in where it is, so the fact already points to the right row. With a shared Unknown row, each waiting fact must be re-keyed.",
+      "wrongNotes": [
+        "The placeholder must still be filled in, so the dimension load has to recognise and complete it.",
+        "",
+        "You should still monitor this in both designs, since a growing count means a broken feed.",
+        "The placeholder needs the natural key, or the real data could never be matched to it."
+      ],
+      "takeaway": "Unknown: fix the facts later. Inferred: fix the dimension row later."
+    }
+  ]
+}

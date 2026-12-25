@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "gsi-vs-lsi",
+      "prompt": "What is the difference between a GSI and an LSI in DynamoDB, and when would you add a GSI?",
+      "answer": "Both are secondary indexes: copies of the table's items that DynamoDB keeps up to date automatically, keyed differently so a second kind of question can be answered with a Query instead of a Scan. A global secondary index (GSI) can have a completely different partition key and an optional sort key, for example product_id on an orders table keyed by customer_id. It can be added or removed at any time. It is updated asynchronously, a moment after each write, so reads from it are eventually consistent: a write may not be visible in the index for a short time. A local secondary index (LSI) keeps the table's own partition key and only changes the sort key, for example customer_id plus total instead of customer_id plus order_date. It must be defined when the table is created, and because it lives alongside the table's own data it supports strongly consistent reads. Every index costs extra storage and extra write capacity, because each table write that touches indexed attributes also writes the index, and you choose which attributes to copy into it (the projection). Add a GSI when the app has a frequent access pattern that the table's key cannot serve, such as looking orders up by product or by order id, rather than running a Scan with a filter."
+    }
+  ]
+}

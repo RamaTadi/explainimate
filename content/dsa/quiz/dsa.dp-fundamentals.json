@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.dp-fundamentals",
+  "questions": [
+    {
+      "id": "dsa.dp-fundamentals.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You are starting a dynamic programming problem. What should you decide first?",
+      "options": [
+        "How large the table must be for the biggest input",
+        "What one cell `dp[i]` means, in plain words",
+        "Which loop order fills the table the fastest",
+        "How to shrink the table so it uses less memory"
+      ],
+      "answer": 1,
+      "explanation": "The state, what `dp[i]` means, is the base for everything else. Only then can you ask how `dp[i]` follows from smaller cells, which is the transition. Base cases, order and answer cell come after that.",
+      "wrongNotes": [
+        "The size follows from what a cell means, so it cannot be settled first.",
+        "",
+        "The fill order comes from which cells depend on which, and that needs the state and transition.",
+        "Saving memory is a follow-up step once a correct solution exists."
+      ],
+      "takeaway": "If you can't say what a cell means in one sentence, don't draw the table yet."
+    },
+    {
+      "id": "dsa.dp-fundamentals.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Climbing stairs one or two at a time uses `dp[i] = dp[i-1] + dp[i-2]` with `dp[0] = dp[1] = 1`. How many ways are there to climb 4 stairs?",
+      "options": [
+        "3",
+        "4",
+        "8",
+        "5"
+      ],
+      "answer": 3,
+      "explanation": "Fill from the bottom: `dp[2]` = 1 + 1 = 2, `dp[3]` = 2 + 1 = 3, `dp[4]` = 3 + 2 = 5. Your last move to stair 4 was a 1-step from stair 3 or a 2-step from stair 2. Those are different ways, so they add.",
+      "wrongNotes": [
+        "3 is `dp[3]`; the table is 1, 1, 2, 3, 5, so this stops one step early.",
+        "It is tempting to match the number of stairs, but the ways follow the sum rule.",
+        "8 is `dp[5]`, one step too far; doubling at each stair would also give 8 but is not the rule.",
+        ""
+      ],
+      "takeaway": "Ask 'what was my last move?' and add the ways to get there."
+    },
+    {
+      "id": "dsa.dp-fundamentals.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "In house robber you cannot rob two neighbouring houses. Let `dp[i]` be the most money from houses `0..i`. If you rob house `i`, which earlier value do you add `money[i]` to?",
+      "options": [
+        "`dp[i-1]`, because it is the best total so far",
+        "`dp[i]`, because the house belongs to range `0..i`",
+        "`dp[i-2]`, because house `i-1` must be left alone",
+        "`dp[0]`, because the choice restarts from the first house"
+      ],
+      "answer": 2,
+      "explanation": "Robbing house `i` rules out house `i-1`, so the best you can bring along is the best from houses `0..i-2`. Skipping house `i` instead keeps `dp[i-1]`. The transition takes the larger of the two.",
+      "wrongNotes": [
+        "That total may include robbing house `i-1`, which is a neighbour of house `i`.",
+        "`dp[i]` is the value you are trying to work out, so it cannot be an input.",
+        "",
+        "This would throw away all the money from the houses in between."
+      ],
+      "takeaway": "Look at the last choice: take it and skip the neighbour, or skip it and keep what you had."
+    },
+    {
+      "id": "dsa.dp-fundamentals.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A student counts ways to climb stairs with 1- or 2-steps and writes `dp[i] = max(dp[i-1], dp[i-2])`. Every answer comes out as 1. What is wrong?",
+      "options": [
+        "Counting ways needs a sum; `max` is for picking a best value",
+        "The loop should run from the top stair down to the bottom",
+        "The base cases should both be 0, as no step is taken yet",
+        "The rule should also include `dp[i-3]`, the stair before"
+      ],
+      "answer": 0,
+      "explanation": "Arriving from stair `i-1` and from stair `i-2` are different ways, so both groups count and you add them. `max` would keep only one group. Use `max` in problems such as house robber, where you want the best single choice.",
+      "wrongNotes": [
+        "",
+        "Order is not the issue: the smaller stairs must be ready first, so going up is right.",
+        "With zeros every cell would stay 0; standing at the bottom counts as one way.",
+        "Only 1-steps and 2-steps are allowed, so the last move came from one or two stairs below."
+      ],
+      "takeaway": "'How many ways?' adds the groups; 'what is the best?' picks one."
+    }
+  ]
+}

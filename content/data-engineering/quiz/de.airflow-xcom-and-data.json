@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.airflow-xcom-and-data",
+  "questions": [
+    {
+      "id": "de.airflow-xcom-and-data.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "One Airflow task returns a value and the next task receives it through XCom. Where is the value kept in between, by default?",
+      "options": [
+        "In the memory of the worker",
+        "In Airflow's metadata database",
+        "In the DAG's Python file",
+        "In a temporary file on the worker"
+      ],
+      "answer": 1,
+      "explanation": "Two tasks may run on two different machines, so they need a shared place to exchange a value. XCom uses the metadata database, which every part of Airflow can reach: the return value is stored as a row and read back by the next task.",
+      "wrongNotes": [
+        "Tasks may run on different machines, so one worker's memory is out of reach for the other.",
+        "",
+        "The file only defines the tasks; it is not changed while they run.",
+        "A local file has the same problem as memory: another worker cannot see it."
+      ],
+      "takeaway": "XCom is a sticky note on Airflow's shared database."
+    },
+    {
+      "id": "de.airflow-xcom-and-data.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "After a new DAG goes live, the scheduler and web UI become slow for every team. One of its tasks returns a DataFrame with 5 million rows to the next task. Why does this affect everyone?",
+      "options": [
+        "The rows are copied to every worker, which uses up all of their memory",
+        "The scheduler has to run the DataFrame code itself before other tasks",
+        "The data lands in the metadata database that all of Airflow depends on",
+        "The web UI has to draw all of the rows before it can show other DAGs"
+      ],
+      "answer": 2,
+      "explanation": "A returned value becomes an XCom row in the metadata database. The scheduler reads that same database to pick every next task, and the UI reads it for every screen. One giant value bloats this shared part, so the slowdown reaches all DAGs.",
+      "wrongNotes": [
+        "XCom does not broadcast data; the value is stored once and read by the task that needs it.",
+        "Workers run task code; the scheduler only decides which tasks are ready.",
+        "",
+        "The UI is slow because its database is slow, not because it draws the data."
+      ],
+      "takeaway": "Big data in XCom clogs the one database every DAG shares."
+    },
+    {
+      "id": "de.airflow-xcom-and-data.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "`extract` produces a large table that `transform` needs, and the two tasks may run on different machines. What is the best way to hand it over?",
+      "options": [
+        "Return it, because Airflow handles any size by itself",
+        "Save it to `/tmp` and return only its local path",
+        "Store it in a global variable that both tasks import",
+        "Write it to object storage and return only its path"
+      ],
+      "answer": 3,
+      "explanation": "Object storage can be reached from every worker and is built for large data. XCom then carries only a short string, the path, which `transform` uses to read the file. Rerunning `transform` is also easy, because the file is still there.",
+      "wrongNotes": [
+        "By default the value goes into the metadata database, which is not built to hold datasets.",
+        "The path is small, but it points to a disk that the other machine cannot read.",
+        "Separate processes on separate machines do not share Python variables.",
+        ""
+      ],
+      "takeaway": "Ship the parcel through storage; pass only the address through XCom."
+    },
+    {
+      "id": "de.airflow-xcom-and-data.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Which of these is the best fit for passing through XCom?",
+      "options": [
+        "The number of rows a load step wrote",
+        "The cleaned orders that a load step wrote",
+        "A list holding the ID of every customer",
+        "The raw JSON pages fetched from an API"
+      ],
+      "answer": 0,
+      "explanation": "XCom should carry small values that describe or point to data, such as a path, a table name, a row count or a flag. A row count is one number whatever the size of the table. The other choices grow with the data.",
+      "wrongNotes": [
+        "",
+        "This is the data itself, and it belongs in storage, however useful it is to the next task.",
+        "It looks like simple IDs, but with many customers the list is a dataset of its own.",
+        "Raw pages can be huge; they should land in storage, with only their location passed on."
+      ],
+      "takeaway": "If the value grows when the data grows, it does not belong in XCom."
+    }
+  ]
+}

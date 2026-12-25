@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.interning-and-caching",
+  "questions": [
+    {
+      "id": "py.interning-and-caching.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A check `if count is 5:` seems to work, but the same style fails for bigger numbers. Why?",
+      "options": [
+        "`is` compares values, but only for small numbers",
+        "Big numbers are rounded, so they are never equal",
+        "Python shares small integers, so `is` only looks right",
+        "`is` is a faster `==` that gives up on long numbers"
+      ],
+      "answer": 2,
+      "explanation": "`is` checks whether two names point at the very same object. To save memory, Python keeps one shared copy of each small integer, so the test happens to pass. Bigger numbers are usually separate objects, so it fails even when the values match.",
+      "wrongNotes": [
+        "`is` never compares values; small numbers pass because both names reach one shared object.",
+        "Python integers are exact; equal big ones pass `==` and fail only the same-object test.",
+        "",
+        "`is` is a different question altogether: whether both names point at the same object."
+      ],
+      "takeaway": "`is` on numbers works by luck; `==` works by design."
+    },
+    {
+      "id": "py.interning-and-caching.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Which test is the right use of `is`?",
+      "options": [
+        "`if result is None:`",
+        "`if name is \"admin\":`",
+        "`if total is 0:`",
+        "`if items is []:`"
+      ],
+      "answer": 0,
+      "explanation": "There is exactly one `None` object in a program. Asking \"is this that very object?\" is therefore the right question. Numbers, strings and lists can exist as several equal objects, so they need `==`.",
+      "wrongNotes": [
+        "",
+        "Python reuses some strings, so this may seem to work, but text should be compared with `==`.",
+        "Zero is a shared small integer, so it seems to work, but that is an internal detail.",
+        "`[]` builds a new list, so this is never the same object as `items`."
+      ],
+      "takeaway": "Use `is` only for one-of-a-kind objects: `None`, `True`, `False`."
+    },
+    {
+      "id": "py.interning-and-caching.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "`x = int('1000')` and `y = int('1000')`. In typical Python, what do `x == y` and `x is y` give?",
+      "options": [
+        "`True` and `True`",
+        "`False` and `False`",
+        "`False` and `True`",
+        "`True` and `False`"
+      ],
+      "answer": 3,
+      "explanation": "Each `int('1000')` builds its own object with the value 1000. `==` compares the values, which match. `is` asks whether it is one object, and here there are two.",
+      "wrongNotes": [
+        "Sharing is done for small integers and is not promised for others; these two were built separately.",
+        "The values are the same, so `==` is true however many objects there are.",
+        "One and the same integer would always equal itself, so this pair cannot happen.",
+        ""
+      ],
+      "takeaway": "Equal values can live in different objects."
+    }
+  ]
+}

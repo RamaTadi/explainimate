@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ec2-permissions-without-keys",
+      "prompt": "How does an application running on EC2 get permission to call AWS services (say, read from S3) without storing access keys? Walk through the pieces.",
+      "answer": "You create an IAM role whose permissions policy allows exactly what the app needs, for example reading one S3 bucket, and whose trust policy lets the EC2 service use it. A role cannot be attached to an instance directly, so it is wrapped in an instance profile, a small container that holds one role; the console creates a profile with the same name automatically when you create a role for EC2. You attach the instance profile to the instance at launch or later. The application code then creates its AWS client with no keys at all. The SDK looks for credentials in a fixed order and, on EC2, finds them by asking the instance metadata service, a local address that only code on that instance can reach. That service returns temporary credentials for the role: an access key, a secret key and a session token that expire after a few hours. AWS issues fresh ones before they expire and the SDK picks them up automatically, so the app never handles rotation. Each request is signed with these temporary keys, and AWS allows it because the role's policy permits it. Compared with putting long-lived access keys in code or config, nothing secret is stored on disk or in git, the keys rotate on their own, and access is removed by changing or detaching the role rather than hunting down copies of a key."
+    }
+  ]
+}

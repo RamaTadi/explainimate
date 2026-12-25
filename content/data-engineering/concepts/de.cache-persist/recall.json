@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cache-vs-persist",
+      "prompt": "What do cache() and persist() do in Spark, how do they differ, and when should you not cache?",
+      "answer": "Because Spark is lazy, a DataFrame is only a recipe: every action (count, show, write) recomputes it from the source, including expensive reads and joins. cache() marks the DataFrame so that the first action that computes it also keeps its partitions on the executors; later actions read those stored partitions instead of recomputing. cache() is itself lazy: nothing is stored until an action runs. persist(level) does the same but lets you choose the storage level, for example memory only, memory and disk, or disk only; cache() is simply persist() with the default level (memory and disk for DataFrames). Free the space with unpersist() when done. Do not cache a DataFrame that is used only once, that is cheap to recompute (for example a plain file read), or that is too big for the cluster's memory, because caching then costs time and memory, pushes out other data or spills to disk, and gives nothing back."
+    }
+  ]
+}

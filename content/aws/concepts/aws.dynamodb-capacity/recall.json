@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "on-demand-vs-provisioned",
+      "prompt": "DynamoDB on-demand vs provisioned capacity: how does each behave during a sudden traffic spike, and how do you choose between them?",
+      "answer": "DynamoDB counts work in capacity units. One read capacity unit (RCU) is one strongly consistent read per second of an item up to 4 KB, or two eventually consistent reads; one write capacity unit (WCU) is one write per second of an item up to 1 KB, and bigger items use more units. In provisioned mode you choose how many RCUs and WCUs the table has and pay for them every hour, used or not. If a spike asks for more than that, the extra requests are throttled: DynamoDB rejects them with a throughput-exceeded error and the SDK retries with back-off, so users see errors or slow responses. Auto scaling can raise the setting, but it reacts to metrics over minutes, so a sudden spike still throttles first. In on-demand mode you set no capacity and pay per request; the table absorbs sudden traffic, though a jump far beyond anything it has served before can still briefly throttle, and a single hot partition key is still limited. Choose on-demand for new, unpredictable or spiky workloads and tables that are often idle; choose provisioned, usually with auto scaling, for steady, predictable traffic, where paying for units in advance is cheaper per request."
+    }
+  ]
+}

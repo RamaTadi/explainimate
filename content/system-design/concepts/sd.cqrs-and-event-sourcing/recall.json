@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cqrs-event-sourcing-tradeoffs",
+      "prompt": "Explain event sourcing and CQRS using a bank account, and give the main trade-offs. Are they the same thing?",
+      "answer": "Event sourcing stores every change as an event in an append-only log (opened, deposit 100, withdraw 30, deposit 50) instead of storing the current balance; the state is computed by replaying the events in order (0 + 100 - 30 + 50 = 120). Events are never edited; mistakes are fixed with correcting events, and replaying part of the log shows the state at any past moment, which helps audits and debugging. Snapshots avoid replaying very long logs from the start. CQRS (command query responsibility segregation) separates writes from reads: the write side receives commands such as 'withdraw 20', validates them against current state and appends events; projectors read the events and update read models (a balance table, a statement view, a search index) that queries use, so reads scale independently and each view is shaped for its screen. Trade-offs: more moving parts; read models lag writes (eventual consistency, a user may briefly see the old balance); old event formats must be supported forever; in return you get full history, rebuildable views and independent read scaling. They are independent patterns that often pair: CQRS works with an ordinary database, and an event-sourced system can be queried without separate read models. Use them where history or heavy reads justify the complexity."
+    }
+  ]
+}

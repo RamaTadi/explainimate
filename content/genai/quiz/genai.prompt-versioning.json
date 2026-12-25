@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.prompt-versioning",
+  "questions": [
+    {
+      "id": "genai.prompt-versioning.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Prompt v3 is live and the app's JSON parser starts to fail. v2 worked well and is still stored. What is the fastest safe fix?",
+      "options": [
+        "Edit v3 in place until the parser works again",
+        "Point production back to v2",
+        "Rewrite the parser to accept any kind of text",
+        "Delete v3 and write v4 from memory right away"
+      ],
+      "answer": 1,
+      "explanation": "The app reads which version is live from configuration. Since v2 was never edited, switching back restores the earlier behaviour in seconds, with no new code. You can then study v3 calmly.",
+      "wrongNotes": [
+        "Editing live under pressure is risky, and it destroys the record of what v3 was.",
+        "",
+        "This takes longer and hides the fault, which is in the prompt.",
+        "A rushed, untested version may be worse, while v2 is known to work."
+      ],
+      "takeaway": "Keep old versions unchanged and a rollback is one switch."
+    },
+    {
+      "id": "genai.prompt-versioning.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Your prompt has not changed for months, yet its outputs changed overnight. The app calls `chat-model-latest`. What probably happened?",
+      "options": [
+        "The prompt text wore out after many months of use",
+        "The model learned from your users' requests",
+        "The version log was full, so old prompts were mixed in",
+        "The provider moved that name to a newer model"
+      ],
+      "answer": 3,
+      "explanation": "A \"latest\" name is an alias that may point to another model at any time. The same prompt can behave differently on it. Pinning a dated snapshot means that a change happens only when you choose it.",
+      "wrongNotes": [
+        "A stored text does not change with use.",
+        "Serving requests does not change the weights; a new model was put in place.",
+        "Logging records requests and does not affect the outputs.",
+        ""
+      ],
+      "takeaway": "\"Latest\" means someone else decides when your app changes."
+    },
+    {
+      "id": "genai.prompt-versioning.mcq3",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Why log the prompt version and model with every request?",
+      "options": [
+        "So a bad answer can be traced to what produced it",
+        "So the model can read which version it should follow",
+        "So old versions can be deleted once they are logged",
+        "So that the eval set is not needed before a release"
+      ],
+      "answer": 0,
+      "explanation": "Several versions may have been live in the same week. Without the version in the log, you cannot tell which prompt and model gave the bad answer, or compare how the versions did.",
+      "wrongNotes": [
+        "",
+        "The model gets the prompt text itself; the log is for people.",
+        "Old versions must be kept, or a rollback would be impossible.",
+        "Logs help after a release; testing before it is still needed."
+      ],
+      "takeaway": "No version in the log means no clue in the investigation."
+    },
+    {
+      "id": "genai.prompt-versioning.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "To fix a typo, a teammate edits v2 directly instead of making v3. Why is this a problem?",
+      "options": [
+        "A typo never affects a model, so the edit was a waste of time",
+        "The model must be trained again each time that v2 is edited",
+        "\"v2\" now means two texts, so old logs and tests mislead",
+        "Version numbers can be used only once, so the app will crash"
+      ],
+      "answer": 2,
+      "explanation": "A version is useful only if it never changes. Test scores and logs that say v2 may refer to the old text, and a rollback to v2 no longer brings back what was tested. Even a tiny edit can change answers.",
+      "wrongNotes": [
+        "Small wording changes can alter outputs, which is why each one gets a new version.",
+        "Prompts are only input; no training is involved.",
+        "",
+        "The app would run as normal, and that is why the problem is easy to miss."
+      ],
+      "takeaway": "A version you can edit is not a version."
+    }
+  ]
+}

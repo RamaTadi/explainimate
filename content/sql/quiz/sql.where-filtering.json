@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.where-filtering",
+  "questions": [
+    {
+      "id": "sql.where-filtering.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does `WHERE` do in a query?",
+      "options": [
+        "Keeps only the columns that its condition mentions",
+        "Deletes the rows that fail its condition from the table",
+        "Moves the rows that match its condition to the top",
+        "Keeps only the rows for which its condition is true"
+      ],
+      "answer": 3,
+      "explanation": "The database tests the condition on each row, one at a time. Rows where it is true go on to the result, and the others are left out. The stored table stays the same.",
+      "wrongNotes": [
+        "Choosing columns is the job of `SELECT`; `WHERE` works on rows.",
+        "Failing rows are just left out of the result; the table is not changed.",
+        "That would be sorting; `WHERE` leaves non-matching rows out completely.",
+        ""
+      ],
+      "takeaway": "`WHERE` picks rows; `SELECT` picks columns."
+    },
+    {
+      "id": "sql.where-filtering.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Asha is in Sales (52000), Ben is in IT (61000) and Chen is in Sales (45000). Who is returned?\n`SELECT name FROM employees WHERE dept = 'Sales' AND salary > 50000;`",
+      "options": [
+        "Asha and Chen",
+        "Asha",
+        "Asha and Ben",
+        "Asha, Ben and Chen"
+      ],
+      "answer": 1,
+      "explanation": "With `AND`, a row must pass both tests. Asha is in Sales and earns more than 50000. Ben fails the first test, and Chen fails the second.",
+      "wrongNotes": [
+        "Chen passes the department test but fails the salary test, and `AND` needs both.",
+        "",
+        "Ben earns enough but works in IT, so his department test is false.",
+        "This is what `OR` would give, where passing one test is enough."
+      ],
+      "takeaway": "`AND` narrows: every test must pass."
+    },
+    {
+      "id": "sql.where-filtering.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A colleague says this query is wrong because `dept` is not in the `SELECT` list. Is it?\n`SELECT name FROM employees WHERE dept = 'IT';`",
+      "options": [
+        "No, but the result will also show the `dept` column",
+        "Yes, `WHERE` can only test the columns that are shown",
+        "No, `WHERE` can test any column of the table",
+        "Yes, and it returns no rows until `dept` is added"
+      ],
+      "answer": 2,
+      "explanation": "`WHERE` filters rows before `SELECT` picks the columns. At that point the whole row is available, including `dept`. So you can filter on a column without showing it.",
+      "wrongNotes": [
+        "Only columns listed in `SELECT` appear; testing a column does not display it.",
+        "Rows are filtered before the columns are picked, so all columns are still available.",
+        "",
+        "The query works as it stands and returns the names of the people in IT."
+      ],
+      "takeaway": "You can filter by something without showing it."
+    },
+    {
+      "id": "sql.where-filtering.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You want everyone who works in Sales and everyone who works in HR. Which condition is right?",
+      "options": [
+        "`dept = 'Sales' OR dept = 'HR'`",
+        "`dept = 'Sales' AND dept = 'HR'`",
+        "`NOT dept = 'Sales' OR dept = 'HR'`",
+        "`NOT dept = 'Sales' AND dept = 'HR'`"
+      ],
+      "answer": 0,
+      "explanation": "The condition is tested on one row at a time, and each person has a single department. A row should pass if it is Sales or if it is HR. That is `OR`, even though the everyday sentence uses \"and\".",
+      "wrongNotes": [
+        "",
+        "English says \"and\", but one row's `dept` cannot equal two values at once, so no row passes.",
+        "`NOT` flips the Sales test, so this drops the Sales people and lets in other departments.",
+        "This keeps only the HR people, so everyone in Sales is missing."
+      ],
+      "takeaway": "Think about one row: can it be both? If not, you need `OR`."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.graph-databases",
+  "questions": [
+    {
+      "id": "sd.graph-databases.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does a graph database answer \"friends of Ana's friends\"?",
+      "options": [
+        "It joins the friendships table with itself for each hop",
+        "It starts at Ana and follows links, one hop at a time",
+        "It scans all people and keeps those who know Ana",
+        "It looks up a stored list of friends-of-friends for Ana"
+      ],
+      "answer": 1,
+      "explanation": "People are stored as nodes, and each node is linked directly to its neighbours. The query follows Ana's links to her friends, then their links to the next people. It never looks at the rest of the network.",
+      "wrongNotes": [
+        "That is how a relational database does it, and it is what gets slow as hops are added.",
+        "",
+        "Scanning everyone is what direct links let it avoid.",
+        "It stores only the direct links and finds the second hop by following them."
+      ],
+      "takeaway": "In a graph, you walk to the answer."
+    },
+    {
+      "id": "sd.graph-databases.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A social network grows from 1 million to 100 million users, but Ana's circle stays the same size. What happens to the cost of her friends-of-friends query in a graph database?",
+      "options": [
+        "It grows about 100 times",
+        "It doubles with each hop added",
+        "It drops, as data is spread out",
+        "It stays about the same"
+      ],
+      "answer": 3,
+      "explanation": "The query only touches Ana's friends and their friends. Its cost depends on how many neighbours it visits, not on how many users exist. Since her circle hasn't grown, neither has the work.",
+      "wrongNotes": [
+        "That assumes the query reads the whole dataset, but it never leaves Ana's neighbourhood.",
+        "The number of hops hasn't changed here; the question is only about total users.",
+        "More users don't make the walk shorter; the same links are followed as before.",
+        ""
+      ],
+      "takeaway": "Graph queries cost what they touch, not what exists."
+    },
+    {
+      "id": "sd.graph-databases.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Which task is the best reason to choose a graph database?",
+      "options": [
+        "Finding accounts linked through shared cards and devices",
+        "Adding up the total sales over all of last year's orders",
+        "Fetching one user's settings by their unique user id",
+        "Storing a huge, nonstop stream of sensor readings"
+      ],
+      "answer": 0,
+      "explanation": "Fraud rings are about connections: one account shares a card with another, which shares a phone with a third. Following such chains takes many hops of unknown depth. Direct links make each hop cheap, while SQL needs one more self-join per hop.",
+      "wrongNotes": [
+        "",
+        "A total has to read every record, so following links between them gives no advantage.",
+        "A single lookup by id is simple, and a key-value or relational store does it well.",
+        "Heavy write streams fit a wide-column store better, and the readings have few relationships."
+      ],
+      "takeaway": "Choose a graph when the connections are the question."
+    }
+  ]
+}

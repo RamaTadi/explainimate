@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-transformer-reads-image",
+      "prompt": "How does a transformer read an image? Explain patch embeddings, and say what happens to cost when you double the image resolution.",
+      "answer": "A transformer only reads a sequence of vectors, so the image is turned into one. A vision transformer cuts the image into a grid of non-overlapping square patches, for example 16 by 16 pixels; a 224 by 224 image gives 14 by 14 = 196 patches. Each patch is flattened into one list of numbers (16 x 16 pixels x 3 colour channels = 768 numbers) and multiplied by one learned matrix, the same for every patch, to get a vector of the model's width: that is the patch embedding, the image equivalent of a token embedding. Because attention by itself ignores order, a learned position embedding is added to each patch vector to record where the patch sat in the grid. The sequence of patch tokens then goes through ordinary transformer blocks, where attention lets every patch look at every other patch, so the model can relate an ear in one corner to an eye in another. In a vision-language model, a small projection layer maps these output vectors into the language model's embedding space and they are placed in the sequence next to the text tokens. Cost: the number of patches grows with the area, so doubling the side length (224 to 448) gives 4 times the tokens (784), and since attention compares every pair of tokens, that part of the work grows about 16 times. That is why high-resolution images are expensive, and why systems resize, crop or tile images."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "coalesce-nullif",
+      "prompt": "How do you show a bonus of 0 instead of NULL? What does `COALESCE(mobile, landline, 'none')` return for a row whose mobile is '' and landline is 22-777, and how would NULLIF fix that? How do COALESCE and IFNULL differ?",
+      "answer": "Use `COALESCE(bonus, 0)`: COALESCE returns the first value in its list that is not NULL, reading left to right, so a NULL bonus becomes 0 and a real bonus is kept. For the row with mobile '' it returns '' because COALESCE skips only NULL, and an empty string is a real value. `NULLIF(a, b)` returns NULL when a equals b and a otherwise, so `COALESCE(NULLIF(mobile, ''), landline, 'none')` turns the empty mobile into NULL and returns 22-777. NULLIF is also used to avoid division-by-zero errors: `sales / NULLIF(visits, 0)` gives NULL instead of failing. IFNULL (MySQL, SQLite) and ISNULL (SQL Server) take exactly two values and are database-specific; COALESCE is the SQL standard, takes any number of values and works everywhere. To test for NULL in a condition, use IS NULL or IS NOT NULL."
+    }
+  ]
+}

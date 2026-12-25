@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "sessions-after-30-minutes",
+      "prompt": "`events(user_id, event_time)`: a new session starts when a user has been inactive for more than 30 minutes. One user has events at 09:00, 09:10, 09:25, 10:30, 10:40 and 13:00. Write a query that gives every event a session number, explain each step, and say why the gaps-and-islands 'value minus ROW_NUMBER' trick does not fit here.",
+      "answer": "`WITH flagged AS (SELECT user_id, event_time, CASE WHEN event_time - LAG(event_time) OVER (PARTITION BY user_id ORDER BY event_time) <= INTERVAL '30 minutes' THEN 0 ELSE 1 END AS new_session FROM events) SELECT user_id, event_time, SUM(new_session) OVER (PARTITION BY user_id ORDER BY event_time) AS session_id FROM flagged;` Step 1: LAG reads the previous event's time for the same user (PARTITION BY user_id, ORDER BY event_time), so subtracting gives the gap: NULL, 10, 15, 65, 10, 140 minutes. Step 2: the CASE flags 1 where a new session starts: a gap over 30 minutes, or no previous event (the NULL comparison is not true, so it falls to ELSE 1). Flags: 1, 0, 0, 1, 0, 1. Step 3: SUM(new_session) with ORDER BY inside OVER is a running total that adds every flag so far, so it rises by one at each session start and stays flat inside a session: 1, 1, 1, 2, 2, 3. That number is the session id; GROUP BY user_id, session_id then gives each session's start, end and event count. The ROW_NUMBER trick needs values that step by exactly one inside a run (consecutive days); event times inside a session are irregular (10, 15 minutes apart), so 'time minus row number' is not constant. Flagging starts with LAG and counting them with a running SUM works for any rule about the gap."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.context-window",
+  "questions": [
+    {
+      "id": "genai.context-window.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What must fit inside a model's context window?",
+      "options": [
+        "Only the newest message from the user",
+        "Only the input, as the reply is stored apart",
+        "The whole input and the reply together",
+        "Everything the model saw in its training"
+      ],
+      "answer": 2,
+      "explanation": "The model writes its reply one token at a time, and each new token is added to the same sequence. So the prompt and the reply share one limit. A nearly full prompt leaves little room for an answer.",
+      "wrongNotes": [
+        "Every call includes the system message, history and documents, and all of it counts.",
+        "Each reply token joins the same sequence, so the reply uses the window too.",
+        "",
+        "Training text shaped the weights; it does not take up room in the window."
+      ],
+      "takeaway": "One window, shared by question and answer."
+    },
+    {
+      "id": "genai.context-window.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "Late in a long chat, a bot no longer knows the user's name, which was given in the first message. No error appeared. What most likely happened?",
+      "options": [
+        "The app dropped the oldest messages so that the rest would fit",
+        "The model's memory of the name faded a little with each turn",
+        "The model overwrote the name with newer facts in its weights",
+        "The model chose to hide the name because the chat became long"
+      ],
+      "answer": 0,
+      "explanation": "When a chat outgrows the window, many apps quietly cut the oldest text. The name was in the first message, so it was among the first to go. For the model, text outside the window does not exist.",
+      "wrongNotes": [
+        "",
+        "There is no gradual fading; text is either in the input or it is not.",
+        "Chatting does not change the weights, so nothing was overwritten there.",
+        "Nothing suggests a choice; the model cannot use a word that it was never sent."
+      ],
+      "takeaway": "The bot did not forget; it was never shown the name again."
+    },
+    {
+      "id": "genai.context-window.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A model has a window of 8,000 tokens. Your prompt with documents uses 7,800, and you want a 1,000-token answer. What should you do?",
+      "options": [
+        "Send it as it is, since the limit counts only the input tokens",
+        "Send it as it is, and ask the model to use shorter words",
+        "Raise the reply cap to 1,000, since that widens the window",
+        "Trim or select from the documents to leave room for the answer"
+      ],
+      "answer": 3,
+      "explanation": "Input tokens plus the reply must fit in 8,000, and 7,800 + 1,000 is 8,800. Something has to shrink, and the documents are the largest part. Choosing only the relevant passages frees the room.",
+      "wrongNotes": [
+        "The reply shares the window, so only about 200 tokens would be left for it.",
+        "Wording barely changes the count, and the space needed is far too large.",
+        "A cap only sets how much may be written; the window size is fixed.",
+        ""
+      ],
+      "takeaway": "Budget for the answer before you fill the window with the question."
+    }
+  ]
+}

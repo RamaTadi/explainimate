@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.geospatial-indexing",
+  "questions": [
+    {
+      "id": "sd.geospatial-indexing.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A ride app searches only the rider's own map cell. A rider near the cell's edge gets a driver 2 km away, though one was waiting 50 m away. What went wrong?",
+      "options": [
+        "The closer driver was just across the border, in another cell",
+        "The closer driver's cell code was too long to be indexed",
+        "The app forgot to scan the full table of drivers as well",
+        "The app measured distance to the cell's centre by mistake"
+      ],
+      "answer": 0,
+      "explanation": "Cells are drawn by a grid, not by distance from the rider. A point just over the line has a different cell code, so it isn't returned. Searching the rider's cell plus its 8 neighbours fixes this.",
+      "wrongNotes": [
+        "",
+        "Every driver is stored with a code of the same level; length isn't what hides this one.",
+        "A full scan would find them, but avoiding that scan is the whole point of the index.",
+        "The nearby driver was never in the results, so no distance was computed for them."
+      ],
+      "takeaway": "Your nearest neighbour may live across the border: check the 8 cells around you."
+    },
+    {
+      "id": "sd.geospatial-indexing.mcq2",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "Two drivers have the geohash codes `9q8yyk` and `9q8yyz`. What does this tell you?",
+      "options": [
+        "They are far apart, since the last characters differ",
+        "They are at exactly the same point on the map",
+        "They are both inside the same larger cell, `9q8yy`",
+        "They are in cells of two different sizes"
+      ],
+      "answer": 2,
+      "explanation": "A geohash is built by splitting the map again and again, and each extra character splits a cell into smaller ones. Codes that share a prefix are therefore inside the same bigger cell. Here the first five characters match.",
+      "wrongNotes": [
+        "The last character is only the finest split, so the two are still inside one common cell.",
+        "A code names an area, not a point, and these are two different small areas.",
+        "",
+        "Cell size depends on code length, and both codes have six characters."
+      ],
+      "takeaway": "Longer code, smaller cell; same prefix, same bigger cell."
+    },
+    {
+      "id": "sd.geospatial-indexing.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "With a fixed grid, one downtown cell holds thousands of drivers while rural cells hold none. How does a quadtree handle this better?",
+      "options": [
+        "It moves some downtown drivers into the empty rural cells",
+        "It splits only crowded squares, so dense areas get small ones",
+        "It splits the whole map into four times as many equal cells",
+        "It drops drivers from a square once it reaches its limit"
+      ],
+      "answer": 1,
+      "explanation": "A quadtree starts with one big square and cuts a square into four only when it holds too many points. Busy areas keep splitting, while empty ones stay whole. Every square ends up with a manageable number of drivers to check.",
+      "wrongNotes": [
+        "Drivers stay where they really are; it is the squares that change, not the people.",
+        "",
+        "That is a finer fixed grid, which gives even more empty rural cells.",
+        "Reaching the limit triggers a split; no point is thrown away."
+      ],
+      "takeaway": "A quadtree zooms in only where the crowd is."
+    }
+  ]
+}

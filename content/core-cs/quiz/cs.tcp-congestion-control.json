@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.tcp-congestion-control",
+  "questions": [
+    {
+      "id": "cs.tcp-congestion-control.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A TCP sender's congestion window is 20 segments, growing by one per round trip. Repeated ACKs reveal one lost segment. What does the window become?",
+      "options": [
+        "1, then it doubles every round trip",
+        "19, then it grows by one per round trip",
+        "10, then it doubles every round trip",
+        "10, then it grows by one per round trip"
+      ],
+      "answer": 3,
+      "explanation": "A loss found through repeated ACKs means that data is still getting through, but too much was sent. The sender halves the window, sets the threshold there and goes back to adding one per round trip. This is additive increase, multiplicative decrease (AIMD).",
+      "wrongNotes": [
+        "That is the reaction to a timeout, which is a worse sign than a single loss.",
+        "The increase is by one, but the decrease is a multiplication: the window is halved.",
+        "Halving is right, but the threshold is also set there, so growth is now the careful kind.",
+        ""
+      ],
+      "takeaway": "AIMD: climb one step at a time, fall by half."
+    },
+    {
+      "id": "cs.tcp-congestion-control.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why is it called \"slow start\" if the window doubles every round trip?",
+      "options": [
+        "It grows more slowly than congestion avoidance does",
+        "It is used only on connections with a slow link",
+        "It begins from a very small window",
+        "It waits for a loss before it begins to grow"
+      ],
+      "answer": 2,
+      "explanation": "The sender knows nothing about the network, so it starts with about one segment. Each ACK adds one more, which doubles the window every round trip. \"Slow\" describes only the starting point, not the growth.",
+      "wrongNotes": [
+        "The reverse is true: doubling is much faster than adding one per round trip.",
+        "Every connection uses it, since the sender does not know the link's speed.",
+        "",
+        "It grows from the first ACK; a loss is what makes it shrink."
+      ],
+      "takeaway": "Slow start starts low, not slowly: 1, 2, 4, 8."
+    },
+    {
+      "id": "cs.tcp-congestion-control.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A receiver advertises room for 50 segments, but the sender's congestion window is 12. How much may the sender have unacknowledged, and why?",
+      "options": [
+        "50, as the receiver has the final say",
+        "12, as the smaller limit always applies",
+        "62, as the two limits are added together",
+        "31, as the sender uses the average of the two"
+      ],
+      "answer": 1,
+      "explanation": "The two windows protect different things. The advertised window protects the receiver's buffer, and the congestion window protects the network in between. To respect both, the sender obeys the smaller one.",
+      "wrongNotes": [
+        "The receiver knows only its own buffer, not whether the network can carry that much.",
+        "",
+        "They are separate limits that must both be respected, not two allowances.",
+        "An average would break the smaller limit and overload the network."
+      ],
+      "takeaway": "Two speed limits on one road: obey the lower."
+    },
+    {
+      "id": "cs.tcp-congestion-control.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A sender's retransmission timer runs out. Why does it react more strongly than to a loss shown by repeated ACKs?",
+      "options": [
+        "A timeout suggests that nothing is getting through",
+        "A timeout proves that the receiver has shut down",
+        "A timeout means the receiver's buffer has become full",
+        "A timeout means many segments arrived out of order"
+      ],
+      "answer": 0,
+      "explanation": "Repeated ACKs show that later segments are still arriving, so the network is working. With a timeout there is not even that feedback. The sender drops its window to one and runs slow start again, up to a halved threshold.",
+      "wrongNotes": [
+        "",
+        "The sender cannot know that; it only sees that no ACK arrived in time.",
+        "A full buffer is reported with a zero window, which is flow control.",
+        "Later segments that arrive cause repeated ACKs, which is the milder sign."
+      ],
+      "takeaway": "Repeated ACKs: slow down. Silence: start over."
+    }
+  ]
+}

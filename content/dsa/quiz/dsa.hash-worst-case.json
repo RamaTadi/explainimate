@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.hash-worst-case",
+  "questions": [
+    {
+      "id": "dsa.hash-worst-case.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A chained hash table has 8 buckets and uses `key % 8`. You insert 8, 16, 24, 32, 40 in that order, each added to the end of its chain. How many keys does looking up 40 compare?",
+      "options": [
+        "1",
+        "8",
+        "5",
+        "3"
+      ],
+      "answer": 2,
+      "explanation": "All five keys are multiples of 8, so `key % 8` is 0 for each and they form one chain in bucket 0. The lookup compares 8, 16, 24, 32 and finally 40. The table has become a plain list, which is the O(n) worst case.",
+      "wrongNotes": [
+        "That is the usual case when keys spread out, but these keys all share one bucket.",
+        "The lookup visits one bucket only; the seven empty ones are never touched.",
+        "",
+        "Halving would need a sorted structure; a chain is checked one entry at a time."
+      ],
+      "takeaway": "A hash map with one crowded bucket is just a list in disguise."
+    },
+    {
+      "id": "dsa.hash-worst-case.mcq2",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "Why do we say a hash map lookup is O(1) 'on average' instead of just O(1)?",
+      "options": [
+        "It relies on keys being spread across the buckets",
+        "Computing the hash takes longer in bigger maps",
+        "Half of all lookups have to scan the whole map",
+        "The map gets slower each time it is resized"
+      ],
+      "answer": 0,
+      "explanation": "A lookup jumps to one bucket and then compares the key with each entry there. If the hash spreads keys evenly, that bucket holds only a few. If many keys land together, the comparisons pile up, up to O(n).",
+      "wrongNotes": [
+        "",
+        "Hashing depends on the key itself, not on how many entries the map holds.",
+        "With a decent hash, long scans are rare, not half of the cases.",
+        "Resizing makes later lookups faster by keeping the buckets short."
+      ],
+      "takeaway": "O(1) is a promise with a condition: the keys must spread out."
+    },
+    {
+      "id": "dsa.hash-worst-case.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "An attacker sends a web server thousands of keys chosen to land in one bucket. Which defence targets this directly?",
+      "options": [
+        "A second copy of the map to share the lookups",
+        "Sorting the keys before they are inserted",
+        "Storing the values outside the hash map",
+        "A random hash seed chosen when the program starts"
+      ],
+      "answer": 3,
+      "explanation": "The attack works only if the attacker can work out which keys will collide. A random seed changes how hashes are computed on each program start, so the colliding keys cannot be predicted. Python does this for strings.",
+      "wrongNotes": [
+        "Both copies would have the same crowded bucket, so each lookup stays slow.",
+        "Order of insertion does not matter; the same keys still hash to the same bucket.",
+        "Time is lost comparing keys in one long chain, not handling the values.",
+        ""
+      ],
+      "takeaway": "Attackers can't aim at a bucket when the map reshuffles its addresses at every start."
+    }
+  ]
+}

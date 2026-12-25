@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.cross-shard-queries",
+  "questions": [
+    {
+      "id": "sd.cross-shard-queries.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "An `orders` table is sharded by `user_id` over 8 shards. The app runs this query:\n```sql\nSELECT * FROM orders WHERE product = 'lamp';\n```\nHow many shards must do work?",
+      "options": [
+        "One, because the router looks up which shard has lamps",
+        "Only the shards that have lamp orders in them",
+        "All 8, because any shard may hold lamp orders",
+        "None, because a sharded table rejects such queries"
+      ],
+      "answer": 2,
+      "explanation": "The router can only compute a shard from the shard key, and this query never mentions `user_id`. Lamp orders could sit anywhere, so the router copies the query to every shard and merges the replies. This is called scatter and gather.",
+      "wrongNotes": [
+        "The router maps `user_id` values to shards; it knows nothing about where a given product's rows are.",
+        "The router can't know which shards those are without asking, so even shards with no match must run the query.",
+        "",
+        "The query is allowed and gives a correct answer; it is just expensive."
+      ],
+      "takeaway": "No shard key in the filter means knocking on every door."
+    },
+    {
+      "id": "sd.cross-shard-queries.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A scatter-gather query goes to 4 shards. Three reply in 20 ms and one replies in 140 ms. Ignoring merge time, how long does the user wait?",
+      "options": [
+        "About 140 ms",
+        "About 20 ms",
+        "About 50 ms",
+        "About 200 ms"
+      ],
+      "answer": 0,
+      "explanation": "The shards work at the same time, so their times are not added up. But the merged answer isn't complete until the last partial result arrives. The slowest shard therefore sets the time for the whole query.",
+      "wrongNotes": [
+        "",
+        "This takes the typical shard, but the router can't finish while one shard's rows are still missing.",
+        "Averaging feels natural, but the user waits for the last reply, not for the average one.",
+        "Adding the times assumes shards are asked one after another, when they are asked in parallel."
+      ],
+      "takeaway": "A scatter-gather query is only as fast as its slowest shard."
+    },
+    {
+      "id": "sd.cross-shard-queries.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An app often joins `users` with their `orders`, and both tables are sharded. Which design keeps that join on one shard?",
+      "options": [
+        "Shard `users` by city and `orders` by product",
+        "Shard both tables by their own random row id",
+        "Add more shards so that each one is smaller",
+        "Shard both tables by the same `user_id`"
+      ],
+      "answer": 3,
+      "explanation": "If both tables use `user_id` as the shard key, a user's row and all their orders land on the same machine. The join then reads only local rows. Placing related rows together like this is called co-locating them.",
+      "wrongNotes": [
+        "Each table gets a sensible-looking key, but a user and their orders then usually sit on different machines.",
+        "Random ids spread load evenly, but they scatter one user's orders across many shards.",
+        "Smaller shards don't bring related rows together; they give the join more places to look.",
+        ""
+      ],
+      "takeaway": "Rows that are joined together should live together."
+    },
+    {
+      "id": "sd.cross-shard-queries.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A small `products` table rarely changes, but almost every shard's queries join with it. What is the best way to make those joins cheap?",
+      "options": [
+        "Shard `products` by its own `product_id`",
+        "Keep a full copy of `products` on every shard",
+        "Put `products` on a single dedicated shard",
+        "Send all of these joins to an analytics store"
+      ],
+      "answer": 1,
+      "explanation": "With a copy on each shard, every join with `products` is local and needs no network hop. The cost is updating all the copies on a change. That cost is small here because the table is small and rarely changes.",
+      "wrongNotes": [
+        "That spreads the products out, so most joins would have to fetch product rows from another machine.",
+        "",
+        "Every other shard would then cross the network for each join, and that one shard would become busy.",
+        "A separate store suits rare reports, but these are frequent live queries."
+      ],
+      "takeaway": "Small and rarely changing? Copy it everywhere and join at home."
+    }
+  ]
+}

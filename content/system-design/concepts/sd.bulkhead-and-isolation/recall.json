@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "bulkheads",
+      "prompt": "A slow recommendation service ends up making your payment endpoint fail too. Explain why, how bulkheads prevent it, and compare thread-pool and semaphore bulkheads.",
+      "answer": "If all outgoing calls share one pool of worker threads (or connections), a slow dependency makes every request that calls it hold a thread for a long time; as such requests keep arriving they take every thread, and payment requests find none free, so one slow optional dependency takes down everything. A bulkhead, named after a ship's watertight compartments, gives each dependency a bounded share: for example 4 threads for payments, 4 for search, 4 for recommendations. A slow recommender can fill only its own compartment; extra recommender requests are refused immediately with a fallback, while payments and search keep their capacity. Thread-pool bulkhead: each dependency's calls run on its own pool of threads, so the caller can stop waiting at any time, at the cost of more threads. Semaphore bulkhead: a counter of slots limits concurrent calls to a dependency (acquire before, release after, refuse when none are free); it is very cheap but runs on the caller's thread, so it still needs a timeout. The same idea applies to connection pools, per-service servers and queues, and dedicated clusters for big customers. The trade-off is idle reserved capacity, so size compartments from expected load, and combine bulkheads with timeouts and circuit breakers."
+    }
+  ]
+}

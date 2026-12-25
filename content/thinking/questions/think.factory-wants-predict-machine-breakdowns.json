@@ -1,0 +1,46 @@
+{
+  "id": "think.factory-wants-predict-machine-breakdowns",
+  "title": "Predicting rare machine breakdowns from sensors",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 4,
+  "tags": [
+    "rare-events",
+    "time-series",
+    "maintenance"
+  ],
+  "type": "case",
+  "prompt": "A factory wants to predict machine breakdowns from sensor readings, but **breakdowns happen only a few times a year**. How would you approach it?",
+  "modelAnswer": "**With so few failures, a standard classifier will not learn well, so combine domain knowledge, spotting unusual behaviour, and simple rules, and work closely with the maintenance team.**\n\nSteps:\n\n1. **Clarify the goal:** how much warning is useful (hours or days), and what a false alarm costs compared with a missed failure.\n2. **Gather what exists:** sensor history, maintenance logs, repair notes. Even the few failures can be studied to see what changed before them (rising vibration or temperature).\n3. **Use what is plentiful: normal operation.** Learn what 'normal' looks like and flag drift away from it (anomaly detection). This needs no failure labels.\n4. **Add expert rules.** Engineers know warning signs; turn them into thresholds.\n5. **Evaluate carefully.** Plain accuracy is useless when 99.9% of time is normal. Look at how many failures were caught with enough notice and how many false alarms per month. Test on later time periods, not shuffled rows.\n6. **Use more machines:** similar machines can pool data.\n7. **Start as an assistant:** alerts go to a technician who decides.\n\nCaveats: failures after repairs or part changes differ, sensors fail themselves, and too many false alarms make staff ignore the system.",
+  "interviewerIsTesting": "Whether you handle rare events realistically: right metrics, time-based testing, and combining expert knowledge with data.",
+  "weakAnswers": [
+    {
+      "answer": "\"Train a deep network on all the sensor data.\"",
+      "whyWrong": "A few failure examples cannot support a complex model, and it would likely memorise them."
+    },
+    {
+      "answer": "\"Accuracy is 99.9%, so it works.\"",
+      "whyWrong": "Predicting 'no breakdown' always gets that score while catching nothing."
+    },
+    {
+      "answer": "\"Randomly split the data into train and test.\"",
+      "whyWrong": "Time-ordered data must be tested on later periods, or you leak the future into training."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What is anomaly detection?",
+      "a": "Finding readings that look unlike the normal pattern, without needing examples of every failure type."
+    },
+    {
+      "q": "How do you balance false alarms and misses?",
+      "a": "Estimate the cost of each, such as a day of lost production versus an unneeded inspection, and set the alert threshold accordingly."
+    },
+    {
+      "q": "How could you get more failure examples?",
+      "a": "Combine data from similar machines, use maintenance records, or use controlled tests where safe."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

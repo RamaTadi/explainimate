@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "mod-n-vs-ring",
+      "prompt": "What breaks when you add a server to a system that places keys with hash(key) % N? Explain how consistent hashing fixes it and what virtual nodes add.",
+      "answer": "With hash(key) % N, N is part of the formula, so going from 4 to 5 servers changes the remainder for most hash values: roughly 4 out of 5 keys move to a different server, which means copying almost all the data at once, and in a cache most lookups suddenly miss. Consistent hashing places both servers and keys on a ring of hash values (for example 0 to 99, wrapping around). Each server is hashed to a position, each key to a position, and a key belongs to the next server clockwise, so each server owns the slice of ring just before it. Adding a server E between B and C takes over only the keys in the slice from B to E; every other key keeps its server. On average only about 1/N of the keys move when one server joins or leaves. With a few points per server the slices have very different sizes, so load is uneven, and a leaving server dumps all its keys on one neighbour. Virtual nodes fix this by placing each server at many points on the ring: each server owns many small slices that average out to an even share, a new server takes small slices from all others, a removed server's load spreads over all others, and a bigger server can be given more points. It is used by distributed caches and leaderless databases to decide which nodes hold each key."
+    }
+  ]
+}

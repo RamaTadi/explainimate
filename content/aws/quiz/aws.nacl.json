@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.nacl",
+  "questions": [
+    {
+      "id": "aws.nacl.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "What does it mean that a network ACL is stateless while a security group is stateful?",
+      "options": [
+        "A NACL checks replies against its rules; a security group lets them back",
+        "A NACL loses its rules on a restart; a security group saves its own rules",
+        "A NACL works on one server only; a security group covers a whole subnet",
+        "A NACL allows all traffic at first; a security group blocks all replies"
+      ],
+      "answer": 0,
+      "explanation": "A security group remembers a connection it allowed, so the reply passes automatically. A NACL remembers nothing: a reply is just another packet, judged alone by the rules for its direction. So replies need their own rule.",
+      "wrongNotes": [
+        "",
+        "Stateless is about remembering connections, not about storing the rules.",
+        "This is reversed: a NACL covers a subnet and a security group covers a resource.",
+        "Replies are exactly what a security group lets through automatically."
+      ],
+      "takeaway": "A security group remembers your face; a NACL checks your ticket both ways."
+    },
+    {
+      "id": "aws.nacl.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A subnet's NACL allows inbound port 443 and outbound port 443 only. HTTPS requests arrive, but users never get a page. Why?",
+      "options": [
+        "Replies go out on port 80, which has not been opened in the rules",
+        "Inbound rules block the request until an outbound rule matches it",
+        "Replies go to the user's temporary port, which is not allowed out",
+        "The security group must repeat every rule that the NACL contains"
+      ],
+      "answer": 2,
+      "explanation": "The reply leaves from port 443 but is sent to the port the user's computer chose, such as 50000. The outbound rule covers only 443, so the reply hits the final deny. The fix is an outbound rule for the temporary (ephemeral) ports, 1024-65535.",
+      "wrongNotes": [
+        "HTTPS replies do not switch to port 80; they return to the port the user's side picked.",
+        "The request got in; the inbound and outbound rules are checked separately.",
+        "",
+        "Security groups let replies out by themselves; the drop happens at the NACL."
+      ],
+      "takeaway": "Replies go to the caller's port, not yours; let the ephemeral ports out."
+    },
+    {
+      "id": "aws.nacl.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A NACL has rule 100: deny traffic from `198.51.100.0/24`, and rule 200: allow all traffic. A packet comes from `198.51.100.7`. What happens?",
+      "options": [
+        "It is allowed, as the highest numbered rule wins",
+        "It is denied, as the lowest matching rule decides",
+        "It is allowed, as an allow always beats a deny",
+        "It is denied, as NACLs can only contain deny rules"
+      ],
+      "answer": 1,
+      "explanation": "Rules are checked from the lowest number up, and the first match decides. Rule 100 matches, so the packet is denied and rule 200 is never read. This is how a NACL blocks a bad address range for a whole subnet.",
+      "wrongNotes": [
+        "Rules are checked from the lowest number up, and checking stops at the first match.",
+        "",
+        "Neither type wins by itself in a NACL; the order of the numbers decides.",
+        "NACLs have both kinds; security groups are the ones limited to allow rules."
+      ],
+      "takeaway": "Lowest number first, first match wins, then stop reading."
+    }
+  ]
+}

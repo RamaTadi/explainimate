@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "star-schema",
+      "prompt": "Describe a star schema for the shop's sales. What sits in the centre, what sits around it, how are the dimension tables shaped, and why does this layout make analytical queries simple and fast? What does it cost?",
+      "answer": "A star schema has one fact table in the centre, here fact_sales with one row per item sold, holding measures (quantity, amount) and foreign keys. Around it are dimension tables (dim_date, dim_customer, dim_product, ...), each joined directly to the fact by its key, so the diagram looks like a star. Each dimension is a single wide, denormalized table: dim_product holds name, category and department together, so 'Drinks' and 'Grocery' repeat for every drink product instead of living in separate category and department tables. The benefit is that any question needs only one join per dimension, all one hop from the fact: revenue by department is fact_sales JOIN dim_product GROUP BY department; revenue by month and city joins dim_date and dim_customer, each directly. Queries are short, easy for analysts and reporting tools to write, and fast because there are few joins and the big fact table joins to small tables. The cost is redundancy in the dimensions (repeated text, more storage, a renamed category touches many rows), which is acceptable because dimensions are small and change rarely, and the data is loaded by a pipeline rather than edited by users."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.queue",
+  "questions": [
+    {
+      "id": "dsa.queue.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What does this print?\n```python\nfrom collections import deque\nq = deque()\nfor x in [\"A\", \"B\", \"C\"]:\n    q.append(x)\nq.popleft()\nprint(q[0])\n```",
+      "options": [
+        "`A`",
+        "`C`",
+        "`B`",
+        "An error"
+      ],
+      "answer": 2,
+      "explanation": "Items join at the back, so the queue is A, B, C from front to back. `popleft` removes the oldest item, A. The new front is B, and `q[0]` looks at it without removing it.",
+      "wrongNotes": [
+        "`popleft` already removed `A` from the front before the print.",
+        "`C` is at the back; it would be next only in a stack.",
+        "",
+        "The deque still holds two items, so reading `q[0]` is fine."
+      ],
+      "takeaway": "In at the back, out at the front: the oldest always leaves first."
+    },
+    {
+      "id": "dsa.queue.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A service uses a Python list as a queue with `append` and `pop(0)`. It slows down badly when the queue gets long. Why?",
+      "options": [
+        "`pop(0)` shifts every remaining item one slot left",
+        "`append` has to walk to the end of the list each time",
+        "`pop(0)` searches the whole list for the oldest item",
+        "`append` copies the full list on every single call"
+      ],
+      "answer": 0,
+      "explanation": "A list stores its items side by side. Removing the first leaves a gap, so all the others move one slot, which is O(n) per dequeue. `deque.popleft()` removes from the front in O(1).",
+      "wrongNotes": [
+        "",
+        "A list knows where its end is, so `append` does not walk and is O(1) on average.",
+        "The oldest item is known to be at index 0; the cost comes from closing the gap.",
+        "The array grows only occasionally, so appends are O(1) on average."
+      ],
+      "takeaway": "Taking from the front of a list makes everyone behind shuffle forward; use a `deque`."
+    },
+    {
+      "id": "dsa.queue.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You build a queue from a linked list and want both enqueue and dequeue to be O(1). What do you need to keep?",
+      "options": [
+        "One pointer to the front node only, as in any linked list",
+        "One pointer to the back node and a count of the nodes",
+        "One pointer to every node, stored in a separate array",
+        "One pointer to the front node and one to the back node"
+      ],
+      "answer": 3,
+      "explanation": "Enqueue happens at the back and dequeue at the front. With a pointer to each end, you relink one node and nothing else moves. So both operations cost the same however long the queue is.",
+      "wrongNotes": [
+        "Enqueue would have to walk the whole list to find the back, which is O(n).",
+        "The links go from front to back, so you could not reach the front to dequeue.",
+        "That is extra memory for no gain, since only the two ends are ever used.",
+        ""
+      ],
+      "takeaway": "A queue works at two ends, so keep a hand on both: `head` and `tail`."
+    },
+    {
+      "id": "dsa.queue.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A queue uses a fixed array of 5 slots. After several enqueues and dequeues, the back is at the last slot while the first two slots are free. How does a circular array add the next item in O(1)?",
+      "options": [
+        "It shifts all items left to make room at the end",
+        "It wraps the back position around to the first slot",
+        "It copies everything into a new and larger array",
+        "It replaces the item at the front with the new one"
+      ],
+      "answer": 1,
+      "explanation": "In a circular array the positions wrap: after the last slot comes the first one. The slots freed by earlier dequeues get reused. Only the back position changes, so no item moves and the cost is O(1).",
+      "wrongNotes": [
+        "Shifting works but costs O(n), which is exactly what the circular design avoids.",
+        "",
+        "There are free slots already, so growing the array is wasteful.",
+        "The front holds the oldest waiting item, which would be lost."
+      ],
+      "takeaway": "Don't move the items; move the front and back markers around the circle."
+    }
+  ]
+}

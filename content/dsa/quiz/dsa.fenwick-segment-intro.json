@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.fenwick-segment-intro",
+  "questions": [
+    {
+      "id": "dsa.fenwick-segment-intro.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "You built prefix sums for an array, and then one item near the start changes. Why is this a problem?",
+      "options": [
+        "Only the last prefix entry is wrong, but it is hard to find",
+        "The array must be sorted again before the sums can be used",
+        "Every prefix entry after that item includes it and must be rewritten",
+        "Range sums now have to loop over the range, item by item"
+      ],
+      "answer": 2,
+      "explanation": "Each prefix entry is the sum of everything before it, so a change near the start appears in almost all of them. Repairing them costs O(n) per update. Prefix sums are excellent, but only while the array stays the same.",
+      "wrongNotes": [
+        "The last entry is easy to find; the trouble is that many others are wrong as well.",
+        "Prefix sums do not need sorted data; they only follow the array's order.",
+        "",
+        "That is the cost with a plain array; here the cost is in repairing the prefix entries."
+      ],
+      "takeaway": "Prefix sums are written in ink: great to read, painful to edit."
+    },
+    {
+      "id": "dsa.fenwick-segment-intro.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "An array gets thousands of single-item updates mixed with thousands of range-sum questions. Which structure fits best?",
+      "options": [
+        "Prefix sums, with O(1) for each range sum",
+        "A plain array, with O(1) for each update",
+        "A sorted copy, with O(log n) for each lookup",
+        "A tree of block sums, with O(log n) for both"
+      ],
+      "answer": 3,
+      "explanation": "With mixed work, the slow side of a plain array or of prefix sums is hit thousands of times. A tree of block sums fixes only the blocks holding the changed item and answers a range from a few whole blocks. Both take about log n steps.",
+      "wrongNotes": [
+        "The questions are fast, but each update costs O(n), which adds up.",
+        "The updates are fast, but each range sum loops over the range, O(n).",
+        "Sorting loses the positions, so it cannot give the sum of a range of indices.",
+        ""
+      ],
+      "takeaway": "Mixed reads and writes: accept a small cost on both, not a huge one on either."
+    },
+    {
+      "id": "dsa.fenwick-segment-intro.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A tree stores the sums of blocks of an 8-item array: single items, pairs, fours, and the whole. Which stored blocks give the sum of indices 0 to 5 with the fewest additions?",
+      "options": [
+        "`[0..1]`, `[2..3]` and `[4..5]`",
+        "`[0..3]` and `[4..5]`",
+        "`[0..7]` minus nothing else",
+        "`[0..3]` and `[4..7]`"
+      ],
+      "answer": 1,
+      "explanation": "Use the biggest blocks that fit completely inside the range. `[0..3]` covers four items and `[4..5]` covers the other two. Using a few whole blocks is why a query costs only O(log n).",
+      "wrongNotes": [
+        "This is correct but wasteful: the first two pairs are already joined in one block of four.",
+        "",
+        "The whole-array block also includes items 6 and 7, which are not wanted.",
+        "The second block goes too far and adds items 6 and 7."
+      ],
+      "takeaway": "Cover the range with the biggest tiles that fit."
+    },
+    {
+      "id": "dsa.fenwick-segment-intro.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "In a tree of block sums over an array, one item changes. Why does the update take only O(log n) steps?",
+      "options": [
+        "Only one block per level of the tree contains that item",
+        "Only the block at the top needs fixing, as it holds the total",
+        "The tree fixes the blocks later, when they are next queried",
+        "The changed item is found by binary search in sorted data"
+      ],
+      "answer": 0,
+      "explanation": "On each level the blocks do not overlap, so the item belongs to exactly one of them. A tree over n items has about log n levels, because the block size doubles at each level. So about log n sums need correcting.",
+      "wrongNotes": [
+        "",
+        "The total does change, but so does every smaller block that contains the item.",
+        "Nothing is postponed; the affected blocks are corrected right away, and there are few of them.",
+        "The array is not sorted, and its position is already known."
+      ],
+      "takeaway": "One block per level, log n levels: that's the whole repair bill."
+    }
+  ]
+}

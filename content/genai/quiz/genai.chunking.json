@@ -1,0 +1,89 @@
+{
+  "conceptId": "genai.chunking",
+  "questions": [
+    {
+      "id": "genai.chunking.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a RAG system, why are documents split into chunks before embedding?",
+      "options": [
+        "One vector can hold only a few words before it returns an error",
+        "One vector for a long document blurs all of its topics together",
+        "Splitting lets the model learn each document during training",
+        "Splitting removes the need to search, as chunks fit in the prompt"
+      ],
+      "answer": 1,
+      "explanation": "An embedding squeezes a text into one list of numbers. A whole handbook in one vector is an average of everything, so it matches no question strongly. Small passages match sharply, fit in the prompt and can be cited.",
+      "wrongNotes": [
+        "An embedding can be made from a long text; the trouble is that it no longer matches anything well.",
+        "",
+        "RAG looks text up at question time; chunking does not train the model.",
+        "Search is still needed to pick the few relevant chunks out of many."
+      ],
+      "takeaway": "One vector, one idea."
+    },
+    {
+      "id": "genai.chunking.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A chunk covers vacation, pensions and laptops. Questions about vacation rank it below weaker passages. What is the cause?",
+      "options": [
+        "Its text has no vacation facts, so there is nothing to be found",
+        "Its vector is longer than the others, so it cannot be compared",
+        "Its text is too short, so it lacks the context to be understood",
+        "Its single vector averages three topics, so the match is diluted"
+      ],
+      "answer": 3,
+      "explanation": "One chunk gets one vector, however many topics it holds. Mixing three topics pulls the vector to a point between them, away from any one question. Splitting it by topic lets the vacation part match well.",
+      "wrongNotes": [
+        "The facts are there; they are hidden because the vector also represents other topics.",
+        "One model gives every chunk a vector with the same number of values, whatever the text length.",
+        "Too little context is the problem of tiny chunks; this one holds too much.",
+        ""
+      ],
+      "takeaway": "Too many topics in a chunk, and it stands for none of them."
+    },
+    {
+      "id": "genai.chunking.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You must pick a chunk size for a new set of company documents. What is the most reliable method?",
+      "options": [
+        "Try several sizes on real questions and count how often the right chunk is found",
+        "Use the largest size that fits in the prompt, so that no context can be lost",
+        "Use one sentence per chunk, so that every match is as precise as it can be",
+        "Copy the size from a popular tutorial, as one best size works for all data"
+      ],
+      "answer": 0,
+      "explanation": "A paragraph is a good starting point, but the best size depends on your data. Real questions with known answer passages let you measure retrieval directly. You then keep the size that finds the right chunk most often.",
+      "wrongNotes": [
+        "",
+        "Large chunks blend topics into one vector, which weakens the match and adds noise.",
+        "A lone sentence often loses the context that makes it findable and useful.",
+        "There is no universal best size; it depends on the documents and the questions."
+      ],
+      "takeaway": "Start near a paragraph, then let real questions decide."
+    },
+    {
+      "id": "genai.chunking.mcq4",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A document is cut every 6 words:\n\n```text\n1: New staff get 18 vacation days.\n2: Unused days carry over. Laptops are\n3: issued on day one.\n```\n\nWhich question will this split handle worst?",
+      "options": [
+        "\"How many vacation days do new staff get?\"",
+        "\"Do unused days carry over?\"",
+        "\"When are laptops issued?\"",
+        "\"Who gets 18 vacation days?\""
+      ],
+      "answer": 2,
+      "explanation": "The laptop sentence is cut in two. Chunk 2 mentions laptops but not when, and chunk 3 says \"issued on day one\" without saying what. Neither half matches well or answers the question, which is why chunkers prefer sentence boundaries.",
+      "wrongNotes": [
+        "Chunk 1 holds this full fact in one sentence, so it matches well.",
+        "Chunk 2 contains the whole sentence, even though a fragment follows it.",
+        "",
+        "Chunk 1 names both the group and the number, so the fact is complete."
+      ],
+      "takeaway": "A fact cut in half is a fact that nobody finds."
+    }
+  ]
+}

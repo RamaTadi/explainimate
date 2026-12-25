@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "auto-archive-logs",
+      "prompt": "Your app writes logs to S3 under logs/. How do you make them cheaper after a month, archive them after three months and delete them after a year, and what should you watch out for?",
+      "answer": "Add an S3 lifecycle rule on the bucket. Its filter selects objects with the prefix logs/ (a tag filter also works). Transition actions move each object to S3 Standard-IA when it is 30 days old and to Glacier Flexible Retrieval at 90 days, and an expiration action deletes it at 365 days. Age is counted per object from its own creation date, so a log written on day 20 moves to Standard-IA on day 50. S3 evaluates rules in the background, roughly once a day, so actions can lag the exact age slightly, and no code or scheduler is needed. Useful extra actions: expire noncurrent versions in a versioned bucket, and abort incomplete multipart uploads so abandoned parts stop costing money. Watch-outs: colder classes have minimum storage durations and per-GB retrieval fees, so only archive data that is truly rarely read; transitions have a per-object cost, so huge numbers of tiny objects may not be worth moving; and once data reaches the archive classes it needs a restore, taking minutes to hours, before it can be read."
+    }
+  ]
+}

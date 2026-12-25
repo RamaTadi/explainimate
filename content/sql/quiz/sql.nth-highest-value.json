@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.nth-highest-value",
+  "questions": [
+    {
+      "id": "sql.nth-highest-value.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Salaries are 6000, 5000, 5000, 4000, 3000. What does this return?\n`SELECT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 2;`",
+      "options": [
+        "4000",
+        "5000",
+        "3000",
+        "No rows"
+      ],
+      "answer": 1,
+      "explanation": "OFFSET skips rows, not values. After sorting, the rows are 6000, 5000, 5000, 4000, 3000, so skipping two lands on the second 5000. Adding `DISTINCT` first removes the repeat, and then the same OFFSET gives 4000.",
+      "wrongNotes": [
+        "This is the third different salary, but without DISTINCT the query counts rows, and the third row is the second 5000.",
+        "",
+        "OFFSET 2 skips two rows and keeps the third; it does not skip two different values and then one more.",
+        "There are five rows, so skipping two still leaves a third row to return."
+      ],
+      "takeaway": "OFFSET counts rows, so remove duplicates before you count places."
+    },
+    {
+      "id": "sql.nth-highest-value.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You need the 4th-highest different salary in each department. Which tool fits best?",
+      "options": [
+        "`ROW_NUMBER()` with `PARTITION BY dept`, then keep number 4",
+        "`MAX(salary)` below the `MAX(salary)`, grouped by `dept`",
+        "`ORDER BY salary DESC LIMIT 1 OFFSET 3` over all rows",
+        "`DENSE_RANK()` with `PARTITION BY dept`, then keep rank 4"
+      ],
+      "answer": 3,
+      "explanation": "DENSE_RANK gives tied salaries the same number and leaves no gaps, so the 4th different value always has rank 4. `PARTITION BY dept` restarts the ranking in each department.",
+      "wrongNotes": [
+        "ROW_NUMBER gives tied salaries different numbers, so number 4 may be a repeat of a higher salary.",
+        "This gives only the second highest; every further place needs another level of nesting.",
+        "This takes one row from the whole company and does not restart for each department.",
+        ""
+      ],
+      "takeaway": "Nth highest means Nth different value, and DENSE_RANK counts different values."
+    },
+    {
+      "id": "sql.nth-highest-value.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Every employee earns 5000, so there is no second-highest salary. How do these two answers differ?\nA: filter `DENSE_RANK() = 2`\nB: `SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees)`",
+      "options": [
+        "A returns no rows; B returns one row holding NULL",
+        "A returns one row holding NULL; B returns no rows",
+        "Both return no rows, as nothing matches",
+        "Both return one row with 5000, the only salary"
+      ],
+      "answer": 0,
+      "explanation": "In A, no row has rank 2, so the filter keeps nothing. In B, no salary is below 5000, but an aggregate over the whole input always returns one row, and the maximum of nothing is NULL.",
+      "wrongNotes": [
+        "",
+        "This is swapped: a filter with no match gives no rows, while a plain aggregate always gives a row.",
+        "It is natural to expect this, but `MAX` without GROUP BY returns a row even when nothing matched.",
+        "Neither treats a tie as second place: everyone has dense rank 1, and nothing is below 5000."
+      ],
+      "takeaway": "A filter with no match gives nothing; an aggregate with no input still hands you a NULL."
+    }
+  ]
+}

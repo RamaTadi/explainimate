@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.why-join",
+  "questions": [
+    {
+      "id": "sql.why-join.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why does a shop's database keep customer names in `customers` rather than in every order?",
+      "options": [
+        "So each query needs only one table and can finish sooner",
+        "So each customer can place no more than one order at a time",
+        "So each fact is stored once and can be changed in one place",
+        "So each order can be read by people who have no permission"
+      ],
+      "answer": 2,
+      "explanation": "If each order carried the name and city, one move would mean changing many copies. Missing a copy would leave the data contradicting itself. With one customer row, there is one place to change, and orders just point to it.",
+      "wrongNotes": [
+        "Splitting the data means some queries need two tables, which is the price of this design.",
+        "One customer can have many orders, all pointing to the same `customer_id`.",
+        "",
+        "The split is about avoiding repeated facts, not about who may read them."
+      ],
+      "takeaway": "Store each fact once, and it can't disagree with itself."
+    },
+    {
+      "id": "sql.why-join.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Asha has 2 orders. Her city is changed once, in her `customers` row. You then rerun a query that joins `orders` to `customers`. What does it show?",
+      "options": [
+        "The new city beside both of her orders",
+        "The old city beside both of her orders",
+        "The new city beside her latest order only",
+        "The old city until both orders are updated"
+      ],
+      "answer": 0,
+      "explanation": "Each order stores only the customer's id. When the join runs, it looks up the current customer row for each order. Both of Asha's orders match the same row, so both show the new city.",
+      "wrongNotes": [
+        "",
+        "A join builds its result fresh each time, from what the tables hold now.",
+        "Both orders point to the same customer row, so both get the same city.",
+        "Orders hold only `customer_id`, so there is no city in them to update."
+      ],
+      "takeaway": "A join looks things up fresh, so one change shows everywhere."
+    },
+    {
+      "id": "sql.why-join.mcq3",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "In `JOIN customers AS c ON o.customer_id = c.id`, what is the `ON` part for?",
+      "options": [
+        "It says which columns will be displayed in the result",
+        "It copies the customer's id into the `orders` table",
+        "It sorts the two tables so their rows are side by side",
+        "It says which rows from the two tables belong together"
+      ],
+      "answer": 3,
+      "explanation": "`ON` is the matching rule. For each order, the database finds the customer whose `id` equals the order's `customer_id`. Those two rows are then put side by side in the result.",
+      "wrongNotes": [
+        "The columns come from the `SELECT` list; `ON` only matches rows.",
+        "A join changes no stored data; the order already holds `customer_id`.",
+        "Rows are paired by matching values, not by their place in an order.",
+        ""
+      ],
+      "takeaway": "`ON` is the rule for who gets paired with whom."
+    },
+    {
+      "id": "sql.why-join.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A developer worries that running a join will create a big combined table that fills up the disk and goes out of date. What is the mistake?",
+      "options": [
+        "A join does store the table, but the database refreshes it daily",
+        "A join gives a temporary result and leaves the tables as they are",
+        "A join does store the table, but only until a customer row changes",
+        "A join moves the rows into one table, so no extra disk space is used"
+      ],
+      "answer": 1,
+      "explanation": "A join combines rows only for the result of that query. The stored tables do not change. Because the result is built from the current rows, it cannot become outdated between runs.",
+      "wrongNotes": [
+        "Nothing is stored for later; the result is worked out each time the query runs.",
+        "",
+        "No combined table is kept, so there is nothing to throw away on a change.",
+        "Rows are not moved; `orders` and `customers` remain separate tables."
+      ],
+      "takeaway": "A join is a meeting, not a marriage: the tables go home separate."
+    }
+  ]
+}

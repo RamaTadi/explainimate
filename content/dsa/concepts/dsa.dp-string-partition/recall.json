@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "word-break-dp",
+      "prompt": "Word break: given a string and a list of dictionary words, decide whether the string can be split into dictionary words. Explain the DP state, transition and cost.",
+      "answer": "Put the words in a hash set for O(1) membership checks. State: ok[i] = True if the first i letters, s[:i], can be split into dictionary words. Think of i as a cut position between letters. Base case: ok[0] = True, because the empty prefix needs no words. Transition: s[:i] can be split if the last word is s[j:i] for some earlier cut j where ok[j] is already True; so ok[i] = any(ok[j] and s[j:i] in words for j < i). Fill i from 1 to n, so every earlier cut is decided first; the answer is ok[n]. For 'catsanddog' with {cat, cats, and, sand, dog}: cuts 3 (cat) and 4 (cats) are reachable, then 7 (cat|sand or cats|and), then 10 (dog), so the answer is True. It tries about n^2 (j, i) pairs, each a substring check in the set; limiting j to the longest word length speeds it up. A naive recursion that retries the same suffix again and again is exponential; the table computes each cut once. Palindrome partitioning uses the same 'reachable cut' idea but first needs is_pal[i][j], filled from short ranges to long ones: s[i..j] is a palindrome if s[i] == s[j] and the inside s[i+1..j-1] is one."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.b-tree-vs-b-plus-tree",
+  "questions": [
+    {
+      "id": "cs.b-tree-vs-b-plus-tree.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the key difference between a B-tree and a B+ tree?",
+      "options": [
+        "A B+ tree allows only two children per node",
+        "A B+ tree keeps row data only in its leaves",
+        "A B+ tree does not keep its keys in sorted order",
+        "A B+ tree keeps row data only in its root"
+      ],
+      "answer": 1,
+      "explanation": "In a B-tree, every node can hold keys along with their data. In a B+ tree, inner nodes hold only separator keys that point the way, and all the data sits in the leaves. The leaves are also linked in key order.",
+      "wrongNotes": [
+        "That describes a binary tree; both B-trees and B+ trees have many children per node.",
+        "",
+        "Both keep keys sorted; without order neither could guide a search.",
+        "The root and other inner nodes hold only signpost keys, not rows."
+      ],
+      "takeaway": "B+ tree: signposts on top, all the goods on the ground floor."
+    },
+    {
+      "id": "cs.b-tree-vs-b-plus-tree.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A B+ tree index serves `WHERE id BETWEEN 10 AND 30`. How are the rows found?",
+      "options": [
+        "Descend once to 10, then follow the leaf links",
+        "Descend from the root once for every id in range",
+        "Climb up and down between inner nodes and leaves",
+        "Read every leaf from the start and filter ids"
+      ],
+      "answer": 0,
+      "explanation": "The search goes from the root to the leaf holding 10. Because the leaves are linked in key order, it then walks right until a key passes 30. No return to upper levels is needed.",
+      "wrongNotes": [
+        "",
+        "Repeated descents are unnecessary because neighbouring leaves are linked.",
+        "That is the B-tree's walk, whose range keys are spread over several levels.",
+        "The tree can jump straight to the leaf with 10, so earlier leaves are never read."
+      ],
+      "takeaway": "Go down once, then stroll along the leaves."
+    },
+    {
+      "id": "cs.b-tree-vs-b-plus-tree.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Someone redesigns a B+ tree so the inner nodes also store full rows. Node size stays one disk page. Why do lookups tend to get slower?",
+      "options": [
+        "Rows in inner nodes make the keys unsorted",
+        "More keys fit per page, so each read is longer",
+        "Fewer keys fit per page, so the tree gets taller",
+        "Leaves become larger than a single disk page"
+      ],
+      "answer": 2,
+      "explanation": "Each page has limited room, and rows crowd out keys. Fewer keys per node means fewer children, called lower fan-out, so more levels are needed. Each level costs roughly one disk read, so a taller tree is slower.",
+      "wrongNotes": [
+        "Keys can stay sorted with rows beside them; a B-tree does exactly that.",
+        "Rows take up space, so fewer keys fit, not more.",
+        "",
+        "The node size is fixed at one page, so leaves do not grow."
+      ],
+      "takeaway": "Slim signposts make a short tree, and a short tree means few disk reads."
+    },
+    {
+      "id": "cs.b-tree-vs-b-plus-tree.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A balanced binary search tree also finds a key quickly in memory. Why is it a poor choice for a large index on disk?",
+      "options": [
+        "It cannot hold keys in sorted order on a disk",
+        "It must be searched from the leaves to the root",
+        "It stores each key twice, which doubles its size",
+        "With two children per node, it needs many more reads"
+      ],
+      "answer": 3,
+      "explanation": "Each level can cost a separate disk read, and disk reads are slow. With two children per node, a million keys need about 20 levels. A B+ tree with hundreds of keys per page reaches the same key in about 3.",
+      "wrongNotes": [
+        "A binary search tree is sorted wherever it lives; order is not the issue.",
+        "Searches start at the root, just as in a B+ tree.",
+        "Nothing in a binary tree requires storing keys twice.",
+        ""
+      ],
+      "takeaway": "On disk, count levels: wide and short beats narrow and tall."
+    }
+  ]
+}

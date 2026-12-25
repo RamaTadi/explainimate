@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.file-descriptors",
+  "questions": [
+    {
+      "id": "cs.file-descriptors.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A fresh Python program's first action is `fd = os.open(\"notes.txt\", os.O_RDONLY)`. What is `fd` most likely to be?",
+      "options": [
+        "`0`",
+        "`1`",
+        "`3`",
+        "`2`"
+      ],
+      "answer": 2,
+      "explanation": "Every process starts with three descriptors open: 0 is stdin, 1 is stdout and 2 is stderr. `open` returns the lowest free number. With 0, 1 and 2 taken, that is 3.",
+      "wrongNotes": [
+        "Counting from zero seems natural, but 0 is already taken by standard input.",
+        "It is the first file you open, but 1 is already taken by standard output.",
+        "",
+        "This number is already in use too: it is standard error, open from the start."
+      ],
+      "takeaway": "0, 1 and 2 are taken at birth, so your first file is 3."
+    },
+    {
+      "id": "cs.file-descriptors.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A server runs fine for days, then every attempt to open a file or accept a socket fails with \"Too many open files\". What is the most likely cause?",
+      "options": [
+        "It opens files or sockets and never closes them",
+        "It opens one file that is too large for the disk",
+        "Its disk holds more files than the system allows",
+        "It reads the same descriptor too many times in a row"
+      ],
+      "answer": 0,
+      "explanation": "Each open file or socket takes a slot in the process's descriptor table, and the table has a limit. `close` gives the slot back. If the program forgets to close, descriptors leak slowly until none are left; in Python, `with open(...)` closes the file for you.",
+      "wrongNotes": [
+        "",
+        "The limit counts open descriptors, not bytes, so the size of a file does not matter.",
+        "The message is about what this process has open now, not about files stored on the disk.",
+        "Reading reuses one descriptor and does not use up new numbers."
+      ],
+      "takeaway": "Open without close is a slow leak that ends in \"Too many open files\"."
+    },
+    {
+      "id": "cs.file-descriptors.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You run `python app.py > out.txt`. The program prints one normal line and one error message to stderr. Where does each go?",
+      "options": [
+        "Both lines go to `out.txt`, in the order printed",
+        "Both lines go to the terminal, none to the file",
+        "Error to `out.txt`, normal line to the terminal",
+        "Normal line to `out.txt`, error to the terminal"
+      ],
+      "answer": 3,
+      "explanation": "`> out.txt` makes the shell point descriptor 1 (stdout) at the file. Descriptor 2 (stderr) is untouched, so it still points at the terminal. Keeping errors on their own stream stops them mixing with real output; `2> err.log` would redirect them too.",
+      "wrongNotes": [
+        "`>` redirects only descriptor 1; standard error is a separate stream, descriptor 2.",
+        "The shell pointed descriptor 1 at the file before the program started, so normal output goes there.",
+        "This swaps the streams: 1 is standard output and 2 is standard error.",
+        ""
+      ],
+      "takeaway": "`>` moves stream 1; errors travel on stream 2 until you move it too."
+    },
+    {
+      "id": "cs.file-descriptors.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "With `python app.py > out.txt`, the program's code never mentions `out.txt`, yet its prints land there. How?",
+      "options": [
+        "The shell collects the terminal text and copies it to the file",
+        "The shell pointed fd 1 at the file before the program started",
+        "Python notices the `>` sign and opens the file for `print`",
+        "The kernel gives the program fd 3 and sends all prints to it"
+      ],
+      "answer": 1,
+      "explanation": "A program writes to a number, and the kernel looks that number up in the process's table. The shell changes the table entry for 1 from the terminal to `out.txt` before starting the program. The program keeps writing to 1 and never knows the difference.",
+      "wrongNotes": [
+        "The text never reaches the terminal; the write goes straight to the file through fd 1.",
+        "",
+        "The shell handles `>` itself; the program is not told about it.",
+        "`print` still writes to fd 1; only what that number stands for has changed."
+      ],
+      "takeaway": "Programs write to numbers; redirection changes what the number points to."
+    }
+  ]
+}

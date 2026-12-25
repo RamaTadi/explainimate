@@ -1,0 +1,89 @@
+{
+  "conceptId": "de.etl-vs-elt",
+  "questions": [
+    {
+      "id": "de.etl-vs-elt.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the one real difference between ETL and ELT?",
+      "options": [
+        "Which sources can be read",
+        "Where the transform runs",
+        "Whether the data gets cleaned",
+        "How often the pipeline runs"
+      ],
+      "answer": 1,
+      "explanation": "Both do the same three jobs. ETL transforms on the pipeline's own machine before loading; ELT transforms inside the warehouse after loading. The choice depends on which place suits the work.",
+      "wrongNotes": [
+        "Both can extract from the same databases, files and APIs.",
+        "",
+        "Both clean the data; they just do it at different places.",
+        "Either can run hourly, nightly or at any other time."
+      ],
+      "takeaway": "Same three jobs, one question: where does the T happen?"
+    },
+    {
+      "id": "de.etl-vs-elt.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A pipeline must read thousands of scanned PDF invoices and store their totals in a cloud warehouse. Where should the PDF reading happen?",
+      "options": [
+        "In a SQL model inside the warehouse",
+        "In the dashboard that shows the totals",
+        "In a processing job before loading",
+        "In the warehouse, as ELT is the modern default"
+      ],
+      "answer": 2,
+      "explanation": "One reason to transform before loading is that the work is not shaped like SQL. Parsing documents needs code such as Python. The job loads the extracted totals, and SQL can take over from there.",
+      "wrongNotes": [
+        "SQL is made for tables, and pulling text out of a scanned page is not that kind of work.",
+        "A dashboard displays results and should not redo heavy parsing for each viewer.",
+        "",
+        "A default is only a starting point; it does not fit when the work isn't SQL."
+      ],
+      "takeaway": "If it isn't a job for SQL, do it before the warehouse."
+    },
+    {
+      "id": "de.etl-vs-elt.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "In which case is ELT the better choice?",
+      "options": [
+        "SQL transforms on a powerful cloud warehouse",
+        "Health details that few people may ever see",
+        "A small app database as the target",
+        "A huge raw stream that is mostly noise"
+      ],
+      "answer": 0,
+      "explanation": "ELT works well when the target has plenty of compute and the logic can be written in SQL. You keep the raw data and can re-run the transforms when rules change. The other cases each give a reason to transform first.",
+      "wrongNotes": [
+        "",
+        "These should be masked or removed before landing, which means transforming first.",
+        "It has no spare compute for big transforms, so the work should be done before loading.",
+        "Filtering it before loading saves storing a lot of useless data."
+      ],
+      "takeaway": "Strong warehouse plus SQL work: load first, transform there."
+    },
+    {
+      "id": "de.etl-vs-elt.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A pipeline masks card numbers, loads the rows, then builds all its business tables with SQL in the warehouse. A colleague says, \"That's a mistake, ELT must load data untouched.\" What is the best reply?",
+      "options": [
+        "True, so the masking should move after the load",
+        "True, so the SQL should move before the load",
+        "The pipeline is pure ETL, as masking comes first",
+        "A light transform before loading is normal in ELT"
+      ],
+      "answer": 3,
+      "explanation": "Most real pipelines mix both. A small step on the way in protects sensitive fields and fixes types, and the heavy logic runs in the warehouse. The useful question is where each piece of work belongs.",
+      "wrongNotes": [
+        "Then readable card numbers would land in the warehouse, which is too late to protect them.",
+        "That gives up re-runnable transforms on a strong warehouse to satisfy a definition.",
+        "The business logic, which is the bulk of the work, runs after loading, so it is still called ELT.",
+        ""
+      ],
+      "takeaway": "Small T before the load, big T after it: most teams do both."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.aliasing",
+  "questions": [
+    {
+      "id": "py.aliasing.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What does this print?\n```python\na = [1, 2]\nb = a\nb.append(3)\nprint(a)\n```",
+      "options": [
+        "`[1, 2]`",
+        "`[3]`",
+        "`[1, 2, 3]`",
+        "An error, because `b` is not a list"
+      ],
+      "answer": 2,
+      "explanation": "Assignment never copies. `b = a` attaches the name `b` to the list that `a` already refers to, so there is only one list. Appending through `b` changes that one list, and `a` shows the change.",
+      "wrongNotes": [
+        "This assumes `b = a` makes a copy, but assignment only gives the same list a second name.",
+        "`append` adds to the end of the existing list; it does not start a new one.",
+        "",
+        "`b` refers to the very same list object as `a`, so every list method works on it."
+      ],
+      "takeaway": "`b = a` is a second name tag on the same box, not a second box."
+    },
+    {
+      "id": "py.aliasing.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You have `scores = [70, 85]` and want `backup` to stay unchanged when you later append to `scores`. Which line does that?",
+      "options": [
+        "`backup = scores[:]`",
+        "`backup = scores`",
+        "`backup = [scores][0]`",
+        "`scores = backup = scores`"
+      ],
+      "answer": 0,
+      "explanation": "The full slice `scores[:]` builds a new list holding the same items, just like `scores.copy()` or `list(scores)`. Now each name has its own list, so appending to one leaves the other alone. The other lines only pass the same list object around.",
+      "wrongNotes": [
+        "",
+        "This looks like saving a copy, but it only adds another name for the same list, so later appends show up in both.",
+        "Putting the list inside another list and taking it out again returns the same list object, not a copy.",
+        "Chaining names adds more aliases; no new list is built anywhere in this line."
+      ],
+      "takeaway": "To get an independent list, ask for a new one: `.copy()`, `list(x)` or `x[:]`."
+    },
+    {
+      "id": "py.aliasing.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Which situation can cause a surprise where changing data through one name also changes what another name shows?",
+      "options": [
+        "Two names refer to the same string",
+        "Two names refer to equal but separate lists",
+        "Two names refer to the same number",
+        "Two names refer to the same dict"
+      ],
+      "answer": 3,
+      "explanation": "The surprise needs two things at once: one shared object, and an object that can be changed. A dict is mutable, so a change made through one name is visible through the other. Strings and numbers can't be changed, and two separate lists are not shared.",
+      "wrongNotes": [
+        "Strings cannot be changed, so sharing one is always safe; an operation on it produces a new string.",
+        "Equal contents do not matter: separate lists are separate objects, so a change to one stays there.",
+        "Numbers cannot be modified, so no change can ever travel through a shared number.",
+        ""
+      ],
+      "takeaway": "Aliasing bites only when the object is both shared and mutable. Check sharing with `a is b`."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.lambda-in-vpc",
+  "questions": [
+    {
+      "id": "aws.lambda-in-vpc.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "You attach a Lambda function to private subnets so it can reach a database. Now its calls to an outside API time out. Why?",
+      "options": [
+        "Its execution role lost the permission to use the internet",
+        "Its database connection uses up all of its bandwidth",
+        "Its code must be redeployed to the outside API's region",
+        "Its network interfaces have no public IP and no way out"
+      ],
+      "answer": 3,
+      "explanation": "Attaching to a VPC sends the function's traffic through network interfaces in your subnets. These never get a public IP, and a private subnet has no route to the internet. So outside calls hang until they time out.",
+      "wrongNotes": [
+        "Internet access is decided by routes and addresses, not by an IAM permission.",
+        "The calls do not run slowly; they have no path at all.",
+        "Location is not the issue; the function cannot reach the internet from the subnet.",
+        ""
+      ],
+      "takeaway": "Joining your VPC gives Lambda your database and takes away its internet."
+    },
+    {
+      "id": "aws.lambda-in-vpc.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A Lambda function in a VPC needs both a private database and an external API. Which setup works?",
+      "options": [
+        "Public subnets with a route to the internet gateway",
+        "Private subnets with a route to a NAT gateway",
+        "No VPC settings, with the database kept private",
+        "Private subnets with no route beyond the VPC"
+      ],
+      "answer": 1,
+      "explanation": "The NAT gateway sits in a public subnet and has its own public IP. It sends the function's traffic out and passes replies back. The function stays inside the VPC, so the database is still reachable.",
+      "wrongNotes": [
+        "The function's interfaces have no public IP, so the internet gateway cannot help them.",
+        "",
+        "Then it reaches the internet but not anything in the private subnets.",
+        "The database would work, but internet packets would have nowhere to go."
+      ],
+      "takeaway": "No public IP? Borrow the NAT gateway's."
+    },
+    {
+      "id": "aws.lambda-in-vpc.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A teammate moves the VPC-attached function from a private subnet to a public one, hoping to restore internet access. What happens?",
+      "options": [
+        "It works, since public subnets give every resource a public IP",
+        "It works, but the function can no longer reach the database",
+        "It still fails, since the function has no public IP",
+        "It still fails, since public subnets have no internet route"
+      ],
+      "answer": 2,
+      "explanation": "A public subnet has a route to the internet gateway, but the gateway needs a public IP to swap in for the private address. Lambda's interfaces never have one, so replies cannot come back.",
+      "wrongNotes": [
+        "Lambda's network interfaces never get one, whichever subnet they are in.",
+        "Subnets in one VPC can reach each other, so the database path is not what changes.",
+        "",
+        "A public subnet does have that route; the missing piece is the public IP."
+      ],
+      "takeaway": "A public subnet without a public IP is a door with no address on it."
+    },
+    {
+      "id": "aws.lambda-in-vpc.mcq4",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "When should you attach a Lambda function to your VPC?",
+      "options": [
+        "Only when it must reach private resources there",
+        "Always, as functions cannot run without a VPC",
+        "Whenever it must call an outside web API",
+        "Only when it must run for a long time"
+      ],
+      "answer": 0,
+      "explanation": "Without VPC settings, a function can already reach the internet and public AWS services. Attaching adds a path to private resources, such as an RDS database, but costs you the default internet access.",
+      "wrongNotes": [
+        "",
+        "By default Lambda runs in a network that AWS manages, with no VPC settings needed.",
+        "Outside calls work by default, and attaching makes them harder.",
+        "Run time has nothing to do with the network the function uses."
+      ],
+      "takeaway": "Join the VPC for a private resource, not by habit."
+    }
+  ]
+}

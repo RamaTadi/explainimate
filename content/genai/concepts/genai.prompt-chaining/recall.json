@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "why-chain-prompts",
+      "prompt": "Why would you split a task over several prompts instead of one big prompt? Give an example chain and the trade-offs.",
+      "answer": "Prompt chaining (task decomposition) breaks a big task into small steps, each its own prompt, with each step's output fed into the next. Example for answering a customer email: (1) extract the facts (order number, problem), (2) classify the issue as refund, delivery or other, (3) draft a reply from the facts and the label, (4) check the reply (length, order number present). Why it helps: a prompt with one job is easier for the model to follow than one prompt juggling four jobs, which tends to drop a requirement; ordinary code can run between steps to validate an output, branch (a refund goes to a different prompt) or retry; you can read each intermediate output, so when the final answer is wrong you can find which step failed and fix only that prompt; each step can be tested on its own; and easy steps can use a cheaper model. Trade-offs: more model calls means more latency and cost, a mistake in an early step flows into every later step unless a check catches it, and there are more pieces to maintain. Use one prompt for simple tasks and a chain when a task has several distinct jobs or needs checks in between."
+    }
+  ]
+}

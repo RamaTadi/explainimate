@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.limit-offset",
+  "questions": [
+    {
+      "id": "sql.limit-offset.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A query for the \"top 3 salaries\" is `SELECT name, salary FROM employees LIMIT 3`, and it returns odd results. What is missing?",
+      "options": [
+        "`OFFSET 0` right after the `LIMIT 3`",
+        "`GROUP BY salary` before the `LIMIT`",
+        "`WHERE salary > 0` before the `LIMIT`",
+        "`ORDER BY salary DESC` before the `LIMIT`"
+      ],
+      "answer": 3,
+      "explanation": "`LIMIT` keeps the first rows of whatever order it is given. Without `ORDER BY`, SQL promises no order, so you get any three rows. Sorting by salary, highest first, is what gives \"top\" a meaning.",
+      "wrongNotes": [
+        "Skipping zero rows is already the default and changes nothing.",
+        "Grouping merges equal salaries, but it does not put the highest first.",
+        "This removes some rows, but the three that are kept are still arbitrary.",
+        ""
+      ],
+      "takeaway": "LIMIT cuts, ORDER BY decides what's on top: sort first, then cut."
+    },
+    {
+      "id": "sql.limit-offset.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A list shows 10 rows per page, sorted by `id`. Which clause returns page 3?",
+      "options": [
+        "`LIMIT 10 OFFSET 30`",
+        "`LIMIT 10 OFFSET 20`",
+        "`LIMIT 10 OFFSET 3`",
+        "`LIMIT 30 OFFSET 20`"
+      ],
+      "answer": 1,
+      "explanation": "Page 3 comes after two full pages, so 2 × 10 = 20 rows must be skipped. `LIMIT 10` then keeps the next ten. In general, page n skips (n - 1) × page size rows.",
+      "wrongNotes": [
+        "This skips three full pages and returns page 4.",
+        "",
+        "`OFFSET` counts rows, not pages, so this skips only three rows.",
+        "This starts in the right place but returns 30 rows, which is three pages at once."
+      ],
+      "takeaway": "OFFSET counts the rows on the pages before yours."
+    },
+    {
+      "id": "sql.limit-offset.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Page 1 of a long list is quick, but page 50,000 is slow, though both return 10 rows. Why?",
+      "options": [
+        "The database must find and step over all the skipped rows",
+        "The database must send the skipped rows to the application",
+        "The database must sort the list again for each earlier page",
+        "The database cannot use `LIMIT` once an `OFFSET` is given"
+      ],
+      "answer": 0,
+      "explanation": "`OFFSET` does not jump straight to a position. The database produces the rows in order, throws away the skipped ones and then returns ten. The deeper the page, the more work is thrown away.",
+      "wrongNotes": [
+        "",
+        "Skipped rows never leave the database; the work of passing over them is the cost.",
+        "One query sorts at most once; it does not run the earlier pages.",
+        "The two work together; the limit still applies after the skipping."
+      ],
+      "takeaway": "OFFSET doesn't teleport: it walks past every row it skips."
+    }
+  ]
+}

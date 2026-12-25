@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.join-vs-subquery",
+  "questions": [
+    {
+      "id": "sql.join-vs-subquery.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Asha has 2 orders, Ben and Chen have 1 each, and Dana has none. How many rows does `SELECT name FROM customers WHERE id IN (SELECT customer_id FROM orders)` return?",
+      "options": [
+        "3",
+        "4",
+        "1",
+        "2"
+      ],
+      "answer": 0,
+      "explanation": "The outer query looks at each customer once and asks whether their id is in the list. Asha, Ben and Chen pass. Asha's id is in the list twice, but she is still only one customer row.",
+      "wrongNotes": [
+        "",
+        "This is what a `JOIN` gives, with one row for each customer and order pair.",
+        "This treats the subquery as returning a single value, but `IN` checks against the whole list.",
+        "The list holds the ids of three different customers, and each of them passes the check."
+      ],
+      "takeaway": "IN asks yes or no, and one yes is one row, however many matches there are."
+    },
+    {
+      "id": "sql.join-vs-subquery.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A report needs each order's amount next to the customer's name. Which tool fits, and why?",
+      "options": [
+        "An `IN` subquery, as it returns each customer only once",
+        "An `EXISTS` subquery, as it finds customers with orders",
+        "A `JOIN`, as the result needs columns from both tables",
+        "A `JOIN` with `DISTINCT` on the name, as repeats are always wrong"
+      ],
+      "answer": 2,
+      "explanation": "A join places matching rows side by side, so each result row can hold a name and an amount. A subquery in `WHERE` only decides which customers pass. If you need to show data from both tables, you need a join.",
+      "wrongNotes": [
+        "That suits filtering, but it cannot bring in the amounts to show beside the names.",
+        "`EXISTS` only answers yes or no and adds no columns to the result.",
+        "",
+        "One row per order is exactly what is wanted here, so repeated names are correct."
+      ],
+      "takeaway": "Need to show it? Join. Only need to check it? Subquery."
+    },
+    {
+      "id": "sql.join-vs-subquery.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "To list customers who have ordered, someone uses a `JOIN`, sees repeated names, and adds `DISTINCT`. What is the main objection?",
+      "options": [
+        "It returns wrong names, as `DISTINCT` keeps only one customer",
+        "It creates repeats and then pays to remove them, hiding the intent",
+        "It also lists customers without orders, as `JOIN` keeps every row",
+        "It fails with an error, as `DISTINCT` cannot be used with a `JOIN`"
+      ],
+      "answer": 1,
+      "explanation": "The join builds one row per order, and `DISTINCT` then does extra work to undo that. The real question is only whether a customer has an order. `IN` or `EXISTS` says this directly and never creates the repeats.",
+      "wrongNotes": [
+        "`DISTINCT` keeps one copy of each different name, not one row in total.",
+        "",
+        "A plain `JOIN` is an inner join, so customers without orders are left out.",
+        "The combination is valid; it is just a roundabout way to filter."
+      ],
+      "takeaway": "If DISTINCT is cleaning up after your JOIN, you probably wanted EXISTS."
+    },
+    {
+      "id": "sql.join-vs-subquery.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You need the names of customers who placed at least one order, and nothing from the orders themselves. Which query states this most directly?",
+      "options": [
+        "`SELECT c.name FROM customers c JOIN orders o ON o.customer_id = c.id`",
+        "`SELECT name FROM customers WHERE id IN (SELECT id FROM orders)`",
+        "`SELECT c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.id`",
+        "`SELECT name FROM customers WHERE id IN (SELECT customer_id FROM orders)`"
+      ],
+      "answer": 3,
+      "explanation": "The orders table is needed only as a filter. The subquery lists the customer ids found in `orders`, and each customer is checked against it once. So every matching customer appears exactly once.",
+      "wrongNotes": [
+        "This repeats a customer once for each order they placed.",
+        "This compares customer ids with order ids, which identify different things.",
+        "This keeps customers with no orders and repeats those with several.",
+        ""
+      ],
+      "takeaway": "\"Has at least one\" is a filter question, so check for it and don't pair it up."
+    }
+  ]
+}

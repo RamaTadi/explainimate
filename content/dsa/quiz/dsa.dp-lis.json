@@ -1,0 +1,89 @@
+{
+  "conceptId": "dsa.dp-lis",
+  "questions": [
+    {
+      "id": "dsa.dp-lis.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In the O(n²) method for the longest increasing subsequence, what does `dp[i]` mean?",
+      "options": [
+        "The longest increasing subsequence that ends exactly at index `i`",
+        "The longest increasing subsequence anywhere in the first `i` items",
+        "The number of items before index `i` that are smaller than it",
+        "The longest run of increasing neighbours that ends at index `i`"
+      ],
+      "answer": 0,
+      "explanation": "Fixing the last item is the trick. If you know a subsequence ends at `nums[j]`, you know it can be extended by any later bigger value. Without knowing the last item, there would be nothing to compare against.",
+      "wrongNotes": [
+        "",
+        "This is the natural first guess, but it hides the last value, so you cannot tell what may follow.",
+        "Counting smaller items ignores whether those items increase among themselves.",
+        "A subsequence may skip items; a run of neighbours may not."
+      ],
+      "takeaway": "'Ending here' tells you exactly what may come next."
+    },
+    {
+      "id": "dsa.dp-lis.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "For `nums = [4, 1, 3, 2, 5]`, `dp[i]` is the length of the longest increasing subsequence ending at `i`. What is the full `dp` table?",
+      "options": [
+        "`[1, 1, 2, 2, 5]`",
+        "`[1, 1, 2, 3, 4]`",
+        "`[1, 1, 2, 2, 3]`",
+        "`[1, 2, 3, 4, 5]`"
+      ],
+      "answer": 2,
+      "explanation": "4 and 1 have nothing smaller before them, so both get 1. 3 and 2 can each follow only 1, so both get 2. 5 can follow any of them, and the best has length 2, so it gets 3.",
+      "wrongNotes": [
+        "5 is bigger than all the others, but they do not form one increasing chain together.",
+        "This counts 2 as following 3, but 2 is smaller, so it can only follow 1.",
+        "",
+        "This just counts positions and ignores whether the values increase."
+      ],
+      "takeaway": "1 + the best earlier smaller item, or just 1 if there is none."
+    },
+    {
+      "id": "dsa.dp-lis.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A longest-increasing-subsequence function fills `dp` correctly and then returns `dp[-1]`, the last cell. On which input is it wrong?",
+      "options": [
+        "`[3, 1, 2, 5]`",
+        "`[1, 2, 3, 4]`",
+        "`[4, 3, 2, 1]`",
+        "`[1, 2, 3, 0]`"
+      ],
+      "answer": 3,
+      "explanation": "`dp[-1]` covers only chains that end at the last item. In `[1, 2, 3, 0]` nothing can come before 0, so the last cell is 1, while the best chain 1, 2, 3 has length 3. Return `max(dp)`, as the best chain can end anywhere.",
+      "wrongNotes": [
+        "The best chain 1, 2, 5 ends at the last item, so the last cell happens to be right.",
+        "The whole list increases, so the best chain does end at the last item.",
+        "Every chain here has length 1, so the last cell, 1, is correct by luck.",
+        ""
+      ],
+      "takeaway": "The best chain can end anywhere, so scan for the max."
+    },
+    {
+      "id": "dsa.dp-lis.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You also want the actual subsequence, not just its length. What extra information should you store while filling `dp`?",
+      "options": [
+        "For each index, the largest value seen so far in the list",
+        "For each index, which earlier index gave its best value",
+        "For each index, how many smaller values come before it",
+        "For the whole list, a sorted copy of all the values"
+      ],
+      "answer": 1,
+      "explanation": "Each `dp[i]` came from extending one earlier `j`. If you save that `j`, you can start at the index with the largest `dp` and follow the links back. The items come out in reverse, so flip them at the end.",
+      "wrongNotes": [
+        "The largest value so far may not belong to the chain that ends at this index.",
+        "",
+        "A count says how many options there were, not which one was used.",
+        "Sorting destroys the original order, which a subsequence must keep."
+      ],
+      "takeaway": "Leave a breadcrumb at every step and you can walk the answer back."
+    }
+  ]
+}

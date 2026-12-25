@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "average-session-length",
+      "prompt": "Follow-up: the session query above gives one row per session, with `user_id` and `duration`. Call that result `sessions`. How do you get each user's **number of sessions** and **average session length**? What duration does a session with only one event have, and why does that matter?",
+      "answer": "Group the session rows once more, this time by user:\n\n`SELECT user_id, COUNT(*) AS sessions, AVG(duration) AS avg_duration FROM sessions GROUP BY user_id ORDER BY user_id;`\n\nUser A has 2 sessions of 50 and 10 minutes, so the average is 30 minutes. User B has 1 session of 10 minutes.\n\nA session with a single event has the same start and end, so its duration is **0**. Many such sessions pull the average down, although the user did spend some time. Ask the interviewer whether to keep them. To leave them out, add `WHERE events > 1` before the `GROUP BY`."
+    }
+  ]
+}

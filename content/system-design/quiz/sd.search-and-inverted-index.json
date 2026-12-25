@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.search-and-inverted-index",
+  "questions": [
+    {
+      "id": "sd.search-and-inverted-index.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does an inverted index store?",
+      "options": [
+        "For each document, the words that it contains",
+        "For each document, its text in reverse order",
+        "For each word, the documents that contain it",
+        "For each query, the results that it had before"
+      ],
+      "answer": 2,
+      "explanation": "A search starts with words and wants documents. The inverted index is built in exactly that direction: `car -> 1, 2`. Looking up a word gives its documents at once, without reading any text.",
+      "wrongNotes": [
+        "That is the normal direction; the index is called inverted because it turns this around.",
+        "\"Inverted\" refers to the direction of the map, not to the letters.",
+        "",
+        "That would be a cache of results, not an index of words."
+      ],
+      "takeaway": "Like the index at the back of a book: look up the word, get the pages."
+    },
+    {
+      "id": "sd.search-and-inverted-index.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A query with `WHERE title LIKE '%car%'` is slow on a large table, even though `title` has a normal index. Why?",
+      "options": [
+        "The index covers only numbers, and a title is stored as text",
+        "The index is sorted by how titles start, and `car` may be anywhere",
+        "The index is used, but the matches must be ranked afterwards",
+        "The index splits titles into words, and `car` is too short"
+      ],
+      "answer": 1,
+      "explanation": "A normal index is sorted like a phone book, by the beginning of the text. With `%` in front, the word could be anywhere, so the order gives no help. The database has to read every row.",
+      "wrongNotes": [
+        "Text can be indexed too; the wildcard at the start is what defeats it.",
+        "",
+        "`LIKE` does no ranking at all, and the index cannot be used here.",
+        "A normal index does not split text into words; that is full-text search."
+      ],
+      "takeaway": "A phone book is no help if you only know the middle of the name."
+    },
+    {
+      "id": "sd.search-and-inverted-index.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "An index holds `red -> 1, 3`, `car -> 1, 2` and `bike -> 3`. Which documents contain all the words of the search \"red car\"?",
+      "options": [
+        "Documents 1, 2 and 3",
+        "Documents 1 and 3",
+        "Document 3",
+        "Document 1"
+      ],
+      "answer": 3,
+      "explanation": "The search is split into `red` and `car`, and each word is looked up. The lists are {1, 3} and {1, 2}, and only document 1 is in both. No document text had to be read.",
+      "wrongNotes": [
+        "These contain at least one of the words, but not all of them contain both.",
+        "These are the documents with \"red\", and the word \"car\" still has to be checked.",
+        "It contains \"red\" and \"bike\", but not \"car\".",
+        ""
+      ],
+      "takeaway": "Look up each word, then keep what the lists have in common."
+    },
+    {
+      "id": "sd.search-and-inverted-index.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A shop's search runs in a separate search engine that is fed from the main database. A new product is saved, but a search does not find it for a few seconds. Why?",
+      "options": [
+        "Its words have not been added to the search index yet",
+        "Its title does not begin with the word that was searched",
+        "Its ranking is too low for it to appear in the results",
+        "Its row has not been saved in the main database yet"
+      ],
+      "answer": 0,
+      "explanation": "A search looks only at the index and not at the main database. Each new product must first be split into words and added to that index. When the index lives in another system, this happens a moment later.",
+      "wrongNotes": [
+        "",
+        "Full-text search finds words anywhere in the title; position matters for a normal index.",
+        "A low rank would put it further down for good, not hide it for a few seconds.",
+        "The product was already saved; it is the copy in the search engine that is behind."
+      ],
+      "takeaway": "Search sees the index, not the database, so new items show up a little late."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "cuped",
+      "prompt": "How can you detect the same effect in an A/B test with fewer users? Explain CUPED and why it does not bias the result.",
+      "answer": "Reduce the **variance** of the metric, since the required sample size grows with variance. **CUPED** (Controlled-experiment Using Pre-Experiment Data) does this with a covariate X measured **before** the experiment, typically the same metric from an earlier period (for example spend in the previous 4 weeks). For each user compute **Y_adj = Y − θ(X − mean X)**, where θ = cov(X, Y) / var(X) is the regression slope of Y on X, estimated on the pooled data. The adjustment removes the part of each user's metric that is predictable from their history ('big spenders stay big spenders'), which is noise with respect to the treatment. It does **not bias** the lift because X is fixed before treatment, so the treatment cannot affect it, and randomization makes its expected mean equal in both groups; subtracting θ(X − mean X) therefore leaves the expected difference between groups unchanged. The variance of the adjusted metric is var(Y)·(1 − ρ²), where ρ is the correlation between X and Y: with ρ = 0.7 the variance roughly halves, so you need about half the users for the same power, or get a narrower confidence interval with the same users. Caveats: the covariate must be pre-experiment, and users without history (new users) get no benefit."
+    }
+  ]
+}

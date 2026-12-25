@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "learn-without-weight-updates",
+      "prompt": "How can an LLM 'learn' a task from examples in the prompt without updating its weights? How is that different from fine-tuning, and what are its limits?",
+      "answer": "Normal learning, training or fine-tuning, changes the weights: the model sees examples, measures its error and nudges its learned numbers, and the change is permanent. In-context learning (ICL) changes nothing in the model. You put a few input-output examples in the prompt ('apple -> zorp, car -> blick, banana -> zorp, bus ->') and the model produces 'blick', even though those made-up labels never had that meaning in its training data. It works because, while reading the prompt, the model's layers (in particular attention, which lets each token look back at earlier tokens) compare the new input with the examples and pick up the pattern; that pattern is held in the activations, the temporary numbers computed for this one prompt. Pretraining on huge amounts of text taught the model this general skill of spotting and continuing patterns. Since nothing is stored, the 'learning' disappears on the next call without the examples. Compared with fine-tuning, ICL is instant, needs no training data pipeline and is easy to change, but it is limited by the context window, costs tokens (and latency) on every call, and is sensitive to which examples are chosen and their order; fine-tuning is permanent and cheaper per call but needs data, training and a new model version."
+    }
+  ]
+}

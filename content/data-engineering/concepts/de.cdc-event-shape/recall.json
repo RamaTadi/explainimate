@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "apply-cdc-events",
+      "prompt": "What does a CDC event contain for an insert, an update and a delete, and how would you apply a stream of them to a target table so that retries and late events cannot corrupt it?",
+      "answer": "A CDC event describes one row change: the operation (insert, update or delete), the row before the change, the row after it, and its position in the source's change log (a number that only grows). An insert has an empty before and the new row as after; an update has both images; a delete has the removed row as before and an empty after, so the delete arrives as an explicit event. To apply them: for inserts and updates, upsert the after image by key; for deletes, delete (or mark as deleted) the row whose key is in the before image. Apply events in log order per key, and store each row's last applied position; skip any event whose position is not newer. That makes applying idempotent, so a retried duplicate or an older event arriving late changes nothing. In batch, keep the newest event per key and run one MERGE: delete when the op is d, update when matched, insert when not matched."
+    }
+  ]
+}

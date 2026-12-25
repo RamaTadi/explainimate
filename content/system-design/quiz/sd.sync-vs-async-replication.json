@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.sync-vs-async-replication",
+  "questions": [
+    {
+      "id": "sd.sync-vs-async-replication.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "A leader uses asynchronous replication. It stores a balance of 50 (it was 80), answers OK, and crashes before copying the change. A follower is promoted. What balance does it show?",
+      "options": [
+        "50, since the client was told OK",
+        "80, so the confirmed write is lost",
+        "50, since the follower asks the old leader",
+        "No value, since the row was being changed"
+      ],
+      "answer": 1,
+      "explanation": "With asynchronous replication the leader answers OK before any follower has the change. The crash happened in that gap, so the follower still has the old value. With synchronous replication OK would have waited for the follower, and it would show 50.",
+      "wrongNotes": [
+        "OK here only means the leader stored it; the follower had not received it yet.",
+        "",
+        "The old leader has crashed, so the follower can only use what it already holds.",
+        "The follower keeps its last copy, which is complete but old."
+      ],
+      "takeaway": "Async OK means 'I have it', not 'we have it'."
+    },
+    {
+      "id": "sd.sync-vs-async-replication.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A leader replicates synchronously to one follower. That follower goes down. What happens to client writes?",
+      "options": [
+        "They continue, and the follower falls behind until it returns",
+        "They speed up, as there is no network trip left to wait for",
+        "They are lost, as only the follower was storing new changes",
+        "They stall, as the leader waits for the follower's reply"
+      ],
+      "answer": 3,
+      "explanation": "A synchronous leader may answer OK only after the follower says the write is stored. With the follower down, that reply never comes, so writes cannot be confirmed. This dependency is the price for never losing a confirmed write.",
+      "wrongNotes": [
+        "This describes asynchronous replication, where the gap is called replication lag.",
+        "The leader still needs the confirmation, so it waits longer, not less.",
+        "The leader stores each write first; the problem is that it cannot confirm it.",
+        ""
+      ],
+      "takeaway": "Sync replication ties your writes to the health of the follower."
+    },
+    {
+      "id": "sd.sync-vs-async-replication.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A team wants every confirmed write to be on two machines, but does not want one slow follower out of three to stall writes. Which setup fits best?",
+      "options": [
+        "One synchronous follower, replaced by another if it fails",
+        "All three followers synchronous, so that any can be promoted",
+        "All three followers asynchronous, as three copies are plenty",
+        "One asynchronous follower, checked by the leader once a minute"
+      ],
+      "answer": 0,
+      "explanation": "With one synchronous follower, each confirmed write is on the leader and that follower: two machines. The other two copy in the background, so they cannot slow writes down. If the synchronous one fails, another is made synchronous in its place.",
+      "wrongNotes": [
+        "",
+        "This is safe, but any slow follower would hold up every write.",
+        "The copies arrive after the OK, so a confirmed write may be on the leader only.",
+        "Writes confirmed between two checks could exist on only one machine."
+      ],
+      "takeaway": "One follower in step, the rest catching up: safe without waiting for everyone."
+    }
+  ]
+}

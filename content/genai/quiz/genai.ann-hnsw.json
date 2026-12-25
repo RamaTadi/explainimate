@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.ann-hnsw",
+  "questions": [
+    {
+      "id": "genai.ann-hnsw.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does approximate nearest neighbour (ANN) search give up, and what does it gain?",
+      "options": [
+        "It may miss a true neighbour, but it checks far fewer vectors",
+        "It stores fewer vectors, but it always finds the true nearest",
+        "It returns random vectors, but it needs no index to be built",
+        "It checks every vector, but it rounds each score to save time"
+      ],
+      "answer": 0,
+      "explanation": "Exact search compares the query with every stored vector, which is too slow at millions. ANN uses an index to look at only a small, promising fraction. The share of the true top results it finds is called recall.",
+      "wrongNotes": [
+        "",
+        "All vectors stay stored; what drops is how many are compared, so a miss is possible.",
+        "Results are almost always the true neighbours, and a prepared index is what makes that possible.",
+        "Checking every vector is exact search; ANN is fast because it skips most of them."
+      ],
+      "takeaway": "ANN trades a rare miss for a huge speed-up."
+    },
+    {
+      "id": "genai.ann-hnsw.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In an HNSW index, what do the sparse upper layers do for a search?",
+      "options": [
+        "They hold the exact answers, so lower layers are a backup",
+        "They group the vectors into clusters, each with its centre",
+        "They make long jumps toward the right region of the space",
+        "They keep the most popular vectors, so common queries hit first"
+      ],
+      "answer": 2,
+      "explanation": "Upper layers hold few vectors with long links, like express roads. The search hops to whichever neighbour is closer to the query, then drops a layer when no neighbour is closer. The dense bottom layer then finds the exact spot.",
+      "wrongNotes": [
+        "The bottom layer holds every vector and gives the final answers; the top is only for travelling.",
+        "Clusters with centres describe IVF, another kind of index; HNSW is a graph of linked vectors.",
+        "",
+        "Layers are about distance of links, not about how often a vector is requested."
+      ],
+      "takeaway": "HNSW: motorway first, then local streets."
+    },
+    {
+      "id": "genai.ann-hnsw.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "An HNSW index returns only 7 of the true top 10 for test queries. Speed is well within budget. What should you try first?",
+      "options": [
+        "Shorten the list of candidates explored in the bottom layer",
+        "Lengthen the list of candidates explored in the bottom layer",
+        "Remove the bottom layer so the search stays on the fast roads",
+        "Replace the recall test, since an index always finds the top 10"
+      ],
+      "answer": 1,
+      "explanation": "A greedy walk can stop at a point that is only locally nearest. Keeping a longer list of good candidates and exploring their neighbours too gives it ways past that point. It costs some speed, which this team can afford.",
+      "wrongNotes": [
+        "This makes the search faster but lowers recall, which is the opposite of what is needed.",
+        "",
+        "Only the bottom layer holds every vector, so most true neighbours could never be found.",
+        "ANN is approximate by design, so recall below 100% is expected and worth measuring."
+      ],
+      "takeaway": "Low recall and time to spare: let the search look around more."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "conceptId": "py.new-vs-init",
+  "questions": [
+    {
+      "id": "py.new-vs-init.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "You call `Point(1, 2)`. What are the jobs of `__new__` and `__init__`, in the order they run?",
+      "options": [
+        "`__init__` creates the object, then `__new__` fills it in",
+        "`__new__` creates an empty object, then `__init__` fills it in",
+        "`__new__` sets the attributes, then `__init__` returns the object",
+        "Only `__init__` runs, unless the class defines `__new__`"
+      ],
+      "answer": 1,
+      "explanation": "Python first calls `__new__` with the class, and it returns a blank object. Python then passes that object to `__init__` as `self`, which sets its attributes. An object has to exist before anything can be stored on it.",
+      "wrongNotes": [
+        "This swaps the roles: `__init__` already receives `self`, so the object must exist before it runs.",
+        "",
+        "`__new__` is the one that returns the object; `__init__` sets attributes and returns nothing.",
+        "Every class inherits a `__new__`, so it always runs even when you never write one."
+      ],
+      "takeaway": "`__new__` builds the empty house; `__init__` moves the furniture in."
+    },
+    {
+      "id": "py.new-vs-init.mcq2",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why does `__new__` take `cls` as its first parameter while `__init__` takes `self`?",
+      "options": [
+        "`__new__` changes the class, and `__init__` changes an object",
+        "They are two names for the same thing, the new object",
+        "`__new__` runs once per class, and `__init__` once per object",
+        "When `__new__` runs, no object exists yet, only the class"
+      ],
+      "answer": 3,
+      "explanation": "`__new__` has the job of making the object, so all it can be given is the class to make one of. By the time `__init__` runs, the object has been created, so it can be passed in as `self`.",
+      "wrongNotes": [
+        "`__new__` does not modify the class; it uses the class to create a new object.",
+        "`cls` is the class itself, not an object made from it.",
+        "Both run on every call such as `Point(1, 2)`, not once per class.",
+        ""
+      ],
+      "takeaway": "`cls` before birth, `self` after birth."
+    },
+    {
+      "id": "py.new-vs-init.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You want `Upper(str)`, a subclass of `str` whose text is always upper case. Where must you change the text?",
+      "options": [
+        "In `__init__`, since that is where values are set",
+        "In either one, since both get the same arguments",
+        "In `__new__`, since a string's value is fixed on creation",
+        "In a method called later, such as `make_upper()`"
+      ],
+      "answer": 2,
+      "explanation": "Strings cannot change after they are made. By the time `__init__` runs, the string already exists with its final value, so it is too late. `__new__` can pass `text.upper()` along while the object is being created.",
+      "wrongNotes": [
+        "This works for ordinary attributes, but a string's own value is already fixed by then.",
+        "They do get the same arguments, but only `__new__` runs before the value is fixed.",
+        "",
+        "A string can never be changed after creation, so a later method could only return another string."
+      ],
+      "takeaway": "For immutable types, set the value at birth, in `__new__`."
+    },
+    {
+      "id": "py.new-vs-init.mcq4",
+      "kind": "recall",
+      "difficulty": 2,
+      "stem": "An interviewer asks: \"Is `__init__` the constructor in Python?\" What is the precise answer?",
+      "options": [
+        "No, `__new__` creates the object; `__init__` initialises it",
+        "Yes, `__init__` creates the object and returns it",
+        "No, Python objects are made without any constructor",
+        "Yes, but only when the class has no parent class"
+      ],
+      "answer": 0,
+      "explanation": "A constructor is what creates the object, and in Python that is `__new__`. `__init__` is the initialiser: it receives an object that already exists and sets it up. People still say \"constructor\" for `__init__` in casual talk.",
+      "wrongNotes": [
+        "",
+        "`__init__` returns nothing; it works on an object that was already made.",
+        "They do have one: `__new__`, usually inherited from `object`.",
+        "Every class has at least `object` as a parent, and the roles never depend on that."
+      ],
+      "takeaway": "`__new__` constructs, `__init__` initialises."
+    }
+  ]
+}

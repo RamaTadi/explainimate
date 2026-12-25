@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "btree-lookup-and-range",
+      "prompt": "Explain how a B-tree index on `customers(id)` finds `WHERE id = 62`, and why it needs only a few steps even for millions of rows. Then explain how the same index answers `WHERE id BETWEEN 30 AND 60`.",
+      "answer": "A B-tree is a tree of nodes. Each node holds several keys in sorted order, and those keys split the range of values between the node's children; the leaves at the bottom hold every key in order, each with a pointer to its row in the table. To find 62 the database starts at the root, compares 62 with the root's keys and follows the one child whose range contains 62 (e.g. 62 >= 40 goes right), repeats that at the next level (55 <= 62 < 70 goes to the middle child), and reaches the leaf that holds 62, whose pointer leads to the row. Each level throws away most of the remaining values, so the work is one node per level. Because a real node holds hundreds of keys, each level multiplies the number of keys covered by hundreds, so even millions of rows fit in a tree only three or four levels deep. The tree is balanced: all leaves are at the same depth, and inserts split full nodes to keep it that way, so every lookup takes the same small number of steps. For BETWEEN 30 AND 60 it descends once to the leaf where 30 would be, then walks right along the linked, sorted leaves, collecting keys until it passes 60. That is why B-trees serve =, <, >, BETWEEN and ORDER BY on the indexed column, and why they are the default index type."
+    }
+  ]
+}

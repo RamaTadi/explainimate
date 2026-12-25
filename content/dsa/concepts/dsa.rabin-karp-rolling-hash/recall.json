@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "rolling-hash-and-collisions",
+      "prompt": "What is a rolling hash, and how does Rabin-Karp use it to find a pattern in a text? Why must it still compare characters, what is its time complexity, and how does it compare with KMP?",
+      "answer": "Rabin-Karp hashes the pattern and every window of the text with the same length, and only compares characters when a window's hash equals the pattern's hash. Recomputing each window's hash would cost O(m), so it uses a rolling hash: the window is treated as a number in some base (digits in base 10, or character codes in base 256), kept modulo a large prime, and sliding one place updates it in O(1): subtract the leaving character times base^(m-1), multiply by the base, add the entering character, take the remainder. Example with digits mod 11: windows 314, 141, 415, 159, 592 of 31415926 hash to 6, 9, 8, 5, 9, and the pattern 592 hashes to 9. Equal hashes do not prove equal strings: 141 also hashes to 9, a collision (spurious hit), so every hash match is confirmed by comparing characters; 592 is the real match at index 4. Average time is O(n + m); with many collisions every window needs a full comparison, O(n·m) in the worst case, which a large prime modulus makes unlikely. KMP guarantees O(n + m) with no hashing; Rabin-Karp is simpler and can search for many patterns of the same length at once by storing their hashes in a set."
+    }
+  ]
+}

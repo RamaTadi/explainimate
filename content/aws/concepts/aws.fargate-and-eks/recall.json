@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "ecs-vs-eks-ec2-vs-fargate",
+      "prompt": "ECS vs EKS, and EC2 launch type vs Fargate: what is each choice about, and what would you pick for a small team that runs only on AWS and wants minimal operations work?",
+      "answer": "They are two independent choices. The first is the orchestrator, which decides where containers run, restarts them and rolls out updates. ECS is AWS's own orchestrator: few concepts (task definition, task, service), tight integration with AWS services such as IAM, load balancers and CloudWatch, no control plane to manage or pay for, but AWS-only. EKS is managed Kubernetes: AWS runs the Kubernetes control plane, the component that stores desired state and schedules work, and you use Kubernetes objects such as pods and deployments. It gives portability across clouds and on-premises plus the large Kubernetes ecosystem, at the cost of more concepts, regular version upgrades and a per-cluster charge. The second choice is capacity. With the EC2 launch type (node groups in EKS) containers run on EC2 instances in your cluster: you pick instance types, patch the OS and scale the instance count, gaining control over hardware such as GPUs, the ability to run agents on every host, and often lower cost when instances are well utilised (for example with Spot). With Fargate there are no instances: you specify CPU and memory per task or pod and AWS runs each on its own isolated, right-sized capacity, billed for what it requests; nothing to patch or scale, but less control and usually a higher unit price. For a small AWS-only team wanting minimal operations, ECS on Fargate. A team already standardised on Kubernetes or needing multi-cloud would choose EKS."
+    }
+  ]
+}

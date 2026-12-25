@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.text-to-image-prompting",
+  "questions": [
+    {
+      "id": "genai.text-to-image-prompting.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "When does the text prompt influence the image in a text-to-image diffusion model?",
+      "options": [
+        "At every denoising step, each time noise is predicted",
+        "Only at the first step, when the starting noise is drawn",
+        "Only at the last step, when the finished image is checked",
+        "Only during training, as the model ignores text afterwards"
+      ],
+      "answer": 0,
+      "explanation": "A text encoder turns the prompt into vectors. The denoiser reads those vectors each time it predicts which noise to remove. So the prompt keeps pulling the image towards the description from start to finish.",
+      "wrongNotes": [
+        "",
+        "The starting noise is random; the prompt guides each step that removes it.",
+        "There is no final check; the prompt shapes the image as it forms.",
+        "Training teaches the link between captions and images, and generation then uses your prompt."
+      ],
+      "takeaway": "The prompt steers the whole way, not just at the start."
+    },
+    {
+      "id": "genai.text-to-image-prompting.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "You turn the guidance scale up very high. What do you expect to see?",
+      "options": [
+        "Images that ignore the prompt and look more creative",
+        "Images with a higher resolution and finer natural detail",
+        "Images that follow the prompt rigidly, vary less and look harsh",
+        "Images that match the prompt better with no downside at all"
+      ],
+      "answer": 2,
+      "explanation": "The guidance scale multiplies the difference between the prediction with the prompt and the one without it. A large multiplier exaggerates what the prompt adds. The result sticks closely to the words but loses variety and natural looks.",
+      "wrongNotes": [
+        "A higher scale pushes harder towards the prompt, not away from it.",
+        "Guidance controls how strongly the prompt is followed, not the size of the image.",
+        "",
+        "Beyond moderate values, variety drops and colours look over-saturated."
+      ],
+      "takeaway": "Guidance is a volume knob: too loud and it distorts."
+    },
+    {
+      "id": "genai.text-to-image-prompting.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "In classifier-free guidance, why does each step also predict the noise with an empty prompt?",
+      "options": [
+        "To produce a second image that the user can choose from",
+        "To find what the prompt adds, so it can be exaggerated",
+        "To check that the prompt has no spelling mistakes in it",
+        "To save time, as an empty prompt can skip the denoiser"
+      ],
+      "answer": 1,
+      "explanation": "One prediction alone does not show which part comes from the prompt. Subtracting the prediction without the prompt leaves just the prompt's contribution. The step then moves further in that direction, by the amount the guidance scale sets.",
+      "wrongNotes": [
+        "Both predictions feed the same step and lead to one image.",
+        "",
+        "The empty prompt is a baseline for comparison, not a language check.",
+        "It costs extra time, because each step now needs two predictions."
+      ],
+      "takeaway": "With minus without equals what the prompt adds."
+    }
+  ]
+}

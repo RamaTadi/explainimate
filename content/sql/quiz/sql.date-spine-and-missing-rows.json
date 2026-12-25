@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.date-spine-and-missing-rows",
+  "questions": [
+    {
+      "id": "sql.date-spine-and-missing-rows.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A daily sales report made with `GROUP BY ordered_on` skips 6 January, a day with no orders. Why?",
+      "options": [
+        "`GROUP BY` removes every group with a total of 0",
+        "Groups are built only from rows that exist",
+        "`SUM` fails for that day, so its row is hidden",
+        "The date is stored as NULL when nothing is sold"
+      ],
+      "answer": 1,
+      "explanation": "`GROUP BY` sorts existing rows into groups. No order has the date 6 January, so no group for it is ever made. To show that day, the date must come from somewhere else, such as a generated list of days.",
+      "wrongNotes": [
+        "There was never a group for that day, so there was nothing to remove.",
+        "",
+        "`SUM` never runs for that day, because no rows lead to it.",
+        "A day with no orders has no row at all, not a row with a NULL date."
+      ],
+      "takeaway": "GROUP BY cannot report on a day that it never saw."
+    },
+    {
+      "id": "sql.date-spine-and-missing-rows.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You have a date spine (a list of every day) and an `orders` table. Which join shows every day, even the days with no orders?",
+      "options": [
+        "`days LEFT JOIN orders`",
+        "`days INNER JOIN orders`",
+        "`days CROSS JOIN orders`",
+        "`orders LEFT JOIN days`"
+      ],
+      "answer": 0,
+      "explanation": "A `LEFT JOIN` keeps every row of the table on its left. With the calendar on the left, a day with no orders still gives one row, with NULL in the order columns. `COALESCE(SUM(amount), 0)` then turns that NULL into 0.",
+      "wrongNotes": [
+        "",
+        "An inner join keeps only the days with a match, so empty days disappear again.",
+        "This pairs every order with every day, so each order is counted on each day.",
+        "This keeps every order, but a day with no orders is on the right and gets dropped."
+      ],
+      "takeaway": "Put the complete list on the left, and nothing can go missing."
+    },
+    {
+      "id": "sql.date-spine-and-missing-rows.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "After `days LEFT JOIN orders` and `GROUP BY day`, what do `COUNT(*)` and `COUNT(o.id)` show for a day with no orders?",
+      "options": [
+        "0 and 0",
+        "0 and 1",
+        "1 and 1",
+        "1 and 0"
+      ],
+      "answer": 3,
+      "explanation": "The `LEFT JOIN` gives an empty day one row whose order columns are all NULL. `COUNT(*)` counts that row and shows a false 1. `COUNT(o.id)` counts only non-NULL ids, so it shows the correct 0.",
+      "wrongNotes": [
+        "The empty day still has one joined row, and `COUNT(*)` counts rows.",
+        "This is reversed: `COUNT(o.id)` skips the NULL id, while `COUNT(*)` counts the row.",
+        "The id is NULL on the empty day, and counting a column skips NULLs.",
+        ""
+      ],
+      "takeaway": "After a LEFT JOIN, count a column from the right table, not the star."
+    }
+  ]
+}

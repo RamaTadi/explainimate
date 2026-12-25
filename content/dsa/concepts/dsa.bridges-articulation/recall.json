@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "critical-connections",
+      "prompt": "How do you find all bridges (critical connections) and articulation points of an undirected graph in O(V + E)? Explain disc and low and the two tests.",
+      "answer": "A bridge is an edge whose removal disconnects the graph; an articulation point is a node whose removal does. Removing each edge and re-checking connectivity costs O(E * (V + E)), but a single DFS is enough. During the DFS give every node a discovery time disc[u] (the order in which it is first reached) and a low value low[u]: the smallest discovery time reachable from u's DFS subtree using at most one back edge (a non-tree edge to a node visited earlier, i.e. an ancestor). Initialise low[u] = disc[u]; for a back edge u-v (v already visited and not the parent) set low[u] = min(low[u], disc[v]); after returning from a tree child v set low[u] = min(low[u], low[v]). Tests for a tree edge u -> v: it is a bridge if low[v] > disc[u], because nothing in v's subtree can reach u or any node above it except through this edge. u is an articulation point if low[v] >= disc[u] for some child v, because v's subtree cannot get above u without u; the DFS root is an exception and is an articulation point only if it has two or more DFS children. Example: triangles A-B-C and D-E-F joined by C-D, DFS from A gives disc A1 B2 C3 D4 E5 F6 and low A1 B1 C1 D4 E4 F4, so C-D is the only bridge (4 > 3) and C and D are articulation points. Skip only the parent edge itself (by edge id if there can be parallel edges). Time O(V + E), space O(V) plus recursion depth."
+    }
+  ]
+}

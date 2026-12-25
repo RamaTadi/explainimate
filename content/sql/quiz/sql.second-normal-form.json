@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.second-normal-form",
+  "questions": [
+    {
+      "id": "sql.second-normal-form.mcq1",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "`order_items` has the key `(order_id, product_id)`. Which column breaks second normal form (2NF)?",
+      "options": [
+        "`quantity`",
+        "`order_id`",
+        "`line_discount`, set for one product in one order",
+        "`product_name`"
+      ],
+      "answer": 3,
+      "explanation": "2NF says that every non-key column must depend on the whole key. A product's name is known from `product_id` alone, so it depends on only part of the key. This partial dependency repeats the name on every order line.",
+      "wrongNotes": [
+        "You need both the order and the product to know the quantity, so it depends on the whole key.",
+        "It is part of the key itself; the rule is about the other columns.",
+        "It is different for each pair, so it depends on the whole key.",
+        ""
+      ],
+      "takeaway": "Ask each column: do you need the whole key, or just half of it?"
+    },
+    {
+      "id": "sql.second-normal-form.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "`order_items(order_id, product_id, quantity, product_name)` breaks 2NF. What is the fix?",
+      "options": [
+        "Move `product_name` into an `orders` table keyed by `order_id`",
+        "Move `product_name` into a `products` table keyed by `product_id`",
+        "Add `product_name` to the primary key, next to `product_id`",
+        "Move `quantity` into a `products` table keyed by `product_id`"
+      ],
+      "answer": 1,
+      "explanation": "Move the column together with the part of the key it depends on. Each name is then stored once in `products`, and order lines point to it by `product_id`. Renaming a product changes one row.",
+      "wrongNotes": [
+        "The name does not depend on the order, and an order can contain many products.",
+        "",
+        "This hides the problem by making the name part of the key, and the repetition stays.",
+        "Quantity belongs to one product in one order, so it must stay where it is."
+      ],
+      "takeaway": "Move the column to live with the part of the key that decides it."
+    },
+    {
+      "id": "sql.second-normal-form.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A table is in first normal form, and its primary key is the single column `id`. What do you know about 2NF?",
+      "options": [
+        "It breaks 2NF, as 2NF needs a composite key",
+        "It cannot be judged without seeing the data",
+        "It is already in 2NF",
+        "It is in 2NF only if no value ever repeats"
+      ],
+      "answer": 2,
+      "explanation": "2NF forbids depending on only part of the key. A key with one column has no smaller part, so a partial dependency is impossible. The table may still have other problems, but not this one.",
+      "wrongNotes": [
+        "2NF only looks for problems with composite keys; it does not require one.",
+        "The key alone settles it: a single column has no parts.",
+        "",
+        "Values may repeat freely; 2NF is about what each column depends on."
+      ],
+      "takeaway": "No half a key, no half dependency: single-column keys pass 2NF for free."
+    },
+    {
+      "id": "sql.second-normal-form.mcq4",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does it mean that `product_name` \"depends on\" `product_id`?",
+      "options": [
+        "Knowing the id tells you exactly one name",
+        "The name is worked out from the digits of the id",
+        "Two products can never have the same name",
+        "The name column has a foreign key to the id column"
+      ],
+      "answer": 0,
+      "explanation": "Column B depends on column A when one value of A always goes with exactly one value of B. Product 7 is a Pen in every order, so the id settles the name. This idea is what 2NF is built on.",
+      "wrongNotes": [
+        "",
+        "Nothing is calculated; the id just determines which name it is.",
+        "Different ids may share a name; what matters is that one id has one name.",
+        "A foreign key is a rule between tables, while dependence is about what the data means."
+      ],
+      "takeaway": "\"Depends on\" means: tell me A, and there is only one possible B."
+    }
+  ]
+}

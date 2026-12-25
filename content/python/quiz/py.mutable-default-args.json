@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.mutable-default-args",
+  "questions": [
+    {
+      "id": "py.mutable-default-args.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What do the two calls print?\n```python\ndef add(x=[]):\n    x.append(1)\n    return x\nprint(add())\nprint(add())\n```",
+      "options": [
+        "`[1]` and then `[1]`",
+        "`[1, 1]` and then `[1, 1]`",
+        "`[1]` and then `[1, 1]`",
+        "`[]` and then `[1]`"
+      ],
+      "answer": 2,
+      "explanation": "The `[]` is evaluated once, when the `def` line runs, and that one list is stored on the function. The first call adds a 1 to it. The second call gets the same list and adds another.",
+      "wrongNotes": [
+        "This assumes a new list for each call, but the default is created only once.",
+        "The first print happens before the second call, so the list has just one item then.",
+        "",
+        "`append` runs before `return`, so the first call already returns a list with 1 in it."
+      ],
+      "takeaway": "A default is made once, at `def`, and then shared by every call."
+    },
+    {
+      "id": "py.mutable-default-args.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "How do you give a function a parameter `x` that starts as a new empty list in every call?",
+      "options": [
+        "`def f(x=None):`, then `if x is None: x = []` in the body",
+        "`def f(x=list()):`, as `list()` makes a new list every time",
+        "`def f(x=[]):`, then `if x is None: x = []` in the body",
+        "`def f(x=[]):`, then `return x.copy()` at the end"
+      ],
+      "answer": 0,
+      "explanation": "Code in the body runs on every call, while defaults are evaluated once at `def`. `None` is a harmless placeholder for \"nothing was passed\". The body then builds a fresh list each time it is needed.",
+      "wrongNotes": [
+        "",
+        "`list()` is also evaluated just once, when `def` runs, so the same list is shared.",
+        "With `[]` as the default, `x` is never `None`, so the check does nothing and the shared list is used.",
+        "The copy is made after the shared list was changed, so that list still grows."
+      ],
+      "takeaway": "Default to `None`, build the list inside."
+    },
+    {
+      "id": "py.mutable-default-args.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "`def f(n=0): n += 1; return n` returns 1 every time, yet a `[]` default grows from call to call. Why the difference?",
+      "options": [
+        "Number defaults are made again per call; list defaults are not",
+        "Numbers are copied into the function; lists are passed as links",
+        "`n` is a local name in the function; `x` with a list is global",
+        "`n += 1` makes a new number; `append` changes the stored list"
+      ],
+      "answer": 3,
+      "explanation": "Both defaults are stored once and shared. But a number is immutable: `n += 1` builds a new number and moves only the local name `n`. The stored 0 stays 0. `append` changes the stored list itself, so the next call sees it.",
+      "wrongNotes": [
+        "All defaults are created once at `def`; the kind of value makes no difference.",
+        "Both are passed in the same way, as references to the stored object.",
+        "Both parameters are local names; what differs is whether the object can change.",
+        ""
+      ],
+      "takeaway": "Sharing is harmless until the shared thing can change."
+    }
+  ]
+}

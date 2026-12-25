@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "blocking-vs-non-blocking",
+      "prompt": "What is the difference between blocking and non-blocking I/O, and how is that different from synchronous vs asynchronous I/O? What does a non-blocking read do when no data has arrived yet?",
+      "answer": "I/O (input/output) calls such as reading from a socket or file are system calls: requests to the operating system. A blocking call does not return until the operation can complete: if no data has arrived, the operating system puts the calling thread to sleep and wakes it when the data is there. Simple to write, but that thread can do nothing else meanwhile, so serving many slow connections this way needs many threads. A non-blocking call always returns immediately: if no data is ready it returns a \"would block / try again\" result (in Python, recv raises BlockingIOError), and the thread can do other work and ask again later. Asking again in a loop is polling: ask too often and you waste CPU, too rarely and you add delay. Sync vs async is a second question: does your code wait for the result? Synchronous means the result comes back from the call itself, either by blocking or by your own polling loop. Asynchronous means you start the operation, carry on, and are notified when it is ready or done, through a callback, an event or an await that resumes your task. Non-blocking calls plus readiness notifications are what event loops and async frameworks are built on, letting one thread serve many connections."
+    }
+  ]
+}

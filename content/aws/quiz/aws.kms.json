@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.kms",
+  "questions": [
+    {
+      "id": "aws.kms.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "An app uses a KMS key to encrypt a card number. How does it work?",
+      "options": [
+        "The app sends the data to KMS, which encrypts it",
+        "The app downloads the key and encrypts it locally",
+        "KMS stores the card number and returns a password",
+        "The app creates the key and emails it to KMS"
+      ],
+      "answer": 0,
+      "explanation": "KMS keeps the key material inside its own servers. Instead of handing out the key, it does the work: you send data and get back encrypted bytes, called ciphertext, that are safe to store.",
+      "wrongNotes": [
+        "",
+        "The secret bytes of a KMS key never leave KMS in readable form.",
+        "KMS stores keys, not your data; it returns scrambled bytes for you to store.",
+        "KMS creates and guards the key material itself."
+      ],
+      "takeaway": "You never take the key out of KMS; you take the data to the key."
+    },
+    {
+      "id": "aws.kms.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A role may read objects in an S3 bucket that is encrypted with a customer managed KMS key. The role has no permission to use that key. What happens when it reads an object?",
+      "options": [
+        "It works, as S3 permission includes the bucket's key",
+        "It works, as encryption only protects stolen disks",
+        "It fails, as reading also needs permission to decrypt",
+        "It fails, as encrypted buckets allow only the root user"
+      ],
+      "answer": 2,
+      "explanation": "S3 must call KMS to decrypt the object, and the key policy decides who may use the key. Without that permission the data stays unreadable. So the key acts as a second lock on the same data.",
+      "wrongNotes": [
+        "Access to storage and access to the key are two separate permissions.",
+        "Encryption here also adds a permission check on every read through the key.",
+        "",
+        "Any identity allowed by both the bucket and the key can read."
+      ],
+      "takeaway": "Encrypted data has two locks: one on the storage and one on the key."
+    },
+    {
+      "id": "aws.kms.mcq3",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "Automatic rotation replaces a customer managed KMS key's material every year. What must you do with files encrypted last year?",
+      "options": [
+        "Encrypt them all again before the rotation takes place",
+        "Nothing, as KMS keeps the old material to decrypt them",
+        "Download the old key first and keep it in a safe place",
+        "Accept that they can no longer be read by anyone"
+      ],
+      "answer": 1,
+      "explanation": "Rotation means new data is encrypted with new key material. KMS holds on to the older material under the same key, so earlier data still decrypts without any change to your app.",
+      "wrongNotes": [
+        "KMS keeps the earlier material, so old files remain readable as they are.",
+        "",
+        "Key material cannot be downloaded, and KMS remembers it for you.",
+        "Rotation would be useless if it destroyed data; old material is kept on purpose."
+      ],
+      "takeaway": "Rotation changes the lock for new boxes and keeps the keys to the old ones."
+    }
+  ]
+}

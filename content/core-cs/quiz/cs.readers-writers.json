@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.readers-writers",
+  "questions": [
+    {
+      "id": "cs.readers-writers.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Which rule does a read-write lock enforce?",
+      "options": [
+        "One reader at once, or many writers together",
+        "Many readers at once, or a single writer alone",
+        "Many readers at once, along with one writer",
+        "One thread at once, whether it reads or writes"
+      ],
+      "answer": 1,
+      "explanation": "Reading changes nothing, so any number of readers can safely share the data. A writer changes it, so nobody else may be inside at that time. This lets readers run in parallel without seeing half-finished changes.",
+      "wrongNotes": [
+        "This is reversed: reading is harmless in parallel, while writing needs the data alone.",
+        "",
+        "A reader could then see half-old, half-new data while the writer is at work.",
+        "That is a plain mutex, which makes readers queue for no reason."
+      ],
+      "takeaway": "Many may read the noticeboard; everyone steps back while it is rewritten."
+    },
+    {
+      "id": "cs.readers-writers.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In the classic solution, `room_empty` is a semaphore that shuts writers out. Five readers are inside, and two of them leave. What happens to `room_empty`?",
+      "options": [
+        "It is released once, so that a writer can come in",
+        "It is taken again, as the number of readers changed",
+        "Nothing: only the last reader out releases it",
+        "It is released twice, once for each reader who left"
+      ],
+      "answer": 2,
+      "explanation": "The first reader takes `room_empty` for the whole group, and `read_count` keeps track of how many are inside. Each reader who leaves lowers the count. Only when it reaches 0 is the room given back to the writers.",
+      "wrongNotes": [
+        "Three readers are still reading, so letting in a writer would break the rule.",
+        "The number is tracked by `read_count`; the semaphore changes only at the first and last reader.",
+        "",
+        "Only the first reader took it, so readers in the middle have nothing to give back."
+      ],
+      "takeaway": "First one in locks the writers out; last one out lets them in."
+    },
+    {
+      "id": "cs.readers-writers.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "With a simple read-write lock on a busy cache, updates never go through, although reads are fast. What is happening?",
+      "options": [
+        "Two writers are inside and keep undoing each other",
+        "Readers and the writer are deadlocked on the lock",
+        "The writer has crashed because of the many readers",
+        "New readers keep arriving, so the writer starves"
+      ],
+      "answer": 3,
+      "explanation": "A writer can enter only when no readers are inside. If new ones keep joining before the last one leaves, that moment never comes. A fair lock helps by making new readers queue behind the waiting writer.",
+      "wrongNotes": [
+        "The lock lets in only one writer at a time, and here none gets in at all.",
+        "In a deadlock the readers would be stuck too, but here they finish normally.",
+        "Nothing crashes; the writer is simply kept waiting outside.",
+        ""
+      ],
+      "takeaway": "If the room never empties, the writer never gets in."
+    }
+  ]
+}

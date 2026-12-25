@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.list-internals",
+  "questions": [
+    {
+      "id": "py.list-internals.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "On a list with a million items, why is `xs[500000]` quick while `x in xs` can be slow?",
+      "options": [
+        "Python keeps the middle of a list ready for quick access",
+        "Indexing checks the slots from both ends, so it is faster",
+        "Indexing reads one item, while `in` sorts the list first",
+        "Python can compute where a slot is, but not where a value is"
+      ],
+      "answer": 3,
+      "explanation": "The slots sit side by side in memory, so slot `i` is found by arithmetic: start plus `i`. That takes the same time for any size, called O(1). A value could be anywhere, so `in` may have to check every slot, called O(n).",
+      "wrongNotes": [
+        "No part of the list is special; every position is reached equally fast.",
+        "Indexing checks no slots on the way; it jumps straight to the right one.",
+        "Nothing is sorted; `in` simply compares the items one after another.",
+        ""
+      ],
+      "takeaway": "Knowing the house number is quick; knocking on every door is not."
+    },
+    {
+      "id": "py.list-internals.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A queue uses `xs.append(job)` to add and `xs.pop(0)` to take the next job. It gets slow as the list grows. Why?",
+      "options": [
+        "`append` copies the entire list on every single call",
+        "`pop(0)` shifts all the remaining items by one slot",
+        "`pop(0)` searches the list to find the first item",
+        "`append` looks for a free slot from the start of the list"
+      ],
+      "answer": 1,
+      "explanation": "Taking away the front item leaves a gap, and every other item must move one slot left to close it. With n items that is O(n) work per job. `collections.deque` is fast at both ends, so it suits queues.",
+      "wrongNotes": [
+        "Copying happens only now and then, when the spare slots run out.",
+        "",
+        "The first item is found at once by its index; moving the others is the cost.",
+        "The spare slots are at the end, so `append` fills the next one directly."
+      ],
+      "takeaway": "Leave the front of a list alone; for a queue, use `deque`."
+    },
+    {
+      "id": "py.list-internals.mcq3",
+      "kind": "recall",
+      "difficulty": 3,
+      "stem": "When a list is full, `append` has to copy everything to a bigger row. Why is `append` still called constant time on average?",
+      "options": [
+        "The new row has plenty of spare slots, so copies are rare",
+        "Only the last item is copied, so the copy is cheap",
+        "The copying is done later, when the program is idle",
+        "The new row has exactly one more slot, so little changes"
+      ],
+      "answer": 0,
+      "explanation": "Growing does cost a full copy. But Python makes the new row clearly larger than needed, so many following appends just fill a spare slot. Spread over all the appends, the cost per call stays constant.",
+      "wrongNotes": [
+        "",
+        "All the references are copied when the row grows; it is cheap only because it is rare.",
+        "The copy happens right then, during that one slow `append`.",
+        "With only one extra slot, every single `append` would need a new copy."
+      ],
+      "takeaway": "One slow move to a bigger house pays for many quick arrivals."
+    }
+  ]
+}

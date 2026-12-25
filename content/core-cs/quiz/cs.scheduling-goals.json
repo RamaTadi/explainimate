@@ -1,0 +1,89 @@
+{
+  "conceptId": "cs.scheduling-goals",
+  "questions": [
+    {
+      "id": "cs.scheduling-goals.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Three jobs arrive together, needing 8, 2 and 1 ms of CPU. A scheduler switches from running the longest first to the shortest first, with negligible switching cost. What changes?",
+      "options": [
+        "The total time to finish all three drops",
+        "The throughput of the batch rises",
+        "The average waiting time drops",
+        "The burst time of each job drops"
+      ],
+      "answer": 2,
+      "explanation": "Order does not change the total work, so all three jobs still finish after 11 ms. It changes who waits: when the short jobs go first, they no longer sit behind the 8 ms job. The waits become 0, 1 and 3 ms instead of 0, 8 and 10 ms.",
+      "wrongNotes": [
+        "It feels faster overall, but the CPU still has the same 11 ms of work to do in any order.",
+        "Three jobs still finish in 11 ms, so jobs per unit of time is the same.",
+        "",
+        "A burst is the CPU time a job needs, and the order of running does not change it."
+      ],
+      "takeaway": "Reordering jobs never shrinks the work; it only changes who waits."
+    },
+    {
+      "id": "cs.scheduling-goals.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "Users of a text editor complain that the screen takes too long to start reacting after they press a key. Which scheduling measure describes their complaint?",
+      "options": [
+        "Throughput",
+        "Response time",
+        "Turnaround time",
+        "CPU utilisation"
+      ],
+      "answer": 1,
+      "explanation": "Response time runs from a job's arrival to its first moment on the CPU. That first moment is when an interactive program can begin to react, so a user feels a long response time as lag.",
+      "wrongNotes": [
+        "Throughput counts how many jobs finish per unit of time, not how soon one job starts reacting.",
+        "",
+        "Turnaround runs until the job is completely finished, but the user is annoyed about the delay before the first reaction.",
+        "Utilisation says how busy the CPU is, and a fully busy CPU can still feel slow to the user."
+      ],
+      "takeaway": "Response time is the lag you feel: arrival to first moment on the CPU."
+    },
+    {
+      "id": "cs.scheduling-goals.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A job arrives at time 0, uses 3 ms of CPU in total and finishes at time 12. How long did it wait?",
+      "options": [
+        "12 ms",
+        "15 ms",
+        "3 ms",
+        "9 ms"
+      ],
+      "answer": 3,
+      "explanation": "Turnaround is finish minus arrival, here 12 ms. During that span the job was either running or ready and waiting. Taking away the 3 ms of running leaves 9 ms of waiting.",
+      "wrongNotes": [
+        "That is the turnaround time, which also includes the 3 ms the job spent running.",
+        "This adds the burst to the turnaround, but the turnaround already contains the burst.",
+        "That is the burst, the time spent running rather than waiting.",
+        ""
+      ],
+      "takeaway": "Waiting = turnaround minus burst: remove the running, and what is left is the queue."
+    },
+    {
+      "id": "cs.scheduling-goals.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "To feel snappier, a scheduler is changed to switch between jobs extremely often. Response time improves, yet fewer jobs finish per second. Why?",
+      "options": [
+        "Each switch spends CPU time that does no job's work",
+        "Each switch makes every job's burst start again from zero",
+        "Short jobs are now starved by the long jobs",
+        "The CPU goes idle while jobs are still ready"
+      ],
+      "answer": 0,
+      "explanation": "Switching lets every job reach the CPU sooner, which improves response time. But saving one job's state and loading another's takes CPU time. With too many switches, a large share of the CPU goes on overhead, so throughput falls.",
+      "wrongNotes": [
+        "",
+        "A paused job continues where it stopped; its earlier work is not thrown away.",
+        "Frequent switching gives every job turns, so it works against starvation.",
+        "The CPU is busy the whole time, but part of that time goes on the switching itself."
+      ],
+      "takeaway": "Frequent switching buys responsiveness and pays for it in throughput."
+    }
+  ]
+}

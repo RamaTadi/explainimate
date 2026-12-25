@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.hash-bitmap-and-other-indexes",
+  "questions": [
+    {
+      "id": "sql.hash-bitmap-and-other-indexes.mcq1",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Why can a hash index not help with `WHERE price BETWEEN 10 AND 20`?",
+      "options": [
+        "Hashing sends neighbouring values to unrelated buckets",
+        "Hashing works on text values but not on numbers",
+        "Hashing keeps values sorted but only in one direction",
+        "Hashing stores only one row for each distinct value"
+      ],
+      "answer": 0,
+      "explanation": "A hash function turns each value into a bucket number that says nothing about its size. So 10 and 11 can be far apart, and there is no stretch of buckets to read for a range. A B-tree keeps its entries sorted, so it can.",
+      "wrongNotes": [
+        "",
+        "Numbers can be hashed too; what is lost is their order.",
+        "A hash index keeps no sorted order at all; a B-tree does.",
+        "Many rows can share a value; the trouble with ranges is the missing order."
+      ],
+      "takeaway": "Hashing shuffles the deck: great for finding one card, useless for finding a run."
+    },
+    {
+      "id": "sql.hash-bitmap-and-other-indexes.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "Support staff search review texts for the word \"refund\", which can be anywhere in the text. Which index is built for this?",
+      "options": [
+        "A B-tree index, which keeps the full texts sorted",
+        "A hash index, which jumps straight to an exact value",
+        "A full-text index, which maps each word to its rows",
+        "A bitmap index, which keeps one bit string per value"
+      ],
+      "answer": 2,
+      "explanation": "A full-text index lists each word along with the rows that contain it. Looking up \"refund\" gives those rows directly. Without it, `LIKE '%refund%'` has to read every row.",
+      "wrongNotes": [
+        "Sorting by how a text begins does not help find a word in the middle.",
+        "It could only find a review whose whole text equals \"refund\".",
+        "",
+        "It suits columns with few distinct values, but nearly every review text is different."
+      ],
+      "takeaway": "A full-text index is the index at the back of a book: word first, then pages."
+    },
+    {
+      "id": "sql.hash-bitmap-and-other-indexes.mcq3",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why is the B-tree the default type of index?",
+      "options": [
+        "Its entries take up no extra space on the disk",
+        "Its sorted entries serve equality, ranges and sorting",
+        "It quickly finds a word anywhere inside a long text",
+        "It never needs updating when the table's rows change"
+      ],
+      "answer": 1,
+      "explanation": "One sorted structure can do several jobs. It can find one value, read a range of neighbours, or supply rows already in `ORDER BY` order. Other types give up some of that to be better at one job.",
+      "wrongNotes": [
+        "Every index is an extra structure that takes space, B-trees included.",
+        "",
+        "Word search is the job of a full-text index.",
+        "All indexes must be kept in step with their table on writes."
+      ],
+      "takeaway": "Sorted order is the B-tree's superpower: one index, many uses."
+    },
+    {
+      "id": "sql.hash-bitmap-and-other-indexes.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "This index exists: `CREATE INDEX ON orders (ordered_on) WHERE status = 'refunded'`. Why does a query for all orders placed on 7 January not use it?",
+      "options": [
+        "It is built on the `status` column, so it cannot find a date",
+        "It can find ranges of dates but not one exact date",
+        "It needs a full rebuild each time a new order is placed",
+        "It lists only refunded orders, so others would be missed"
+      ],
+      "answer": 3,
+      "explanation": "A partial index holds entries only for rows that match its `WHERE`. The query wants orders of any status, so the index cannot provide a complete answer. It becomes usable when the query also filters on `status = 'refunded'`.",
+      "wrongNotes": [
+        "The indexed column is `ordered_on`; `status` only decides which rows are included.",
+        "It is an ordinary sorted index inside, so it handles single dates too.",
+        "The database keeps it up to date by itself, for the rows that match its `WHERE`.",
+        ""
+      ],
+      "takeaway": "A partial index is a guest list for one room: useless for finding everyone in the building."
+    }
+  ]
+}

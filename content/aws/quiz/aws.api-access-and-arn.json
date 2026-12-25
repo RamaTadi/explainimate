@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.api-access-and-arn",
+  "questions": [
+    {
+      "id": "aws.api-access-and-arn.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "You create a bucket by clicking in the AWS Console, and a colleague creates one with boto3 (the AWS library for Python). How do the two compare underneath?",
+      "options": [
+        "The Console changes AWS directly; boto3 goes through the API",
+        "The Console skips permission checks; boto3 is always checked",
+        "They use separate APIs that happen to have similar actions",
+        "Both send signed requests to the same AWS API"
+      ],
+      "answer": 3,
+      "explanation": "The Console, CLI and SDKs are three doors to one API. Each sends an HTTPS request signed with your credentials, and AWS checks the signature and permissions before acting. That is why they all follow the same rules.",
+      "wrongNotes": [
+        "The website feels like the real thing, but it also sends API requests on your behalf.",
+        "Clicking does not avoid the rules: every request is checked, whichever way it is sent.",
+        "There is one AWS API, and the Console, CLI and SDKs are different ways to call it.",
+        ""
+      ],
+      "takeaway": "Three doors, one API: click, command or code all end at the same checks."
+    },
+    {
+      "id": "aws.api-access-and-arn.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "What does this name refer to?\n`arn:aws:dynamodb:ap-south-1:123456789012:table/orders`",
+      "options": [
+        "The `orders` table in one account, in Region `ap-south-1`",
+        "Every table called `orders` across all AWS accounts",
+        "A web address for opening the `orders` table",
+        "The `orders` table, copied to all Regions of the account"
+      ],
+      "answer": 0,
+      "explanation": "An ARN (Amazon Resource Name) reads left to right: `arn`, partition, service, Region, account, resource. Here that gives DynamoDB, `ap-south-1`, account `123456789012` and the table `orders`. Together the parts identify exactly one resource across AWS.",
+      "wrongNotes": [
+        "",
+        "The number in the name is an account ID, which narrows it to one account.",
+        "An ARN names a resource; it is not a URL that you can open.",
+        "A Region is written in the name, so it points to the table in that Region only."
+      ],
+      "takeaway": "Read an ARN like a postal address: service, Region, account, then the exact resource."
+    },
+    {
+      "id": "aws.api-access-and-arn.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A teammate sees `arn:aws:s3:::photos-bucket` in a permission rule and says it is broken because the Region and account are missing. What is the right reply?",
+      "options": [
+        "It is broken: S3 rules need the Region between the colons",
+        "It is fine: empty parts mean the rule covers all services",
+        "It is fine: bucket names are unique without those parts",
+        "It is broken: the missing account makes the bucket public"
+      ],
+      "answer": 2,
+      "explanation": "ARN parts that do not apply are left empty, but their colons stay. Bucket names are unique across all of AWS, so the name alone already identifies the bucket. In the same way, IAM user ARNs have no Region because IAM is global.",
+      "wrongNotes": [
+        "A bucket does live in a Region, but its name alone is already unique, so the ARN leaves the Region out.",
+        "The service part is filled in with `s3`; the empty parts are only the Region and account.",
+        "",
+        "An ARN only names a resource; leaving a part empty grants access to nobody."
+      ],
+      "takeaway": "Empty ARN parts are not mistakes: they mean that detail is not needed to find the resource."
+    }
+  ]
+}

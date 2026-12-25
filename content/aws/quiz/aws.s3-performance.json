@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.s3-performance",
+  "questions": [
+    {
+      "id": "aws.s3-performance.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "You upload a 50 GB file with multipart upload, and one part fails near the end. What has to be sent again?",
+      "options": [
+        "Only the part that failed",
+        "The entire 50 GB file",
+        "The failed part and all later ones",
+        "Nothing, as S3 rebuilds the part"
+      ],
+      "answer": 0,
+      "explanation": "Multipart upload cuts the file into numbered parts that are sent independently. Each one succeeds or fails alone, so only the failed part is retried. S3 joins the parts when the client says the upload is complete.",
+      "wrongNotes": [
+        "",
+        "That is the weakness of one long upload, which multipart is designed to avoid.",
+        "Parts travel independently, so the others are not affected by one failure.",
+        "S3 never received that data, so it has nothing to rebuild it from."
+      ],
+      "takeaway": "Ship it in numbered boxes: if one is lost, resend one box."
+    },
+    {
+      "id": "aws.s3-performance.mcq2",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "A program uploads all the parts of a large file, then crashes before sending the \"complete\" request. What is the state in S3?",
+      "options": [
+        "The object exists, because every one of the parts arrived",
+        "No object exists, but the parts are stored and billed",
+        "No object exists, and the parts are removed at once",
+        "The object exists, but its last part is marked as missing"
+      ],
+      "answer": 1,
+      "explanation": "The final \"complete\" request tells S3 to assemble the parts into one object. Without it there is nothing to download, yet the parts still take up paid storage. A lifecycle rule that aborts incomplete uploads cleans them up.",
+      "wrongNotes": [
+        "Having all the parts is not enough; S3 assembles the object only when told to complete.",
+        "",
+        "S3 cannot know that the client gave up, so it keeps the parts until told otherwise.",
+        "S3 never shows a partly built object; it appears only after completion."
+      ],
+      "takeaway": "No \"complete\", no object, but you still pay for the parts."
+    },
+    {
+      "id": "aws.s3-performance.mcq3",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A very busy app writes all its objects under one prefix. As traffic jumps, it sometimes gets `503 Slow Down`. What is the best response?",
+      "options": [
+        "Move to a bigger bucket, as this one has run out of room",
+        "Retry at once in a tight loop until each write succeeds",
+        "Retry with backoff and spread keys over more prefixes",
+        "Make each object public, so S3 can skip permission checks"
+      ],
+      "answer": 2,
+      "explanation": "S3 supports a certain request rate for each prefix and scales up as load grows. While it is scaling, it may ask clients to slow down. Waiting a little longer between retries gives it time, and more prefixes give more total capacity.",
+      "wrongNotes": [
+        "Buckets have no size to outgrow; the limit here is requests per second on a prefix.",
+        "Instant retries add load at the very moment S3 is asking for less.",
+        "",
+        "Permissions have nothing to do with request-rate scaling, and this would expose the data."
+      ],
+      "takeaway": "S3 speed grows per prefix: more prefixes, more lanes."
+    },
+    {
+      "id": "aws.s3-performance.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You need to download a single 40 GB object to one server as fast as possible. Which approach helps most?",
+      "options": [
+        "Send one GET and wait for the whole object",
+        "Ask S3 to cut it into parts with multipart upload",
+        "Rename the object to a shorter key before reading",
+        "Fetch different byte ranges of it in parallel"
+      ],
+      "answer": 3,
+      "explanation": "A byte-range GET asks for one slice of an object. Running several at the same time uses more bandwidth than one stream, and the server joins the slices. It is the mirror image of multipart upload.",
+      "wrongNotes": [
+        "One stream uses far less bandwidth than several streams side by side.",
+        "Multipart upload is for sending data to S3, not for reading it back.",
+        "The length of the key does not affect how fast the data transfers.",
+        ""
+      ],
+      "takeaway": "Parts in parallel going up, ranges in parallel coming down."
+    }
+  ]
+}

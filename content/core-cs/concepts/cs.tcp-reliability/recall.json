@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-tcp-is-reliable",
+      "prompt": "How does TCP guarantee reliable, in-order delivery over a network that loses packets? Segments 1 to 5 are sent and segment 3 is lost: walk through what the sender and receiver do, and name what triggers the retransmission.",
+      "answer": "TCP numbers the data with sequence numbers (it actually numbers bytes; numbering whole segments is a simplification). The receiver acknowledges with a cumulative ACK: the number of the next piece it expects, meaning \"I have everything before this\". The sender keeps a copy of every sent segment and runs a retransmission timer until an ACK covers it. Segments 1 and 2 arrive, so the receiver sends ACK 3 and the sender can discard them. Segment 3 is lost; 4 and 5 arrive, so the receiver stores them but cannot hand them to the application because of the gap, and it repeats ACK 3 for each (duplicate ACKs). Two things can trigger a resend of 3. A timeout: the timer for 3 expires with no ACK beyond 3, so the sender retransmits it; the timer is set from the measured round-trip time. Fast retransmit: if the sender sees several duplicate ACKs for the same number (typically three), it resends at once without waiting for the timer. When 3 arrives, the receiver now has 1 to 5, delivers them to the application in order, and sends ACK 6. The same sequence numbers let the receiver discard duplicate copies, and a checksum on each segment detects corruption: a damaged segment is dropped and then handled exactly like a lost one."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.lock-free-structures",
+  "questions": [
+    {
+      "id": "cs.lock-free-structures.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In a lock-free stack, what does a thread do when its compare-and-swap (CAS) on `top` fails?",
+      "options": [
+        "Sleeps until the other thread wakes it",
+        "Overwrites `top`, since its node is ready",
+        "Drops its value and reports an error",
+        "Reads the new `top` and tries again"
+      ],
+      "answer": 3,
+      "explanation": "CAS replaces `top` only if it still holds the value the thread saw. A failure means another thread changed it first, and nothing was written. So the thread re-reads `top`, relinks its private node and retries.",
+      "wrongNotes": [
+        "That is how a lock behaves; in lock-free code nobody waits for anybody.",
+        "Writing anyway would lose the other thread's node, which is what the CAS prevents.",
+        "A failed CAS is normal and only means someone else got there first.",
+        ""
+      ],
+      "takeaway": "CAS: \"swap it only if it's still what I saw\", and if not, look again."
+    },
+    {
+      "id": "cs.lock-free-structures.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A thread is paused by the operating system halfway through a push on a lock-free stack. What happens to the other threads?",
+      "options": [
+        "They wait, as the paused thread owns `top`",
+        "They fail each CAS until the thread resumes",
+        "They carry on, as the paused thread holds nothing",
+        "They wait, as the stack is half changed"
+      ],
+      "answer": 2,
+      "explanation": "The update is prepared privately and published in one atomic step, so a pause never leaves a half-finished shared state. There is also no lock to be stuck holding. This is the main advantage over a mutex, where a paused holder stalls everyone.",
+      "wrongNotes": [
+        "Nobody owns `top` in a lock-free structure; it is only read and swapped.",
+        "A CAS fails only if `top` changed, and a paused thread changes nothing.",
+        "",
+        "Its new node is still private; the shared stack changes only in the single CAS step."
+      ],
+      "takeaway": "A sleeping thread with no lock can't block the door."
+    },
+    {
+      "id": "cs.lock-free-structures.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A thread reads `top` as B, then is paused. Others pop B, change more, and push B back. The thread's CAS then succeeds. Why is this risky?",
+      "options": [
+        "CAS held B locked, so the others lost their updates",
+        "CAS sees B again and misses that things changed",
+        "CAS lets two threads replace `top` at one moment",
+        "CAS should have failed, so the hardware is faulty"
+      ],
+      "answer": 1,
+      "explanation": "This is the ABA problem. CAS only checks that the current value equals the one seen earlier, not that nothing happened in between. The stack below B may be different now, so the thread acts on outdated information.",
+      "wrongNotes": [
+        "CAS holds nothing, and the other threads were free to make their changes.",
+        "",
+        "CAS is atomic, so only one replacement can happen at a time; the flaw is in what it compares.",
+        "CAS did its job, as the value does match; it simply cannot see the history."
+      ],
+      "takeaway": "Same value does not mean nothing happened: A, then B, then A again."
+    }
+  ]
+}

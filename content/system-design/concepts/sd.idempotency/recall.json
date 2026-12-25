@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "safe-payment-retry",
+      "prompt": "What does idempotent mean, which HTTP methods are idempotent, and how would you make a payment API safe for clients to retry?",
+      "answer": "An operation is idempotent if performing it twice has the same effect as performing it once. GET (only reads), PUT (sets a resource to a given state) and DELETE (the resource stays deleted) are idempotent by design; POST, which usually creates something new, is not, so a retried POST /payments can create a second charge. Retries are unavoidable because a client that times out cannot tell whether the request was lost or only the reply. To make the payment safe, the client generates one unique idempotency key per payment it intends to make, sends it in a header with the request, and reuses the same key for every retry of that payment. The server keeps a table of keys: if the key is new it performs the charge and stores the key together with the response, in the same database transaction so a crash cannot record one without the other; if the key is already there it skips the charge and returns the saved response, so the client gets the same answer and the card is charged once. A retry that arrives while the first request is still in progress must wait or be told to retry, a new payment uses a new key, and keys can expire after a window that covers retries. Where possible, also design operations to be naturally idempotent, such as setting an order's status to paid instead of adding to a balance."
+    }
+  ]
+}

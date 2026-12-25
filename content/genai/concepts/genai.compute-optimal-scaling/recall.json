@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "bigger-model-fixed-budget",
+      "prompt": "You have a fixed training compute budget. Is the biggest model you can afford always the best choice? Explain compute-optimal scaling and when you would deliberately deviate from it.",
+      "answer": "No. Training compute is roughly C ≈ 6 × N × D operations (N parameters, D training tokens), so for a fixed C, making the model bigger means training it on fewer tokens. Too large a model sees too little data and is undertrained; too small a model cannot absorb more data. The loss as a function of model size at fixed compute is U-shaped, with a best point in between. The compute-optimal finding (the Chinchilla result) is that N and D should grow together, in roughly equal proportion: about 20 training tokens per parameter. If compute grows 10×, grow both parameters and tokens by about √10 ≈ 3.2×. Many earlier large models were oversized and undertrained; a model about 4× smaller trained on about 4× more tokens beat one with the same training compute. Compute-optimal minimises training cost for a target loss, but not the total cost of a deployed model: every generated token costs compute proportional to N. So when a model will serve many requests, teams deliberately train smaller models on far more than 20 tokens per parameter (\"overtraining\"), paying more training compute to get a model that is cheaper and faster to run at the same quality."
+    }
+  ]
+}

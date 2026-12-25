@@ -1,0 +1,46 @@
+{
+  "id": "think.upstream-team-changes-column-type",
+  "title": "Upstream changes a column type: fix today, prevent later",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "data-contracts",
+    "incident-response",
+    "data-engineering"
+  ],
+  "type": "experience",
+  "prompt": "An upstream team changes a column type without warning and your downstream tables break. **How do you fix it today, and what do you change so it doesn't recur?**",
+  "modelAnswer": "**Fix the break quickly and safely today, then add agreements and checks so changes are announced and caught before they break you.**\n\nToday:\n\n1. **Find exactly what changed** from the error and compare the old and new column definition.\n2. **Limit the damage:** pause dependent jobs or mark affected reports as delayed so bad data is not published.\n3. **Apply a small fix:** cast the new type back to what downstream expects, or update your table definition if the new type is better.\n4. **Reprocess affected days** once fixed, and check row counts and a few values.\n5. **Tell the upstream team and your users** what happened.\n\nLong term:\n\n- **A data contract:** a written agreement on column names, types and meaning, with a notice period for changes.\n- **Automatic schema checks** at the point where data enters, which fail early with a clear message.\n- **Alerts** on schema change before the main pipeline runs.\n- **A named contact** and a change-announcement channel.\n\nGeneric example: an order amount changes from whole numbers to text with a currency sign; casting breaks. A schema check at ingestion catches it and alerts the owner within minutes.\n\nTemplate: *\"When [change] broke [__], I fixed it by [__] and then added [__] so that [__].\"* Keep it blame-free; the aim is a better process.\n\n*Note: the example above is a generic illustration, not a real story. Fill the blanks from your own work.*",
+  "interviewerIsTesting": "Whether you separate a quick fix from a lasting one, protect data users, and work with another team without blame.",
+  "weakAnswers": [
+    {
+      "answer": "\"Tell the upstream team to never change anything.\"",
+      "whyWrong": "Systems must evolve; the fix is agreed notice and checks, not a freeze."
+    },
+    {
+      "answer": "\"Patch it and move on.\"",
+      "whyWrong": "Without prevention, the same break returns."
+    },
+    {
+      "answer": "\"Blame them in the team channel.\"",
+      "whyWrong": "It harms the relationship and does not stop recurrence."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "What is a data contract?",
+      "a": "An agreement between data producers and users about the structure and meaning of data, and how changes are announced."
+    },
+    {
+      "q": "How would a schema check work?",
+      "a": "On arrival, compare column names and types with the expected list, and stop with an alert if they differ."
+    },
+    {
+      "q": "What if you cannot get agreement upstream?",
+      "a": "Protect yourself with checks and a thin layer that converts incoming data to a stable shape."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

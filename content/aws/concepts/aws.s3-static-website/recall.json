@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "host-static-site-on-s3",
+      "prompt": "How do you host a static website on S3? What does 'static' rule out, why might visitors get 403 Forbidden, and what do you add for HTTPS and a custom domain?",
+      "answer": "Upload the site's files (HTML, CSS, JavaScript, images) to a bucket and turn on static website hosting for it. You name an index document, usually index.html, which S3 returns when someone requests the root or a folder-like path (so /about/ returns about/index.html), and optionally an error document such as 404.html returned for missing keys. S3 then gives the bucket a website endpoint, an HTTP address containing s3-website. Static means S3 only hands back files exactly as stored: no server-side code such as Python or PHP runs and there is no database; any dynamic behaviour must happen in the browser's JavaScript, calling APIs elsewhere. Visitors are anonymous, so the objects must be publicly readable; S3 buckets are private by default, so you get 403 Forbidden until you turn off Block Public Access for that bucket and add a bucket policy that allows s3:GetObject for everyone (Principal \"*\") on the bucket's objects. The website endpoint only speaks HTTP and uses the long AWS name, so production sites put CloudFront, AWS's content delivery network, in front: it provides HTTPS with a certificate, a custom domain via Route 53, caching close to users, and it can read from a private bucket so the bucket itself need not be public."
+    }
+  ]
+}

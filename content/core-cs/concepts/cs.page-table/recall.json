@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "page-table",
+      "prompt": "Walk through how a virtual address is translated to a physical address using a page table. What does a page-table entry contain?",
+      "answer": "The MMU (memory management unit) splits the virtual address into two parts. The high part is the page number: which page of the process the address falls in. The low part is the offset: the distance from the start of that page. Because page sizes are powers of two, this split is just cutting the address's bits, with no arithmetic. The page number is used as an index into the process's page table, an array kept in RAM with one entry per page (each process has its own, and a CPU register tells the MMU where the current one starts). The entry, the page-table entry, holds the frame number (which frame of physical RAM holds the page), a valid or present bit (is the page actually in RAM right now), permission bits (may it be read, written, executed, and by user code or only the kernel), a dirty bit (has the page been written since it was loaded) and an accessed bit (has it been used recently). If the entry is valid and the access is allowed, the physical address is the frame number joined with the unchanged offset: for example with pages of 1000, virtual 3725 is page 3 offset 725, and if page 3 is in frame 6 the physical address is 6725. If the entry is not valid or the permissions forbid the access, the MMU does not produce an address; it raises a trap into the operating system (a page fault), which then loads the page or ends the program."
+    }
+  ]
+}

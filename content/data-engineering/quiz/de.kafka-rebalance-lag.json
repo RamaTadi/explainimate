@@ -1,0 +1,68 @@
+{
+  "conceptId": "de.kafka-rebalance-lag",
+  "questions": [
+    {
+      "id": "de.kafka-rebalance-lag.mcq1",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "For one partition, the log end offset is 1,250 and the group's committed offset is 1,200. What is the consumer lag?",
+      "options": [
+        "50 messages waiting to be read",
+        "1,200 messages waiting to be read",
+        "1,250 messages waiting to be read",
+        "2,450 messages waiting to be read"
+      ],
+      "answer": 0,
+      "explanation": "The log end offset is the number the next new message will get. The committed offset is the next message the group will read. The gap between them, 1,250 minus 1,200, is how far the group is behind on this partition.",
+      "wrongNotes": [
+        "",
+        "The committed offset marks where the group has got to, so those earlier messages are already handled.",
+        "The end offset is where the log has reached; it ignores the work the group has already committed.",
+        "Lag is a gap between two positions, so you subtract them rather than add them."
+      ],
+      "takeaway": "Lag = where the writers are minus where the readers are."
+    },
+    {
+      "id": "de.kafka-rebalance-lag.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A consumer takes very long on each big batch. Its group keeps rebalancing and lag climbs. What is the most likely cause?",
+      "options": [
+        "It reads so slowly that Kafka adds partitions to the topic to help",
+        "Its uncommitted messages are deleted, so the group restarts from zero",
+        "It shares its partition with another consumer, and the two fight over it",
+        "It misses its time limit, is judged dead, then rejoins again and again"
+      ],
+      "answer": 3,
+      "explanation": "A consumer that takes too long between reads is treated as dead, which triggers a rebalance. When it comes back, that triggers another one. Smaller batches per read, a time limit that fits the real work, and cooperative rebalancing all help break the loop.",
+      "wrongNotes": [
+        "Kafka does not add partitions by itself because a consumer is slow.",
+        "Reading and committing never delete messages, and a group resumes from its committed offset.",
+        "Within a group a partition has one owner at a time, so two members do not share it.",
+        ""
+      ],
+      "takeaway": "Too slow between reads looks the same as dead."
+    },
+    {
+      "id": "de.kafka-rebalance-lag.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A consumer crashes after processing some messages that it had not yet committed. Its partition moves to another consumer in the group. What happens?",
+      "options": [
+        "The new owner starts at the newest message and skips the rest",
+        "The new owner starts at the committed offset and repeats that work",
+        "The new owner continues exactly after the last processed message",
+        "The partition stays paused until the crashed consumer comes back"
+      ],
+      "answer": 1,
+      "explanation": "The committed offset is the only record of progress that the group shares. Work done after the last commit is invisible to the new owner, so it is done again. That is why at-least-once processing can produce duplicates after a rebalance.",
+      "wrongNotes": [
+        "The group's saved position is used, so the messages in between are not skipped.",
+        "",
+        "Kafka only knows the committed offset, not what the crashed consumer had processed since then.",
+        "The pause lasts only while partitions are being handed out again; then the new owner carries on."
+      ],
+      "takeaway": "A new owner knows only what was committed, not what was done."
+    }
+  ]
+}

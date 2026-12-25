@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "adapters-vs-lora-vs-prompt-tuning",
+      "prompt": "Compare prompt tuning, prefix tuning, adapters and LoRA: where does each put its trainable parameters, and what does each cost when the model answers?",
+      "answer": "All four are parameter-efficient fine-tuning methods: the base model stays frozen and only a small new part is trained. Prompt tuning learns a few soft prompt vectors, extra embeddings placed in front of the input tokens; they are numbers learned by gradient descent, not words. It is extremely small (for example 20 vectors of 4096 numbers, about 82 thousand values) but can steer the model only from the input, so it tends to be weaker than LoRA, especially on smaller models. Prefix tuning adds trainable vectors at every transformer block, where attention can read them, giving more reach while staying tiny. Both cost a little at answer time because the extra positions must be processed. Adapters insert a tiny layer into each block that shrinks the output (say 4096 to 64), applies a nonlinear function, expands back and adds the result to the block's output. Because of the nonlinearity an adapter cannot be folded into the existing weights, so every answer runs the extra layers and pays a little latency. LoRA learns each weight update as B·A, a plain matrix product, so after training it can be merged into W and costs nothing extra at answer time; that, plus cheap training, is why it is the usual default. All of them let one frozen base serve many tasks by swapping small trained files."
+    }
+  ]
+}

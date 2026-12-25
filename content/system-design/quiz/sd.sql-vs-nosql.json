@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.sql-vs-nosql",
+  "questions": [
+    {
+      "id": "sd.sql-vs-nosql.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "A teammate says: \"We chose a document database, so our data has no schema and we can stop thinking about its shape.\" What is wrong with this?",
+      "options": [
+        "The database will reject any document with new fields",
+        "The data still has a shape, but the app must enforce it",
+        "The schema must be written as tables before saving",
+        "The data has no shape until someone runs a join on it"
+      ],
+      "answer": 1,
+      "explanation": "A schema is the expected set of fields, their types and rules. In a SQL database the database rejects a bad row. In most NoSQL stores that check moves to the application, so your code has to handle documents with old or different shapes.",
+      "wrongNotes": [
+        "That is closer to a SQL database; document stores let documents differ.",
+        "",
+        "Tables with fixed columns belong to relational databases, not document stores.",
+        "Joins combine related tables; they do not give data its shape."
+      ],
+      "takeaway": "NoSQL does not mean no schema; it means your code guards the schema."
+    },
+    {
+      "id": "sd.sql-vs-nosql.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An online bank stores accounts and transfers. Analysts ask new questions every week, and a transfer must update two accounts together. Which choice fits best?",
+      "options": [
+        "NoSQL, because banks have large amounts of data",
+        "NoSQL, because it answers unplanned questions faster",
+        "SQL, because it spreads over many machines by itself",
+        "SQL, for its joins, ad-hoc queries and transactions"
+      ],
+      "answer": 3,
+      "explanation": "A transfer changes two rows that must succeed or fail together, which is what a SQL transaction gives. New weekly questions need queries nobody planned, which SQL answers with `WHERE` and joins. Many NoSQL stores limit all-or-nothing changes to one item.",
+      "wrongNotes": [
+        "Size alone does not decide it; here exactness and flexible queries matter most.",
+        "It is the reverse: NoSQL data is shaped for questions known in advance.",
+        "SQL is right, but not for this reason: splitting it across machines is usually manual work.",
+        ""
+      ],
+      "takeaway": "Money, relationships and unplanned questions point to SQL."
+    },
+    {
+      "id": "sd.sql-vs-nosql.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "An app stores millions of shopping sessions. Each one is always read and saved by its session id, and its fields change often. Which reason best supports a NoSQL store here?",
+      "options": [
+        "Every access uses a known key, so data can spread over machines",
+        "Sessions are linked to many other tables, so joins must be fast",
+        "The database should reject any session that lacks a required field",
+        "NoSQL databases are always faster than SQL ones for any kind of query"
+      ],
+      "answer": 0,
+      "explanation": "When each read and write names its key, the store can work out which machine holds the item and ask only that one. Sessions need no joins or unplanned queries, so little is lost. Changing fields are also easy, because items may differ.",
+      "wrongNotes": [
+        "",
+        "Many relationships are a reason to choose SQL, and most NoSQL stores don't offer joins.",
+        "Enforcing required columns is what a SQL schema does; in NoSQL the app must check.",
+        "No database wins at everything; questions that cut across items are often slower in NoSQL."
+      ],
+      "takeaway": "One known key, huge volume, no joins: NoSQL territory."
+    },
+    {
+      "id": "sd.sql-vs-nosql.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A document store keeps each customer with their orders in one document. Compared with SQL tables, which request becomes harder?",
+      "options": [
+        "Show customer 1 along with all their orders",
+        "Add a new field to the orders of customer 1",
+        "Find all orders over 20 from any customer",
+        "Load customer 1 when only their id is known"
+      ],
+      "answer": 2,
+      "explanation": "The document groups data around one known question: this customer and their orders. A question that cuts across customers must look inside every document, unless an index was planned for it. In SQL, orders sit in their own table, so it is a single `WHERE`.",
+      "wrongNotes": [
+        "This is the request the document was shaped for: one lookup by key.",
+        "Documents may differ, so adding a field to one of them is simple.",
+        "",
+        "Reading one item by its key is what these stores do best."
+      ],
+      "takeaway": "Documents make the planned question easy and the unplanned question hard."
+    }
+  ]
+}

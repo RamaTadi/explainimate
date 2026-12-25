@@ -1,0 +1,68 @@
+{
+  "conceptId": "dsa.dummy-node",
+  "questions": [
+    {
+      "id": "dsa.dummy-node.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "Why put a dummy node in front of a linked list's real head?",
+      "options": [
+        "So that every real node, even the first, has a node before it",
+        "So that the list's length can be stored in one place",
+        "So that the list can be walked backwards from the end",
+        "So that the head can be found again in O(1) time"
+      ],
+      "answer": 0,
+      "explanation": "Deleting a node means changing the `next` of the node before it. The first real node has none, so it would need its own special code. With a dummy in front, one rule handles every position.",
+      "wrongNotes": [
+        "",
+        "A dummy holds no real data; its only job is to be a predecessor.",
+        "Walking backwards needs a `prev` pointer in each node, not one extra node.",
+        "The head variable already gives that; the dummy is there to simplify edits."
+      ],
+      "takeaway": "A dummy gives the first node someone to stand behind."
+    },
+    {
+      "id": "dsa.dummy-node.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A function uses a dummy node to remove all nodes with value 2, then returns `head`. For 2 → 5 → 8 the result still starts with 2. What should it return?",
+      "options": [
+        "`dummy` itself",
+        "`head.next`",
+        "`dummy.next`",
+        "`prev` itself"
+      ],
+      "answer": 2,
+      "explanation": "`head` still points at the old first node, even though the list no longer includes it. The dummy's `next` was updated when that node was skipped. So `dummy.next` is always the true first node, whatever was removed.",
+      "wrongNotes": [
+        "The dummy is a fake node with no real data, so the result would start with a fake value.",
+        "This works only when exactly the first node was removed, and is wrong when it was kept.",
+        "",
+        "At the end `prev` is on the last kept node, so everything before it would be lost."
+      ],
+      "takeaway": "The dummy never moves, so ask it who comes next."
+    },
+    {
+      "id": "dsa.dummy-node.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "To remove all 2s, a student always moves `prev` forward, even right after a deletion. What is left of 2 → 2 → 5?\n```python\nwhile prev and prev.next:\n    if prev.next.value == 2:\n        prev.next = prev.next.next\n    prev = prev.next\n```",
+      "options": [
+        "5",
+        "2 → 5",
+        "2 → 2 → 5",
+        "An empty list"
+      ],
+      "answer": 1,
+      "explanation": "The first 2 is skipped, so `prev.next` is now the second 2. Moving `prev` forward lands on that 2, and the loop only ever checks the node after `prev`. After a deletion `prev` must stay, because its new neighbour is still unchecked.",
+      "wrongNotes": [
+        "This is the correct goal, but the second 2 is stepped onto and never checked.",
+        "",
+        "The first 2 is removed properly; the problem starts after that deletion.",
+        "5 never matches the test, so it is never removed."
+      ],
+      "takeaway": "Deleted something? Stay put and check the new neighbour."
+    }
+  ]
+}

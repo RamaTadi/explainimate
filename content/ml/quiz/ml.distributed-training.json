@@ -1,0 +1,89 @@
+{
+  "conceptId": "ml.distributed-training",
+  "questions": [
+    {
+      "id": "ml.distributed-training.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "In data parallelism, what does each GPU hold?",
+      "options": [
+        "A few layers of the model and the whole batch of data",
+        "A full copy of the model and its own slice of the batch",
+        "A full copy of the model and the same whole batch",
+        "A different model, whose predictions are then averaged"
+      ],
+      "answer": 1,
+      "explanation": "Every GPU has the same weights but works on different examples. Each computes a gradient for its slice, the gradients are averaged, and all apply the same update. The work is shared while the copies stay identical.",
+      "wrongNotes": [
+        "Splitting layers across GPUs is model parallelism, used when the model does not fit on one.",
+        "",
+        "If every GPU did the same work, nothing would get faster; the batch is what gets split.",
+        "That describes an ensemble; here all the copies keep identical weights."
+      ],
+      "takeaway": "Data parallelism: same model everywhere, different data."
+    },
+    {
+      "id": "ml.distributed-training.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Four GPUs compute gradients 0.4, 0.2, 0.6 and 0.0 for the same weight. After the all-reduce step, which gradient does each GPU apply?",
+      "options": [
+        "Each applies its own value",
+        "Every GPU applies 0.6",
+        "Only the first applies 0.4",
+        "Every GPU applies 0.3"
+      ],
+      "answer": 3,
+      "explanation": "All-reduce collects every GPU's gradient and gives each one the combined result. The average of the four is 1.2 / 4 = 0.3. Because every GPU makes the same update, all copies stay identical, just as if one GPU had used the full batch.",
+      "wrongNotes": [
+        "Then the copies would drift apart and stop being the same model.",
+        "All-reduce combines all the values into an average; it does not pick the largest.",
+        "No GPU is the leader here; all of them receive the result and make the same update.",
+        ""
+      ],
+      "takeaway": "Compute apart, average together, step as one."
+    },
+    {
+      "id": "ml.distributed-training.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A model is too large to fit in the memory of one GPU. Which approach solves this directly?",
+      "options": [
+        "Model parallelism, with layers on different GPUs",
+        "Data parallelism, with a smaller slice on each GPU",
+        "Data parallelism, with many more GPUs than before",
+        "All-reduce, with gradients averaged after each step"
+      ],
+      "answer": 0,
+      "explanation": "Data parallelism needs the whole model on every GPU. Model parallelism cuts the model itself into parts, so each GPU stores only some layers and passes its outputs on to the next. It is harder to keep every GPU busy, so it is used when needed.",
+      "wrongNotes": [
+        "",
+        "Every GPU would still need a full copy of the model, which does not fit.",
+        "More GPUs only means more full copies, and none of them fits.",
+        "All-reduce keeps copies in sync; it does not make the model smaller."
+      ],
+      "takeaway": "Batch too slow? Split the data. Model too big? Split the model."
+    },
+    {
+      "id": "ml.distributed-training.mcq4",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "In mixed precision training, why is a 32-bit master copy of the weights kept?",
+      "options": [
+        "So that training can resume after a crash",
+        "So that each GPU can hold different weights",
+        "So that tiny updates are not rounded away",
+        "So that the forward pass runs in 32 bits"
+      ],
+      "answer": 2,
+      "explanation": "A 16-bit number has few digits. Adding a very small update to it can round back to the same value, so the weight would never move. The 32-bit master copy has enough digits to collect these small changes.",
+      "wrongNotes": [
+        "Saving copies for recovery is called checkpointing, which is a separate idea.",
+        "All the copies must have the same weights; the master copy is about number precision.",
+        "",
+        "Most computation runs in 16 bits, which is where the speed and memory savings come from."
+      ],
+      "takeaway": "Compute in small numbers, but keep the savings account in 32 bits."
+    }
+  ]
+}

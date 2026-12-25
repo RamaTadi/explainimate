@@ -1,0 +1,89 @@
+{
+  "conceptId": "sd.top-k-heavy-hitters",
+  "questions": [
+    {
+      "id": "sd.top-k-heavy-hitters.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What is the main advantage of a count-min sketch over an exact counter for every hashtag?",
+      "options": [
+        "Its memory stays fixed however many hashtags appear",
+        "Its counts are more accurate than the exact counters",
+        "It lists the top hashtags without any extra structure",
+        "It stores the text of each hashtag in a shorter form"
+      ],
+      "answer": 0,
+      "explanation": "A sketch is a grid of counters with a fixed size, shared by all items. Exact counting needs one counter per distinct hashtag, so its memory keeps growing with the stream. The price is that sketch counts are estimates.",
+      "wrongNotes": [
+        "",
+        "Nothing beats exact counters on accuracy; a sketch can count too high.",
+        "A sketch only answers how often one item appeared, so a heap is needed for the list.",
+        "It does not store the items at all, only counters that hashes point to."
+      ],
+      "takeaway": "A sketch trades a little accuracy for memory that never grows."
+    },
+    {
+      "id": "sd.top-k-heavy-hitters.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "In a count-min sketch, the item \"cat\" maps to three counters that hold 6, 2 and 4. What is the estimate for \"cat\"?",
+      "options": [
+        "4",
+        "6",
+        "2",
+        "12"
+      ],
+      "answer": 2,
+      "explanation": "Different items can share a counter, and collisions only ever add to it. So every counter is at least the true count of \"cat\". The smallest one has the least extra added, which makes it the best estimate.",
+      "wrongNotes": [
+        "This is the average (or middle) value, which still includes counts added by other items.",
+        "The largest counter is the one most inflated by collisions, so it is the worst choice.",
+        "",
+        "Each event adds 1 to every row, so adding the rows would count each event several times."
+      ],
+      "takeaway": "Collisions only add, so trust the smallest counter."
+    },
+    {
+      "id": "sd.top-k-heavy-hitters.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "Which kind of error can a count-min sketch make?",
+      "options": [
+        "It can report too few, but never too many",
+        "It can report too many, but never too few",
+        "It can be wrong either way by a similar amount",
+        "It can forget rare items when the grid is full"
+      ],
+      "answer": 1,
+      "explanation": "Each event adds 1 to the item's counter in every row, so those counters never miss an event. Another item that lands on the same counter adds more. So an estimate is either exact or too high.",
+      "wrongNotes": [
+        "This has it backwards: shared counters receive extra counts and never lose any.",
+        "",
+        "Errors would go both ways if something were subtracted, but counters only go up.",
+        "The grid never fills up; new items simply share the counters that exist."
+      ],
+      "takeaway": "A count-min sketch may exaggerate, but it never forgets."
+    },
+    {
+      "id": "sd.top-k-heavy-hitters.mcq4",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "You track the top 3 hashtags with a sketch and a min-heap of size 3 holding counts 50, 40 and 30. A hashtag not in the heap now has an estimate of 35. What happens?",
+      "options": [
+        "It is ignored, as 35 is below 50",
+        "It is added, so the heap now has 4",
+        "It replaces the one with 40",
+        "It replaces the one with 30"
+      ],
+      "answer": 3,
+      "explanation": "The heap is full, so the new estimate is compared with its smallest entry, which a min-heap keeps at the top. As 35 is bigger than 30, that entry is evicted and the new hashtag goes in. Only one comparison decides it.",
+      "wrongNotes": [
+        "The largest entry does not matter; a newcomer has to beat only the smallest leader.",
+        "The heap holds at most 3 items, so something has to leave.",
+        "Beating the smallest entry is enough, and the smallest entry is the one evicted.",
+        ""
+      ],
+      "takeaway": "To join the leaders, you only have to beat the weakest one."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.conditional-aggregation",
+  "questions": [
+    {
+      "id": "sql.conditional-aggregation.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A customer has 2 paid orders and 1 failed order. What does this give for that customer's group?\n`SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END)`",
+      "options": [
+        "3",
+        "1",
+        "2",
+        "NULL"
+      ],
+      "answer": 2,
+      "explanation": "For each row, `CASE` gives 1 if the status is paid and 0 if it is not. The three orders become 1, 1 and 0. `SUM` adds these ticks, which counts the matching rows.",
+      "wrongNotes": [
+        "`COUNT(*)` would give 3; here the failed order adds 0 instead of 1.",
+        "`CASE` gives 1 for each matching row, and `SUM` then adds those ones together.",
+        "",
+        "`ELSE 0` gives every row a number, so there is always something to add up."
+      ],
+      "takeaway": "Tick the rows that match, then add up the ticks."
+    },
+    {
+      "id": "sql.conditional-aggregation.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A report uses `SUM(CASE WHEN status = 'paid' THEN 1 END)` per customer. Some customers show NULL instead of 0. Why?",
+      "options": [
+        "With no `ELSE`, each non-matching row gives NULL",
+        "`SUM` gives NULL whenever one row in the group is NULL",
+        "Those customers have no rows in the `orders` table",
+        "`CASE` cannot be used inside `SUM` without a `WHERE`"
+      ],
+      "answer": 0,
+      "explanation": "Without `ELSE`, a row that fails the test gives NULL rather than 0. For a customer with no paid orders, every value is NULL, so `SUM` has nothing to add and returns NULL. Adding `ELSE 0` makes the answer a proper zero.",
+      "wrongNotes": [
+        "",
+        "`SUM` skips NULLs; it returns NULL only when there is no value at all to add.",
+        "A customer with no rows would not form a group, so they would not appear at all.",
+        "`CASE` gives a value per row, and `SUM` can add up any numeric value."
+      ],
+      "takeaway": "Write ELSE 0, so that \"none\" shows as zero and not as a blank."
+    },
+    {
+      "id": "sql.conditional-aggregation.mcq3",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "You want one row per customer, with one column for the paid total and another for the failed total. Which approach does this in a single query?",
+      "options": [
+        "One `SUM(amount)` column with `GROUP BY customer_id, status`",
+        "One `SUM(amount)` column with `WHERE status = 'paid'`",
+        "Two `SUM(amount)` columns with `GROUP BY status`",
+        "Two `SUM(CASE ...)` columns with `GROUP BY customer_id`"
+      ],
+      "answer": 3,
+      "explanation": "Each `SUM(CASE WHEN ... THEN amount ELSE 0 END)` adds up only the rows that match its own condition. `GROUP BY customer_id` gives one row per customer. Values that were spread over rows become columns side by side, which is called a pivot.",
+      "wrongNotes": [
+        "This puts paid and failed on separate rows instead of side by side.",
+        "The filter removes the failed orders, so their total can no longer be computed.",
+        "This gives one row per status, and both columns would show the same total.",
+        ""
+      ],
+      "takeaway": "One CASE per column you want: that is a pivot."
+    }
+  ]
+}

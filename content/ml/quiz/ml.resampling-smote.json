@@ -1,0 +1,68 @@
+{
+  "conceptId": "ml.resampling-smote",
+  "questions": [
+    {
+      "id": "ml.resampling-smote.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "How does SMOTE create a new fraud example?",
+      "options": [
+        "It copies an existing fraud point without any change",
+        "It places a point on the line between two nearby fraud points",
+        "It relabels a normal point that lies close to a fraud point",
+        "It places a point midway between a fraud and a normal point"
+      ],
+      "answer": 1,
+      "explanation": "SMOTE picks a rare point, finds its nearest rare neighbours, and chooses one of them. The new point goes at a random spot between the two. It is similar to real fraud but not a copy, so the model learns a wider area instead of a few dots.",
+      "wrongNotes": [
+        "That is plain random oversampling, which risks memorising the same few points.",
+        "",
+        "SMOTE never changes the labels of real rows; it adds new rare ones.",
+        "The neighbours it uses are all from the rare class, so normal points are not involved."
+      ],
+      "takeaway": "SMOTE draws a line between two rare neighbours and drops a new point on it."
+    },
+    {
+      "id": "ml.resampling-smote.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A team applies SMOTE to all its data and then splits it into training and validation sets. Validation scores are superb, but the model fails in production. Why?",
+      "options": [
+        "SMOTE dropped too many of the normal rows before training",
+        "SMOTE only works when it is applied to the validation set",
+        "New training points were built using validation rows",
+        "The model needed more synthetic rows to match production"
+      ],
+      "answer": 2,
+      "explanation": "SMOTE blends pairs of real rare rows. When it runs before the split, a synthetic row in training can sit right next to a real row in validation, so the model has almost seen the answer. Split first, then resample only the training part.",
+      "wrongNotes": [
+        "Dropping common rows is undersampling; SMOTE only adds rare ones.",
+        "Validation should keep real rows in their real class mix; it should never be resampled.",
+        "",
+        "More synthetic rows would add to the leak, and production has the real, rare mix."
+      ],
+      "takeaway": "Split first, then SMOTE: never let validation rows help make training rows."
+    },
+    {
+      "id": "ml.resampling-smote.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "You have a rare class and want a simple first step that adds no rows, drops no rows and cannot leak. What should you try first?",
+      "options": [
+        "Class weights, which make rare rows count more in the loss",
+        "SMOTE, which adds new rows between rare neighbours",
+        "Oversampling, which repeats the rare rows several times",
+        "Undersampling, which drops most of the common rows"
+      ],
+      "answer": 0,
+      "explanation": "Class weights tell training that a mistake on a rare row costs more. The effect is often similar to resampling, but the data stays as it is. If the model still under-learns the rare class, SMOTE is a good next step.",
+      "wrongNotes": [
+        "",
+        "SMOTE can help, but it adds rows and can leak if applied before the split.",
+        "It adds duplicate rows, and the model may memorise those exact points.",
+        "It adds no rows, but it throws away information about the common class."
+      ],
+      "takeaway": "Try turning up the volume on rare rows before inventing new ones."
+    }
+  ]
+}

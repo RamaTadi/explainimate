@@ -1,0 +1,68 @@
+{
+  "conceptId": "genai.gqa-mqa",
+  "questions": [
+    {
+      "id": "genai.gqa-mqa.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What do multi-query attention (MQA) and grouped-query attention (GQA) share between heads?",
+      "options": [
+        "The keys and values",
+        "The queries",
+        "The attention weights",
+        "The layers of the model"
+      ],
+      "answer": 0,
+      "explanation": "Every query head stays, but several of them use the same key-value head. MQA has one key-value head for all, and GQA has one per group. Fewer keys and values means a smaller KV cache.",
+      "wrongNotes": [
+        "",
+        "Each head keeps its own query, so it can still ask its own question.",
+        "Every head still computes its own weights by matching its own query against the shared keys.",
+        "Heads sit inside one layer; sharing happens between heads, not between layers."
+      ],
+      "takeaway": "Many questions, one shared set of notes."
+    },
+    {
+      "id": "genai.gqa-mqa.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A model has 32 query heads. It moves from ordinary multi-head attention to GQA with 8 key-value heads. What happens to its KV cache?",
+      "options": [
+        "It becomes 8 times smaller",
+        "It becomes 32 times smaller",
+        "It becomes 4 times smaller",
+        "It stays the same size"
+      ],
+      "answer": 2,
+      "explanation": "The cache stores one key and one value per key-value head, for each token and layer. Going from 32 to 8 key-value heads cuts that by 32 ÷ 8 = 4. The number of query heads does not affect the cache.",
+      "wrongNotes": [
+        "The factor is query heads divided by key-value heads, not the number of key-value heads.",
+        "That would be MQA, where all 32 query heads share just one key-value head.",
+        "",
+        "The query head count stays the same, but the cache holds keys and values, and there are fewer of those."
+      ],
+      "takeaway": "Cache saving = query heads ÷ key-value heads."
+    },
+    {
+      "id": "genai.gqa-mqa.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "MQA saves the most memory. Why do many current models choose GQA instead?",
+      "options": [
+        "GQA keeps fewer query heads, so every step needs less arithmetic",
+        "GQA stays closer to full multi-head quality and keeps most of the saving",
+        "GQA works without a KV cache, so memory stops being a concern",
+        "GQA makes training possible, while MQA can only be used to generate"
+      ],
+      "answer": 1,
+      "explanation": "With a single key-value head, all query heads must match against the same keys and values, so quality can drop noticeably. A few shared heads give back some of that freedom. GQA is the middle point between multi-head attention and MQA.",
+      "wrongNotes": [
+        "Neither method reduces the query heads; both reduce only key-value heads.",
+        "",
+        "GQA still uses a cache; it is just smaller than in ordinary multi-head attention.",
+        "Both can be used in training; the difference is the balance of memory and quality."
+      ],
+      "takeaway": "MQA is one notebook for the whole class; GQA is one per table."
+    }
+  ]
+}

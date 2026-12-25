@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "walk-org-chart",
+      "prompt": "`employees(id, name, manager_id)` stores an org chart; the top boss has `manager_id` NULL. Write a query that lists everyone with their level (boss = 1), and explain round by round how it runs and why it stops.",
+      "answer": "`WITH RECURSIVE org AS (SELECT id, name, 1 AS level FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.id, e.name, org.level + 1 FROM employees AS e JOIN org ON e.manager_id = org.id) SELECT name, level FROM org;` The anchor query (before UNION ALL) runs once and finds the starting rows: the boss, level 1. The recursive part (after UNION ALL) refers to the CTE itself. Each round it joins employees to only the rows found in the previous round, so it finds their direct reports, one level deeper, with level + 1. Those new rows are added to the result and become the input of the next round. With the org chart Di -> Ana, Ben -> Cy, Fay -> Eve: round 1 finds Ana and Ben, round 2 Cy and Fay, round 3 Eve, and round 4 finds nobody who reports to Eve. A round that returns no rows ends the recursion. UNION ALL stacks each round's rows under the earlier ones. The data must eventually run out of new rows: a cycle (someone being their own manager's manager) would keep it going forever."
+    }
+  ]
+}

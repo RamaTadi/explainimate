@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.running-totals",
+  "questions": [
+    {
+      "id": "sql.running-totals.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "Orders by date are 30.00, 12.50 and 8.00, each on a different day. What does `SUM(amount) OVER (ORDER BY ordered_on)` show on the three rows?",
+      "options": [
+        "50.50, 50.50, 50.50",
+        "30.00, 12.50, 8.00",
+        "50.50, 20.50, 8.00",
+        "30.00, 42.50, 50.50"
+      ],
+      "answer": 3,
+      "explanation": "With ORDER BY inside OVER, each row's window runs from the first row up to the current one. So the first row sees 30.00, the second adds 12.50 and the third adds 8.00.",
+      "wrongNotes": [
+        "This is what an empty `OVER ()` gives; ORDER BY makes the sum grow row by row.",
+        "Each row adds everything before it, not only its own amount.",
+        "This adds from the current row to the end, but the window runs from the start to the current row.",
+        ""
+      ],
+      "takeaway": "ORDER BY inside OVER means \"everything up to here\"."
+    },
+    {
+      "id": "sql.running-totals.mcq2",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A running total uses `SUM(amount) OVER (ORDER BY ordered_on)`. Two orders on February 14 both show 115.50 instead of two steps. Why?",
+      "options": [
+        "The query needs `PARTITION BY ordered_on`",
+        "Rows with the same date are added as one step",
+        "The second order was counted twice by mistake",
+        "The total is rounded to the nearest whole day"
+      ],
+      "answer": 1,
+      "explanation": "For each row, the window includes every row that ties with it on the ORDER BY value. Both February 14 orders include each other, so they show the same total. `ORDER BY ordered_on, id` breaks the tie and gives one step per row.",
+      "wrongNotes": [
+        "This would restart the total every day, so it would no longer run across dates.",
+        "",
+        "Each order is counted once; both rows simply see the same set of orders.",
+        "Nothing is rounded; the two dates really are equal, so they tie."
+      ],
+      "takeaway": "Tied dates climb the stairs together; add id so each row gets its own step."
+    },
+    {
+      "id": "sql.running-totals.mcq3",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You want a running total of spending that starts from zero again for each customer. Which one is right?",
+      "options": [
+        "`SUM(amount) OVER (ORDER BY customer_id, ordered_on)`",
+        "`SUM(amount) OVER (PARTITION BY customer_id)`, sorted by date",
+        "`SUM(amount) OVER (PARTITION BY customer_id ORDER BY ordered_on)`",
+        "`SUM(amount)` with `GROUP BY customer_id, ordered_on`"
+      ],
+      "answer": 2,
+      "explanation": "`PARTITION BY customer_id` restarts the calculation for each customer, and `ORDER BY ordered_on` makes it grow over time inside each one. You need both parts.",
+      "wrongNotes": [
+        "This only sorts by customer, so the total keeps growing from one customer into the next.",
+        "Without ORDER BY inside `OVER`, every row shows the customer's full total instead of a growing one.",
+        "",
+        "This gives a separate sum for each day and adds nothing up over time."
+      ],
+      "takeaway": "PARTITION BY says where to restart; ORDER BY says how to grow."
+    },
+    {
+      "id": "sql.running-totals.mcq4",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "A query has `SUM(amount) OVER (ORDER BY ordered_on)`. What changes if you delete the `ORDER BY ordered_on` and leave `OVER ()`?",
+      "options": [
+        "Every row shows the grand total",
+        "Every row shows its own amount",
+        "The result shrinks to one row",
+        "The running total follows the insert order"
+      ],
+      "answer": 0,
+      "explanation": "ORDER BY is what limits each row's window to the rows up to that point. Without it, the window is the whole set of rows, so each row gets the same full sum.",
+      "wrongNotes": [
+        "",
+        "An empty window is not one row; it is all of the rows.",
+        "`OVER` is still there, and it keeps every row; only a plain `SUM` collapses them.",
+        "Without ORDER BY there is no \"so far\", so nothing runs at all."
+      ],
+      "takeaway": "No ORDER BY in OVER, no running: everyone gets the final total."
+    }
+  ]
+}

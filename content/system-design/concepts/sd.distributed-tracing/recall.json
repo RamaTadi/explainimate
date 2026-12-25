@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "how-tracing-works",
+      "prompt": "A checkout request crosses ten services and is slow. Explain how distributed tracing reconstructs that request: how is the trace id propagated, what is a span, how do you find the slow hop, and what can break a trace?",
+      "answer": "The first service that receives the request (often the gateway) creates a trace id, a random id for this one request, and starts a root span. A span is one timed piece of work: a name, the service, a start time, a duration, its own span id and the id of its parent span. Whenever a service calls another, it adds a header carrying the trace id and its current span id (the standard header is called traceparent); the callee reads it and starts its own span with that parent. So every span of the request shares the trace id and points at its caller. Each service sends finished spans in the background to a collector, which groups them by trace id and uses the parent links to rebuild the tree, drawn as a waterfall. To find the slow hop, do not just pick the longest bar: outer spans are long because they wait for their children. Look at each span's own (self) time, its duration minus the time covered by its children; the span with large self time, such as an external bank call taking 2.2 of 3.2 seconds, is the culprit, and its logs (searched by trace id) explain why. Traces break when a service or a queue hop does not forward the header: everything after it starts a new trace id, so the request appears as two unrelated traces; libraries that instrument HTTP clients and servers automatically avoid most of this. Because tracing every request is costly, systems sample: keep a fraction decided at the start (head sampling) or decide after the trace finishes and keep the slow or failed ones (tail sampling)."
+    }
+  ]
+}

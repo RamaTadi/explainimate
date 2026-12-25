@@ -1,0 +1,68 @@
+{
+  "conceptId": "sd.latency-percentiles",
+  "questions": [
+    {
+      "id": "sd.latency-percentiles.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "A service reports p99 = 300 ms. What does this mean?",
+      "options": [
+        "99% of requests took 300 ms or more",
+        "The average request took about 300 ms",
+        "No request ever took more than 300 ms",
+        "99% of requests took 300 ms or less"
+      ],
+      "answer": 3,
+      "explanation": "To get a percentile, you sort all the latencies and read the value at that position. At the 99% position, 99 of every 100 requests were this fast or faster. The remaining 1 in 100 took longer.",
+      "wrongNotes": [
+        "This is the wrong way round: only about 1% of requests are slower than p99.",
+        "A percentile is a position in the sorted list, not an average, and most requests are much faster.",
+        "That would be the maximum; p99 leaves the slowest 1% above it.",
+        ""
+      ],
+      "takeaway": "p99: 99 out of 100 did at least this well."
+    },
+    {
+      "id": "sd.latency-percentiles.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "Nine requests take about 40 ms and one takes 900 ms. Which numbers describe this best?",
+      "options": [
+        "The average is about 40 ms, though the median is about 126 ms",
+        "The average and the median are both about 40 ms",
+        "The average is about 126 ms, though the median is about 40 ms",
+        "The average and the median are both about 470 ms"
+      ],
+      "answer": 2,
+      "explanation": "One very slow request pulls the average up to a value that no request actually had. The median, p50, is the middle of the sorted list, so it stays near 40 ms. This is why percentiles describe lopsided latency better than the average.",
+      "wrongNotes": [
+        "These are swapped: the average is the one that gets pulled by an extreme value.",
+        "The slow request adds 900 ms to the total, so the average can't stay at 40 ms.",
+        "",
+        "That is halfway between the two values, and it ignores that nine of ten were fast."
+      ],
+      "takeaway": "One slow request drags the mean, but the median doesn't flinch."
+    },
+    {
+      "id": "sd.latency-percentiles.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Each backend call is slow only 1% of the time, but a page makes 100 calls and waits for all of them. Users say the page is often slow. Why?",
+      "options": [
+        "With 100 chances, most pages hit at least one slow call",
+        "The 1% adds up, so all 100 calls become a little slow",
+        "The users are wrong, as only 1% of pages can be slow",
+        "The average latency is rising, so p99 is out of date"
+      ],
+      "answer": 0,
+      "explanation": "The page can't finish until its slowest call does. The chance that all 100 calls are fast is 0.99 multiplied by itself 100 times, about 37%. So roughly 63% of page loads include at least one slow call.",
+      "wrongNotes": [
+        "",
+        "Most calls are still fast; one slow call is enough to hold up the whole page.",
+        "That 1% is for each call, and a page only succeeds in being fast if all 100 are.",
+        "Nothing here has changed over time; waiting for many calls is what exposes the slow tail."
+      ],
+      "takeaway": "Ask 100 times, and a 1-in-100 event is almost expected."
+    }
+  ]
+}

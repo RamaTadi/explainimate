@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.stack-overflow",
+  "questions": [
+    {
+      "id": "cs.stack-overflow.mcq1",
+      "kind": "predict",
+      "difficulty": 1,
+      "stem": "What happens when this runs?\n```python\ndef f(n):\n    return f(n - 1)\n\nf(3)\n```",
+      "options": [
+        "It returns 0 once `n` reaches 0",
+        "It loops forever without any error",
+        "It raises a `RecursionError`",
+        "It stops after 3 calls and returns `None`"
+      ],
+      "answer": 2,
+      "explanation": "There is no base case, a condition that returns without calling again. Each call adds a frame to the call stack, and none is ever removed. Python counts the nested calls and raises a `RecursionError` before the real stack runs out.",
+      "wrongNotes": [
+        "Nothing in the code checks for 0, so `n` just carries on to −1, −2 and so on.",
+        "A loop could, but every call here adds a frame, and the space for frames is limited.",
+        "",
+        "The 3 is only a starting value; no condition ends the calls."
+      ],
+      "takeaway": "No base case, no way back: frames pile up until the stack is full."
+    },
+    {
+      "id": "cs.stack-overflow.mcq2",
+      "kind": "apply",
+      "difficulty": 3,
+      "stem": "A recursive function has a correct base case and makes one call per list item. It works on 100 items but fails on a million. What is the best fix?",
+      "options": [
+        "Add a second base case",
+        "Rewrite it as a loop",
+        "Raise the recursion limit to a million",
+        "Move the list to the heap to free the stack"
+      ],
+      "answer": 1,
+      "explanation": "Correct recursion can still be too deep, because every unfinished call keeps a frame on a small, fixed-size stack. A loop does the same work inside one frame, so its depth does not grow with the data.",
+      "wrongNotes": [
+        "The base case is fine; the calls run out of room before they reach it.",
+        "",
+        "This hides the problem, and can turn a clean error into a real crash of the stack.",
+        "The list is already on the heap; the frames are what fill the stack."
+      ],
+      "takeaway": "A base case ends recursion; only a loop makes depth stop mattering."
+    },
+    {
+      "id": "cs.stack-overflow.mcq3",
+      "kind": "compare",
+      "difficulty": 2,
+      "stem": "How does a stack overflow differ from running out of heap memory?",
+      "options": [
+        "One happens only in Python; the other happens only in C",
+        "One is too many objects created; the other is too much recursion",
+        "One loses the program's files; the other loses only its variables",
+        "One is too many unfinished calls; the other is a failed allocation"
+      ],
+      "answer": 3,
+      "explanation": "The stack holds one frame per call that has not returned, and it has a fixed, small limit. Too many nested calls exceed it. The heap holds objects, and running out there means that a request for new memory fails.",
+      "wrongNotes": [
+        "Both can happen in any language; only how they are reported differs.",
+        "The two are swapped: objects fill the heap and calls fill the stack.",
+        "Neither is about files; they are two separate memory regions running out.",
+        ""
+      ],
+      "takeaway": "Stack runs out from calls; heap runs out from data."
+    }
+  ]
+}

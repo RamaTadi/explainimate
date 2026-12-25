@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "embed-vs-reference",
+      "prompt": "What is a document database, how is it different from a key-value store, and how do you decide whether to embed related data or reference it?",
+      "answer": "A document database stores each record as a document: a JSON-like object with fields, nested objects and lists, kept in collections (like tables, but documents in one collection can have different fields). Unlike a key-value store, it understands what is inside a document, so you can query and index fields such as city = 'Pune' and update a single field. The main design choice is embed vs reference. Embedding puts related data inside the parent document, such as a user's addresses: one read returns everything and an update to that one document is all-or-nothing. It fits data that belongs to one parent, is read together with it and stays small. Referencing stores the related items as their own documents holding the parent's id (orders with user_id): you need a second query, effectively a join done by the app, but it is right when the children grow without limit (years of orders would make the document huge, and stores cap document size), when the data is shared by many parents (a product used in many orders; embedding copies means updating every copy), or when the children are read and updated on their own. Rule of thumb: embed what you read together and is bounded; reference what is unbounded, shared or independent."
+    }
+  ]
+}

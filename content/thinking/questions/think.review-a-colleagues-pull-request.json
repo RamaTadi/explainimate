@@ -1,0 +1,42 @@
+{
+  "id": "think.review-a-colleagues-pull-request",
+  "title": "Reviewing a colleague's pull request: priorities",
+  "status": "active",
+  "contentVersion": 1,
+  "difficulty": 3,
+  "tags": [
+    "code-review",
+    "bugs",
+    "engineering-judgement"
+  ],
+  "type": "experience",
+  "prompt": "When you review a colleague's pull request (a proposed code change), **what do you check first, and what do you leave for later?** Describe one kind of bug that looks correct at a glance but is wrong, and the check that would catch it.",
+  "modelAnswer": "**I check purpose and correctness first, style last.**\n\nOrder:\n\n1. **Purpose:** read the description. Does the change solve the stated problem, and is it the right size? Large mixed changes should be split.\n2. **Correctness and risk:** logic, edge cases, error handling, data safety, security (secrets, user input), and effect on other code.\n3. **Tests:** do they cover the new behaviour and failure cases? Do they pass?\n4. **Design and readability:** clear names, simple structure, no needless complexity.\n5. **Later or optional:** formatting, naming taste and small style points, preferably automated by a formatter, and marked as \"nit\" (minor suggestion) so they do not block.\n\n**A bug that looks right but is wrong:** an *off-by-one boundary* or a *join that multiplies rows*. For example, a date filter `date > start` quietly excludes the first day, or joining orders to payments when an order has two payments, so revenue is double-counted. The code reads fine and runs without error.\n\n**The check that catches it:** test the edges (first day, last day, empty, duplicate), and reconcile totals against a known source, such as comparing row counts and sums before and after the join.\n\n**Manner:** ask questions, be specific, praise good work, and respond fast.\n\n**Caveat:** a risky area (payments, deletes) deserves deeper review than a text change.\n\n**Your turn (fill from your own work):** \"In [project], the situation was [___]. I checked [___] first, decided [___], and the result was [___].\" Use only things you really did; if you haven't done this yet, say how you *would* approach it.",
+  "interviewerIsTesting": "Whether you prioritise what matters, understand subtle bugs, and give useful, kind review.",
+  "weakAnswers": [
+    {
+      "answer": "\"I check formatting and naming first.\"",
+      "whyWrong": "Spends effort on low-value details while missing correctness problems."
+    },
+    {
+      "answer": "\"I trust the author and approve quickly.\"",
+      "whyWrong": "Review exists to catch what the author cannot see."
+    }
+  ],
+  "followUps": [
+    {
+      "q": "How do you review a huge change?",
+      "a": "Ask to split it, or review by area and focus on riskiest parts."
+    },
+    {
+      "q": "What do you do if you disagree on design?",
+      "a": "Explain reasoning, ask for theirs, and decide with a lead if still stuck."
+    },
+    {
+      "q": "Which checks can be automated?",
+      "a": "Formatting, lint, tests and security scans."
+    }
+  ],
+  "relatedConcepts": [],
+  "lastReviewedBy": "claude-authoring 2026-12-24"
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "sql.sql-vs-nosql",
+  "questions": [
+    {
+      "id": "sql.sql-vs-nosql.mcq1",
+      "kind": "compare",
+      "difficulty": 1,
+      "stem": "A document store keeps each customer and all their orders in one document. Which request is easiest for it?",
+      "options": [
+        "Show customer 1 with all their orders",
+        "List all orders over 20 from any customer",
+        "Add up revenue for each city",
+        "Rename a product that appears in many orders"
+      ],
+      "answer": 0,
+      "explanation": "Everything about customer 1 sits together, so one read by key returns it, with no join. Questions that cut across documents are harder, because the data is grouped by customer.",
+      "wrongNotes": [
+        "",
+        "The database has to look inside every customer's document to answer this.",
+        "This cuts across all the documents, which is where a relational database is stronger.",
+        "The name is often copied into many documents, so every copy must be changed."
+      ],
+      "takeaway": "A document store is one folder per customer: quick to open one, slow to search them all."
+    },
+    {
+      "id": "sql.sql-vs-nosql.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A new project has related business data that must stay consistent, and nobody knows yet which questions will be asked. What is a sensible starting point?",
+      "options": [
+        "A document store, as it needs no planning at all",
+        "A key-value store, as it is the fastest for everything",
+        "A relational database, as it can answer unplanned questions",
+        "A document store, as joins make data inconsistent"
+      ],
+      "answer": 2,
+      "explanation": "Relational tables store each fact once, and SQL can combine them in ways nobody planned. Keys, constraints and transactions keep related data correct. Choose a document store when the main need is to read or write whole items by key.",
+      "wrongNotes": [
+        "Its documents are shaped around known reads, so unplanned questions are its weak side.",
+        "It is fast for reading one item by its key, not for questions across items.",
+        "",
+        "Joins only combine data when reading; keys and constraints are what keep it consistent."
+      ],
+      "takeaway": "Don't know the questions yet? Start relational, because it can answer new ones."
+    },
+    {
+      "id": "sql.sql-vs-nosql.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "A shop stores the product name inside every order document. A product is renamed, and old and new names now appear side by side. What caused this?",
+      "options": [
+        "The documents have different fields, which mixes up the names",
+        "The name is copied into many documents, and some were not updated",
+        "The database lost the link between orders and products",
+        "The orders are on several servers, which keep old names"
+      ],
+      "answer": 1,
+      "explanation": "Keeping data together makes reads easy, but shared facts get duplicated. Every copy has to be updated, and any that are missed keep the old value. A relational design stores the name once and joins it in when needed.",
+      "wrongNotes": [
+        "Different shapes are allowed in a document store and do not change any values.",
+        "",
+        "There was no link here: the name was stored as a copy inside each order.",
+        "Where a document lives does not matter; each copy must be changed wherever it is."
+      ],
+      "takeaway": "Copies make reading easy and updating hard: every copy must be kept in step."
+    }
+  ]
+}

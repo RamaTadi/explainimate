@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.encapsulation",
+  "questions": [
+    {
+      "id": "py.encapsulation.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does the single underscore in `self._balance` do?",
+      "options": [
+        "It tells programmers \"internal, please don't touch\"",
+        "It makes Python block access from outside the class",
+        "It makes Python rename the attribute behind the scenes",
+        "It makes the value impossible to change once it is set"
+      ],
+      "answer": 0,
+      "explanation": "Python does nothing special with a single leading underscore. It is an agreement between programmers: this is an inner detail that may change. Tools respect it too, for example by hiding it from suggestions.",
+      "wrongNotes": [
+        "",
+        "Python blocks nothing; `a._balance` works from anywhere.",
+        "Renaming happens only with two leading underscores.",
+        "The value can still be changed; the underscore has no effect on that."
+      ],
+      "takeaway": "One underscore is a \"staff only\" sign, not a locked door."
+    },
+    {
+      "id": "py.encapsulation.mcq2",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`Account.__init__` sets `self.__pin = \"1234\"`. For `a = Account()`, what do `a.__pin` and `a._Account__pin` give from outside the class?",
+      "options": [
+        "`\"1234\"`, then an `AttributeError`",
+        "An `AttributeError` for both, as it is private",
+        "An `AttributeError`, then `\"1234\"`",
+        "`\"1234\"` for both, as underscores are only a hint"
+      ],
+      "answer": 2,
+      "explanation": "Inside the class body, Python renames `__pin` to `_Account__pin`. Outside, `a.__pin` is not renamed, so Python looks for a name that does not exist. The real name still works, which shows that this is not security.",
+      "wrongNotes": [
+        "This is reversed: the attribute was stored under the longer name, so that is the one that works.",
+        "Python has no truly private attributes; the value is only stored under another name.",
+        "",
+        "That is true for one underscore, but two make Python rename the attribute."
+      ],
+      "takeaway": "Two underscores rename the attribute; they don't hide it."
+    },
+    {
+      "id": "py.encapsulation.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "What is the real purpose of name mangling, the renaming of `__x`?",
+      "options": [
+        "To keep passwords safe from other code",
+        "To stop a subclass from overwriting it by accident",
+        "To make attribute lookups faster inside the class",
+        "To make special methods like `__init__` work"
+      ],
+      "answer": 1,
+      "explanation": "Each class's `__x` has its own class name added, such as `_Parent__x` and `_Child__x`. If both classes use the same name, they end up with two separate attributes. Neither one can overwrite the other by mistake.",
+      "wrongNotes": [
+        "Anyone can use the mangled name, so it protects nothing secret.",
+        "",
+        "The new name is just another name and is looked up in the same way.",
+        "Names that also end with two underscores are never renamed."
+      ],
+      "takeaway": "Mangling prevents name clashes between parent and child, not snooping."
+    }
+  ]
+}

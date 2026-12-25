@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "multi-level-page-tables",
+      "prompt": "Why is a single flat page table a problem, how does a multi-level page table fix it, and what does it cost?",
+      "answer": "A flat page table is one array with an entry for every page of the process's whole virtual address space, whether the process uses that page or not, because the page number is used directly as the index. Modern address spaces have billions of pages, so a flat table per process would be enormous, bigger than RAM, even though a typical process uses only a few small regions (its code and data near the bottom, its stack near the top) and the rest of the table would be empty. A multi-level page table turns the table into a tree. The page number is split into parts. The first part indexes a small top-level table (often called the page directory). Each of its entries either is empty or points to a second-level table, and the second part of the page number indexes that table to find the frame. A lower-level table is only created for a region the process actually uses; an empty top-level entry stands for a whole unused region at the cost of one entry. For example, with 100 pages split as tens digit then units digit, a process using pages 00 to 02 and 97 to 99 needs a 10-entry top table plus two 10-entry lower tables, 30 entries instead of 100. Real 64-bit systems use four levels for the same reason. The cost is time: on a TLB miss the hardware must read one entry per level, so translation takes several memory reads instead of one. The TLB hides this, because most translations hit and skip the walk entirely."
+    }
+  ]
+}

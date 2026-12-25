@@ -1,0 +1,89 @@
+{
+  "conceptId": "sql.third-normal-form",
+  "questions": [
+    {
+      "id": "sql.third-normal-form.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does third normal form (3NF) require of a column that is not part of the key?",
+      "options": [
+        "It holds a different value in every single row",
+        "It must be filled in and never be left empty",
+        "It depends on the key and on no other column",
+        "It must appear in at least one other table too"
+      ],
+      "answer": 2,
+      "explanation": "In 3NF, each ordinary column states a fact about the thing the key identifies. If a column is really decided by another ordinary column, the same fact gets repeated in many rows. Repeated facts can then drift apart.",
+      "wrongNotes": [
+        "Values may repeat (two customers can share a zip); what matters is what decides them.",
+        "That is a NOT NULL rule, which has nothing to do with dependencies.",
+        "",
+        "Copying columns between tables adds repetition, which is what 3NF tries to remove."
+      ],
+      "takeaway": "Every column should describe the key, not describe its neighbour."
+    },
+    {
+      "id": "sql.third-normal-form.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "`employees(id, name, dept_id, dept_name)` has key `id`, and each `dept_id` always has one `dept_name`. How do you bring it to 3NF?",
+      "options": [
+        "Move `dept_name` to a `depts` table keyed by `dept_id`",
+        "Move `name` to a `names` table with its own new key",
+        "Make the key `(id, dept_name)` so both are in the key",
+        "Drop `dept_id` and keep only `dept_name` in each row"
+      ],
+      "answer": 0,
+      "explanation": "The chain is `id → dept_id → dept_name`, so the name is a fact about the department, not the employee. Putting it in its own table stores each department's name in exactly one row. A join on `dept_id` brings it back when needed.",
+      "wrongNotes": [
+        "",
+        "The name is a true fact about the employee, so it already depends on the key.",
+        "`id` alone already identifies a row; widening the key only hides the repetition.",
+        "That loses the department's identity and still repeats its name on every employee."
+      ],
+      "takeaway": "If a column describes another column, give them a table of their own."
+    },
+    {
+      "id": "sql.third-normal-form.mcq3",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`customers(id, name, zip, city)` already has a row with zip 411001 and city Pune. Someone adds a customer with zip 411001 and city Mumbai. What happens?",
+      "options": [
+        "It is rejected, since the zip is already tied to Pune",
+        "It is accepted, and Pune changes to Mumbai everywhere",
+        "It is rejected, since two customers cannot share a zip",
+        "It is accepted, and the table now contradicts itself"
+      ],
+      "answer": 3,
+      "explanation": "The fact \"411001 is Pune\" is stored once per customer, and nothing compares those copies. So a conflicting copy slips in. With a `zips(zip, city)` table, the key on `zip` allows only one city per zip.",
+      "wrongNotes": [
+        "The table has no rule linking zip to city; only a separate `zips` table with `zip` as key would enforce it.",
+        "Rows are independent, so the other copies of the city stay as they were.",
+        "Zip is not a key here, so many customers may have the same one.",
+        ""
+      ],
+      "takeaway": "Store a fact twice, and one day the two copies will disagree."
+    },
+    {
+      "id": "sql.third-normal-form.mcq4",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "`lessons(student, course, tutor)` has key `(student, course)`, and each tutor teaches just one course. Which statement is correct?",
+      "options": [
+        "It meets BCNF but not 3NF, as `course` is decided by `tutor`",
+        "It meets 3NF but not BCNF, as `tutor` decides `course` and is no key",
+        "It meets neither, as every table must have a key of one column",
+        "It meets both, as every column is needed to describe a lesson"
+      ],
+      "answer": 1,
+      "explanation": "3NF only checks columns outside the key, and `course` is inside it, so the problem is missed. BCNF (Boyce-Codd normal form) says every column that decides another must itself be a key. `tutor` decides `course` without being a key, so it should be split into `tutors(tutor, course)`.",
+      "wrongNotes": [
+        "BCNF is the stricter of the two, so a table cannot pass it while failing 3NF.",
+        "",
+        "Keys made of several columns are allowed in all normal forms.",
+        "Being needed is not the test; `tutor → course` repeats \"Ravi teaches SQL\" for each student."
+      ],
+      "takeaway": "BCNF in one line: whoever decides must be a key."
+    }
+  ]
+}

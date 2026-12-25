@@ -1,0 +1,68 @@
+{
+  "conceptId": "cs.semaphore",
+  "questions": [
+    {
+      "id": "cs.semaphore.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "A semaphore starts at 2. Threads T1, T2 and T3 each call wait, in that order, and none has signalled yet. What is the state now?",
+      "options": [
+        "The counter is −1, and all three are running",
+        "The counter is 0, and T1 is asleep until T3 is done",
+        "The counter is 0, and T3 is asleep",
+        "The counter is 2, as only signal changes it"
+      ],
+      "answer": 2,
+      "explanation": "Each successful wait takes one permit, so T1 and T2 bring the counter from 2 to 0. T3 finds no permit left, so it blocks: it sleeps in the waiting line. When someone signals, T3 is woken and can take that permit.",
+      "wrongNotes": [
+        "In this model wait only subtracts when the counter is above 0, so T3 cannot go ahead.",
+        "T1 came first and got a permit; the late arrival is the one that blocks.",
+        "",
+        "Wait takes a permit, so it lowers the counter each time it succeeds."
+      ],
+      "takeaway": "The counter says how many more threads may walk in; at zero, you queue."
+    },
+    {
+      "id": "cs.semaphore.mcq2",
+      "kind": "apply",
+      "difficulty": 1,
+      "stem": "A program may run at most 10 downloads at the same time, but has 200 to do on many threads. Which tool fits most directly?",
+      "options": [
+        "A counting semaphore starting at 200",
+        "A binary semaphore shared by all threads",
+        "One lock that each download must hold",
+        "A counting semaphore starting at 10"
+      ],
+      "answer": 3,
+      "explanation": "A counting semaphore starts at N and lets up to N threads in at once. With 10 permits, the first ten downloads go ahead and the others sleep. Each finished download signals, and one waiter takes its place.",
+      "wrongNotes": [
+        "The starting value is the number allowed in at once, not the number of tasks.",
+        "A binary semaphore has one permit, so downloads would run one at a time.",
+        "A lock admits a single holder, which gives up all the allowed parallelism.",
+        ""
+      ],
+      "takeaway": "Need \"at most N at once\"? Use a semaphore with N permits."
+    },
+    {
+      "id": "cs.semaphore.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "Thread A must pause until thread B announces \"the data is ready\". Why does a binary semaphore suit this better than an ordinary lock?",
+      "options": [
+        "B can signal a semaphore that A is waiting on",
+        "B can hold a semaphore together with A",
+        "A keeps checking a semaphore without sleeping",
+        "A can wait on a semaphore without changing it"
+      ],
+      "answer": 0,
+      "explanation": "A lock is meant to be released by the thread that took it. A semaphore has no owner, so any thread may signal it. Start it at 0: A waits and sleeps, then B signals when the data is ready, and A wakes up.",
+      "wrongNotes": [
+        "",
+        "A binary semaphore has only one permit, so two threads cannot hold it at once.",
+        "Waiting on a semaphore puts the thread to sleep; it does not loop.",
+        "A successful wait does take the permit, so the counter does change."
+      ],
+      "takeaway": "A lock has an owner; a semaphore can be signalled by anyone."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "conceptId": "py.closures",
+  "questions": [
+    {
+      "id": "py.closures.mcq1",
+      "kind": "predict",
+      "difficulty": 2,
+      "stem": "`make_counter()` sets `count = 0` and returns an inner function that adds 1 to `count` (using `nonlocal`) and returns it. What does this print?\n```python\na = make_counter()\nb = make_counter()\na()\na()\nprint(b())\n```",
+      "options": [
+        "`1`",
+        "`3`",
+        "`2`",
+        "`0`"
+      ],
+      "answer": 0,
+      "explanation": "Every call of `make_counter()` creates a new `count` and a new inner function that remembers it. The two calls of `a()` change only the variable that belongs to `a`. For `b`, this is the first call, so it goes from 0 to 1.",
+      "wrongNotes": [
+        "",
+        "This assumes both counters share one `count`, but each call of `make_counter` creates a new one.",
+        "That is how far `a` has counted; `b` has its own `count`, still at 0 before this call.",
+        "The inner function adds 1 before it returns, so the first result is already 1."
+      ],
+      "takeaway": "Each call of the outer function packs a fresh backpack: closures don't share their variables."
+    },
+    {
+      "id": "py.closures.mcq2",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "The outer function has returned, yet its inner function can still use the outer variable `count`. How is that possible?",
+      "options": [
+        "The outer function is run again on each inner call",
+        "`count` became a global variable that any code can use",
+        "The value of `count` was pasted into the inner code",
+        "Python keeps the variable alive for the inner function"
+      ],
+      "answer": 3,
+      "explanation": "Local variables normally disappear when a function returns. But Python sees that the inner function uses `count`, so it keeps that variable in a small box called a cell, attached to the inner function. The function plus its remembered variables is the closure.",
+      "wrongNotes": [
+        "If it were, `count` would go back to 0 each time and a counter could never reach 2.",
+        "It stays private: no other code can reach it by name, only the inner function.",
+        "The variable itself is kept, not a fixed value, which is why it can go on changing between calls.",
+        ""
+      ],
+      "takeaway": "A closure is a function with a backpack: it carries the outer variables it needs."
+    },
+    {
+      "id": "py.closures.mcq3",
+      "kind": "debug",
+      "difficulty": 3,
+      "stem": "Calling the returned `inc` raises an error. What is wrong?\n```python\ndef make_counter():\n    count = 0\n    def inc():\n        count += 1\n        return count\n    return inc\n```",
+      "options": [
+        "`count` was deleted as soon as `make_counter` returned",
+        "`count += 1` makes `count` a new local variable of `inc`",
+        "`return inc` should be `return inc()` to start the counter",
+        "An inner function can't use any variables from outside it"
+      ],
+      "answer": 1,
+      "explanation": "Assigning to a name inside a function makes that name local to the function. So `count += 1` tries to read a local `count` that has no value yet, and fails. Adding `nonlocal count` tells Python to use the variable of the function around it.",
+      "wrongNotes": [
+        "Python keeps variables that an inner function remembers; reading `count` alone would work fine.",
+        "",
+        "That would call `inc` and return a number, instead of handing back the function you want to use.",
+        "It can read them freely; only assigning to them needs an extra word."
+      ],
+      "takeaway": "Reading an outer variable is free; assigning to it needs `nonlocal`."
+    }
+  ]
+}

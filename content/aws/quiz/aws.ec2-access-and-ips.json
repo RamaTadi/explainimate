@@ -1,0 +1,68 @@
+{
+  "conceptId": "aws.ec2-access-and-ips",
+  "questions": [
+    {
+      "id": "aws.ec2-access-and-ips.mcq1",
+      "kind": "debug",
+      "difficulty": 1,
+      "stem": "You stopped an instance overnight and started it this morning. Your saved SSH command now times out. What is the most likely cause?",
+      "options": [
+        "The public IP changed when it was stopped and started",
+        "The private key expired while the instance was off",
+        "The private IP changed when it was stopped and started",
+        "The port 22 rule was removed when the instance stopped"
+      ],
+      "answer": 0,
+      "explanation": "The automatic public IP is only lent to a running instance. Stopping releases it, and starting gives a different one. The saved command still points to the old address, which is no longer yours.",
+      "wrongNotes": [
+        "",
+        "Key pairs do not expire because an instance was stopped.",
+        "The private IP stays the same for the instance's whole life.",
+        "Security group rules are kept through a stop and start."
+      ],
+      "takeaway": "Stop returns the public address to the pool; start hands you another."
+    },
+    {
+      "id": "aws.ec2-access-and-ips.mcq2",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "A partner's firewall allows traffic only from one fixed IP address of yours. What should your instance use?",
+      "options": [
+        "The automatic public IP, as it is given at launch",
+        "The private IP, as it never changes for an instance",
+        "An Elastic IP, as it stays the same and can be moved",
+        "The key pair, as it proves the identity of the server"
+      ],
+      "answer": 2,
+      "explanation": "An Elastic IP is a public address reserved for your account. It survives stop and start, and you can attach it to a standby if the server dies. The partner's rule keeps working in both cases.",
+      "wrongNotes": [
+        "That address changes whenever the instance is stopped and started.",
+        "It is fixed, but it works only inside your AWS network, so the partner never sees it.",
+        "",
+        "A key pair is for logging in and is not an address a firewall can match."
+      ],
+      "takeaway": "Need the same public address tomorrow? Reserve it."
+    },
+    {
+      "id": "aws.ec2-access-and-ips.mcq3",
+      "kind": "predict",
+      "difficulty": 3,
+      "stem": "You reboot an instance rather than stopping and starting it. What happens to its automatic public IP?",
+      "options": [
+        "It changes, as each boot is given a new address",
+        "It is kept, as a reboot does not release it",
+        "It becomes an Elastic IP, as it was used twice",
+        "It is lost, until you attach a new one by hand"
+      ],
+      "answer": 1,
+      "explanation": "A reboot restarts the operating system while the instance keeps running on AWS's side. It never enters the stopped state, so its address is not released. Only stopping gives the address back.",
+      "wrongNotes": [
+        "A new address comes after a stop and start, not after each boot.",
+        "",
+        "An Elastic IP must be reserved by you; addresses are never converted by a reboot.",
+        "Nothing is lost on a reboot, so no repair is needed."
+      ],
+      "takeaway": "Reboot keeps the address; stop gives it away."
+    }
+  ]
+}

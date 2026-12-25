@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "id": "l4-vs-l7",
+      "prompt": "What is the difference between a layer 4 and a layer 7 load balancer? Which one can send /api requests and /images requests to different servers, and what does that cost?",
+      "answer": "A layer 4 load balancer works at the transport layer: it sees only the TCP (or UDP) connection, meaning IP addresses and ports. Every HTTPS request to port 443 looks the same to it, so it picks a server per connection and forwards the bytes without reading them. That is fast, cheap and works for any TCP protocol, but every server behind it must be able to handle any request. A layer 7 load balancer works at the application layer: it reads the HTTP request itself, so it can route by URL path, host name, header or cookie. Only layer 7 can send /api/* to an API pool and /images/* to an image pool. The cost: it must terminate the client's connection, decrypt HTTPS (holding the certificate), parse the request and open its own connection to the server, which is more work per request. Most web apps use layer 7; layer 4 suits raw speed, huge connection counts or non-HTTP traffic."
+    }
+  ]
+}

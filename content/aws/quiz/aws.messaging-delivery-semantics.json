@@ -1,0 +1,89 @@
+{
+  "conceptId": "aws.messaging-delivery-semantics",
+  "questions": [
+    {
+      "id": "aws.messaging-delivery-semantics.mcq1",
+      "kind": "recall",
+      "difficulty": 1,
+      "stem": "What does \"at-least-once delivery\" mean for your consumer?",
+      "options": [
+        "A message may arrive more than once",
+        "A message may sometimes never arrive",
+        "A message arrives exactly one time",
+        "A message goes to at least one group"
+      ],
+      "answer": 0,
+      "explanation": "The service keeps delivering until it knows the message was handled. If that confirmation is lost or late, it delivers again. So the promise is \"one or more times\", and your code must cope with repeats.",
+      "wrongNotes": [
+        "",
+        "That would be at-most-once; here the risk is repeats rather than losses.",
+        "No such promise is made, which is why consumers must handle repeats.",
+        "The phrase is about how many times it is delivered, not how many groups get it."
+      ],
+      "takeaway": "At-least-once means expect twice."
+    },
+    {
+      "id": "aws.messaging-delivery-semantics.mcq2",
+      "kind": "debug",
+      "difficulty": 2,
+      "stem": "A worker charges a card, then crashes before deleting the SQS message. What happens next?",
+      "options": [
+        "The message is gone, since a worker had received it",
+        "The queue sees the charge and deletes the message",
+        "The charge is undone, since the message was not deleted",
+        "The message reappears and another worker charges again"
+      ],
+      "answer": 3,
+      "explanation": "A received message is hidden for the visibility timeout. If no delete arrives before it ends, SQS assumes the work failed and shows the message again. The second worker cannot tell that the charge already happened.",
+      "wrongNotes": [
+        "Receiving only hides a message; it is removed when someone deletes it.",
+        "SQS cannot see what your code did; it only knows whether a delete arrived.",
+        "Outside effects such as a payment are not rolled back by the queue.",
+        ""
+      ],
+      "takeaway": "No delete means not done, whatever your code already did."
+    },
+    {
+      "id": "aws.messaging-delivery-semantics.mcq3",
+      "kind": "compare",
+      "difficulty": 3,
+      "stem": "A team switches to an SQS FIFO queue and removes its duplicate checks. Why can a customer still be charged twice?",
+      "options": [
+        "FIFO gives up ordering, so charges can arrive mixed",
+        "FIFO drops repeated sends, not a rerun after a crash",
+        "FIFO delivers every message to all of the consumers",
+        "FIFO ignores deduplication IDs when a queue is busy"
+      ],
+      "answer": 1,
+      "explanation": "FIFO deduplication removes a second copy sent by the producer within a short window. But a worker that charges the card and crashes before deleting still leaves the message to be received again. Only an idempotent consumer closes that gap.",
+      "wrongNotes": [
+        "FIFO keeps strict order within a message group.",
+        "",
+        "It is still a queue: a message is handed to one consumer at a time.",
+        "The IDs are honoured; the gap is a failure after receiving."
+      ],
+      "takeaway": "FIFO stops double sending, not double doing."
+    },
+    {
+      "id": "aws.messaging-delivery-semantics.mcq4",
+      "kind": "apply",
+      "difficulty": 2,
+      "stem": "You need to make \"charge order 42\" safe to receive twice. What should the consumer do first?",
+      "options": [
+        "Wait a few seconds to see if a second copy arrives",
+        "Delete the message first, then charge the card",
+        "Write the key `order-42` only if it is not there yet",
+        "Save each message with a new random key each time"
+      ],
+      "answer": 2,
+      "explanation": "A conditional write succeeds only for the first copy; a repeat finds the key and stops. The key must come from the business event, so both copies share it. Pass the same key to the payment provider to cover a crash in between.",
+      "wrongNotes": [
+        "A repeat can come much later, so waiting proves nothing.",
+        "A crash after deleting would lose the charge completely.",
+        "",
+        "A new key never matches the earlier one, so repeats look like new orders."
+      ],
+      "takeaway": "Sign the guest book first; if your name is already there, skip."
+    }
+  ]
+}
