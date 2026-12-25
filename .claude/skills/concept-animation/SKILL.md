@@ -5,12 +5,12 @@ description: House-style recipe for authoring an Explainimate concept's long-for
 
 # Authoring a concept lesson (house style)
 
-> **Content model update (2026-12, owner decision):** one concept = ONE idea = ~400-word explanation + ONE animation in a **single chapter** (`chapters/01-<slug>.tsx`), no chapters list. Length follows complexity: a simple idea gets a short animation (~30–60 s), a complex one longer. `recall.json` has **exactly one** prompt. At most one predict-then-reveal checkpoint. The full curriculum (ids, prerequisites, animation ideas with [S]/[M]/[L] size tags) is in `docs/curriculum/<domain>.final.md` — take id, title, prereqs, level and the animation idea from the row. Where the older text below says 4–8 chapters / 2–4 recall prompts, this note wins.
+> **Content model update (2026-12, project decision):** one concept = ONE idea = ~400-word explanation + ONE animation in a **single chapter** (`chapters/01-<slug>.tsx`), no chapters list. Length follows complexity: a simple idea gets a short animation (~30–60 s), a complex one longer. `recall.json` has **exactly one** prompt. At most one predict-then-reveal checkpoint. The full curriculum (ids, prerequisites, animation ideas with [S]/[M]/[L] size tags) is in `docs/curriculum/<domain>.final.md` — take id, title, prereqs, level and the animation idea from the row. Where the older text below says 4–8 chapters / 2–4 recall prompts, this note wins.
 
 Read first: `docs/ANIMATION_STYLE.md`, `docs/CONTENT_GUIDE.md`, an existing flagship (e.g. `content/python/concepts/py.gil/`), and `/dev/gallery` source (`src/app/dev/gallery/Gallery.tsx`) for primitive usage.
 
 ## 1. Research and outline (before any code)
-- **Audience: a beginner** who knows only the prerequisites. Teach the core essence only — no version numbers, history, implementation names, byte counts or edge-case lists (owner's rule, see CLAUDE.md). Define every term and abbreviation on first use.
+- **Audience: a beginner** who knows only the prerequisites. Teach the core essence only — no version numbers, history, implementation names, byte counts or edge-case lists (project rule, see CLAUDE.md). Define every term and abbreviation on first use.
 - Write down the 5–10 facts the lesson depends on; verify each (run code locally where possible: `python3 -c …`). Never guess silently.
 - Outline 4–8 chapters following the arc: **hook** (surprise/question) → **mechanism** (internals, zoomed in) → **consequence** → **fix / trade-offs** → **interview one-liner**. Length = what the idea deserves (deep internals may need 15–25 minutes). Never cut depth to save tokens.
 - For each chapter list 6–10 steps: caption (narration) + what changes on screen. Pick the checkpoint: the step right before the "aha".

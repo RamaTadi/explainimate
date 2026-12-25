@@ -1,7 +1,7 @@
 # Curriculum redesign — brief for domain agents
 
-## Why this exists (owner feedback, 2026-12)
-The owner reviewed the app and found: (1) each "concept" is a 5–10 minute video with 6–7 hidden chapters, reachable only through a hamburger menu — new users don't realise they exist; (2) only ~20 concepts exist in Python and ~60–70 were planned per domain, because many ideas were bundled into one big lesson; (3) the sample interview questions assume 3–5 years of Python experience — far too hard. The app's real audience is a **complete beginner / fresher** who must be able to start at zero and climb to interview-ready, while still covering what mid-level interviews ask.
+## Why this exists (review feedback, 2026-12)
+A review of the app found: (1) each "concept" is a 5–10 minute video with 6–7 hidden chapters, reachable only through a hamburger menu — new users don't realise they exist; (2) only ~20 concepts exist in Python and ~60–70 were planned per domain, because many ideas were bundled into one big lesson; (3) the sample interview questions assume 3–5 years of Python experience — far too hard. The app's real audience is a **complete beginner / fresher** who must be able to start at zero and climb to interview-ready, while still covering what mid-level interviews ask.
 
 ## New content model (what you are designing for)
 - **One concept = ONE idea.** Each has a ~400-word plain-language explanation and ONE short animation (~1–2 minutes, a handful of steps, no chapters). If an idea needs chapters, it is really several concepts: split it.
@@ -31,7 +31,7 @@ Write ONE markdown file at the path given in your task. Structure exactly:
 Be concrete and specific. Do not write lesson content. Do not edit any file other than your output file. Keep the file under ~600 lines.
 
 ---
-## OWNER OVERRIDES (2026-12-03) — these supersede anything above
+## OVERRIDES (2026-12-03) — these supersede anything above
 1. **No concept ceiling.** The 80–140 target (and the 120/130 review caps) is void. It only existed because ultra-difficult items were being weighed against a budget; the lists now include basics too. Include every concept that passes the test "would a fresher or 2–8 yr engineer plausibly be asked about it, or must they understand it to understand something asked?". Still no trivia and no padding, but never cut or merge something merely to save count.
 2. **100% of concepts have an animation.** Every concept = short text explanation + one 1–2 min animation. `anim` is always `yes`. Learners learn visually AND textually. If an idea seems static (a definition, a comparison), design the animation anyway (e.g. animate the two things side by side being used, a worked example, a before/after) — note the visual idea in the row. Pure Q&A items with no teachable mechanism stay question-only items, but anything a reviewer demoted/merged ONLY to meet a cap or the 60% animation target must be restored as a concept.
 3. Advanced (A) tiers must be filled out properly again: ML, GenAI and DSA were cut to ~1–2 A concepts for the cap; restore the senior-valued items from the drafts and cut lists.

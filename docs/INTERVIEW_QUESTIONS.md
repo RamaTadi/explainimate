@@ -1,11 +1,11 @@
-# Real interview questions — the owner's running log and style guide
+# Real interview questions — the running log and style guide
 
-**This file is the single place for every interview question the owner comes across.** The owner keeps adding to it. It does two jobs:
+**This file is the single place for every interview question collected for the project.** It keeps growing. It does two jobs:
 
 1. **Defines how interview questions are asked**, so the Think / Interview block (`content/thinking/`) is built in that style.
 2. **Steers all concept authoring in every domain** (explanations, recall, animations): a concept should leave the learner able to answer the questions in this log that touch it. See "How this log guides concept authoring".
 
-Source: questions the owner recalled from real interview rounds (an AI-led interview and a financial-crime / AI-engineering loop). They set the **style** to imitate. Add them as items in `content/thinking/questions/` (ID prefix `think.`), following `docs/CONTENT_GUIDE.md` → "Questions and thinking items".
+Source: questions recalled from real interview rounds (an AI-led interview and a financial-crime / AI-engineering loop). They set the **style** to imitate. Add them as items in `content/thinking/questions/` (ID prefix `think.`), following `docs/CONTENT_GUIDE.md` → "Questions and thinking items".
 
 ## How these interviews actually ask
 
@@ -41,7 +41,7 @@ Cross-link to concepts where they exist (`relatedConcepts`) and don't duplicate 
 
 ## The four existing items (the original style anchors)
 
-The first four `think.*` items were written from the owner's earlier description of how questions are asked. They are short, open-ended, second-person prompts, answered by reasoning aloud, not by recalling a fact.
+The first four `think.*` items were written from an earlier description of how questions are asked. They are short, open-ended, second-person prompts, answered by reasoning aloud, not by recalling a fact.
 
 | ID | Type | Prompt style | What it models |
 |---|---|---|---|
@@ -129,4 +129,4 @@ Proposed IDs are permanent once published. Prompts are the recalled wording, lig
 
 ## Adding more recalled questions
 
-When the owner shares new recalled questions, add them to this file first (same fields: prompt, tests, answer skeleton, weak answers, follow-ups), mark verbatim ones, then author them as `think.*` items. Keep IDs stable. Group by theme (behavioral, code review/quality, agentic AI, fraud/finance, evaluation, delegation/leadership).
+When new recalled questions are shared, add them to this file first (same fields: prompt, tests, answer skeleton, weak answers, follow-ups), mark verbatim ones, then author them as `think.*` items. Keep IDs stable. Group by theme (behavioral, code review/quality, agentic AI, fraud/finance, evaluation, delegation/leadership).

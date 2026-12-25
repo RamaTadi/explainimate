@@ -2,7 +2,7 @@
 
 Every page has a compact header on the page's own colour, with a pale 3D landscape faintly behind it, and content right below. One hand-written WebGL2 engine (`src/scene/`) draws all of them, loaded after the text, with no 3D library.
 
-The owner's verdicts set the bar. The Today sunrise "blends in perfectly". Rejected: grey objects lying around ("just for the sake"), and dark full-screen landscapes ("the user has to scroll down an entire screen").
+Review verdicts set the bar. The Today sunrise blends in perfectly. Rejected: grey objects lying around that feel decorative only, and dark full-screen landscapes that force scrolling past an entire screen.
 
 | Page | Scene (`src/scene/scenes/`) | What it says |
 |---|---|---|
@@ -26,7 +26,7 @@ The owner's verdicts set the bar. The Today sunrise "blends in perfectly". Rejec
 
 ## Rules
 - **Content first.** Use `<PageHeader>`. Its height comes from its text; never add empty height for the picture. The first useful thing starts within about 270 px of the top on a tablet (Home and Quiz a little lower, because their buttons are in the header).
-- **Blend.** Colours come from the page's tokens. Land melts into the page colour, one light per scene (`LIGHT` in `scenes/index.ts`), subject on the right, calm behind the title. Text must stay readable in both themes, and the light theme is the one the owner uses.
+- **Blend.** Colours come from the page's tokens. Land melts into the page colour, one light per scene (`LIGHT` in `scenes/index.ts`), subject on the right, calm behind the title. Text must stay readable in both themes, and the light theme is the primary one.
 - **Every subject has its own landscape and light colour.**
 - **Feedback happens on the thing touched.** Quiz options press, rise or sink, answers unfold, the podium rises, cards tilt (`motion.css`, `OptionButton`, `PressTilt`). A quiz tap is identical for every option, so it never hints at the answer.
 - **Quiet at work.** Motion slows after 8 s, stops while a question is open (`useSceneFocus`), when scrolled away, idle or hidden. The picture fades out while scrolling.
