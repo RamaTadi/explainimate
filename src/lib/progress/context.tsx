@@ -30,8 +30,10 @@ interface Ctx {
   settings: UserSettings;
   error: string | null;
   /**
-   * Record a review. Resolves immediately with the locally computed card (optimistic);
-   * the store write happens in the background and the authoritative card replaces it.
+   * Record a review. The card moves on optimistically in the UI. For guests (a local,
+   * fast browser store) the promise resolves only once the write has finished, so a
+   * "Saved" message is true and a page load right after cannot cancel it. For signed-in
+   * accounts it resolves immediately and the network write finishes in the background.
    * If the write fails the card is rolled back and `syncError` is set.
    */
   review: (itemId: string, section: Section, rating: RatingValue, contentVersion: number) => Promise<CardRecord>;
@@ -65,6 +67,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const [syncError, setSyncError] = useState<string | null>(null);
   const cardsRef = useRef(cards);
   cardsRef.current = cards;
+  const userRef = useRef(user);
+  userRef.current = user;
   const storeRef = useRef<ProgressStore | null>(null);
   const [store, setStore] = useState<ProgressStore | null>(null);
 
@@ -125,7 +129,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     // Optimistic: same FSRS maths the store/server runs, so the UI moves on instantly.
     const { card: optimistic } = applyReview(prev, { itemId, section, rating, contentVersion, now: new Date(), logId: 'local' });
     setCards((m) => new Map(m).set(itemId, optimistic));
-    s.review({ itemId, section, rating, contentVersion })
+    const write = s.review({ itemId, section, rating, contentVersion })
       .then((card) => {
         setCards((m) => new Map(m).set(itemId, card));
         setSyncError(null);
@@ -139,6 +143,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         });
         setSyncError(`Couldn’t save your last rating (${e.message}). That card will come back so you can rate it again.`);
       });
+    if (!userRef.current) await write;
     return optimistic;
   }, []);
   const clearSyncError = useCallback(() => setSyncError(null), []);
