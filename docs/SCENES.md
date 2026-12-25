@@ -7,7 +7,7 @@ Review verdicts set the bar. The Today sunrise blends in perfectly. Rejected: gr
 | Page | Scene (`src/scene/scenes/`) | What it says |
 |---|---|---|
 | Today | `dawn` | The sun climbs one step per finished card (`progress`) |
-| Home | `home`: mountain lake and constellation | Nine subjects, nine stars that light with progress |
+| Home | `home`: a four-layer neural network | A pale pulse runs forward, a brighter one runs back, and each round the links grow a little stronger (repetition). The nine nodes of the last layer are the nine subjects and light with progress |
 | Concepts | `concepts`: the curve of a planet | Subjects linked by signals |
 | Quiz | `quiz`: paper lanterns on water | `tap` sends one ring, a right `reveal` lets lanterns rise |
 | Leaderboard | `leaderboard`: three summits in mist | Beacons flare on `sweep` |

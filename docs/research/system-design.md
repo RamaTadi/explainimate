@@ -1,4 +1,4 @@
-# System Design: content priorities for Explainimate (`sd.`)
+# System Design: content priorities for Backward Propagation (`sd.`)
 
 > Research date: 2026-11-28. **Evidence caveat:** network access in this session was restricted. Only
 > github.com could be fetched in full. hellointerview.com, *.substack.com and igotanoffer.com were

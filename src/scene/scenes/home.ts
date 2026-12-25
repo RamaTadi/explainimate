@@ -1,63 +1,47 @@
-/** Home: a still mountain lake at blue hour, nine stars joined over the peaks (nine subjects). */
-import { sphere, terrain, type Geo } from '../geometry';
-import { NOROT, approach, clamp01, mixRGB, seeded, smooth, type SceneFactory } from '../kit';
-import { along, bars, headerCamera, landTone, line } from '../land';
+/** Home: a faint network of four layers spread softly across the header. A pale pulse runs forward, a brighter one runs back, and every round the links learn a little. */
+import { sphere } from '../geometry';
+import { NOROT, approach, clamp01, lerp, mixRGB, seeded, smooth, type SceneFactory } from '../kit';
+import { bars, headerCamera, line } from '../land';
 
 /** World position that the camera shows at header point (x, y) when it lies at depth z. */
 const at = (x: number, y: number, z: number): [number, number, number] => {
   const k = 1 - z / 9;
   return [x * k, (y * k + 0.1 * z) / 0.995, z];
 };
-const PEAK_Z = -2.5, HILL_Z = -4.5;
-/** Height of the water, so that the far shore of the peaks sits just under the middle. */
-const WATER = at(0, -0.08, PEAK_Z)[1];
-/** A soft summit: rounded at the very top, long feet. */
-const summit = (x: number, c: number, h: number, w: number) => h * Math.exp(-Math.pow(Math.hypot(x - c, 0.07) / w, 1.35));
-const peakLine = (x: number) =>
-  (Math.max(summit(x, 1.45, 0.52, 0.5), summit(x, 2.4, 0.76, 0.6), summit(x, 3.35, 0.48, 0.52), summit(x, 4.5, 0.3, 0.7)) +
-    0.028 * Math.sin(x * 7.3) + 0.016 * Math.sin(x * 15.1 + 1)) * smooth((x - 0.35) / 0.95);
-/** Low far hills along the whole shore, a little higher behind the peaks. */
-const hillLine = (x: number) => 0.17 + 0.09 * Math.sin(x * 1.3 + 0.6) + 0.045 * Math.sin(x * 3.1) + 0.014 * Math.sin(x * 9.7) + 0.16 * smooth((x - 0.9) / 2);
-
-/** A range whose two sides fall to the water, in header units. */
-function range(z0: number, depth: number, f: (x: number) => number): Geo {
-  const k = 1 - z0 / 9;
-  const g = terrain(14, depth, 260, 14, (x, z) => {
-    const v = Math.max(0, 1 - ((2 * z) / depth) ** 2);
-    return f(x / k + Math.sin(z * 4) * 0.08) * k * Math.pow(v, 0.8) * (1 + 0.09 * Math.sin(x * 6 + z * 9) + 0.04 * Math.sin(x * 13 - z * 15));
-  });
-  // Drop the flat ground around the land, or it shows as a plate on the water.
-  const keep: number[] = [];
-  for (let i = 0; i < g.index.length; i += 3) {
-    const tri = [g.index[i]!, g.index[i + 1]!, g.index[i + 2]!];
-    if (tri.some((n) => g.verts[n * 6 + 1]! > 0.02)) keep.push(...tri);
-  }
-  return { verts: g.verts, index: new Uint16Array(keep) };
-}
-/** The same land upside down; normals are kept so the image is lit like the real one. */
-function mirrored(g: Geo): Geo {
-  const verts = g.verts.slice();
-  for (let i = 1; i < verts.length; i += 6) verts[i] = -verts[i]!;
-  return { verts, index: g.index };
+/** Layer positions across the header, -1 = left edge, 1 = right edge. */
+const LAYER_U = [-0.78, -0.24, 0.3, 0.8];
+const rnd = seeded(5);
+/** u, v are header fractions; z is depth. */
+const NODES: { l: number; u: number; v: number; z: number }[] = [];
+[4, 6, 6].forEach((n, l) => {
+  for (let i = 0; i < n; i++) NODES.push({ l, u: LAYER_U[l]! + (rnd() - 0.5) * 0.1, v: -0.75 + (1.6 * (i + 0.5)) / n + (rnd() - 0.5) * 0.08, z: -3.4 + rnd() * 2.2 });
+});
+const FIRST_LAST = NODES.length;
+/** The nine subjects, a 3 x 3 grid that leans into the depth. */
+for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) NODES.push({ l: 3, u: LAYER_U[3]! + (k - 1) * 0.04, v: -0.3 + 0.6 * j, z: -3.7 + 1.2 * k });
+const EDGES: [number, number][] = [];
+const ofLayer = (l: number) => NODES.map((n, i) => ({ n, i })).filter((o) => o.n.l === l).map((o) => o.i);
+for (let l = 0; l < 3; l++) {
+  const from = ofLayer(l), to = ofLayer(l + 1);
+  if (l < 2) from.forEach((a) => to.forEach((b) => EDGES.push([a, b])));
+  else to.forEach((b, bi) => [bi % from.length, (bi * 2 + 1) % from.length].forEach((ai, k, arr) => (k === 0 || ai !== arr[0]) && EDGES.push([from[ai]!, b])));
 }
 
-/** The nine stars, in header units, and the threads between them. */
-const STARS: [number, number][] = [[0.9, 0.64], [1.22, 0.92], [1.68, 0.78], [1.98, 1.1], [2.4, 0.91], [2.76, 1.13], [2.98, 0.78], [3.36, 0.97], [3.62, 0.69]];
-const THREADS: [number, number][] = [[0, 1], [1, 2], [2, 3], [2, 4], [3, 4], [4, 5], [4, 6], [6, 7], [5, 7], [7, 8]];
-const ROUTE = [0, 1, 2, 3, 4, 5, 7, 8, 7, 6, 4, 2, 1, 0];
+const CYCLE = 12, ROUNDS = 5;
+const bump = (x: number, c: number, w: number) => Math.exp(-(((x - c) / w) ** 2));
 
 export const home: SceneFactory = (r) => {
-  const peakGeo = range(PEAK_Z, 1.1, peakLine), hillGeo = range(HILL_Z, 1.2, hillLine);
-  const peaks = r.batch(peakGeo, 1), peaksBelow = r.batch(mirrored(peakGeo), 1);
-  const hills = r.batch(hillGeo, 1), hillsBelow = r.batch(mirrored(hillGeo), 1);
-  const ripples = bars(r, 60), threads = bars(r, 12), dots = r.batch(sphere(12, 8), 12);
-  const rnd = seeded(11);
-  // Glints on the water: most near the far shore, a few close by.
-  const glints = Array.from({ length: 56 }, () => ({ x: rnd() * 9 - 3.8, z: PEAK_Z + 0.55 + rnd() ** 1.6 * 2.6, len: 0.08 + rnd() * 0.3, p: rnd() * 6 }));
+  const links = bars(r, EDGES.length + 2), dots = r.batch(sphere(10, 7), NODES.length + 2);
   let goal = 0, lit = 0;
-  const layout = (hw: number) => (hw < 260 ? -0.96 : 0);
-  const star = (i: number, dx: number) => at(STARS[i]![0] + dx, STARS[i]![1], PEAK_Z);
-  const pulse = (t: number, dx: number) => along(ROUTE.map((i) => star(i, dx)), (t * 0.045 + 0.22) % 1);
+  /** Pulse head in layer units, which way it runs, and how far learning has come (0..1), at clock t. */
+  const state = (t: number) => {
+    const rounds = t / CYCLE, k = rounds % ROUNDS, u = k % 1;
+    const fw = smooth(u / 0.36), bw = smooth((u - 0.5) / 0.36);
+    const head = u < 0.5 ? -0.5 + fw * 4 : 3.5 - bw * 4;
+    const on = (u > 0 && u < 0.4) || (u >= 0.5 && u < 0.9);
+    const learn = (0.15 + 0.85 * clamp01((k + smooth((u - 0.5) / 0.4) * 0.6) / 4.4)) * (1 - smooth((k - 4.55) / 0.4));
+    return { head, back: u >= 0.5, on, learn };
+  };
   return {
     event(e) {
       if (e.type === 'learned') goal = clamp01(e.value);
@@ -65,47 +49,52 @@ export const home: SceneFactory = (r) => {
     busy: () => Math.abs(goal - lit) > 0.004,
     shot({ t, dt, enter, frame }) {
       lit = approach(lit, goal, 2.4, dt);
-      const camera = headerCamera(frame, t * 0.5, { fog: [7, 17] });
+      const camera = headerCamera(frame, t * 0.5, { fog: [8, 19] });
       camera.yaw *= 0.4;
+      const s = state(t), px = camera.px, W = frame.hw / px;
+      const u = lerp(LAYER_U[0]!, LAYER_U[3]!, clamp01((s.head + 0.5) / 4));
       return {
         camera,
-        point: { pos: pulse(t, layout(frame.hw)), power: 0.5 * enter, fall: 1.4 },
-        glow: { radius: camera.px * 0.55, power: 0.13 * enter },
+        point: { pos: at(u * W, 0.42, -2.6), power: 0.45 * enter * (s.on ? 1 : 0.5), fall: 1.2 },
+        glow: { radius: px * 1.1, power: 0.07 * enter },
         floor: 0,
       };
     },
-    draw({ t, enter, frame, pal }) {
-      const dx = layout(frame.hw), rise = 0.55 + 0.45 * enter;
-      const peakC = pal.light ? mixRGB(pal.deep, pal.shadow, 0.14) : landTone(pal, 0.25), hillC = pal.light ? pal.deep : landTone(pal, 0.4);
-      const px = dx * (1 - PEAK_Z / 9);
-      peaks.reset().put(px, WATER, PEAK_Z, 1, rise, 1, NOROT, peakC, 0, 0.1);
-      peaksBelow.reset().put(px, WATER, PEAK_Z, 1, rise, 1, NOROT, peakC, 0, 0.1);
-      hills.reset().put(0, WATER, HILL_Z, 1, 1, 1, NOROT, hillC, 0, 0.1);
-      hillsBelow.reset().put(0, WATER, HILL_Z, 1, 1, 1, NOROT, hillC, 0, 0.1);
-      r.draw(hills);
-      r.draw(peaks);
-      r.draw(hillsBelow, { alpha: 0.3 });
-      r.draw(peaksBelow, { alpha: 0.4 });
-
-      ripples.reset();
-      glints.forEach((g, i) => {
-        const x = g.x + Math.sin(t * 0.12 + g.p) * 0.06, len = g.len * (0.8 + 0.2 * Math.sin(t * 0.3 + g.p));
-        line(ripples, [x - len / 2, WATER + 0.002, g.z], [x + len / 2, WATER + 0.002, g.z], 0.012, i % 3 ? mixRGB(pal.canvas, pal.deep, pal.light ? 0.8 : 0.7) : pal.canvas, 0);
+    draw({ t, enter, frame, pal, }) {
+      const s = state(t), light = pal.light;
+      const px = Math.max(frame.hh / 1.25, frame.hw / 4.6), W = frame.hw / px, H = frame.hh / px;
+      const phone = frame.hw < 260;
+      // Fainter behind the headline on the left and where the header melts into the page below.
+      const seen = (u: number, v: number) => lerp(phone ? 0.55 : 0.3, 1, smooth((u + 0.95) / 1.4)) * smooth((v + 0.95) / 0.7);
+      const place = (n: { u: number; v: number; z: number }) => at(n.u * W, 0.42 + n.v * H * 1.45, n.z);
+      const ink = mixRGB(pal.deep, pal.accent, light ? 0.45 : 0.3);
+      const lead = (c: number, w: number, back: boolean) => (s.on && s.back === back ? bump(s.head, c, w) : 0);
+      links.reset();
+      EDGES.forEach(([a, b], i) => {
+        const A = NODES[a]!, B = NODES[b]!, c = A.l + 0.5, jitter = ((i * 37) % 7) / 50;
+        const f = lead(c + jitter, 0.5, false), k = lead(c - jitter, 0.55, true);
+        const vis = seen((A.u + B.u) / 2, (A.v + B.v) / 2);
+        const str = (light ? 0.5 : 0.3) + (light ? 0.3 : 0.3) * s.learn;
+        const a2 = clamp01((str + f * 0.3 + k * 0.5) * vis * enter);
+        const col = mixRGB(pal.canvas, light ? mixRGB(ink, pal.shadow, 0.35) : ink, a2);
+        const width = (phone ? 0.018 : 0.013) * (1 + 1.2 * s.learn) * (1 + 0.8 * k + 0.3 * f);
+        line(links, place(A), place(B), width, col, clamp01(k * 0.7 * vis + f * 0.25 * vis) * enter);
       });
-      r.draw(ripples);
-
-      const n = 4 + lit * 5, on = (i: number) => clamp01(n - ((i * 4) % 9));
-      const thread = mixRGB(pal.deep, pal.canvas, pal.light ? 0.1 : 0.3);
-      threads.reset();
-      THREADS.forEach(([a, b]) => line(threads, star(a, dx), star(b, dx), 0.012, thread, (0.12 + 0.32 * Math.min(on(a), on(b))) * enter));
-      r.draw(threads);
+      r.draw(links);
       dots.reset();
-      STARS.forEach((_, i) => {
-        const [x, y, z] = star(i, dx), k = on(i), s = (0.028 + 0.012 * k) * (1 + 0.06 * Math.sin(t * 0.7 + i * 2)) * smooth(enter * 2 - i / 9);
-        dots.put(x, y, z + 0.02, s, s, s, NOROT, pal.deep, 0.3 + 0.62 * k, 0);
+      NODES.forEach((n, i) => {
+        const last = i >= FIRST_LAST, kk = last ? clamp01(lit * 9 - (i - FIRST_LAST)) : 0;
+        const f = lead(n.l, 0.45, false), k = lead(n.l, 0.5, true);
+        const vis = seen(n.u, n.v) * smooth(enter * 2 - n.l / 4);
+        const [x, y, z] = place(n);
+        const pulse = f * 0.3 + k * 0.7;
+        const sz = (phone ? 0.075 : 0.062) * (last ? 1 + 0.55 * kk : 1) * (1 + 0.35 * pulse);
+        // Unlit subjects stay dim; lit ones take the accent and glow.
+        const base = last ? 0.45 + 0.5 * kk : 0.62;
+        const col = mixRGB(pal.canvas, ink, clamp01(base * vis));
+        const emit = last ? clamp01((1.0 * kk + pulse * 0.6) * (0.6 + 0.4 * vis)) : clamp01(pulse * 0.8 * vis);
+        dots.put(x, y, z, sz, sz, sz, NOROT, col, emit, 0.1);
       });
-      const p = pulse(t, dx), s = 0.036 * enter;
-      dots.put(p[0], p[1], p[2] + 0.05, s, s, s, NOROT, pal.accent, 1, 0);
       r.draw(dots);
     },
   };

@@ -1,4 +1,4 @@
-# DSA content priorities for Explainimate (`dsa.` domain)
+# DSA content priorities for Backward Propagation (`dsa.` domain)
 
 
 ## Review (2026-11-28, audience: 20–50 LPA)

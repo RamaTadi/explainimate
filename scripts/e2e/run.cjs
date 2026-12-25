@@ -34,7 +34,7 @@ async function newPage(browser, opts = {}) {
   const page = await ctx.newPage();
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text()) && page.errors.push(m.text()));
+  page.on('console', (m) => m.type() === 'error' && !/favicon|Failed to load resource|_vercel\/speed-insights/.test(m.text()) && page.errors.push(m.text()));
   return { ctx, page };
 }
 
@@ -55,7 +55,7 @@ async function rateThroughToday(page, n) {
   const { ctx, page } = await newPage(browser);
   await step('home renders with stats and domains', async () => {
     await page.goto(BASE);
-    await page.getByText('See it move.').waitFor();
+    await page.getByText('Repetition is all you need.').waitFor();
     await page.locator('.monogram').nth(9).waitFor(); // tiles render after hydration
     expect((await page.locator('.monogram').count()) >= 10, 'expected 10 domain tiles');
   });

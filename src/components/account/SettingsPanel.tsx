@@ -23,7 +23,7 @@ export function SettingsPanel() {
   const doImport = async (f: File) => {
     try {
       const data: unknown = JSON.parse(await f.text());
-      if (!isProgressExport(data)) throw new Error('That file is not an Explainimate progress export.');
+      if (!isProgressExport(data)) throw new Error('That file is not a Backward Propagation progress export.');
       const r = await store.importAll(data);
       await reload();
       setMsg({ ok: true, text: `Imported ${r.cardsWritten} card(s), ${r.reviewsWritten} review(s), ${r.lessonsWritten} lesson position(s). Newer progress always wins; nothing was deleted.` });

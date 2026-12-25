@@ -1,4 +1,4 @@
-# Python — curated concept priorities for Explainimate
+# Python — curated concept priorities for Backward Propagation
 
 > Research notes, 2026-11-28. Method caveat: 26 web searches ran before the shared search budget ran out. WebFetch could not reach any external host from this session (dev.to, roadmap.sh, toptal.com, luminousmen.com all failed DNS), so the evidence comes from search-result summaries and not full page reads. No Reddit or HN thread was returned directly; Reddit/ExperiencedDevs sentiment is second-hand, via articles that quote those threads. Frequency counts ("~N/12 sources") are over the roughly 12 distinct question lists and guides seen in results (Toptal, roadmap.sh, CodeSignal, DataCamp, Workable, Glassdoor aggregations, secondtalent, techinterview.org, coddy.tech, EPAM Anywhere, golinuxcloud, Udacity, interviewprep/superfastpython for asyncio). Where a ranking is **[judgment]** it is my own expert call. **[src]** means it is backed by the sources.
 
