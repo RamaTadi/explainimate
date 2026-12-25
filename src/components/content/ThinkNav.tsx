@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import { manifest } from '@/lib/content/server';
 import { THINK_TYPE_ORDER } from '@/lib/think-order';
+import { PrevNext } from './shared';
 
 /** Previous / next question in the same order as the Think index page. */
 export function ThinkNav({ id }: { id: string }) {
@@ -10,25 +10,6 @@ export function ThinkNav({ id }: { id: string }) {
   if (i < 0) return null;
   const prev = siblings[i - 1];
   const next = siblings[i + 1];
-  return (
-    <nav aria-label="Question navigation" className="row" style={{ maxWidth: 820, justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-      {prev ? (
-        <Link className="btn btn-sm" href={`/think/${prev.id}`} rel="prev">
-          ← {prev.title}
-        </Link>
-      ) : (
-        <span />
-      )}
-      <Link className="small muted" href="/think">
-        All questions ({i + 1}/{siblings.length})
-      </Link>
-      {next ? (
-        <Link className="btn btn-sm" href={`/think/${next.id}`} rel="next">
-          {next.title} →
-        </Link>
-      ) : (
-        <span />
-      )}
-    </nav>
-  );
+  const step = (s?: (typeof siblings)[number]) => s && { href: `/think/${s.id}`, title: s.title };
+  return <PrevNext label="Question navigation" prev={step(prev)} next={step(next)} list={{ href: '/think', title: `All questions (${i + 1}/${siblings.length})` }} />;
 }

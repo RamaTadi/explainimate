@@ -2,13 +2,14 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hrefFor } from '@/components/review/ItemReview';
-import { Sheet, Vista } from '@/components/Vista';
-import { useSceneFocus } from '@/scene/SceneCanvas';
+import { PageHeader } from '@/components/PageHeader';
+import { SceneSlot, useSceneFocus } from '@/scene/SceneCanvas';
 import { useProgress } from '@/lib/progress/context';
 import { addDays, localDay, pickSession, poolStats, scheduleNext, shuffle } from '@/lib/quiz/engine';
 import { loadAttempts, loadRecords, saveAnswer } from '@/lib/quiz/store';
 import { syncQuiz } from '@/lib/quiz/sync';
 import type { Confidence, QAttempt, QRecord, QuizMode, QuizQ } from '@/lib/quiz/types';
+import { FillBar } from './FillBar';
 import { OptionButton } from './OptionButton';
 import { RichText } from './RichText';
 
@@ -213,7 +214,7 @@ export function QuizApp() {
       // Show the whole panel if it fits, otherwise its beginning; never scroll up.
       const by = Math.min(b.bottom - room, b.top - 150);
       if (by > 0) window.scrollBy({ top: by, behavior: calm ? 'auto' : 'smooth' });
-    }, calm ? 0 : step === 'revealed' ? 750 : 380);
+    }, calm ? 0 : step === 'revealed' ? 450 : 380);
     return () => window.clearTimeout(id);
   }, [step, idx]);
 
@@ -230,9 +231,10 @@ export function QuizApp() {
   }, [phase, answered, next]);
 
   if (!ready || !manifest || !counts || !prefsLoaded) return (
-    <Vista>
-      <p className="lede">Loading the question bank…</p>
-    </Vista>
+    <div className="stack">
+      <PageHeader eyebrow="Quiz" title="Daily quiz" lede={error ? undefined : 'Loading the question bank…'} />
+      {error && <div className="notice notice-danger">{error}</div>}
+    </div>
   );
 
   // ---------- Running ----------
@@ -243,13 +245,16 @@ export function QuizApp() {
     const wasSure = answered && !answered.correct && answered.conf === 'sure';
     return (
       <div className="stack quiz-run">
-        <div className="session-bar">
-          <span className="tiny muted">
-            Question {idx + 1} of {total}
-            {entry.retry && ' · second try'}
-          </span>
-          <div className="meter" aria-hidden><span style={{ width: `${(idx / total) * 100}%` }} /></div>
-          <button className="btn btn-sm btn-ghost" onClick={() => setPhase(results.length ? 'done' : 'setup')}>End</button>
+        <div className="page-head quiz-head">
+          <SceneSlot />
+          <div className="session-bar">
+            <span className="tiny muted">
+              Question {idx + 1} of {total}
+              {entry.retry && ' · second try'}
+            </span>
+            <div className="meter" aria-hidden><span style={{ width: `${(idx / total) * 100}%` }} /></div>
+            <button className="btn btn-sm btn-ghost" onClick={() => setPhase(results.length ? 'done' : 'setup')}>End</button>
+          </div>
         </div>
         <div className="card stack quiz-card">
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
@@ -273,15 +278,13 @@ export function QuizApp() {
                 >
                   <span className="quiz-opt-body">
                     <RichText text={q.o[orig]!} />
-                    {note && <span className="quiz-note tiny">{isPicked && !isRight ? 'Your answer: ' : ''}{note}</span>}
+                    {note && <span className="quiz-note tiny">{isPicked && !isRight ? 'Your answer: ' : ''}<RichText text={note} /></span>}
                   </span>
                 </OptionButton>
               );
             })}
           </div>
         </div>
-        {/* A gap, not an element: the water shows through here so the ring from a tap is seen on a phone too. */}
-        <div className="quiz-window" aria-hidden />
         <div className="card stack quiz-card quiz-below" ref={belowRef}>
           {!answered && picked !== null && (
             <div className="stack fade-in" style={{ gap: 8 }}>
@@ -335,29 +338,32 @@ export function QuizApp() {
     const luckyGuess = results.filter((r) => r.correct && r.conf === 'guess').length;
     const dueTomorrow = [...recs.values()].filter((r) => r.due <= addDays(today, 1)).length;
     return (
-      <>
-        <Vista>
-          <p className="eyebrow">Session complete</p>
-          <h1 className="h1">{right} of {results.length} correct</h1>
-          <p className="lede">
-            {todayCount >= DAILY_GOAL ? 'Daily goal reached. ' : ''}
-            {dueTomorrow} question{dueTomorrow === 1 ? '' : 's'} are scheduled to return by tomorrow. Spacing them out is what moves them into long-term memory.
-          </p>
-        </Vista>
-        <Sheet>
+      <div className="stack">
+        <PageHeader
+          eyebrow="Session complete"
+          title={`${right} of ${results.length} correct`}
+          lede={`${todayCount >= DAILY_GOAL ? 'Daily goal reached. ' : ''}${dueTomorrow} question${dueTomorrow === 1 ? '' : 's'} will return by tomorrow.`}
+        >
+          <button className="btn btn-primary" onClick={() => start()}>Another round</button>
+          {missed.length > 0 && <button className="btn" onClick={() => start(shuffle(missed.map((m) => m.q)))}>Retry missed ({missed.length})</button>}
+          <button className="btn btn-ghost" onClick={() => setPhase('setup')}>Change topics</button>
+        </PageHeader>
         <div className="stats">
           <div className="stat"><span className="stat-value">{results.length ? Math.round((right / results.length) * 100) : 0}%</span><span className="stat-label">Accuracy</span></div>
           <div className="stat"><span className="stat-value">{sureWrong}</span><span className="stat-label">Sure but wrong</span></div>
           <div className="stat"><span className="stat-value">{luckyGuess}</span><span className="stat-label">Lucky guesses</span></div>
           <div className="stat"><span className="stat-value">{streak}</span><span className="stat-label">Day streak</span></div>
         </div>
-        {byDom.size > 1 && (
+        {byDom.size > 0 && (
           <div className="card stack">
             <h2 className="h3">By domain</h2>
             {[...byDom].map(([d, v]) => (
-              <div key={d} className="row" style={{ justifyContent: 'space-between' }}>
-                <span>{domains.find((x) => x.id === d)?.title ?? d}</span>
-                <span className="muted">{v.r}/{v.n}</span>
+              <div key={d}>
+                <div className="row" style={{ justifyContent: 'space-between' }}>
+                  <span>{domains.find((x) => x.id === d)?.title ?? d}</span>
+                  <span className="muted">{v.r}/{v.n}</span>
+                </div>
+                <FillBar value={v.r / v.n} />
               </div>
             ))}
           </div>
@@ -377,26 +383,22 @@ export function QuizApp() {
             })}
           </div>
         )}
-        <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
-          <button className="btn btn-primary" onClick={() => start()}>Another round</button>
-          {missed.length > 0 && <button className="btn" onClick={() => start(shuffle(missed.map((m) => m.q)))}>Retry missed ({missed.length})</button>}
-          <button className="btn btn-ghost" onClick={() => setPhase('setup')}>Change topics</button>
-        </div>
-        </Sheet>
-      </>
+        <p className="small muted">Spacing questions out is what moves them into long-term memory.</p>
+      </div>
     );
   }
 
   // ---------- Setup ----------
   const allSelected = selected.length === domains.length;
   return (
-    <>
-      <Vista>
-        <p className="eyebrow">Quiz</p>
-        <h1 className="h1">Daily quiz</h1>
-        <p className="lede">Test what you have learned. Pick everything, or mix topics like Python + AWS. Questions you miss come back sooner; ones you know come back later.</p>
-      </Vista>
-      <Sheet>
+    <div className="stack">
+      <PageHeader eyebrow="Quiz" title="Daily quiz" lede="Pick your topics. Missed questions come back sooner.">
+        <button className="btn btn-primary" disabled={!selected.length || phase === 'loading'} onClick={() => start()}>
+          {phase === 'loading' ? 'Loading…' : `Start ${prefs.size} questions`}
+        </button>
+        <span className="small muted">{stats.fresh.toLocaleString('en-US')} new · {stats.weak} weak spots</span>
+      </PageHeader>
+      {error && <div className="notice notice-danger">{error}</div>}
       <div className="stats">
         <div className="stat"><span className="stat-value">{Math.min(todayCount, DAILY_GOAL)}/{DAILY_GOAL}</span><span className="stat-label">Today’s goal</span></div>
         <div className="stat"><span className="stat-value">{streak}</span><span className="stat-label">Day streak</span></div>
@@ -441,13 +443,6 @@ export function QuizApp() {
         </div>
         <p className="small muted" style={{ margin: 0 }}>{MODES.find((m) => m.id === prefs.mode)!.hint}.</p>
       </section>
-      {error && <div className="notice notice-danger">{error}</div>}
-      <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
-        <button className="btn btn-primary" disabled={!selected.length || phase === 'loading'} onClick={() => start()}>
-          {phase === 'loading' ? 'Loading…' : `Start ${prefs.size} questions`}
-        </button>
-        <span className="small muted">{stats.total} questions in your selection · {stats.fresh} new · {stats.weak} weak spots</span>
-      </div>
       <details className="card">
         <summary className="h3" style={{ cursor: 'pointer' }}>How this helps you remember</summary>
         <ul className="bullets small muted">
@@ -460,7 +455,6 @@ export function QuizApp() {
         </ul>
         <p className="tiny faint">{user ? 'Signed in: quiz progress syncs to your account.' : 'Quiz progress is stored in this browser. Sign in from the Account page to keep it across devices.'}</p>
       </details>
-      </Sheet>
-    </>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { DomainGrid } from '@/components/content/DomainGrid';
-import { Sheet, Vista } from '@/components/Vista';
+import { PageHeader } from '@/components/PageHeader';
 import { ConceptSearch } from '@/components/content/ConceptSearch';
 import { slim } from '@/components/content/slim';
 import { domainsFor, manifest } from '@/lib/content/server';
@@ -12,17 +12,11 @@ export default function ConceptsIndex() {
   const items = manifest.items.filter((i) => i.kind === 'concept' && i.status === 'active' && ids.has(i.domain)).map(slim);
   const titles = Object.fromEntries(domains.map((d) => [d.id, d.title]));
   return (
-    <>
-      <Vista>
-        <p className="eyebrow">Concepts</p>
-        <h1 className="h1">Learn the ideas, deeply</h1>
-        <p className="lede">Each concept: a precise explanation, then a chaptered visual lesson that shows the machinery moving, then recall.</p>
-      </Vista>
-      <Sheet>
+    <div className="stack-lg">
+      <PageHeader eyebrow="Concepts" title="Learn the ideas, deeply" lede="Explanation, animated lesson, then recall." />
       <ConceptSearch items={items} global domainTitles={titles} empty="No concepts yet.">
         <DomainGrid domains={domains} base="/concepts" kind="concepts" />
       </ConceptSearch>
-      </Sheet>
-    </>
+    </div>
   );
 }

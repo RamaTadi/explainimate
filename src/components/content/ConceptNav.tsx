@@ -1,7 +1,6 @@
-import Link from 'next/link';
 import type { ManifestItem } from '@/content/schema';
 import { itemsOf } from '@/lib/content/server';
-import { hrefForItem } from './shared';
+import { PrevNext, hrefForItem } from './shared';
 
 /** Previous / next concept in the same list order as the browse page, plus a way back to that list. */
 export function ConceptNav({ item, listHref, listLabel }: { item: ManifestItem; listHref: string; listLabel: string }) {
@@ -10,25 +9,6 @@ export function ConceptNav({ item, listHref, listLabel }: { item: ManifestItem; 
   if (i < 0) return null;
   const prev = siblings[i - 1];
   const next = siblings[i + 1];
-  return (
-    <nav aria-label="Concept navigation" className="row" style={{ maxWidth: 820, justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-      {prev ? (
-        <Link className="btn btn-sm" href={hrefForItem(prev)} rel="prev">
-          ← {prev.title}
-        </Link>
-      ) : (
-        <span />
-      )}
-      <Link className="small muted" href={listHref}>
-        All {listLabel} ({i + 1}/{siblings.length})
-      </Link>
-      {next ? (
-        <Link className="btn btn-sm" href={hrefForItem(next)} rel="next">
-          {next.title} →
-        </Link>
-      ) : (
-        <span />
-      )}
-    </nav>
-  );
+  const step = (s?: ManifestItem) => s && { href: hrefForItem(s), title: s.title };
+  return <PrevNext label="Concept navigation" prev={step(prev)} next={step(next)} list={{ href: listHref, title: `All ${listLabel} (${i + 1}/${siblings.length})` }} />;
 }

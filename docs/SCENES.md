@@ -1,37 +1,36 @@
-# 3D places and effects
+# 3D landscapes and effects
 
-Most pages open on a real place, drawn live behind the page: land, water, sky and light, never loose objects. The owner's quality bar is the Today sunrise, and the brief is "awe, but it must blend". Everything is hand-written WebGL2, loaded after the text, with no 3D library.
+Every page has a compact header on the page's own colour, with a pale 3D landscape faintly behind it, and content right below. One hand-written WebGL2 engine (`src/scene/`) draws all of them, loaded after the text, with no 3D library.
 
-| Page | Place (`src/places/worlds/`) | What it says |
+The owner's verdicts set the bar. The Today sunrise "blends in perfectly". Rejected: grey objects lying around ("just for the sake"), and dark full-screen landscapes ("the user has to scroll down an entire screen").
+
+| Page | Scene (`src/scene/scenes/`) | What it says |
 |---|---|---|
-| Home | `home`: mountain lake at night | Nine subjects are nine constellations; each learned concept lights a star, counted exactly |
-| Concepts | `orbit`: Earth from orbit | The whole field at once |
+| Today | `dawn` | The sun climbs one step per finished card (`progress`) |
+| Home | `home`: mountain lake and constellation | Nine subjects, nine stars that light with progress |
+| Concepts | `concepts`: the curve of a planet | Subjects linked by signals |
+| Quiz | `quiz`: paper lanterns on water | `tap` sends one ring, a right `reveal` lets lanterns rise |
+| Leaderboard | `leaderboard`: three summits in mist | Beacons flare on `sweep` |
+| Think | `think`: a forking path | More than one good way |
+| Python | `python`: a river winding like a snake | Lit as far as you have learned |
+| SQL | `sql`: terraced rows | A scan passes over the rows |
+| ML | `ml`: a contour bowl | Balls roll to the lowest point, like gradient descent |
+| GenAI | `genai`: a sea of tokens | The next token is written by light |
+| DSA | `dsa`: a binary tree | A light walks from the root to a leaf |
 | Core CS | `core-cs`: circuit board and processor | Signals race into the CPU |
-| Data Engineering | `data-engineering`: a data lake | Streams run down the mountains into it |
-| System Design | `system-design`: night city | Requests travel between towers |
-| AWS | `aws`: data centres above the clouds | Regions linked by light |
-| Python | `python`: river valley | The river glows as far as you have learned |
-| SQL | `sql`: terraced fields at sunrise | Rows and columns |
-| ML | `ml`: glowing valley | Lights roll downhill, like gradient descent |
-| GenAI | `genai`: aurora over a frozen lake | |
-| DSA | `dsa`: a tree of light | Signals go from root to leaves |
-| Quiz | `quiz`: moonlit water and lanterns | `tap` sends rings, a right `reveal` lets lanterns rise |
-| Leaderboard | `leaderboard`: three summits | Beacons flare on `sweep` |
-| Think | `think`: a forking forest path | More than one good way |
-| Today | `dawn` in `src/scene/` (separate, older engine) | The sun climbs one step per finished card (`progress`) |
+| Data Engineering | `data-engineering`: a data lake | Streams carry packets into it |
+| System Design | `system-design`: a city of servers | Requests spread from a gateway |
+| AWS | `aws`: server islands above clouds | Regions linked by signals |
 
-Coding sets (`sql-coding`, `python-coding`) use their language's place. Lessons, account and settings have none: there the content is the picture.
+`route.ts` maps pages to scenes. Lesson, question and coding pages use their subject's scene (still on lessons, where the lesson's own animation is the star). Account and settings have none.
 
 ## Rules
-- **Every page has its own place.** Two subjects never share one.
-- **Blend, never compete.** The place shows in the opening view only. `<Vista>` holds the heading over it (always light text on a dark fade, in both themes) and `<Sheet>` is a solid sheet that slides up over it. Lists and questions sit on solid cards.
-- **Light means progress.** Home is exact. Elsewhere `0.4 + 0.6 * share^0.7`, so day one is already beautiful (`PlaceCanvas.tsx`).
-- **Slow.** Drift is about one gentle sway a minute. While a quiz question is open (`useSceneFocus`) it runs at a quarter speed and half the frames. Drawing stops when the sheet covers the place, after 90 s idle and in a hidden tab.
-- **A quiz tap must not hint at the answer.** `tap` is identical for every option. Right and wrong only differ in `reveal`, after the confidence step.
-- **Motion off** (the cube button, or the system's reduced-motion setting) shows one still picture and turns the effects off.
-- Pixel ratio is at most 1.75 and steps down by itself on slow devices. No WebGL2 leaves a plain gradient.
+- **Content first.** Use `<PageHeader>`. Its height comes from its text; never add empty height for the picture. The first useful thing starts within about 270 px of the top on a tablet (Home and Quiz a little lower, because their buttons are in the header).
+- **Blend.** Colours come from the page's tokens. Land melts into the page colour, one light per scene (`LIGHT` in `scenes/index.ts`), subject on the right, calm behind the title. Text must stay readable in both themes, and the light theme is the one the owner uses.
+- **Every subject has its own landscape and light colour.**
+- **Feedback happens on the thing touched.** Quiz options press, rise or sink, answers unfold, the podium rises, cards tilt (`motion.css`, `OptionButton`, `PressTilt`). A quiz tap is identical for every option, so it never hints at the answer.
+- **Quiet at work.** Motion slows after 8 s, stops while a question is open (`useSceneFocus`), when scrolled away, idle or hidden. The picture fades out while scrolling.
+- **Motion off** (the cube button or the system's reduced-motion setting) shows one still picture and turns the effects off.
 
-## Changing or adding a place
-A place is one file in `src/places/worlds/` exporting a `PlaceFactory` (`place.ts`): `light`, `shot()` (camera; `horizon` is where the horizon sits on the screen), `sky`, `solid`, and optionally `water`, `sheer`, `glow`, `vals()`, `event()`, `busy()`. Build layers with `build.ts`, share GLSL through `glsl.ts`; only `gpu.ts` and `engine.ts` talk to WebGL. Register it in `worlds/index.ts` and, for a tab, in `PlaceCanvas.tsx`. A new subject without a place falls back to `orbit`. React talks to places only through `emitScene()` in `src/scene/bus.ts`.
-
-Check it at 390x844 and 1180x820: text readable, nothing important hidden under the heading or the sheet, and no hard edges where things meet water, cloud or mist.
+## Changing or adding a scene
+A scene is one file returning `shot()` (camera, light), `draw()` and optionally `event()`/`busy()` (`kit.ts`). Start from `dawn.ts`; `land.ts` has the shared camera, land colour and lines. Register it in `scenes/index.ts` and, for a subject, in `route.ts`. A subject without a scene falls back to `concepts`. React talks to scenes only through `emitScene()` in `bus.ts`. Look at it at 820x1180 and 390x844 in both themes, next to Today.

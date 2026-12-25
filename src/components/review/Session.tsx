@@ -97,7 +97,7 @@ export function Session() {
   if (!ready || !manifest) return (
     <div className="review-shell">
       <div className="page-head page-head-loading">
-        <SceneSlot kind="today" />
+        <SceneSlot />
         <p className="muted">Loading your queue…</p>
       </div>
     </div>
@@ -122,7 +122,7 @@ export function Session() {
   return (
     <div className="review-shell stack-lg" ref={topRef}>
       <div className="stack page-head">
-        <SceneSlot kind="today" />
+        <SceneSlot />
         <div className="section-head" style={{ marginBottom: 0 }}>
           <div>
             <p className="eyebrow">Today</p>

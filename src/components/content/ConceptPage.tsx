@@ -4,10 +4,10 @@ import type { ManifestItem } from '@/content/schema';
 import { getBody, getDomain, getItem, lessonMinutes, manifest } from '@/lib/content/server';
 import { LessonSection } from './LessonSection';
 import { RecallSection } from './RecallSection';
+import { PageHeader } from '../PageHeader';
 import { ItemState } from './ItemState';
 import { ConceptNav } from './ConceptNav';
 import { RetiredNotice, hrefForItem } from './shared';
-import { renderCaption } from '@/lesson/caption';
 
 /** Shared page for any concept-folder item (Concepts, DSA, Think-with-visuals). */
 export function ConceptPage({ item, crumbs }: { item: ManifestItem; crumbs: { href: string; label: string }[] }) {
@@ -21,42 +21,33 @@ export function ConceptPage({ item, crumbs }: { item: ManifestItem; crumbs: { hr
   const related = manifest.items.filter((q) => q.status === 'active' && q.relatedConcepts?.includes(item.id));
   return (
     <article className="stack-lg">
-      <header className="stack" style={{ maxWidth: 820 }}>
-        <nav className="breadcrumbs" aria-label="Breadcrumbs">
-          {crumbs.map((c) => (
-            <span key={c.href}>
-              <Link href={c.href}>{c.label}</Link> /
-            </span>
-          ))}
-        </nav>
-        <p className="eyebrow">
-          {domain?.title} · difficulty {item.difficulty}/5 · {multi ? `${item.chapters!.length} chapters · ` : ''}{lessonMinutes(item) < 2 ? 'short' : `${lessonMinutes(item)} min`} visual lesson
-        </p>
-        <h1 className="h1">{item.title}</h1>
-        <p className="lede">{renderCaption(item.summary)}</p>
-        <div className="row">
+      <PageHeader
+        back={listCrumb}
+        eyebrow={`Difficulty ${item.difficulty}/5 · ${multi ? `${item.chapters!.length} chapters · ` : ''}${lessonMinutes(item) < 2 ? 'short' : `${lessonMinutes(item)} min`} visual lesson`}
+        title={item.title}
+      >
+        {/* One row that scrolls sideways. The summary is left out: the explanation below opens by saying the same. */}
+        <div className="meta-row">
           <ItemState id={item.id} label />
+          {prereqs.length > 0 && (
+            <span className="small muted">
+              Builds on:{' '}
+              {prereqs.map((p, i) => (
+                <span key={p.id}>
+                  {i > 0 && ', '}
+                  <Link href={hrefForItem(p)}>{p.title}</Link>
+                </span>
+              ))}
+            </span>
+          )}
           {item.tags.map((t) => (
             <span key={t} className="tag">
               {t}
             </span>
           ))}
         </div>
-        <RetiredNotice item={item} />
-        {prereqs.length > 0 && (
-          <p className="small muted" style={{ margin: 0 }}>
-            Builds on:{' '}
-            {prereqs.map((p, i) => (
-              <span key={p.id}>
-                {i > 0 && ', '}
-                <Link href={hrefForItem(p)}>{p.title}</Link>
-              </span>
-            ))}
-          </p>
-        )}
-      </header>
-
-      {listCrumb && <ConceptNav item={item} listHref={listCrumb.href} listLabel={listCrumb.label} />}
+      </PageHeader>
+      <RetiredNotice item={item} />
 
       <section className="prose" dangerouslySetInnerHTML={{ __html: body.explanationHtml }} />
 
@@ -73,16 +64,16 @@ export function ConceptPage({ item, crumbs }: { item: ManifestItem; crumbs: { hr
         <LessonSection id={item.id} chapters={(item.chapters ?? []).map((c) => ({ slug: c.slug, title: c.title, durationMs: c.durationMs }))} nextConcept={nextConcept} />
       </section>
 
-      <div style={{ maxWidth: 820 }}>
+      <div>
         <Suspense>
           <RecallSection id={item.id} section={item.section} prompts={body.recall} contentVersion={item.contentVersion} />
         </Suspense>
       </div>
 
-      {listCrumb && <ConceptNav item={item} listHref={listCrumb.href} listLabel={listCrumb.label} />}
+      {listCrumb && item.section !== 'thinking' && <ConceptNav item={item} listHref={listCrumb.href} listLabel={listCrumb.label} />}
 
       {related.length > 0 && (
-        <section className="card stack" style={{ maxWidth: 820 }}>
+        <section className="card stack">
           <div>
             <p className="eyebrow">Think like a candidate</p>
             <h2 className="h3">Interview questions on this</h2>

@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useProgress } from '@/lib/progress/context';
 import type { DayCount } from '@/lib/progress/types';
+import { PageHeader } from './PageHeader';
 import { StarCount } from './StarCount';
-import { Sheet, Vista } from './Vista';
 import { useDomainProgress } from '@/lib/progress/useDomainProgress';
 import { buildQueue, computeStreak, dayKey } from '@/lib/srs/queue';
 
@@ -12,6 +12,9 @@ export function Dashboard() {
   const { ready, manifest, cards, settings, store, mode, user } = useProgress();
   const [days, setDays] = useState<DayCount[]>([]);
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  // The page is prerendered at build time, so anything that depends on today's date waits until after mount.
+  const [today, setToday] = useState<Date | null>(null);
+  useEffect(() => setToday(new Date()), []);
   useEffect(() => {
     if (!store) return;
     store
@@ -40,7 +43,8 @@ export function Dashboard() {
   const heat = useMemo(() => {
     const m = new Map(days.map((d) => [d.date, d.count]));
     const cells: { date: string; l: number }[] = [];
-    const end = new Date();
+    if (!today) return cells;
+    const end = today;
     const start = new Date(end);
     start.setDate(start.getDate() - 7 * 20 + 1);
     start.setDate(start.getDate() - start.getDay());
@@ -50,28 +54,19 @@ export function Dashboard() {
       cells.push({ date: k, l: n === 0 ? 0 : n < 10 ? 1 : n < 30 ? 2 : 3 });
     }
     return cells;
-  }, [days, tz]);
+  }, [days, tz, today]);
 
   return (
-    <>
-      <Vista
-        tall
-        foot={
-          <>
-            <Link className="btn btn-accent" href="/today">
-              {ready && stats ? (stats.due + stats.fresh > 0 ? `Start today’s session · ${stats.due + stats.fresh}` : 'Open today') : 'Start today’s session'}
-            </Link>
-            <Link className="btn" href="/concepts/python/py.mutable-default-args">
-              Try a lesson
-            </Link>
-            <StarCount />
-          </>
-        }
-      >
-        <h1 className="h-hero">See it move. Remember it for good.</h1>
-        <p className="lede">Nine subjects, nine constellations. Every concept you learn lights a star.</p>
-      </Vista>
-      <Sheet>
+    <div className="home stack-lg">
+      <PageHeader title="See it move. Remember it for good.">
+        <Link className="btn btn-accent" href="/today">
+          {ready && stats ? (stats.due + stats.fresh > 0 ? `Start today’s session · ${stats.due + stats.fresh}` : 'Open today') : 'Start today’s session'}
+        </Link>
+        <Link className="btn" href="/concepts/python/py.mutable-default-args">
+          Try a lesson
+        </Link>
+        <StarCount />
+      </PageHeader>
       <section className="card stack">
         <div className="stats">
           <div className="stat">
@@ -135,7 +130,6 @@ export function Dashboard() {
           })}
         </div>
       </section>
-      </Sheet>
-    </>
+    </div>
   );
 }

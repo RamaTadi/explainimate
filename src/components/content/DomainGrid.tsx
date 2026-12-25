@@ -6,15 +6,10 @@ export function DomainGrid({ domains, base, kind }: { domains: ManifestDomain[];
   return (
     <div className="grid">
       {domains.map((d) => {
-        const n = kind === 'concepts' ? d.counts.concepts : d.counts.questions;
-        const target = kind === 'concepts' ? d.softTarget.concepts : d.softTarget.questions;
         return (
           <Link key={d.id} href={`${base}/${d.id}`} className="card card-link domain-card">
-            <div className="row" style={{ justifyContent: 'space-between' }}>
+            <div className="row">
               <span className="monogram">{d.icon}</span>
-              <span className="tiny faint">
-                {n} / ~{target}
-              </span>
             </div>
             <div>
               <h2 className="h3">{d.title}</h2>
@@ -23,7 +18,7 @@ export function DomainGrid({ domains, base, kind }: { domains: ManifestDomain[];
               </p>
             </div>
             <span className="spacer" />
-            <DomainMeter domain={d.id} />
+            {kind === 'concepts' ? <DomainMeter domain={d.id} /> : <p className="tiny faint">{d.counts.questions} questions</p>}
           </Link>
         );
       })}

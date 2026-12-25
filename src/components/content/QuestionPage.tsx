@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PageHeader } from '../PageHeader';
 import type { ManifestItem } from '@/content/schema';
 import { getBody, getDomain, getItem } from '@/lib/content/server';
 import { StandaloneReview } from './StandaloneReview';
@@ -11,20 +12,13 @@ export function QuestionPage({ item, crumbs }: { item: ManifestItem; crumbs: { h
   const body = item.kind === 'thinking' ? getBody(item.id, 'thinking') : getBody(item.id, 'question');
   const related = (item.relatedConcepts ?? []).map((r) => getItem(r)).filter((x): x is ManifestItem => !!x);
   return (
-    <article className="review-shell stack-lg">
-      <header className="stack">
-        <nav className="breadcrumbs" aria-label="Breadcrumbs">
-          {crumbs.map((c) => (
-            <span key={c.href}>
-              <Link href={c.href}>{c.label}</Link> /
-            </span>
-          ))}
-        </nav>
-        <p className="eyebrow">
-          {item.kind === 'thinking' ? THINKING_LABEL[item.thinkingType ?? ''] : getDomain(item.domain)?.title} · difficulty {item.difficulty}/5
-        </p>
-        <h1 className="h2">{item.title}</h1>
-        <div className="row">
+    <article className="question-page stack-lg">
+      <PageHeader
+        back={crumbs[crumbs.length - 1]}
+        eyebrow={`${item.kind === 'thinking' ? THINKING_LABEL[item.thinkingType ?? ''] : getDomain(item.domain)?.title} · difficulty ${item.difficulty}/5`}
+        title={item.title}
+      >
+        <div className="meta-row">
           <ItemState id={item.id} label />
           {item.tags.map((t) => (
             <span key={t} className="tag">
@@ -32,8 +26,8 @@ export function QuestionPage({ item, crumbs }: { item: ManifestItem; crumbs: { h
             </span>
           ))}
         </div>
-        <RetiredNotice item={item} />
-      </header>
+      </PageHeader>
+      <RetiredNotice item={item} />
       <StandaloneReview body={body} section={item.section} domain={item.domain} contentVersion={item.contentVersion} />
       {related.length > 0 && (
         <section className="stack">

@@ -1,5 +1,5 @@
 /**
- * Runs the Today sunrise behind the page. Every other page has a place (src/places).
+ * Runs the landscape behind each page's header.
  *
  * Rules agreed for this app (see docs/SCENES.md):
  *  - loud on arrival, quiet at work: motion slows after 8 s and stops while the
@@ -11,10 +11,9 @@
 import { onScene, type SceneEvent } from './bus';
 import { Renderer, type RGB } from './gl';
 import { STILL_T, approach, matrices, project, smooth, type Frame, type Palette, type Scene, type SceneFactory } from './kit';
-import { dawn } from './scenes/dawn';
+import { LIGHT, SCENES, type SceneId } from './scenes';
 
-export type SceneId = 'today';
-const SCENES: Record<SceneId, SceneFactory> = { today: dawn };
+export type { SceneId };
 
 export interface View {
   id: SceneId;
@@ -83,7 +82,7 @@ export class SceneEngine {
     });
     on(canvas, 'webglcontextrestored', () => {
       if (this.losses > 1 || !this.init()) return;
-      if (this.view) this.scene = SCENES[this.view.id](this.r!);
+      if (this.view) this.scene = (SCENES[this.view.id] as SceneFactory)(this.r!);
       this.wake();
     });
     const mo = new MutationObserver(() => {
@@ -127,14 +126,17 @@ export class SceneEngine {
 
   private readTheme(): void {
     const light = document.documentElement.dataset.theme === 'light';
-    const canvas = token('--c-canvas');
+    const canvas = token('--c-canvas'), accent = token((this.view && LIGHT[this.view.id]) || '--c-accent');
+    // The land takes on a little of its light's colour, so no subject is plain grey. Today's light does that by itself.
+    const top = Math.max(...accent), k = this.view?.id === 'today' ? 0 : light ? 0.12 : 0.24;
+    const warm = (c: RGB): RGB => [c[0] * (1 - k + (k * accent[0]) / top), c[1] * (1 - k + (k * accent[1]) / top), c[2] * (1 - k + (k * accent[2]) / top)];
     this.pal = {
       light,
       canvas,
-      body: light ? scale(token('--c-surface'), 0.86) : scale(token('--c-ink-3'), 1.15),
-      deep: light ? scale(token('--c-line-strong'), 0.95) : token('--c-line-strong'),
-      accent: token('--c-accent'),
-      shadow: light ? token('--c-ink-3') : scale(canvas, 0.3),
+      body: warm(light ? scale(token('--c-surface'), k ? 0.95 : 0.86) : scale(token('--c-ink-3'), 1.15)),
+      deep: warm(light ? scale(token('--c-line-strong'), k ? 1.05 : 0.95) : token('--c-line-strong')),
+      accent,
+      shadow: light ? warm(token('--c-ink-3')) : scale(canvas, 0.3),
     };
   }
 
@@ -165,8 +167,9 @@ export class SceneEngine {
     if (!this.pending || !this.r) return;
     this.view = this.pending;
     this.pending = null;
+    this.readTheme();
     this.r.freeBatches();
-    this.scene = SCENES[this.view.id](this.r);
+    this.scene = (SCENES[this.view.id] as SceneFactory)(this.r);
     this.clock = this.age = 0;
     this.speed = 1;
     // Replay remembered state (progress, open question, chosen domain) into the new scene.
@@ -201,7 +204,7 @@ export class SceneEngine {
       this.speed = approach(this.speed, calm ? 0 : target, 4, dt);
       this.clock += calm ? 0 : dt * this.speed;
       const scrolled = Math.min(1, window.scrollY / 260);
-      const goal = (this.view.still ? 0.45 : 1) * (1 - 0.65 * scrolled);
+      const goal = (this.view.still ? 0.7 : 1) * (1 - (this.view.id === 'today' ? 0.65 : 1) * scrolled);
       this.strength = calm && this.age < 0.1 ? goal : approach(this.strength, goal, 8, dt);
       this.paint(calm, this.motion ? dt : 10);
 

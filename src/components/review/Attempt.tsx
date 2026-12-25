@@ -18,7 +18,7 @@ export function Attempt({ revealed, onReveal, children, placeholder = 'Type your
           Reveal answer
         </button>
       ) : (
-        children
+        <div className="unfold">{children}</div>
       )}
     </div>
   );

@@ -45,3 +45,27 @@ export function terrain(w: number, d: number, nx: number, nz: number, h: (x: num
     }
   return pack(v, ix);
 }
+
+/** A unit box, centred. */
+export function box(): Geo {
+  const v: number[] = [], ix: number[] = [];
+  for (const [n, a, b] of [[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]]] as [V3, V3, V3][])
+    for (const s of [1, -1]) {
+      const k = v.length / 6;
+      for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const)
+        v.push(...([0, 1, 2].map((i) => (n[i]! * s + a[i]! * p + b[i]! * q * s) / 2) as V3), n[0] * s, n[1] * s, n[2] * s);
+      ix.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    }
+  return pack(v, ix);
+}
+
+/** A cone or, with `top` above 0, a tapering column: base radius 1 at y = 0, height 1. */
+export function cone(sides = 7, top = 0): Geo {
+  const v: number[] = [], ix: number[] = [];
+  for (let i = 0; i <= sides; i++) {
+    const a = (i / sides) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), n = unit([c, 1 - top, s]);
+    v.push(c, 0, s, ...n, c * top, 1, s * top, ...n);
+    if (i < sides) ix.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2);
+  }
+  return pack(v, ix);
+}

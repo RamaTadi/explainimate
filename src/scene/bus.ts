@@ -9,6 +9,8 @@ export type SceneEvent =
   | { type: 'reveal'; correct: boolean; x: number; y: number }
   /** Today: share of this session that is done, 0..1. Drives the height of the sun. */
   | { type: 'progress'; value: number }
+  /** Share of this page's concepts the learner has met, 0..1. Lights part of the scene. */
+  | { type: 'learned'; value: number }
   /** Leaderboard: the board or the period changed, the beacons flare once. */
   | { type: 'sweep' }
   /** The learner is reading or answering: ambient motion eases to a stop. */
@@ -20,7 +22,7 @@ const listeners = new Set<Listener>();
 const sticky = new Map<SceneEvent['type'], SceneEvent>();
 
 export function emitScene(e: SceneEvent): void {
-  if (e.type === 'progress' || e.type === 'focus') sticky.set(e.type, e);
+  if (e.type === 'progress' || e.type === 'learned' || e.type === 'focus' || e.type === 'sweep') sticky.set(e.type, e);
   for (const l of listeners) l(e);
 }
 export function onScene(l: Listener): () => void {

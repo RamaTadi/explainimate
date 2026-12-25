@@ -42,7 +42,7 @@ export function DomainMeter({ domain }: { domain: string }) {
   const seen = items.filter((i) => (cards.get(i.id)?.state ?? 0) !== 0).length;
   const learned = items.filter((i) => cards.get(i.id)?.state === 2).length;
   return (
-    <div>
+    <div className="domain-meter">
       <div className="meter meter-split">
         <span style={{ width: `${items.length ? (learned / items.length) * 100 : 0}%` }} />
         <span style={{ width: `${items.length ? ((seen - learned) / items.length) * 100 : 0}%` }} />

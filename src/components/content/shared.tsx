@@ -24,3 +24,35 @@ export function RetiredNotice({ item }: { item: ManifestItem }) {
     </div>
   );
 }
+
+interface Step {
+  href: string;
+  title: string;
+}
+
+/** Previous and next as two equal halves, with the way back to the list underneath. */
+export function PrevNext({ label, prev, next, list }: { label: string; prev?: Step; next?: Step; list: Step }) {
+  return (
+    <nav aria-label={label} className="prev-next">
+      {prev ? (
+        <Link className="step" href={prev.href} rel="prev">
+          <span className="tiny faint">← Previous</span>
+          <span className="step-title">{prev.title}</span>
+        </Link>
+      ) : (
+        <span />
+      )}
+      {next ? (
+        <Link className="step step-next" href={next.href} rel="next">
+          <span className="tiny faint">Next →</span>
+          <span className="step-title">{next.title}</span>
+        </Link>
+      ) : (
+        <span />
+      )}
+      <Link className="small muted step-list" href={list.href}>
+        {list.title}
+      </Link>
+    </nav>
+  );
+}

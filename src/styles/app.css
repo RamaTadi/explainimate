@@ -135,7 +135,8 @@ kbd {
 .main {
   flex: 1;
   width: 100%;
-  max-width: var(--page-w);
+  /* One column on every page, so nothing jumps between tabs. */
+  max-width: calc(var(--content-w) + 2 * var(--sp-4));
   margin: 0 auto;
   padding: var(--sp-6) var(--sp-4) calc(var(--sp-8) + 64px + env(safe-area-inset-bottom));
 }
@@ -598,6 +599,8 @@ button.tag {
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: repeat(7, 10px);
+  /* Holds its height until the dated cells appear after mount. */
+  min-height: 92px;
   gap: 3px;
   overflow-x: auto;
   padding-bottom: 4px;
@@ -1307,8 +1310,7 @@ button.tag {
 
 
 /* ───────────────────────── 3D backgrounds ───────────────────────── */
-.scene-canvas,
-.place-canvas {
+.scene-canvas {
   position: fixed;
   top: 0;
   left: 0;
@@ -1318,17 +1320,13 @@ button.tag {
   z-index: -1;
   pointer-events: none;
 }
-/* Today's sunrise (src/scene) blends into the page colour. */
+/* The landscapes (src/scene) blend into the page colour. */
 .scene-canvas {
   opacity: 0;
   transition: opacity var(--dur-slow) var(--ease-out);
 }
 .scene-canvas[data-ready] {
   opacity: 1;
-}
-/* A place (src/places) is dark from the first moment, so the light heading is always readable. */
-.place-canvas {
-  background: linear-gradient(#070a14, #141b2c);
 }
 /* Small labels get a little more ink. */
 .eyebrow,
@@ -1338,103 +1336,7 @@ button.tag {
 .shell {
   overflow-x: clip;
 }
-/* The opening view: heading at the top, actions at the bottom, the place in between. */
-.vista {
-  --out: max(var(--sp-4), calc(50vw - var(--page-w) / 2 + var(--sp-4)));
-  position: relative;
-  margin: calc(-1 * var(--sp-6)) calc(50% - 50vw) 0;
-  padding: clamp(24px, 5vh, 56px) var(--out) 40px;
-  min-height: 68svh;
-  overflow: clip;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 120px;
-  color: var(--c-ink);
-}
-.vista[data-tall] {
-  min-height: calc(100svh - 72px);
-}
-@media (max-width: 760px) {
-  /* Leave room for the tab bar and a glimpse of the page below. */
-  .vista[data-tall] {
-    min-height: calc(100svh - 160px);
-  }
-}
-/* Shade behind the words only; it ends before the horizon. */
-.vista-copy::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -60px -100vw -90px;
-  background: linear-gradient(rgb(4 6 12 / 0.8), rgb(4 6 12 / 0.6) 68%, transparent);
-  pointer-events: none;
-}
-@media (min-width: 900px) {
-  .vista-copy::before {
-    mask-image: linear-gradient(90deg, #000 calc(100vw + 380px), transparent calc(100vw + 760px));
-  }
-}
-.vista > * {
-  position: relative;
-}
-.vista-copy {
-  isolation: isolate;
-}
-.vista .h-hero {
-  max-width: 15ch;
-  line-height: 1.04;
-}
-.vista .lede {
-  max-width: 46ch;
-  color: color-mix(in oklab, var(--c-ink) 88%, transparent);
-}
-.vista .eyebrow,
-.vista .breadcrumbs,
-.vista .breadcrumbs a {
-  color: var(--c-ink-2);
-}
-.vista-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-4);
-}
-.vista-count,
-.vista-meter {
-  background: rgb(7 8 12 / 0.74);
-  border-radius: var(--r-pill);
-  padding: 8px 18px;
-  font-size: var(--fs-sm);
-}
-.vista-count strong {
-  font-size: var(--fs-lg);
-  font-variant-numeric: tabular-nums;
-}
-.vista-meter {
-  border-radius: var(--r-lg);
-  width: min(420px, 100%);
-  padding: 14px 18px 10px;
-}
-.vista-meter .faint {
-  color: var(--c-ink-2);
-}
-.page-sheet {
-  position: relative;
-  margin: calc(-1 * var(--r-xl)) calc(50% - 50vw) calc(-1 * (var(--sp-8) + 64px + env(safe-area-inset-bottom)));
-  padding: var(--sp-6) max(var(--sp-4), calc(50vw - var(--page-w) / 2 + var(--sp-4))) calc(var(--sp-8) + 64px + env(safe-area-inset-bottom));
-  background: var(--c-canvas);
-  border-radius: var(--r-xl) var(--r-xl) 0 0;
-  box-shadow: 0 1px 0 var(--edge-hi) inset, 0 -18px 50px rgb(0 0 0 / 0.35);
-  min-height: 60svh;
-}
-/* A blurred bar over a moving picture is costly on phones, so it is solid there. */
-body:has(.place-canvas:not([hidden])) :is(.topbar, .tabbar) {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  background: color-mix(in oklab, var(--c-canvas) 98%, transparent);
-}
-/* Today keeps a slot in its header where the sun may be bright. */
+/* Every page header keeps a slot where its landscape shows. */
 .page-head {
   position: relative;
 }
@@ -1470,6 +1372,175 @@ body:has(.place-canvas:not([hidden])) :is(.topbar, .tabbar) {
     right: -16px;
     top: -24px;
     height: 170px;
+  }
+}
+
+/* ───────────────────────── Page header ───────────────────────── */
+.page-head:not(.stack) {
+  min-height: 128px;
+  text-shadow: 0 0 10px var(--c-canvas), 0 0 4px var(--c-canvas);
+}
+/* Small grey text needs more ink over a landscape. */
+.page-head:not(.stack) :is(.eyebrow, .faint, .lede) {
+  color: var(--c-ink-2);
+}
+.page-head:not(.stack) + * {
+  margin-top: var(--sp-5);
+}
+.page-back {
+  display: inline-block;
+  padding: 2px 0;
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--c-ink-2);
+  text-decoration: none;
+}
+.page-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.page-title > h1 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.page-title .monogram {
+  flex: none;
+}
+.page-aside {
+  margin-left: auto;
+}
+.page-head:not(.stack) > .lede {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 56%; /* the landscape's subject is on the right */
+  margin-top: var(--sp-2);
+  font-size: var(--fs-md);
+}
+.page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+.page-controls .btn,
+.page-controls .tag,
+.page-controls .seg {
+  text-shadow: none;
+}
+.page-controls .domain-meter {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: min(400px, 100%);
+}
+.domain-meter > .meter {
+  flex: 1;
+}
+.page-controls .domain-meter p {
+  margin: 0 !important;
+  white-space: nowrap;
+}
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.meta-row > * {
+  flex: none;
+}
+.home .page-title > h1 {
+  font-size: 2.5rem;
+  max-width: 11.5em;
+}
+.star-count {
+  font-size: var(--fs-sm);
+  color: var(--c-ink-2);
+}
+.star-count strong {
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+}
+/* Question titles are sentences, so they are set a step smaller. */
+.question-page .page-title > h1 {
+  font-size: var(--fs-2xl);
+}
+/* A question page names its subject in the header, so the card does not repeat it. */
+.question-page .card-label {
+  display: none;
+}
+.question-page .card-label + * {
+  margin-top: 0;
+}
+.prev-next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+.step {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--sp-2) var(--sp-4);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  text-decoration: none;
+}
+.step:hover {
+  background: var(--c-surface-2);
+}
+.step-next {
+  text-align: right;
+}
+.step-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-sm);
+  font-weight: 560;
+}
+.step-list {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+@media (max-width: 760px) {
+  .page-head:not(.stack) {
+    min-height: 112px;
+  }
+  .page-head:not(.stack) + * {
+    margin-top: var(--sp-4);
+  }
+  .page-title > h1,
+  .home .page-title > h1 {
+    font-size: 1.8rem;
+  }
+  .question-page .page-title > h1 {
+    font-size: var(--fs-xl);
+  }
+  .page-title .monogram {
+    width: 36px;
+    height: 36px;
+  }
+  .page-aside {
+    width: 100%;
+  }
+  .page-head:not(.stack) > .lede {
+    -webkit-line-clamp: 2;
+    font-size: var(--fs-sm);
+  }
+  .page-controls .domain-meter p {
+    white-space: normal;
   }
 }
 
@@ -1540,7 +1611,7 @@ body:has(.place-canvas:not([hidden])) :is(.topbar, .tabbar) {
   }
   .tabbar {
     inset: auto 10px calc(8px + env(safe-area-inset-bottom)) 10px;
-    padding: 4px;
+    padding: 3px;
     border: 1px solid var(--c-line-strong);
     border-radius: 20px;
     background: linear-gradient(200deg, var(--c-surface-2), var(--c-surface));
@@ -1548,15 +1619,21 @@ body:has(.place-canvas:not([hidden])) :is(.topbar, .tabbar) {
   }
   .tabbar a {
     position: relative;
-    padding: 6px 0 5px;
+    gap: 1px;
+    padding: 4px 0 3px;
+    line-height: 1.4;
     color: var(--c-ink-2);
+  }
+  .tabbar svg {
+    width: 20px;
+    height: 20px;
   }
   .tab-puck {
     position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc((100% - 8px) / 5);
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / 5);
     border-radius: 16px;
     background: linear-gradient(200deg, color-mix(in oklab, var(--c-accent) 13%, var(--c-surface-2)), var(--c-surface-2));
     box-shadow: 0 1px 0 var(--edge-hi) inset, 0 -2px 0 color-mix(in oklab, var(--c-accent) 70%, transparent) inset, 0 4px 8px -3px var(--edge-lo);
@@ -1575,12 +1652,6 @@ body:has(.place-canvas:not([hidden])) :is(.topbar, .tabbar) {
   border-radius: var(--r-pill);
   padding: 4px 6px 4px 16px;
   box-shadow: var(--shadow-card);
-}
-.quiz-run > * + * {
-  margin-top: 0;
-}
-.quiz-window {
-  height: 76px;
 }
 .quiz-option {
   position: relative;
@@ -1661,7 +1732,6 @@ body:has(.place-canvas:not([hidden])) :is(.topbar, .tabbar) {
   align-items: center;
   min-width: 0;
   text-align: center;
-  animation: podium-rise 700ms var(--ease-emphasis) var(--delay) both;
 }
 .podium li[data-place='1'] { order: 2; --step: 104px; z-index: 1; }
 .podium li[data-place='2'] { order: 1; --step: 74px; }
@@ -1711,24 +1781,11 @@ body:has(.place-canvas:not([hidden])) :is(.topbar, .tabbar) {
 .podium li[data-place='1'] .podium-face {
   color: var(--c-accent);
 }
-@keyframes podium-rise {
-  from {
-    opacity: 0;
-    transform: translateY(46px) rotateX(-38deg);
-  }
-}
 .board-row {
-  animation: row-turn 480ms var(--ease-out) var(--delay) both;
 }
 .board-row[data-you] {
   font-weight: 700;
   background: var(--c-accent-soft);
-}
-@keyframes row-turn {
-  from {
-    opacity: 0;
-    transform: perspective(600px) rotateX(-70deg);
-  }
 }
 
 [data-motion='off'] :is(.podium li, .board-row, .quiz-ring, .fade-in) {
@@ -1762,4 +1819,16 @@ body:has(.place-canvas:not([hidden])) :is(.topbar, .tabbar) {
 }
 .stack > .list {
   margin-top: var(--sp-3);
+}
+
+@media (max-width: 760px) {
+  .page-head:not(.stack) > .lede {
+    max-width: 76%;
+  }
+}
+/* On a wide screen the lesson picture may be larger than the text column. */
+@media (min-width: 1100px) {
+  .main .player {
+    margin-inline: calc((760px - min(1040px, 100vw - 64px)) / 2);
+  }
 }

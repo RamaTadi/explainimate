@@ -2,12 +2,11 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { emitScene } from './bus';
-import type { SceneEngine, SceneId, View } from './engine';
+import type { SceneEngine } from './engine';
+import { viewFor } from './route';
+import { useAllProgress, useDomainProgress } from '@/lib/progress/useDomainProgress';
 
-/** Only Today: every other page has a place instead (src/places). */
-const viewFor = (path: string): View | null => (path === '/today' || path.startsWith('/today/') ? { id: 'today', still: false } : null);
-
-/** The sunrise behind Today. Decorative: hidden from assistive tech and never in the way of a tap. */
+/** The landscape behind the page header. Decorative: hidden from assistive tech and never in the way of a tap. */
 export function SceneCanvas() {
   const path = usePathname() ?? '/';
   const ref = useRef<HTMLCanvasElement>(null);
@@ -15,6 +14,10 @@ export function SceneCanvas() {
   const view = viewFor(path);
   const latest = useRef(view);
   latest.current = view;
+
+  const by = useDomainProgress(), all = useAllProgress(), p = (view && by.get(view.id)) || all;
+  const learned = p.total ? p.seen / p.total : 0;
+  useEffect(() => emitScene({ type: 'learned', value: learned }), [learned]);
 
   const wanted = !!view;
   useEffect(() => {
@@ -48,9 +51,9 @@ export function SceneCanvas() {
   return <canvas ref={ref} className="scene-canvas" aria-hidden hidden={!view} />;
 }
 
-/** Space in a page header where the scene may be bright. Sized in CSS by variant. */
-export function SceneSlot({ kind }: { kind: SceneId }) {
-  return <div className="scene-slot" data-scene-slot data-kind={kind} aria-hidden />;
+/** Marks the header area where the scene is at full strength; it fades to nothing around it. */
+export function SceneSlot() {
+  return <div className="scene-slot" data-scene-slot aria-hidden />;
 }
 
 /** While `on`, the background holds still so nothing competes with reading or answering. */

@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { emitScene } from '@/scene/bus';
-import { Sheet, Vista } from '@/components/Vista';
+import { PageHeader } from '@/components/PageHeader';
 import { useProgress } from '@/lib/progress/context';
 import { addDays, localDay } from '@/lib/quiz/engine';
 import { loadAttempts } from '@/lib/quiz/store';
@@ -36,20 +36,31 @@ export function Leaderboard() {
   const [board, setBoard] = useState<Board | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [mine, setMine] = useState<Mine | null>(null);
+  const [risen, setRisen] = useState(false);
+  // The podium has landed: flare the beacons behind the header, then lift the learner's row.
+  const onRisen = useCallback(() => {
+    emitScene({ type: 'sweep' });
+    setRisen(true);
+  }, []);
 
   useEffect(() => {
     let off = false;
-    emitScene({ type: 'sweep' });
+    setRisen(false);
     setBoard(null);
     setError(null);
     fetch(`/api/leaderboard?period=${period}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((b: Board) => !off && setBoard(b))
+      .then((b: Board) => {
+        if (off) return;
+        setBoard(b);
+        // Too few learners for a podium to announce the board.
+        if (b.rows.length < 3) onRisen();
+      })
       .catch(() => !off && setError('The leaderboard is not available right now.'));
     return () => {
       off = true;
     };
-  }, [period]);
+  }, [period, onRisen]);
 
   // A guest's numbers live only in this browser, so they are read locally and shown to them alone.
   useEffect(() => {
@@ -67,20 +78,21 @@ export function Leaderboard() {
   }, [ready, user, store, period]);
 
   return (
-    <>
-      <Vista>
-        <p className="eyebrow">Leaderboard</p>
-        <h1 className="h1">Who is revising the most</h1>
-        <p className="lede">Points are flashcard revisions plus quiz questions answered. Only learners with an account are ranked, because a guest&apos;s progress never leaves their browser.</p>
-      </Vista>
-      <Sheet>
-      <div className="seg" role="group" aria-label="Period">
-        <button aria-pressed={period === 'week'} onClick={() => setPeriod('week')}>Last 7 days</button>
-        <button aria-pressed={period === 'all'} onClick={() => setPeriod('all')}>All time</button>
-      </div>
+    <div className="stack">
+      <PageHeader
+        eyebrow="Leaderboard"
+        title="Who is revising the most"
+        lede="Points are flashcard revisions plus quiz answers."
+        aside={
+          <div className="seg" role="group" aria-label="Period">
+            <button aria-pressed={period === 'week'} onClick={() => setPeriod('week')}>Last 7 days</button>
+            <button aria-pressed={period === 'all'} onClick={() => setPeriod('all')}>All time</button>
+          </div>
+        }
+      />
       {error && <div className="notice notice-danger">{error}</div>}
       {!error && !board && <p className="muted">Loading…</p>}
-      {board && <Podium key={period} rows={board.rows} me={board.me} />}
+      {board && <Podium key={period} rows={board.rows} me={board.me} onRisen={onRisen} />}
       {board && (
         <section className="card" style={{ overflowX: 'auto' }}>
           {board.rows.length === 0 ? (
@@ -98,10 +110,10 @@ export function Leaderboard() {
                 </tr>
               </thead>
               <tbody>
-                {board.rows.map((r, i) => {
+                {board.rows.map((r) => {
                   const you = board.me === r.username;
                   return (
-                    <tr key={r.username} className="board-row" data-you={you || undefined} style={{ '--delay': `${Math.min(i, 9) * 40}ms` } as CSSProperties}>
+                    <tr key={r.username} className="board-row" data-you={you || undefined} data-lift={(you && risen) || undefined}>
                       <td style={{ padding: '6px 4px' }}>{r.rank}</td>
                       <td style={{ padding: '6px 4px' }}>{r.username}{you ? ' (you)' : ''}</td>
                       <td style={{ padding: '6px 4px', textAlign: 'right' }}>{r.revisions}</td>
@@ -114,7 +126,7 @@ export function Leaderboard() {
               </tbody>
             </table>
           )}
-          <p className="tiny faint" style={{ marginBottom: 0 }}>{board.members} registered learner{board.members === 1 ? '' : 's'}. Showing the top 50.</p>
+          <p className="tiny faint" style={{ marginBottom: 0 }}>{board.members} registered learner{board.members === 1 ? '' : 's'}. Showing the top 50. Only learners with an account are ranked, because a guest&apos;s progress never leaves their browser.</p>
         </section>
       )}
       {ready && !user && (
@@ -128,7 +140,6 @@ export function Leaderboard() {
           </p>
         </section>
       )}
-      </Sheet>
-    </>
+    </div>
   );
 }

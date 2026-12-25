@@ -95,7 +95,7 @@ export function ItemReview({ body, section, domain, card, onRate, promptIndex = 
   if (body.kind === 'question') {
     return (
       <div className="stack">
-        <p className="eyebrow">Interview question</p>
+        <p className="eyebrow card-label">Interview question</p>
         <p className="review-prompt" dangerouslySetInnerHTML={{ __html: body.promptHtml }} />
         <Attempt revealed={revealed} onReveal={() => setRevealed(true)}>
           <div className="stack fade-in">
@@ -131,7 +131,7 @@ export function ItemReview({ body, section, domain, card, onRate, promptIndex = 
   }
   return (
     <div className="stack">
-      <p className="eyebrow">Think like a candidate · {THINKING_LABEL[body.type]}</p>
+      <p className="eyebrow card-label">Think like a candidate · {THINKING_LABEL[body.type]}</p>
       <p className="review-prompt" dangerouslySetInnerHTML={{ __html: body.promptHtml }} />
       <Attempt revealed={revealed} onReveal={() => setRevealed(true)} placeholder="Answer as you would in the interview — out loud or typed. Then reveal.">
         <div className="stack fade-in">
