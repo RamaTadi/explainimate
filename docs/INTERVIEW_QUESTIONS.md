@@ -19,7 +19,7 @@ Patterns to copy when writing prompts:
 2. **Two-part prompts.** A priority question plus a concrete example: "what do you check first **and** what do you leave for later", "describe one bug **and** the check that catches it", "how did you set it up **and** how do you reduce false positives". A strong answer addresses both halves and states a **ranking or reason** (first/later, why this check).
 3. **Experienced vs. inexperienced contrasts.** "What does an experienced engineer look at compared to an inexperienced one?" Answer by naming the *different place each looks* (symptom vs. root cause, code vs. data/contracts).
 4. **Verification and evaluation focus.** Many questions end in "how do you confirm / evaluate it?" Interviewers want the **checks you run**, not reassurance.
-5. **Domain flavour: financial crime / fraud and agentic AI.** Fraud alerting, false positives, multi-step coding agents, AI-written code, evaluating models and agents.
+5. **Domain flavour: fraud and risk, and agentic AI.** Fraud alerting, false positives, multi-step coding agents, AI-written code, evaluating models and agents.
 
 ## Where they fit
 
@@ -67,10 +67,10 @@ Every agent building concepts, animations or explanation text must treat this lo
 
 Proposed IDs are permanent once published. Prompts are the example wording, lightly tidied.
 
-### 1. `think.role-and-financial-crime-work`
-**Prompt:** "Explain what you do and any financial-crime-related work you have done."
+### 1. `think.role-and-domain-work`
+**Prompt:** "Explain what you do and any relevant domain work you have done."
 **Tests:** Can you describe your work in plain words, with a clear problem, your own part, and a result.
-**Answer skeleton:** one-sentence role → the financial-crime problem (e.g. detecting suspicious transactions, customer risk scoring, sanctions/name screening, alert triage) → *your* part ("I built / owned / evaluated…") → how you knew it worked (a metric: alert precision, investigator hours saved, missed cases) → what you'd do next. If you have not done financial-crime work, say so, then name the closest adjacent work and the transferable idea (imbalanced data, false positives, auditability).
+**Answer skeleton:** one-sentence role → the domain problem (e.g. detecting suspicious transactions, customer risk scoring, sanctions/name screening, alert triage) → *your* part ("I built / owned / evaluated…") → how you knew it worked (a metric: alert precision, investigator hours saved, missed cases) → what you'd do next. If you have not done such work, say so, then name the closest adjacent work and the transferable idea (imbalanced data, false positives, auditability).
 **Weak:** a job-title recital; "we" with no personal role; no metric; claiming domain depth you can't defend.
 **Follow-ups:** What was the hardest data problem? How did you measure success? What went wrong in production?
 **Link:** `think.tell-me-about-yourself`, `think.star-story-structure`.
@@ -97,7 +97,7 @@ Proposed IDs are permanent once published. Prompts are the example wording, ligh
 **Follow-ups:** What if the PR is 2,000 lines? What if the author is senior and you disagree? Do you run the code?
 
 ### 5. `think.fraud-alert-setup-and-false-positives`
-**Prompt:** "Have you worked on any financial-fraud-detection alert? If so, how did you set it up, and what would you do to have fewer false positives?"
+**Prompt:** "Have you worked on any fraud-detection alert? If so, how did you set it up, and what would you do to have fewer false positives?"
 **Tests:** End-to-end alert thinking plus the precision/recall trade-off.
 **Answer skeleton:** define the target (what fraud, what loss, what an alert triggers) → data (transactions, customer history, device/location) → detection: **rules** for known patterns + **model** score for the rest → **threshold set by cost**: a missed fraud costs more than a wasted review, but reviewer capacity is finite → alert queue with priority and case notes → **feedback loop**: investigator outcomes become labels. Reducing false positives: better features (customer's own normal behaviour, not global averages), segment thresholds, combine signals before alerting, suppress duplicates, tune on **precision at the review capacity**, track alert-to-confirmed rate, review rules that never fire usefully, and back-test before changing thresholds. State the trade-off: fewer false positives usually risks missed fraud, so show how you watched recall.
 **Weak:** "raise the threshold"; accuracy as the metric on rare-event data; no feedback loop.
