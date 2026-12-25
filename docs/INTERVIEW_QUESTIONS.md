@@ -1,15 +1,15 @@
-# Real interview questions — the running log and style guide
+# Example interview questions — the running log and style guide
 
 **This file is the single place for every interview question collected for the project.** It keeps growing. It does two jobs:
 
 1. **Defines how interview questions are asked**, so the Think / Interview block (`content/thinking/`) is built in that style.
 2. **Steers all concept authoring in every domain** (explanations, recall, animations): a concept should leave the learner able to answer the questions in this log that touch it. See "How this log guides concept authoring".
 
-Source: questions recalled from real interview rounds (an AI-led interview and a financial-crime / AI-engineering loop). They set the **style** to imitate. Add them as items in `content/thinking/questions/` (ID prefix `think.`), following `docs/CONTENT_GUIDE.md` → "Questions and thinking items".
+Source: example interview questions. They set the **style** to imitate. Add them as items in `content/thinking/questions/` (ID prefix `think.`), following `docs/CONTENT_GUIDE.md` → "Questions and thinking items".
 
-## How these interviews actually ask
+## How these interviews ask
 
-The one question copied verbatim from the AI interview is the template:
+The review question below is the template:
 
 > "When you review a colleague's pull request, what do you check first, and what do you leave for later? Could you describe one kind of bug that looks correct at a glance but is wrong, and the check that would catch it?"
 
@@ -37,7 +37,7 @@ Cross-link to concepts where they exist (`relatedConcepts`) and don't duplicate 
 - Spell out every abbreviation on first use (AML = anti-money-laundering, KYC = know-your-customer, SAR = suspicious activity report, PR = pull request, LLM = large language model). No jargon the learner hasn't met.
 - `interviewerIsTesting` is mandatory and specific. `weakAnswers` are vague/"we"/no-metric answers, each with why it fails. `followUps` ≥ 3, written as the interviewer's likely next question.
 - Fraud/finance items: stay at engineering level (data, rules, models, alerts, review workflow). No legal or regulatory specifics unless certain, and never claim a regulation requires something.
-- Tags: `interview-recall`, plus topic tags (`code-review`, `fraud`, `agents`, `evaluation`…). Difficulty 2–3.
+- Tags: `interview-example`, plus topic tags (`code-review`, `fraud`, `agents`, `evaluation`…). Difficulty 2–3.
 
 ## The four existing items (the original style anchors)
 
@@ -52,7 +52,7 @@ The first four `think.*` items were written from an earlier description of how q
 
 Shared shape: `modelAnswer` leads with the answer, then reasoning, then caveats; `interviewerIsTesting` names the skill; `weakAnswers` are the typical recited or jargon answers; `followUps` are the interviewer's next probes.
 
-The recalled questions below are the *second* style: experience and judgment questions about the candidate's own work.
+The example questions below are the *second* style: experience and judgment questions about the candidate's own work.
 
 ## How this log guides concept authoring
 
@@ -63,9 +63,9 @@ Every agent building concepts, animations or explanation text must treat this lo
 - This does not relax the beginner-first, no-trivia rules in `CLAUDE.md`. It decides which core ideas get emphasis.
 - Link with `relatedConcepts` between the `think.*` item and the concept that teaches its mechanism.
 
-## The question bank (recalled from real rounds)
+## The question bank (examples)
 
-Proposed IDs are permanent once published. Prompts are the recalled wording, lightly tidied.
+Proposed IDs are permanent once published. Prompts are the example wording, lightly tidied.
 
 ### 1. `think.role-and-financial-crime-work`
 **Prompt:** "Explain what you do and any financial-crime-related work you have done."
@@ -89,7 +89,7 @@ Proposed IDs are permanent once published. Prompts are the recalled wording, lig
 **Weak:** "call the LLM in a loop"; no sandbox, no stop condition, no verification; trusting the agent's own "done".
 **Follow-ups:** How do you stop infinite loops? How do you handle a wrong edit three steps ago? What does the agent never get permission to do?
 
-### 4. `think.review-a-colleagues-pull-request` *(verbatim from the AI interview)*
+### 4. `think.review-a-colleagues-pull-request` *(template question)*
 **Prompt:** exactly as quoted in the section above.
 **Tests:** Priorities (what matters before what) and a concrete, true example of a subtle bug.
 **Answer skeleton:** **First:** does it solve the stated problem, is it correct, safe and tested (behaviour, edge cases, data loss, security, breaking changes to callers). **Later / lighter:** naming, style, formatting, small refactors — automate with a formatter/linter, don't block on them. Then one example: *looks right, is wrong* — e.g. a retry that isn't idempotent (a payment charged twice), an off-by-one at a boundary, a join that silently duplicates rows, a timezone/null/`float` money bug, a cache key missing a field. **The check that catches it:** a test of the exact failing case, a property/idempotency test, a row-count assertion before/after a join, or a log/metric canary.
@@ -127,6 +127,6 @@ Proposed IDs are permanent once published. Prompts are the recalled wording, lig
 **Follow-ups:** How do you know your test set represents production? Fine-tune vs. prompt vs. retrieval — how did you decide? How do you detect drift?
 **Link:** ML and GenAI concepts on evaluation metrics.
 
-## Adding more recalled questions
+## Adding more example questions
 
-When new recalled questions are shared, add them to this file first (same fields: prompt, tests, answer skeleton, weak answers, follow-ups), mark verbatim ones, then author them as `think.*` items. Keep IDs stable. Group by theme (behavioral, code review/quality, agentic AI, fraud/finance, evaluation, delegation/leadership).
+When new example questions are shared, add them to this file first (same fields: prompt, tests, answer skeleton, weak answers, follow-ups), mark template ones, then author them as `think.*` items. Keep IDs stable. Group by theme (behavioral, code review/quality, agentic AI, fraud/finance, evaluation, delegation/leadership).
