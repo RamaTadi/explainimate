@@ -1,9 +1,20 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Film } from './types';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Film, FilmNote } from './types';
 import './film.css';
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const NoteCard = memo(function NoteCard({ n, i, state, seek, reg }: { n: FilmNote; i: number; state: 'active' | 'future' | 'past'; seek: (v: number) => void; reg: (i: number, el: HTMLElement | null) => void }) {
+  return (
+    <article ref={(el) => reg(i, el)} className={`film-note${state === 'active' ? ' is-active' : ''}${state === 'future' ? ' is-future' : ''}`} onClick={() => seek(n.at)}>
+      <button className="film-note-time" onClick={(e) => { e.stopPropagation(); seek(n.at); }}>{fmt(n.at)}</button>
+      <h3>{n.title}</h3>
+      {n.body.map((p, j) => <p key={j}>{p}</p>)}
+      {n.realWorld && <p className="film-real"><b>In real life</b> {n.realWorld}</p>}
+    </article>
+  );
+});
+
 const SPEEDS = [0.5, 1, 1.5, 2];
 
 /** Video-like player: stage on the left, a tutorial-blog notes panel on the right that follows the film and can be clicked to seek. `?t=45` opens paused at 45 s (handy for screenshots). */
@@ -27,9 +38,12 @@ export function FilmPlayer({ film }: { film: Film }) {
   useEffect(() => {
     setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     const q = new URLSearchParams(window.location.search);
-    const start = Number(q.get('t'));
+    // `?seg=<chapter id>&t=12` counts from that chapter's start (chapters of the full film carry an id)
+    const part = q.get('seg');
+    const from = film.chapters.find((c: { at: number; id?: string }) => part !== null && c.id === part)?.at ?? 0;
+    const start = from + Number(q.get('t'));
     if (Number.isFinite(start) && start > 0) seek(start);
-  }, [seek]);
+  }, [seek, film.chapters]);
 
   useEffect(() => {
     const el = boxRef.current;
@@ -88,6 +102,7 @@ export function FilmPlayer({ film }: { film: Film }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [seek]);
 
+  const reg = useCallback((i: number, el: HTMLElement | null) => { noteRefs.current[i] = el; }, []);
   const Stage = film.Stage;
   const chap = [...film.chapters].reverse().find((c) => c.at <= t) ?? film.chapters[0];
 
@@ -120,17 +135,7 @@ export function FilmPlayer({ film }: { film: Film }) {
       </div>
       <aside className="film-notes" ref={panelRef} aria-label="Notes">
         {film.notes.map((n, i) => (
-          <article
-            key={n.at}
-            ref={(el) => { noteRefs.current[i] = el; }}
-            className={`film-note${i === activeNote ? ' is-active' : ''}${i > activeNote ? ' is-future' : ''}`}
-            onClick={() => seek(n.at)}
-          >
-            <button className="film-note-time" onClick={(e) => { e.stopPropagation(); seek(n.at); }}>{fmt(n.at)}</button>
-            <h3>{n.title}</h3>
-            {n.body.map((p, j) => <p key={j}>{p}</p>)}
-            {n.realWorld && <p className="film-real"><b>In real life</b> {n.realWorld}</p>}
-          </article>
+          <NoteCard key={n.at} n={n} i={i} state={i === activeNote ? 'active' : i > activeNote ? 'future' : 'past'} seek={seek} reg={reg} />
         ))}
       </aside>
     </div>

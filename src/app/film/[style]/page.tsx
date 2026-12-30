@@ -17,7 +17,7 @@ export default async function FilmPage({ params }: { params: Promise<{ style: st
   if (!film) notFound();
   return (
     <div className="stack-lg">
-      <PageHeader back={{ href: '/film', label: 'All styles' }} eyebrow={`Intro · ${film.styleName}`} title={film.title} lede={film.styleBlurb} />
+      <PageHeader back={{ href: '/film', label: 'All styles' }} eyebrow={film.id === 'dsa' ? 'Full film' : `Intro · ${film.styleName}`} title={film.title} lede={film.styleBlurb} />
       <FilmPlayer film={film} />
     </div>
   );
