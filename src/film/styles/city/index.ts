@@ -1,10 +1,14 @@
 import type { Film } from '../../types';
+import { INTRO_CHAPTERS, INTRO_DURATION, INTRO_NOTES } from '../../intro-script';
 import { Stage } from './Stage';
 
-// PLACEHOLDER — replaced by the city style author.
 export const film: Film = {
-  id: 'city', styleName: 'City', styleBlurb: 'Coming soon.', title: 'DSA, the big picture', duration: 180,
-  chapters: [{ at: 0, label: 'Intro' }],
-  notes: [{ at: 0, title: 'Placeholder', body: ['Coming soon.'] }],
+  id: 'city',
+  styleName: 'City stories',
+  styleBlurb: 'A cinematic night city where every building, street and bus queue turns out to be a data structure.',
+  title: 'DSA, the big picture',
+  duration: INTRO_DURATION,
+  chapters: INTRO_CHAPTERS,
+  notes: INTRO_NOTES,
   Stage,
 };

@@ -1,10 +1,14 @@
+import { INTRO_CHAPTERS, INTRO_DURATION, INTRO_NOTES } from '../../intro-script';
 import type { Film } from '../../types';
 import { Stage } from './Stage';
 
-// PLACEHOLDER — replaced by the terminal style author.
 export const film: Film = {
-  id: 'terminal', styleName: 'Terminal', styleBlurb: 'Coming soon.', title: 'DSA, the big picture', duration: 180,
-  chapters: [{ at: 0, label: 'Intro' }],
-  notes: [{ at: 0, title: 'Placeholder', body: ['Coming soon.'] }],
+  id: 'terminal',
+  styleName: 'Terminal',
+  styleBlurb: 'Real Python types itself out, runs line by line, and a live memory inspector shows what every line does.',
+  title: 'DSA, the big picture',
+  duration: INTRO_DURATION,
+  chapters: INTRO_CHAPTERS,
+  notes: INTRO_NOTES,
   Stage,
 };

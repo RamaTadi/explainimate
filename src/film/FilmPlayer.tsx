@@ -98,7 +98,7 @@ export function FilmPlayer({ film }: { film: Film }) {
           <div className="film-stage" style={{ width: size.w, height: size.h }} onClick={() => setPlaying((p) => !p)}>
             <Stage t={t} playing={playing} width={size.w} height={size.h} reducedMotion={reduced} />
             {!playing && t < film.duration && (
-              <button className="film-bigplay" aria-label="Play" onClick={(e) => { e.stopPropagation(); setPlaying(true); }}>▶</button>
+              <button className={`film-bigplay${t > 0.5 ? ' is-corner' : ''}`} aria-label="Play" onClick={(e) => { e.stopPropagation(); setPlaying(true); }}>▶</button>
             )}
             {t >= film.duration && (
               <button className="film-bigplay" aria-label="Replay" onClick={(e) => { e.stopPropagation(); seek(0); setPlaying(true); }}>↺</button>
