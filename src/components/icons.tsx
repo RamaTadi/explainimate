@@ -118,6 +118,13 @@ export const IconQuiz = (p: P) => (
   </svg>
 );
 
+export const IconFilm = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="3" y="5" width="18" height="14" rx="3" />
+    <path d="M10 9.5v5l4.5-2.5z" />
+  </svg>
+);
+
 export const IconLeaderboard = (p: P) => (
   <svg {...base(p)}>
     <path d="M3.5 20.5v-7h5.6M9.1 20.5V6.5h5.8v14M14.9 10.5h5.6v10M2.5 20.5h19" />

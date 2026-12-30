@@ -4,13 +4,14 @@ import { BRAND_NAME } from '@/lib/brand';
 import { usePathname } from 'next/navigation';
 import type { CSSProperties, ReactNode } from 'react';
 import { useProgress } from '@/lib/progress/context';
-import { IconConcepts, IconLeaderboard, IconQuiz, IconThink, IconToday, IconUser } from './icons';
+import { IconConcepts, IconFilm, IconLeaderboard, IconQuiz, IconThink, IconToday, IconUser } from './icons';
 import { MotionToggle } from './MotionToggle';
 import { ThemeToggle } from './ThemeToggle';
 
 const NAV = [
   { href: '/today', label: 'Today', Icon: IconToday },
   { href: '/concepts', label: 'Concepts', Icon: IconConcepts },
+  { href: '/film', label: 'In-depth', Icon: IconFilm },
   { href: '/quiz', label: 'Quiz', Icon: IconQuiz },
   { href: '/leaderboard', label: 'Leaderboard', Icon: IconLeaderboard },
   { href: '/think', label: 'Think', Icon: IconThink },
