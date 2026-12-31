@@ -131,7 +131,7 @@ export function Overlay({ t, index, scene, failed, width, height, reducedMotion 
         );
       })}
 
-      {!scene ? <Sheet index={index} y={0} p={1} note={failed ? 'this part could not load' : 'getting the clay ready...'} />
+      {!scene ? <Sheet index={index} y={0} p={1} note={failed ? 'this part could not load' : 'getting the next part ready...'} />
         : rise > 0 ? <Sheet index={index + 1} y={1.02 - rise * 1.02} p={seg(t, meta.duration - 0.45, meta.duration)} note={`part ${index + 2} of ${SEGMENTS.length}`} />
           : leave < 1 ? <Sheet index={index} y={-leave * 1.04} p={1} note={`part ${index + 1} of ${SEGMENTS.length}`} /> : null}
     </div>

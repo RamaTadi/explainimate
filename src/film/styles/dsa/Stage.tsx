@@ -96,7 +96,7 @@ export function Stage({ t, width, height, reducedMotion }: StageProps) {
   }, [world, scene, index, local, width, height, reducedMotion]);
 
   return (
-    <div role="img" aria-label={`Clay animation: ${label}`} style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: C.air }}>
+    <div role="img" aria-label={`Animation: ${label}`} style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: C.air }}>
       <div ref={host} style={{ position: 'absolute', inset: 0 }} />
       <svg viewBox="0 0 1280 720" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} aria-hidden>
         <g ref={thread} fill="none" strokeLinecap="round" style={{ opacity: 0 }}>

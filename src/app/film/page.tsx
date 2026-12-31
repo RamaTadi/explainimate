@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'In-depth' };
 export default function FilmIndex() {
   return (
     <div className="stack-lg">
-      <PageHeader eyebrow="In-depth" title="Data structures and algorithms, as a film" lede="Long animated walkthroughs with a tutorial beside them. Pause anywhere and read. One long animated walkthrough of the core data structures and algorithms, with the code on the left and notes on the right." />
+      <PageHeader eyebrow="In-depth" title="Data structures and algorithms, as a film" lede="Long animated walkthroughs with a tutorial beside them. Pause anywhere and read." />
       <div className="film-picker">
         {FILMS.map((f) => (
           <Link key={f.id} className="film-card" href={`/film/${f.id}`}>
