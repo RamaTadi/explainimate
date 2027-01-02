@@ -191,7 +191,7 @@ export type ItemBody =
       title: string;
       summary: string;
       explanationHtml: string;
-      recall: Recall['prompts'];
+      recall: (Recall['prompts'][number] & { promptHtml?: string; answerHtml?: string })[];
       /** Lesson chapters (so Today can play the lesson inline). Absent when there is no lesson. */
       chapters?: { slug: string; title: string; durationMs: number }[];
     }

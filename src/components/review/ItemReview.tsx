@@ -77,13 +77,17 @@ export function ItemReview({ body, section, domain, card, onRate, promptIndex = 
               Concept · <Link href={hrefFor('concept', section, domain, body.id)}>{body.title}</Link>
             </p>
           )}
-          <p className="review-prompt">{p.prompt}</p>
+          {p.promptHtml ? <p className="review-prompt" dangerouslySetInnerHTML={{ __html: p.promptHtml }} /> : <p className="review-prompt">{p.prompt}</p>}
           {!isNew && lesson}
           <Attempt revealed={revealed} onReveal={() => setRevealed(true)}>
             <div className="stack fade-in">
               <div className="answer-block">
                 <p className="answer-label">Model answer</p>
-                <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{p.answer}</p>
+                {p.answerHtml ? (
+                  <div className="prose" dangerouslySetInnerHTML={{ __html: p.answerHtml }} />
+                ) : (
+                  <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{p.answer}</p>
+                )}
               </div>
               <RatingBar card={card} itemId={body.id} section={section} onRate={onRate} />
             </div>

@@ -217,7 +217,7 @@ async function main() {
           title: it.title,
           summary: it.summary,
           explanationHtml: renderMd(explanation),
-          recall: recall.map((r) => ({ ...r, prompt: r.prompt, answer: r.answer })),
+          recall: recall.map((r) => ({ ...r, promptHtml: renderInline(r.prompt), answerHtml: renderMd(r.answer) })),
         },
       });
     }

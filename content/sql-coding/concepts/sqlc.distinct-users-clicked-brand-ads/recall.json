@@ -3,7 +3,7 @@
     {
       "id": "users-per-brand",
       "prompt": "Follow-up: show the number of different users for **every** brand, including a brand whose ads were never clicked (it should show 0). The tables are `ads(ad_id, brand_id)` and `clicks(click_id, user_id, ad_id)`.",
-      "answer": "Start from `ads` and use a `LEFT JOIN`, so brands without clicks are kept:\n\n`SELECT a.brand_id, COUNT(DISTINCT c.user_id) AS users FROM ads AS a LEFT JOIN clicks AS c ON c.ad_id = a.ad_id GROUP BY a.brand_id ORDER BY users DESC, a.brand_id;`\n\nAn ad without clicks gets NULL in the click columns. `COUNT(DISTINCT c.user_id)` ignores NULL, so that brand shows 0. `COUNT(*)` would be wrong here: it counts the row itself and would show 1."
+      "answer": "Start from `ads` and use a `LEFT JOIN`, so brands without clicks are kept:\n\n```sql\nSELECT a.brand_id, COUNT(DISTINCT c.user_id) AS users\nFROM ads AS a\nLEFT\nJOIN clicks AS c ON c.ad_id = a.ad_id\nGROUP BY a.brand_id\nORDER BY users DESC, a.brand_id;\n```\n\nAn ad without clicks gets NULL in the click columns. `COUNT(DISTINCT c.user_id)` ignores NULL, so that brand shows 0. `COUNT(*)` would be wrong here: it counts the row itself and would show 1."
     }
   ]
 }

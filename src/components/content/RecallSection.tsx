@@ -9,14 +9,18 @@ import { Attempt } from '@/components/review/Attempt';
 import { RatingBar } from '@/components/review/RatingBar';
 import { readMissedCheckpoints } from './LessonSection';
 
-function Prompt({ p, i, onRevealed }: { p: Recall['prompts'][number]; i: number; onRevealed: () => void }) {
+function Prompt({ p, i, onRevealed }: { p: Recall['prompts'][number] & { promptHtml?: string; answerHtml?: string }; i: number; onRevealed: () => void }) {
   const [revealed, setRevealed] = useState(false);
   return (
     <div className="card stack">
       <p className="eyebrow" style={{ margin: 0 }}>
         Check yourself
       </p>
-      <p style={{ margin: 0, fontWeight: 560, fontSize: 'var(--fs-lg)' }}>{p.prompt}</p>
+      {p.promptHtml ? (
+        <p style={{ margin: 0, fontWeight: 560, fontSize: 'var(--fs-lg)' }} dangerouslySetInnerHTML={{ __html: p.promptHtml }} />
+      ) : (
+        <p style={{ margin: 0, fontWeight: 560, fontSize: 'var(--fs-lg)' }}>{p.prompt}</p>
+      )}
       <Attempt
         revealed={revealed}
         onReveal={() => {
@@ -26,7 +30,11 @@ function Prompt({ p, i, onRevealed }: { p: Recall['prompts'][number]; i: number;
       >
         <div className="answer-block fade-in">
           <p className="answer-label">Model answer</p>
-          <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{p.answer}</p>
+          {p.answerHtml ? (
+            <div className="prose" dangerouslySetInnerHTML={{ __html: p.answerHtml }} />
+          ) : (
+            <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{p.answer}</p>
+          )}
         </div>
       </Attempt>
     </div>
