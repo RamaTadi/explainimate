@@ -3,7 +3,7 @@
     {
       "id": "gaps-as-ranges",
       "prompt": "Follow-up: the table has millions of ids and some gaps are very long. Return each gap as **one row** with its first and last missing number, without generating every number.",
-      "answer": "Look at each id next to the following one with `LEAD`, which reads a value from the next row:\n\n```sql\nSELECT id + 1 AS gap_start, next_id - 1 AS gap_end\nFROM (SELECT id, LEAD(id) OVER (ORDER BY id) AS next_id\nFROM invoices) AS t\nWHERE next_id > id + 1\nORDER BY gap_start;\n```\n\nThe result is 103 to 103 and 106 to 107.\n\nIf the next id is exactly one higher, nothing is missing. If it is more than one higher, the gap starts at `id + 1` and ends at `next_id - 1`. For the last id, `next_id` is NULL, the comparison is not true, and the row is left out.\n\nThis reads the table once and returns one row per gap, however long the gap is."
+      "answer": "Look at each id next to the following one with `LEAD`, which reads a value from the next row:\n\n```sql\nSELECT id + 1 AS gap_start, next_id - 1 AS gap_end\nFROM (\n  SELECT id, LEAD(id) OVER (ORDER BY id) AS next_id\n  FROM invoices\n) AS t\nWHERE next_id > id + 1\nORDER BY gap_start;\n```\n\nThe result is 103 to 103 and 106 to 107.\n\nIf the next id is exactly one higher, nothing is missing. If it is more than one higher, the gap starts at `id + 1` and ends at `next_id - 1`. For the last id, `next_id` is NULL, the comparison is not true, and the row is left out.\n\nThis reads the table once and returns one row per gap, however long the gap is."
     }
   ]
 }

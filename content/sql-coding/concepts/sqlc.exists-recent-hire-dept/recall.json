@@ -3,7 +3,7 @@
     {
       "id": "no-recent-hires",
       "prompt": "Follow-up: now list the departments that did **not** hire anyone in 2025 or later. Would a new department with no employees at all be listed? Why is `NOT EXISTS` safer than `NOT IN` here?",
-      "answer": "```sql\nSELECT d.name\nFROM departments d\nWHERE NOT EXISTS (SELECT 1\nFROM employees e\nWHERE e.dept_id = d.id AND e.hire_date >= '2025-01-01')\nORDER BY d.name;\n```\n\nFor this data it returns **HR**.\n\nA department with no employees would be listed too: the inner query finds no row, so `NOT EXISTS` is true.\n\n`NOT IN (SELECT dept_id ...)` breaks if one recent hire has no department. The list then contains NULL, a comparison with NULL is never true or false, and the query returns no rows. `NOT EXISTS` only asks whether a matching row was found, so NULL does no harm."
+      "answer": "```sql\nSELECT d.name\nFROM departments d\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM employees e\n  WHERE e.dept_id = d.id AND e.hire_date >= '2025-01-01'\n)\nORDER BY d.name;\n```\n\nFor this data it returns **HR**.\n\nA department with no employees would be listed too: the inner query finds no row, so `NOT EXISTS` is true.\n\n`NOT IN (SELECT dept_id ...)` breaks if one recent hire has no department. The list then contains NULL, a comparison with NULL is never true or false, and the query returns no rows. `NOT EXISTS` only asks whether a matching row was found, so NULL does no harm."
     }
   ]
 }

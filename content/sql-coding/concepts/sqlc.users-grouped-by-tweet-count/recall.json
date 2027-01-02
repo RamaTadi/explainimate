@@ -3,7 +3,7 @@
     {
       "id": "include-zero-tweets",
       "prompt": "Follow-up: there is also a `users(user_id)` table with users 11 to 15, and user 15 never tweeted. Change the query so that users with **zero** tweets in 2022 are counted too. Where does the date filter go?",
-      "answer": "Start from `users` and count a column of `tweets`:\n\n```sql\nSELECT tweet_count, COUNT(*) AS users\nFROM (SELECT u.user_id, COUNT(t.tweet_id) AS tweet_count\nFROM users u\nLEFT\nJOIN tweets t ON t.user_id = u.user_id AND t.tweet_date >= '2022-01-01' AND t.tweet_date < '2023-01-01'\nGROUP BY u.user_id) AS per_user\nGROUP BY tweet_count\nORDER BY tweet_count;\n```\n\nThe result is 0 tweets: 1 user, 1 tweet: 3 users, 3 tweets: 1 user.\n\nThe date filter must be in `ON`. In `WHERE` it would remove user 15, whose tweet columns are NULL. And use `COUNT(t.tweet_id)`, which skips NULL. `COUNT(*)` would count user 15's empty row as 1 tweet."
+      "answer": "Start from `users` and count a column of `tweets`:\n\n```sql\nSELECT tweet_count, COUNT(*) AS users\nFROM (\n  SELECT u.user_id, COUNT(t.tweet_id) AS tweet_count\n  FROM users u\n  LEFT JOIN tweets t ON t.user_id = u.user_id AND t.tweet_date >= '2022-01-01' AND t.tweet_date < '2023-01-01'\n  GROUP BY u.user_id\n) AS per_user\nGROUP BY tweet_count\nORDER BY tweet_count;\n```\n\nThe result is 0 tweets: 1 user, 1 tweet: 3 users, 3 tweets: 1 user.\n\nThe date filter must be in `ON`. In `WHERE` it would remove user 15, whose tweet columns are NULL. And use `COUNT(t.tweet_id)`, which skips NULL. `COUNT(*)` would count user 15's empty row as 1 tweet."
     }
   ]
 }
